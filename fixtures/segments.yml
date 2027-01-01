@@ -1542,3 +1542,28 @@
   workspace_id: 3201800
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Courier.
+- id: 3900100 # fixture: SegmentCourierAll
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Throng.
+- id: 3905100 # fixture: SegmentThrongAll
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Throng.
+- id: 3905101 # fixture: SegmentThrongLone
+  revision: 1
+  version: 1
+  name: The one reader in Lone
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"city","test":{"kind":"text","operator":"eq","value":"Lone"}}]}'
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -1,36 +1,25 @@
 package site_test
 
 import (
+	"context"
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/integrationdeletion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
-
-func listIntegrations(t *testing.T, c *siteapi.Client) []siteapi.SiteIntegrationResource {
-	t.Helper()
-	list, err := c.SiteIntegrationsList(t.Context(), siteapi.SiteIntegrationsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	return list
-}
 
 func integrationIDs(items []siteapi.SiteIntegrationResource) []int64 {
 	return lo.Map(items, func(i siteapi.SiteIntegrationResource, _ int) int64 { return testhelper.Key(i.ID) })
-}
-
-func deleteIntegration(t *testing.T, c *siteapi.Client, id int64) error {
-	t.Helper()
-	return deleteIntegrationOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), id)
 }
 
 // deleteIntegrationOf deletes the Integration id of the Workspace as c: nil, or the refusal.
@@ -40,136 +29,182 @@ func deleteIntegrationOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityID, i
 	return c.SiteIntegrationsDelete(t.Context(), siteapi.SiteIntegrationsDeleteParams{WorkspaceID: ws, IntegrationID: idStr(id)})
 }
 
-// A deleted Integration is discarded, not removed physically (ADR 0049): it leaves the list for
-// good and stays readable by id, marked deleted. Deleting it again changes nothing.
+// A deleted Integration is discarded, not removed (ADR 0049), and the delete is recorded in the
+// Audit log with its actor.
 func TestSiteIntegrationsDelete(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	id := int64(fixtures.IntegrationAcmeSesID)
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsDeleteParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierPostmarkID)}
 
-	deleteErr := deleteIntegration(t, c, id)
-	require.NoError(t, deleteErr)
+	err := cora.SiteIntegrationsDelete(t.Context(), params)
 
-	listed := integrationIDs(listIntegrations(t, c))
-	assert.NotContains(t, listed, id)
-	assert.NotContains(t, listed, int64(fixtures.IntegrationAcmeArchivedID))
-	assert.Contains(t, listed, int64(fixtures.IntegrationAcmeDefaultID))
-
-	opened, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: idStr(id)})
 	require.NoError(t, err)
-	assert.False(t, opened.DiscardedAt.IsNull())
-
-	againErr := deleteIntegration(t, c, id)
-	require.NoError(t, againErr, "deleting it again changes nothing")
-	testhelper.SiteRefusal(t, deleteIntegration(t, c, 999999), http.StatusNotFound)
-}
-
-// Deleting the default Integration clears its default flag: the channel is left with no default
-// until someone picks one. Umbrella has no live Broadcast or Automation, so nothing refuses the
-// delete. Sam is the Umbrella admin whose Second factor satisfies its Two-factor requirement.
-func TestSiteIntegrationsDeletingTheDefaultLeavesTheChannelWithout(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.SecondFactorSamEmail)
-	ctx := t.Context()
-	id := idStr(fixtures.IntegrationUmbrellaDefaultID)
-	const workspace = fixtures.UmbrellaID
-
-	err := c.SiteIntegrationsDelete(ctx, siteapi.SiteIntegrationsDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspace), IntegrationID: id})
+	deleted, err := env.Unscoped.Integration.Get(t.Context(), fixtures.IntegrationCourierPostmarkID)
 	require.NoError(t, err)
-
-	deleted, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspace), IntegrationID: id})
-	require.NoError(t, err)
-	assert.False(t, deleted.IsDefault)
-
-	list, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspace)})
-	require.NoError(t, err)
-	defaults := lo.Filter(list, func(i siteapi.SiteIntegrationResource, _ int) bool { return i.IsDefault })
-	assert.Empty(t, defaults)
-}
-
-// A deleted Integration is read, never changed (ADR 0100): an edit, a promotion to the default and
-// a new hook key answer 404, and Get still answers.
-func TestSiteIntegrationsDeletedOneIsReadOnly(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	id := idStr(fixtures.IntegrationAcmeArchivedID)
-	path := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id}
-
-	_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName("Renamed")}, path)
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)}, path)
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-
-	_, err = rotateIntegrationKey(ctx, t, c, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-
-	row, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})
-	require.NoError(t, err)
-	assert.Equal(t, "Old relay (archived)", row.Name, "the refused edit left it as it was")
-}
-
-// A sent Broadcast's report keeps naming the Integration it went through after that Integration
-// is deleted, and the Integration is still readable by id.
-func TestSiteSentBroadcastStillNamesItsDeletedIntegration(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-
-	b, err := c.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastSentViaArchivedIntegrationID)})
-	require.NoError(t, err)
-	id, named := b.IntegrationID.Get()
-	require.True(t, named)
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeArchivedID), id)
-
-	row, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})
-	require.NoError(t, err)
-	assert.Equal(t, "Old relay (archived)", row.Name)
-	assert.False(t, row.DiscardedAt.IsNull())
-}
-
-// The delete is recorded in the Audit log with its actor.
-func TestSiteIntegrationsDeleteIsAudited(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	deleteErr := deleteIntegration(t, c, fixtures.IntegrationAcmeSesID)
-	require.NoError(t, deleteErr)
-
+	assert.NotNil(t, deleted.DiscardedAt)
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	actions := auditActions(entries)
 	assert.Equal(t, []auditaction.Action{"integration.discard"}, actions)
 	assert.Equal(t, events.ActorUser, entries[0].Actor.Kind)
 }
 
-// Deleting, like every other write, needs an Owner or an Admin.
-func TestSiteIntegrationsDeleteNeedsAnOwnerOrAdmin(t *testing.T) {
+// The list holds the Workspace's kept senders by id, without the deleted ones.
+func TestSiteIntegrationsList(t *testing.T) {
 	env := testhelper.Setup(t)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	pam := env.SiteActor(t, fixtures.PapermillOwnerEmail)
+	params := siteapi.SiteIntegrationsListParams{WorkspaceID: eid(fixtures.PapermillID)}
 
-	testhelper.SiteRefusal(t, deleteIntegration(t, member, fixtures.IntegrationAcmeSesID), http.StatusForbidden)
+	senders, err := pam.SiteIntegrationsList(t.Context(), params)
+
+	require.NoError(t, err)
+	ids := integrationIDs(senders)
+	assert.Equal(t, []int64{fixtures.IntegrationPapermillPaperID, fixtures.IntegrationPapermillJournalID, fixtures.IntegrationPapermillInboxID}, ids)
 }
 
-// A stored empty definition means no Steps to Publish and Needs attention. Removal must make
-// the same decision: this Automation does not need the disabled Integration nothing names.
-func TestAnEmptyStoredDefinitionAllowsPublishingAndRemovingItsUnusedIntegration(t *testing.T) {
+// A deleted one stays readable by its id, marked deleted.
+func TestSiteIntegrationsGetOfADeletedOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.MeridianID)
-	c := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsGetParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierDeletedID)}
 
-	_, err := c.SiteAutomationsPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.AutomationRevision(ctx, t, testhelper.Key(idStr(fixtures.AutomationMeridianEmptyID))))}, siteapi.SiteAutomationsPublishParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.MeridianID), AutomationID: idStr(fixtures.AutomationMeridianEmptyID),
-	})
+	deleted, err := cora.SiteIntegrationsGet(t.Context(), params)
+
 	require.NoError(t, err)
-	items := attentionOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.MeridianID))
-	_, needsAttention := testhelper.AttentionItemAbout(items, siteapi.AttentionKindAutomationCannotSend, fixtures.AutomationMeridianEmptyID)
-	assert.False(t, needsAttention, "no Step sends through the disabled Integration")
+	assert.Equal(t, fixtures.IntegrationCourierDeletedName, deleted.Name)
+	assert.False(t, deleted.DiscardedAt.IsNull())
+}
 
-	require.NoError(t, testhelper.Module[*integrationdeletion.UseCase](env).Delete(ctx, s, fixtures.IntegrationMeridianDisabledID), "an empty stored definition must not disagree with Publish")
-	deleted, err := testhelper.Module[*integrations.Module](env).Get(ctx, s, fixtures.IntegrationMeridianDisabledID)
+func TestSiteIntegrationsDeleteAgainChangesNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsDeleteParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierDeletedID)}
+
+	err := cora.SiteIntegrationsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	deleted, err := env.Unscoped.Integration.Get(t.Context(), fixtures.IntegrationCourierDeletedID)
+	require.NoError(t, err)
+	assert.Equal(t, time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC), deleted.DiscardedAt.UTC())
+}
+
+func TestSiteIntegrationsDeleteRefusesAnotherWorkspacesOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	pam := env.SiteActor(t, fixtures.PapermillOwnerEmail)
+	params := siteapi.SiteIntegrationsDeleteParams{WorkspaceID: eid(fixtures.PapermillID), IntegrationID: eid(fixtures.IntegrationCourierPostmarkID)}
+
+	err := pam.SiteIntegrationsDelete(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	kept, err := env.Unscoped.Integration.Get(t.Context(), fixtures.IntegrationCourierPostmarkID)
+	require.NoError(t, err)
+	assert.Nil(t, kept.DiscardedAt)
+}
+
+// Deleting the default leaves its Channel with no default until someone picks one.
+func TestSiteIntegrationsDeletingTheDefaultLeavesTheChannelWithout(t *testing.T) {
+	env := testhelper.Setup(t)
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsDeleteParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierDefaultID)}
+
+	err := cora.SiteIntegrationsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	deleted, err := env.Unscoped.Integration.Get(t.Context(), fixtures.IntegrationCourierDefaultID)
+	require.NoError(t, err)
+	assert.False(t, deleted.IsDefault)
+	defaults := courierEmailDefaults(t, env)
+	assert.Empty(t, defaults)
+}
+
+// A deleted Integration is read, never changed (ADR 0100).
+func TestSiteIntegrationsDeletedOneIsReadOnly(t *testing.T) {
+	workspace, id := eid(fixtures.CourierID), eid(fixtures.IntegrationCourierDeletedID)
+	for name, change := range map[string]func(context.Context, *siteapi.Client) error{
+		"rename": func(ctx context.Context, c *siteapi.Client) error {
+			_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName("Renamed")}, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: id})
+			return err
+		},
+		"make the default": func(ctx context.Context, c *siteapi.Client) error {
+			_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(true)}, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: id})
+			return err
+		},
+		"rotate the key": func(ctx context.Context, c *siteapi.Client) error {
+			_, err := c.SiteIntegrationsCreateKeyRotation(ctx, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: workspace, IntegrationID: id})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+
+			err := change(t.Context(), cora)
+
+			testhelper.SiteRefusal(t, err, http.StatusNotFound)
+			stored, err := env.Unscoped.Integration.Get(t.Context(), fixtures.IntegrationCourierDeletedID)
+			require.NoError(t, err)
+			assert.Equal(t, fixtures.IntegrationCourierDeletedName, stored.Name)
+			assert.False(t, stored.IsDefault)
+			assert.Equal(t, fixtures.IntegrationCourierDeletedIngestKey, stored.IngestKey)
+		})
+	}
+}
+
+// A sent Broadcast's report keeps naming the Integration it went through after that Integration
+// is deleted.
+func TestSiteSentBroadcastStillNamesItsDeletedIntegration(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastSentViaArchivedIntegrationID)}
+
+	broadcast, err := john.SiteEmailBroadcastsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewNilEntityID(eid(fixtures.IntegrationAcmeArchivedID)), broadcast.IntegrationID)
+}
+
+// An empty stored definition means no Steps to Publish, Needs attention and removal alike: the
+// Automation can be published, needs no attention and does not hold the disabled Integration, which
+// it does not name. Publish judges only a version it makes live, so the empty one here is a draft.
+func TestAnEmptyStoredDefinitionPublishes(t *testing.T) {
+	env := testhelper.Setup(t)
+	dora := env.SiteActor(t, fixtures.DrafteryOwnerDoraEmail)
+	params := siteapi.SiteAutomationsPublishParams{WorkspaceID: eid(fixtures.DrafteryID), AutomationID: eid(fixtures.AutomationDrafteryOnConfirmedID)}
+	revision := env.AutomationRevision(t.Context(), t, fixtures.AutomationDrafteryOnConfirmedID)
+	form := &siteapi.RevisionInput{Revision: siteapi.Revision(revision)}
+
+	published, err := dora.SiteAutomationsPublish(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, eid(fixtures.AutomationDrafteryOnConfirmedID), published.ID)
+	stored, err := env.Unscoped.Automation.Get(t.Context(), fixtures.AutomationDrafteryOnConfirmedID)
+	require.NoError(t, err)
+	assert.Equal(t, definitionstate.ActivityStateActive, stored.ActivityState)
+	version, err := env.Unscoped.AutomationVersion.Get(t.Context(), fixtures.AutomationDrafteryOnConfirmedVersionID)
+	require.NoError(t, err)
+	assert.Equal(t, definitionstate.PublicationStateLive, version.PublicationState)
+}
+
+func TestAnEmptyStoredDefinitionNeedsNoAttention(t *testing.T) {
+	env := testhelper.Setup(t)
+	mona := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.MeridianID)}
+
+	attention, err := mona.SiteAttentionGet(t.Context(), params)
+
+	require.NoError(t, err)
+	_, needsAttention := testhelper.AttentionItemAbout(attention.Items, siteapi.AttentionKindAutomationCannotSend, fixtures.AutomationMeridianEmptyID)
+	assert.False(t, needsAttention)
+}
+
+func TestAnEmptyStoredDefinitionHoldsNoIntegration(t *testing.T) {
+	env := testhelper.Setup(t)
+	mona := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
+	params := siteapi.SiteIntegrationsDeleteParams{WorkspaceID: eid(fixtures.MeridianID), IntegrationID: eid(fixtures.IntegrationMeridianDisabledID)}
+
+	err := mona.SiteIntegrationsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	deleted, err := env.Unscoped.Integration.Get(t.Context(), fixtures.IntegrationMeridianDisabledID)
 	require.NoError(t, err)
 	assert.NotNil(t, deleted.DiscardedAt)
 }

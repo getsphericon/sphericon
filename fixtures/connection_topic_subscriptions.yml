@@ -386,3 +386,31 @@
   callback_url: 'https://app.example.com/hooks/connections/omik_test_connection3202304'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4100000 # fixture: TopicSubscriptionTakingsStore
+  workspace_id: 4100005
+  connection_id: 4100000
+  topic_id: orders
+  display_name: Orders
+  desired_active: true
+  active: true
+  subscription_state: active
+  registered_at: '2026-01-01 00:00:00'
+  reapply_at: '2100-01-01 00:00:00'
+  callback_key: omik_test_connection4100000
+  callback_url: 'https://app.example.com/hooks/connections/omik_test_connection4100000'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100002 # fixture: TopicSubscriptionTakingsLinked
+  workspace_id: 4100006
+  connection_id: 4100002
+  topic_id: orders
+  display_name: Orders
+  desired_active: true
+  active: true
+  subscription_state: active
+  registered_at: '2026-01-01 00:00:00'
+  reapply_at: '2100-01-01 00:00:00'
+  callback_key: omik_test_connection4100002
+  callback_url: 'https://app.example.com/hooks/connections/omik_test_connection4100002'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

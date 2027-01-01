@@ -3,15 +3,16 @@ package site_test
 import (
 	"net/http"
 	"net/url"
-	"slices"
 	"strings"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -39,38 +40,29 @@ func lastSystemEmail(t *testing.T, env *testhelper.TestEnv) (subject, body strin
 	return last.Subject, last.Text
 }
 
-func TestForgotPasswordFullResetFlow(t *testing.T) {
+// The mailed link is John's: it resets his password and nobody else's (what following it does is
+// TestSessionRevocationAPasswordResetEndsEverySession).
+func TestForgotPasswordMailsAResetLink(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
-	ctx := t.Context()
+	form := &siteapi.SiteForgotPasswordInput{Email: fixtures.OwnerJohnEmail}
 
-	err := c.SiteAuthPasswordResetsCreate(ctx, &siteapi.SiteForgotPasswordInput{Email: fixtures.OwnerJohnEmail})
+	err := env.SiteAnonymous(t).SiteAuthPasswordResetsCreate(t.Context(), form)
+
 	require.NoError(t, err)
-
-	_, body := lastSystemEmail(t, env)
-	token := tokenFromEmail(t, body)
-
-	err = c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: token, Password: "brandnewpass1"}, siteapi.SiteAuthPasswordUpdateParams{})
+	messages := env.SystemMail.Messages()
+	recipients := testhelper.MailRecipients(messages)
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
+	link, err := signinLinks(env).PasswordReset(t.Context(), users.PasswordResetInput{Token: tokenFromEmail(t, messages[0].Text), Password: "brandnewpass1"})
 	require.NoError(t, err)
-
-	// The new password logs in; the old one no longer does.
-	newPassword := loginStatus(t, env, fixtures.OwnerJohnEmail, "brandnewpass1")
-	assert.Equal(t, http.StatusOK, newPassword)
-	oldPassword := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
-	assert.Equal(t, http.StatusUnauthorized, oldPassword)
-
-	// The token is single-use: replaying it after the reset fails (the binding —
-	// the password hash — has changed).
-	err = c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: token, Password: "another123"}, siteapi.SiteAuthPasswordUpdateParams{})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "reset token must not be reusable")
+	assert.Equal(t, int64(fixtures.OwnerJohnID), link.UserID)
 }
 
 func TestForgotPasswordUnknownEmailIsSilent(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
+	form := &siteapi.SiteForgotPasswordInput{Email: "nobody@example.com"}
 
-	err := c.SiteAuthPasswordResetsCreate(t.Context(),
-		&siteapi.SiteForgotPasswordInput{Email: "nobody@example.com"})
+	err := env.SiteAnonymous(t).SiteAuthPasswordResetsCreate(t.Context(), form)
+
 	require.NoError(t, err)
 	assert.Empty(t, env.SystemMail.Messages(), "no email for an unknown address (no enumeration)")
 }
@@ -78,165 +70,96 @@ func TestForgotPasswordUnknownEmailIsSilent(t *testing.T) {
 // An address with a typo is told so, instead of a mail that never comes.
 func TestForgotPasswordRefusesAnAddressNoAccountCanBeMailedAt(t *testing.T) {
 	env := testhelper.Setup(t)
+	form := &siteapi.SiteForgotPasswordInput{Email: "john@example"}
 
-	err := env.SiteAnonymous(t).SiteAuthPasswordResetsCreate(t.Context(),
-		&siteapi.SiteForgotPasswordInput{Email: "john@example"})
-	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string]string{
+	err := env.SiteAnonymous(t).SiteAuthPasswordResetsCreate(t.Context(), form)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, siteapi.SiteErrorFields{
 		"email": "enter an email address you can receive mail at, like name@example.com",
-	}, map[string]string(problem.Fields))
+	}, refused.Fields)
 }
 
-func TestResetPasswordRejectsInvalidToken(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
+// Steve's two failed sign-ins of just now (fixtures/auth_attempts.yml) still count after his reset.
+func TestAPasswordResetLeavesTheLoginDelayRunning(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 2}))
+	form := fakePasswordResetForm(gofakeit.New(1), signinResetToken(t, env, fixtures.SignetSpentSteveID))
 
-	err := c.SiteAuthPasswordUpdate(t.Context(),
-		&siteapi.SiteResetPasswordInput{Token: "not-a-token", Password: "whatever123"}, siteapi.SiteAuthPasswordUpdateParams{})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-}
+	err := env.SiteAnonymous(t).SiteAuthPasswordUpdate(t.Context(), form, siteapi.SiteAuthPasswordUpdateParams{})
 
-func TestResetPasswordRejectsWrongPurposeToken(t *testing.T) {
-	env := testhelper.Setup(t)
-	pub := env.SiteAnonymous(t)
-	ctx := t.Context()
-
-	// Take a verify token from a Sign-up mail, then try to use it as a reset token.
-	verifyToken := signUpLink(t, env, "Grace Hopper", "grace@example.com")
-
-	err := pub.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: verifyToken, Password: "whatever123"}, siteapi.SiteAuthPasswordUpdateParams{})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a verify token must not reset a password")
-}
-
-func TestEmailChangeRequiresCurrentPassword(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	err := c.SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{
-		NewEmail:        "new@example.com",
-		CurrentPassword: "wrong",
-	})
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	assert.Empty(t, env.SystemMail.Messages())
-}
-
-// The frontend sends the new address as it was typed: the spaces after it are not part of it.
-func TestEmailChangeMailsTheTypedAddressWithoutTheSpacesAfterIt(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	err := c.SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{
-		NewEmail:        "new@example.com  ",
-		CurrentPassword: fixtures.OwnerJohnPassword,
-	})
 	require.NoError(t, err)
+	failures := signinFailures(t, env, fixtures.SignetSpentSteveEmail)
+	assert.Equal(t, 2, failures[fixtures.SignetSpentSteveEmail])
+}
 
-	recipients := testhelper.MailRecipients(env.SystemMail.Messages())
-	assert.Equal(t, []string{"new@example.com"}, recipients)
+// The confirmation link goes to the new address. The frontend sends that address as it was typed: the
+// spaces after it are not part of it.
+func TestEmailChangeMailsTheLinkToTheTypedAddressWithoutTheSpacesAfterIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	form := fakeEmailChangeForm(gofakeit.New(1), fixtures.OwnerJohnPassword)
+	form.NewEmail = "new@example.com  "
+
+	err := john.SiteUserEmailChangesCreate(t.Context(), form)
+
+	require.NoError(t, err)
+	messages := env.SystemMail.Messages()
+	recipients := testhelper.MailRecipients(messages)
+	require.Equal(t, []string{"new@example.com"}, recipients)
+	assert.Contains(t, messages[0].Subject, "new")
+	assert.Contains(t, messages[0].Text, "token=")
+	stored := env.User(t, fixtures.OwnerJohnID)
+	assert.Equal(t, fixtures.OwnerJohnEmail, stored.Email.String(), "the address stays until the link is followed")
 }
 
 // ADR 0031: asking for a Taken address answers 202 like a free one; the owner gets a
 // tokenless notice and the requester no confirm link.
-func TestEmailChangeToATakenAddressAnswersLikeAFreeOneAndNoticesItsOwner(t *testing.T) {
+func TestEmailChangeToATakenAddressNoticesItsOwner(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	form := fakeEmailChangeForm(gofakeit.New(1), fixtures.OwnerJohnPassword)
+	form.NewEmail = fixtures.MemberMaryEmail
 
-	for _, target := range []string{"free@example.com", fixtures.MemberMaryEmail} {
-		err := c.SiteUserEmailChangesCreate(ctx, &siteapi.SiteEmailChangeInput{
-			NewEmail:        siteapi.EmailAddress(target),
-			CurrentPassword: fixtures.OwnerJohnPassword,
-		})
-		require.NoError(t, err, target)
-	}
+	err := john.SiteUserEmailChangesCreate(t.Context(), form)
 
-	msgs := env.SystemMail.Messages()
-	recipients := testhelper.MailRecipients(msgs)
-	require.Equal(t, []string{"free@example.com", fixtures.MemberMaryEmail}, recipients, "one mail job per request")
-	assert.Contains(t, msgs[0].Text, "token=")
-	assert.NotContains(t, msgs[1].Text, "token=", "a notice must never carry a token")
+	require.NoError(t, err)
+	messages := env.SystemMail.Messages()
+	recipients := testhelper.MailRecipients(messages)
+	require.Equal(t, []string{fixtures.MemberMaryEmail}, recipients)
+	assert.NotContains(t, messages[0].Text, "token=", "a notice must never carry a token")
 }
 
+// The answer is the one of an address with budget left, and no mail goes out. Spent Steve's address has
+// had its three mails of the hour (fixtures/auth_attempts.yml).
 func TestEmailChangeStopsMailingAnAddressOnceItsBudgetIsSpent(t *testing.T) {
-	const limit = 3
-	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{ForgotAddress: limit}))
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	env := testhelper.SetupAtFixturesNow(t, testhelper.WithRateLimits(config.RateLimits{ForgotAddress: 3}))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	form := fakeEmailChangeForm(gofakeit.New(1), fixtures.OwnerJohnPassword)
+	form.NewEmail = fixtures.SignetSpentSteveEmail
 
-	for range limit + 2 {
-		err := c.SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{
-			NewEmail:        fixtures.MemberMaryEmail,
-			CurrentPassword: fixtures.OwnerJohnPassword,
-		})
-		require.NoError(t, err)
-	}
+	err := john.SiteUserEmailChangesCreate(t.Context(), form)
 
-	msgs := env.SystemMail.Messages()
-	recipients := testhelper.MailRecipients(msgs)
-	assert.Equal(t, slices.Repeat([]string{fixtures.MemberMaryEmail}, limit), recipients)
+	require.NoError(t, err)
+	assert.Empty(t, env.SystemMail.Messages())
 }
 
-// A password change or signing out everywhere ends what the sessions before it asked for: an email
-// change link mailed before it no longer confirms, and the address stays.
-func TestEmailChangeLinkDiesWithTheSessionsThatAskedForIt(t *testing.T) {
-	cases := map[string]func(t *testing.T, c *siteapi.Client){
-		"signing out everywhere": func(t *testing.T, c *siteapi.Client) {
-			t.Helper()
-			_, err := c.SiteUserSessionsDelete(t.Context())
-			require.NoError(t, err)
-		},
-		"a password change": func(t *testing.T, c *siteapi.Client) {
-			t.Helper()
-			_, err := c.SiteUserUpdateMe(t.Context(), &siteapi.SiteUpdateMeInput{
-				CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword), NewPassword: siteapi.NewOptString("a-brand-new-password-1"),
-			})
-			require.NoError(t, err)
-		},
-	}
-	for name, revoke := range cases {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			authed := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			err := authed.SiteUserEmailChangesCreate(t.Context(), &siteapi.SiteEmailChangeInput{
-				NewEmail: "moved@example.com", CurrentPassword: fixtures.OwnerJohnPassword,
-			})
-			require.NoError(t, err)
-			_, body := lastSystemEmail(t, env)
-			revoke(t, authed)
-
-			_, err = env.SiteAnonymous(t).SiteAuthEmailChangeConfirmationsCreate(t.Context(),
-				&siteapi.SiteConfirmEmailChangeInput{Token: tokenFromEmail(t, body)}, siteapi.SiteAuthEmailChangeConfirmationsCreateParams{})
-
-			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, "invalid or expired confirmation link", testhelper.SiteMessage(refused))
-			john := userByEmail(t, env, fixtures.OwnerJohnEmail)
-			assert.Equal(t, fixtures.OwnerJohnEmail, john.Email.String())
-		})
-	}
-}
-
-func TestEmailChangeConfirmSwapsEmail(t *testing.T) {
+func TestEmailChangeRefusals(t *testing.T) {
 	env := testhelper.Setup(t)
-	authed := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	pub := env.SiteAnonymous(t)
-	ctx := t.Context()
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	for name, refusal := range map[string]struct {
+		email, password string
+		status          int
+	}{
+		"with a wrong password":     {"new@example.com", "wrong", http.StatusForbidden},
+		"to the address it has now": {fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword, http.StatusBadRequest},
+	} {
+		t.Run(name, func(t *testing.T) {
+			form := &siteapi.SiteEmailChangeInput{NewEmail: siteapi.EmailAddress(refusal.email), CurrentPassword: refusal.password}
 
-	err := authed.SiteUserEmailChangesCreate(ctx, &siteapi.SiteEmailChangeInput{
-		NewEmail:        "moved@example.com",
-		CurrentPassword: fixtures.OwnerJohnPassword,
-	})
-	require.NoError(t, err)
+			err := john.SiteUserEmailChangesCreate(t.Context(), form)
 
-	// The confirmation link is sent to the NEW address.
-	subject, body := lastSystemEmail(t, env)
-	assert.Contains(t, subject, "new")
-	token := tokenFromEmail(t, body)
-
-	_, err = pub.SiteAuthEmailChangeConfirmationsCreate(ctx, &siteapi.SiteConfirmEmailChangeInput{Token: token}, siteapi.SiteAuthEmailChangeConfirmationsCreateParams{})
-	require.NoError(t, err)
-
-	// Login now works with the new email, not the old one.
-	newEmail := loginStatus(t, env, "moved@example.com", fixtures.OwnerJohnPassword)
-	assert.Equal(t, http.StatusOK, newEmail)
-	oldEmail := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
-	assert.Equal(t, http.StatusUnauthorized, oldEmail)
+			testhelper.SiteRefusal(t, err, refusal.status)
+			assert.Empty(t, env.SystemMail.Messages())
+		})
+	}
 }

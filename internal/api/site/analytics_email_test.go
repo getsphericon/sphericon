@@ -18,14 +18,14 @@ import (
 // in New York has three Broadcast emails, one opened and clicked (outbound_messages.yml).
 func TestSiteAnalyticsEmailMapsTheModule(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC) }))
-	c := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	gus := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	params := siteapi.SiteAnalyticsEmailReportParams{
+		WorkspaceID: eid(fixtures.GothamID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+	}
 
-	report, err := c.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GothamID),
-		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
-	})
+	report, err := gus.SiteAnalyticsEmailReport(t.Context(), params)
+
 	require.NoError(t, err)
-
 	low := siteapi.FigureConfidenceLow
 	assert.Equal(t, siteapi.SiteAnalyticsEmailPeriod{
 		From: "2026-03-08", To: "2026-03-14",
@@ -44,35 +44,27 @@ func TestSiteAnalyticsEmailMapsTheModule(t *testing.T) {
 	assert.NotContains(t, keys, "eventsRetentionDays", "every Event is kept (ADR 0215)")
 }
 
+// Read on 16 July 2026, Gotham's week in New York has two human opens, both of Tuesday between 22:00 and 23:00, and a
+// machine one that is not counted (events.yml). A cell per ISO weekday and hour, Monday midnight first.
 func TestSiteAnalyticsOpensByHourMapsTheModule(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return time.Date(2026, 7, 16, 12, 0, 0, 0, time.UTC) }))
+	gus := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	params := siteapi.SiteAnalyticsOpensByHourParams{WorkspaceID: eid(fixtures.GothamID)}
 
-	res, err := c.SiteAnalyticsOpensByHour(t.Context(), siteapi.SiteAnalyticsOpensByHourParams{WorkspaceID: acme()})
+	report, err := gus.SiteAnalyticsOpensByHour(t.Context(), params)
+
 	require.NoError(t, err)
-	report := res
-
-	slots := lo.Map(report.Cells, func(cell siteapi.SiteAnalyticsOpensCell, _ int) [2]int32 { return [2]int32{cell.Weekday, cell.Hour} })
-	assert.Equal(t, everyWeekHour(), slots, "one cell per ISO weekday and hour, Monday midnight first")
-	var sum int32
-	for _, cell := range report.Cells {
-		assert.Equal(t, siteapi.FigureConfidenceLow, cell.Opens.Confidence)
-		sum += cell.Opens.Value
-	}
-	assert.Equal(t, siteapi.FigureConfidenceLow, report.Opens.Confidence)
-	assert.Equal(t, report.Opens.Value, sum)
-}
-
-// everyWeekHour is each ISO weekday and hour of a week, Monday midnight first: the cells of the
-// Opens by hour report.
-func everyWeekHour() [][2]int32 {
-	slots := make([][2]int32, 0, 7*24)
-	for weekday := int32(1); weekday <= 7; weekday++ {
-		for hour := range int32(24) {
-			slots = append(slots, [2]int32{weekday, hour})
-		}
-	}
-	return slots
+	low := siteapi.FigureConfidenceLow
+	assert.Equal(t, siteapi.OpenCount{Value: 2, Confidence: low}, report.Opens)
+	cells := lo.FlatMap(lo.RangeFrom[int32](1, 7), func(weekday int32, _ int) []siteapi.SiteAnalyticsOpensCell {
+		return lo.Map(lo.RangeFrom[int32](0, 24), func(hour int32, _ int) siteapi.SiteAnalyticsOpensCell {
+			return siteapi.SiteAnalyticsOpensCell{
+				Weekday: weekday, Hour: hour,
+				Opens: siteapi.OpenCount{Value: lo.Ternary[int32](weekday == 2 && hour == 22, 2, 0), Confidence: low},
+			}
+		})
+	})
+	assert.Equal(t, cells, report.Cells)
 }
 
 // Every Event is kept (ADR 0215), so the machine opens of the current period and of the previous
@@ -81,9 +73,10 @@ func TestTheEmailReportsMachineOpensAreKnownForBothPeriods(t *testing.T) {
 	now := time.Date(2026, 3, 14, 5, 0, 0, 0, time.UTC)
 	zero := siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
-	client := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	gus := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	params := siteapi.SiteAnalyticsEmailReportParams{WorkspaceID: eid(fixtures.GothamID)}
 
-	report, err := client.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GothamID)})
+	report, err := gus.SiteAnalyticsEmailReport(t.Context(), params)
 
 	require.NoError(t, err)
 	assert.Equal(t, zero, report.Current.MachineOpened)
@@ -95,14 +88,14 @@ func TestTheEmailReportsMachineOpensAreKnownForBothPeriods(t *testing.T) {
 // rather than null, for it and the period before.
 func TestTheEmailReportsMachineOpensAreKnownForAPeriodStarting500DaysAgo(t *testing.T) {
 	env := testhelper.SetupAtFixturesDaysAgo(t, 494)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteAnalyticsEmailReportParams{
+		WorkspaceID: eid(fixtures.AcmeID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+	}
 
-	report, err := c.SiteAnalyticsEmailReport(t.Context(), siteapi.SiteAnalyticsEmailReportParams{
-		WorkspaceID: acme(),
-		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
-	})
+	report, err := mary.SiteAnalyticsEmailReport(t.Context(), params)
+
 	require.NoError(t, err)
-
 	zero := siteapi.OpenCount{Confidence: siteapi.FigureConfidenceLow}
 	assert.Equal(t, zero, report.Current.MachineOpened)
 	assert.Equal(t, zero, report.Previous.MachineOpened)

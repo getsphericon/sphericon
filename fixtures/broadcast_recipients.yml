@@ -3635,3 +3635,13 @@
   workspace_id: 3400000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Courier: still deferred when its Broadcast was cancelled.
+- id: 3900100
+  broadcast_id: 3900100
+  contact_id: 3900100
+  workspace_id: 3900100
+  deferred_until: '{{hoursAhead 1}}'
+  deferral_cause: send_cap
+  deferred_since: '{{daysAgo 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

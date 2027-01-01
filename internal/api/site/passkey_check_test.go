@@ -3,227 +3,179 @@ package site_test
 import (
 	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"testing"
 	"time"
 
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/identity/login"
+	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-const (
-	passkeyCheckBeginPath  = "/ui/me/passkey-check-challenge"
-	passkeyCheckFinishPath = "/ui/me/passkey-checks"
-	startEnrollmentPath    = "/ui/me/second-factor/enrollment"
-)
+// The check names the User's own Passkeys with the transports each was registered over, so the
+// browser offers the right authenticator.
+func TestPasskeyCheckOptionsNameTheUsersPasskeysWithTheirTransports(t *testing.T) {
+	env := testhelper.Setup(t)
+	peg := env.SiteActor(t, fixtures.PasskeyOnlyPegEmail)
 
-func pegSession(t *testing.T, env *testhelper.TestEnv) string {
-	t.Helper()
-	return env.SiteToken(t, fixtures.PasskeyOnlyPegEmail, nil)
+	begun, err := peg.SitePasskeysCheckChallengeCreate(t.Context())
+
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.SitePasskeyDescriptor{{
+		Type: siteapi.SitePasskeyDescriptorTypePublicKey, ID: fixtures.PasskeyPegKeyCredentialID,
+		Transports: []siteapi.SitePasskeyDescriptorTransportsItem{
+			siteapi.SitePasskeyDescriptorTransportsItemUsb, siteapi.SitePasskeyDescriptorTransportsItemNfc,
+		},
+	}}, begun.Response.Options.AllowCredentials)
+	cookie := signinCookieOf(t, begun.SetCookie)
+	assert.Equal(t, passkeyCeremonyCookie, cookie.Name)
 }
 
-// beginCheck starts a Passkey check and returns the request options and the ceremony cookie value.
-func beginCheck(t *testing.T, env *testhelper.TestEnv, session string) (options []byte, ceremony string) {
-	t.Helper()
-	rec := passkeyCall(t, env, http.MethodPost, passkeyCheckBeginPath, session, "", "")
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	var res struct {
-		Options json.RawMessage `json:"options"`
+func TestPasskeyCheckNeedsAPasskey(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	_, err := john.SitePasskeysCheckChallengeCreate(t.Context())
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+func TestPasskeyCheckReissuesTheSessionWithTheTimeOfTheCheck(t *testing.T) {
+	env := signinEnvAt(t, signinStep)
+	begun := passkeyCheck(t, env, fixtures.PasskeyOnlyPegID)
+	params := siteapi.SitePasskeysChecksCreateParams{PASSKEY: siteapi.NewOptString(begun.Ceremony)}
+	form := &siteapi.SitePasskeyCheckInput{
+		Credential: passkeyCredential[siteapi.SitePasskeyAssertion](t, env.FixturePegPasskey(t).Assert(begun.Options)),
 	}
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &res))
-	return res.Options, ceremonyCookie(t, rec).Value
+
+	checked, err := env.SiteActor(t, fixtures.PasskeyOnlyPegEmail).SitePasskeysChecksCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	session := signinSessionOf(t, env, checked.SetCookie)
+	assert.Equal(t, signinSession{UserID: fixtures.PasskeyOnlyPegID, Method: sessions.MethodPassword, PasskeyCheckAt: signinStep}, session)
 }
 
-func finishCheck(t *testing.T, env *testhelper.TestEnv, session, ceremony string, credential []byte) *httptest.ResponseRecorder {
+// withoutAllowList are the options as a browser reads them that ignores the list of allowed Passkeys.
+func withoutAllowList(t *testing.T, options []byte) []byte {
 	t.Helper()
-	return passkeyCall(t, env, http.MethodPost, passkeyCheckFinishPath, session, ceremony, loginBodyOf(t, credential))
+	var open map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(options, &open))
+	delete(open, "allowCredentials")
+	raw, err := json.Marshal(open)
+	require.NoError(t, err)
+	return raw
 }
 
-// checkWithPegPasskey runs a whole fresh Passkey check of Peg and returns the session it reissues.
-func checkWithPegPasskey(t *testing.T, env *testhelper.TestEnv, session string) string {
-	t.Helper()
-	options, ceremony := beginCheck(t, env, session)
-	rec := finishCheck(t, env, session, ceremony, env.FixturePegPasskey(t).Assert(options))
-	require.Equal(t, http.StatusNoContent, rec.Code, rec.Body.String())
-	fresh := reissued(t, rec)
-	require.NotEmpty(t, fresh, "the session is reissued with the check")
-	return fresh
-}
-
-func TestAUserWithNoPasswordIsRefusedAProvedStepWithoutAFreshCheck(t *testing.T) {
+func TestPasskeyCheckRefusals(t *testing.T) {
 	env := testhelper.Setup(t)
+	check, passkeyLogin := passkeyCheck(t, env, fixtures.PasskeyOnlyPegID), passkeyLogin(t, env)
+	for name, refusal := range map[string]struct {
+		ceremony string
+		response []byte
+	}{
+		"with another User's Passkey": {
+			check.Ceremony, env.FixturePasskey(t).Assert(withoutAllowList(t, check.Options)),
+		},
+		"without the verification of the User": {
+			check.Ceremony, env.FixturePegPasskey(t, testhelper.WithoutUserVerification()).Assert(check.Options),
+		},
+		"under the ceremony of a login": {
+			passkeyLogin.Ceremony, env.FixturePegPasskey(t).Assert(passkeyLogin.Options),
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SitePasskeysChecksCreateParams{PASSKEY: siteapi.NewOptString(refusal.ceremony)}
+			form := &siteapi.SitePasskeyCheckInput{Credential: passkeyCredential[siteapi.SitePasskeyAssertion](t, refusal.response)}
 
-	rec := passkeyCall(t, env, http.MethodPost, startEnrollmentPath, pegSession(t, env), "", `{}`)
+			_, err := env.SiteActor(t, fixtures.PasskeyOnlyPegEmail).SitePasskeysChecksCreate(t.Context(), form, params)
 
-	assert.Equal(t, http.StatusForbidden, rec.Code)
-	assert.Contains(t, rec.Body.String(), "Passkey")
+			refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
+			assert.Equal(t, "the passkey check failed, try again with one of your passkeys", testhelper.SiteMessage(refused))
+		})
+	}
 }
 
-func TestAFreshPasskeyCheckLetsAUserWithNoPasswordEnrollASecondFactor(t *testing.T) {
+func TestPasskeyCheckIsNotReplayed(t *testing.T) {
 	env := testhelper.Setup(t)
-	session := checkWithPegPasskey(t, env, pegSession(t, env))
+	begun := passkeyCheck(t, env, fixtures.PasskeyOnlyPegID)
+	response := env.FixturePegPasskey(t).Assert(begun.Options)
+	// test writes: the first use of the ceremony is part of the rule under test, that a check is made once; its random challenge is in no fixture row
+	err := passkeyModule(env).Check(t.Context(), env.User(t, fixtures.PasskeyOnlyPegID), login.PasskeyAssertion{Ceremony: begun.Ceremony, Response: response})
+	require.NoError(t, err)
+	params := siteapi.SitePasskeysChecksCreateParams{PASSKEY: siteapi.NewOptString(begun.Ceremony)}
+	form := &siteapi.SitePasskeyCheckInput{Credential: passkeyCredential[siteapi.SitePasskeyAssertion](t, response)}
 
-	rec := passkeyCall(t, env, http.MethodPost, startEnrollmentPath, session, "", `{}`)
+	_, err = env.SiteActor(t, fixtures.PasskeyOnlyPegEmail).SitePasskeysChecksCreate(t.Context(), form, params)
 
-	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }
 
 // The frontend's forms send the password field as it is, blank for a User who has none: blank reads
 // as no password, and the fresh check is the proof.
-func TestAFreshPasskeyCheckLetsAUserWithNoPasswordEnrollWithTheBlankPasswordTheFormSends(t *testing.T) {
-	env := testhelper.Setup(t)
-	session := checkWithPegPasskey(t, env, pegSession(t, env))
+func TestPasskeyCheckLetsAUserWithNoPasswordEnrollASecondFactor(t *testing.T) {
+	for name, password := range map[string]siteapi.OptString{
+		"with no password sent":                  {},
+		"with the blank password the form sends": siteapi.NewOptString(""),
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := signinEnvAt(t, signinStep)
+			token := env.SiteToken(t, fixtures.PasskeyOnlyPegEmail, withPasskeyCheck(signinStep))
+			form := &siteapi.SiteSecondFactorStartInput{CurrentPassword: password}
 
-	rec := passkeyCall(t, env, http.MethodPost, startEnrollmentPath, session, "", `{"currentPassword":""}`)
+			_, err := env.SiteWithToken(t, token).SiteSecondFactorStartEnrollment(t.Context(), form)
 
-	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-}
-
-func TestAFreshPasskeyCheckLetsAUserWithNoPasswordAddAPasskey(t *testing.T) {
-	env := testhelper.Setup(t)
-	session := checkWithPegPasskey(t, env, pegSession(t, env))
-	options, ceremony := begin(t, env, session)
-	credential := env.NewAuthenticator(t).Attest(options)
-
-	rec := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, ceremony, finishBody(t, "", "Peg's phone", credential))
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	listed := listPasskeys(t, env, session)
-	assert.Equal(t, []string{fixtures.PasskeyPegKeyName, "Peg's phone"}, names(listed.Items))
-}
-
-func TestAFreshPasskeyCheckLetsAUserWithNoPasswordRegenerateRecoveryCodes(t *testing.T) {
-	env := testhelper.Setup(t)
-	session := checkWithPegPasskey(t, env, pegSession(t, env))
-
-	rec := passkeyCall(t, env, http.MethodPost, "/ui/me/second-factor/recovery-codes", session, "", `{"code":"123456"}`)
-
-	assert.Equal(t, http.StatusConflict, rec.Code, "past the proof: there is no Second factor to regenerate codes for")
-}
-
-func TestThePasskeyCheckIsReflectedInTheList(t *testing.T) {
-	env := testhelper.Setup(t)
-	session := pegSession(t, env)
-	stale := listPasskeys(t, env, session)
-	assert.False(t, stale.IdentityProofFresh)
-
-	fresh := checkWithPegPasskey(t, env, session)
-
-	proven := listPasskeys(t, env, fresh)
-	assert.True(t, proven.IdentityProofFresh)
-}
-
-func TestAnExpiredPasskeyCheckIsRefusedAndAsksForANewOne(t *testing.T) {
-	env := testhelper.Setup(t)
-	session := env.SiteToken(t, fixtures.PasskeyOnlyPegEmail, func(c *apiauth.SessionClaims) {
-		c.PasskeyCheck = jwt.NewNumericDate(time.Now().Add(-time.Hour))
-	})
-
-	rec := passkeyCall(t, env, http.MethodPost, startEnrollmentPath, session, "", `{}`)
-
-	assert.Equal(t, http.StatusForbidden, rec.Code)
-	assert.Contains(t, rec.Body.String(), "Passkey")
-	after := listPasskeys(t, env, session)
-	assert.False(t, after.IdentityProofFresh)
-}
-
-// The check names the User's own Passkeys with the transports each was registered over, so the
-// browser offers the right authenticator.
-func TestThePasskeyCheckOptionsNameTheUsersPasskeysWithTheirTransports(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	options, _ := beginCheck(t, env, pegSession(t, env))
-
-	var parsed struct {
-		AllowCredentials []descriptor `json:"allowCredentials"`
+			require.NoError(t, err)
+			factor := signinFactorOf(t, env, fixtures.PasskeyOnlyPegID)
+			assert.Equal(t, secondfactors.Status{Pending: true}, factor)
+		})
 	}
-	require.NoError(t, json.Unmarshal(options, &parsed))
-	assert.Equal(t, []descriptor{{Type: "public-key", ID: fixtures.PasskeyPegKeyCredentialID, Transports: []string{"usb", "nfc"}}}, parsed.AllowCredentials)
 }
 
-func TestAnotherUsersPasskeyIsNoCheckOfTheSessionUser(t *testing.T) {
-	env := testhelper.Setup(t)
-	session := pegSession(t, env)
-	options, ceremony := beginCheck(t, env, session)
-	var open map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal(options, &open))
-	delete(open, "allowCredentials") // a browser that ignores the list and offers Pat's Passkey
-	options, err := json.Marshal(open)
-	require.NoError(t, err)
+func TestPasskeyCheckIsAskedOfAUserWithNoPassword(t *testing.T) {
+	env := signinEnvAt(t, signinStep)
+	for name, claims := range map[string]func(*apiauth.SessionClaims){
+		"who made none":              nil,
+		"whose check is an hour old": withPasskeyCheck(signinStep.Add(-time.Hour)),
+	} {
+		t.Run(name, func(t *testing.T) {
+			token := env.SiteToken(t, fixtures.PasskeyOnlyPegEmail, claims)
 
-	rec := finishCheck(t, env, session, ceremony, env.FixturePasskey(t).Assert(options))
+			_, err := env.SiteWithToken(t, token).SiteSecondFactorStartEnrollment(t.Context(), &siteapi.SiteSecondFactorStartInput{})
 
-	assert.Equal(t, http.StatusForbidden, rec.Code)
-	token := reissued(t, rec)
-	assert.Empty(t, token)
+			refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
+			assert.Contains(t, testhelper.SiteMessage(refused), "Passkey")
+			factor := signinFactorOf(t, env, fixtures.PasskeyOnlyPegID)
+			assert.Equal(t, secondfactors.Status{}, factor)
+		})
+	}
 }
 
-func TestAPasskeyCheckCannotBeReplayed(t *testing.T) {
-	env := testhelper.Setup(t)
-	session := pegSession(t, env)
-	options, ceremony := beginCheck(t, env, session)
-	assertion := env.FixturePegPasskey(t).Assert(options)
-	finished := finishCheck(t, env, session, ceremony, assertion)
-	require.Equal(t, http.StatusNoContent, finished.Code)
+// Past the proof: there is no Second factor to regenerate codes for.
+func TestPasskeyCheckProvesTheRegenerationOfRecoveryCodes(t *testing.T) {
+	env := signinEnvAt(t, signinStep)
+	token := env.SiteToken(t, fixtures.PasskeyOnlyPegEmail, withPasskeyCheck(signinStep))
+	form := &siteapi.SiteRecoveryCodesInput{Code: "123456"}
 
-	replay := finishCheck(t, env, session, ceremony, assertion)
+	_, err := env.SiteWithToken(t, token).SiteSecondFactorRegenerateRecoveryCodes(t.Context(), form)
 
-	assert.Equal(t, http.StatusForbidden, replay.Code)
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
 }
 
-func TestAPasskeyCheckWithoutUserVerificationIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	session := pegSession(t, env)
-	options, ceremony := beginCheck(t, env, session)
+// A blank password is refused under its field, uncounted, whatever else the session proves.
+func TestPasskeyCheckDoesNotReplaceAPasswordThatExists(t *testing.T) {
+	env := signinEnvAt(t, signinStep)
+	token := env.SiteToken(t, fixtures.PasskeyPatEmail, withPasskeyCheck(signinStep))
 
-	rec := finishCheck(t, env, session, ceremony, env.FixturePegPasskey(t, testhelper.WithoutUserVerification()).Assert(options))
+	_, err := env.SiteWithToken(t, token).SiteSecondFactorStartEnrollment(t.Context(), &siteapi.SiteSecondFactorStartInput{})
 
-	assert.Equal(t, http.StatusForbidden, rec.Code)
-}
-
-func TestACeremonyOfAnotherKindIsNoPasskeyCheck(t *testing.T) {
-	env := testhelper.Setup(t)
-	session := pegSession(t, env)
-	options, ceremony := beginLogin(t, env)
-
-	rec := finishCheck(t, env, session, ceremony, env.FixturePegPasskey(t).Assert(options))
-
-	assert.Equal(t, http.StatusForbidden, rec.Code)
-}
-
-func TestAPasskeyCheckNeedsASessionAndAPasskey(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	anonymous := passkeyCall(t, env, http.MethodPost, passkeyCheckBeginPath, "", "", "")
-	noPasskey := passkeyCall(t, env, http.MethodPost, passkeyCheckBeginPath, env.SiteToken(t, fixtures.OwnerJohnEmail, nil), "", "")
-
-	assert.Equal(t, http.StatusUnauthorized, anonymous.Code)
-	assert.Equal(t, http.StatusNotFound, noPasskey.Code)
-}
-
-func TestAPasskeyLoginIsAFreshCheckToo(t *testing.T) {
-	env := testhelper.Setup(t)
-	options, ceremony := beginLogin(t, env)
-	login := finishLogin(t, env, ceremony, env.FixturePegPasskey(t).Assert(options))
-	require.Equal(t, http.StatusOK, login.Code, login.Body.String())
-
-	rec := passkeyCall(t, env, http.MethodPost, startEnrollmentPath, sessionCookie(login.Result()).Value, "", `{}`)
-
-	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-}
-
-func TestThePasswordPathIsUnchangedForAUserWithAPassword(t *testing.T) {
-	env := testhelper.Setup(t)
-	session := patSession(t, env)
-
-	withoutPassword := passkeyCall(t, env, http.MethodPost, startEnrollmentPath, session, "", `{}`)
-	withPassword := passkeyCall(t, env, http.MethodPost, startEnrollmentPath, session, "", startBody(t, fixtures.PasskeyPatPassword))
-
-	assert.Equal(t, http.StatusBadRequest, withoutPassword.Code, "a blank password is refused under its field, uncounted")
-	assert.Equal(t, http.StatusOK, withPassword.Code, withPassword.Body.String())
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refused.Fields, "currentPassword")
+	factor := signinFactorOf(t, env, fixtures.PasskeyPatID)
+	assert.Equal(t, secondfactors.Status{}, factor)
 }

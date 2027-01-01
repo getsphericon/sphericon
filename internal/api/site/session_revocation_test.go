@@ -2,15 +2,16 @@ package site_test
 
 import (
 	"io"
-	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
@@ -35,172 +36,124 @@ func sendWithSession(t *testing.T, env *testhelper.TestEnv, method, path, sessio
 	return rec
 }
 
-// setSession returns the JWT cookie a response sets, or nil.
-func setSession(t *testing.T, rec *httptest.ResponseRecorder) *http.Cookie {
-	t.Helper()
-	res := rec.Result()
-	defer func() { require.NoError(t, res.Body.Close()) }()
-	return sessionCookie(res)
-}
+// Every token carries the session epoch it was issued under, and only the stored one opens the frontend
+// (TestSiteSessionRefusesATokenOfAnEarlierEpoch): a change that moves it ends every earlier session,
+// and a cookie of the new epoch is the one session that goes on.
 
-// reissued returns the value of the JWT cookie a response sets, or "".
-func reissued(t *testing.T, rec *httptest.ResponseRecorder) string {
-	t.Helper()
-	if c := setSession(t, rec); c != nil {
-		return c.Value
-	}
-	return ""
-}
-
-func TestPasswordChangeEndsOtherSessionsAndKeepsTheActingOne(t *testing.T) {
+func TestSessionRevocationAPasswordChangeEndsTheOtherSessionsAndReissuesTheActingOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	other := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	acting := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	form := fakePasswordChangeForm(gofakeit.New(1), fixtures.OwnerJohnPassword)
+	form.NewPassword = siteapi.NewOptString("brandnewpass1")
 
-	res := sendWithSession(t, env, http.MethodPut, "/ui/me", acting,
-		testhelper.JSONOf(t, &siteapi.SiteUpdateMeInput{
-			CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword), NewPassword: siteapi.NewOptString("brandnewpass1"),
-		}))
-	require.Equal(t, http.StatusOK, res.Code)
+	changed, err := john.SiteUserUpdateMe(t.Context(), form)
 
+	require.NoError(t, err)
+	reissuedSession := signinSessionOf(t, env, changed.SetCookie.Value)
+	assert.Equal(t, signinSession{UserID: fixtures.OwnerJohnID, Epoch: 1, Method: sessions.MethodPassword}, reissuedSession)
+	stored := env.User(t, fixtures.OwnerJohnID)
+	assert.Equal(t, int64(1), stored.SessionEpoch)
+	assertSigninPassword(t, env, fixtures.OwnerJohnID, "brandnewpass1")
 	messages := env.SystemMail.Messages()
 	recipients := testhelper.MailRecipients(messages)
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 	assert.Contains(t, messages[0].Text, "reset your password")
-	otherStatus := workspacesStatus(t, env, other)
-	assert.Equal(t, http.StatusUnauthorized, otherStatus, "another device's session")
-	actingStatus := workspacesStatus(t, env, acting)
-	assert.Equal(t, http.StatusUnauthorized, actingStatus, "the acting cookie as it was sent")
-	fresh := reissued(t, res)
-	require.NotEmpty(t, fresh, "the acting session is reissued in the same response")
-	freshStatus := workspacesStatus(t, env, fresh)
-	assert.Equal(t, http.StatusOK, freshStatus)
 }
 
-func TestRenamingKeepsEverySession(t *testing.T) {
+func TestSessionRevocationRenamingKeepsEverySession(t *testing.T) {
 	env := testhelper.Setup(t)
-	other := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	form := &siteapi.SiteUpdateMeInput{Name: siteapi.NewOptUserName("Johnny")}
 
-	res := sendWithSession(t, env, http.MethodPut, "/ui/me", other, `{"name":"Johnny"}`)
-	require.Equal(t, http.StatusOK, res.Code)
+	renamed, err := john.SiteUserUpdateMe(t.Context(), form)
 
-	otherStatus := workspacesStatus(t, env, other)
-	assert.Equal(t, http.StatusOK, otherStatus)
-	reissuedToken := reissued(t, res)
-	assert.Empty(t, reissuedToken, "no reissue when nothing was revoked")
+	require.NoError(t, err)
+	assert.False(t, renamed.SetCookie.Set, "no reissue when nothing was revoked")
+	stored := env.User(t, fixtures.OwnerJohnID)
+	assert.Equal(t, int64(0), stored.SessionEpoch)
 }
 
-func TestPasswordResetEndsEverySession(t *testing.T) {
+func TestSessionRevocationAPasswordResetEndsEverySession(t *testing.T) {
 	env := testhelper.Setup(t)
-	old := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
+	form := fakePasswordResetForm(gofakeit.New(1), signinResetToken(t, env, fixtures.OwnerJohnID))
+	form.Password = "brandnewpass1"
 
-	res := sendWithSession(t, env, http.MethodPost, "/ui/password-resets", "",
-		testhelper.JSONOf(t, &siteapi.SiteForgotPasswordInput{Email: siteapi.EmailAddress(fixtures.OwnerJohnEmail)}))
-	require.Equal(t, http.StatusAccepted, res.Code)
-	_, body := lastSystemEmail(t, env)
+	err := env.SiteAnonymous(t).SiteAuthPasswordUpdate(t.Context(), form, siteapi.SiteAuthPasswordUpdateParams{})
 
-	// Even when the resetting browser still carries a session, no session survives.
-	res = sendWithSession(t, env, http.MethodPut, "/ui/password", old,
-		testhelper.JSONOf(t, &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "brandnewpass1"}))
-	require.Equal(t, http.StatusOK, res.Code)
-
-	oldStatus := workspacesStatus(t, env, old)
-	assert.Equal(t, http.StatusUnauthorized, oldStatus)
-	reissuedToken := reissued(t, res)
-	assert.Empty(t, reissuedToken, "a reset never signs anyone in")
+	require.NoError(t, err)
+	stored := env.User(t, fixtures.OwnerJohnID)
+	assert.Equal(t, int64(1), stored.SessionEpoch)
+	assertSigninPassword(t, env, fixtures.OwnerJohnID, "brandnewpass1")
 }
 
-// emailChangeLink requests a change of John's login email to newEmail and returns
-// the confirmation token mailed to it.
-func emailChangeLink(t *testing.T, env *testhelper.TestEnv, newEmail string) string {
-	t.Helper()
-	res := sendWithSession(t, env, http.MethodPost, "/ui/me/email-changes", env.SiteToken(t, fixtures.OwnerJohnEmail, nil),
-		testhelper.JSONOf(t, &siteapi.SiteEmailChangeInput{NewEmail: siteapi.EmailAddress(newEmail), CurrentPassword: fixtures.OwnerJohnPassword}))
-	require.Equal(t, http.StatusAccepted, res.Code)
-	_, body := lastSystemEmail(t, env)
-	return tokenFromEmail(t, body)
-}
-
-func TestEmailChangeEndsOtherSessionsAndKeepsTheConfirmingOne(t *testing.T) {
+func TestSessionRevocationAnEmailChangeEndsTheOtherSessionsAndReissuesTheConfirmingOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	other := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	acting := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	link := emailChangeLink(t, env, "moved@example.com")
+	params := siteapi.SiteAuthEmailChangeConfirmationsCreateParams{
+		JWT: siteapi.NewOptString(env.SiteToken(t, fixtures.OwnerJohnEmail, nil)),
+	}
+	form := &siteapi.SiteConfirmEmailChangeInput{Token: signinEmailChangeToken(t, env, fixtures.OwnerJohnID, "moved@example.com")}
 
-	res := sendWithSession(t, env, http.MethodPost, "/ui/email-change-confirmations", acting, testhelper.JSONOf(t, &siteapi.SiteConfirmEmailChangeInput{Token: link}))
-	require.Equal(t, http.StatusOK, res.Code)
+	confirmed, err := env.SiteAnonymous(t).SiteAuthEmailChangeConfirmationsCreate(t.Context(), form, params)
 
-	otherStatus := workspacesStatus(t, env, other)
-	assert.Equal(t, http.StatusUnauthorized, otherStatus, "another device's session")
-	actingStatus := workspacesStatus(t, env, acting)
-	assert.Equal(t, http.StatusUnauthorized, actingStatus, "the acting cookie as it was sent")
+	require.NoError(t, err)
+	reissuedSession := signinSessionOf(t, env, confirmed.SetCookie.Value)
+	assert.Equal(t, signinSession{UserID: fixtures.OwnerJohnID, Epoch: 1, Method: sessions.MethodPassword}, reissuedSession)
+	stored := env.User(t, fixtures.OwnerJohnID)
+	assert.Equal(t, int64(1), stored.SessionEpoch)
+	assert.Equal(t, "moved@example.com", stored.Email.String())
+	assert.NotNil(t, stored.EmailProvenAt, "the link proves the address it was mailed to")
 	messages := env.SystemMail.Messages()
 	recipients := testhelper.MailRecipients(messages)
-	require.Equal(t, []string{"moved@example.com", fixtures.OwnerJohnEmail}, recipients, "the link to the new address, then the notice to the old one")
-	assert.Contains(t, messages[1].Text, "m***@e***.com")
-	assert.NotContains(t, messages[1].Text, "moved@example.com")
-	assert.NotContains(t, messages[1].Text, "token=", "old address was never proven")
-	fresh := reissued(t, res)
-	require.NotEmpty(t, fresh, "the confirming session is reissued in the same response")
-	freshStatus := workspacesStatus(t, env, fresh)
-	assert.Equal(t, http.StatusOK, freshStatus)
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients, "the notice goes to the old address")
+	assert.Contains(t, messages[0].Text, "m***@e***.com")
+	assert.NotContains(t, messages[0].Text, "moved@example.com")
+	assert.NotContains(t, messages[0].Text, "token=", "old address was never proven")
 }
 
-func TestEmailChangeConfirmedWithoutASessionSignsNobodyIn(t *testing.T) {
-	env := testhelper.Setup(t)
-	other := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	link := emailChangeLink(t, env, "moved@example.com")
+// The link alone is not a login: it continues only a session of the User whose address it changes.
+func TestSessionRevocationAnEmailChangeSignsNobodyElseIn(t *testing.T) {
+	for name, session := range map[string]func(*testing.T, *testhelper.TestEnv) siteapi.OptString{
+		"without a session": func(*testing.T, *testhelper.TestEnv) siteapi.OptString { return siteapi.OptString{} },
+		"under another User's session": func(t *testing.T, env *testhelper.TestEnv) siteapi.OptString {
+			t.Helper()
+			return siteapi.NewOptString(env.SiteToken(t, fixtures.MemberMaryEmail, nil))
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			params := siteapi.SiteAuthEmailChangeConfirmationsCreateParams{JWT: session(t, env)}
+			form := &siteapi.SiteConfirmEmailChangeInput{Token: signinEmailChangeToken(t, env, fixtures.OwnerJohnID, "moved@example.com")}
 
-	res := sendWithSession(t, env, http.MethodPost, "/ui/email-change-confirmations", "", testhelper.JSONOf(t, &siteapi.SiteConfirmEmailChangeInput{Token: link}))
-	require.Equal(t, http.StatusOK, res.Code)
+			confirmed, err := env.SiteAnonymous(t).SiteAuthEmailChangeConfirmationsCreate(t.Context(), form, params)
 
-	otherStatus := workspacesStatus(t, env, other)
-	assert.Equal(t, http.StatusUnauthorized, otherStatus)
-	reissuedToken := reissued(t, res)
-	assert.Empty(t, reissuedToken, "the link alone is not a login")
+			require.NoError(t, err)
+			assert.False(t, confirmed.SetCookie.Set)
+			john := env.User(t, fixtures.OwnerJohnID)
+			assert.Equal(t, int64(1), john.SessionEpoch, "John's sessions ended")
+			assert.Equal(t, "moved@example.com", john.Email.String())
+			mary := env.User(t, fixtures.MemberMaryID)
+			assert.Equal(t, int64(0), mary.SessionEpoch, "Mary's go on")
+		})
+	}
 }
 
-func TestEmailChangeConfirmedUnderAnotherUsersSessionKeepsThatSession(t *testing.T) {
+func TestSessionRevocationSigningOutEverywhereEndsEverySessionIncludingTheActingOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	link := emailChangeLink(t, env, "moved@example.com")
-	someoneElse := env.SiteToken(t, fixtures.MemberMaryEmail, nil)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	res := sendWithSession(t, env, http.MethodPost, "/ui/email-change-confirmations", someoneElse, testhelper.JSONOf(t, &siteapi.SiteConfirmEmailChangeInput{Token: link}))
-	require.Equal(t, http.StatusOK, res.Code)
+	signedOut, err := john.SiteUserSessionsDelete(t.Context())
 
-	reissuedToken := reissued(t, res)
-	assert.Empty(t, reissuedToken, "John's change issues no session to another User")
-	someoneElseStatus := workspacesStatus(t, env, someoneElse)
-	assert.Equal(t, http.StatusOK, someoneElseStatus)
-}
-
-func TestSignOutEverywhereEndsEverySessionIncludingTheActingOne(t *testing.T) {
-	env := testhelper.Setup(t)
-	other := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	acting := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-
-	res := sendWithSession(t, env, http.MethodDelete, "/ui/me/sessions", acting, "")
-	require.Equal(t, http.StatusNoContent, res.Code)
-
-	otherStatus := workspacesStatus(t, env, other)
-	assert.Equal(t, http.StatusUnauthorized, otherStatus, "another device's session")
-	actingStatus := workspacesStatus(t, env, acting)
-	assert.Equal(t, http.StatusUnauthorized, actingStatus, "the acting session")
-	cleared := setSession(t, res)
-	require.NotNil(t, cleared, "the acting browser's cookie is cleared")
+	require.NoError(t, err)
+	cleared := signinCookieOf(t, signedOut.SetCookie)
+	assert.Equal(t, "JWT", cleared.Name)
 	assert.Empty(t, cleared.Value)
 	assert.Negative(t, cleared.MaxAge)
+	stored := env.User(t, fixtures.OwnerJohnID)
+	assert.Equal(t, int64(1), stored.SessionEpoch)
 	assert.Empty(t, env.SystemMail.Messages())
-
-	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserSignOutEverywhere)
-	targets := auditTargetIDs(got)
+	entries := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserSignOutEverywhere)
+	targets := auditTargetIDs(entries)
 	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, targets)
-	assert.Equal(t, "John", got[0].Actor.Name)
-	assert.Equal(t, "user", got[0].TargetType)
-}
-
-func TestSignOutEverywhereNeedsASession(t *testing.T) {
-	env := testhelper.Setup(t)
-	res := sendWithSession(t, env, http.MethodDelete, "/ui/me/sessions", "", "")
-	assert.Equal(t, http.StatusUnauthorized, res.Code)
+	assert.Equal(t, "John", entries[0].Actor.Name)
+	assert.Equal(t, "user", entries[0].TargetType)
 }

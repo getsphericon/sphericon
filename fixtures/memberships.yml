@@ -2477,3 +2477,232 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4100000
+  source: creator
+  user_id: 4100000
+  workspace_id: 4100000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100001
+  source: creator
+  user_id: 4100000
+  workspace_id: 4100001
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100002
+  source: creator
+  user_id: 4100000
+  workspace_id: 4100002
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100003
+  source: creator
+  user_id: 4100000
+  workspace_id: 4100003
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100004
+  source: creator
+  user_id: 4100000
+  workspace_id: 4100004
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100005
+  source: creator
+  user_id: 4100000
+  workspace_id: 4100005
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100006
+  source: creator
+  user_id: 4100000
+  workspace_id: 4100006
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100007
+  source: creator
+  user_id: 4100000
+  workspace_id: 4100007
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Signet.
+- id: 3800000 # fixture: SignetOwnerMembership
+  source: creator
+  user_id: 3800000
+  workspace_id: 3800000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3800001 # fixture: SignetSteveMembership
+  source: invitation
+  user_id: 3800001
+  workspace_id: 3800000
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3800003 # fixture: SignetPennyMembership
+  source: invitation
+  user_id: 3800003
+  workspace_id: 3800000
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900100 # fixture: CourierOwnerMembership
+  source: creator
+  user_id: 3900100
+  workspace_id: 3900100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3901100 # fixture: PapermillOwnerMembership
+  source: creator
+  user_id: 3901100
+  workspace_id: 3901100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902100 # fixture: JoinderOwnerMembership
+  source: creator
+  user_id: 3902100
+  workspace_id: 3902100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902101 # fixture: JoinderAdminMembership
+  source: creator
+  user_id: 3902101
+  workspace_id: 3902100
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902102 # fixture: JoinderMemberMembership
+  source: domain
+  user_id: 3902102
+  workspace_id: 3902100
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902103 # fixture: JoinderDeactivatedMembership
+  source: domain
+  user_id: 3902103
+  workspace_id: 3902100
+  role: member
+  deactivated_at: '2026-01-01 00:00:00'
+  deactivated_by: 3902100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902200 # fixture: JoinQuietOwnerMembership
+  source: creator
+  user_id: 3902200
+  workspace_id: 3902200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902300 # fixture: JoinAdminOpenedOwnerMembership
+  source: creator
+  user_id: 3902300
+  workspace_id: 3902300
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902301 # fixture: JoinAdminOpenedAdminMembership
+  source: creator
+  user_id: 3902301
+  workspace_id: 3902300
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902400 # fixture: JoinLostOpenerOwnerMembership
+  source: creator
+  user_id: 3902400
+  workspace_id: 3902400
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902401 # fixture: JoinLostOpenerAdminMembership
+  source: creator
+  user_id: 3902401
+  workspace_id: 3902400
+  role: admin
+  deactivated_at: '2026-01-01 00:00:00'
+  deactivated_by: 3902400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902500 # fixture: JoinOffOwnerMembership
+  source: creator
+  user_id: 3902500
+  workspace_id: 3902500
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902501 # fixture: JoinOffAdminMembership
+  source: creator
+  user_id: 3902501
+  workspace_id: 3902500
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900101 # fixture: CourierAdminMembership
+  source: creator
+  user_id: 3900101
+  workspace_id: 3900100
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900102 # fixture: CourierMemberMembership
+  source: creator
+  user_id: 3900102
+  workspace_id: 3900100
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904100 # fixture: PressOwnerMembership
+  source: creator
+  user_id: 3904100
+  workspace_id: 3904100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904200 # fixture: PressroomOwnerMembership
+  source: creator
+  user_id: 3904200
+  workspace_id: 3904200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904300 # fixture: PressrouteOwnerMembership
+  source: creator
+  user_id: 3904300
+  workspace_id: 3904300
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904700 # fixture: PressheldOwnerMembership
+  source: creator
+  user_id: 3904700
+  workspace_id: 3904700
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905100 # fixture: ThrongOwnerMembership
+  source: creator
+  user_id: 3905100
+  workspace_id: 3905100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904500 # fixture: OliveOwnerMembership
+  source: creator
+  user_id: 3904500
+  workspace_id: 3904500
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

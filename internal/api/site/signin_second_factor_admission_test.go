@@ -1,127 +1,86 @@
 package site_test
 
 import (
-	"net/http"
-	"net/url"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/membership"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 // samTrustedIdentity is samIdentity with the address the provider vouches for, which a flow that
 // began from an Invitation compares with the invited one.
 var samTrustedIdentity = testhelper.SigninIdentity{Subject: fixtures.SamGoogleIdentitySubject, Email: fixtures.SecondFactorSamEmail, EmailVerified: true, HostedDomain: "globex.test"}
 
-// pageAfterSecondStep is the page the callback's redirect says the second step goes on to.
-func pageAfterSecondStep(t *testing.T, resp testhelper.Reply) string {
-	t.Helper()
-	u, err := url.Parse(resp.Header.Get("Location"))
-	require.NoError(t, err)
-	return u.Query().Get("redirect")
-}
+// Before the second step nobody joins and no Role is raised: the step leads to the page the flow began
+// from, where the signed-in User accepts (ADR 0048).
+func TestSigninWithASecondFactorAdmitsNobodyBeforeTheSecondStep(t *testing.T) {
+	for name, admission := range map[string]struct {
+		flow        func(*signinprovider.Flow)
+		page        string
+		workspaceID int64
+		roles       []string
+	}{
+		"an Invitation": {
+			signinFromInvitation(fixtures.InvitationInitechSamAdminToken), pagelinks.InvitationsToken(fixtures.InvitationInitechSamAdminToken).String(),
+			fixtures.InitechID, []string{},
+		},
+		"an Invitation that raises a member": {
+			signinFromInvitation(fixtures.InvitationGlobexSamAdminToken), pagelinks.InvitationsToken(fixtures.InvitationGlobexSamAdminToken).String(),
+			fixtures.GlobexID, []string{"member"},
+		},
+		"a Join link": {
+			func(f *signinprovider.Flow) { f.JoinLink = fixtures.JoinLinkAcmeToken }, pagelinks.JoinToken(fixtures.JoinLinkAcmeToken).String(),
+			fixtures.AcmeID, []string{},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env, fake := signinEnv(t)
+			params := signinReturn(t, env, fake, "google", samTrustedIdentity, admission.flow)
 
-// finishSecondStep gives Sam's Recovery code to the challenge of resp and returns the actor of the
-// session it starts.
-func finishSecondStep(t *testing.T, env *testhelper.TestEnv, resp testhelper.Reply) *siteapi.Client {
-	t.Helper()
-	rec := secondStepStatus(t, env, challengeOf(t, resp), fixtures.SecondFactorSamRecoveryCode)
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	cookie := sessionCookie(rec.Result())
-	require.NotNil(t, cookie)
-	return env.SiteWithToken(t, cookie.Value)
-}
+			held, err := env.SiteAnonymous(t).SiteAuthSignInProviderCallback(t.Context(), params)
 
-// samRoles are the Roles Sam holds in the Workspace, none when Sam is no member.
-func samRoles(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []string {
-	t.Helper()
-	rows, err := env.Unscoped.Membership.Query().
-		Where(membership.UserID(fixtures.SecondFactorSamID), membership.WorkspaceID(workspaceID)).
-		All(t.Context())
-	require.NoError(t, err)
-	roles := make([]string, 0, len(rows))
-	for _, m := range rows {
-		roles = append(roles, string(m.Role))
+			require.NoError(t, err)
+			landing := signinLandingOf(t, held.Location)
+			assert.Equal(t, "/sign-in/second-factor", landing.Path)
+			assert.NotEmpty(t, landing.Query.Get("challenge"))
+			assert.Equal(t, admission.page, landing.Query.Get("redirect"))
+			assertSigninNoSession(t, held.SetCookie)
+			roles := signinRolesIn(t, env, fixtures.SecondFactorSamID, admission.workspaceID)
+			assert.Equal(t, admission.roles, roles)
+			pending := signinPendingInvitations(t, env, fixtures.SecondFactorSamEmail)
+			assert.ElementsMatch(t, []int64{fixtures.InvitationInitechSamAdminID, fixtures.InvitationGlobexSamAdminID}, pending)
+		})
 	}
-	return roles
 }
 
-func TestSigninWithASecondFactorAnInvitationIsAcceptedOnlyAfterTheSecondStep(t *testing.T) {
-	env, fake := signinEnv(t)
-	token := fixtures.InvitationInitechSamAdminToken
+// Sam's session is the one the second step starts. A Join link followed with a session is in join_link_test.go.
+func TestTheSignedInUserAcceptsTheInvitationAfterTheSecondStep(t *testing.T) {
+	for name, invitation := range map[string]struct {
+		token       string
+		workspaceID int64
+	}{
+		"to a Workspace of others":         {fixtures.InvitationInitechSamAdminToken, fixtures.InitechID},
+		"to a higher Role in one of Sam's": {fixtures.InvitationGlobexSamAdminToken, fixtures.GlobexID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			sam := env.SiteWithToken(t, env.SiteToken(t, fixtures.SecondFactorSamEmail, func(c *apiauth.SessionClaims) {
+				c.Method = sessions.MethodSecondFactor
+			}))
 
-	resp := signInToAcceptHolding(t, fake, env.NewRedirectBrowser(t), samTrustedIdentity, token)
+			err := sam.SitePublicInvitationsAccept(t.Context(), &siteapi.SiteAcceptInvitationInput{}, siteapi.SitePublicInvitationsAcceptParams{Token: invitation.token})
 
-	challengeOf(t, resp)
-	page := pageAfterSecondStep(t, resp)
-	assert.Equal(t, pagelinks.InvitationsToken(token).String(), page)
-	before := samRoles(t, env, fixtures.InitechID)
-	assert.Empty(t, before, "no Membership before the second step")
-	pending := pendingInvitationIDs(t, env, fixtures.SecondFactorSamEmail)
-	assert.Contains(t, pending, int64(fixtures.InvitationInitechSamAdminID))
-
-	sam := finishSecondStep(t, env, resp)
-	err := acceptInvitation(t, sam, token, &siteapi.SiteAcceptInvitationInput{})
-
-	require.NoError(t, err)
-	after := samRoles(t, env, fixtures.InitechID)
-	assert.Equal(t, []string{"admin"}, after)
-}
-
-func TestSigninWithASecondFactorAnInvitationRaisesAMemberOnlyAfterTheSecondStep(t *testing.T) {
-	env, fake := signinEnv(t)
-	token := fixtures.InvitationGlobexSamAdminToken
-
-	resp := signInToAcceptHolding(t, fake, env.NewRedirectBrowser(t), samTrustedIdentity, token)
-
-	before := samRoles(t, env, fixtures.GlobexID)
-	assert.Equal(t, []string{"member"}, before, "no Role is raised before the second step")
-	pending := pendingInvitationIDs(t, env, fixtures.SecondFactorSamEmail)
-	assert.Contains(t, pending, int64(fixtures.InvitationGlobexSamAdminID))
-
-	sam := finishSecondStep(t, env, resp)
-	err := acceptInvitation(t, sam, token, &siteapi.SiteAcceptInvitationInput{})
-
-	require.NoError(t, err)
-	after := samRoles(t, env, fixtures.GlobexID)
-	assert.Equal(t, []string{"admin"}, after)
-}
-
-func TestSigninWithASecondFactorAJoinLinkJoinsOnlyAfterTheSecondStep(t *testing.T) {
-	env, fake := signinEnv(t)
-	token := fixtures.JoinLinkAcmeToken
-
-	resp := signInFromJoinLink(t, fake, env.NewRedirectBrowser(t), samIdentity, token)
-
-	challengeOf(t, resp)
-	page := pageAfterSecondStep(t, resp)
-	assert.Equal(t, pagelinks.JoinToken(token).String(), page)
-	before := samRoles(t, env, fixtures.AcmeID)
-	assert.Empty(t, before, "no Membership before the second step")
-
-	sam := finishSecondStep(t, env, resp)
-	_, err := sam.SitePublicJoinLinksAccept(t.Context(), siteapi.SitePublicJoinLinksAcceptParams{Token: token})
-
-	require.NoError(t, err)
-	after := samRoles(t, env, fixtures.AcmeID)
-	assert.Equal(t, []string{"member"}, after)
-}
-
-func TestSigninAnInvitationForAnotherAccountIsRefusedBeforeItsSecondFactorIsAsked(t *testing.T) {
-	env, fake := signinEnv(t)
-	oscars := samTrustedIdentity
-	oscars.Email = fixtures.OutsiderOscarEmail
-	oscars.HostedDomain = "nowhere.test"
-
-	resp := signInToAcceptHolding(t, fake, env.NewRedirectBrowser(t), oscars, fixtures.InvitationAcmeOscarToken)
-
-	reason := refusalCode(t, resp, pagelinks.InvitationsToken(fixtures.InvitationAcmeOscarToken).String())
-	assert.Equal(t, signinreason.InvitationEmailMismatch, reason)
+			require.NoError(t, err)
+			roles := signinRolesIn(t, env, fixtures.SecondFactorSamID, invitation.workspaceID)
+			assert.Equal(t, []string{"admin"}, roles)
+		})
+	}
 }

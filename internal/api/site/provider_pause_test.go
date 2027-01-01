@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // failingEmail is an email adapter whose service a test takes down.
@@ -71,30 +72,22 @@ func (p *failingEmail) sends() int {
 	return len(calls)
 }
 
+// throngSchema is the use schema of the senders of Throng.
+const throngSchema = `{"type":"object","required":["mailbox"],"x-identity":["mailbox"],"x-sender-name":"byline","properties":{"mailbox":{"type":"string"},"byline":{"type":"string"}}}`
+
+// What a Provider's failures did to it is held in the server's memory, so this is one sequence: the
+// outage, the test call after the pause and the recovery are what the rule is about.
 func TestABroadcastSentDuringAnOutageIsDeliveredAfterIt(t *testing.T) {
-	const providerID = "fixture-failing-email"
-	const senderSchema = `{"type":"object","required":["mailbox"],"x-identity":["mailbox"],"x-sender-name":"byline","properties":{"mailbox":{"type":"string"},"byline":{"type":"string"}}}`
-	ctx := t.Context()
 	unreachable := &v1.SendEmailResponse{Result: &v1.SendResult{Outcome: v1.SendOutcome_SEND_OUTCOME_REFUSED, Diagnostic: v1.Diagnostic_DIAGNOSTIC_TRANSPORT_FAILURE}}
 	adapter := &failingEmail{
-		Email: integrationstest.NewEmail(providerID, senderSchema, false),
+		Email: integrationstest.NewEmail("fixture-healthy-email", throngSchema, false),
 		// The first send's answer never comes, so whether it went is unknown.
 		answers: []*v1.SendEmailResponse{{Result: &v1.SendResult{Outcome: v1.SendOutcome_SEND_OUTCOME_UNCONFIRMED}}},
 		down:    unreachable,
 	}
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(adapter.Provider()), testhelper.WithClock(clock.Now), testhelper.WorkspaceMailThroughExecutor())
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	input := firstSenderOf(providerID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"mailbox": "news@mail.acme.com", "byline": "News"})
-	input.Value.IsDefault = siteapi.NewOptBool(true)
-	// test writes: the account and default sender the Broadcast goes through.
-	_, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderID: providerID, Name: "News", Authorization: siteapi.ConnectionSettings{"key": "secret"}, Sender: input,
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
-	require.NoError(t, err)
-
 	mod := testhelper.Module[*outboundmessages.Module](env)
-	broadcast := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: acme(), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastScheduledID)}
 	deliver := func(err error) error {
 		for range 50 {
 			if err == nil {
@@ -106,9 +99,11 @@ func TestABroadcastSentDuringAnOutageIsDeliveredAfterIt(t *testing.T) {
 		}
 		return err
 	}
+
 	// Far more turns than a send has attempts, within one pause.
-	// test writes: the send of a Broadcast during the outage is under test.
-	err = deliver(env.SendBroadcastThrough(t, mod, fixtures.BroadcastScheduledID))
+	// test writes: the send of a Broadcast during the outage is under test
+	err := deliver(env.SendBroadcastThrough(t, mod, fixtures.BroadcastThrongNewsID))
+
 	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
 	reached := adapter.sends()
 	require.Equal(t, 5, reached, "the service is left alone after a series of failures")
@@ -127,38 +122,41 @@ func TestABroadcastSentDuringAnOutageIsDeliveredAfterIt(t *testing.T) {
 	err = deliver(testhelper.ErrBroadcastWaits)
 	require.NoError(t, err)
 
-	sent, err := owner.SiteEmailBroadcastsGet(ctx, broadcast)
+	sent, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastThrongNewsID)
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.BroadcastSendStateSent, sent.SendState)
+	assert.Equal(t, sendstate.Sent, sent.SendState)
 	calls, accepted := adapter.reached()
-	recipients := lo.Uniq(calls)
 	unknown := calls[0]
-	others := lo.Without(recipients, unknown)
-	require.NotEmpty(t, others)
+	readers := []string{
+		"reader0@throng.test", "reader1@throng.test", "reader2@throng.test", "reader3@throng.test",
+		"reader4@throng.test", "reader5@throng.test", "reader6@throng.test", "reader7@throng.test",
+	}
+	others := lo.Without(readers, unknown)
 	assert.ElementsMatch(t, others, accepted, "every other message goes out once")
 	again := lo.Count(calls, unknown)
 	assert.Equal(t, 1, again, "the message whose outcome is unknown is not sent again")
 }
 
+// After a series of failures, which the server holds in memory, a check answers at once that the
+// Provider is unavailable, and asks it nothing.
 func TestAConnectionCheckDuringAPauseAnswersAtOnce(t *testing.T) {
 	d := setupDeskImport(t, "embedded")
 	d.desk.down.Store(true)
-	check := func() *siteapi.ConnectionCheck {
-		t.Helper()
-		report, err := d.owner.SiteConnectionsCheck(t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceID: d.workspace, ConnectionID: d.connection})
-		require.NoError(t, err)
-		return report
-	}
+	params := siteapi.SiteConnectionsCheckParams{WorkspaceID: d.workspace, ConnectionID: d.connection}
 	for range 5 {
-		check()
+		// test writes: the failed checks bring the pause about, which only the server's memory holds
+		_, err := d.owner.SiteConnectionsCheck(t.Context(), params)
+		require.NoError(t, err)
 	}
 	reached := d.desk.checks.Load()
-	report := check()
+
+	report, err := d.owner.SiteConnectionsCheck(t.Context(), params)
+
+	require.NoError(t, err)
 	assert.Equal(t, reached, d.desk.checks.Load(), "the service is not asked")
 	assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueTemporarilyUnavailable), report.Issue)
-	account, err := d.owner.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: d.workspace, ConnectionID: d.connection})
-	require.NoError(t, err)
-	assert.True(t, account.Standing.RefusedAt.Null, "a service that is down refuses no account")
+	state := quotaRead(t, d.env, testhelper.Key(d.connection))
+	assert.Nil(t, state.ProviderRefusedAt, "a service that is down refuses no account")
 }
 
 func TestAnImportWaitsOutAPauseWithoutFailing(t *testing.T) {

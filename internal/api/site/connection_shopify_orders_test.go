@@ -853,24 +853,6 @@ func TestLiveOrderCreatesAContactWhoReceivesTransactionalEmail(t *testing.T) {
 	assert.Equal(t, []string{newPurchaser}, recipients)
 }
 
-func authorizeOrderSubscription(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) *siteapi.ConnectionResource {
-	t.Helper()
-	ctx := t.Context()
-	// test writes: establish the OAuth state for the store whose events this test subscribes to.
-	start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-		ProviderID: "shopify", Name: "Purchase source", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"shop": shopifyFixtureShop}),
-	}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	startURL, err := url.Parse(start.AuthorizationURL)
-	require.NoError(t, err)
-	// test writes: the OAuth flow creates the Connection on which this test activates and releases the paid order subscription.
-	row, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
-		CallbackQuery: testhelper.ShopifyCallback(t, shopifyFixtureShop, startURL.Query().Get("state")),
-	}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	return row
-}
-
 // exerciseStoreOrderRecovery settles a delivery in each way a Member can, and returns the actions the Audit log has
 // of it for the test that lists every explicit Audit action.
 func exerciseStoreOrderRecovery(t *testing.T) []auditaction.Action {
@@ -909,13 +891,4 @@ func exhaustDeliveryProcessing(t *testing.T, env *testhelper.TestEnv) {
 		}
 	}
 	env.Bus.UseJobs(queue)
-}
-
-func shopifyEnrollments(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) []siteapi.EntityID {
-	t.Helper()
-	enrollments, err := owner.SiteEnrollmentsList(t.Context(), siteapi.SiteEnrollmentsListParams{
-		WorkspaceID: workspace, AutomationID: testhelper.EID[siteapi.EntityID](fixtures.AutomationCappedShopifyOrdersID),
-	})
-	require.NoError(t, err)
-	return lo.Map(enrollments.Items, func(item siteapi.EnrollmentResource, _ int) siteapi.EntityID { return item.ContactID })
 }

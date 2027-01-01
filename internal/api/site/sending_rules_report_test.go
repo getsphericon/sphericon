@@ -32,44 +32,41 @@ func waitingFor(counted map[siteapi.DeferralCause]int32) []siteapi.DeferralCause
 // her; Carol found the Send cap spent and waits for it (fixtures). Every other reason and cause reads zero.
 func TestTheBroadcastFiguresCountTheSkippedByReasonAndTheWaitingByCause(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
+	member := env.SiteActor(t, fixtures.CeilingMemberEmail)
+	params := siteapi.SiteBroadcastsGetParams{WorkspaceID: eid(fixtures.CeilingID), BroadcastID: eid(fixtures.BroadcastCeilingACID)}
 
-	got, err := env.SiteActor(t, fixtures.CeilingMemberEmail).SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.CeilingID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastCeilingACID),
-	})
+	broadcast, err := member.SiteBroadcastsGet(t.Context(), params)
+
 	require.NoError(t, err)
-
-	assert.Equal(t, skippedBy(map[siteapi.SkippedReason]int32{siteapi.SkippedReasonSuppressed: 1}), got.Stats.SkippedByReason)
-	assert.Equal(t, waitingFor(map[siteapi.DeferralCause]int32{siteapi.DeferralCauseSendCap: 1}), got.Stats.WaitingByCause)
+	assert.Equal(t, skippedBy(map[siteapi.SkippedReason]int32{siteapi.SkippedReasonSuppressed: 1}), broadcast.Stats.SkippedByReason)
+	assert.Equal(t, waitingFor(map[siteapi.DeferralCause]int32{siteapi.DeferralCauseSendCap: 1}), broadcast.Stats.WaitingByCause)
 }
 
 // The sends a Sending window judged by a single zone (ADR 0134): Pennant's offer went to its four
 // texters, each judged by one zone. Only SMS has a window, so only SMS's figures count them.
 func TestAnSMSBroadcastsFiguresCountTheSendsJudgedByASingleZone(t *testing.T) {
 	env := testhelper.Setup(t)
+	pia := env.SiteActor(t, fixtures.PennantOwnerPiaEmail)
+	params := siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: eid(fixtures.PennantID), BroadcastID: eid(fixtures.BroadcastPennantOfferID)}
 
-	figures := pennantFigures(t, env, fixtures.PennantID, fixtures.BroadcastPennantOfferID)
+	broadcast, err := pia.SiteSMSBroadcastsGet(t.Context(), params)
 
-	assert.EqualValues(t, 4, figures.SingleZoneCount)
+	require.NoError(t, err)
+	assert.Equal(t, int32(4), broadcast.Stats.SingleZoneCount)
 }
 
-// A Broadcast no longer sending has no Recipient waiting: one deferred when it failed waits for
-// nothing, and every cause reads zero.
+// A Broadcast no longer sending has no Recipient waiting: Courier's was cancelled while its one
+// Recipient waited for the Send cap (fixtures), and every cause reads zero.
 func TestAFinishedBroadcastHasNoneWaiting(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	// Carol of BroadcastCeilingC waits for the Send cap (fixtures).
-	c := env.SiteActor(t, fixtures.CeilingOwnerEmail)
-	// test writes: the cancellation is the operation under test.
-	_, err := c.SiteBroadcastsCancel(ctx, siteapi.SiteBroadcastsCancelParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.CeilingID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastCeilingCID)})
-	require.NoError(t, err)
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteBroadcastsGetParams{WorkspaceID: eid(fixtures.CourierID), BroadcastID: eid(fixtures.BroadcastCourierCancelledID)}
 
-	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.CeilingID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastCeilingCID),
-	})
-	require.NoError(t, err)
+	broadcast, err := cora.SiteBroadcastsGet(t.Context(), params)
 
-	assert.Equal(t, waitingFor(nil), got.Stats.WaitingByCause)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.BroadcastSendStateCancelled, broadcast.SendState)
+	assert.Equal(t, waitingFor(nil), broadcast.Stats.WaitingByCause)
 }
 
 // An Automation's send Step counts its messages Skipped by reason and the active Enrollments whose
@@ -78,13 +75,12 @@ func TestAFinishedBroadcastHasNoneWaiting(t *testing.T) {
 // Ethan, suppressed, is Skipped there by Send-eligibility and moves on.
 func TestTheAutomationReportCountsEachStepsSkippedByReasonAndItsWaitingByCause(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
+	owner := env.SiteActor(t, fixtures.HoldingOwnerEmail)
+	params := siteapi.SiteAutomationReportsGetParams{WorkspaceID: eid(fixtures.HoldingID), AutomationID: eid(fixtures.AutomationHoldingID)}
 
-	report, err := env.SiteActor(t, fixtures.HoldingOwnerEmail).SiteAutomationReportsGet(ctx, siteapi.SiteAutomationReportsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.HoldingID), AutomationID: idStr(fixtures.AutomationHoldingID),
-	})
+	report, err := owner.SiteAutomationReportsGet(t.Context(), params)
+
 	require.NoError(t, err)
-
 	// Nothing went out, and Holding has no Reporting currency: no Revenue per recipient.
 	none := siteapi.RevenuePerRecipient{
 		ReportingCurrency: siteapi.NilCurrencyCode{Null: true}, Amount: "0", Value: siteapi.NilFloat64{Null: true}, CreditClosesAt: siteapi.NilTimestamp{Null: true},

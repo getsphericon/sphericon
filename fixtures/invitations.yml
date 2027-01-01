@@ -371,3 +371,61 @@
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Signet's Invitations: one to an Unverified User, one to a person who has no account and waits on the
+# screen of a provider's sign-up (pending_signups.yml).
+- id: 3800002 # fixture: InvitationSignetUlla
+  organization_id: 3800000
+  email: ulla@unverified.test
+  token_hash: '{{ secretHash "inv_fixture_token_signet_ulla" }}'
+  invited_by: 3800000
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3800005 # fixture: InvitationSignetIvy
+  organization_id: 3800000
+  email: ivy@gmail.com
+  token_hash: '{{ secretHash "inv_fixture_token_signet_ivy" }}'
+  invited_by: 3800000
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3800006 # fixture: InvitationSignetInvitee
+  organization_id: 3800000
+  email: invitee@handed-over.test
+  token_hash: '{{ secretHash "inv_fixture_token_signet_invitee" }}'
+  invited_by: 3800000
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902100 # fixture: InvitationJoinOffNewcomer
+  organization_id: 3902500
+  email: invited@joinder.test
+  token_hash: '{{ secretHash "inv_fixture_token_joinoff_newcomer" }}'
+  invited_by: 3902500
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902101 # fixture: InvitationJoinOffProven
+  organization_id: 3902500
+  email: pru@joinder.test
+  token_hash: '{{ secretHash "inv_fixture_token_joinoff_proven" }}'
+  invited_by: 3902500
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902102 # fixture: InvitationJoinderNewAdmin
+  organization_id: 3902100
+  email: new-admin@joinder.test
+  token_hash: '{{ secretHash "inv_fixture_token_joinder_new_admin" }}'
+  invited_by: 3902100
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902103 # fixture: InvitationJoinderRaise
+  organization_id: 3902100
+  email: mel@joinder.test
+  token_hash: '{{ secretHash "inv_fixture_token_joinder_raise" }}'
+  invited_by: 3902100
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

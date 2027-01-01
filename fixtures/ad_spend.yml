@@ -398,3 +398,15 @@
   created_at: '2026-03-04 00:00:00'
   updated_at: '2026-03-04 00:00:00'
 # {{end}}
+# Takings Ad Week.
+- id: 4100000
+  origin: file
+  account_id: 'A'
+  campaign_id: '1001'
+  campaign_name: 'Spring sale'
+  day: '2026-06-05'
+  currency: USD
+  spend: '100.00'
+  workspace_id: 4100000
+  created_at: '2026-06-05 12:00:00'
+  updated_at: '2026-06-05 12:00:00'

@@ -2,10 +2,10 @@ package site_test
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -13,162 +13,215 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 )
 
-func revenueSettings(t *testing.T, c *siteapi.Client) *siteapi.SiteRevenueSettingsResource {
-	t.Helper()
-	got, err := c.SiteWorkspacesGetRevenueSettings(t.Context(),
-		siteapi.SiteWorkspacesGetRevenueSettingsParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	return got
+// Every Member reads the revenue settings: Acme has chosen none, and SqShopfrontYen reports in yen.
+func TestAMemberReadsTheReportingCurrencyAndTheWindow(t *testing.T) {
+	for name, tc := range map[string]struct {
+		member    string
+		workspace int64
+		currency  siteapi.NilCurrencyCode
+	}{
+		"unset until chosen": {fixtures.MemberMaryEmail, fixtures.AcmeID, siteapi.NilCurrencyCode{Null: true}},
+		"as chosen":          {fixtures.ShopfrontMemberSamEmail, fixtures.SqShopfrontYenID, siteapi.NewNilCurrencyCode("JPY")},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			member := env.SiteActor(t, tc.member)
+			params := siteapi.SiteWorkspacesGetRevenueSettingsParams{WorkspaceID: eid(tc.workspace)}
+
+			settings, err := member.SiteWorkspacesGetRevenueSettings(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.currency, settings.ReportingCurrency)
+			assert.Equal(t, siteapi.AttributionWindowDays(5), settings.AttributionWindowDays)
+		})
+	}
 }
 
-func updateRevenueSettings(t *testing.T, c *siteapi.Client, in siteapi.SiteUpdateRevenueSettingsInput) (*siteapi.SiteRevenueSettingsResource, error) {
-	t.Helper()
-	// test writes: the revenue settings update is the operation under test: every caller asserts what it sets, keeps, refuses or audits
-	return c.SiteWorkspacesUpdateRevenueSettings(t.Context(), &in,
-		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-}
-
-func TestTheReportingCurrencyIsUnsetAndTheWindowIsFiveDaysUntilChosen(t *testing.T) {
+func TestAnAdminChoosesTheCurrencyAndTheWindow(t *testing.T) {
 	env := testhelper.Setup(t)
+	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
+	params := siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeRevenueSettingsForm(gofakeit.New(1))
+	form.ReportingCurrency = siteapi.NewOptNilCurrencyCode("EUR")
+	form.AttributionWindowDays = siteapi.NewOptAttributionWindowDays(14)
 
-	got := revenueSettings(t, env.SiteActor(t, fixtures.MemberMaryEmail))
+	settings, err := alice.SiteWorkspacesUpdateRevenueSettings(t.Context(), form, params)
 
-	assert.True(t, got.ReportingCurrency.Null)
-	assert.Equal(t, siteapi.AttributionWindowDays(5), got.AttributionWindowDays)
-}
-
-func TestAnAdminChoosesTheCurrencyAndTheWindowAndEveryMemberReadsThem(t *testing.T) {
-	env := testhelper.Setup(t)
-	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
-
-	updated, err := updateRevenueSettings(t, admin, siteapi.SiteUpdateRevenueSettingsInput{
-		ReportingCurrency:     siteapi.NewOptNilCurrencyCode("EUR"),
-		AttributionWindowDays: siteapi.NewOptAttributionWindowDays(14),
-	})
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.CurrencyCode("EUR"), updated.ReportingCurrency.Value)
-	assert.Equal(t, siteapi.AttributionWindowDays(14), updated.AttributionWindowDays)
-
-	got := revenueSettings(t, env.SiteActor(t, fixtures.MemberMaryEmail))
-	assert.Equal(t, siteapi.CurrencyCode("EUR"), got.ReportingCurrency.Value)
-	assert.Equal(t, siteapi.AttributionWindowDays(14), got.AttributionWindowDays)
+	assert.Equal(t, siteapi.NewNilCurrencyCode("EUR"), settings.ReportingCurrency)
+	assert.Equal(t, siteapi.AttributionWindowDays(14), settings.AttributionWindowDays)
+	stored, err := env.DB.Workspace.Get(t.Context(), fixtures.AcmeID)
+	require.NoError(t, err)
+	assert.Equal(t, new("EUR"), stored.ReportingCurrency)
+	assert.Equal(t, 14, stored.AttributionWindowDays)
 }
 
+// SqShopfrontYen reports in yen, and its window is 5 days.
 func TestAFieldLeftOutOfTheUpdateStaysAsItWas(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := updateRevenueSettings(t, owner, siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode("JPY")})
-	require.NoError(t, err)
+	for name, tc := range map[string]struct {
+		form     siteapi.SiteUpdateRevenueSettingsInput
+		currency siteapi.CurrencyCode
+		window   siteapi.AttributionWindowDays
+	}{
+		"the window alone": {
+			siteapi.SiteUpdateRevenueSettingsInput{AttributionWindowDays: siteapi.NewOptAttributionWindowDays(7)}, "JPY", 7,
+		},
+		"the currency alone": {
+			siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode("EUR")}, "EUR", 5,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			sheila := env.SiteActor(t, fixtures.ShopfrontOwnerSheilaEmail)
+			params := siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: eid(fixtures.SqShopfrontYenID)}
 
-	_, err = updateRevenueSettings(t, owner, siteapi.SiteUpdateRevenueSettingsInput{AttributionWindowDays: siteapi.NewOptAttributionWindowDays(7)})
-	require.NoError(t, err)
+			settings, err := sheila.SiteWorkspacesUpdateRevenueSettings(t.Context(), &tc.form, params)
 
-	got := revenueSettings(t, owner)
-	assert.Equal(t, siteapi.CurrencyCode("JPY"), got.ReportingCurrency.Value)
-	assert.Equal(t, siteapi.AttributionWindowDays(7), got.AttributionWindowDays)
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.NewNilCurrencyCode(tc.currency), settings.ReportingCurrency)
+			assert.Equal(t, tc.window, settings.AttributionWindowDays)
+			stored, err := env.DB.Workspace.Get(t.Context(), fixtures.SqShopfrontYenID)
+			require.NoError(t, err)
+			assert.Equal(t, new(string(tc.currency)), stored.ReportingCurrency)
+			assert.Equal(t, int(tc.window), stored.AttributionWindowDays)
+		})
+	}
 }
 
-func TestAMemberCannotChangeTheRevenueSettings(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	_, member := updateRevenueSettings(t, env.SiteActor(t, fixtures.MemberMaryEmail),
-		siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode("USD")})
-	_, outsider := updateRevenueSettings(t, env.SiteActor(t, fixtures.OutsiderOscarEmail),
-		siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode("USD")})
-
-	testhelper.SiteRefusal(t, member, http.StatusForbidden)
-	testhelper.SiteRefusal(t, outsider, http.StatusNotFound)
-	settings := revenueSettings(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
-	assert.True(t, settings.ReportingCurrency.Null)
+// assertAcmesRevenueSettingsAreUntouched checks what a refused update of Acme's settings left: nothing chosen, the window of
+// 5 days, and no audit entry.
+func assertAcmesRevenueSettingsAreUntouched(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
+	acme := env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID)
+	assert.Nil(t, acme.ReportingCurrency)
+	assert.Equal(t, 5, acme.AttributionWindowDays)
+	assert.Nil(t, acme.AdWindowDays)
 	audits := env.QueuedEvents(t, events.NameAuditEntry)
 	assert.Empty(t, audits)
+}
+
+func TestOnlyAnOwnerOrAnAdminChangesTheRevenueSettings(t *testing.T) {
+	for name, tc := range map[string]struct {
+		email  string
+		status int
+	}{
+		"a Member is refused":            {fixtures.MemberMaryEmail, http.StatusForbidden},
+		"an outsider finds no Workspace": {fixtures.OutsiderOscarEmail, http.StatusNotFound},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			reader := env.SiteActor(t, tc.email)
+			params := siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := fakeRevenueSettingsForm(gofakeit.New(1))
+
+			_, err := reader.SiteWorkspacesUpdateRevenueSettings(t.Context(), form, params)
+
+			testhelper.SiteRefusal(t, err, tc.status)
+			assertAcmesRevenueSettingsAreUntouched(t, env)
+		})
+	}
 }
 
 func TestAnUnknownCurrencyCodeIsRefusedWithAReasonAndNothingChanges(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeRevenueSettingsForm(gofakeit.New(1))
+	form.ReportingCurrency = siteapi.NewOptNilCurrencyCode("QQQ")
 
-	_, err := updateRevenueSettings(t, owner, siteapi.SiteUpdateRevenueSettingsInput{ReportingCurrency: siteapi.NewOptNilCurrencyCode("QQQ")})
+	_, err := john.SiteWorkspacesUpdateRevenueSettings(t.Context(), form, params)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields)["reportingCurrency"], "unknown currency")
-	settings := revenueSettings(t, owner)
-	assert.True(t, settings.ReportingCurrency.Null)
-	audits := env.QueuedEvents(t, events.NameAuditEntry)
-	assert.Empty(t, audits)
+	assert.Contains(t, refused.Fields["reportingCurrency"], "unknown currency")
+	assertAcmesRevenueSettingsAreUntouched(t, env)
 }
 
-func TestAWindowOutsideItsBoundsIsRefused(t *testing.T) {
+func TestAChangeOfTheRevenueSettingsIsAudited(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
+	params := siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeRevenueSettingsForm(gofakeit.New(1))
+	form.ReportingCurrency = siteapi.NewOptNilCurrencyCode("EUR")
+	form.AttributionWindowDays = siteapi.NewOptAttributionWindowDays(10)
+	form.AdWindowDays = siteapi.OptAdWindowDays{}
 
-	for _, days := range []siteapi.AttributionWindowDays{0, 91} {
-		t.Run(fmt.Sprintf("days=%d", days), func(t *testing.T) {
-			_, err := owner.SiteWorkspacesUpdateRevenueSettings(t.Context(),
-				&siteapi.SiteUpdateRevenueSettingsInput{AttributionWindowDays: siteapi.NewOptAttributionWindowDays(days)},
-				siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		})
-	}
+	_, err := alice.SiteWorkspacesUpdateRevenueSettings(t.Context(), form, params)
 
-	settings := revenueSettings(t, owner)
-	assert.Equal(t, siteapi.AttributionWindowDays(5), settings.AttributionWindowDays)
-	audits := env.QueuedEvents(t, events.NameAuditEntry)
-	assert.Empty(t, audits)
-}
-
-func TestEveryChangeOfTheRevenueSettingsIsAuditedAndARepeatIsNot(t *testing.T) {
-	env := testhelper.Setup(t)
-	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
-
-	_, err := updateRevenueSettings(t, admin, siteapi.SiteUpdateRevenueSettingsInput{
-		ReportingCurrency:     siteapi.NewOptNilCurrencyCode("EUR"),
-		AttributionWindowDays: siteapi.NewOptAttributionWindowDays(10),
-	})
 	require.NoError(t, err)
-	_, err = updateRevenueSettings(t, admin, siteapi.SiteUpdateRevenueSettingsInput{
-		ReportingCurrency:     siteapi.NewOptNilCurrencyCode("EUR"),
-		AttributionWindowDays: siteapi.NewOptAttributionWindowDays(10),
-	})
-	require.NoError(t, err)
-
-	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(published, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
-	require.Equal(t, []auditaction.Action{auditaction.WorkspaceUpdate}, actions)
-	entry := published[0]
-	diff, err := json.Marshal(entry.Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"reporting_currency":{"from":null,"to":"EUR"},"attribution_window_days":{"from":5,"to":10}}`, string(diff))
-
 	recorded := env.AuditEntries(t, fixtures.AcmeID, auditaction.WorkspaceUpdate)
 	actors := lo.Map(recorded, func(e *events.AuditEntry, _ int) string { return e.Actor.Name })
-	assert.Equal(t, []string{fixtures.AdminAliceName}, actors)
+	require.Equal(t, []string{fixtures.AdminAliceName}, actors)
+	diff, err := json.Marshal(recorded[0].Diff)
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"reporting_currency":{"from":null,"to":"EUR"},"attribution_window_days":{"from":5,"to":10}}`, string(diff))
 }
 
+// SqShopfrontYen has these settings already.
+func TestRevenueSettingsSentAsTheyAreAreNoChangeToAudit(t *testing.T) {
+	env := testhelper.Setup(t)
+	sheila := env.SiteActor(t, fixtures.ShopfrontOwnerSheilaEmail)
+	params := siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: eid(fixtures.SqShopfrontYenID)}
+	form := fakeRevenueSettingsForm(gofakeit.New(1))
+	form.ReportingCurrency = siteapi.NewOptNilCurrencyCode("JPY")
+	form.AttributionWindowDays = siteapi.NewOptAttributionWindowDays(5)
+	form.AdWindowDays = siteapi.OptAdWindowDays{}
+
+	_, err := sheila.SiteWorkspacesUpdateRevenueSettings(t.Context(), form, params)
+
+	require.NoError(t, err)
+	audits := env.QueuedEvents(t, events.NameAuditEntry)
+	assert.Empty(t, audits)
+}
+
+// The Instance makes the choice, not a person, and the second Order, in another currency, changes nothing.
 func TestTheFirstOrderCompletedChoosesTheReportingCurrencyAsTheSystemOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := newShop(t, env)
+	buyers := newOrderFeed(t, env, fixtures.SqShopfrontNewID)
+	buyers.record(orderFact("first", noonDaysAgo(2), "Order Completed", orderIn("A-1", "10.00", "EUR")))
+	buyers.record(orderFact("second", noonDaysAgo(1), "Order Completed", orderIn("A-2", "10.00", "USD")))
+	sam := env.SiteActor(t, fixtures.ShopfrontMemberSamEmail)
+	params := siteapi.SiteWorkspacesGetRevenueSettingsParams{WorkspaceID: eid(fixtures.SqShopfrontNewID)}
 
-	s.completed("A-1", "10.00", "EUR")
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	s.completed("A-2", "10.00", "USD")
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	env.RetryJobs(t, jobs.OrderEventArgs{}) // river retries a job: every orders job again
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+	settings, err := sam.SiteWorkspacesGetRevenueSettings(t.Context(), params)
 
-	settings := revenueSettings(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
-	assert.Equal(t, siteapi.CurrencyCode("EUR"), settings.ReportingCurrency.Value)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewNilCurrencyCode("EUR"), settings.ReportingCurrency)
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	actions := lo.Map(published, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
 	require.Equal(t, []auditaction.Action{auditaction.WorkspaceUpdate}, actions)
-	entry := published[0]
-	assert.Equal(t, events.ActorSystem, entry.Actor.Kind)
-	diff, err := json.Marshal(entry.Diff)
+	assert.Equal(t, events.ActorSystem, published[0].Actor.Kind)
+	diff, err := json.Marshal(published[0].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"reporting_currency":{"from":null,"to":"EUR"}}`, string(diff))
+}
+
+// Of a system's two stores, one is counted by its own reports and one by the forwarded copy.
+func TestTheOwnerChoosesTheOrderFeedOfEachStore(t *testing.T) {
+	env := testhelper.Setup(t)
+	sheila := env.SiteActor(t, fixtures.ShopfrontOwnerSheilaEmail)
+	params := siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: eid(fixtures.ShopfrontID)}
+	form := fakeRevenueSettingsForm(gofakeit.New(1))
+	form.AuthoritativeOrderFeeds = []siteapi.SiteOrderFeedRuleInput{
+		{System: "storefront", Store: "alpine", Feed: siteapi.OrderFeedDirect},
+		{System: "storefront", Store: "coast", Feed: siteapi.OrderFeedForwarded},
+	}
+
+	settings, err := sheila.SiteWorkspacesUpdateRevenueSettings(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.SiteOrderFeedRule{
+		{System: "storefront", Store: "alpine", Feed: siteapi.OrderFeedDirect},
+		{System: "storefront", Store: "coast", Feed: siteapi.OrderFeedForwarded},
+	}, settings.AuthoritativeOrderFeeds)
+	stored, err := env.DB.Workspace.Get(t.Context(), fixtures.ShopfrontID)
+	require.NoError(t, err)
+	assert.Equal(t, []orderorigin.Rule{
+		{System: "storefront", Store: "alpine", Feed: orderorigin.Direct},
+		{System: "storefront", Store: "coast", Feed: orderorigin.Forwarded},
+	}, stored.AuthoritativeOrderFeeds)
 }

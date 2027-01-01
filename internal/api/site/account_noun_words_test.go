@@ -16,9 +16,10 @@ import (
 // A Provider that names no word for its accounts gets the app's, in the Instance's language.
 func TestAProviderWithNoAccountNounGetsTheCatalogsInTheInstancesLanguage(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithLocale(t, "es"))
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	catalog, err := c.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()})
+	catalog, err := john.SiteConnectionsCatalog(t.Context(), params)
 
 	require.NoError(t, err)
 	nouns := lo.Map(catalog, func(entry siteapi.SiteProviderCatalogEntry, _ int) string { return entry.AccountNoun })

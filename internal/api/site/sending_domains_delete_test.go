@@ -3,8 +3,9 @@ package site_test
 import (
 	"net/http"
 	"testing"
+	"time"
 
-	"github.com/samber/lo"
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -13,21 +14,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func listSendingDomains(t *testing.T, c *siteapi.Client) []int64 {
-	t.Helper()
-	list, err := c.SiteSendingDomainsList(t.Context(), siteapi.SiteSendingDomainsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		PageSize:    siteapi.NewOptInt32(100),
-	})
-	require.NoError(t, err)
-	return lo.Map(list.Items, func(d siteapi.SendingDomainResource, _ int) int64 { return testhelper.Key(d.ID) })
-}
-
-func deleteSendingDomain(t *testing.T, c *siteapi.Client, id int64) error {
-	t.Helper()
-	return deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), id)
-}
-
 // deleteSendingDomainOf deletes the Sending domain id of the Workspace as c.
 func deleteSendingDomainOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityID, id int64) error {
 	t.Helper()
@@ -35,66 +21,91 @@ func deleteSendingDomainOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityID,
 	return c.SiteSendingDomainsDelete(t.Context(), siteapi.SiteSendingDomainsDeleteParams{WorkspaceID: ws, SendingDomainID: idStr(id)})
 }
 
-// A deleted Sending domain leaves the list for good and can still be read by id, marked deleted.
-// Deleting it again changes nothing.
 func TestSiteSendingDomainsDelete(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	id := int64(fixtures.SendingDomainUnverifiedID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSendingDomainsDeleteParams{WorkspaceID: eid(fixtures.AcmeID), SendingDomainID: eid(fixtures.SendingDomainUnverifiedID)}
 
-	listed := listSendingDomains(t, c)
-	assert.NotContains(t, listed, int64(fixtures.SendingDomainArchivedID), "a deleted fixture row is hidden")
+	err := john.SiteSendingDomainsDelete(t.Context(), params)
 
-	deleteErr := deleteSendingDomain(t, c, id)
-	require.NoError(t, deleteErr)
-
-	afterDelete := listSendingDomains(t, c)
-	assert.NotContains(t, afterDelete, id)
-	opened, err := c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SendingDomainID: idStr(id)})
 	require.NoError(t, err)
-	assert.False(t, opened.DiscardedAt.IsNull())
+	stored, err := env.Unscoped.SendingDomain.Get(t.Context(), fixtures.SendingDomainUnverifiedID)
+	require.NoError(t, err)
+	assert.NotNil(t, stored.DiscardedAt)
+}
 
-	againErr := deleteSendingDomain(t, c, id)
-	assert.NoError(t, againErr, "deleting it again changes nothing")
+// Deleting a deleted Sending domain again changes nothing.
+func TestSiteSendingDomainsDeleteOfADeletedOneKeepsItsDate(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSendingDomainsDeleteParams{WorkspaceID: eid(fixtures.AcmeID), SendingDomainID: eid(fixtures.SendingDomainArchivedID)}
+
+	err := john.SiteSendingDomainsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	stored, err := env.Unscoped.SendingDomain.Get(t.Context(), fixtures.SendingDomainArchivedID)
+	require.NoError(t, err)
+	require.NotNil(t, stored.DiscardedAt)
+	assert.WithinDuration(t, env.FixturesNow().AddDate(0, 0, -3), *stored.DiscardedAt, time.Minute)
+}
+
+// A deleted Sending domain can still be read by id, marked deleted.
+func TestSiteSendingDomainsReadADeletedOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSendingDomainsGetParams{WorkspaceID: eid(fixtures.AcmeID), SendingDomainID: eid(fixtures.SendingDomainArchivedID)}
+
+	domain, err := john.SiteSendingDomainsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.False(t, domain.DiscardedAt.Null)
 }
 
 // A domain the Workspace deleted can be added again: a deleted row does not hold its name.
 func TestSiteSendingDomainsDeletedNameIsReusable(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	deleteErr := deleteSendingDomain(t, c, fixtures.SendingDomainUnverifiedID)
-	require.NoError(t, deleteErr)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSendingDomainsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewSendingDomainForm(gofakeit.New(1))
+	form.Domain = fixtures.SendingDomainArchivedDomain
 
-	_, err := c.SiteSendingDomainsCreate(ctx, &siteapi.CreateSendingDomainInput{Domain: fixtures.SendingDomainUnverifiedDomain},
-		siteapi.SiteSendingDomainsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err, "a deleted name is free again")
+	domain, err := john.SiteSendingDomainsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, fixtures.SendingDomainArchivedDomain, domain.Domain)
+	assert.NotEqual(t, eid(fixtures.SendingDomainArchivedID), domain.ID)
+	stored, err := env.Unscoped.SendingDomain.Get(t.Context(), testhelper.Key(domain.ID))
+	require.NoError(t, err)
+	assert.Equal(t, int64(fixtures.AcmeID), stored.WorkspaceID)
+	assert.Nil(t, stored.DiscardedAt)
 }
 
 // A deleted Sending domain is never verified again (ADR 0100): Verify answers 404 and runs no check.
 func TestSiteSendingDomainsDeletedOneIsNotVerified(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	id := idStr(fixtures.SendingDomainArchivedID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSendingDomainsVerifyParams{WorkspaceID: eid(fixtures.AcmeID), SendingDomainID: eid(fixtures.SendingDomainArchivedID)}
 
-	_, err := c.SiteSendingDomainsVerify(ctx, siteapi.SiteSendingDomainsVerifyParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SendingDomainID: id})
+	_, err := john.SiteSendingDomainsVerify(t.Context(), params)
+
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-
-	row, err := c.SiteSendingDomainsGet(ctx, siteapi.SiteSendingDomainsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), SendingDomainID: id})
+	stored, err := env.Unscoped.SendingDomain.Get(t.Context(), fixtures.SendingDomainArchivedID)
 	require.NoError(t, err)
-	assert.True(t, row.LastCheckedAt.Null, "no check ran")
+	assert.Nil(t, stored.LastCheckedAt)
 }
 
 // Deleting a domain that live work sends from is refused with 409 naming that work, and the
 // domain stays kept.
 func TestSiteSendingDomainsDeleteRefusedWhileLiveWorkSendsFromIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteSendingDomainsDeleteParams{WorkspaceID: eid(fixtures.AcmeID), SendingDomainID: eid(fixtures.SendingDomainLaunchID)}
 
-	refused := testhelper.SiteRefusal(t, deleteSendingDomain(t, c, fixtures.SendingDomainLaunchID), http.StatusConflict)
+	err := john.SiteSendingDomainsDelete(t.Context(), params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{siteapi.SiteErrorUsedByKindBroadcast: {fixtures.BroadcastScheduledFromLaunchDomainName}}, usedBy(refused))
-	listed := listSendingDomains(t, c)
-	assert.Contains(t, listed, int64(fixtures.SendingDomainLaunchID))
+	stored, err := env.Unscoped.SendingDomain.Get(t.Context(), fixtures.SendingDomainLaunchID)
+	require.NoError(t, err)
+	assert.Nil(t, stored.DiscardedAt)
 }

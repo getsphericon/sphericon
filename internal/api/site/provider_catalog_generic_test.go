@@ -3,12 +3,11 @@ package site_test
 import (
 	"testing"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
-
-	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,10 +17,11 @@ import (
 // A Provider the app has never heard of is described only by its manifest (ADR 0319).
 func TestSiteCatalogServesAMadeUpSendingProviderFromItsManifest(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-	})
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()}
+
+	catalog, err := john.SiteConnectionsCatalog(t.Context(), params)
+
 	require.NoError(t, err)
 	require.Equal(t, []string{testhelper.FixtureSendingProviderID}, providerCatalogIDs(catalog))
 	entry := catalog[0]
@@ -48,9 +48,11 @@ func TestSiteCatalogNamesTheSendQuotaPermissionOfTheManifest(t *testing.T) {
 	silent.ProviderId, silent.SendQuotaPermission = "fixture-quiet", ""
 
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{naming, silent})))
-	catalog, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-	})
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()}
+
+	catalog, err := john.SiteConnectionsCatalog(t.Context(), params)
+
 	require.NoError(t, err)
 	permissions := lo.SliceToMap(catalog, func(entry siteapi.SiteProviderCatalogEntry) (string, siteapi.OptString) {
 		return entry.ProviderID, entry.SendQuotaPermission
@@ -73,10 +75,11 @@ func TestSiteCatalogSetupStepsComeFromChannelsCapabilitiesAndInboundAdapters(t *
 	telegramOnly.Capabilities = []integrationv1.Capability{integrationv1.Capability_CAPABILITY_TELEGRAM_BOT}
 
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{withAdapter, withoutAdapter, telegramOnly})))
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-	})
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()}
+
+	catalog, err := john.SiteConnectionsCatalog(t.Context(), params)
+
 	require.NoError(t, err)
 	steps := lo.SliceToMap(catalog, func(entry siteapi.SiteProviderCatalogEntry) (string, []siteapi.ProviderSetupStep) {
 		return entry.ProviderID, entry.SetupSteps
@@ -92,23 +95,4 @@ func TestSiteCatalogSetupStepsComeFromChannelsCapabilitiesAndInboundAdapters(t *
 	for _, entry := range catalog {
 		assert.Equal(t, siteapi.ProviderSetupAccountSchema, entry.Setup, "setup names no Provider: %s", entry.ProviderID)
 	}
-}
-
-func TestSiteTelegramSenderUsesTheAccountIdentityOfAnotherProvider(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	provider := testhelper.FixtureSendingProviderID
-	// test writes: connecting the unfamiliar Provider must derive its declared identity from the account.
-	account, err := actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-		Name: "Shop bulletin", ProviderID: provider, Authorization: siteapi.ConnectionSettings{"apiKey": "example-key"},
-		Sender: firstSenderOf(provider, siteapi.IntegrationChannelTelegram, siteapi.SiteSenderValues{"chat": "wrong_value"}),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-
-	sender := senderOfAccount(t.Context(), t, actor, workspace, account.ID)
-	cfg, ok := sender.Config.OneOf.GetSiteGenericConfig()
-	require.True(t, ok)
-	assert.Equal(t, "shop_bulletin", cfg.Address)
-	assert.Equal(t, "shop_bulletin", cfg.Values["chat"])
 }

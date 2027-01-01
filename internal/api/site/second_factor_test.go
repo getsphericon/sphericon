@@ -1,191 +1,33 @@
 package site_test
 
 import (
-	"encoding/json"
-	"fmt"
 	"net/http"
 	"slices"
 	"testing"
 	"time"
 
-	"github.com/pquerna/otp/totp"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/recoverycode"
+	"github.com/getsphericon/sphericon/ent/secondfactor"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
-// secondFactorEnv is a test env on a clock the test moves, with John signed in.
-type secondFactorEnv struct {
-	env   *testhelper.TestEnv
-	clock *testhelper.Clock
-}
-
-func newSecondFactorEnv(t *testing.T) *secondFactorEnv {
-	t.Helper()
-	c := testhelper.NewClock(time.Now())
-	return &secondFactorEnv{env: testhelper.Setup(t, testhelper.WithClock(c.Now)), clock: c}
-}
-
-// send sends a JSON site request under the session and decodes a JSON answer into out.
-func (s *secondFactorEnv) send(t *testing.T, method, path, session, body string, out any) (status int, raw string) {
-	t.Helper()
-	rec := sendWithSession(t, s.env, method, path, session, body)
-	if out != nil && rec.Code < 300 && rec.Body.Len() > 0 {
-		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), out))
-	}
-	return rec.Code, reissued(t, rec)
-}
-
-// code is the authenticator app's current code for the secret.
-func (s *secondFactorEnv) code(t *testing.T, secret string) string {
-	t.Helper()
-	c, err := totp.GenerateCode(secret, s.clock.Now())
-	require.NoError(t, err)
-	return c
-}
-
-type factorStatus struct {
-	Enabled                bool `json:"enabled"`
-	Pending                bool `json:"pending"`
-	RecoveryCodesRemaining int  `json:"recoveryCodesRemaining"`
-}
-
-func (s *secondFactorEnv) status(t *testing.T, session string) factorStatus {
-	t.Helper()
-	var st factorStatus
-	code, _ := s.send(t, http.MethodGet, "/ui/me/second-factor", session, "", &st)
-	require.Equal(t, http.StatusOK, code)
-	return st
-}
-
-type enrollmentRes struct {
-	EnrollmentID string `json:"enrollmentId"`
-	Secret       string `json:"secret"`
-	OtpauthURI   string `json:"otpauthUri"`
-}
-
-func (s *secondFactorEnv) start(t *testing.T, session string) enrollmentRes {
-	t.Helper()
-	var e enrollmentRes
-	code, _ := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment", session, startBody(t, fixtures.OwnerJohnPassword), &e)
-	require.Equal(t, http.StatusOK, code)
-	return e
-}
-
-// startBody is a request to start an enrollment with password.
-func startBody(t *testing.T, password string) string {
-	t.Helper()
-	return testhelper.JSONOf(t, &siteapi.SiteSecondFactorStartInput{CurrentPassword: siteapi.NewOptString(password)})
-}
-
-// confirmBody is a confirmation request with password and code.
-func confirmBody(t *testing.T, id, password, code string) string {
-	t.Helper()
-	return testhelper.JSONOf(t, &siteapi.SiteSecondFactorConfirmInput{
-		EnrollmentID: siteapi.EntityID(id), CurrentPassword: siteapi.NewOptString(password), Code: code,
-	})
-}
-
-// codeBody is a request that proves both password and code.
-func codeBody(t *testing.T, password, code string) string {
-	t.Helper()
-	return testhelper.JSONOf(t, &siteapi.SiteSecondFactorDisableInput{CurrentPassword: siteapi.NewOptString(password), Code: code})
-}
-
-type recoveryCodesRes struct {
-	Codes []string `json:"codes"`
-}
-
-// enroll enrolls John and returns the secret, his Recovery codes and the
-// reissued acting session.
-func (s *secondFactorEnv) enroll(t *testing.T, session string) (secret string, codes []string, fresh string) {
-	t.Helper()
-	e := s.start(t, session)
-	var rc recoveryCodesRes
-	status, fresh := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment/confirm", session,
-		confirmBody(t, e.EnrollmentID, fixtures.OwnerJohnPassword, s.code(t, e.Secret)), &rc)
-	require.Equal(t, http.StatusOK, status)
-	require.NotEmpty(t, fresh)
-	return e.Secret, rc.Codes, fresh
-}
-
-func TestEnrollmentIsPendingUntilConfirmedWithAValidCode(t *testing.T) {
-	s := newSecondFactorEnv(t)
-	other := s.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	acting := s.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-
-	e := s.start(t, acting)
-	assert.NotEmpty(t, e.Secret)
-	assert.Contains(t, e.OtpauthURI, "otpauth://totp/")
-	assert.Contains(t, e.OtpauthURI, "secret="+e.Secret)
-	pending := s.status(t, acting)
-	assert.Equal(t, factorStatus{Pending: true}, pending, "an unconfirmed secret is not a Second factor")
-
-	status, fresh := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment/confirm", acting,
-		confirmBody(t, e.EnrollmentID, fixtures.OwnerJohnPassword, wrong(s.code(t, e.Secret))), nil)
-	assert.Equal(t, http.StatusBadRequest, status, "a wrong code")
-	assert.Empty(t, fresh)
-	afterWrong := s.status(t, acting)
-	assert.False(t, afterWrong.Enabled, "a wrong code does not activate it")
-	otherStatus := workspacesStatus(t, s.env, other)
-	assert.Equal(t, http.StatusOK, otherStatus, "nothing ended yet")
-
-	var rc recoveryCodesRes
-	status, fresh = s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment/confirm", acting,
-		confirmBody(t, e.EnrollmentID, fixtures.OwnerJohnPassword, s.code(t, e.Secret)), &rc)
-	require.Equal(t, http.StatusOK, status)
-	stored := storedRecoveryCodeHashes(t, s.env, fixtures.OwnerJohnID)
-	shown := recoveryCodeHashes(rc.Codes)
-	assert.ElementsMatch(t, stored, shown, "the codes shown are the set stored")
-	distinct := lo.Uniq(rc.Codes)
-	assert.Equal(t, distinct, rc.Codes, "every code differs")
-
-	otherEnded := workspacesStatus(t, s.env, other)
-	assert.Equal(t, http.StatusUnauthorized, otherEnded, "other sessions end")
-	actingEnded := workspacesStatus(t, s.env, acting)
-	assert.Equal(t, http.StatusUnauthorized, actingEnded, "the acting cookie as sent")
-	require.NotEmpty(t, fresh)
-	freshStatus := workspacesStatus(t, s.env, fresh)
-	assert.Equal(t, http.StatusOK, freshStatus, "the acting session continues")
-	enrolled := s.status(t, fresh)
-	assert.Equal(t, factorStatus{Enabled: true, RecoveryCodesRemaining: 10}, enrolled)
-}
-
-// A hijacked session must not enroll a factor of its own and sign the real User out
-// elsewhere: both enrollment steps prove the password.
-func TestEnrollmentRequiresThePasswordOnBothSteps(t *testing.T) {
-	s := newSecondFactorEnv(t)
-	other := s.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	acting := s.env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	const wrongPassword = "wrong-password"
-
-	status, _ := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment", acting, startBody(t, wrongPassword), nil)
-	assert.Equal(t, http.StatusForbidden, status, "starting with a wrong password")
-	nothingPending := s.status(t, acting)
-	assert.Equal(t, factorStatus{}, nothingPending, "nothing pending")
-
-	e := s.start(t, acting)
-	status, fresh := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment/confirm", acting,
-		confirmBody(t, e.EnrollmentID, wrongPassword, s.code(t, e.Secret)), nil)
-	assert.Equal(t, http.StatusForbidden, status, "confirming with a wrong password")
-	assert.Empty(t, fresh)
-	stillPending := s.status(t, acting)
-	assert.Equal(t, factorStatus{Pending: true}, stillPending, "still only pending")
-	otherStatus := workspacesStatus(t, s.env, other)
-	assert.Equal(t, http.StatusOK, otherStatus, "no session ends")
-}
+// samActive is the state Sam's Second factor starts in: active, with one unused Recovery code.
+var samActive = secondfactors.Status{Enabled: true, RecoveryCodesRemaining: 1}
 
 // storedRecoveryCodeHashes are the hashes of the Recovery codes stored for the User.
 func storedRecoveryCodeHashes(t *testing.T, env *testhelper.TestEnv, userID int64) []string {
 	t.Helper()
-	hashes, err := env.DB.RecoveryCode.Query().Where(recoverycode.UserID(userID)).Select(recoverycode.FieldCodeHash).Strings(t.Context())
+	hashes, err := env.Unscoped.RecoveryCode.Query().Where(recoverycode.UserID(userID)).Select(recoverycode.FieldCodeHash).Strings(t.Context())
 	require.NoError(t, err)
 	return hashes
 }
@@ -200,171 +42,311 @@ func wrong(c string) string {
 	return c[:len(c)-1] + string('0'+(c[len(c)-1]-'0'+1)%10)
 }
 
-func (s *secondFactorEnv) disable(t *testing.T, session, password, code string) (status int, raw string) {
+// storedTotpSecret is the secret of the user's Second factor in the clear.
+func storedTotpSecret(t *testing.T, env *testhelper.TestEnv, userID int64) string {
 	t.Helper()
-	return s.send(t, http.MethodDelete, "/ui/me/second-factor", session,
-		codeBody(t, password, code), nil)
-}
-
-func (s *secondFactorEnv) regenerate(t *testing.T, session, password, code string) (status int, codes []string, raw string) {
-	t.Helper()
-	var rc recoveryCodesRes
-	status, fresh := s.send(t, http.MethodPost, "/ui/me/second-factor/recovery-codes", session,
-		codeBody(t, password, code), &rc)
-	return status, rc.Codes, fresh
-}
-
-func TestAnActiveSecondFactorCannotBeReplacedByStartingAgain(t *testing.T) {
-	s := newSecondFactorEnv(t)
-	session := s.env.SiteToken(t, fixtures.SecondFactorSamEmail, nil)
-
-	status, _ := s.send(t, http.MethodPost, "/ui/me/second-factor/enrollment", session, startBody(t, fixtures.SecondFactorSamPassword), nil)
-	assert.Equal(t, http.StatusConflict, status)
-	factor := s.status(t, session)
-	assert.True(t, factor.Enabled)
-}
-
-func TestRegeneratingRecoveryCodesInvalidatesThePreviousSet(t *testing.T) {
-	s := newSecondFactorEnv(t)
-	session := s.env.SiteToken(t, fixtures.SecondFactorSamEmail, nil)
-	other := s.env.SiteToken(t, fixtures.SecondFactorSamEmail, nil)
-	first := fixtures.SecondFactorSamRecoveryCode
-
-	status, _, fresh := s.regenerate(t, session, "wrong-password", first)
-	assert.Equal(t, http.StatusForbidden, status, "the password is required")
-	assert.Empty(t, fresh)
-
-	status, _, fresh = s.regenerate(t, session, fixtures.SecondFactorSamPassword, "wrong-code")
-	assert.Equal(t, http.StatusBadRequest, status, "a current code is required")
-	assert.Empty(t, fresh)
-
-	status, second, fresh := s.regenerate(t, session, fixtures.SecondFactorSamPassword, first)
-	require.Equal(t, http.StatusOK, status)
-	stored := storedRecoveryCodeHashes(t, s.env, fixtures.SecondFactorSamID)
-	shown := recoveryCodeHashes(second)
-	assert.ElementsMatch(t, stored, shown, "the codes shown are the set stored")
-	distinct := lo.Uniq(second)
-	assert.Equal(t, distinct, second, "every code differs")
-	assert.NotContains(t, second, first)
-	otherStatus := workspacesStatus(t, s.env, other)
-	assert.Equal(t, http.StatusUnauthorized, otherStatus, "other sessions end")
-	require.NotEmpty(t, fresh)
-	freshStatus := workspacesStatus(t, s.env, fresh)
-	assert.Equal(t, http.StatusOK, freshStatus, "the acting session continues")
-	regenerated := s.status(t, fresh)
-	assert.Equal(t, factorStatus{Enabled: true, RecoveryCodesRemaining: 10}, regenerated)
-	session = fresh
-
-	status, _ = s.disable(t, session, fixtures.SecondFactorSamPassword, first)
-	assert.Equal(t, http.StatusBadRequest, status, "a code of the previous set")
-	status, _ = s.disable(t, session, fixtures.SecondFactorSamPassword, second[0])
-	assert.Equal(t, http.StatusNoContent, status, "a code of the new set")
-}
-
-func TestDisableRequiresThePasswordAndACurrentCode(t *testing.T) {
-	s := newSecondFactorEnv(t)
-	secret := fixtures.SamSecondFactorTotpSecret
-	session := s.env.SiteToken(t, fixtures.SecondFactorSamEmail, nil)
-	other := s.env.SiteToken(t, fixtures.SecondFactorSamEmail, nil)
-
-	s.clock.Advance(30 * time.Second)
-	status, fresh := s.disable(t, session, "wrong-password", s.code(t, secret))
-	assert.Equal(t, http.StatusForbidden, status, "a wrong password")
-	assert.Empty(t, fresh)
-	status, _ = s.disable(t, session, fixtures.SecondFactorSamPassword, wrong(s.code(t, secret)))
-	assert.Equal(t, http.StatusBadRequest, status, "a wrong code")
-	factor := s.status(t, session)
-	assert.True(t, factor.Enabled)
-	otherStatus := workspacesStatus(t, s.env, other)
-	assert.Equal(t, http.StatusOK, otherStatus, "a refused disable ends nothing")
-
-	status, fresh = s.disable(t, session, fixtures.SecondFactorSamPassword, s.code(t, secret))
-	require.Equal(t, http.StatusNoContent, status)
-	otherEnded := workspacesStatus(t, s.env, other)
-	assert.Equal(t, http.StatusUnauthorized, otherEnded, "other sessions end")
-	require.NotEmpty(t, fresh)
-	freshStatus := workspacesStatus(t, s.env, fresh)
-	assert.Equal(t, http.StatusOK, freshStatus, "the acting session continues")
-	disabled := s.status(t, fresh)
-	assert.Equal(t, factorStatus{}, disabled)
-
-	status, _ = s.disable(t, fresh, fixtures.SecondFactorSamPassword, s.code(t, secret))
-	assert.Equal(t, http.StatusConflict, status, "nothing left to disable")
-}
-
-func TestATOTPCodeWorksOnce(t *testing.T) {
-	s := newSecondFactorEnv(t)
-	secret, _, session := s.enroll(t, s.env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
-
-	status, _ := s.disable(t, session, fixtures.OwnerJohnPassword, s.code(t, secret))
-	assert.Equal(t, http.StatusBadRequest, status, "the confirmation code replayed")
-
-	s.clock.Advance(30 * time.Second)
-	status, _ = s.disable(t, session, fixtures.OwnerJohnPassword, s.code(t, secret))
-	assert.Equal(t, http.StatusNoContent, status, "the next step's code")
-}
-
-func TestRecoveryCodesAreNotRetrievableLater(t *testing.T) {
-	s := newSecondFactorEnv(t)
-	_, codes, session := s.enroll(t, s.env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
-
-	for _, path := range []string{"/ui/me/second-factor", "/ui/me"} {
-		rec := sendWithSession(t, s.env, http.MethodGet, path, session, "")
-		require.Equal(t, http.StatusOK, rec.Code)
-		for _, c := range codes {
-			assert.NotContains(t, rec.Body.String(), c, path)
-		}
-	}
-}
-
-func TestEnrollRegenerateAndDisableAreAuditedWithoutSecrets(t *testing.T) {
-	s := newSecondFactorEnv(t)
-	secret, codes, session := s.enroll(t, s.env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
-	status, regenerated, session := s.regenerate(t, session, fixtures.OwnerJohnPassword, codes[0])
-	require.Equal(t, http.StatusOK, status)
-	status, _ = s.disable(t, session, fixtures.OwnerJohnPassword, regenerated[0])
-	require.Equal(t, http.StatusNoContent, status)
-
-	for action, times := range map[auditaction.Action]int{
-		auditaction.UserSecondFactorEnroll:      1,
-		auditaction.UserRecoveryCodesRegenerate: 1,
-		auditaction.UserRecoveryCodeUse:         2, // one confirmed the regeneration, one the disabling
-		auditaction.UserSecondFactorDisable:     1,
-	} {
-		got := s.env.AuditEntries(t, fixtures.AcmeID, action)
-		targets := auditTargetIDs(got)
-		require.Equal(t, slices.Repeat([]string{testhelper.ID(fixtures.OwnerJohnID)}, times), targets, action)
-		assert.Equal(t, "John", got[0].Actor.Name)
-		assert.Equal(t, "user", got[0].TargetType)
-		assert.Empty(t, got[0].Diff, "no diff: nothing secret to show")
-		raw := fmt.Sprintf("%+v", got[0])
-		assert.NotContains(t, raw, secret)
-		for _, c := range append(codes, regenerated...) {
-			assert.NotContains(t, raw, c)
-		}
-	}
-}
-
-func TestSecondFactorConfirmRefusesAnEarlierEnrollmentEvenWithTheCurrentCode(t *testing.T) {
-	s := newSecondFactorEnv(t)
-	actor := s.env.SiteActor(t, fixtures.OwnerJohnEmail)
-	password := siteapi.NewOptString(fixtures.OwnerJohnPassword)
-	first, err := actor.SiteSecondFactorStartEnrollment(t.Context(), &siteapi.SiteSecondFactorStartInput{CurrentPassword: password})
+	factor, err := env.Unscoped.SecondFactor.Query().Where(secondfactor.UserID(userID)).Only(t.Context())
 	require.NoError(t, err)
-	current, err := actor.SiteSecondFactorStartEnrollment(t.Context(), &siteapi.SiteSecondFactorStartInput{CurrentPassword: password})
+	secret, err := env.Cipher.Decrypt(factor.SecretEncrypted)
 	require.NoError(t, err)
-	code := s.code(t, current.Secret)
+	return string(secret)
+}
 
-	_, err = actor.SiteSecondFactorConfirmEnrollment(t.Context(), &siteapi.SiteSecondFactorConfirmInput{CurrentPassword: password, EnrollmentID: first.EnrollmentID, Code: code})
+// An unconfirmed secret is not a Second factor.
+func TestSecondFactorEnrollmentStartsPending(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	form := &siteapi.SiteSecondFactorStartInput{CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword)}
+
+	enrollment, err := john.SiteSecondFactorStartEnrollment(t.Context(), form)
+
+	require.NoError(t, err)
+	assert.NotEmpty(t, enrollment.Secret)
+	assert.Contains(t, enrollment.OtpauthURI, "otpauth://totp/")
+	assert.Contains(t, enrollment.OtpauthURI, "secret="+enrollment.Secret)
+	factor := signinFactorOf(t, env, fixtures.OwnerJohnID)
+	assert.Equal(t, secondfactors.Status{Pending: true}, factor)
+	stored := env.User(t, fixtures.OwnerJohnID)
+	assert.Equal(t, int64(0), stored.SessionEpoch, "nothing ended yet")
+	secret := storedTotpSecret(t, env, fixtures.OwnerJohnID)
+	assert.Equal(t, enrollment.Secret, secret)
+}
+
+// Starting again is a new enrollment: the id moves on, so the code of the earlier secret confirms nothing.
+func TestSecondFactorEnrollmentStartedAgainReplacesThePendingOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	penny := env.SiteActor(t, fixtures.SignetPendingPennyEmail)
+	form := &siteapi.SiteSecondFactorStartInput{CurrentPassword: siteapi.NewOptString(fixtures.SignetPendingPennyPassword)}
+
+	enrollment, err := penny.SiteSecondFactorStartEnrollment(t.Context(), form)
+
+	require.NoError(t, err)
+	assert.Equal(t, eid(3), enrollment.EnrollmentID)
+	assert.NotEqual(t, fixtures.SignetPennySecondFactorTotpSecret, enrollment.Secret)
+	factor := signinFactorOf(t, env, fixtures.SignetPendingPennyID)
+	assert.Equal(t, secondfactors.Status{Pending: true}, factor)
+	secret := storedTotpSecret(t, env, fixtures.SignetPendingPennyID)
+	assert.Equal(t, enrollment.Secret, secret)
+}
+
+// A hijacked session must not enroll a factor of its own and sign the real User out elsewhere: both
+// enrollment steps prove the password (the other one is in TestSecondFactorConfirmationRefusals).
+func TestSecondFactorEnrollmentNeedsThePassword(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	form := &siteapi.SiteSecondFactorStartInput{CurrentPassword: siteapi.NewOptString("wrong-password")}
+
+	_, err := john.SiteSecondFactorStartEnrollment(t.Context(), form)
+
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	factor := signinFactorOf(t, env, fixtures.OwnerJohnID)
+	assert.Equal(t, secondfactors.Status{}, factor, "nothing pending")
+}
+
+func TestSecondFactorCannotBeReplacedByEnrollingAgainWhileActive(t *testing.T) {
+	env := testhelper.Setup(t)
+	sam := env.SiteActor(t, fixtures.SecondFactorSamEmail)
+	form := &siteapi.SiteSecondFactorStartInput{CurrentPassword: siteapi.NewOptString(fixtures.SecondFactorSamPassword)}
+
+	_, err := sam.SiteSecondFactorStartEnrollment(t.Context(), form)
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	status, err := actor.SiteSecondFactorGetStatus(t.Context())
+	factor := signinFactorOf(t, env, fixtures.SecondFactorSamID)
+	assert.Equal(t, samActive, factor)
+}
+
+// Confirming ends the other sessions and goes on with the acting one. The codes are shown once: the
+// store keeps their hashes only.
+func TestSecondFactorConfirmationActivatesItAndIssuesTheRecoveryCodes(t *testing.T) {
+	env := signinEnvAt(t, signinStep)
+	penny := env.SiteActor(t, fixtures.SignetPendingPennyEmail)
+	code := testhelper.TOTPCode(t, fixtures.SignetPennySecondFactorTotpSecret, signinStep)
+	form := &siteapi.SiteSecondFactorConfirmInput{
+		EnrollmentID: eid(2), CurrentPassword: siteapi.NewOptString(fixtures.SignetPendingPennyPassword), Code: code,
+	}
+
+	issued, err := penny.SiteSecondFactorConfirmEnrollment(t.Context(), form)
+
 	require.NoError(t, err)
-	assert.True(t, status.Pending)
-	assert.False(t, status.Enabled)
-	assert.Zero(t, status.RecoveryCodesRemaining)
-	issued, err := actor.SiteSecondFactorConfirmEnrollment(t.Context(), &siteapi.SiteSecondFactorConfirmInput{CurrentPassword: password, EnrollmentID: current.EnrollmentID, Code: code})
+	stored := storedRecoveryCodeHashes(t, env, fixtures.SignetPendingPennyID)
+	shown := recoveryCodeHashes(issued.Response.Codes)
+	assert.ElementsMatch(t, stored, shown, "the codes shown are the set stored")
+	distinct := lo.Uniq(issued.Response.Codes)
+	assert.Equal(t, distinct, issued.Response.Codes, "every code differs")
+	factor := signinFactorOf(t, env, fixtures.SignetPendingPennyID)
+	assert.Equal(t, secondfactors.Status{Enabled: true, RecoveryCodesRemaining: 10}, factor)
+	row, err := env.Unscoped.SecondFactor.Query().Where(secondfactor.UserID(fixtures.SignetPendingPennyID)).Only(t.Context())
 	require.NoError(t, err)
-	assert.NotEmpty(t, issued.Response.Codes)
-	assert.NotEmpty(t, issued.SetCookie)
+	assert.Equal(t, int64(59104440), row.LastStep, "the code is spent: its time step, 2026-03-10 09:00 UTC, is the last one used")
+	session := signinSessionOf(t, env, issued.SetCookie)
+	assert.Equal(t, signinSession{UserID: fixtures.SignetPendingPennyID, Epoch: 1, Method: sessions.MethodPassword}, session)
+	after := env.User(t, fixtures.SignetPendingPennyID)
+	assert.Equal(t, int64(1), after.SessionEpoch, "every earlier session ended")
+	assertSigninAudited(t, env, signinAudit{fixtures.SignetID, auditaction.UserSecondFactorEnroll, fixtures.SignetPendingPennyID, "Penny"},
+		append(issued.Response.Codes, fixtures.SignetPennySecondFactorTotpSecret, code)...)
+}
+
+func TestSecondFactorConfirmationRefusals(t *testing.T) {
+	env := signinEnvAt(t, signinStep)
+	penny := env.SiteActor(t, fixtures.SignetPendingPennyEmail)
+	code := testhelper.TOTPCode(t, fixtures.SignetPennySecondFactorTotpSecret, signinStep)
+	for name, refusal := range map[string]struct {
+		enrollment     int64
+		password, code string
+		status         int
+	}{
+		"with a wrong code":                           {2, fixtures.SignetPendingPennyPassword, wrong(code), http.StatusBadRequest},
+		"with a wrong password":                       {2, "wrong-password", code, http.StatusForbidden},
+		"of an earlier enrollment, whatever the code": {1, fixtures.SignetPendingPennyPassword, code, http.StatusConflict},
+	} {
+		t.Run(name, func(t *testing.T) {
+			form := &siteapi.SiteSecondFactorConfirmInput{
+				EnrollmentID: eid(refusal.enrollment), CurrentPassword: siteapi.NewOptString(refusal.password), Code: refusal.code,
+			}
+
+			_, err := penny.SiteSecondFactorConfirmEnrollment(t.Context(), form)
+
+			testhelper.SiteRefusal(t, err, refusal.status)
+			factor := signinFactorOf(t, env, fixtures.SignetPendingPennyID)
+			assert.Equal(t, secondfactors.Status{Pending: true}, factor)
+			stored := env.User(t, fixtures.SignetPendingPennyID)
+			assert.Equal(t, int64(0), stored.SessionEpoch, "no session ends")
+		})
+	}
+}
+
+// The previous set stops working: the store holds the new one only. The spent code confirmed the change.
+func TestRecoveryCodesRegeneratedReplaceThePreviousSet(t *testing.T) {
+	env := testhelper.Setup(t)
+	sam := env.SiteActor(t, fixtures.SecondFactorSamEmail)
+	form := &siteapi.SiteRecoveryCodesInput{
+		CurrentPassword: siteapi.NewOptString(fixtures.SecondFactorSamPassword), Code: fixtures.SecondFactorSamRecoveryCode,
+	}
+
+	issued, err := sam.SiteSecondFactorRegenerateRecoveryCodes(t.Context(), form)
+
+	require.NoError(t, err)
+	stored := storedRecoveryCodeHashes(t, env, fixtures.SecondFactorSamID)
+	shown := recoveryCodeHashes(issued.Response.Codes)
+	assert.ElementsMatch(t, stored, shown, "the codes shown are the set stored")
+	distinct := lo.Uniq(issued.Response.Codes)
+	assert.Equal(t, distinct, issued.Response.Codes, "every code differs")
+	assert.NotContains(t, issued.Response.Codes, fixtures.SecondFactorSamRecoveryCode)
+	factor := signinFactorOf(t, env, fixtures.SecondFactorSamID)
+	assert.Equal(t, secondfactors.Status{Enabled: true, RecoveryCodesRemaining: 10}, factor)
+	session := signinSessionOf(t, env, issued.SetCookie)
+	assert.Equal(t, signinSession{UserID: fixtures.SecondFactorSamID, Epoch: 1, Method: sessions.MethodPassword}, session)
+	after := env.User(t, fixtures.SecondFactorSamID)
+	assert.Equal(t, int64(1), after.SessionEpoch, "every earlier session ended")
+	secrets := slices.Concat(issued.Response.Codes, []string{fixtures.SecondFactorSamRecoveryCode, fixtures.SamSecondFactorTotpSecret})
+	assertSigninAudited(t, env, signinAudit{fixtures.GlobexID, auditaction.UserRecoveryCodesRegenerate, fixtures.SecondFactorSamID, "Sam"}, secrets...)
+	assertSigninAudited(t, env, signinAudit{fixtures.GlobexID, auditaction.UserRecoveryCodeUse, fixtures.SecondFactorSamID, "Sam"}, secrets...)
+}
+
+func TestRecoveryCodesRegenerationRefusals(t *testing.T) {
+	env := testhelper.Setup(t)
+	sam := env.SiteActor(t, fixtures.SecondFactorSamEmail)
+	before := storedRecoveryCodeHashes(t, env, fixtures.SecondFactorSamID)
+	for name, refusal := range map[string]struct {
+		password, code string
+		status         int
+	}{
+		"with a wrong password": {"wrong-password", fixtures.SecondFactorSamRecoveryCode, http.StatusForbidden},
+		"with a wrong code":     {fixtures.SecondFactorSamPassword, "wrong-code", http.StatusBadRequest},
+	} {
+		t.Run(name, func(t *testing.T) {
+			form := &siteapi.SiteRecoveryCodesInput{CurrentPassword: siteapi.NewOptString(refusal.password), Code: refusal.code}
+
+			_, err := sam.SiteSecondFactorRegenerateRecoveryCodes(t.Context(), form)
+
+			testhelper.SiteRefusal(t, err, refusal.status)
+			after := storedRecoveryCodeHashes(t, env, fixtures.SecondFactorSamID)
+			assert.ElementsMatch(t, before, after)
+			factor := signinFactorOf(t, env, fixtures.SecondFactorSamID)
+			assert.Equal(t, samActive, factor)
+			stored := env.User(t, fixtures.SecondFactorSamID)
+			assert.Equal(t, int64(0), stored.SessionEpoch)
+		})
+	}
+}
+
+func TestSecondFactorDisablingRemovesItAndEndsTheOtherSessions(t *testing.T) {
+	env := signinEnvAt(t, signinStep)
+	sam := env.SiteActor(t, fixtures.SecondFactorSamEmail)
+	code := testhelper.TOTPCode(t, fixtures.SamSecondFactorTotpSecret, signinStep)
+	form := &siteapi.SiteSecondFactorDisableInput{CurrentPassword: siteapi.NewOptString(fixtures.SecondFactorSamPassword), Code: code}
+
+	disabled, err := sam.SiteSecondFactorDisable(t.Context(), form)
+
+	require.NoError(t, err)
+	session := signinSessionOf(t, env, disabled.SetCookie)
+	assert.Equal(t, signinSession{UserID: fixtures.SecondFactorSamID, Epoch: 1, Method: sessions.MethodPassword}, session)
+	stored := env.User(t, fixtures.SecondFactorSamID)
+	assert.Equal(t, int64(1), stored.SessionEpoch, "every earlier session ended")
+	factor := signinFactorOf(t, env, fixtures.SecondFactorSamID)
+	assert.Equal(t, secondfactors.Status{}, factor)
+	codes := storedRecoveryCodeHashes(t, env, fixtures.SecondFactorSamID)
+	assert.Empty(t, codes)
+	assertSigninAudited(t, env, signinAudit{fixtures.GlobexID, auditaction.UserSecondFactorDisable, fixtures.SecondFactorSamID, "Sam"},
+		fixtures.SamSecondFactorTotpSecret, code)
+}
+
+// A refused disable ends nothing.
+func TestSecondFactorDisablingRefusals(t *testing.T) {
+	env := signinEnvAt(t, signinStep)
+	sam := env.SiteActor(t, fixtures.SecondFactorSamEmail)
+	code := testhelper.TOTPCode(t, fixtures.SamSecondFactorTotpSecret, signinStep)
+	for name, refusal := range map[string]struct {
+		password, code string
+		status         int
+	}{
+		"with a wrong password": {"wrong-password", code, http.StatusForbidden},
+		"with a wrong code":     {fixtures.SecondFactorSamPassword, wrong(code), http.StatusBadRequest},
+	} {
+		t.Run(name, func(t *testing.T) {
+			form := &siteapi.SiteSecondFactorDisableInput{CurrentPassword: siteapi.NewOptString(refusal.password), Code: refusal.code}
+
+			_, err := sam.SiteSecondFactorDisable(t.Context(), form)
+
+			testhelper.SiteRefusal(t, err, refusal.status)
+			factor := signinFactorOf(t, env, fixtures.SecondFactorSamID)
+			assert.Equal(t, samActive, factor)
+			stored := env.User(t, fixtures.SecondFactorSamID)
+			assert.Equal(t, int64(0), stored.SessionEpoch)
+		})
+	}
+}
+
+func TestSecondFactorDisablingNeedsAnActiveOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	form := &siteapi.SiteSecondFactorDisableInput{CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword), Code: "123456"}
+
+	_, err := john.SiteSecondFactorDisable(t.Context(), form)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+}
+
+// Steve has used the code of this time step (fixtures/second_factors.yml).
+func TestSecondFactorDisablingRefusesATOTPCodeUsedBefore(t *testing.T) {
+	env := signinEnvAt(t, signinStep)
+	steve := env.SiteActor(t, fixtures.SignetSpentSteveEmail)
+	form := &siteapi.SiteSecondFactorDisableInput{
+		CurrentPassword: siteapi.NewOptString(fixtures.SignetSpentStevePassword),
+		Code:            testhelper.TOTPCode(t, fixtures.SignetSteveSecondFactorTotpSecret, signinStep),
+	}
+
+	_, err := steve.SiteSecondFactorDisable(t.Context(), form)
+
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	factor := signinFactorOf(t, env, fixtures.SignetSpentSteveID)
+	assert.Equal(t, secondfactors.Status{Enabled: true}, factor)
+}
+
+func TestSecondFactorDisablingTakesTheCodeOfTheStepAfterTheUsedOne(t *testing.T) {
+	next := signinStep.Add(30 * time.Second)
+	env := signinEnvAt(t, next)
+	steve := env.SiteActor(t, fixtures.SignetSpentSteveEmail)
+	form := &siteapi.SiteSecondFactorDisableInput{
+		CurrentPassword: siteapi.NewOptString(fixtures.SignetSpentStevePassword),
+		Code:            testhelper.TOTPCode(t, fixtures.SignetSteveSecondFactorTotpSecret, next),
+	}
+
+	_, err := steve.SiteSecondFactorDisable(t.Context(), form)
+
+	require.NoError(t, err)
+	factor := signinFactorOf(t, env, fixtures.SignetSpentSteveID)
+	assert.Equal(t, secondfactors.Status{}, factor)
+}
+
+// What the server may still say of a Second factor holds neither its secret nor a Recovery code, spent or not.
+func TestSecondFactorSecretsAreNotRetrievableLater(t *testing.T) {
+	env := testhelper.Setup(t)
+	stored, err := env.Unscoped.SecondFactor.Query().Where(secondfactor.UserID(fixtures.SecondFactorSamID)).Only(t.Context())
+	require.NoError(t, err)
+	hashes := storedRecoveryCodeHashes(t, env, fixtures.SecondFactorSamID)
+	secrets := slices.Concat(hashes, []string{stored.SecretEncrypted, fixtures.SamSecondFactorTotpSecret,
+		fixtures.SecondFactorSamRecoveryCode, fixtures.SecondFactorSamSpentRecoveryCode})
+	for name, path := range map[string]string{"in its status": "/ui/me/second-factor", "in the User's own answer": "/ui/me"} {
+		t.Run(name, func(t *testing.T) {
+			status, body := siteGet(t, env, fixtures.SecondFactorSamEmail, path)
+
+			require.Equal(t, http.StatusOK, status)
+			for _, secret := range secrets {
+				assert.NotContains(t, string(body), secret)
+			}
+		})
+	}
+}
+
+func TestSecondFactorStatusCountsTheUnusedRecoveryCodes(t *testing.T) {
+	env := testhelper.Setup(t)
+	sam := env.SiteActor(t, fixtures.SecondFactorSamEmail)
+
+	status, err := sam.SiteSecondFactorGetStatus(t.Context())
+
+	require.NoError(t, err)
+	assert.True(t, status.Enabled)
+	assert.False(t, status.Pending)
+	assert.Equal(t, int32(1), status.RecoveryCodesRemaining)
 }

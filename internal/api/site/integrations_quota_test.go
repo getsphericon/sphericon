@@ -4,162 +4,162 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-// reread reads the Connection an Integration sends through back once the quota reads the saves
-// queued have run: discovery runs as a job after the save, so the save's own response does not
-// carry its result. What the provider says of the account, and the Provider limit it feeds, are the
-// Connection's, never the Integration's (ADR 0327).
-func reread(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, id siteapi.EntityID) (*siteapi.SiteIntegrationResource, *siteapi.ConnectionDetails) {
+// quotaRead is what the last read of the account's quota left on the Connection.
+func quotaRead(t *testing.T, env *testhelper.TestEnv, connectionID int64) *ent.ConnectionProviderState {
 	t.Helper()
+	state, err := env.Unscoped.ConnectionProviderState.Query().Where(connectionproviderstate.ConnectionID(connectionID)).Only(t.Context())
+	require.NoError(t, err)
+	return state
+}
+
+// Saving an SES Integration, new or not, schedules a read of the account's send quota. What the read
+// gives the effective limit is TestSiteConnectionsGetReportsTheEffectiveLimit.
+func TestSiteIntegrationsCreateDiscoversTheSESQuota(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+	form := fakeIntegrationForm(gofakeit.New(1), "ses", fixtures.ConnectionCourierSesID)
+
+	_, err := cora.SiteIntegrationsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	got, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: id})
-	require.NoError(t, err)
-	config, ok := got.Config.OneOf.GetSiteGenericConfig()
-	require.True(t, ok)
-	account, err := c.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: config.ConnectionID.Or("")})
-	require.NoError(t, err)
-	return got, account
+	quota := quotaRead(t, env, fixtures.ConnectionCourierSesID)
+	assert.Equal(t, new(14), quota.ProviderMaxPerSecond)
+	assert.Equal(t, new(50000), quota.ProviderMaxPerDay)
 }
 
-// setLimit sets the Provider limit of a Connection.
-func setLimit(t *testing.T, c *siteapi.Client, account *siteapi.ConnectionDetails, in *siteapi.SiteUpdateConnectionInput) {
-	t.Helper()
-	in.Name = account.Name
-	// test writes: the limit a Member sets through the API is what the callers read back as the effective ceiling.
-	_, err := c.SiteConnectionsUpdate(t.Context(), in, siteapi.SiteConnectionsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ConnectionID: account.ID})
-	require.NoError(t, err)
-}
-
-// Saving an SES Integration schedules a read of the account's send quota: the provider
-// values feed the effective ceiling (the lowest of manual and provider, manual on a tie)
-// from the next read on.
-func TestSiteIntegrationsSaveDiscoversTheSESQuota(t *testing.T) {
+// The permission to read the quota is granted and the Integration saved again: the failure is over.
+func TestSiteIntegrationsSaveCredentialsReadsTheQuotaAgain(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
+	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(60000)})
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierSesBlipID)}
+	form := fakeIntegrationConfigForm(gofakeit.New(1), "ses", fixtures.ConnectionCourierSesBlipID)
 
-	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("SES"), Config: sesInput(t, c, ""),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	_, err := cora.SiteIntegrationsSaveCredentials(t.Context(), form, params)
+
 	require.NoError(t, err)
-	_, account := reread(t, env, c, created.ID)
-	setLimit(t, c, account, &siteapi.SiteUpdateConnectionInput{MaxPerDay: siteapi.NewOptNilMaxPerDay(1000)})
-	_, account = reread(t, env, c, created.ID)
-	status := account.ProviderLimit
-
-	assert.Equal(t, int32(14), status.PerSecond.Limit.Or(0))
-	assert.Equal(t, siteapi.ProviderLimitSourceProvider, status.PerSecond.Source.Or(""))
-	assert.Equal(t, int32(1000), status.PerDay.Limit.Or(0), "a manual value below the provider's wins")
-	assert.Equal(t, siteapi.ProviderLimitSourceManual, status.PerDay.Source.Or(""))
-	assert.Empty(t, status.Warnings)
+	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
+	quota := quotaRead(t, env, fixtures.ConnectionCourierSesBlipID)
+	assert.Equal(t, new(60000), quota.ProviderMaxPerDay)
+	assert.Nil(t, quota.ProviderQuotaFailedAt)
 }
 
-// A failed lookup never blocks the save or sending: the manual value (or none) applies
-// and a warning is reported until a later save, or the hourly job, succeeds. A failure
-// after a success keeps the last known provider values.
-func TestSiteIntegrationsFailedQuotaLookupWarnsAndLaterSuccessClearsIt(t *testing.T) {
+// A failed lookup never blocks the save: the sender is created, and the failure is kept for the
+// Connection to warn of (TestSiteConnectionsGetWarnsOfAQuotaItCouldNotRead).
+func TestSiteIntegrationsCreateIsNotBlockedByAFailedQuotaLookup(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
 	env.SES.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+	form := fakeIntegrationForm(gofakeit.New(1), "ses", fixtures.ConnectionCourierSesID)
 
-	config := sesInput(t, c, "")
-	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("SES"), Config: config,
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	_, err := cora.SiteIntegrationsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	res := created
-	_, account := reread(t, env, c, res.ID)
-	status, standing := account.ProviderLimit, account.Standing
-	assert.Equal(t, []siteapi.ProviderLimitWarning{siteapi.ProviderLimitWarningUnlimited}, status.Warnings)
-	assert.Equal(t, []siteapi.ConnectionStandingWarning{siteapi.ConnectionStandingWarningProviderQuotaUnavailable}, standing.Warnings,
-		"the failed read warns on the Connection")
-	assert.Equal(t, siteapi.ConnectionStatusWorking, account.Status, "sending goes on without the quota")
-	assert.True(t, status.PerSecond.Limit.Null)
-
-	// A manual value takes over as the only ceiling, and the warning stays.
-	setLimit(t, c, account, &siteapi.SiteUpdateConnectionInput{MaxPerSecond: siteapi.NewOptNilMaxPerSecond(5)})
-	_, account = reread(t, env, c, res.ID)
-	status, standing = account.ProviderLimit, account.Standing
-	assert.Equal(t, int32(5), status.PerSecond.Limit.Or(0))
-	assert.Empty(t, status.Warnings, "one ceiling is enough to stop the unlimited warning")
-	assert.Equal(t, []siteapi.ConnectionStandingWarning{siteapi.ConnectionStandingWarningProviderQuotaUnavailable}, standing.Warnings, "the quota warning stays")
-
-	// The permission is granted and the Integration is saved again: the warning clears.
-	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
-	_, err = saveCredentials(t, c, res.ID, new(saveEmailInput(config)))
-	require.NoError(t, err)
-	_, account = reread(t, env, c, res.ID)
-	status, standing = account.ProviderLimit, account.Standing
-	assert.Empty(t, status.Warnings)
-	assert.Empty(t, standing.Warnings)
-	assert.Equal(t, int32(5), status.PerSecond.Limit.Or(0), "manual 5 is below the provider's 14")
-	assert.Equal(t, int32(50000), status.PerDay.Limit.Or(0))
-	assert.Equal(t, siteapi.ProviderLimitSourceProvider, status.PerDay.Source.Or(""))
-
-	// A later failed lookup keeps the last known provider values and only warns.
-	env.SES.SetQuotaErr(errors.New("timeout"))
-	_, err = saveCredentials(t, c, res.ID, new(saveEmailInput(config)))
-	require.NoError(t, err)
-	_, account = reread(t, env, c, res.ID)
-	assert.Equal(t, int32(50000), account.ProviderLimit.PerDay.Limit.Or(0), "a blip must not lift a ceiling that was known")
-	assert.Equal(t, []siteapi.ConnectionStandingWarning{siteapi.ConnectionStandingWarningProviderQuotaUnavailable}, account.Standing.Warnings)
-}
-
-// The read also brings the account's standing (ADR 0067, ADR 0327): a stopped account, probation and
-// the sandbox are reported on the Connection, which holds the Integrations through it; the
-// Integration says only that its Connection holds it.
-func TestSiteConnectionReportsTheProviderAccountStanding(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	env.SES.SetQuota(messaging.Quota{PerSecond: new(1), PerDay: new(200), Enforcement: providers.EnforcementShutdown, Sandbox: true})
-
-	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("SES"), Config: sesInput(t, c, ""),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-
-	row, account := reread(t, env, c, created.ID)
-	standing := account.Standing
-
-	assert.Equal(t, []siteapi.ConnectionStandingWarning{
-		siteapi.ConnectionStandingWarningProviderStopped, siteapi.ConnectionStandingWarningProviderSandbox,
-	}, standing.Warnings)
-	assert.Equal(t, siteapi.NewNilProviderEnforcement(siteapi.ProviderEnforcementShutdown), standing.Enforcement)
-	assert.Equal(t, siteapi.ConnectionStatusProviderStopped, account.Status)
-	assert.True(t, standing.Sandbox)
-	assert.Equal(t, siteapi.NewNilInt32(200), standing.ReportedMaxPerDay)
-	assert.Equal(t, siteapi.NewNilInt32(1), standing.ReportedMaxPerSecond)
-	assert.False(t, standing.QuotaCheckedAt.Null, "the moment the quota was read")
-	assert.Equal(t, siteapi.NewNilHoldReason(siteapi.HoldReasonProviderStopped), standing.Hold)
-	assert.Equal(t, siteapi.NewNilHoldReason(siteapi.HoldReasonProviderStopped), row.ConnectionHold,
-		"the Integration says its Connection holds it, and carries no reading of its own")
-	assert.Equal(t, siteapi.NewNilInt32(1), account.ProviderLimit.PerSecond.Limit, "the Connection's limit is the reported one")
+	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
+	quota := quotaRead(t, env, fixtures.ConnectionCourierSesID)
+	assert.NotNil(t, quota.ProviderQuotaFailedAt)
+	assert.Nil(t, quota.ProviderMaxPerSecond)
 }
 
 // SMTP has no provider quota, so saving it asks nothing and never warns about one.
 func TestSiteIntegrationsSMTPSaveDoesNotLookUpAQuota(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	env.SES.SetQuotaErr(errors.New("must not be asked"))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+	form := fakeIntegrationForm(gofakeit.New(1), "smtp", fixtures.ConnectionCourierSmtpID)
 
-	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("SMTP"), Config: smtpInput(t, c, "smtp.example.com", "pw"),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	_, err := cora.SiteIntegrationsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	_, account := reread(t, env, c, created.ID)
-	assert.Equal(t, []siteapi.ProviderLimitWarning{siteapi.ProviderLimitWarningUnlimited}, account.ProviderLimit.Warnings)
-	assert.Empty(t, account.Standing.Warnings, "no quota was asked, so none could not be read")
+	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
+	quota := quotaRead(t, env, fixtures.ConnectionCourierSmtpID)
+	assert.Nil(t, quota.ProviderQuotaFailedAt)
+	assert.Nil(t, quota.ProviderQuotaCheckedAt)
+}
+
+// A quota that could not be read warns on the Connection, which goes on sending: the manual value or
+// none applies, and a failure after a success keeps the last known provider values.
+func TestSiteConnectionsGetWarnsOfAQuotaItCouldNotRead(t *testing.T) {
+	none := siteapi.ProviderLimitValue{Limit: siteapi.NilInt32{Null: true}, Source: siteapi.NilProviderLimitSource{Null: true}}
+	for name, tc := range map[string]struct {
+		connectionID int64
+		limit        siteapi.ProviderLimitStatus
+	}{
+		"never read": {fixtures.ConnectionCourierSesUnreadID, siteapi.ProviderLimitStatus{
+			PerSecond: none, PerDay: none, Warnings: []siteapi.ProviderLimitWarning{siteapi.ProviderLimitWarningUnlimited},
+		}},
+		"read before, with a manual value": {fixtures.ConnectionCourierSesBlipID, siteapi.ProviderLimitStatus{
+			PerSecond: siteapi.ProviderLimitValue{Limit: siteapi.NewNilInt32(5), Source: siteapi.NewNilProviderLimitSource(siteapi.ProviderLimitSourceManual)},
+			PerDay:    siteapi.ProviderLimitValue{Limit: siteapi.NewNilInt32(50000), Source: siteapi.NewNilProviderLimitSource(siteapi.ProviderLimitSourceProvider)},
+			Warnings:  []siteapi.ProviderLimitWarning{},
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteConnectionsGetParams{WorkspaceID: eid(fixtures.CourierID), ConnectionID: eid(tc.connectionID)}
+
+			account, err := cora.SiteConnectionsGet(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.ConnectionStatusWorking, account.Status)
+			assert.Equal(t, []siteapi.ConnectionStandingWarning{siteapi.ConnectionStandingWarningProviderQuotaUnavailable}, account.Standing.Warnings)
+			assert.Equal(t, tc.limit, account.ProviderLimit)
+		})
+	}
+}
+
+// The read also brings the account's standing (ADR 0067, ADR 0327): a stopped account, probation and
+// the sandbox are reported on the Connection, which holds the Integrations through it.
+func TestSiteConnectionReportsTheProviderAccountStanding(t *testing.T) {
+	env := testhelper.Setup(t)
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteConnectionsGetParams{WorkspaceID: eid(fixtures.CourierID), ConnectionID: eid(fixtures.ConnectionCourierSesStoppedID)}
+
+	account, err := cora.SiteConnectionsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.ConnectionStatusProviderStopped, account.Status)
+	assert.Equal(t, siteapi.NewNilInt32(1), account.ProviderLimit.PerSecond.Limit, "the Connection's limit is the reported one")
+	standing := account.Standing
+	assert.Equal(t, []siteapi.ConnectionStandingWarning{
+		siteapi.ConnectionStandingWarningProviderStopped, siteapi.ConnectionStandingWarningProviderSandbox,
+	}, standing.Warnings)
+	assert.Equal(t, siteapi.NewNilProviderEnforcement(siteapi.ProviderEnforcementShutdown), standing.Enforcement)
+	assert.True(t, standing.Sandbox)
+	assert.Equal(t, siteapi.NewNilInt32(200), standing.ReportedMaxPerDay)
+	assert.Equal(t, siteapi.NewNilInt32(1), standing.ReportedMaxPerSecond)
+	assert.False(t, standing.QuotaCheckedAt.Null, "the moment the quota was read")
+	assert.Equal(t, siteapi.NewNilHoldReason(siteapi.HoldReasonProviderStopped), standing.Hold)
+}
+
+// The Integration says only that its Connection holds it, and carries no reading of its own.
+func TestSiteIntegrationSaysItsStoppedConnectionHoldsIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsGetParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierSesStoppedID)}
+
+	sender, err := cora.SiteIntegrationsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewNilHoldReason(siteapi.HoldReasonProviderStopped), sender.ConnectionHold)
+	assert.True(t, sender.SenderHold.Null)
 }

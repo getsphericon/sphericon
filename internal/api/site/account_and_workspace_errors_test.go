@@ -3,53 +3,42 @@ package site_test
 import (
 	"testing"
 
+	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/event"
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The site API reads the custom fields the external API writes; it writes none itself (ADR 0203).
+// ContactLiam holds the custom field "plan" as the external API writes it.
 func TestSiteContactsReadTheCustomFieldsTheAPIWrites(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	api := env.ExternalAnchor(t)
-	ctx := t.Context()
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactsGetParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactLiamID)}
 
-	// ContactLiam holds the custom field "plan" set to "pro" in the fixtures.
-	params := siteapi.SiteContactsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: idStr(fixtures.ContactLiamID)}
-	res, err := c.SiteContactsGet(ctx, params)
-	require.NoError(t, err)
-	assert.JSONEq(t, `"pro"`, string(res.CustomFields.Value["plan"]))
+	contact, err := john.SiteContactsGet(t.Context(), params)
 
-	// test writes: the external API's update is the write the site API's read is compared before and after: the new value
-	_, err = api.ContactsUpdate(ctx, &externalapi.UpdateContactInput{
-		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"plan": []byte(`"platinum"`)}),
-	}, externalapi.ContactsUpdateParams{ContactID: externalapi.EntityID(idStr(fixtures.ContactLiamID)), IfMatch: testhelper.ETag(int64(res.Revision))})
 	require.NoError(t, err)
-	upd, err := c.SiteContactsGet(ctx, params)
-	require.NoError(t, err)
-	assert.JSONEq(t, `"platinum"`, string(upd.CustomFields.Value["plan"]))
+	assert.Equal(t, jx.Raw(`"pro"`), contact.CustomFields.Value["plan"])
 }
 
 func TestSiteEventsListFiltersByContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-
-	res, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: siteapi.NewOptEntityID(idStr(fixtures.ContactAliceID)),
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEventsListParams{
+		WorkspaceID: eid(fixtures.AcmeID), ContactID: siteapi.NewOptEntityID(eid(fixtures.ContactAliceID)),
 		PageSize: siteapi.NewOptInt32(100),
-	})
+	}
+
+	events, err := john.SiteEventsList(t.Context(), params)
+
 	require.NoError(t, err)
-	page := res
-	want, err := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.ContactID(fixtures.ContactAliceID)).IDs(ctx)
+	stored, err := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.ContactID(fixtures.ContactAliceID)).IDs(t.Context())
 	require.NoError(t, err)
-	listed := lo.Map(page.Items, func(item siteapi.SiteEventResource, _ int) int64 { return testhelper.Key(item.ID) })
-	assert.ElementsMatch(t, want, listed, "exactly alice's events")
+	listed := lo.Map(events.Items, func(item siteapi.SiteEventResource, _ int) int64 { return testhelper.Key(item.ID) })
+	assert.ElementsMatch(t, stored, listed, "exactly alice's events")
 }

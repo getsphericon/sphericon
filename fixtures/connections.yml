@@ -4859,3 +4859,701 @@
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
+- id: 4100000 # fixture: ConnectionTakingsStore
+  workspace_id: 4100005
+  name: Takings store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: shopify
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_orders\",\"read_customers\"]}" }}'
+  external_account: takings.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100001 # fixture: ConnectionTakingsSecondStore
+  workspace_id: 4100005
+  name: Takings second store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: shopify
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_orders\",\"read_customers\"]}" }}'
+  external_account: takings-second.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Its Provider, fixture-reconciliation, is embedded by the tests of order_reconciliation_test.go alone.
+- id: 4100002 # fixture: ConnectionTakingsLinked
+  workspace_id: 4100006
+  name: Takings linked store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-reconciliation
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_orders\",\"read_customers\"]}" }}'
+  external_account: takings-linked.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100003 # fixture: ConnectionTakingsDesk
+  workspace_id: 4100007
+  name: Takings desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  provider_account_id: desk-42
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900100 # fixture: ConnectionCourierSealed
+  workspace_id: 3900100
+  name: Sealed account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: sealed-sender-mail
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"account-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3901100
+  workspace_id: 3901100
+  name: Paper account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-paper
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"fixture\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3901101
+  workspace_id: 3901100
+  name: Journal account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-journal
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"fixture\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900101 # fixture: ConnectionCourierSmtp
+  workspace_id: 3900100
+  name: Courier relay
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"smtp.courier.test\",\"port\":\"587\",\"username\":\"mailer\",\"password\":\"relay-password\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900102 # fixture: ConnectionCourierMailgun
+  workspace_id: 3900100
+  name: Courier Mailgun
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: mailgun
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"region\":\"eu\",\"port\":\"587\",\"username\":\"mailer\",\"password\":\"mailgun-password\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900103 # fixture: ConnectionCourierPostmark
+  workspace_id: 3900100
+  name: Courier Postmark
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: postmark
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"messageType\":\"broadcast\",\"port\":\"587\",\"username\":\"mailer\",\"password\":\"postmark-password\"}" }}'
+  max_per_second: 14
+  max_per_day: 50000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900104 # fixture: ConnectionCourierSes
+  workspace_id: 3900100
+  name: Courier SES
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: ses
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"fixture-key\",\"secretAccessKey\":\"fixture-secret\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900105 # fixture: ConnectionCourierFixture
+  workspace_id: 3900100
+  name: Courier made-up account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-sender
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"courier-free\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900106 # fixture: ConnectionCourierFixtureInUse
+  workspace_id: 3900100
+  name: Courier made-up account in use
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-sender
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"courier-used\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900116
+  workspace_id: 3900100
+  name: Courier made-up account without callbacks
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-sender
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"courier-bare\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900107 # fixture: ConnectionCourierHooked
+  workspace_id: 3900100
+  name: Courier hooked account Hooked
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hooked
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"courier-hooked\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900117 # fixture: ConnectionCourierUnhooked
+  workspace_id: 3900100
+  name: Courier hooked account Unhooked
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hooked
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"courier-unhooked\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900127 # fixture: ConnectionCourierHookedFree
+  workspace_id: 3900100
+  name: Courier hooked account in reserve
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hooked
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"courier-reserve\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900108
+  workspace_id: 3900100
+  name: Courier SmsHooked
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-sms-hook
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"courier-smshooked\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900118
+  workspace_id: 3900100
+  name: Courier SmsManual
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-sms-hook
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"courier-smsmanual\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900128 # fixture: ConnectionCourierSmsFree
+  workspace_id: 3900100
+  name: Courier SMS in reserve
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-sms-hook
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"courier-sms-reserve\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900109 # fixture: ConnectionCourierTwilio
+  workspace_id: 3900100
+  name: Courier Twilio
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: twilio
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC09090909090909090909090909090909\",\"authToken\":\"courier-token-9\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900119 # fixture: ConnectionCourierTwilioFree
+  workspace_id: 3900100
+  name: Courier Twilio in reserve
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: twilio
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"accountSid\":\"AC19191919191919191919191919191919\",\"authToken\":\"courier-token-19\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900110 # fixture: ConnectionCourierVonage
+  workspace_id: 3900100
+  name: Courier Vonage
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: vonage
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"courier-vonage\",\"apiSecret\":\"courier-vonage-secret\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900111 # fixture: ConnectionCourierBot
+  workspace_id: 3900100
+  name: Courier bot Bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: telegram
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"3900111:AAfixturetokencourierbot00000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900112 # fixture: ConnectionCourierBotFree
+  workspace_id: 3900100
+  name: Courier bot BotFree
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: telegram
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"3900112:AAfixturetokencourierbot00000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900113 # fixture: ConnectionCourierBotDeleted
+  workspace_id: 3900100
+  name: Courier bot BotDeleted
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: telegram
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"3900113:AAfixturetokencourierbot00000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900115 # fixture: ConnectionCourierBotDisabled
+  workspace_id: 3900100
+  name: Courier bot BotDisabled
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: telegram
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"3900115:AAfixturetokencourierbot00000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900122 # fixture: ConnectionCourierSesLimited
+  workspace_id: 3900100
+  name: Courier SES with a limit
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: ses
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"fixture-limited\",\"secretAccessKey\":\"fixture-secret\"}" }}'
+  max_per_day: 1000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900123 # fixture: ConnectionCourierSesUnread
+  workspace_id: 3900100
+  name: Courier SES not read
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: ses
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"fixture-unread\",\"secretAccessKey\":\"fixture-secret\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900125 # fixture: ConnectionCourierSesBlip
+  workspace_id: 3900100
+  name: Courier SES not read again
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: ses
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"fixture-blip\",\"secretAccessKey\":\"fixture-secret\"}" }}'
+  max_per_second: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900126 # fixture: ConnectionCourierSesStopped
+  workspace_id: 3900100
+  name: Courier SES stopped
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: ses
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"fixture-stopped\",\"secretAccessKey\":\"fixture-secret\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3901105 # fixture: ConnectionPapermillVonage
+  workspace_id: 3901100
+  name: Papermill Vonage
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: vonage
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"papermill-vonage\",\"apiSecret\":\"papermill-vonage-secret\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3901106 # fixture: ConnectionPapermillSes
+  workspace_id: 3901100
+  name: Papermill SES
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: ses
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"fixture-papermill\",\"secretAccessKey\":\"fixture-secret\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904100 # fixture: ConnectionPressPaper
+  workspace_id: 3904100
+  name: Press paper
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-paper
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"fixture\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904101 # fixture: ConnectionPressJournal
+  workspace_id: 3904100
+  name: Press journal
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-journal
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"fixture\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904200 # fixture: ConnectionPressroomSes
+  workspace_id: 3904200
+  name: Pressroom SES
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: ses
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"fixture-pressroom\",\"secretAccessKey\":\"fixture-secret\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904300 # fixture: ConnectionPressrouteRelay
+  workspace_id: 3904300
+  name: Pressroute relay
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"127.0.0.1\",\"port\":\"2525\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904700 # fixture: ConnectionPressheldPaper
+  workspace_id: 3904700
+  name: Pressheld paper
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-paper
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"fixture\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905100 # fixture: ConnectionThrongHealthy
+  workspace_id: 3905100
+  name: Throng healthy
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-healthy-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"healthy\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905120 # fixture: ConnectionThrongHanging0
+  workspace_id: 3905100
+  name: Throng hanging0
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hanging-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"hanging0\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905121 # fixture: ConnectionThrongHanging1
+  workspace_id: 3905100
+  name: Throng hanging1
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hanging-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"hanging1\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905122 # fixture: ConnectionThrongHanging2
+  workspace_id: 3905100
+  name: Throng hanging2
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hanging-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"hanging2\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905123 # fixture: ConnectionThrongHanging3
+  workspace_id: 3905100
+  name: Throng hanging3
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hanging-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"hanging3\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905124 # fixture: ConnectionThrongHanging4
+  workspace_id: 3905100
+  name: Throng hanging4
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hanging-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"hanging4\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905125 # fixture: ConnectionThrongHanging5
+  workspace_id: 3905100
+  name: Throng hanging5
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hanging-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"hanging5\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905126 # fixture: ConnectionThrongHanging6
+  workspace_id: 3905100
+  name: Throng hanging6
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hanging-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"hanging6\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905127 # fixture: ConnectionThrongHanging7
+  workspace_id: 3905100
+  name: Throng hanging7
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hanging-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"hanging7\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905128 # fixture: ConnectionThrongHanging8
+  workspace_id: 3905100
+  name: Throng hanging8
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hanging-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"hanging8\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905129 # fixture: ConnectionThrongHanging9
+  workspace_id: 3905100
+  name: Throng hanging9
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hanging-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"hanging9\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905130 # fixture: ConnectionThrongHanging10
+  workspace_id: 3905100
+  name: Throng hanging10
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hanging-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"hanging10\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905131 # fixture: ConnectionThrongHanging11
+  workspace_id: 3905100
+  name: Throng hanging11
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hanging-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"hanging11\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905132 # fixture: ConnectionThrongHanging12
+  workspace_id: 3905100
+  name: Throng hanging12
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-hanging-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"hanging12\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904102 # fixture: ConnectionPressInstalled
+  workspace_id: 3904100
+  name: Press installed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-installation-mail
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"fixture\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

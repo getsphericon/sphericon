@@ -5,270 +5,371 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/samber/lo"
-
+	"github.com/brianvoe/gofakeit/v7"
 	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/connection"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// senderOfAccount is the one sender that sends through the account.
-func senderOfAccount(ctx context.Context, t *testing.T, c *siteapi.Client, workspace, account siteapi.EntityID) siteapi.SiteIntegrationResource {
-	t.Helper()
-	rows, err := c.SiteIntegrationsList(ctx, siteapi.SiteIntegrationsListParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	row, ok := lo.Find(rows, func(r siteapi.SiteIntegrationResource) bool {
-		cfg, isGeneric := r.Config.OneOf.GetSiteGenericConfig()
-		return isGeneric && cfg.ConnectionID.Or("") == account
-	})
-	require.True(t, ok)
-	return row
-}
-
 // A Provider that takes one sender per account and identifies its account by a field is one account
-// for the whole Instance: a second Workspace cannot authorize the same one (ADR 0319).
+// for the whole Instance: neither its own Workspace nor another can authorize it again (ADR 0319).
 func TestSiteAccountOfAOneSenderProviderIsClaimedOnce(t *testing.T) {
-	executor, _ := testhelper.FixtureHookedExecutor(t, true)
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	create := func(c *siteapi.Client, workspace int64, key string) error {
-		// test writes: authorizing the account is the operation under test.
-		_, err := c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-			Name: "Hooked", ProviderID: testhelper.FixtureHookedProviderID, Authorization: siteapi.ConnectionSettings{"apiKey": key},
-			Sender: firstSenderOf(testhelper.FixtureHookedProviderID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"username": "claimed_" + key + "@example.com"}),
-		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspace)})
-		return err
-	}
+	for email, workspaceID := range map[string]int64{fixtures.CourierOwnerEmail: fixtures.CourierID, fixtures.PapermillOwnerEmail: fixtures.PapermillID} {
+		t.Run(email, func(t *testing.T) {
+			executor, _ := testhelper.FixtureHookedExecutor(t, true)
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+			owner := env.SiteActor(t, email)
+			params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(workspaceID)}
+			sender := firstSenderOf(testhelper.FixtureHookedProviderID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"username": "claimed@example.com"})
+			form := fakeIntegrationAccountForm(gofakeit.New(1), testhelper.FixtureHookedProviderID, siteapi.ConnectionSettings{"apiKey": "courier-hooked"}, sender)
 
-	require.NoError(t, create(owner, fixtures.AcmeID, "shared-account"))
+			_, err := owner.SiteConnectionsCreate(t.Context(), form, params)
 
-	refusal := testhelper.SiteRefusal(t, create(other, fixtures.GlobexID, "shared-account"), http.StatusConflict)
-	assert.Contains(t, map[string]string(refusal.Fields), "authorization.apiKey")
-	testhelper.SiteRefusal(t, create(owner, fixtures.AcmeID, "shared-account"), http.StatusConflict)
-	require.NoError(t, create(other, fixtures.GlobexID, "another-account"), "another account is free")
-}
-
-// Enabling, disabling and regenerating the key of a sender register and release its hook URL at the
-// Provider through the one hook operation, and the app keeps the secret it generated.
-func TestSiteSenderHookFollowsTheSender(t *testing.T) {
-	executor, hooks := testhelper.FixtureHookedExecutor(t, true)
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-
-	register, release := integrationv1.HookAction_HOOK_ACTION_REGISTER, integrationv1.HookAction_HOOK_ACTION_RELEASE
-
-	// test writes: creating the account with its first, enabled sender registers its hook at the Provider.
-	created, err := c.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		Name: "Hooked", ProviderID: testhelper.FixtureHookedProviderID, Authorization: siteapi.ConnectionSettings{"apiKey": "hooked-key"},
-		Sender: firstSenderOf(testhelper.FixtureHookedProviderID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"username": "acme_sms@example.com"}),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	row := senderOfAccount(t.Context(), t, c, workspace, created.ID)
-	received := hooks.Received()
-	require.NotEmpty(t, received)
-	secret := received[0].Secret
-	assert.NotEmpty(t, secret, "the app generates the secret the Provider sends back")
-	call := func(action integrationv1.HookAction, url string, discard bool) testhelper.FixtureHookCall {
-		return testhelper.FixtureHookCall{Action: action, Capability: integrationv1.Capability_CAPABILITY_EMAIL_SEND, URL: url, Secret: secret, APIKey: "hooked-key", Username: "acme_sms@example.com", Discard: discard}
-	}
-	// the first connect clears what was pending
-	expected := make([]testhelper.FixtureHookCall, 0, 4)
-	expected = append(expected, call(register, row.HookURL, true))
-	assert.Equal(t, expected, received)
-
-	status, err := c.SiteIntegrationsInspectHook(ctx, siteapi.SiteIntegrationsInspectHookParams{WorkspaceID: workspace, IntegrationID: row.ID})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.HookOwnershipOwned, status.Ownership)
-
-	// test writes: regenerating the key moves the hook and keeps the secret.
-	regenerated, err := rotateIntegrationKey(ctx, t, c, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: workspace, IntegrationID: row.ID})
-	require.NoError(t, err)
-	expected = append(expected, call(register, regenerated.HookURL, false))
-	assert.Equal(t, expected, hooks.Received())
-
-	update := func(enabled bool) {
-		t.Helper()
-		// test writes: the enabled flag is the operation under test.
-		_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Enabled: siteapi.NewOptBool(enabled)},
-			siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: row.ID})
-		require.NoError(t, err)
-	}
-	update(false)
-	// a release carries no secret
-	released := call(release, regenerated.HookURL, false)
-	released.Secret = ""
-	expected = append(expected, released)
-	assert.Equal(t, expected, hooks.Received())
-
-	update(true)
-	// enabling again keeps what is pending
-	expected = append(expected, call(register, regenerated.HookURL, false))
-	assert.Equal(t, expected, hooks.Received())
-	status, err = c.SiteIntegrationsInspectHook(ctx, siteapi.SiteIntegrationsInspectHookParams{WorkspaceID: workspace, IntegrationID: row.ID})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.HookOwnershipOwned, status.Ownership)
-}
-
-// withoutSecret blanks the secret the app generated, which a test cannot know.
-func withoutSecret(calls []testhelper.FixtureHookCall) []testhelper.FixtureHookCall {
-	for i := range calls {
-		calls[i].Secret = ""
-	}
-	return calls
-}
-
-func TestSiteSMSSenderCallbackGoesThroughTheHookOperation(t *testing.T) {
-	executor, hooks := testhelper.FixtureSMSHookExecutor(t, true)
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	// test writes: creating the account with its first, enabled SMS sender registers its callback at the Provider.
-	created, err := c.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		Name: "SMS hook", ProviderID: testhelper.FixtureSMSHookProviderID, Authorization: siteapi.ConnectionSettings{"apiKey": "sms-key"},
-		Sender: firstSenderOf(testhelper.FixtureSMSHookProviderID, siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"from": "NUMBER1"}),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	row := senderOfAccount(t.Context(), t, c, workspace, created.ID)
-	state := callbackSetupOf(t, &row)
-	assert.Equal(t, siteapi.CallbackSetupRegistered, state)
-	assert.Equal(t, []testhelper.FixtureHookCall{{
-		Action: integrationv1.HookAction_HOOK_ACTION_REGISTER, Capability: integrationv1.Capability_CAPABILITY_SMS_SEND,
-		URL: row.HookURL, APIKey: "sms-key", Username: "NUMBER1",
-	}}, withoutSecret(hooks.Received()))
-
-	toggle := func(enabled bool) {
-		t.Helper()
-		// test writes: the enabled flag is the operation under test.
-		_, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Enabled: siteapi.NewOptBool(enabled)},
-			siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: row.ID})
-		require.NoError(t, err)
-	}
-	toggle(false)
-	toggle(true)
-	for _, call := range hooks.Received() {
-		assert.Equal(t, integrationv1.Capability_CAPABILITY_SMS_SEND, call.Capability, "every hook call of the sender is for its Capability")
-	}
-
-	// test writes: a new key moves the callback through the same operation.
-	moved, err := rotateIntegrationKey(ctx, t, c, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: workspace, IntegrationID: row.ID})
-	require.NoError(t, err)
-	last := hooks.Received()[len(hooks.Received())-1]
-	assert.Equal(t, integrationv1.HookAction_HOOK_ACTION_REGISTER, last.Action)
-	assert.Equal(t, moved.HookURL, last.URL)
-}
-
-// A Provider that set the callback and whose answer was lost, the read after it too, leaves the sender
-// manual. The repair finds the address set and records it, so the next Key rotation moves it.
-func TestSiteHookRepairRecordsACallbackWhoseAnswerWasLost(t *testing.T) {
-	executor, hooks := testhelper.FixtureSMSHookExecutor(t, false)
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx, workspace := t.Context(), testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	hooks.LoseNextReply()
-	// test writes: connecting the sender is the write whose answer is lost.
-	created, err := c.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		Name: "Lost answer", ProviderID: testhelper.FixtureSMSHookProviderID, Authorization: siteapi.ConnectionSettings{"apiKey": "lost-answer"},
-		Sender: firstSenderOf(testhelper.FixtureSMSHookProviderID, siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"from": "NUMBER1"}),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	unconfirmed := senderOfAccount(ctx, t, c, workspace, created.ID)
-	before := callbackSetupOf(t, &unconfirmed)
-	require.Equal(t, siteapi.CallbackSetupManual, before)
-
-	// test writes: the repair is the operation under test.
-	repaired, err := c.SiteIntegrationsConfigureHook(ctx, &siteapi.HookActionInput{Action: siteapi.HookActionInputActionRegister},
-		siteapi.SiteIntegrationsConfigureHookParams{WorkspaceID: workspace, IntegrationID: unconfirmed.ID})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.HookOwnershipOwned, repaired.Ownership)
-	recorded := senderOfAccount(ctx, t, c, workspace, created.ID)
-	afterRepair := callbackSetupOf(t, &recorded)
-	assert.Equal(t, siteapi.CallbackSetupRegistered, afterRepair)
-
-	moved, err := rotateIntegrationKey(ctx, t, c, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: workspace, IntegrationID: unconfirmed.ID})
-	require.NoError(t, err)
-	assert.Equal(t, moved.HookURL, hooks.URL("lost-answer", "NUMBER1"))
-
-	// A route that took the number since is recorded as well.
-	hooks.HoldURL("lost-answer", "NUMBER1", "https://foreign.example/callback")
-	// test writes: the repair is the operation under test.
-	taken, err := c.SiteIntegrationsConfigureHook(ctx, &siteapi.HookActionInput{Action: siteapi.HookActionInputActionRegister},
-		siteapi.SiteIntegrationsConfigureHookParams{WorkspaceID: workspace, IntegrationID: unconfirmed.ID})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.HookOwnershipHeld, taken.Ownership)
-	lost := senderOfAccount(ctx, t, c, workspace, created.ID)
-	afterLoss := callbackSetupOf(t, &lost)
-	assert.Equal(t, siteapi.CallbackSetupManual, afterLoss)
-}
-
-func TestSiteHookRepairsOnlyAFreeEndpoint(t *testing.T) {
-	for _, transport := range []string{"embedded", "remote"} {
-		t.Run(transport, func(t *testing.T) {
-			t.Run("account endpoint", func(t *testing.T) {
-				executor, hooks := testhelper.FixtureHookedExecutor(t, transport == "remote")
-				testSiteHookOwnership(t, executor, hooks, testhelper.FixtureHookedProviderID, siteapi.IntegrationChannelEmail, "username", "sender@example.com")
-			})
-			t.Run("sender endpoint", func(t *testing.T) {
-				executor, hooks := testhelper.FixtureSMSHookExecutor(t, transport == "remote")
-				testSiteHookOwnership(t, executor, hooks, testhelper.FixtureSMSHookProviderID, siteapi.IntegrationChannelSMS, "from", "NUMBER1")
-			})
+			refusal := testhelper.SiteRefusal(t, err, http.StatusConflict)
+			assert.Contains(t, refusal.Fields, "authorization.apiKey")
+			saved, err := env.Unscoped.Connection.Query().Where(connection.WorkspaceID(workspaceID), connection.Name(string(form.Name))).Exist(t.Context())
+			require.NoError(t, err)
+			assert.False(t, saved)
 		})
 	}
 }
 
-func testSiteHookOwnership(t *testing.T, executor providerexec.Executor, hooks *testhelper.FixtureHookRecorder, provider string, channel siteapi.IntegrationChannel, field, sender string) {
-	t.Helper()
+// ingestOrigin is the configured origin the Integrations' hooks are served on.
+func ingestOrigin(env *testhelper.TestEnv) origin.Origin {
+	return testhelper.Module[*config.Config](env).IngestOrigin()
+}
+
+// hookURLOf is the address the callbacks of the sender with the Ingest key come to.
+func hookURLOf(env *testhelper.TestEnv, ingestKey string) string {
+	return paths.HookEndpoint.Link(ingestKey).On(ingestOrigin(env))
+}
+
+// A sender registers its hook at the Provider when it is created, with a secret the app generates and
+// keeps. The first connect clears what was pending.
+func TestSiteSenderRegistersItsHookWhenItIsCreated(t *testing.T) {
+	executor, hooks := testhelper.FixtureHookedExecutor(t, true)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx, workspace := t.Context(), testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	const account = "hook-ownership"
-	// test writes: verify that provisioning claims the sender callback.
-	created, err := c.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		Name: "Hook ownership", ProviderID: provider, Authorization: siteapi.ConnectionSettings{"apiKey": account},
-		Sender: firstSenderOf(provider, channel, siteapi.SiteSenderValues{field: sender}),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+	form := fakeIntegrationChannelForm(gofakeit.New(1), testhelper.FixtureHookedProviderID, siteapi.IntegrationChannelEmail, fixtures.ConnectionCourierHookedFreeID, siteapi.SiteSenderValues{"username": "reserve@example.com"})
+
+	created, err := cora.SiteIntegrationsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	row := senderOfAccount(ctx, t, c, workspace, created.ID)
-	target := sender
-	if channel == siteapi.IntegrationChannelEmail {
-		target = ""
-	}
-	check := func(want siteapi.HookOwnership) {
-		t.Helper()
-		got, err := c.SiteIntegrationsInspectHook(ctx, siteapi.SiteIntegrationsInspectHookParams{WorkspaceID: workspace, IntegrationID: row.ID})
-		require.NoError(t, err)
-		assert.Equal(t, want, got.Ownership)
-	}
-	change := func(action siteapi.HookActionInputAction, want siteapi.HookOwnership) {
-		t.Helper()
-		// test writes: check ownership after explicit registration or release.
-		got, err := c.SiteIntegrationsConfigureHook(ctx, &siteapi.HookActionInput{Action: action},
-			siteapi.SiteIntegrationsConfigureHookParams{WorkspaceID: workspace, IntegrationID: row.ID})
-		require.NoError(t, err)
-		assert.Equal(t, want, got.Ownership)
-	}
-	check(siteapi.HookOwnershipOwned)
-	hooks.HoldURL(account, target, "https://foreign.example/callback")
-	check(siteapi.HookOwnershipHeld)
-	change(siteapi.HookActionInputActionRegister, siteapi.HookOwnershipHeld)
-	change(siteapi.HookActionInputActionRelease, siteapi.HookOwnershipHeld)
-	check(siteapi.HookOwnershipHeld)
-	hooks.HoldURL(account, target, "")
-	check(siteapi.HookOwnershipFree)
+	assert.Equal(t, []string{"secret"}, created.Inbound.Value.SecretsSet)
+	received := hooks.Received()
+	require.NotEmpty(t, received)
+	assert.NotEmpty(t, received[0].Secret, "the app generates the secret the Provider sends back")
+	assert.Equal(t, []testhelper.FixtureHookCall{{
+		Action: integrationv1.HookAction_HOOK_ACTION_REGISTER, Capability: integrationv1.Capability_CAPABILITY_EMAIL_SEND,
+		URL: created.HookURL, Secret: received[0].Secret, APIKey: "courier-reserve", Username: "reserve@example.com", Discard: true,
+	}}, received)
+	adapter, settings := storedInbound(t, env, testhelper.Key(created.ID))
+	assert.Equal(t, "fixture-hook", adapter)
+	assert.Contains(t, settings, received[0].Secret, "the sender keeps the secret the Provider was given")
+}
+
+// Regenerating the key moves the hook and keeps the secret and what is pending.
+func TestSiteSenderMovesItsHookToANewKey(t *testing.T) {
+	executor, hooks := testhelper.FixtureHookedExecutor(t, true)
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+	hooks.HoldURL("courier-hooked", "", hookURLOf(env, fixtures.IntegrationCourierHookedIngestKey))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierHookedID)}
+
+	rotation, err := cora.SiteIntegrationsCreateKeyRotation(t.Context(), params)
+
+	require.NoError(t, err)
+	received := hooks.Received()
+	assert.Equal(t, []testhelper.FixtureHookCall{{
+		Action: integrationv1.HookAction_HOOK_ACTION_REGISTER, Capability: integrationv1.Capability_CAPABILITY_EMAIL_SEND,
+		URL: rotation.Integration.HookURL, Secret: "fixture-hook-secret", APIKey: "courier-hooked", Username: "hooked@example.com",
+	}}, received)
+	held := hooks.URL("courier-hooked", "")
+	assert.Equal(t, rotation.Integration.HookURL, held)
+	stored, err := env.Unscoped.Integration.Get(t.Context(), fixtures.IntegrationCourierHookedID)
+	require.NoError(t, err)
+	assert.Equal(t, rotation.Integration.HookURL, hookURLOf(env, stored.IngestKey))
+}
+
+func TestSiteSenderReleasesItsHookWhenItIsDisabled(t *testing.T) {
+	executor, hooks := testhelper.FixtureHookedExecutor(t, true)
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+	hookURL := hookURLOf(env, fixtures.IntegrationCourierHookedIngestKey)
+	hooks.HoldURL("courier-hooked", "", hookURL)
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierHookedID)}
+	form := &siteapi.SiteUpdateIntegrationInput{Enabled: siteapi.NewOptBool(false)}
+
+	_, err := cora.SiteIntegrationsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	received := hooks.Received()
+	// A release carries no secret.
+	assert.Equal(t, []testhelper.FixtureHookCall{{
+		Action: integrationv1.HookAction_HOOK_ACTION_RELEASE, Capability: integrationv1.Capability_CAPABILITY_EMAIL_SEND,
+		URL: hookURL, APIKey: "courier-hooked", Username: "hooked@example.com",
+	}}, received)
+	held := hooks.URL("courier-hooked", "")
+	assert.Empty(t, held)
+	stored, err := env.Unscoped.Integration.Get(t.Context(), fixtures.IntegrationCourierHookedID)
+	require.NoError(t, err)
+	assert.False(t, stored.Enabled)
+}
+
+// Enabling again registers the hook with the secret it had, and keeps what is pending.
+func TestSiteSenderRegistersItsHookWhenItIsEnabledAgain(t *testing.T) {
+	executor, hooks := testhelper.FixtureHookedExecutor(t, true)
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierUnhookedID)}
+	form := &siteapi.SiteUpdateIntegrationInput{Enabled: siteapi.NewOptBool(true)}
+
+	_, err := cora.SiteIntegrationsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	received := hooks.Received()
+	assert.Equal(t, []testhelper.FixtureHookCall{{
+		Action: integrationv1.HookAction_HOOK_ACTION_REGISTER, Capability: integrationv1.Capability_CAPABILITY_EMAIL_SEND,
+		URL: hookURLOf(env, fixtures.IntegrationCourierUnhookedIngestKey), Secret: "fixture-hook-secret", APIKey: "courier-unhooked", Username: "unhooked@example.com",
+	}}, received)
+	stored, err := env.Unscoped.Integration.Get(t.Context(), fixtures.IntegrationCourierUnhookedID)
+	require.NoError(t, err)
+	assert.True(t, stored.Enabled)
+}
+
+// An SMS sender sets its callback through the same operation, for its own Capability.
+func TestSiteSMSSenderRegistersItsCallbackThroughTheHookOperation(t *testing.T) {
+	executor, hooks := testhelper.FixtureSMSHookExecutor(t, true)
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+	form := fakeIntegrationChannelForm(gofakeit.New(1), testhelper.FixtureSMSHookProviderID, siteapi.IntegrationChannelSMS, fixtures.ConnectionCourierSmsFreeID, siteapi.SiteSenderValues{"from": "COURIER3"})
+
+	created, err := cora.SiteIntegrationsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewOptCallbackSetup(siteapi.CallbackSetupRegistered), created.Config.OneOf.SiteGenericConfig.CallbackSetup)
+	received := hooks.Received()
+	assert.Equal(t, []testhelper.FixtureHookCall{{
+		Action: integrationv1.HookAction_HOOK_ACTION_REGISTER, Capability: integrationv1.Capability_CAPABILITY_SMS_SEND,
+		URL: created.HookURL, APIKey: "courier-sms-reserve", Username: "COURIER3",
+	}}, received)
+	stored := integrationConfig(t, env, testhelper.Key(created.ID))
+	assert.Equal(t, messaging.CallbacksRegistered, stored.CallbackSetup)
+}
+
+func TestSiteSMSSenderMovesItsCallbackToANewKey(t *testing.T) {
+	executor, hooks := testhelper.FixtureSMSHookExecutor(t, true)
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+	hooks.HoldURL("courier-smshooked", "COURIER1", hookURLOf(env, fixtures.IntegrationCourierSmsHookedIngestKey))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierSmsHookedID)}
+
+	rotation, err := cora.SiteIntegrationsCreateKeyRotation(t.Context(), params)
+
+	require.NoError(t, err)
+	received := hooks.Received()
+	assert.Equal(t, []testhelper.FixtureHookCall{{
+		Action: integrationv1.HookAction_HOOK_ACTION_REGISTER, Capability: integrationv1.Capability_CAPABILITY_SMS_SEND,
+		URL: rotation.Integration.HookURL, APIKey: "courier-smshooked", Username: "COURIER1",
+	}}, received)
+	held := hooks.URL("courier-smshooked", "COURIER1")
+	assert.Equal(t, rotation.Integration.HookURL, held)
+	stored, err := env.Unscoped.Integration.Get(t.Context(), fixtures.IntegrationCourierSmsHookedID)
+	require.NoError(t, err)
+	assert.Equal(t, rotation.Integration.HookURL, hookURLOf(env, stored.IngestKey))
+}
+
+// A number answers to its sender while the sender is disabled: turning it off or on moves no callback.
+func TestSiteSMSSenderKeepsItsCallbackWhenItIsDisabled(t *testing.T) {
+	executor, hooks := testhelper.FixtureSMSHookExecutor(t, true)
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierSmsHookedID)}
+	form := &siteapi.SiteUpdateIntegrationInput{Enabled: siteapi.NewOptBool(false)}
+
+	updated, err := cora.SiteIntegrationsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.False(t, updated.Enabled)
+	received := hooks.Received()
+	assert.Empty(t, received)
+	stored, err := env.Unscoped.Integration.Get(t.Context(), fixtures.IntegrationCourierSmsHookedID)
+	require.NoError(t, err)
+	assert.False(t, stored.Enabled)
+}
+
+// A Provider that set the callback and whose answer was lost, the read after it too, leaves the sender
+// manual, for the Member to repair (TestSiteHookRepairRecordsWhatTheProviderHolds).
+func TestSiteSMSSenderWhoseCallbackIsNotConfirmedIsManual(t *testing.T) {
+	executor, hooks := testhelper.FixtureSMSHookExecutor(t, false)
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
 	hooks.LoseNextReply()
-	change(siteapi.HookActionInputActionRegister, siteapi.HookOwnershipUnknown)
-	check(siteapi.HookOwnershipOwned)
-	change(siteapi.HookActionInputActionRegister, siteapi.HookOwnershipOwned)
-	change(siteapi.HookActionInputActionRelease, siteapi.HookOwnershipFree)
-	check(siteapi.HookOwnershipFree)
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+	form := fakeIntegrationChannelForm(gofakeit.New(1), testhelper.FixtureSMSHookProviderID, siteapi.IntegrationChannelSMS, fixtures.ConnectionCourierSmsFreeID, siteapi.SiteSenderValues{"from": "COURIER3"})
+
+	created, err := cora.SiteIntegrationsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewOptCallbackSetup(siteapi.CallbackSetupManual), created.Config.OneOf.SiteGenericConfig.CallbackSetup)
+	stored := integrationConfig(t, env, testhelper.Key(created.ID))
+	assert.Equal(t, messaging.CallbacksManual, stored.CallbackSetup)
+}
+
+// The repair of a callback records what the Provider holds: the address of a sender left manual is
+// found set, so the next Key rotation moves it, and one that another route took since is not the
+// sender's any more.
+func TestSiteHookRepairRecordsWhatTheProviderHolds(t *testing.T) {
+	for name, tc := range map[string]struct {
+		sender          int64
+		account, number string
+		held            string
+		ownership       siteapi.HookOwnership
+		setup           messaging.CallbackSetup
+	}{
+		"the address was set and its answer lost": {fixtures.IntegrationCourierSmsManualID, "courier-smsmanual", "COURIER2", paths.HookEndpoint.Link(fixtures.IntegrationCourierSmsManualIngestKey).String(), siteapi.HookOwnershipOwned, messaging.CallbacksRegistered},
+		"another route took the number":           {fixtures.IntegrationCourierSmsHookedID, "courier-smshooked", "COURIER1", "/foreign", siteapi.HookOwnershipHeld, messaging.CallbacksManual},
+	} {
+		t.Run(name, func(t *testing.T) {
+			executor, hooks := testhelper.FixtureSMSHookExecutor(t, false)
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+			hooks.HoldURL(tc.account, tc.number, env.AppURL+tc.held)
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteIntegrationsConfigureHookParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(tc.sender)}
+			form := &siteapi.HookActionInput{Action: siteapi.HookActionInputActionRegister}
+
+			repaired, err := cora.SiteIntegrationsConfigureHook(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.ownership, repaired.Ownership)
+			stored := integrationConfig(t, env, tc.sender)
+			assert.Equal(t, tc.setup, stored.CallbackSetup)
+		})
+	}
+}
+
+// hookedSender is a fixture sender whose Provider holds one callback address for it: one per account,
+// or one per number of the account.
+type hookedSender struct {
+	executor        func(*testing.T, bool) (providerexec.Executor, *testhelper.FixtureHookRecorder)
+	remote          bool
+	id              int64
+	account, number string
+	hookPath        string
+}
+
+func hookedSenders() map[string]hookedSender {
+	account := hookedSender{testhelper.FixtureHookedExecutor, false, fixtures.IntegrationCourierHookedID, "courier-hooked", "", paths.HookEndpoint.Link(fixtures.IntegrationCourierHookedIngestKey).String()}
+	number := hookedSender{testhelper.FixtureSMSHookExecutor, false, fixtures.IntegrationCourierSmsHookedID, "courier-smshooked", "COURIER1", paths.HookEndpoint.Link(fixtures.IntegrationCourierSmsHookedIngestKey).String()}
+	remoteAccount, remoteNumber := account, number
+	remoteAccount.remote, remoteNumber.remote = true, true
+	return map[string]hookedSender{
+		"account endpoint, embedded": account, "account endpoint, remote": remoteAccount,
+		"sender endpoint, embedded": number, "sender endpoint, remote": remoteNumber,
+	}
+}
+
+func TestSiteHookInspectionSaysWhoHoldsTheEndpoint(t *testing.T) {
+	const foreign = "https://foreign.example/callback"
+	for endpoint, sender := range hookedSenders() {
+		for name, tc := range map[string]struct {
+			held      func(*testhelper.TestEnv) string
+			ownership siteapi.HookOwnership
+		}{
+			"the sender":    {func(env *testhelper.TestEnv) string { return env.AppURL + sender.hookPath }, siteapi.HookOwnershipOwned},
+			"another route": {func(*testhelper.TestEnv) string { return foreign }, siteapi.HookOwnershipHeld},
+			"nobody":        {func(*testhelper.TestEnv) string { return "" }, siteapi.HookOwnershipFree},
+		} {
+			t.Run(endpoint+"/"+name, func(t *testing.T) {
+				executor, hooks := sender.executor(t, sender.remote)
+				env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+				hooks.HoldURL(sender.account, sender.number, tc.held(env))
+				cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+				params := siteapi.SiteIntegrationsInspectHookParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(sender.id)}
+
+				status, err := cora.SiteIntegrationsInspectHook(t.Context(), params)
+
+				require.NoError(t, err)
+				assert.Equal(t, tc.ownership, status.Ownership)
+			})
+		}
+	}
+}
+
+// Only a free endpoint or the sender's own is changed: one another route holds stays with it.
+func TestSiteHookRepairsOnlyAFreeEndpoint(t *testing.T) {
+	const (
+		register, release = siteapi.HookActionInputActionRegister, siteapi.HookActionInputActionRelease
+		foreign, nobody   = "https://foreign.example/callback", ""
+	)
+	own := func(env *testhelper.TestEnv, sender hookedSender) string { return env.AppURL + sender.hookPath }
+	at := func(address string) func(*testhelper.TestEnv, hookedSender) string {
+		return func(*testhelper.TestEnv, hookedSender) string { return address }
+	}
+	for endpoint, sender := range hookedSenders() {
+		for name, tc := range map[string]struct {
+			before    func(*testhelper.TestEnv, hookedSender) string
+			action    siteapi.HookActionInputAction
+			ownership siteapi.HookOwnership
+			after     func(*testhelper.TestEnv, hookedSender) string
+		}{
+			"register a free one":    {at(nobody), register, siteapi.HookOwnershipOwned, own},
+			"register its own again": {own, register, siteapi.HookOwnershipOwned, own},
+			"register a held one":    {at(foreign), register, siteapi.HookOwnershipHeld, at(foreign)},
+			"release its own":        {own, release, siteapi.HookOwnershipFree, at(nobody)},
+			"release a held one":     {at(foreign), release, siteapi.HookOwnershipHeld, at(foreign)},
+		} {
+			t.Run(endpoint+"/"+name, func(t *testing.T) {
+				executor, hooks := sender.executor(t, sender.remote)
+				env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+				hooks.HoldURL(sender.account, sender.number, tc.before(env, sender))
+				cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+				params := siteapi.SiteIntegrationsConfigureHookParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(sender.id)}
+				form := &siteapi.HookActionInput{Action: tc.action}
+
+				status, err := cora.SiteIntegrationsConfigureHook(t.Context(), form, params)
+
+				require.NoError(t, err)
+				assert.Equal(t, tc.ownership, status.Ownership)
+				held, want := hooks.URL(sender.account, sender.number), tc.after(env, sender)
+				assert.Equal(t, want, held)
+			})
+		}
+	}
+}
+
+// A registration whose answer is lost, with the read after it, says that nobody knows who holds the
+// endpoint, though the Provider has set it.
+func TestSiteHookRepairWhoseAnswerIsLostIsUnknown(t *testing.T) {
+	for endpoint, sender := range hookedSenders() {
+		t.Run(endpoint, func(t *testing.T) {
+			executor, hooks := sender.executor(t, sender.remote)
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+			hooks.LoseNextReply()
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteIntegrationsConfigureHookParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(sender.id)}
+			form := &siteapi.HookActionInput{Action: siteapi.HookActionInputActionRegister}
+
+			status, err := cora.SiteIntegrationsConfigureHook(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.HookOwnershipUnknown, status.Ownership)
+			held := hooks.URL(sender.account, sender.number)
+			assert.Equal(t, env.AppURL+sender.hookPath, held)
+		})
+	}
 }
 
 // rotateIntegrationKey rotates an Integration's hook key and answers the Integration under its new key.

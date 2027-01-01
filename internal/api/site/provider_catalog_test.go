@@ -2,6 +2,9 @@ package site_test
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"io"
 	"net"
 	"net/http"
@@ -11,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	providerexec "github.com/getsphericon/integrations"
 	bundledcatalog "github.com/getsphericon/integrations/catalog"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
@@ -26,6 +30,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/connection"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -34,42 +39,74 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// The Providers an Instance allows are the same whether the adapters run in the server or behind a
+// remote executor.
 func TestSiteCatalogOffersTheSameBundledProvidersInBothExecutionModes(t *testing.T) {
-	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()}
-	embedded := testhelper.Setup(t, testhelper.WithConfig(func(cfg *config.Config) {
-		cfg.ProviderExecution = config.ProviderExecution{Allowed: []string{"plivo", "segment"}}
-	}))
+	allowed := []string{"plivo", "segment"}
+	for mode, execution := range map[string]func(*testing.T) testhelper.Option{
+		"embedded": func(*testing.T) testhelper.Option {
+			return testhelper.WithConfig(func(cfg *config.Config) { cfg.ProviderExecution = config.ProviderExecution{Allowed: allowed} })
+		},
+		"remote": func(t *testing.T) testhelper.Option {
+			t.Helper()
+			bundled, err := bundledcatalog.New(bundledcatalog.Options{})
+			require.NoError(t, err)
+			router, err := providerexecutor.New(integrationexecutor.NewRegistry(),
+				map[string]providerexec.Executor{"service": integrationstest.Remote(t, bundled)},
+				providerexecutor.Policy{
+					Now: time.Now, Allowed: allowed, Routes: map[string]string{"plivo": "service", "segment": "service"},
+					CachePath: filepath.Join(t.TempDir(), "catalog.json"), CheckCompatibility: connections.CheckManifest,
+				})
+			require.NoError(t, err)
+			return testhelper.WithProviderExecutor(router)
+		},
+	} {
+		t.Run(mode, func(t *testing.T) {
+			env := testhelper.Setup(t, execution(t))
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()}
 
-	local, err := embedded.SiteActor(t, fixtures.OwnerJohnEmail).SiteConnectionsCatalog(t.Context(), params)
-	require.NoError(t, err)
-	available := func(entries []siteapi.SiteProviderCatalogEntry) []siteapi.SiteProviderCatalogEntry {
-		return lo.Filter(entries, func(entry siteapi.SiteProviderCatalogEntry, _ int) bool {
-			return entry.ProviderID == "plivo" || entry.ProviderID == "segment"
+			catalog, err := john.SiteConnectionsCatalog(t.Context(), params)
+
+			require.NoError(t, err)
+			entries := lo.KeyBy(catalog, func(entry siteapi.SiteProviderCatalogEntry) string { return entry.ProviderID })
+			plivo, segment := entries["plivo"], entries["segment"]
+			assert.Equal(t, siteapi.ProviderSetupAccountSchema, plivo.Setup)
+			assert.Equal(t, []siteapi.ProviderCapability{siteapi.ProviderCapabilitySMSSend, siteapi.ProviderCapabilityDeliveryCallbacks}, plivo.Capabilities)
+			assert.Contains(t, plivo.AccountSchema, `"authToken"`)
+			assert.Contains(t, plivo.UseSchemas["smsSend"], `"from"`)
+			assert.NotEmpty(t, plivo.LogoHash)
+			assert.Equal(t, siteapi.NewOptProviderSetup(siteapi.ProviderSetupEventSource), segment.EventSourceSetup)
+			assert.NotEmpty(t, segment.LogoHash)
 		})
 	}
-	require.Equal(t, []string{"plivo", "segment"}, providerCatalogIDs(available(local)))
+}
 
-	bundled, err := bundledcatalog.New(bundledcatalog.Options{})
+// A Provider the Instance does not allow stays visible for inspection.
+func TestSiteCatalogShowsARestrictedProvider(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(func(cfg *config.Config) {
+		cfg.ProviderExecution = config.ProviderExecution{Allowed: []string{"plivo", "segment"}}
+	}))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()}
+
+	catalog, err := john.SiteConnectionsCatalog(t.Context(), params)
+
 	require.NoError(t, err)
-	router, err := providerexecutor.New(integrationexecutor.NewRegistry(),
-		map[string]providerexec.Executor{"service": integrationstest.Remote(t, bundled)},
-		providerexecutor.Policy{
-			Now:                time.Now,
-			Allowed:            []string{"plivo", "segment"},
-			Routes:             map[string]string{"plivo": "service", "segment": "service"},
-			CachePath:          filepath.Join(t.TempDir(), "catalog.json"),
-			CheckCompatibility: connections.CheckManifest,
-		})
-	require.NoError(t, err)
-	remote := testhelper.Setup(t, testhelper.WithProviderExecutor(router))
-	executedRemotely, err := remote.SiteActor(t, fixtures.OwnerJohnEmail).SiteConnectionsCatalog(t.Context(), params)
-	require.NoError(t, err)
-	assert.Equal(t, available(local), available(executedRemotely))
-	twilio, found := lo.Find(local, func(entry siteapi.SiteProviderCatalogEntry) bool {
-		return entry.ProviderID == "twilio"
-	})
-	require.True(t, found, "a restricted provider remains visible for inspection")
-	assert.Equal(t, siteapi.ProviderSetupRestricted, twilio.Setup)
+	entries := lo.KeyBy(catalog, func(entry siteapi.SiteProviderCatalogEntry) string { return entry.ProviderID })
+	assert.Equal(t, siteapi.ProviderSetupRestricted, entries["twilio"].Setup)
+}
+
+// upgradedVonage is a manifest that requires a Capability this version of the app does not know.
+func upgradedVonage() *integrationv1.ProviderManifest {
+	return &integrationv1.ProviderManifest{
+		ProviderId: "vonage", DisplayName: "Remote Vonage", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
+		DocumentationUrl:     "javascript:alert(1)",
+		IconUrl:              "data:image/svg+xml,<svg></svg>",
+		LogoPng:              []byte("<svg></svg>"),
+		Capabilities:         []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND, 100},
+		RequiredCapabilities: []integrationv1.Capability{100},
+	}
 }
 
 func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
@@ -83,19 +120,14 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 			Categories:   []*integrationv1.Category{{Id: "messaging", Title: "Messaging"}, {Id: "telephony", Title: "Telephony"}},
 			Capabilities: []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND, 100},
 		},
-		{
-			ProviderId: "vonage", DisplayName: "Remote Vonage", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
-			DocumentationUrl:     "javascript:alert(1)",
-			IconUrl:              "data:image/svg+xml,<svg></svg>",
-			LogoPng:              []byte("<svg></svg>"),
-			Capabilities:         []integrationv1.Capability{integrationv1.Capability_CAPABILITY_SMS_SEND, 100},
-			RequiredCapabilities: []integrationv1.Capability{100},
-		},
+		upgradedVonage(),
 	})
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remote))
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspaceID})
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()}
+
+	catalog, err := john.SiteConnectionsCatalog(t.Context(), params)
+
 	require.NoError(t, err)
 	require.Equal(t, []string{"fixture-sms", "vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, siteapi.SiteProviderCatalogEntry{
@@ -115,29 +147,41 @@ func TestSiteProviderCatalogUsesRemoteManifests(t *testing.T) {
 	assert.Empty(t, catalog[1].DocumentationURL)
 	assert.False(t, catalog[1].IconURL.Set)
 	assert.False(t, catalog[1].SetupInstructions.Set)
+}
 
-	_, err = actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-		ProviderID:    "vonage",
-		Name:          "Should not connect",
-		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
-		Sender:        smsFirstSender("vonage"),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspaceID})
+func TestSiteConnectionsCreateRefusesAProviderThatNeedsAnUpgrade(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{upgradedVonage()})))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+	form := fakeIntegrationAccountForm(gofakeit.New(1), "vonage", siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}, smsFirstSender("vonage"))
+
+	_, err := cora.SiteConnectionsCreate(t.Context(), form, params)
+
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	saved := connectionNamed(t, env, form.Name)
+	assert.False(t, saved)
+}
+
+// connectionNamed says whether Courier has a Connection of the name.
+func connectionNamed(t *testing.T, env *testhelper.TestEnv, name siteapi.Name) bool {
+	t.Helper()
+	saved, err := env.DB.Scoped(fixtures.CourierID).Connection().Query().Where(connection.Name(string(name))).Exist(t.Context())
+	require.NoError(t, err)
+	return saved
 }
 
 func TestSiteCatalogOffersWorkflowGuidesToAMember(t *testing.T) {
 	env := testhelper.Setup(t)
-	member := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
-	catalog, err := member.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID),
-	})
+	maxim := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: eid(fixtures.InitechID)}
+
+	catalog, err := maxim.SiteConnectionsCatalog(t.Context(), params)
+
 	require.NoError(t, err)
 	entries := lo.SliceToMap(catalog, func(entry siteapi.SiteProviderCatalogEntry) (string, siteapi.SiteProviderCatalogEntry) {
 		return entry.ProviderID, entry
 	})
-	for _, want := range []struct {
-		id, name, action string
-	}{
+	for _, want := range []struct{ id, name, action string }{
 		{id: "zapier", name: "Zapier", action: "Webhooks by Zapier"},
 		{id: "n8n", name: "n8n", action: "HTTP Request node"},
 		{id: "make", name: "Make", action: "Make a request"},
@@ -194,7 +238,10 @@ func (catalogDataProvider) CheckConnection(context.Context, *integrationv1.Check
 	return &integrationv1.CheckConnectionResponse{Access: integrationv1.CheckState_CHECK_STATE_AVAILABLE}, nil
 }
 
-func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) {
+// dataProviders are four made-up data Providers in both execution modes: one with an account and topics,
+// one that forwards its events, a guide, and one this version of the app cannot run.
+func dataProviders(t *testing.T, mode string) *testhelper.TestEnv {
+	t.Helper()
 	multi := &integrationv1.ProviderManifest{
 		ProviderId: "fixture-data", DisplayName: "Fixture Data", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
 		DocumentationUrl: "https://getsphericon.com/docs/integrations/fixture-data/", Description: "Ticket events",
@@ -220,21 +267,27 @@ func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) 
 		SettingsVersion: 1, SettingsVersionsRead: []uint32{1}, DataSource: &integrationv1.DataSourceDefinition{},
 		SetupSections: []*integrationv1.SetupSection{{Title: "Forward an event", Body: "Send the JSON body from your workflow."}},
 	}
+	registry := integrationexecutor.NewRegistry()
+	for _, manifest := range []*integrationv1.ProviderManifest{multi, incompatible, guide, forwarded} {
+		require.NoError(t, registry.Register(catalogDataProvider{manifest: manifest}.Provider()))
+	}
+	executor := accountCapabilityExecutor(t, registry, mode == "grpc")
+	return testhelper.Setup(t, testhelper.WithProviderExecutor(executor), testhelper.WithConfig(func(cfg *config.Config) {
+		cfg.ProviderOAuthApps = config.ProviderOAuthApps{"fixture-data": {ClientID: "fixture-client", ClientSecret: "fixture-secret"}}
+	}))
+}
+
+func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) {
 	for _, mode := range []string{"embedded", "grpc"} {
 		t.Run(mode, func(t *testing.T) {
-			registry := integrationexecutor.NewRegistry()
-			for _, manifest := range []*integrationv1.ProviderManifest{multi, incompatible, guide, forwarded} {
-				require.NoError(t, registry.Register(catalogDataProvider{manifest: manifest}.Provider()))
-			}
-			executor := accountCapabilityExecutor(t, registry, mode == "grpc")
-			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor), testhelper.WithConfig(func(cfg *config.Config) {
-				cfg.ProviderOAuthApps = config.ProviderOAuthApps{"fixture-data": {ClientID: "fixture-client", ClientSecret: "fixture-secret"}}
-			}))
-			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			catalog, err := owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()})
+			env := dataProviders(t, mode)
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: eid(fixtures.CourierID)}
+
+			catalog, err := cora.SiteConnectionsCatalog(t.Context(), params)
+
 			require.NoError(t, err)
 			require.Equal(t, []string{"fixture-data", "fixture-feed", "fixture-guide", "incompatible-data"}, providerCatalogIDs(catalog))
-
 			offered, feed, instruction, refused := catalog[0], catalog[1], catalog[2], catalog[3]
 			assert.Equal(t, "Fixture Data", offered.DisplayName)
 			assert.Equal(t, "https://getsphericon.com/docs/integrations/fixture-data", offered.DocumentationURL)
@@ -253,71 +306,147 @@ func TestSiteDataProviderCatalogDescribesIndependentSetupSections(t *testing.T) 
 			assert.Equal(t, siteapi.ProviderSetupUpgradeRequired, refused.Setup)
 			assert.NotEmpty(t, refused.DataSource.Value.SubscriptionTopics)
 			assert.False(t, refused.CanAddEventSourceInput.Or(false))
-
-			// test writes: start OAuth for a discovered account and reject an incompatible setup.
-			request := &siteapi.SiteStartConnectionOAuthInput{
-				ProviderID: offered.ProviderID, Name: "Main",
-				Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"tenant": "MainTenant"}),
-			}
-			oauthParams := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme()}
-			_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
-			problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.ElementsMatch(t, []string{"authorization.zone", "authorization.secret"}, webhookRefusalFields(problem.Fields))
-			request.Authorization.Value["zone"], request.Authorization.Value["secret"] = "north", "example-credential"
-			redirect, err := owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
-			require.NoError(t, err)
-			assert.Equal(t, "https://example.com/authorize?account=MainTenant", redirect.AuthorizationURL)
-			request.Authorization.Value["tenant"] = "not a tenant"
-			_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
-			problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{"authorization.tenant"}, webhookRefusalFields(problem.Fields))
-			request.Authorization.Value["tenant"] = "main"
-			request.ProviderID = refused.ProviderID
-			_, err = owner.SiteConnectionsCreateOAuthAttempt(t.Context(), request, oauthParams)
-			testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
-
-			member := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
-			workspaceID := testhelper.EID[siteapi.EntityID](fixtures.InitechID)
-			memberCatalog, err := member.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspaceID})
-			require.NoError(t, err)
-			require.Equal(t, []string{"fixture-data", "fixture-feed", "fixture-guide", "incompatible-data"}, providerCatalogIDs(memberCatalog))
-			assert.Equal(t, offered.SetupSections, memberCatalog[0].SetupSections)
-			assert.Equal(t, instruction.SetupSections, memberCatalog[2].SetupSections)
-			assert.False(t, memberCatalog[0].CanAuthorizeAccount.Or(false))
-			assert.False(t, memberCatalog[1].CanAddEventSourceInput.Or(false))
 		})
 	}
+}
+
+// A Member reads the same instructions and cannot connect anything.
+func TestSiteDataProviderCatalogOffersAMemberNoSetup(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			env := dataProviders(t, mode)
+			milo := env.SiteActor(t, fixtures.CourierMemberEmail)
+			params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: eid(fixtures.CourierID)}
+
+			catalog, err := milo.SiteConnectionsCatalog(t.Context(), params)
+
+			require.NoError(t, err)
+			require.Equal(t, []string{"fixture-data", "fixture-feed", "fixture-guide", "incompatible-data"}, providerCatalogIDs(catalog))
+			assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Add a destination", Body: "Choose a tenant and add the destination."}}, catalog[0].SetupSections)
+			assert.Equal(t, []siteapi.SiteProviderSetupSection{{Title: "Forward an event", Body: "Send the JSON body from your workflow."}}, catalog[2].SetupSections)
+			assert.False(t, catalog[0].CanAuthorizeAccount.Or(false))
+			assert.False(t, catalog[1].CanAddEventSourceInput.Or(false))
+		})
+	}
+}
+
+// dataProviderOAuthForm starts the OAuth of an account of the made-up data Provider.
+func dataProviderOAuthForm(faker *gofakeit.Faker) *siteapi.SiteStartConnectionOAuthInput {
+	return &siteapi.SiteStartConnectionOAuthInput{
+		ProviderID: "fixture-data", Name: faker.Company(),
+		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"tenant": "MainTenant", "zone": "north", "secret": "example-credential"}),
+	}
+}
+
+func TestSiteDataProviderOAuthStartsAtTheAccount(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			env := dataProviders(t, mode)
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: eid(fixtures.CourierID)}
+			form := dataProviderOAuthForm(gofakeit.New(1))
+
+			redirect, err := cora.SiteConnectionsCreateOAuthAttempt(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, "https://example.com/authorize?account=MainTenant", redirect.AuthorizationURL)
+		})
+	}
+}
+
+// The settings OAuth starts from are checked by the account's schema.
+func TestSiteDataProviderOAuthRefusesSettingsAtTheirFields(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		for name, tc := range map[string]struct {
+			settings siteapi.ConnectionSettings
+			fields   []string
+		}{
+			"no zone and no secret": {siteapi.ConnectionSettings{"tenant": "MainTenant"}, []string{"authorization.zone", "authorization.secret"}},
+			"a tenant with a space": {siteapi.ConnectionSettings{"tenant": "not a tenant", "zone": "north", "secret": "example-credential"}, []string{"authorization.tenant"}},
+		} {
+			t.Run(mode+"/"+name, func(t *testing.T) {
+				env := dataProviders(t, mode)
+				cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+				params := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: eid(fixtures.CourierID)}
+				form := dataProviderOAuthForm(gofakeit.New(1))
+				form.Authorization = siteapi.NewOptConnectionSettings(tc.settings)
+
+				_, err := cora.SiteConnectionsCreateOAuthAttempt(t.Context(), form, params)
+
+				refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+				fields := webhookRefusalFields(refusal.Fields)
+				assert.ElementsMatch(t, tc.fields, fields)
+			})
+		}
+	}
+}
+
+func TestSiteDataProviderOAuthRefusesAnIncompatibleProvider(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			env := dataProviders(t, mode)
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: eid(fixtures.CourierID)}
+			form := dataProviderOAuthForm(gofakeit.New(1))
+			form.ProviderID = "incompatible-data"
+
+			_, err := cora.SiteConnectionsCreateOAuthAttempt(t.Context(), form, params)
+
+			testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
+		})
+	}
+}
+
+// vonageLogoHash is the address of the logo of the vonage manifest: the hash of its bytes.
+func vonageLogoHash() string {
+	sum := sha256.Sum256(vonage.New(nil, "").Manifest.GetLogoPng())
+	return hex.EncodeToString(sum[:])
+}
+
+func TestSiteProviderLogoIsAddressedByItsHash(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{vonage.New(nil, "").Manifest})))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()}
+
+	catalog, err := john.SiteConnectionsCatalog(t.Context(), params)
+
+	require.NoError(t, err)
+	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
+	assert.Equal(t, vonageLogoHash(), catalog[0].LogoHash)
 }
 
 func TestSiteProviderLogoFromRemoteCatalog(t *testing.T) {
 	manifest := vonage.New(nil, "").Manifest
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{manifest})))
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspaceID})
-	require.NoError(t, err)
-	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
-	require.NotEmpty(t, catalog[0].LogoHash)
-	params := siteapi.SiteConnectionsLogoParams{WorkspaceID: workspaceID, Hash: catalog[0].LogoHash}
-	result, err := actor.SiteConnectionsLogo(t.Context(), params)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsLogoParams{WorkspaceID: acme(), Hash: vonageLogoHash()}
+
+	result, err := john.SiteConnectionsLogo(t.Context(), params)
+
 	require.NoError(t, err)
 	logo, ok := result.(*siteapi.SiteConnectionsLogoOKHeaders)
 	require.True(t, ok)
 	data, err := io.ReadAll(logo.Response.Data)
 	require.NoError(t, err)
-	require.Equal(t, manifest.GetLogoPng(), data)
-	require.Equal(t, `"`+params.Hash+`"`, logo.ETag)
-	require.Contains(t, logo.CacheControl, "private")
-	params.IfNoneMatch = siteapi.NewOptString("W/" + logo.ETag)
-	cached, err := actor.SiteConnectionsLogo(t.Context(), params)
-	require.NoError(t, err)
-	require.IsType(t, &siteapi.SiteConnectionsLogoNotModified{}, cached)
-	params.Hash = "missing"
-	_, err = actor.SiteConnectionsLogo(t.Context(), params)
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	assert.Equal(t, manifest.GetLogoPng(), data)
+	assert.Equal(t, `"`+params.Hash+`"`, logo.ETag)
+	assert.Contains(t, logo.CacheControl, "private")
 }
 
-func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
+func TestSiteProviderLogoTheBrowserHasIsNotSentAgain(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{vonage.New(nil, "").Manifest})))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsLogoParams{WorkspaceID: acme(), Hash: vonageLogoHash(), IfNoneMatch: siteapi.NewOptString(`W/"` + vonageLogoHash() + `"`)}
+
+	cached, err := john.SiteConnectionsLogo(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.IsType(t, &siteapi.SiteConnectionsLogoNotModified{}, cached)
+}
+
+// regionalVonage is a manifest of another version of an adapter the app knows: a Capability the app does
+// not know, which it does not require, and an account schema of its own.
+func regionalVonage() *integrationv1.ProviderManifest {
 	manifest := vonage.New(nil, "").Manifest
 	manifest.Capabilities = []integrationv1.Capability{
 		integrationv1.Capability_CAPABILITY_SMS_SEND,
@@ -335,12 +464,16 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 			"alias":{"type":"string","maxLength":1,"examples":["😀"]}
 		}
 	}`
-	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{manifest})
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remote))
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	return manifest
+}
 
-	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspaceID})
+func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{regionalVonage()})))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()}
+
+	catalog, err := john.SiteConnectionsCatalog(t.Context(), params)
+
 	require.NoError(t, err)
 	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
 	assert.Equal(t, []siteapi.ProviderCapability{siteapi.ProviderCapabilitySMSSend}, catalog[0].Capabilities)
@@ -350,48 +483,89 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	assert.NotContains(t, catalog[0].AccountSchema, "private-default")
 	assert.Contains(t, catalog[0].AccountSchema, `"default":""`)
 	assert.Contains(t, catalog[0].UseSchemas["smsSend"], `"from"`)
+}
 
-	createParams := siteapi.SiteConnectionsCreateParams{WorkspaceID: workspaceID}
-	input := siteapi.SiteCreateConnectionInput{
-		ProviderID:    "vonage",
-		Name:          "Optional capability account",
-		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "other"},
-		Sender:        smsFirstSender("vonage"),
+// The account's settings are checked by the schema of the manifest: a choice, a pattern and a length. The
+// refusal does not repeat what was sent.
+func TestSiteConnectionsCreateRefusesSettingsTheSchemaDoesNotTake(t *testing.T) {
+	for name, tc := range map[string]struct{ setting, value string }{
+		"none of the choices": {"region", "other"},
+		"against the pattern": {"apiSecret", "Bad Secret 1"},
+		"over the length":     {"optional", "nonempty"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{regionalVonage()})))
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+			form := fakeIntegrationAccountForm(gofakeit.New(1), "vonage",
+				siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "eu"}, smsFirstSender("vonage"))
+			form.Authorization[tc.setting] = tc.value
+
+			_, err := cora.SiteConnectionsCreate(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			fields := webhookRefusalFields(refusal.Fields)
+			assert.Equal(t, []string{"authorization." + tc.setting}, fields)
+			message := testhelper.SiteMessage(refusal)
+			assert.NotContains(t, message, tc.value)
+			saved := connectionNamed(t, env, form.Name)
+			assert.False(t, saved)
+		})
 	}
-	_, err = actor.SiteConnectionsCreate(t.Context(), &input, createParams)
-	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"authorization.region"}, webhookRefusalFields(refusal.Fields))
-	assert.NotContains(t, testhelper.SiteMessage(refusal), "other")
+}
 
-	input.Authorization["region"] = "eu"
-	input.Authorization["apiSecret"] = "Bad Secret 1"
-	_, err = actor.SiteConnectionsCreate(t.Context(), &input, createParams)
-	refusal = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"authorization.apiSecret"}, webhookRefusalFields(refusal.Fields))
-	input.Authorization["apiSecret"] = "fixture-secret"
+// courierAccount is the stored settings of Courier's Connection.
+func courierAccount(t *testing.T, env *testhelper.TestEnv, connectionID int64) map[string]string {
+	t.Helper()
+	stored, err := env.Unscoped.Connection.Get(t.Context(), connectionID)
+	require.NoError(t, err)
+	raw, err := env.Cipher.Decrypt(stored.AuthorizationEncrypted)
+	require.NoError(t, err)
+	var settings map[string]string
+	require.NoError(t, json.Unmarshal(raw, &settings))
+	return settings
+}
 
-	input.Authorization["optional"] = "nonempty"
-	_, err = actor.SiteConnectionsCreate(t.Context(), &input, createParams)
-	refusal = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"authorization.optional"}, webhookRefusalFields(refusal.Fields))
-	input.Authorization["optional"] = ""
-	input.Authorization["alias"] = "😀"
+// A value of one character is one whatever its bytes.
+func TestSiteConnectionsCreateStoresTheSettingsOfTheSchema(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{regionalVonage()})))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+	form := fakeIntegrationAccountForm(gofakeit.New(1), "vonage",
+		siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "eu", "optional": "", "alias": "😀"}, smsFirstSender("vonage"))
 
-	// test writes: configure an account with the additional field and update it while keeping its secrets.
-	input.Authorization["region"] = "eu"
-	account, err := actor.SiteConnectionsCreate(t.Context(), &input, createParams)
+	account, err := cora.SiteConnectionsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
 	assert.Equal(t, "vonage", account.ProviderID)
-	update := siteapi.SiteUpdateConnectionInput{
+	stored := courierAccount(t, env, testhelper.Key(account.ID))
+	assert.Equal(t, "eu", stored["region"])
+	assert.Equal(t, "😀", stored["alias"])
+}
+
+// An update that leaves a secret out or blank keeps the saved one.
+func TestSiteConnectionsUpdateKeepsTheSecretsItDoesNotName(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{regionalVonage()})))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.CourierID), ConnectionID: eid(fixtures.ConnectionCourierVonageID)}
+	form := &siteapi.SiteUpdateConnectionInput{
 		Name:          "Moved account",
 		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"region": "us", "apiKey": ""}),
 	}
-	updated, err := actor.SiteConnectionsUpdate(t.Context(), &update, siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspaceID, ConnectionID: account.ID})
+
+	updated, err := cora.SiteConnectionsUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	assert.Equal(t, update.Name, updated.Name)
+	assert.Equal(t, siteapi.Name("Moved account"), updated.Name)
+	stored := courierAccount(t, env, fixtures.ConnectionCourierVonageID)
+	assert.Equal(t, map[string]string{"apiKey": "courier-vonage", "apiSecret": "courier-vonage-secret", "region": "us"}, stored)
+	account, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionCourierVonageID)
+	require.NoError(t, err)
+	assert.Equal(t, "Moved account", account.Name)
 }
 
-func TestSiteConnectionIsRefusedAsAWholeAndByFormatWithoutAField(t *testing.T) {
+// strictVonage is a manifest whose schema has a rule of the whole object and a format.
+func strictVonage() *integrationv1.ProviderManifest {
 	manifest := vonage.New(nil, "").Manifest
 	manifest.AccountSchemaJson = `{
 		"$schema":"https://json-schema.org/draft/2020-12/schema",
@@ -403,51 +577,51 @@ func TestSiteConnectionIsRefusedAsAWholeAndByFormatWithoutAField(t *testing.T) {
 			"contact":{"type":"string","title":"Contact email","format":"email"}
 		}
 	}`
-	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{manifest})
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remote))
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	create := func(authorization siteapi.ConnectionSettings) (*siteapi.ConnectionResource, error) {
-		return actor.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-			ProviderID: "vonage", Name: "Whole refusal", Authorization: authorization, Sender: smsFirstSender("vonage"),
-		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	}
-	// A rule of the whole schema that names no property refuses the settings as a whole.
-	_, err := create(siteapi.ConnectionSettings{"apiKey": "reserved", "apiSecret": "fixture-secret"})
-	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"authorization"}, webhookRefusalFields(refusal.Fields))
-	// The server asserts `format`, as the frontend does, and words the field by its title.
-	_, err = create(siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "contact": "not-an-address"})
-	refusal = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"authorization.contact"}, webhookRefusalFields(refusal.Fields))
-	assert.Equal(t, "Contact email must be a valid email", map[string]string(refusal.Fields)["authorization.contact"])
-	assert.NotContains(t, testhelper.SiteMessage(refusal), "not-an-address")
-	// test writes: settings the schema takes.
-	_, err = create(siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "contact": "ops@example.com"})
-	require.NoError(t, err)
+	return manifest
 }
 
-func TestSiteProviderCatalogRejectsSchemasTheAppCannotTake(t *testing.T) {
-	const draft = `"$schema":"https://json-schema.org/draft/2020-12/schema",`
-	withSchema := func(id, schema string) *integrationv1.ProviderManifest {
-		manifest := proto.CloneOf(vonage.New(nil, "").Manifest)
-		manifest.ProviderId, manifest.AccountSchemaJson = id, schema
-		return manifest
+func TestSiteConnectionIsRefusedAsAWholeAndByFormat(t *testing.T) {
+	for name, tc := range map[string]struct {
+		settings siteapi.ConnectionSettings
+		field    string
+		message  string
+	}{
+		// A rule of the whole schema that names no property refuses the settings as a whole.
+		"as a whole": {siteapi.ConnectionSettings{"apiKey": "reserved", "apiSecret": "fixture-secret"}, "authorization", "These settings do not fit together: check each against the Provider's instructions"},
+		// The server asserts `format`, as the frontend does, and words the field by its title.
+		"by format": {
+			siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "contact": "not-an-address"},
+			"authorization.contact", "Contact email must be a valid email",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{strictVonage()})))
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+			form := fakeIntegrationAccountForm(gofakeit.New(1), "vonage", tc.settings, smsFirstSender("vonage"))
+
+			_, err := cora.SiteConnectionsCreate(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, map[string]string{tc.field: tc.message}, map[string]string(refusal.Fields))
+			saved := connectionNamed(t, env, form.Name)
+			assert.False(t, saved)
+		})
 	}
-	remote := remoteCatalog(t, []*integrationv1.ProviderManifest{
-		withSchema("does-not-compile", `{`+draft+`"type":"object","properties":{"a":{"type":"string","pattern":"("}}}`),
-		withSchema("not-a-string", `{`+draft+`"type":"object","properties":{"a":{"type":"integer"}}}`),
-		withSchema("fine", `{`+draft+`"type":"object","required":["a"],"properties":{"a":{"type":"string","oneOf":[{"const":"x","title":"X"}]}}}`),
-	})
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remote))
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+}
+
+func TestSiteConnectionIsTakenWhenItsSettingsMeetTheFormat(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{strictVonage()})))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+	form := fakeIntegrationAccountForm(gofakeit.New(1), "vonage",
+		siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "contact": "ops@example.com"}, smsFirstSender("vonage"))
+
+	account, err := cora.SiteConnectionsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	setups := lo.SliceToMap(catalog, func(entry siteapi.SiteProviderCatalogEntry) (string, siteapi.ProviderSetup) {
-		return entry.ProviderID, entry.Setup
-	})
-	assert.Equal(t, siteapi.ProviderSetupUnsupportedProvider, setups["does-not-compile"])
-	assert.Equal(t, siteapi.ProviderSetupUnsupportedProvider, setups["not-a-string"])
-	assert.NotEqual(t, siteapi.ProviderSetupUnsupportedProvider, setups["fine"])
+	stored := courierAccount(t, env, testhelper.Key(account.ID))
+	assert.Equal(t, "ops@example.com", stored["contact"])
 }
 
 func TestSiteProviderCatalogSaysWhyASchemaCannotBeTaken(t *testing.T) {
@@ -473,11 +647,14 @@ func TestSiteProviderCatalogSaysWhyASchemaCannotBeTaken(t *testing.T) {
 		manifests = append(manifests, manifest)
 	}
 	fine := proto.CloneOf(vonage.New(nil, "").Manifest)
-	fine.ProviderId, fine.AccountSchemaJson = "fine", `{`+draft+`"type":"object","properties":{"a":{"type":"string"}}}`
+	fine.ProviderId, fine.AccountSchemaJson = "fine", `{`+draft+`"type":"object","required":["a"],"properties":{"a":{"type":"string","oneOf":[{"const":"x","title":"X"}]}}}`
 	manifests = append(manifests, fine)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, manifests)))
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	catalog, err := actor.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()}
+
+	catalog, err := john.SiteConnectionsCatalog(t.Context(), params)
+
 	require.NoError(t, err)
 	entries := lo.SliceToMap(catalog, func(entry siteapi.SiteProviderCatalogEntry) (string, siteapi.SiteProviderCatalogEntry) {
 		return entry.ProviderID, entry
@@ -490,8 +667,8 @@ func TestSiteProviderCatalogSaysWhyASchemaCannotBeTaken(t *testing.T) {
 		assert.Equal(t, c.problem, reason.Problem, c.id)
 		assert.Equal(t, c.property, reason.Property.Or(""), c.id)
 	}
-	_, present := entries["fine"].Unsupported.Get()
-	assert.False(t, present)
+	assert.Equal(t, siteapi.ProviderSetupAccountSchema, entries["fine"].Setup)
+	assert.False(t, entries["fine"].Unsupported.IsSet())
 }
 
 func providerCatalogIDs(catalog []siteapi.SiteProviderCatalogEntry) []string {

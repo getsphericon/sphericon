@@ -19,14 +19,14 @@ import (
 // compared, so the model has no delivery field: Telegram reports none.
 func TestSiteAnalyticsTelegramMapsTheModule(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return time.Date(2026, 4, 16, 12, 0, 0, 0, time.UTC) }))
-	c := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	gus := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	params := siteapi.SiteAnalyticsTelegramReportParams{
+		WorkspaceID: eid(fixtures.GothamID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+	}
 
-	report, err := c.SiteAnalyticsTelegramReport(t.Context(), siteapi.SiteAnalyticsTelegramReportParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GothamID),
-		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
-	})
+	report, err := gus.SiteAnalyticsTelegramReport(t.Context(), params)
+
 	require.NoError(t, err)
-
 	assert.Equal(t, siteapi.SiteAnalyticsTelegramPeriod{
 		From: "2026-04-10", To: "2026-04-16",
 		Sent:     2,

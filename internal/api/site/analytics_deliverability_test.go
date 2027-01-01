@@ -20,15 +20,9 @@ func ratesOf(domains []siteapi.SiteSendingDomainRates, domain string) (siteapi.S
 	return lo.Find(domains, func(d siteapi.SiteSendingDomainRates) bool { return d.Domain == domain })
 }
 
-func deliverabilityReport(t *testing.T, env *testhelper.TestEnv, email string, rng siteapi.SiteAnalyticsRange) siteapi.SiteAnalyticsDeliverabilityReport {
-	t.Helper()
-	res, err := env.SiteActor(t, email).SiteAnalyticsDeliverability(t.Context(), siteapi.SiteAnalyticsDeliverabilityParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		Range:       siteapi.NewOptSiteAnalyticsRange(rng),
-	})
-	require.NoError(t, err)
-	report := res
-	return *report
+// acmeWeekOfDeliverability are the params of Acme's report over the last 7 days.
+var acmeWeekOfDeliverability = siteapi.SiteAnalyticsDeliverabilityParams{
+	WorkspaceID: eid(fixtures.AcmeID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
 }
 
 // Without any license, the report carries each domain's rates as the triples they are made of:
@@ -37,20 +31,22 @@ func deliverabilityReport(t *testing.T, env *testhelper.TestEnv, email string, r
 // sent. The Complaint rate's floor is lowered to one delivery here.
 func TestTheReportCarriesEachSendingDomainsRatesAsTheirTriples(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithComplaintRateFloor(1))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	deliverability := deliverabilityReport(t, env, fixtures.OwnerJohnEmail, siteapi.SiteAnalyticsRange7d)
-	rates, listed := ratesOf(deliverability.Domains, fixtures.SendingDomainLaunchDomain)
+	report, err := john.SiteAnalyticsDeliverability(t.Context(), acmeWeekOfDeliverability)
 
-	assert.EqualValues(t, 7*24, deliverability.WindowHours)
+	require.NoError(t, err)
+	assert.Equal(t, int32(7*24), report.WindowHours)
+	rates, listed := ratesOf(report.Domains, fixtures.SendingDomainLaunchDomain)
 	require.True(t, listed)
-	assert.EqualValues(t, 1, rates.ComplaintRate.Numerator)
-	assert.EqualValues(t, 5, rates.ComplaintRate.Denominator)
+	assert.Equal(t, int32(1), rates.ComplaintRate.Numerator)
+	assert.Equal(t, int32(5), rates.ComplaintRate.Denominator)
 	assert.InDelta(t, 0.2, rates.ComplaintRate.Rate.Value, 1e-9)
-	assert.EqualValues(t, 5, rates.ComplaintCoverage.Numerator)
-	assert.EqualValues(t, 6, rates.ComplaintCoverage.Denominator)
+	assert.Equal(t, int32(5), rates.ComplaintCoverage.Numerator)
+	assert.Equal(t, int32(6), rates.ComplaintCoverage.Denominator)
 	assert.InDelta(t, 5.0/6.0, rates.ComplaintCoverage.Rate.Value, 1e-9)
-	assert.EqualValues(t, 2, rates.BounceRate.Numerator)
-	assert.EqualValues(t, 7, rates.BounceRate.Denominator)
+	assert.Equal(t, int32(2), rates.BounceRate.Numerator)
+	assert.Equal(t, int32(7), rates.BounceRate.Denominator)
 	assert.InDelta(t, 2.0/7.0, rates.BounceRate.Rate.Value, 1e-9)
 }
 
@@ -58,50 +54,61 @@ func TestTheReportCarriesEachSendingDomainsRatesAsTheirTriples(t *testing.T) {
 // with nothing delivered the Complaint rate and its share are undefined, never 0.
 func TestTheReportShowsTheBounceRateWithoutAFloorAndNullWithoutADenominator(t *testing.T) {
 	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	rates, listed := ratesOf(deliverabilityReport(t, env, fixtures.OwnerJohnEmail, siteapi.SiteAnalyticsRange7d).Domains, fixtures.SendingDomainLostDomain)
+	report, err := john.SiteAnalyticsDeliverability(t.Context(), acmeWeekOfDeliverability)
 
+	require.NoError(t, err)
+	rates, listed := ratesOf(report.Domains, fixtures.SendingDomainLostDomain)
 	require.True(t, listed)
-	assert.EqualValues(t, 1, rates.BounceRate.Denominator)
+	assert.Equal(t, int32(1), rates.BounceRate.Denominator)
 	assert.InDelta(t, 1.0, rates.BounceRate.Rate.Value, 1e-9)
 	assert.True(t, rates.ComplaintRate.Rate.Null)
-	assert.Zero(t, rates.ComplaintRate.Denominator)
+	assert.Equal(t, int32(0), rates.ComplaintRate.Denominator)
 	assert.True(t, rates.ComplaintCoverage.Rate.Null)
 }
 
 // Mail sent 3 days ago is in the 7d report, sent being the Bounce rate's denominator.
 func TestMailOfThreeDaysAgoIsInTheWeeksReport(t *testing.T) {
 	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	report := deliverabilityReport(t, env, fixtures.OwnerJohnEmail, siteapi.SiteAnalyticsRange7d)
+	report, err := john.SiteAnalyticsDeliverability(t.Context(), acmeWeekOfDeliverability)
+
+	require.NoError(t, err)
 	inReport, listed := ratesOf(report.Domains, fixtures.SendingDomainArchivedDomain)
-
 	require.True(t, listed)
-	assert.EqualValues(t, 4, inReport.BounceRate.Denominator, "sent is the Bounce rate's denominator")
+	assert.Equal(t, int32(4), inReport.BounceRate.Denominator, "sent is the Bounce rate's denominator")
 }
 
-// A domain with no traffic in the window is not listed; an archived one that got a complaint in it is.
+// A domain with no traffic in the window is not listed, as news.acme.com is not; an archived one that got a complaint in it is.
+// codebasics.dev is no Sending domain of Acme, but the address its Broadcasts are sent from.
 func TestReportListsOnlyDomainsWithTrafficArchivedOnesIncluded(t *testing.T) {
 	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	report := deliverabilityReport(t, env, fixtures.OwnerJohnEmail, siteapi.SiteAnalyticsRange7d)
+	report, err := john.SiteAnalyticsDeliverability(t.Context(), acmeWeekOfDeliverability)
 
+	require.NoError(t, err)
 	archived, listed := ratesOf(report.Domains, fixtures.SendingDomainArchivedDomain)
 	require.True(t, listed, "the archived domain's complaint is in the window")
-	assert.EqualValues(t, 1, archived.ComplaintRate.Numerator)
-	_, news := ratesOf(report.Domains, "news.acme.com")
-	assert.False(t, news, "no traffic in the window")
-	_, mail := ratesOf(report.Domains, "mail.acme.com")
-	assert.True(t, mail, "the fixture traffic of the last 7 days")
+	assert.Equal(t, int32(1), archived.ComplaintRate.Numerator)
+	domains := lo.Map(report.Domains, func(d siteapi.SiteSendingDomainRates, _ int) string { return d.Domain })
+	assert.ElementsMatch(t, []string{"mail.acme.com", "codebasics.dev", fixtures.SendingDomainArchivedDomain, "launch.acme.com", "lost.acme.com"}, domains)
 }
 
 // Every member reads the report, as with the rest of analytics.
 func TestEveryRoleReadsTheDeliverabilityReport(t *testing.T) {
-	env := testhelper.Setup(t)
+	for role, email := range analyticsReaders {
+		t.Run(role, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			reader := env.SiteActor(t, email)
 
-	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {
-		report := deliverabilityReport(t, env, email, siteapi.SiteAnalyticsRange7d)
-		_, listed := ratesOf(report.Domains, fixtures.SendingDomainLaunchDomain)
-		assert.True(t, listed, email)
+			report, err := reader.SiteAnalyticsDeliverability(t.Context(), acmeWeekOfDeliverability)
+
+			require.NoError(t, err)
+			_, listed := ratesOf(report.Domains, fixtures.SendingDomainLaunchDomain)
+			assert.True(t, listed)
+		})
 	}
 }

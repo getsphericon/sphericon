@@ -4,91 +4,112 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func surveySigninEnv(t *testing.T) (*testhelper.TestEnv, *testhelper.FakeSignin) {
-	t.Helper()
-	return signinEnv(t)
-}
-
-func TestSigninANewPersonOwesTheSurveyWhenTheInstanceAsksIt(t *testing.T) {
-	env, fake := surveySigninEnv(t)
-
-	signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
-
-	due := surveyDue(t, env.SiteActor(t, newcomer.Email))
-	assert.True(t, due)
-}
+// Who comes through a provider owes the Sign-up survey as who signs up with a password does
+// (TestSubmittingTheAnswersMakesTheUserAndSignsThemIn): a new person of their own, on an Instance that asks.
 
 func TestSigninANewPersonIsNotAskedWhenTheSurveyIsOff(t *testing.T) {
-	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
+	form := &siteapi.SiteSigninPendingSubmitInput{
+		Token: signinPendingReference(t, env, fixtures.PendingSignupOpenID), SignupItems: testhelper.RequiredSignupAnswers(),
+	}
 
-	signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
+	_, err := env.SiteAnonymous(t).SiteAuthPendingSignUpAccept(t.Context(), form)
 
-	due := surveyDue(t, env.SiteActor(t, newcomer.Email))
-	assert.False(t, due)
+	require.NoError(t, err)
+	visitor := userByEmail(t, env, fixtures.PendingSignupOpenEmail)
+	assert.Nil(t, visitor.SignupSurveyDueAt)
 }
 
-func TestSigninTheSecondSignInOfTheSamePersonKeepsTheSurveyDue(t *testing.T) {
-	env, fake := surveySigninEnv(t)
-	signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
+// Who a Join domain admits joins its Workspace and is never asked, an invited one as well.
+func TestSigninJoinsByTheDomain(t *testing.T) {
+	for name, joiner := range map[string]struct {
+		pendingID int64
+		email     string
+		signet    []string
+	}{
+		"a new person":                         {fixtures.PendingSignupJoinerID, fixtures.PendingSignupJoinerEmail, []string{}},
+		"one invited to another Workspace too": {fixtures.PendingSignupInvitedJoinerID, fixtures.PendingSignupInvitedJoinerEmail, []string{"member"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			form := &siteapi.SiteSigninPendingSubmitInput{
+				Token: signinPendingReference(t, env, joiner.pendingID), SignupItems: testhelper.RequiredSignupAnswers(),
+			}
 
-	signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
+			_, err := env.SiteAnonymous(t).SiteAuthPendingSignUpAccept(t.Context(), form)
 
-	due := surveyDue(t, env.SiteActor(t, newcomer.Email))
-	assert.True(t, due)
+			require.NoError(t, err)
+			joined := userByEmail(t, env, joiner.email)
+			assert.Nil(t, joined.SignupSurveyDueAt)
+			globex := signinRolesIn(t, env, joined.ID, fixtures.GlobexID)
+			assert.Equal(t, []string{"member"}, globex)
+			signet := signinRolesIn(t, env, joined.ID, fixtures.SignetID)
+			assert.Equal(t, joiner.signet, signet)
+		})
+	}
 }
 
-func TestSigninANewPersonWhoAcceptsAnInvitationIsNeverAsked(t *testing.T) {
-	env, fake := surveySigninEnv(t)
-	token := fixtures.InvitationAcmeNinaToken
+// Signing in changes nothing about the survey of a User there was already.
+func TestSigninLinkingAProviderLeavesTheSurveyAsItWas(t *testing.T) {
+	for name, person := range map[string]struct {
+		userID int64
+		email  string
+		due    bool
+	}{
+		"not asked":  {fixtures.OutsiderOscarID, fixtures.OutsiderOscarEmail, false},
+		"still owed": {fixtures.SurveyDueDanID, fixtures.SurveyDueDanEmail, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env, fake := signinEnv(t)
+			who := testhelper.SigninIdentity{Subject: "google-subject-of-a-survey", Email: person.email, EmailVerified: true, HostedDomain: "example.com"}
+			params := signinReturn(t, env, fake, "google", who)
 
-	signInToAccept(t, fake, env.NewRedirectBrowser(t), newcomer, token)
+			_, err := env.SiteAnonymous(t).SiteAuthSignInProviderCallback(t.Context(), params)
 
-	due := surveyDue(t, env.SiteActor(t, newcomer.Email))
-	assert.False(t, due)
+			require.NoError(t, err)
+			subjects := signinSubjectsOf(t, env, person.userID)
+			require.Equal(t, []string{"google google-subject-of-a-survey"}, subjects)
+			user := env.User(t, person.userID)
+			assert.Equal(t, person.due, user.SignupSurveyDueAt != nil)
+		})
+	}
 }
 
-func TestSigninLinkingAProviderToAnExistingUserDoesNotAskTheSurvey(t *testing.T) {
-	env, fake := surveySigninEnv(t)
-	oscar := testhelper.SigninIdentity{Subject: "google-subject-of-oscar", Email: fixtures.OutsiderOscarEmail, EmailVerified: true, HostedDomain: "nowhere.test"}
-
-	signInWith(t, fake, env.NewRedirectBrowser(t), oscar, "")
-
-	due := surveyDue(t, env.SiteActor(t, fixtures.OutsiderOscarEmail))
-	assert.False(t, due)
-}
-
-func TestSigninANewPersonAdmittedThroughAJoinDomainIsNeverAsked(t *testing.T) {
-	env, fake := surveySigninEnv(t)
-	enableAcmeJoin(t, env)
-	colleague := testhelper.SigninIdentity{Subject: "google-subject-of-colleague", Email: "colleague@acme.com", EmailVerified: true, HostedDomain: "acme.com"}
-
-	signInWith(t, fake, env.NewRedirectBrowser(t), colleague, "")
-
-	due := surveyDue(t, env.SiteActor(t, colleague.Email))
-	assert.False(t, due)
-}
-
+// Jo owed the survey of a password Sign-up until the verification link joined the Workspace of the domain.
 func TestAPasswordSignUpAdmittedThroughAJoinDomainIsNeverAsked(t *testing.T) {
 	env := testhelper.Setup(t)
-	enableAcmeJoin(t, env)
+	form := &siteapi.SiteVerifyEmailInput{Token: signinVerifyToken(t, env, fixtures.SignetUnverifiedJoID)}
+	params := siteapi.SiteAuthEmailVerificationsCreateParams{SIGNUPBROWSER: signinOwnBrowser(t, env, fixtures.SignetUnverifiedJoID)}
 
-	joiner := signUp(t, env, "newbie@acme.com")
+	verified, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), form, params)
 
-	due := surveyDue(t, joiner.client)
-	assert.False(t, due)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NilEntityID{Value: eid(fixtures.GlobexID)}, verified.Response.LandingWorkspaceID)
+	jo := env.User(t, fixtures.SignetUnverifiedJoID)
+	assert.Nil(t, jo.SignupSurveyDueAt)
 }
 
-func TestAPasswordSignUpOnAJoinDomainWithTheSwitchOffStaysDue(t *testing.T) {
+// Acme holds acme.com as a Join domain and has the domain join switch off: the address admits Cass nowhere.
+func TestAPasswordSignUpOnAJoinDomainSwitchedOffStillOwesTheSurvey(t *testing.T) {
 	env := testhelper.Setup(t)
+	form := &siteapi.SiteVerifyEmailInput{Token: signinVerifyToken(t, env, fixtures.SignetUnverifiedCassID)}
+	params := siteapi.SiteAuthEmailVerificationsCreateParams{SIGNUPBROWSER: signinOwnBrowser(t, env, fixtures.SignetUnverifiedCassID)}
 
-	outsider := signUp(t, env, "newbie@acme.com")
+	verified, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), form, params)
 
-	due := surveyDue(t, outsider.client)
-	assert.True(t, due)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NilEntityID{Null: true}, verified.Response.LandingWorkspaceID)
+	cass := env.User(t, fixtures.SignetUnverifiedCassID)
+	assert.NotNil(t, cass.EmailVerifiedAt)
+	assert.NotNil(t, cass.SignupSurveyDueAt)
+	memberships := signupMemberships(t, env, fixtures.SignetUnverifiedCassID)
+	assert.Empty(t, memberships)
 }

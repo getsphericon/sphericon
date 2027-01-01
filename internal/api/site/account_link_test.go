@@ -1,8 +1,11 @@
 package site_test
 
 import (
-	"crypto/rand"
+	"bytes"
+	"crypto/ed25519"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -59,29 +62,29 @@ func (r receiver) verify(token, audience string, at time.Time) (linkClaims, erro
 	return custom, nil
 }
 
+// accountLinkSeed is the signing key the Instance is configured with.
+var accountLinkSeed = bytes.Repeat([]byte{7}, ed25519.SeedSize)
+
 func accountLinkEnv(t *testing.T) *testhelper.TestEnv {
 	t.Helper()
-	seed := make([]byte, 32)
-	_, err := rand.Read(seed)
-	require.NoError(t, err)
 	return testhelper.Setup(t,
 		testhelper.WithClock(func() time.Time { return accountLinkNow }),
 		testhelper.WithConfig(func(c *config.Config) {
 			c.AccountLinkURL = accountLinkAddress
-			c.AccountLinkSigningKey = base64.StdEncoding.EncodeToString(seed)
+			c.AccountLinkSigningKey = base64.StdEncoding.EncodeToString(accountLinkSeed)
 		}))
 }
 
-func publishedKeys(t *testing.T, env *testhelper.TestEnv) receiver {
+// accountLinkReceiver knows the public half of the configured key, as the published set gives it
+// (TestAccountLinkPublishesThePublicKeyOfItsTokens).
+func accountLinkReceiver(t *testing.T) receiver {
 	t.Helper()
-	rec := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/.well-known/jwks.json", nil))
-	require.Equal(t, http.StatusOK, rec.Code)
-	var set jose.JSONWebKeySet
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &set))
-	described := lo.Map(set.Keys, func(key jose.JSONWebKey, _ int) string { return key.Algorithm + " " + key.Use })
-	require.Equal(t, []string{string(jose.EdDSA) + " sig"}, described)
-	assert.True(t, set.Keys[0].IsPublic(), "the key set must carry no private key")
-	return receiver{keys: set}
+	public, ok := ed25519.NewKeyFromSeed(accountLinkSeed).Public().(ed25519.PublicKey)
+	require.True(t, ok)
+	sum := sha256.Sum256(public)
+	return receiver{keys: jose.JSONWebKeySet{Keys: []jose.JSONWebKey{{
+		Key: public, KeyID: hex.EncodeToString(sum[:8]), Algorithm: string(jose.EdDSA), Use: "sig",
+	}}}}
 }
 
 func mintAccountLink(t *testing.T, env *testhelper.TestEnv, email string, organizationID int64) (*siteapi.SiteAccountLinkResource, error) {
@@ -90,19 +93,9 @@ func mintAccountLink(t *testing.T, env *testhelper.TestEnv, email string, organi
 	return env.SiteActor(t, email).SiteOrganizationsCreateAccountLinkToken(t.Context(), siteapi.SiteOrganizationsCreateAccountLinkTokenParams{OrganizationID: testhelper.EID[siteapi.EntityID](organizationID)})
 }
 
-// billingOfferedToMe is, for each Organization the User's own answer lists, whether it has a
-// Billing page.
-func billingOfferedToMe(t *testing.T, env *testhelper.TestEnv, email string) []bool {
-	t.Helper()
-	me, err := env.SiteActor(t, email).SiteUserGetMe(t.Context())
-	require.NoError(t, err)
-	return lo.Map(me.Organizations, func(o siteapi.SiteUserOrganization, _ int) bool { return o.AccountLinkAvailable })
-}
-
-func TestARoleInTheOrganizationOpensAccountLinkWithVerifiableToken(t *testing.T) {
+func TestAccountLinkOpensForARoleInTheOrganizationWithAVerifiableToken(t *testing.T) {
 	env := accountLinkEnv(t)
-
-	for name, want := range map[string]struct {
+	for name, person := range map[string]struct {
 		email  string
 		userID int
 		role   string
@@ -112,60 +105,117 @@ func TestARoleInTheOrganizationOpensAccountLinkWithVerifiableToken(t *testing.T)
 		"a Billing member":                         {fixtures.ProviderOnlyPiaEmail, fixtures.ProviderOnlyPiaID, "billing_member"},
 	} {
 		t.Run(name, func(t *testing.T) {
-			link, err := mintAccountLink(t, env, want.email, fixtures.AcmeOrganizationID)
+			link, err := mintAccountLink(t, env, person.email, fixtures.AcmeOrganizationID)
+
 			require.NoError(t, err)
 			assert.Equal(t, accountLinkAddress, link.URL)
-			assert.True(t, time.Time(link.ExpiresAt).Equal(accountLinkNow.Add(2*time.Minute)))
-
-			claims, err := publishedKeys(t, env).verify(link.Token, accountLinkAddress, accountLinkNow.Add(time.Minute))
+			assert.Equal(t, siteapi.Timestamp(accountLinkNow.Add(2*time.Minute)), link.ExpiresAt)
+			claims, err := accountLinkReceiver(t).verify(link.Token, accountLinkAddress, accountLinkNow.Add(time.Minute))
 			require.NoError(t, err)
 			assert.ElementsMatch(t, []string{"iss", "sub", "aud", "iat", "exp", "jti", "organization_id", "role"}, lo.Keys(claims))
-			assert.Equal(t, strconv.Itoa(want.userID), claims["sub"])
+			assert.Equal(t, strconv.Itoa(person.userID), claims["sub"])
 			assert.Equal(t, strconv.Itoa(fixtures.AcmeOrganizationID), claims["organization_id"])
-			assert.Equal(t, want.role, claims["role"])
-			offered := billingOfferedToMe(t, env, want.email)
-			assert.Equal(t, []bool{true}, offered)
+			assert.Equal(t, person.role, claims["role"])
 		})
 	}
 }
 
 func TestAccountLinkTokenExpiresAndIsBoundToAudience(t *testing.T) {
 	env := accountLinkEnv(t)
+
 	link, err := mintAccountLink(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeOrganizationID)
+
 	require.NoError(t, err)
-	r := publishedKeys(t, env)
-
-	_, err = r.verify(link.Token, accountLinkAddress, accountLinkNow.Add(3*time.Minute))
+	_, err = accountLinkReceiver(t).verify(link.Token, accountLinkAddress, accountLinkNow.Add(3*time.Minute))
 	require.ErrorIs(t, err, josejwt.ErrExpired)
-
-	_, err = r.verify(link.Token, "https://other.example.test", accountLinkNow)
+	_, err = accountLinkReceiver(t).verify(link.Token, "https://other.example.test", accountLinkNow)
 	require.ErrorIs(t, err, josejwt.ErrInvalidAudience)
 }
 
-func TestAWorkspaceOwnerWithNoOrganizationRoleGetsNoAccountLink(t *testing.T) {
+// publishedKey is what a receiver reads of a published key: Key holds an ed25519.PublicKey, never a
+// private one.
+type publishedKey struct {
+	Key       any
+	ID        string
+	Algorithm string
+	Use       string
+}
+
+// The published set is the receiver's whole knowledge: one public key, under the id the tokens name.
+func TestAccountLinkPublishesThePublicKeyOfItsTokens(t *testing.T) {
 	env := accountLinkEnv(t)
 
+	rec := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/.well-known/jwks.json", nil))
+
+	require.Equal(t, http.StatusOK, rec.Code)
+	var published jose.JSONWebKeySet
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &published))
+	keys := lo.Map(published.Keys, func(key jose.JSONWebKey, _ int) publishedKey {
+		return publishedKey{Key: key.Key, ID: key.KeyID, Algorithm: key.Algorithm, Use: key.Use}
+	})
+	receiver := accountLinkReceiver(t).keys.Keys[0]
+	assert.Equal(t, []publishedKey{{Key: receiver.Key, ID: receiver.KeyID, Algorithm: "EdDSA", Use: "sig"}}, keys)
+}
+
+func TestAccountLinkRefusesAWorkspaceOwnerWithNoOrganizationRole(t *testing.T) {
+	env := accountLinkEnv(t)
 	for name, organizationID := range map[string]int64{
 		"of the Organization of their Workspace": initechOrganizationID,
 		"of another Organization":                fixtures.AcmeOrganizationID,
 	} {
-		_, err := mintAccountLink(t, env, fixtures.InitechCoOwnerOwenEmail, organizationID)
-		testhelper.SiteRefusal(t, err, http.StatusNotFound, name)
-	}
+		t.Run(name, func(t *testing.T) {
+			_, err := mintAccountLink(t, env, fixtures.InitechCoOwnerOwenEmail, organizationID)
 
-	offered := billingOfferedToMe(t, env, fixtures.InitechCoOwnerOwenEmail)
-	assert.Empty(t, offered)
+			testhelper.SiteRefusal(t, err, http.StatusNotFound)
+		})
+	}
 }
 
+// Without the configuration there is no page to open and no key to publish.
 func TestAccountLinkIsAbsentWhenNotConfigured(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	_, err := mintAccountLink(t, env, fixtures.OwnerJohnEmail, fixtures.AcmeOrganizationID)
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	offered := billingOfferedToMe(t, env, fixtures.OwnerJohnEmail)
-	assert.Equal(t, []bool{false}, offered)
 
-	rec := httptest.NewRecorder()
-	env.Server.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/.well-known/jwks.json", nil))
-	assert.NotEqual(t, http.StatusOK, rec.Code, "no key set is published without the configuration")
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+func TestAccountLinkPublishesNoKeyWhenNotConfigured(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	rec := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/.well-known/jwks.json", nil))
+
+	assert.NotEqual(t, http.StatusOK, rec.Code)
+}
+
+// The User's own answer says, for each Organization they have a role in, whether it has a Billing page.
+func TestAccountLinkIsOfferedInTheUsersOwnAnswer(t *testing.T) {
+	configured := func(t *testing.T) *testhelper.TestEnv { t.Helper(); return accountLinkEnv(t) }
+	absent := func(t *testing.T) *testhelper.TestEnv { t.Helper(); return testhelper.Setup(t) }
+	acme := func(available bool) map[string]bool {
+		return map[string]bool{testhelper.ID(fixtures.AcmeOrganizationID): available}
+	}
+	for name, person := range map[string]struct {
+		setup   func(*testing.T) *testhelper.TestEnv
+		email   string
+		offered map[string]bool
+	}{
+		"to an Organization Owner":                       {configured, fixtures.OwnerJohnEmail, acme(true)},
+		"to an Organization Owner with no Membership":    {configured, fixtures.ProviderOnlyPaxEmail, acme(true)},
+		"to a Billing member":                            {configured, fixtures.ProviderOnlyPiaEmail, acme(true)},
+		"never to a Workspace Owner with no role in one": {configured, fixtures.InitechCoOwnerOwenEmail, map[string]bool{}},
+		"never when it is not configured":                {absent, fixtures.OwnerJohnEmail, acme(false)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := person.setup(t)
+
+			me, err := env.SiteActor(t, person.email).SiteUserGetMe(t.Context())
+
+			require.NoError(t, err)
+			offered := lo.SliceToMap(me.Organizations, func(o siteapi.SiteUserOrganization) (string, bool) {
+				return testhelper.ID(testhelper.Key(o.ID)), o.AccountLinkAvailable
+			})
+			assert.Equal(t, person.offered, offered)
+		})
+	}
 }

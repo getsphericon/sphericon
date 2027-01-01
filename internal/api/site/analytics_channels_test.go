@@ -44,34 +44,38 @@ var channelReports = []struct {
 	}},
 }
 
-func TestSiteAnalyticsChannelReportRequiresOwnedWorkspace(t *testing.T) {
+func TestSiteAnalyticsChannelReportOfAnotherWorkspaceIsNotRead(t *testing.T) {
 	for _, tc := range channelReports {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-			_, err := tc.dates(t.Context(), c, testhelper.EID[siteapi.EntityID](999999))
+			_, err := tc.dates(t.Context(), john, eid(fixtures.GlobexID))
 
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
 		})
 	}
 }
 
+// analyticsReaders are a person of every role in Acme: each reads the reports.
+var analyticsReaders = map[string]string{
+	"an Owner": fixtures.OwnerJohnEmail, "an Admin": fixtures.AdminAliceEmail, "a Member": fixtures.MemberMaryEmail,
+}
+
 // Every Member reads the report: the window defaults to the last 7 days.
 func TestSiteAnalyticsChannelReportIsOpenToEveryRole(t *testing.T) {
 	for _, tc := range channelReports {
-		t.Run(tc.name, func(t *testing.T) {
-			env := testhelper.SetupAtFixturesNow(t)
-			days := testhelper.TrailingDays(env.FixturesNow().UTC(), 7)
-			for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {
-				c := env.SiteActor(t, email)
+		for role, email := range analyticsReaders {
+			t.Run(tc.name+" as "+role, func(t *testing.T) {
+				env := testhelper.SetupAtFixturesNow(t)
+				reader := env.SiteActor(t, email)
 
-				dates, err := tc.dates(t.Context(), c, acme())
+				dates, err := tc.dates(t.Context(), reader, eid(fixtures.AcmeID))
 
-				require.NoError(t, err, email)
-				assert.Equal(t, days, dates, email)
-			}
-		})
+				require.NoError(t, err)
+				assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), dates)
+			})
+		}
 	}
 }
 
@@ -98,9 +102,9 @@ func TestSiteAnalyticsCountsAMessageReceived500DaysAgo(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.SetupAtFixturesDaysAgo(t, 497)
-			c := env.SiteActor(t, fixtures.MemberMaryEmail)
+			mary := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-			received, err := tc.received(t.Context(), c, acme())
+			received, err := tc.received(t.Context(), mary, eid(fixtures.AcmeID))
 
 			require.NoError(t, err)
 			assert.Equal(t, int32(1), received)

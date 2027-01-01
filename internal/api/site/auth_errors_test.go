@@ -1,107 +1,130 @@
 package site_test
 
 import (
-	"fmt"
 	"net/http"
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// signer is the production token signer keyed with the test instance's secret,
-// for minting tokens in states the public flows never emit (unknown user, stale
-// address, taken address).
+// signer is the production token signer keyed with the test instance's secret, for reading what a mailed
+// token carries.
 func signer(t *testing.T) *authtoken.Signer {
-	t.Helper()
-	return authtoken.New(signerSecret(t), time.Now)
-}
-
-func signerSecret(t *testing.T) string {
 	t.Helper()
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
-	return cfg.JWTSecret
+	return authtoken.New(cfg.JWTSecret, time.Now)
 }
 
-func TestSiteAuthRecoveryRejectsBadTokens(t *testing.T) {
+// A reset link stands for one User, one mailbox and the password it replaces: once either changes, or
+// the token was mailed for another flow, it resets nothing.
+func TestSiteAuthRecoveryRefusesAResetLinkThatDoesNotStand(t *testing.T) {
+	for name, token := range map[string]func(*testing.T, *testhelper.TestEnv) string{
+		"garbage": func(*testing.T, *testhelper.TestEnv) string { return "not-a-token" },
+		"mailed to verify an address": func(t *testing.T, env *testhelper.TestEnv) string {
+			t.Helper()
+			return signinVerifyToken(t, env, fixtures.OwnerJohnID)
+		},
+		"mailed before the password was replaced": func(t *testing.T, env *testhelper.TestEnv) string {
+			t.Helper()
+			john := env.User(t, fixtures.OwnerJohnID)
+			john.PasswordHash = "an-earlier-hash"
+			token, err := signinLinks(env).PasswordResetLink(john)
+			require.NoError(t, err)
+			return token
+		},
+		"mailed to an earlier address": func(t *testing.T, env *testhelper.TestEnv) string {
+			t.Helper()
+			john := env.User(t, fixtures.OwnerJohnID)
+			john.Email = "earlier@example.com"
+			token, err := signinLinks(env).PasswordResetLink(john)
+			require.NoError(t, err)
+			return token
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			form := fakePasswordResetForm(gofakeit.New(1), token(t, env))
+
+			err := env.SiteAnonymous(t).SiteAuthPasswordUpdate(t.Context(), form, siteapi.SiteAuthPasswordUpdateParams{})
+
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, siteapi.SiteErrorCodeInvalidReference, refused.Code.Value)
+			assert.Equal(t, "invalid or expired reset link", testhelper.SiteMessage(refused))
+			assertSigninPassword(t, env, fixtures.OwnerJohnID, fixtures.OwnerJohnPassword)
+		})
+	}
+}
+
+func TestSiteAuthRecoveryAnswersAnExpiredVerificationLinkAsGone(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	form := fakeVerifyEmailForm(gofakeit.New(1), signinVerifyToken(t, env, fixtures.OwnerJohnID))
+	clock.Advance(24*time.Hour + time.Second)
+
+	_, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), form, siteapi.SiteAuthEmailVerificationsCreateParams{})
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusGone)
+	assert.False(t, refused.Code.Set)
+	assert.Equal(t, "this verification link has expired, request a new one", testhelper.SiteMessage(refused))
+}
+
+func TestSiteAuthRecoveryRefusesABrokenVerificationLink(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
-	ctx := t.Context()
-	s := signer(t)
-	john, err := env.DB.User.Get(ctx, fixtures.OwnerJohnID)
+	goneUser, err := signinLinks(env).VerificationLink(&ent.User{ID: 987654, Email: "ghost@example.com"})
 	require.NoError(t, err)
+	for name, token := range map[string]string{"garbage": "garbage", "of a User that no longer exists": goneUser} {
+		t.Run(name, func(t *testing.T) {
+			form := fakeVerifyEmailForm(gofakeit.New(1), token)
 
-	t.Run("reset requires a password", func(t *testing.T) {
-		err := c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: "whatever", Password: ""}, siteapi.SiteAuthPasswordUpdateParams{})
-		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.Contains(t, map[string]string(problem.Fields), "password")
-	})
+			_, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), form, siteapi.SiteAuthEmailVerificationsCreateParams{})
 
-	t.Run("verify rejects garbage", func(t *testing.T) {
-		_, err := c.SiteAuthEmailVerificationsCreate(ctx, &siteapi.SiteVerifyEmailInput{Token: "garbage", Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthEmailVerificationsCreateParams{})
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	})
-
-	t.Run("verify answers an expired link as gone, and a broken one as invalid", func(t *testing.T) {
-		past := authtoken.New(signerSecret(t), func() time.Time { return time.Now().Add(-2 * time.Hour) })
-		tok, err := past.Mint(authtoken.PurposeEmailVerify, john.ID, john.PasswordHash, time.Hour, map[string]string{"email": john.Email.String()})
-		require.NoError(t, err)
-		_, err = c.SiteAuthEmailVerificationsCreate(ctx, &siteapi.SiteVerifyEmailInput{Token: tok, Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthEmailVerificationsCreateParams{})
-		problem := testhelper.SiteRefusal(t, err, http.StatusGone, "an expired link is a 410")
-		assert.False(t, problem.Code.Set)
-		assert.NotEmpty(t, testhelper.SiteMessage(problem))
-
-		_, err = c.SiteAuthEmailVerificationsCreate(ctx, &siteapi.SiteVerifyEmailInput{Token: "garbage", Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthEmailVerificationsCreateParams{})
-		problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a broken link stays a 400")
-		assert.Equal(t, siteapi.SiteErrorCodeInvalidReference, problem.Code.Value)
-	})
-
-	t.Run("verify rejects a token for a user that no longer exists", func(t *testing.T) {
-		tok, err := s.Mint(authtoken.PurposeEmailVerify, 987654, "", time.Hour, map[string]string{"email": "ghost@example.com"})
-		require.NoError(t, err)
-		_, err = c.SiteAuthEmailVerificationsCreate(ctx, &siteapi.SiteVerifyEmailInput{Token: tok, Password: siteapi.NewOptString("password123")}, siteapi.SiteAuthEmailVerificationsCreateParams{})
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	})
-
-	t.Run("confirm email change rejects garbage", func(t *testing.T) {
-		_, err := c.SiteAuthEmailChangeConfirmationsCreate(ctx, &siteapi.SiteConfirmEmailChangeInput{Token: "garbage"}, siteapi.SiteAuthEmailChangeConfirmationsCreateParams{})
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	})
-
-	t.Run("confirm email change rejects a token without a new address", func(t *testing.T) {
-		tok, err := s.Mint(authtoken.PurposeEmailChange, john.ID, fmt.Sprintf("%s %d", john.Email, john.SessionEpoch), time.Hour, nil)
-		require.NoError(t, err)
-		_, err = c.SiteAuthEmailChangeConfirmationsCreate(ctx, &siteapi.SiteConfirmEmailChangeInput{Token: tok}, siteapi.SiteAuthEmailChangeConfirmationsCreateParams{})
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	})
-
-	t.Run("confirm email change never says the address is in use", func(t *testing.T) {
-		tok, err := s.Mint(authtoken.PurposeEmailChange, john.ID, john.Email.String(), time.Hour, map[string]string{"new": fixtures.MemberMaryEmail})
-		require.NoError(t, err)
-		_, err = c.SiteAuthEmailChangeConfirmationsCreate(ctx, &siteapi.SiteConfirmEmailChangeInput{Token: tok}, siteapi.SiteAuthEmailChangeConfirmationsCreateParams{})
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest, "to the confirmer a Taken address is an invalid link (ADR 0031)")
-		after, err := env.DB.User.Get(ctx, john.ID)
-		require.NoError(t, err)
-		assert.Equal(t, fixtures.OwnerJohnEmail, after.Email.String())
-	})
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, siteapi.SiteErrorCodeInvalidReference, refused.Code.Value)
+		})
+	}
 }
 
-func TestSiteUserEmailChangesCreateEdgeCases(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
+// To the confirmer a Taken address is an invalid link (ADR 0031): the answer never says it is in use.
+// A link asked for before a password change or signing out everywhere died with that session epoch.
+// then makes the User the one the link was asked for by.
+func TestSiteAuthRecoveryRefusesAnEmailChangeLinkThatDoesNotStand(t *testing.T) {
+	const invalid = "invalid or expired confirmation link"
+	for name, link := range map[string]struct {
+		then     func(john *ent.User)
+		newEmail string
+		message  string
+	}{
+		"asked for from an earlier address":       {func(john *ent.User) { john.Email = "earlier@example.com" }, "moved@example.com", invalid},
+		"asked for by a session that ended since": {func(john *ent.User) { john.SessionEpoch = -1 }, "moved@example.com", invalid},
+		"to an address taken meanwhile":           {func(*ent.User) {}, fixtures.MemberMaryEmail, invalid},
+		"that names no address":                   {func(*ent.User) {}, "", "invalid confirmation link"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			asking := env.User(t, fixtures.OwnerJohnID)
+			link.then(asking)
+			token, err := signinLinks(env).EmailChangeLink(asking, link.newEmail)
+			require.NoError(t, err)
+			form := &siteapi.SiteConfirmEmailChangeInput{Token: token}
 
-	err := c.SiteUserEmailChangesCreate(ctx, &siteapi.SiteEmailChangeInput{
-		NewEmail: siteapi.EmailAddress(fixtures.OwnerJohnEmail), CurrentPassword: fixtures.OwnerJohnPassword,
-	})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "the new address must differ")
-	assert.Empty(t, env.SystemMail.Messages())
+			_, err = env.SiteAnonymous(t).SiteAuthEmailChangeConfirmationsCreate(t.Context(), form, siteapi.SiteAuthEmailChangeConfirmationsCreateParams{})
+
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, link.message, testhelper.SiteMessage(refused))
+			john := env.User(t, fixtures.OwnerJohnID)
+			assert.Equal(t, fixtures.OwnerJohnEmail, john.Email.String())
+			assert.Equal(t, int64(0), john.SessionEpoch)
+		})
+	}
 }

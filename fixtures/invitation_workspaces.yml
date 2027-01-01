@@ -252,3 +252,45 @@
   role: member
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+- id: 3800002
+  invitation_id: 3800002
+  workspace_id: 3800000
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3800005
+  invitation_id: 3800005
+  workspace_id: 3800000
+  role: admin
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3800006
+  invitation_id: 3800006
+  workspace_id: 3800000
+  role: member
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902100
+  invitation_id: 3902100
+  workspace_id: 3902500
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902101
+  invitation_id: 3902101
+  workspace_id: 3902500
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902102
+  invitation_id: 3902102
+  workspace_id: 3902100
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902103
+  invitation_id: 3902103
+  workspace_id: 3902100
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

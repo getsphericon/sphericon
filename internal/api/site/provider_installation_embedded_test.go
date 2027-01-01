@@ -5,8 +5,10 @@ package site_test
 import (
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -16,32 +18,54 @@ import (
 
 // The installation script rebuilds the app against a catalog with new adapters.
 func TestSiteEmbeddedProviderInstallation(t *testing.T) {
-	t.Run("email", func(t *testing.T) {
+	t.Run("email is offered", func(t *testing.T) {
+		env := testhelper.Setup(t)
+		assertInstalledProviderIsOffered(t, env)
+	})
+	t.Run("email is connected", func(t *testing.T) {
+		env := testhelper.Setup(t)
+		assertInstalledProviderIsConnected(t, env)
+	})
+	t.Run("email is sent", func(t *testing.T) {
 		env := testhelper.Setup(t, testhelper.WorkspaceMailThroughExecutor())
-		emailJourney(t, env, integrationstest.InstalledEmail(), "mailbox", "byline")
+		assertInstalledProviderSends(t, env)
 	})
 	t.Run("event source", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		eventSourceJourney(t, env)
 	})
-	t.Run("support desk", func(t *testing.T) {
+	t.Run("support desk is offered", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-		workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-		catalog, err := owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspace})
+		pia := env.SiteActor(t, fixtures.PressOwnerEmail)
+		params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: eid(fixtures.PressID)}
+
+		catalog, err := pia.SiteConnectionsCatalog(t.Context(), params)
+
 		require.NoError(t, err)
 		source, found := lo.Find(catalog, func(entry siteapi.SiteProviderCatalogEntry) bool {
 			return entry.ProviderID == integrationstest.SupportDeskProviderID
 		})
 		require.True(t, found)
-		require.True(t, source.DataSource.Value.ReceiveEvents.IsSet())
-		require.NotEmpty(t, source.DataSource.Value.SubscriptionTopics)
-		require.NotEmpty(t, source.DataSource.Value.ImportStreams)
-		// test writes: connect through the provider installed by the module rebuild.
-		_, err = owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-			ProviderID: source.ProviderID, Name: "Support desk",
+		assert.True(t, source.DataSource.Value.ReceiveEvents.IsSet())
+		assert.NotEmpty(t, source.DataSource.Value.SubscriptionTopics)
+		assert.NotEmpty(t, source.DataSource.Value.ImportStreams)
+	})
+	t.Run("support desk is connected", func(t *testing.T) {
+		env := testhelper.Setup(t)
+		pia := env.SiteActor(t, fixtures.PressOwnerEmail)
+		params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.PressID)}
+		form := &siteapi.SiteCreateConnectionInput{
+			ProviderID: integrationstest.SupportDeskProviderID, Name: siteapi.Name(gofakeit.New(1).Company()),
 			Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
-		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
+		}
+
+		account, err := pia.SiteConnectionsCreate(t.Context(), form, params)
+
 		require.NoError(t, err)
+		assert.Equal(t, integrationstest.SupportDeskProviderID, account.ProviderID)
+		stored, err := env.Unscoped.Connection.Get(t.Context(), testhelper.Key(account.ID))
+		require.NoError(t, err)
+		assert.Equal(t, int64(fixtures.PressID), stored.WorkspaceID)
+		assert.Equal(t, integrationstest.SupportDeskProviderID, stored.ProviderID)
 	})
 }

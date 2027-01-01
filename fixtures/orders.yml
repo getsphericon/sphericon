@@ -1182,3 +1182,52 @@
   workspace_id: 3500000
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+# Takings Ad Week: an Order five days after the ad and one ten days after it.
+- id: 4100000
+  order_id: 'AD-WEEK-1'
+  contact_id: 4100000
+  currency: USD
+  workspace_id: 4100000
+  created_at: '2026-06-10 15:00:00'
+  updated_at: '2026-06-10 15:00:00'
+- id: 4100001
+  order_id: 'AD-WEEK-2'
+  contact_id: 4100001
+  currency: USD
+  workspace_id: 4100000
+  created_at: '2026-06-15 15:00:00'
+  updated_at: '2026-06-15 15:00:00'
+# Takings Ginza: an Order in dollars, and one in yen refunded and then corrected.
+- id: 4100010
+  order_id: 'GINZA-DOLLARS'
+  currency: USD
+  workspace_id: 4100001
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 4100011
+  order_id: 'GINZA-YEN'
+  currency: JPY
+  workspace_id: 4100001
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+# Takings Tokyo: two Orders of one UTC day, 10 March, at 23:00 of the 10th and at 01:00 of the 11th in Tokyo.
+- id: 4100012
+  order_id: 'TOKYO-1'
+  currency: USD
+  workspace_id: 4100002
+  created_at: '2026-03-10 14:00:00'
+  updated_at: '2026-03-10 14:00:00'
+- id: 4100013
+  order_id: 'TOKYO-2'
+  currency: USD
+  workspace_id: 4100002
+  created_at: '2026-03-10 16:00:00'
+  updated_at: '2026-03-10 16:00:00'
+# Takings Erasure: Erin's Order, corrected down to 8.00.
+- id: 4100014
+  order_id: 'ERASURE-1'
+  contact_id: 4100010
+  currency: USD
+  workspace_id: 4100003
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
