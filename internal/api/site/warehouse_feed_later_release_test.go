@@ -43,6 +43,14 @@ func (e *feedEnv) laterTables(t *testing.T) []string {
 	}, func(id int64, _ int) string { return e.feedTable(t, id).String() })
 }
 
+// laterPausedTables are the same of the paused feed.
+func (e *feedEnv) laterPausedTables(t *testing.T) []string {
+	t.Helper()
+	return lo.Map([]int64{
+		fixtures.WarehouseFeedTableFeedlabLaterPausedContactsID, fixtures.WarehouseFeedTableFeedlabLaterPausedTableOfALaterReleaseID,
+	}, func(id int64, _ int) string { return e.feedTable(t, id).String() })
+}
+
 func TestSiteWarehouseFeedLeavesTheTablesOfALaterReleaseAlone(t *testing.T) {
 	// A load asked for now concerns the tables that are due later, and a new interval those due further off than it. Both
 	// are asked at a moment long enough before the later ones are due.
@@ -69,20 +77,16 @@ func TestSiteWarehouseFeedsUpdateOfAPausedFeedMovesOnlyTheTablesOfThisRelease(t 
 	env := newFeedEnv(t)
 	env.clock.Advance(-2 * time.Hour)
 	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
-	later := func() []string {
-		return []string{
-			env.feedTable(t, fixtures.WarehouseFeedTableFeedlabLaterPausedContactsID).String(),
-			env.feedTable(t, fixtures.WarehouseFeedTableFeedlabLaterPausedTableOfALaterReleaseID).String(),
-		}
-	}
-	before := later()
+	before := env.laterPausedTables(t)
 
 	_, err := env.change(t, faye, "change the interval", fixtures.ConnectionFeedlabLaterPausedID)
 
 	require.NoError(t, err)
 	events := env.feedTable(t, fixtures.WarehouseFeedTableFeedlabLaterPausedEventsID)
-	assert.WithinDuration(t, env.FixturesNow().Add(-2*time.Hour+30*time.Minute), events.NextLoadAt, time.Second)
-	after := later()
+	// Half an hour, the interval of the form, after the moment of the change.
+	next := env.clock.Now().Add(30 * time.Minute)
+	assert.WithinDuration(t, next, events.NextLoadAt, time.Second)
+	after := env.laterPausedTables(t)
 	assert.Equal(t, before, after)
 }
 
@@ -90,19 +94,13 @@ func TestSiteWarehouseFeedsUpdateOfAPausedFeedMovesOnlyTheTablesOfThisRelease(t 
 func TestSiteWarehouseFeedsResumeLeavesTheTablesOfALaterReleaseAlone(t *testing.T) {
 	env := newFeedEnv(t)
 	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
-	later := func() []string {
-		return []string{
-			env.feedTable(t, fixtures.WarehouseFeedTableFeedlabLaterPausedContactsID).String(),
-			env.feedTable(t, fixtures.WarehouseFeedTableFeedlabLaterPausedTableOfALaterReleaseID).String(),
-		}
-	}
-	before := later()
+	before := env.laterPausedTables(t)
 
 	resumed, err := env.change(t, faye, "resume", fixtures.ConnectionFeedlabLaterPausedID)
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteWarehouseFeedStateRunning, resumed.Feed.Value.State)
-	after := later()
+	after := env.laterPausedTables(t)
 	assert.Equal(t, before, after)
 }
 
