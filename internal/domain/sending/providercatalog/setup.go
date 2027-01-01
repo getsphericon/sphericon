@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/maypok86/otter/v2"
 	"github.com/samber/lo"
 	"github.com/santhosh-tekuri/jsonschema/v6"
 	"github.com/santhosh-tekuri/jsonschema/v6/kind"
@@ -202,7 +203,9 @@ func (s Setup) ValidateAccount(values map[string]string) error {
 
 var fieldIdentifier = regexp.MustCompile(`^[a-zA-Z][a-zA-Z0-9]{0,63}$`)
 
-const schemaResource = "schema.json"
+// schemaResource names the schema's document. It is absolute: the compiler resolves a relative name
+// against the working directory, which it asks the system for each time.
+const schemaResource = "manifest:///schema.json"
 
 // noLoader refuses every reference outside the schema's own document: a manifest comes from an
 // operator's adapter and never makes the server read a file or a URL.
@@ -237,10 +240,37 @@ func parseSenderSchema(raw string) (*Schema, error) {
 	return schema, nil
 }
 
+// schemaKey is a schema as parseSchemaOf takes it.
+type schemaKey struct {
+	raw      string
+	noFields bool
+}
+
+// maxSchemas is how many compiled schemas are kept, several times what the built-in Providers have.
+const maxSchemas = 1024
+
+// schemas are the compiled schemas by their text: the catalog reads every manifest on each request
+// and each refresh, and a manifest changes only with its adapter. A kept Schema is shared, so it is
+// only read.
+var schemas = otter.Must(&otter.Options[schemaKey, *Schema]{MaximumSize: maxSchemas})
+
 func parseSchemaOf(raw string, noFields bool) (*Schema, error) {
 	if raw == "" {
 		return nil, nil
 	}
+	key := schemaKey{raw: raw, noFields: noFields}
+	if schema, ok := schemas.GetIfPresent(key); ok {
+		return schema, nil
+	}
+	schema, err := compileSchema(raw, noFields)
+	if err != nil {
+		return nil, err
+	}
+	schemas.Set(key, schema)
+	return schema, nil
+}
+
+func compileSchema(raw string, noFields bool) (*Schema, error) {
 	if len(raw) > 32<<10 {
 		return nil, schemaProblem(ProblemTooLarge, "", nil)
 	}
