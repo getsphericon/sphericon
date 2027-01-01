@@ -165,8 +165,10 @@ func TestProviderExecutorChecksEveryStoredUseBeforeActivating(t *testing.T) {
 			assert.Equal(t, tc.status, status)
 			assert.Equal(t, tc.version, read.SettingsVersion)
 			assertSettingsFault(t, tc.fault, read.Standing)
-			names := lo.Map(accountSenders(t, env, fixtures.HarborID, fixtures.ConnectionHarborTwoTextsID), func(s integrations.View, _ int) string { return s.Config.Generic.Values[tc.field] })
-			assert.ElementsMatch(t, []string{"FirstSender", "Second"}, names)
+			names := lo.SliceToMap(accountSenders(t, env, fixtures.HarborID, fixtures.ConnectionHarborTwoTextsID), func(s integrations.View) (int64, string) {
+				return s.Row.ID, s.Config.Generic.Values[tc.field]
+			})
+			assert.Equal(t, map[int64]string{fixtures.IntegrationHarborFirstTextID: "FirstSender", fixtures.IntegrationHarborSecondTextID: "Second"}, names)
 		})
 	}
 }

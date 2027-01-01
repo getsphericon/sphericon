@@ -67,6 +67,8 @@ func TestSiteWorkspacesUpdateThatChangesNothingKeepsTheRevision(t *testing.T) {
 	assert.Equal(t, siteapi.Revision(1), saved.Workspace.Revision)
 	entries := env.AuditEntries(t, fixtures.TidewaterKilnID)
 	assert.Empty(t, entries)
+	stored := env.DB.Workspace.GetX(t.Context(), fixtures.TidewaterKilnID)
+	assert.Equal(t, int64(1), stored.Revision)
 }
 
 // What the service keeps about a Workspace for itself lives beside it (ADR 0168): a new Owner takes the

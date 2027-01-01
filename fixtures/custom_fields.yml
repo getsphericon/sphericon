@@ -275,7 +275,7 @@
   revision: 1
   key: is_trial
   name: Is trial
-  type: boolean
+  type: bool
   workspace_id: 3700400
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

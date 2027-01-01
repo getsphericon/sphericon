@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -32,9 +33,10 @@ func TestSiteWorkspacesListRunsTheSameQueriesForOneWorkspaceAndSeveral(t *testin
 	ofPru, ofDora := listedWorkspaceIDs(one), listedWorkspaceIDs(several)
 	assert.Equal(t, []siteapi.EntityID{eid(fixtures.CyberdyneID)}, ofPru)
 	assert.Equal(t, []siteapi.EntityID{eid(fixtures.PiedPiperID), eid(fixtures.AviatoID)}, ofDora)
-	bare := lo.Filter(append(one, several...), func(w siteapi.SiteWorkspaceResource, _ int) bool {
-		return w.Holds == nil || w.SendCap.Null || w.ShortLinkLength == 0
-	})
+	listed := slices.Concat(one, several)
+	held := lo.Map(listed, func(w siteapi.SiteWorkspaceResource, _ int) []string { return holdKeys(w.Holds) })
+	assert.Equal(t, [][]string{{fixtures.HoldCyberdyneLapsedKey}, {fixtures.HoldPiedPiperLapsedKey}, {fixtures.HoldAviatoLapsedKey}}, held)
+	bare := lo.Filter(listed, func(w siteapi.SiteWorkspaceResource, _ int) bool { return w.SendCap.Null || w.ShortLinkLength == 0 })
 	assert.Empty(t, bare)
 	assert.Positive(t, forOne)
 	assert.Equal(t, forOne, forSeveral)

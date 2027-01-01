@@ -150,6 +150,8 @@ func TestSiteConnectionsCreateConnectsAnAccountByItsKey(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, provider, account.ProviderID)
 			assert.True(t, account.CanCheck)
+			stored := storedAccountOf(t, env, testhelper.Key(account.ID))
+			assert.Equal(t, storedAccount{string(form.Name), provider, map[string]string(form.Authorization)}, stored)
 		})
 	}
 }
@@ -182,6 +184,9 @@ func TestSiteConnectionsCreateConnectsAProviderWithNoAccount(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.False(t, account.CanCheck)
+	stored := env.Unscoped.Connection.GetX(t.Context(), testhelper.Key(account.ID))
+	assert.Equal(t, string(form.Name), stored.Name)
+	assert.Equal(t, "fixture-manual-feed", string(stored.ProviderID))
 }
 
 // The options of a setting of the account are listed for the account being connected.
@@ -224,6 +229,10 @@ func TestSiteConnectionsOAuthCompletionConnectsAnAuthorizedAccount(t *testing.T)
 			require.NoError(t, err)
 			assert.Equal(t, tc.provider, account.ProviderID)
 			assert.True(t, account.CanCheck)
+			stored := env.Unscoped.Connection.GetX(t.Context(), testhelper.Key(account.ID))
+			assert.Equal(t, int64(fixtures.HarborID), stored.WorkspaceID)
+			assert.Equal(t, tc.provider, string(stored.ProviderID))
+			assert.NotEmpty(t, stored.AuthorizationEncrypted)
 		})
 	}
 }

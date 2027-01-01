@@ -118,6 +118,8 @@ func TestSiteTopicSubscriptionSignsWithTheSecretAMemberEntered(t *testing.T) {
 	require.NoError(t, err)
 	registered := desk.Subscription("ticket-closed")
 	assert.Equal(t, map[string]string{"secret": "entered-secret"}, registered.GetVerificationSettings())
+	stored := storedTopic(t, env, fixtures.ConnectionTopicDeskSignedID, "closed")
+	assert.Equal(t, topicstate.Active, stored.SubscriptionState)
 }
 
 // The webhook can exist although a later step of its registration failed, so its secret is kept.
@@ -183,6 +185,9 @@ func TestSiteAChangedTopicSubscriptionKeepsItsAddressAndSecret(t *testing.T) {
 			registered := desk.Subscription("ticket-closed")
 			assert.Equal(t, topicDeskAddress+"topic-desk-confirmed-closed", registered.GetUrl())
 			assert.Equal(t, map[string]string{"secret": topicDeskSecret}, registered.GetVerificationSettings())
+			stored := storedTopic(t, env, fixtures.ConnectionTopicDeskConfirmedID, "closed")
+			assert.Equal(t, topicstate.Active, stored.SubscriptionState)
+			assert.Equal(t, "topic-desk-confirmed-closed", stored.CallbackKey)
 		})
 	}
 }
@@ -285,6 +290,8 @@ func TestSiteAskingForTheSameTopicSubscriptionAsksTheServiceNothing(t *testing.T
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.TopicSubscriptionStateActive, kept.State)
 	assert.Empty(t, desk.asked)
+	stored := storedTopic(t, env, fixtures.ConnectionTopicDeskReappliedID, "closed")
+	assert.Equal(t, topicstate.Active, stored.SubscriptionState)
 }
 
 func TestSiteTopicSubscriptionIsRemovedAtTheService(t *testing.T) {
@@ -327,6 +334,10 @@ func TestSiteTopicSubscriptionWhoseRemovalGotNoAnswerStaysFailed(t *testing.T) {
 	assert.Equal(t, siteapi.TopicSubscriptionStateFailed, left.State)
 	assert.True(t, left.Active)
 	assert.False(t, left.DesiredActive)
+	stored := storedTopic(t, env, fixtures.ConnectionTopicDeskConfirmedID, "closed")
+	assert.Equal(t, topicstate.Failed, stored.SubscriptionState)
+	assert.True(t, stored.Active)
+	assert.False(t, stored.DesiredActive)
 }
 
 func TestSiteTopicSubscriptionRefusals(t *testing.T) {
@@ -386,6 +397,8 @@ func TestSiteATopicIsUnsupportedOnAnInstanceWithoutHTTPS(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.TopicSubscriptionStateFailed, subscribed.State)
 			assert.Equal(t, siteapi.ConnectionCheckIssueUnsupported, subscribed.Issue.Value)
+			stored := storedTopic(t, env, fixtures.ConnectionTopicDeskFreshID, "closed")
+			assert.Equal(t, topicstate.Failed, stored.SubscriptionState)
 		})
 	}
 }
@@ -459,6 +472,8 @@ func TestSiteATopicAddressAnswersAChallengeWhileItIsRegistered(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.TopicSubscriptionStateActive, subscribed.State)
 	assert.Equal(t, "echo-42", answered)
+	stored := storedTopic(t, env, fixtures.ConnectionTopicDeskFreshID, "closed")
+	assert.Equal(t, topicstate.Active, stored.SubscriptionState)
 }
 
 // A subscription asked again is still in effect, so it asks nothing of the Member; one whose change failed,

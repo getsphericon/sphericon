@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -40,6 +41,16 @@ func TestSiteOrganizationTokensCreateIsRecorded(t *testing.T) {
 	assert.Equal(t, "reporting", made.Resource.Name)
 	assert.Equal(t, []siteapi.OrganizationTokenScope{siteapi.OrganizationTokenScopeWorkspacesRead}, made.Resource.Scopes)
 	assert.Contains(t, made.Token, made.Resource.Prefix)
+	stored := env.Unscoped.OrganizationToken.GetX(t.Context(), testhelper.Key(made.Resource.ID))
+	assert.Equal(t, int64(fixtures.TidewaterOrganizationID), stored.OrganizationID)
+	assert.Equal(t, new(int64(fixtures.TidewaterOwnerIvyID)), stored.CreatedByID)
+	assert.Equal(t, []string{"workspaces:read"}, stored.Scopes)
+	assert.Equal(t, made.Resource.Prefix, stored.Prefix)
+	parsed := credentials.OrganizationToken.Parse(made.Token)
+	require.NotNil(t, parsed)
+	assert.Equal(t, stored.Prefix, parsed.Prefix)
+	verified := credentials.VerifySecret(parsed.Secret, stored.SecretHash)
+	assert.True(t, verified)
 	entries := env.OrganizationAuditEntries(t, fixtures.TidewaterOrganizationID, "organization_token.create")
 	actors := lo.Map(entries, func(e *ent.OrganizationAuditEntry, _ int) string { return lo.FromPtr(e.ActorName) })
 	assert.Equal(t, []string{fixtures.TidewaterOwnerIvyName}, actors)

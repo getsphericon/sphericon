@@ -40,6 +40,8 @@ func TestSiteWorkspacesUpdateSetsTheTimezoneAndRecordsIt(t *testing.T) {
 			diff, err := json.Marshal(recorded[0].Diff)
 			require.NoError(t, err)
 			assert.JSONEq(t, `{"timezone":{"from":null,"to":"Europe/Berlin"}}`, string(diff))
+			stored := env.DB.Workspace.GetX(t.Context(), fixtures.TidewaterMillID)
+			assert.Equal(t, new("Europe/Berlin"), stored.Timezone)
 		})
 	}
 }

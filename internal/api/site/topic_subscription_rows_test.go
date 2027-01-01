@@ -121,9 +121,13 @@ func (d *topicDesk) SetTopicSubscription(ctx context.Context, req *v1.TopicSubsc
 	d.issue, d.whileAsked = nil, nil
 	asked := proto.CloneOf(req)
 	asked.Account, asked.TopicId = d.admitted(req.GetAccount()), deskTopic+req.GetTopicId()
+	signedBy := map[string]string{"secret": req.GetAccount().GetCredentials().GetValues()["apiKey"]}
+	if d.signsByKey {
+		asked.VerificationSettings = signedBy
+	}
 	response, err := d.ManagedSupportDesk.SetTopicSubscription(ctx, asked)
 	if err == nil && d.signsByKey {
-		response.VerificationSettings = map[string]string{"secret": req.GetAccount().GetCredentials().GetValues()["apiKey"]}
+		response.VerificationSettings = signedBy
 	}
 	if err == nil && issue != nil {
 		response.Issue = issue
@@ -224,6 +228,9 @@ func TestSiteATopicSubscriptionChangeTakesOverALapsedOne(t *testing.T) {
 	assert.Equal(t, siteapi.ConnectionSettings{"queue": "priority"}, changed.Parameters)
 	told := desk.toldQueues()
 	assert.Equal(t, [][]string{{"general"}}, told)
+	stored := storedTopic(t, env, fixtures.ConnectionTopicDeskStoppedID, "closed")
+	assert.Equal(t, topicstate.Active, stored.SubscriptionState)
+	assert.Empty(t, stored.Operation)
 }
 
 // A Member who leaves the page while the desk is asked leaves no subscription in progress behind.

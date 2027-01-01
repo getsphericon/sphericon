@@ -571,7 +571,7 @@
   publication_state: live
   condition: >-
     {"kind":"group","combinator":"and","entries":[
-      {"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"alice@example.com"}},
+      {"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"lia@rulereturns.test"}},
       {"kind":"property","of":{"kind":"trigger"},"key":"status","test":{"kind":"text","operator":"eq","value":"paid"}},
       {"kind":"property","of":{"kind":"trigger"},"key":"categories","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
         {"kind":"property","test":{"kind":"text","operator":"eq","value":"outdoors"}}
@@ -582,7 +582,7 @@
       ]}}}
     ]}
   actions: '[{"type":"apply_tag","tag":"outdoors"}]'
-  workspace_id: 1
+  workspace_id: 3700450
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
 - id: 3374000

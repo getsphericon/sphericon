@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -11,11 +12,14 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
+	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -84,12 +88,61 @@ type storedRule struct {
 
 func storedRuleOf(t *testing.T, env *testhelper.TestEnv, id int64) storedRule {
 	t.Helper()
-	rule, err := env.Unscoped.Rule.Get(t.Context(), id)
+	kept, err := env.Unscoped.Rule.Get(t.Context(), id)
 	require.NoError(t, err)
 	versions, err := env.Unscoped.RuleVersion.Query().Where(ruleversion.RuleID(id)).Order(ent.Asc(ruleversion.FieldVersion)).All(t.Context())
 	require.NoError(t, err)
 	states := lo.Map(versions, func(v *ent.RuleVersion, _ int) definitionstate.PublicationState { return v.PublicationState })
-	return storedRule{rule.Name, rule.ActivityState, states}
+	return storedRule{kept.Name, kept.ActivityState, states}
+}
+
+// definedRule is a Rule as stored, with what each of its versions acts on and does, the oldest first.
+type definedRule struct {
+	Name     string
+	Activity definitionstate.ActivityState
+	Versions []definedVersion
+}
+
+type definedVersion struct {
+	State     definitionstate.PublicationState
+	Triggers  []string
+	Condition any
+	Actions   []ruleaction.Action
+}
+
+const noCondition = `{"kind":"group","combinator":"and","entries":[]}`
+
+// jsonValue is the document raw holds.
+func jsonValue(t *testing.T, raw string) any {
+	t.Helper()
+	var value any
+	require.NoError(t, json.Unmarshal([]byte(raw), &value))
+	return value
+}
+
+func definedRuleOf(t *testing.T, env *testhelper.TestEnv, id int64) definedRule {
+	t.Helper()
+	stored, err := env.Unscoped.Rule.Query().Where(rule.ID(id)).WithVersions(func(versions *ent.RuleVersionQuery) {
+		versions.Order(ent.Asc(ruleversion.FieldVersion)).WithTriggers(func(triggers *ent.RuleVersionTriggerQuery) {
+			triggers.Order(ent.Asc(ruleversiontrigger.FieldID))
+		})
+	}).Only(t.Context())
+	require.NoError(t, err)
+	versions := lo.Map(stored.Edges.Versions, func(v *ent.RuleVersion, _ int) definedVersion {
+		condition, err := json.Marshal(v.Condition)
+		require.NoError(t, err)
+		triggers := lo.Map(v.Edges.Triggers, func(trigger *ent.RuleVersionTrigger, _ int) string { return trigger.Action })
+		return definedVersion{v.PublicationState, triggers, jsonValue(t, string(condition)), v.Actions}
+	})
+	return definedRule{stored.Name, stored.ActivityState, versions}
+}
+
+func applyTag(name string) ruleaction.Action {
+	return ruleaction.Action{Type: ruleaction.ApplyTag, Tag: name}
+}
+
+func removeTag(name string) ruleaction.Action {
+	return ruleaction.Action{Type: ruleaction.RemoveTag, Tag: name}
 }
 
 func TestSiteRulesCreateMakesAnInactiveDraft(t *testing.T) {
@@ -119,6 +172,12 @@ func TestSiteRulesCreateMakesAnInactiveDraft(t *testing.T) {
 	assert.Equal(t, "cold", draft.Actions[1].Tag)
 	condition := testhelper.JSONOf(t, &draft.Condition)
 	assert.JSONEq(t, vipCondition, condition)
+	stored := definedRuleOf(t, env, testhelper.Key(created.ID))
+	vip := jsonValue(t, vipCondition)
+	assert.Equal(t, definedRule{string(form.Name.Value), definitionstate.ActivityStateInactive, []definedVersion{{
+		definitionstate.PublicationStateDraft, []string{systemevent.MessageClicked, "link_followed"}, vip,
+		[]ruleaction.Action{applyTag("clicker"), removeTag("cold")},
+	}}}, stored)
 }
 
 func TestSiteRulesPublishMakesTheDraftLive(t *testing.T) {
@@ -135,6 +194,8 @@ func TestSiteRulesPublishMakesTheDraftLive(t *testing.T) {
 	require.False(t, published.Live.Null)
 	assert.Equal(t, int32(1), published.Live.Value.Number)
 	assert.Equal(t, "newcomer", published.Live.Value.Actions[0].Tag)
+	stored := storedRuleOf(t, env, fixtures.RuleBookDraftID)
+	assert.Equal(t, storedRule{fixtures.RuleBookDraftName, definitionstate.ActivityStateActive, []definitionstate.PublicationState{definitionstate.PublicationStateLive}}, stored)
 }
 
 // An edit of a live Rule is a draft above it: the live version goes on acting as it did.
@@ -160,6 +221,15 @@ func TestSiteRulesUpdateOfAnActiveRuleIsADraft(t *testing.T) {
 	assert.Equal(t, []string{"book_read", "book_opened"}, live)
 	liveActions := ruleActionTypes(updated.Live.Value.Actions)
 	assert.Equal(t, []siteapi.RuleActionType{siteapi.RuleActionTypeApplyTag, siteapi.RuleActionTypeRemoveTag}, liveActions)
+	stored := definedRuleOf(t, env, fixtures.RuleBookActiveID)
+	vip, none, applied := jsonValue(t, vipCondition), jsonValue(t, noCondition), applyTag(form.Actions[0].Tag)
+	assert.Equal(t, definedRule{string(form.Name), definitionstate.ActivityStateActive, []definedVersion{
+		{
+			definitionstate.PublicationStateLive, []string{"book_read", "book_opened"}, vip,
+			[]ruleaction.Action{applyTag("reader"), removeTag("cold")},
+		},
+		{definitionstate.PublicationStateDraft, []string{"book_finished"}, none, []ruleaction.Action{applied}},
+	}}, stored)
 }
 
 func TestSiteRulesDeactivateKeepsTheLiveVersion(t *testing.T) {
@@ -173,6 +243,8 @@ func TestSiteRulesDeactivateKeepsTheLiveVersion(t *testing.T) {
 	assert.Equal(t, siteapi.RuleActivityStateInactive, deactivated.ActivityState)
 	assert.Equal(t, int32(1), deactivated.Live.Value.Number)
 	assert.Equal(t, siteapi.SitePublicationDecisionResume, deactivated.PublicationDecision)
+	stored := storedRuleOf(t, env, fixtures.RuleBookActiveID)
+	assert.Equal(t, storedRule{fixtures.RuleBookActiveName, definitionstate.ActivityStateInactive, []definitionstate.PublicationState{definitionstate.PublicationStateLive}}, stored)
 }
 
 // A Rule reads the number and the count tests of a Condition, which it shares with a Segment.
@@ -193,6 +265,9 @@ func TestSiteRulesCreateTakesACondition(t *testing.T) {
 			require.NoError(t, err)
 			saved := testhelper.JSONOf(t, &created.Draft.Value.Condition)
 			assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[`+entry+`]}`, saved)
+			stored := definedRuleOf(t, env, testhelper.Key(created.ID))
+			want := jsonValue(t, `{"kind":"group","combinator":"and","entries":[`+entry+`]}`)
+			assert.Equal(t, want, stored.Versions[0].Condition)
 		})
 	}
 }

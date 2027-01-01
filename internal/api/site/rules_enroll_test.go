@@ -12,6 +12,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
 // enrollAction enrolls the Contact in the Automation.
@@ -61,6 +62,8 @@ func TestSiteRuleSavesAnEnrollInAnAutomationThatStartsOnAnEventOrIsADraft(t *tes
 			require.NoError(t, err)
 			targets := lo.Map(created.Actions, func(a siteapi.SiteRuleAction, _ int) siteapi.EntityID { return a.AutomationID.Value })
 			assert.Equal(t, []siteapi.EntityID{eid(automation)}, targets)
+			stored := definedRuleOf(t, env, testhelper.Key(created.ID))
+			assert.Equal(t, []ruleaction.Action{{Type: ruleaction.Enroll, AutomationID: automation}}, stored.Versions[0].Actions)
 		})
 	}
 }

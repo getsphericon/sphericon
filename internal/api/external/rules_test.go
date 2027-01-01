@@ -35,7 +35,7 @@ func TestExternalRulesReadAnEnrollAction(t *testing.T) {
 // A Condition over the lists of its Trigger event reads as it is stored, nested filters and all.
 func TestExternalRulesReadAListCondition(t *testing.T) {
 	env := testhelper.Setup(t)
-	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
+	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.RuleReturnsID, apitokens.ScopeAutomationsRead))
 	params := externalapi.RulesGetParams{RuleID: entityIDString(fixtures.RuleOutdoorPurchasesID)}
 
 	rule, err := reader.RulesGet(t.Context(), params)
@@ -44,7 +44,7 @@ func TestExternalRulesReadAListCondition(t *testing.T) {
 	live := rule.Response.Live.Value
 	condition := testhelper.JSONOf(t, &live.Condition)
 	assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[
-		{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"alice@example.com"}},
+		{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"lia@rulereturns.test"}},
 		{"kind":"property","of":{"kind":"trigger"},"key":"status","test":{"kind":"text","operator":"eq","value":"paid"}},
 		{"kind":"property","of":{"kind":"trigger"},"key":"categories","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
 			{"kind":"property","test":{"kind":"text","operator":"eq","value":"outdoors"}}

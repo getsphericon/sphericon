@@ -10,6 +10,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/proto"
@@ -64,6 +65,8 @@ func TestSiteANewAuthorizationIsCheckedForTheAccountOfTheConnection(t *testing.T
 
 	require.NoError(t, err)
 	assert.Equal(t, form.Name, updated.Name)
+	stored := storedAccountOf(t, env, fixtures.ConnectionTopicDeskFreshID)
+	assert.Equal(t, storedAccount{string(form.Name), topicDeskProvider, map[string]string{"apiKey": "desk-key"}}, stored)
 }
 
 func TestSiteAnEditThatKeepsTheKeyLeavesTheTopicSubscriptions(t *testing.T) {
@@ -95,6 +98,8 @@ func TestATopicReapplyBringsTheKeyTheServiceSignsWith(t *testing.T) {
 	stored := storedTopic(t, env, fixtures.ConnectionTopicDeskDueID, "closed")
 	secret := topicSecretOf(t, env, stored)
 	assert.Equal(t, "desk-key", secret)
+	signsWith := desk.Subscription("ticket-closed").GetVerificationSettings()
+	assert.Equal(t, map[string]string{"secret": "desk-key"}, signsWith)
 }
 
 // replaceTopicDeskKey gives the account a new key at the desk, and then in the app.
@@ -130,40 +135,45 @@ func TestSiteAKeyReplacedDuringATopicChangeLeavesTheSubscriptionDue(t *testing.T
 }
 
 func TestAKeyReplacedDuringATopicReapplyLeavesTheSubscriptionDue(t *testing.T) {
-	for name, script := range map[string]func(desk *topicDesk, replace func()){
-		"while the change is asked": func(desk *topicDesk, replace func()) { desk.whileAsked = replace },
-		"and the answer is lost": func(desk *topicDesk, replace func()) {
+	for name, tc := range map[string]struct {
+		script func(desk *topicDesk, replace func())
+		// asked are the keys the changes of the subscription were asked with.
+		asked []string
+	}{
+		"while the change is asked": {func(desk *topicDesk, replace func()) { desk.whileAsked = replace }, []string{"desk-key"}},
+		"and the answer is lost": {func(desk *topicDesk, replace func()) {
 			desk.whileAsked = replace
 			desk.LoseNextSubscriptionResponse()
-		},
-		"while the account is checked": func(desk *topicDesk, replace func()) {
+		}, []string{"desk-key"}},
+		// The check is refused, so no change is asked.
+		"while the account is checked": {func(desk *topicDesk, replace func()) {
 			desk.whileChecked = replace
 			desk.checkIssue = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_REQUEST_REFUSED}
-		},
+		}, []string{}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			desk := newTopicDesk()
 			desk.signsByKey = true
 			env := setupTopicDesk(t, desk)
 			var replaceErr error
-			script(desk, func() { replaceErr = replaceTopicDeskKey(t, env, desk, fixtures.ConnectionTopicDeskDueID) })
+			tc.script(desk, func() { replaceErr = replaceTopicDeskKey(t, env, desk, fixtures.ConnectionTopicDeskDueID) })
 
 			reapplyClosedTopic(t, env, fixtures.ConnectionTopicDeskDueID)
 
 			require.NoError(t, replaceErr)
 			stored := storedTopic(t, env, fixtures.ConnectionTopicDeskDueID, "closed")
 			assert.Nil(t, stored.ReapplyAt)
-			assert.Equal(t, "desk-key", desk.keyAskedLast(), "the service was asked with the old key alone")
+			asked := desk.keysAsked()
+			assert.Equal(t, tc.asked, asked, "the service was asked with the old key alone")
 		})
 	}
 }
 
-// keyAskedLast is the key of the last change asked for, the current one of the tests when none was.
-func (d *topicDesk) keyAskedLast() string {
-	if len(d.asked) == 0 {
-		return "desk-key"
-	}
-	return d.asked[len(d.asked)-1].GetAccount().GetCredentials().GetValues()["apiKey"]
+// keysAsked are the API keys of the changes asked for, in order.
+func (d *topicDesk) keysAsked() []string {
+	return lo.Map(d.asked, func(req *v1.TopicSubscriptionRequest, _ int) string {
+		return req.GetAccount().GetCredentials().GetValues()["apiKey"]
+	})
 }
 
 // authorizedDesk is the desk whose account a Member authorizes by OAuth, at the AdPlatform.

@@ -1,9 +1,11 @@
 package site_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"sync/atomic"
+	"slices"
+	"sync"
 	"testing"
 	"time"
 
@@ -51,16 +53,35 @@ func ticketDeskModes(t *testing.T) map[string]func(provider providerexec.Provide
 	}
 }
 
-// closureReceiver answers TopicDesk's Webhook endpoint and counts what it is sent.
-func closureReceiver(t *testing.T) (testhelper.Option, *atomic.Int32) {
+// sentWebhook is one request TopicDesk's Webhook endpoint got: its path and what its payload says.
+type sentWebhook struct {
+	Path string `json:"-"`
+	Type string `json:"type"`
+	Data struct {
+		ContactID  string         `json:"contactId"`
+		Properties map[string]any `json:"properties"`
+	} `json:"data"`
+}
+
+// closureReceiver answers TopicDesk's Webhook endpoint and keeps what it is sent.
+func closureReceiver(t *testing.T) (option testhelper.Option, sent func() []sentWebhook) {
 	t.Helper()
-	var received atomic.Int32
-	receiver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		received.Add(1)
+	var mu sync.Mutex
+	var received []sentWebhook
+	receiver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		sent := sentWebhook{Path: r.URL.Path}
+		assert.NoError(t, json.NewDecoder(r.Body).Decode(&sent))
+		mu.Lock()
+		received = append(received, sent)
+		mu.Unlock()
 		w.WriteHeader(http.StatusNoContent)
 	}))
 	t.Cleanup(receiver.Close)
-	return testhelper.WithWebhookReceiver(receiver.URL), &received
+	return testhelper.WithWebhookReceiver(receiver.URL), func() []sentWebhook {
+		mu.Lock()
+		defer mu.Unlock()
+		return slices.Clone(received)
+	}
 }
 
 // workClosures works all that follows from a ticket closure: its processing, the Automation it starts and
@@ -141,7 +162,10 @@ func TestADeliveredTicketClosureStartsItsAutomationAndWebhook(t *testing.T) {
 			run, err := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationTopicDeskClosureID)).Only(t.Context())
 			require.NoError(t, err)
 			assert.Equal(t, int64(fixtures.ContactTopicDeskNiaID), run.ContactID)
-			assert.Equal(t, int32(1), received.Load())
+			sent := received()
+			closed := sentWebhook{Path: "/ticket-closures", Type: "Ticket Closed"}
+			closed.Data.ContactID, closed.Data.Properties = testhelper.ID(fixtures.ContactTopicDeskNiaID), map[string]any{"ticket": "7"}
+			assert.Equal(t, []sentWebhook{closed}, sent)
 		})
 	}
 }
@@ -195,7 +219,8 @@ func TestSiteImportedTicketHistoryStartsNothing(t *testing.T) {
 			runs, err := env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationTopicDeskClosureID)).All(t.Context())
 			require.NoError(t, err)
 			assert.Empty(t, runs)
-			assert.Equal(t, int32(0), received.Load())
+			sent := received()
+			assert.Empty(t, sent)
 		})
 	}
 }

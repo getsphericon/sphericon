@@ -44,6 +44,8 @@ func TestSiteConnectionsUpdateRestoresAnAccountOfAVersionNoLongerRead(t *testing
 			require.NoError(t, err)
 			assert.Equal(t, int32(2), updated.SettingsVersion)
 			assertSettingsFault(t, "", updated.Standing)
+			authorization := apps.authorization(fixtures.ConnectionGazetteStoppedID)
+			assert.Equal(t, map[string]string{"server": "eu", "apiKey": "second-key"}, authorization)
 		})
 	}
 }
@@ -101,6 +103,9 @@ func TestSiteIntegrationsSaveCredentialsOfASenderOfAVersionNoLongerRead(t *testi
 
 			require.NoError(t, err)
 			assert.Empty(t, sender.Warnings)
+			stored := storedSenderConfigOf(t, apps.env, fixtures.IntegrationOutgrownID)
+			assert.Equal(t, uint32(2), stored.SettingsVersion)
+			assert.Equal(t, map[string]string{"mailbox": versionedSenderAddress, "byline": "Acme Gazette", "pool": "shared"}, stored.Values)
 		})
 	}
 }

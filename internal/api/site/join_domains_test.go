@@ -90,6 +90,8 @@ func TestSiteJoinDomainsCreateStoresTheCanonicalForm(t *testing.T) {
 	require.Equal(t, []string{"xn--bcher-canon-thb.test"}, named)
 	diff := diffOf(t, created[0])
 	assert.NotContains(t, diff, added.Record.Value)
+	stored := storedJoinDomain(t, env, testhelper.Key(added.ID))
+	assert.Equal(t, "xn--bcher-canon-thb.test", stored.Domain)
 }
 
 // A pending claim of another Workspace never blocks: each claim has a token of its own.
@@ -104,6 +106,8 @@ func TestSiteJoinDomainsCreateOfADomainAnotherWorkspaceClaims(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.JoinDomainGlobexDomain, added.Domain)
 	assert.NotEqual(t, "sphericon-join=globex-pending-token", added.Record.Value)
+	stored := storedJoinDomain(t, env, testhelper.Key(added.ID))
+	assert.Equal(t, int64(fixtures.AcmeID), stored.WorkspaceID)
 }
 
 func TestSiteJoinDomainsCreateIsRefused(t *testing.T) {

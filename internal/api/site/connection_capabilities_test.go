@@ -16,6 +16,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 type capabilityProvider struct {
@@ -114,6 +115,8 @@ func TestSiteIntegrationsCreateTakesASenderTheAccountMayUse(t *testing.T) {
 				require.NoError(t, err)
 				assert.True(t, sender.Enabled)
 				assert.Equal(t, siteapi.IntegrationChannelSMS, sender.Channel)
+				stored := storedSenderOf(t, env, testhelper.Key(sender.ID))
+				assert.Equal(t, storedSender{tc.account, channels.SMS, true, map[string]string{"from": "+15555550104"}}, stored)
 			})
 		}
 	}
@@ -147,6 +150,8 @@ func TestSiteIntegrationsUpdateEnablesASenderTheAccountMayUse(t *testing.T) {
 
 			require.NoError(t, err)
 			assert.True(t, enabled.Enabled)
+			stored := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationHarborLimitedTextsID)
+			assert.True(t, stored.Enabled)
 		})
 	}
 }

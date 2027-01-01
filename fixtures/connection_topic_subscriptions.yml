@@ -311,7 +311,7 @@
   active: false
   subscription_state: failed
   registered_at: '2026-01-01 00:00:00'
-  issue: temporarily_unavailable
+  issue: temporarilyUnavailable
   callback_key: omik_test_connection3202002
   callback_url: 'https://app.example.com/hooks/connections/omik_test_connection3202002'
   created_at: '2026-01-01 00:00:00'

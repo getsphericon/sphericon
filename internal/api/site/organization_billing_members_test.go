@@ -48,6 +48,8 @@ func TestSiteOrganizationBillingMembersCreateInvitesAnAddressOutsideTheOrganizat
 	assert.Contains(t, mail[0].Text, res.Invitation.Value.InviteURL)
 	record := organizationActions(t, env, fixtures.HarborOrganizationID)
 	assert.Equal(t, []string{"organization.billing_member_invite by Nadia Okafor"}, record)
+	stored := storedInvitation(t, env, testhelper.Key(res.Invitation.Value.ID))
+	assert.Equal(t, new(int64(fixtures.HarborOrganizationID)), stored.OrganizationID)
 }
 
 // Tess is in Workspaces of Harbor, so she is mailed nothing and keeps her Memberships.
@@ -332,4 +334,6 @@ func TestSiteUserDeleteMeOfABillingMemberIsRecordedAsTheirRemoval(t *testing.T) 
 	require.NoError(t, err)
 	record := organizationActions(t, env, fixtures.HarborOrganizationID)
 	assert.Equal(t, []string{"organization.billing_member_remove by Bo Ledger"}, record)
+	exists := userExists(t, env, fixtures.HarborBillingBoEmail)
+	assert.False(t, exists)
 }

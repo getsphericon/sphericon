@@ -769,6 +769,8 @@ func TestSiteConnectionsUpdateCountsWonDeals(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, !tc.on, account.WonDealsCountedSince.Null)
 			assert.Equal(t, since.UTC(), time.Time(account.WonDealsCountedSince.Value).UTC())
+			stored := c.env.Unscoped.Connection.GetX(t.Context(), tc.connection)
+			assert.Equal(t, since.UTC(), lo.FromPtr(stored.WonDealsCountedSince).UTC())
 		})
 	}
 }
@@ -958,6 +960,8 @@ func TestTheExternalAPICountsWonDeals(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, !tc.on, account.Response.WonDealsCountedSince.Null)
 			assert.Equal(t, lo.Ternary(tc.on, c.clock.Now().UTC(), time.Time{}), time.Time(account.Response.WonDealsCountedSince.Value).UTC())
+			stored := c.env.Unscoped.Connection.GetX(t.Context(), tc.connection)
+			assert.Equal(t, lo.Ternary(tc.on, c.clock.Now().UTC(), time.Time{}), lo.FromPtr(stored.WonDealsCountedSince).UTC())
 		})
 	}
 }

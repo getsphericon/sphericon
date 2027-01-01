@@ -65,6 +65,8 @@ func TestSiteWorkspacesUpdateIsOpenToAnAdmin(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, "Tidewater Foundry", updated.Workspace.Name)
+	stored := env.DB.Workspace.GetX(t.Context(), fixtures.TidewaterMillID)
+	assert.Equal(t, "Tidewater Foundry", stored.Name)
 }
 
 func TestSiteWorkspacesUpdateRefusesWhoDoesNotManageTheWorkspace(t *testing.T) {

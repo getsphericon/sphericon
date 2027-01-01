@@ -35,6 +35,9 @@ func TestSiteRuleSavesATestOfAListProperty(t *testing.T) {
 	require.NoError(t, err)
 	saved := testhelper.JSONOf(t, &updated.Draft.Value.Condition)
 	assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[`+camping+`]}`, saved)
+	stored := definedRuleOf(t, env, fixtures.RuleBookDraftID)
+	want := jsonValue(t, `{"kind":"group","combinator":"and","entries":[`+camping+`]}`)
+	assert.Equal(t, want, stored.Versions[0].Condition)
 }
 
 // An element of a list is no list to test: a list test inside another is refused at its place, and the draft
@@ -66,26 +69,27 @@ func TestSiteRuleRefusesAListTestInsideAnother(t *testing.T) {
 	assert.JSONEq(t, vipCondition, string(stored))
 }
 
-// RuleOutdoorPurchases fires for Alice's paid purchase of an outdoor category with more than one of the
-// product Y in it: every test reads the Event at hand, and a list's element is tested whole.
+// RuleOutdoorPurchases fires for Lia's paid purchase of an outdoor category with more than one of the
+// product Y in it: every test reads the Event at hand, and a list's element is tested whole. Lia's history holds
+// a qualifying purchase already, which fires nothing again.
 func TestRuleFiresOnlyForTheCurrentEventsListAndItsContact(t *testing.T) {
 	const qualifying = `{"status":"paid","categories":["books","outdoors"],"products":[{"sku":"Y","quantity":2}]}`
 	for name, tc := range map[string]struct {
 		email, properties string
 		fired             []int64
 	}{
-		"a qualifying purchase": {fixtures.ContactAliceEmail, qualifying, []int64{fixtures.ContactAliceID}},
-		"a quantity that is text": {fixtures.ContactAliceEmail,
+		"a qualifying purchase": {fixtures.ContactRuleReturnsLiaEmail, qualifying, []int64{fixtures.ContactRuleReturnsLiaID}},
+		"a quantity that is text": {fixtures.ContactRuleReturnsLiaEmail,
 			`{"status":"paid","categories":["outdoors"],"products":[{"sku":"Y","quantity":"2"}]}`, []int64{}},
-		"no such category": {fixtures.ContactAliceEmail,
+		"no such category": {fixtures.ContactRuleReturnsLiaEmail,
 			`{"status":"paid","categories":["books"],"products":[{"sku":"Y","quantity":2}]}`, []int64{}},
-		"not paid": {fixtures.ContactAliceEmail,
+		"not paid": {fixtures.ContactRuleReturnsLiaEmail,
 			`{"status":"pending","categories":["outdoors"],"products":[{"sku":"Y","quantity":2}]}`, []int64{}},
-		"another Contact": {fixtures.ContactBobEmail, qualifying, []int64{}},
+		"another Contact": {fixtures.ContactRuleReturnsRonEmail, qualifying, []int64{}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			intake := env.ExternalScoped(t, apitokens.ScopeEventsWrite)
+			intake := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.RuleReturnsID, apitokens.ScopeEventsWrite))
 			var properties externalapi.JSONObject
 			require.NoError(t, json.Unmarshal([]byte(tc.properties), &properties))
 			form := &externalapi.RecordEventsInput{Events: []externalapi.EventInput{{

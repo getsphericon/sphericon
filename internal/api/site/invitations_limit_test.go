@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/invitedaddress"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
@@ -98,6 +99,12 @@ func TestSiteInvitationsCreateFillsTheDailyLimitOfItsOwnOrganization(t *testing.
 				return siteapi.SiteInvitationAddress(i.Resource.Email)
 			})
 			assert.Equal(t, tc.addresses, invited)
+			ids := lo.Map(res.Invitations, func(i siteapi.SiteIssuedInvitation, _ int) int64 { return testhelper.Key(i.Resource.ID) })
+			stored := env.Unscoped.Invitation.Query().Where(invitation.IDIn(ids...)).Order(ent.Asc(invitation.FieldID)).AllX(t.Context())
+			kept := lo.Map(stored, func(i *ent.Invitation, _ int) siteapi.SiteInvitationAddress {
+				return siteapi.SiteInvitationAddress(lo.FromPtr(i.Email).String())
+			})
+			assert.ElementsMatch(t, tc.addresses, kept)
 		})
 	}
 }
@@ -128,9 +135,8 @@ func TestEveryIssueOfAnInvitationCountsAgainstTheDailyLimit(t *testing.T) {
 
 			require.NoError(t, err)
 			counted := countedAgainst(t, env, fixtures.TidewaterOrganizationID)
-			assert.Equal(t, int64(fixtures.InvitedAddressTidewaterTodayID), counted[0])
-			issued := counted[1:]
-			assert.NotEmpty(t, issued)
+			seeded := lo.Map(counted, func(id int64, _ int) bool { return id == fixtures.InvitedAddressTidewaterTodayID })
+			assert.Equal(t, []bool{true, false}, seeded, "one new charge beside the one of the fixtures")
 		})
 	}
 }

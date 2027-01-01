@@ -196,6 +196,9 @@ func TestSiteWorkspaceDeletionsRestoreNeverLiftsASuspension(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.False(t, restored.SuspendedAt.Null)
+	stored := env.DB.Workspace.GetX(t.Context(), fixtures.MarshPressID)
+	assert.Nil(t, stored.DiscardedAt)
+	assert.NotNil(t, stored.SuspendedAt)
 }
 
 // Who is no Owner cannot tell that the deleted Workspace exists. An Owner whom the Workspace's Two-factor

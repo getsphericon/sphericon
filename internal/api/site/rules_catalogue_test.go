@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -17,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -63,6 +65,11 @@ func TestSiteRulesPublishSettlesTheChannelsOfATriggerEvent(t *testing.T) {
 	require.NoError(t, err)
 	trigger := published.Live.Value.TriggerEvents[0].Selection.OneOf.RuleSystemEventSelection
 	assert.Equal(t, []siteapi.ChannelStateChannel{siteapi.ChannelStateChannelEmail}, trigger.Channels)
+	stored := env.Unscoped.Rule.Query().Where(rule.ID(fixtures.RuleReturnsUnpublishedID)).WithLiveVersion(func(live *ent.RuleVersionQuery) {
+		live.WithTriggers()
+	}).OnlyX(t.Context())
+	snapshot := stored.LiveVersion().Edges.Triggers[0].ChannelSnapshot
+	assert.Equal(t, []channels.Channel{channels.Email}, snapshot)
 }
 
 // What became of a sent message is no Trigger event of a Rule, and neither is a customer's event that takes

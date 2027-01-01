@@ -74,6 +74,8 @@ func TestSiteConnectionsPauseTakesNoMoreSenders(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, paused.SenderChannels)
 	assert.Equal(t, siteapi.NewNilConnectionSenderBlocker(siteapi.ConnectionSenderBlockerPaused), paused.SenderBlockedBy)
+	stored := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionAcmeSmtpID)
+	assert.True(t, stored.Paused)
 }
 
 func TestSiteIntegrationsCreateRefusesASenderOnAPausedAccount(t *testing.T) {
@@ -155,6 +157,9 @@ func TestSiteIntegrationsSaveCredentialsOfASenderOnAPausedAccount(t *testing.T) 
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.NewOptEntityID(eid(account)), saved.Config.OneOf.SiteGenericConfig.ConnectionID)
 			assert.Equal(t, "letters@codebasics.dev", saved.Config.OneOf.SiteGenericConfig.Address)
+			stored := storedSenderOf(t, env, fixtures.IntegrationHarborPausedNewsID)
+			assert.Equal(t, account, stored.Connection)
+			assert.Equal(t, "letters@codebasics.dev", stored.Values["from"])
 		})
 	}
 }
@@ -169,4 +174,6 @@ func TestSiteIntegrationsUpdateRenamesASenderOnAPausedAccount(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", renamed.Name)
+	stored := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationHarborPausedNewsID)
+	assert.Equal(t, "Renamed", stored.Name)
 }

@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 
@@ -17,14 +18,17 @@ import (
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -81,6 +85,16 @@ const (
 type commerce struct {
 	env   *testhelper.TestEnv
 	store *storeOAuthFixture
+
+	mu    sync.Mutex
+	hosts []string
+}
+
+// shopsAsked are the shops the Provider's requests went to.
+func (c *commerce) shopsAsked() []string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return lo.Uniq(c.hosts)
 }
 
 func newCommerce(t *testing.T, mode string) *commerce {
@@ -88,6 +102,9 @@ func newCommerce(t *testing.T, mode string) *commerce {
 	c := &commerce{store: &storeOAuthFixture{}}
 	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(settingsStore{remoteStore{id: commerceProviderID, shopify: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+		c.mu.Lock()
+		c.hosts = append(c.hosts, req.URL.Host)
+		c.mu.Unlock()
 		// The store's script knows one shop, and each account here is of a shop of its own.
 		scripted := req.Clone(req.Context())
 		scripted.URL.Host = shopifyFixtureShop
@@ -126,6 +143,10 @@ func TestSiteConnectionsCreateOAuthAttempt(t *testing.T) {
 			// The frontend reads where the authorization was started from in it (src/utils/oauthOrigin.ts).
 			assert.Regexp(t, `^3203000\.0\.[A-Z2-7]+\.example-commerce$`, authorization.Query().Get("state"))
 			assert.True(t, strings.HasSuffix(authorization.Query().Get("redirect_uri"), "/oauth/provider"))
+			hash := credentials.HashSecret(authorization.Query().Get("state"))
+			stored := c.env.Unscoped.ProviderOAuthAttempt.Query().Where(provideroauthattempt.StateHash(hash)).OnlyX(t.Context())
+			assert.Equal(t, int64(fixtures.TradepostID), stored.WorkspaceID)
+			assert.Equal(t, testhelper.ID(fixtures.TradepostOwnerID), stored.ActorID)
 		})
 	}
 }
@@ -143,6 +164,10 @@ func TestSiteConnectionsCreateOAuthAttemptOfAConnectedAccount(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, tradepostShop, authorization.Host)
 	assert.Regexp(t, `^3203000\.3203001\.[A-Z2-7]+\.example-commerce$`, authorization.Query().Get("state"))
+	hash := credentials.HashSecret(authorization.Query().Get("state"))
+	stored := c.env.Unscoped.ProviderOAuthAttempt.Query().Where(provideroauthattempt.StateHash(hash)).OnlyX(t.Context())
+	assert.Equal(t, int64(fixtures.TradepostID), stored.WorkspaceID)
+	assert.Equal(t, testhelper.ID(fixtures.TradepostOwnerID), stored.ActorID)
 }
 
 func TestSiteConnectionsCreateOAuthAttemptRefusesAnotherStoreForTheAccount(t *testing.T) {
@@ -172,6 +197,12 @@ func TestSiteConnectionsOAuthCompletionConnectsTheStore(t *testing.T) {
 			assert.Equal(t, siteapi.Name("Store account"), account.Name)
 			assert.True(t, account.CanCheck)
 			assert.Equal(t, int32(1), c.store.exchanges.Load())
+			asked := c.shopsAsked()
+			assert.Equal(t, []string{unauthorizedShop}, asked)
+			stored := c.env.Unscoped.Connection.GetX(t.Context(), testhelper.Key(account.ID))
+			assert.Equal(t, int64(fixtures.TradepostID), stored.WorkspaceID)
+			assert.Equal(t, "Store account", stored.Name)
+			assert.NotEmpty(t, stored.AuthorizationEncrypted)
 		})
 	}
 }
@@ -205,6 +236,8 @@ func TestSiteConnectionsOAuthCompletionRefusesAUsedCallback(t *testing.T) {
 
 	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, int32(1), c.store.exchanges.Load())
+	asked := c.shopsAsked()
+	assert.Equal(t, []string{unauthorizedShop}, asked)
 }
 
 func TestSiteConnectionsOAuthCompletionRefusesTheCallbackOfAnotherStore(t *testing.T) {
@@ -232,6 +265,8 @@ func TestSiteConnectionsOAuthCompletionAuthorizesARevokedAccountAgain(t *testing
 			require.NoError(t, err)
 			assert.Equal(t, eid(fixtures.ConnectionTradepostRevokedID), authorized.ID)
 			assert.Equal(t, int32(1), c.store.exchanges.Load())
+			asked := c.shopsAsked()
+			assert.Equal(t, []string{tradepostRevokedShop}, asked)
 			stored := c.env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionTradepostRevokedID)
 			assert.NotEmpty(t, stored.AuthorizationEncrypted)
 		})
@@ -322,6 +357,8 @@ func TestSiteConnectionsCheckReportsWhatTheStoreGranted(t *testing.T) {
 			assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
 			assert.Empty(t, report.Features)
 			assertShopifyResourceAccess(t, report)
+			asked := c.shopsAsked()
+			assert.Equal(t, []string{tradepostShop}, asked)
 		})
 	}
 }
@@ -361,6 +398,8 @@ func TestSiteConnectionsCheckOfAnExpiredAuthorization(t *testing.T) {
 				assert.Equal(t, tc.access, report.Access)
 				assert.Equal(t, tc.issue, report.Issue)
 				assert.Equal(t, tc.refreshes, c.store.refreshes.Load())
+				asked := c.shopsAsked()
+				assert.Equal(t, []string{"tradepost-expired.myshopify.com"}, asked)
 			})
 		}
 	}
@@ -388,6 +427,8 @@ func TestSiteConnectionsDeleteAuthorization(t *testing.T) {
 
 			require.NoError(t, err)
 			assert.Equal(t, int32(1), c.store.revocations.Load())
+			asked := c.shopsAsked()
+			assert.Equal(t, []string{"tradepost-expired.myshopify.com"}, asked)
 			row := c.env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionTradepostExpiredID)
 			assert.Empty(t, row.AuthorizationEncrypted)
 		})

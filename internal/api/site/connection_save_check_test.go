@@ -93,6 +93,8 @@ func TestSiteConnectionsCreateSavesWhenTheCheckIsNotAnAnswerAboutTheCredentials(
 
 			require.NoError(t, err)
 			assert.Equal(t, form.Name, created.Name)
+			stored := storedAccountOf(t, env, testhelper.Key(created.ID))
+			assert.Equal(t, storedAccount{string(form.Name), "vonage", map[string]string(form.Authorization)}, stored)
 		})
 	}
 }
@@ -157,6 +159,8 @@ func TestSiteConnectionsUpdateReplacesTheAuthorizationTheProviderAccepts(t *test
 	assert.Equal(t, params.ConnectionID, updated.ID)
 	assert.Equal(t, form.Name, updated.Name)
 	assert.Equal(t, []string{"rotated-secret"}, executor.checked)
+	stored := storedAccountOf(t, env, fixtures.ConnectionAcmeVonageID)
+	assert.Equal(t, storedAccount{string(form.Name), "vonage", map[string]string{"apiKey": "fixture-account-acme", "apiSecret": "rotated-secret"}}, stored)
 }
 
 // Rejected credentials and those of another account replace nothing, the name included.
@@ -199,6 +203,8 @@ func TestSiteConnectionsUpdateSavesWhenTheCheckOfNewCredentialsDoesNotAnswer(t *
 
 	require.NoError(t, err)
 	assert.Equal(t, form.Name, updated.Name)
+	stored := storedAccountOf(t, env, fixtures.ConnectionAcmeVonageID)
+	assert.Equal(t, storedAccount{string(form.Name), "vonage", map[string]string{"apiKey": "fixture-account-acme", "apiSecret": "rotated-secret"}}, stored)
 }
 
 // A rename sends no credentials, so a check that refuses everything has nothing to refuse.
@@ -221,6 +227,8 @@ func TestSiteConnectionsUpdateRenamesWhileEveryCheckIsRefused(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, form.Name, renamed.Name)
 			assert.Empty(t, executor.checked)
+			stored := storedAccountOf(t, env, fixtures.ConnectionAcmeVonageID)
+			assert.Equal(t, storedAccount{string(form.Name), "vonage", map[string]string{"apiKey": "fixture-account-acme", "apiSecret": "fixture-secret-acme"}}, stored)
 		})
 	}
 }

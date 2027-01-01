@@ -9,6 +9,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
@@ -51,6 +53,48 @@ func accountsNamed(t *testing.T, env *testhelper.TestEnv, workspace int64, name 
 	ids, err := env.DB.Scoped(workspace).Connection().Query().Where(connection.Name(name)).IDs(t.Context())
 	require.NoError(t, err)
 	return ids
+}
+
+// storedAccount is a Connection as its row holds it, the authorization opened.
+type storedAccount struct {
+	Name, ProviderID string
+	Authorization    map[string]string
+}
+
+func storedAccountOf(t *testing.T, env *testhelper.TestEnv, id int64) storedAccount {
+	t.Helper()
+	row, err := env.Unscoped.Connection.Get(t.Context(), id)
+	require.NoError(t, err)
+	authorization, err := secrets.OpenJSON[map[string]string](env.Cipher, row.AuthorizationEncrypted)
+	require.NoError(t, err)
+	return storedAccount{row.Name, string(row.ProviderID), authorization}
+}
+
+// storedSender is a sender as its row holds it, the values of its config opened.
+type storedSender struct {
+	Connection int64
+	Channel    channels.Channel
+	Enabled    bool
+	Values     map[string]string
+}
+
+func storedSenderOf(t *testing.T, env *testhelper.TestEnv, id int64) storedSender {
+	t.Helper()
+	row, err := env.Unscoped.Integration.Get(t.Context(), id)
+	require.NoError(t, err)
+	config, err := secrets.OpenJSON[messaging.GenericSenderConfig](env.Cipher, row.ConfigEncrypted)
+	require.NoError(t, err)
+	return storedSender{lo.FromPtr(row.ConnectionID), row.Channel, row.Enabled, config.Values}
+}
+
+// storedSenderConfigOf is the sender's stored config, opened.
+func storedSenderConfigOf(t *testing.T, env *testhelper.TestEnv, id int64) messaging.GenericSenderConfig {
+	t.Helper()
+	row, err := env.Unscoped.Integration.Get(t.Context(), id)
+	require.NoError(t, err)
+	config, err := secrets.OpenJSON[messaging.GenericSenderConfig](env.Cipher, row.ConfigEncrypted)
+	require.NoError(t, err)
+	return config
 }
 
 // storedSenders are the account's senders as their rows hold them.

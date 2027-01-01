@@ -242,6 +242,8 @@ func TestSiteWorkspacesCreateDuringTheOrganizationsHoldIsHeld(t *testing.T) {
 	require.NoError(t, err)
 	messages := lo.Map(created.OrganizationHolds, func(h siteapi.SiteOrganizationHold, _ int) string { return h.Message })
 	assert.Equal(t, []string{organizationHoldMessage}, messages)
+	stored := env.DB.Workspace.GetX(t.Context(), testhelper.Key(created.ID))
+	assert.Equal(t, new(int64(fixtures.FjordOrganizationID)), stored.OrganizationID)
 }
 
 // Fjord Floats was created while Fjord was on hold, and has all it needs to send.

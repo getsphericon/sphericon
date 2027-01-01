@@ -212,6 +212,8 @@ func TestSiteConnectionsUpdateReplacesARevokedAuthorization(t *testing.T) {
 	diff, err := json.Marshal(entries[0].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"authorization_encrypted":"changed"}`, string(diff))
+	stored := storedAccountOf(t, env, fixtures.ConnectionHarborRevokedID)
+	assert.Equal(t, "rotated-fixture-secret", stored.Authorization["apiSecret"])
 }
 
 func TestSiteConnectionsCheckReadsTheNewAuthorization(t *testing.T) {

@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 type senderOptionProvider struct{}
@@ -140,6 +141,8 @@ func TestSiteIntegrationsCreateSavesTheValuesOfTheUseSchema(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteSenderValues{"from": "Globex"}, sender.Config.OneOf.SiteGenericConfig.Values)
+	stored := storedSenderOf(t, env, testhelper.Key(sender.ID))
+	assert.Equal(t, storedSender{fixtures.ConnectionAcmeVonageID, channels.SMS, true, map[string]string{"from": "Globex"}}, stored)
 }
 
 func TestSiteIntegrationsCreateIsRefusedByTheUseSchemaNamingTheField(t *testing.T) {

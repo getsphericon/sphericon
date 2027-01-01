@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
 // hookAction is an http Action as a new Rule's form sends it: its URL, a header and its signing
@@ -152,6 +153,8 @@ func TestSiteRuleActionIgnoresTheFieldsOfOtherKinds(t *testing.T) {
 	assert.Empty(t, action.ID)
 	assert.Empty(t, action.Headers)
 	assert.False(t, action.HasSecret)
+	stored := definedRuleOf(t, env, testhelper.Key(created.ID))
+	assert.Equal(t, []ruleaction.Action{applyTag("vip")}, stored.Versions[0].Actions)
 }
 
 // An http Action switched to a tag Action in the frontend's form keeps its id, its header names and
@@ -174,6 +177,8 @@ func TestSiteRuleUpdateReadsAnActionSwitchedToAnotherKindByItsKind(t *testing.T)
 	assert.Empty(t, action.ID)
 	assert.Empty(t, action.Headers)
 	assert.False(t, action.HasSecret)
+	stored := definedRuleOf(t, env, fixtures.RuleBookEverythingID)
+	assert.Equal(t, []ruleaction.Action{applyTag("slack")}, stored.Versions[0].Actions)
 }
 
 // A refused field of an Action is named by its place in the Rule, as the frontend's form names it.

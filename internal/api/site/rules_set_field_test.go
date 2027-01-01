@@ -13,6 +13,8 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
 func setFieldInput(field string, kind siteapi.SetFieldValueKind, literal, propertyKey string) siteapi.SiteRuleActionInput {
@@ -24,6 +26,10 @@ func setFieldInput(field string, kind siteapi.SetFieldValueKind, literal, proper
 		a.Literal = jx.Raw(literal)
 	}
 	return a
+}
+
+func storedSetField(field string, value ruleaction.Value) ruleaction.Action {
+	return ruleaction.Action{Type: ruleaction.SetField, Field: field, Value: value}
 }
 
 // A Set field is one flat Action of the frontend's editor: its field, the kind of its value and the
@@ -53,6 +59,12 @@ func TestSiteRuleSetFieldReadsBackAsItWasSaved(t *testing.T) {
 	assert.Equal(t, "plan", copied.PropertyKey)
 	assert.Equal(t, "is_trial", cleared.Field)
 	assert.Equal(t, siteapi.SetFieldValueKindClear, cleared.ValueKind)
+	stored := definedRuleOf(t, env, testhelper.Key(created.ID))
+	assert.Equal(t, []ruleaction.Action{
+		storedSetField("courses_completed", ruleaction.Value{Kind: ruleaction.Literal, Literal: float64(3)}),
+		storedSetField("plan", ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger, Key: "plan"}),
+		storedSetField("is_trial", ruleaction.Value{Kind: ruleaction.Clear}),
+	}, stored.Versions[0].Actions)
 }
 
 func TestSiteRuleRefusesASetFieldThatDoesNotFit(t *testing.T) {

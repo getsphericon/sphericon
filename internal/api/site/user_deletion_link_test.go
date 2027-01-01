@@ -118,7 +118,7 @@ func TestSiteUserDeletionLinkProofsCreateNeedsTheCodeToo(t *testing.T) {
 
 // Zoe's failures are past the budget: while the delay runs even a good link is refused.
 func TestSiteUserDeletionLinkProofsCreateWaitsForTheLoginThrottle(t *testing.T) {
-	env := testhelper.Setup(t, loginBudget)
+	env := testhelper.SetupAtFixturesNow(t, loginBudget)
 	zoe := env.SiteActor(t, fixtures.ThrottledProviderOnlyZoeEmail)
 	holder := env.DB.User.GetX(t.Context(), fixtures.ThrottledProviderOnlyZoeID)
 	form := &siteapi.SiteDeletionLinkProofInput{Token: deletionLinkOf(t, env, holder)}

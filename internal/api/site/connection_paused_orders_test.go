@@ -98,6 +98,8 @@ func TestSiteConnectionsResumeProcessesWhatWaited(t *testing.T) {
 			s.work(t)
 			states := s.states(t)
 			assert.Equal(t, []businesseventprocessing.State{businesseventprocessing.Applied}, states)
+			stored := s.env.Unscoped.Connection.GetX(t.Context(), s.account)
+			assert.False(t, stored.Paused)
 		})
 	}
 }

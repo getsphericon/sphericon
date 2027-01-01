@@ -11161,6 +11161,12 @@ const (
 	EventRuleClickMachineAction = "rule_click"
 	// EventRuleClickMachineID is from fixtures/events.
 	EventRuleClickMachineID = 9106
+	// EventRuleReturnsLiaPurchaseAction is from fixtures/events.
+	EventRuleReturnsLiaPurchaseAction = "outdoor_list_checkout"
+	// EventRuleReturnsLiaPurchaseEmail is from fixtures/events.
+	EventRuleReturnsLiaPurchaseEmail = "lia@rulereturns.test"
+	// EventRuleReturnsLiaPurchaseID is from fixtures/events.
+	EventRuleReturnsLiaPurchaseID = 3700450
 	// EventRuleUrlDocsAction is from fixtures/events.
 	EventRuleUrlDocsAction = "rule_url"
 	// EventRuleUrlDocsID is from fixtures/events.

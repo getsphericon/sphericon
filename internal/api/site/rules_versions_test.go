@@ -81,6 +81,8 @@ func TestSiteRulesPublishResumesAStoppedRule(t *testing.T) {
 	assert.Equal(t, siteapi.RuleActivityStateActive, resumed.ActivityState)
 	assert.Equal(t, int32(1), resumed.Live.Value.Number)
 	assert.True(t, resumed.Draft.Null)
+	stored := storedRuleOf(t, env, fixtures.RuleBookPausedID)
+	assert.Equal(t, storedRule{fixtures.RuleBookPausedName, definitionstate.ActivityStateActive, []definitionstate.PublicationState{definitionstate.PublicationStateLive}}, stored)
 }
 
 // A Publish names the revision its review was made on: a draft saved since is not published unseen.
@@ -111,6 +113,8 @@ func TestSiteSavingALiveRuleUnchangedMakesNoDraft(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, saved.Draft.Null)
 	assert.Equal(t, int32(1), saved.Live.Value.Number)
+	stored := storedRuleOf(t, env, fixtures.RuleBookPausedID)
+	assert.Equal(t, storedRule{fixtures.RuleBookPausedName, definitionstate.ActivityStateInactive, []definitionstate.PublicationState{definitionstate.PublicationStateLive}}, stored)
 }
 
 func TestSiteRulesRevertDropsTheDraft(t *testing.T) {
@@ -124,6 +128,8 @@ func TestSiteRulesRevertDropsTheDraft(t *testing.T) {
 	assert.True(t, reverted.Draft.Null)
 	assert.Equal(t, "buyer", reverted.Live.Value.Actions[0].Tag)
 	assert.Equal(t, siteapi.RuleActivityStateActive, reverted.ActivityState)
+	stored := storedRuleOf(t, env, fixtures.RuleBookEditedID)
+	assert.Equal(t, storedRule{fixtures.RuleBookEditedName, definitionstate.ActivityStateActive, []definitionstate.PublicationState{definitionstate.PublicationStateLive}}, stored)
 }
 
 func TestSiteRulesRevertRefusesARuleNeverPublished(t *testing.T) {

@@ -41,6 +41,8 @@ func TestSiteConnectionsCreate(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotContains(t, string(encoded), "fixture-key")
 	assert.NotContains(t, string(encoded), "fixture-secret")
+	stored := storedAccountOf(t, env, testhelper.Key(created.ID))
+	assert.Equal(t, storedAccount{string(form.Name), "vonage", map[string]string(form.Authorization)}, stored)
 }
 
 func TestSiteConnectionsGet(t *testing.T) {
@@ -108,8 +110,8 @@ func TestSiteConnectionsDelete(t *testing.T) {
 	err := john.SiteConnectionsDelete(t.Context(), params)
 
 	require.NoError(t, err)
-	kept := accountsNamed(t, env, fixtures.AcmeID, fixtures.ConnectionAcmeCallbackPlainName)
-	assert.Empty(t, kept)
+	stored := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionAcmeCallbackPlainID)
+	assert.NotNil(t, stored.DiscardedAt)
 }
 
 // An account is deleted once the senders on it are: a deleted sender does not hold it.
@@ -121,8 +123,8 @@ func TestSiteConnectionsDeleteTakesAnAccountWhoseSenderIsDeleted(t *testing.T) {
 	err := owner.SiteConnectionsDelete(t.Context(), params)
 
 	require.NoError(t, err)
-	kept := accountsNamed(t, env, fixtures.HarborID, fixtures.ConnectionHarborRetiredName)
-	assert.Empty(t, kept)
+	stored := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionHarborRetiredID)
+	assert.NotNil(t, stored.DiscardedAt)
 }
 
 func TestSiteConnectionsDeleteRefusesAnAccountWithSenders(t *testing.T) {
@@ -194,6 +196,8 @@ func TestSiteManagedConnectionTakesASender(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.NewOptEntityID(eid(fixtures.ConnectionGlobexVonageID)), sender.Config.OneOf.SiteGenericConfig.ConnectionID)
+	stored := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(sender.ID))
+	assert.Equal(t, new(int64(fixtures.ConnectionGlobexVonageID)), stored.ConnectionID)
 }
 
 func TestSiteConnectionsDependenciesOfAManagedAccount(t *testing.T) {

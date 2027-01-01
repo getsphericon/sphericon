@@ -280,6 +280,9 @@ func TestSiteIntegrationsSaveCredentialsWritesTheVersionOfItsRelease(t *testing.
 				version, authorization := apps.storedVersion(tc.account), apps.authorization(tc.account)
 				assert.Equal(t, tc.release, version)
 				assert.Equal(t, tc.authorization, authorization)
+				stored := storedSenderConfigOf(t, apps.env, tc.sender)
+				assert.Equal(t, tc.release, stored.SettingsVersion)
+				assert.Equal(t, tc.values, siteapi.SiteSenderValues(stored.Values))
 			})
 		}
 	}
@@ -311,6 +314,9 @@ func TestSiteConnectionsUpdateOfAnOlderAccountKeepsItsSender(t *testing.T) {
 			assert.Equal(t, int32(2), updated.SettingsVersion)
 			sender := apps.sender(fixtures.GazetteID, fixtures.IntegrationGazetteID)
 			assert.Equal(t, map[string]string{"mailbox": versionedSenderAddress, "byline": "Acme Gazette", "pool": "shared"}, sender.Config.Generic.Values)
+			stored := storedSenderConfigOf(t, apps.env, fixtures.IntegrationGazetteID)
+			assert.Equal(t, uint32(2), stored.SettingsVersion)
+			assert.Equal(t, map[string]string{"mailbox": versionedSenderAddress, "byline": "Acme Gazette", "pool": "shared"}, stored.Values)
 		})
 	}
 }
@@ -332,6 +338,9 @@ func TestSiteIntegrationsCreateOnAnAccountOfAnOlderSettingsVersion(t *testing.T)
 	assert.Equal(t, "letters@mail.acme.com", sender.Config.OneOf.SiteGenericConfig.Address)
 	version := apps.storedVersion(fixtures.ConnectionGazetteID)
 	assert.Equal(t, uint32(2), version)
+	stored := storedSenderConfigOf(t, apps.env, testhelper.Key(sender.ID))
+	assert.Equal(t, uint32(2), stored.SettingsVersion)
+	assert.Equal(t, map[string]string{"mailbox": "letters@mail.acme.com", "byline": "Acme Letters", "pool": "shared"}, stored.Values)
 }
 
 // The rewrite of the account is not a change the caller has not seen.

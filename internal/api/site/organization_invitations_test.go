@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"path"
 	"testing"
@@ -155,6 +156,9 @@ func TestSiteOrganizationInvitationsCreateCountsAnAddressOnceHoweverManyWorkspac
 	require.NoError(t, err)
 	addresses := lo.Map(res.Invitations, func(i siteapi.SiteIssuedOrganizationInvitation, _ int) string { return string(i.Email) })
 	assert.Equal(t, []string{"one@example.com"}, addresses)
+	counted := countedAgainst(t, env, fixtures.TidewaterOrganizationID)
+	seeded := lo.Map(counted, func(id int64, _ int) bool { return id == fixtures.InvitedAddressTidewaterTodayID })
+	assert.Equal(t, []bool{true, false}, seeded, "one new charge beside the one of the fixtures")
 }
 
 func TestSiteOrganizationInvitationsCreatePastTheDailyLimitInvitesNobody(t *testing.T) {
@@ -396,8 +400,15 @@ func TestTheInvitationsEndWhenTheirAuthorStopsBeingAnOrganizationOwner(t *testin
 			revoked := auditedOn(t, env, fixtures.TidewaterForgeID, auditaction.InvitationRevoke)
 			assert.ElementsMatch(t, []string{testhelper.ID(fixtures.InvitationTidewaterThreeID), testhelper.ID(fixtures.InvitationTidewaterCalID)}, revoked)
 			ofBilling := env.OrganizationAuditEntries(t, fixtures.TidewaterOrganizationID, "organization.billing_member_invite_revoke")
-			actions := lo.Map(ofBilling, func(e *ent.OrganizationAuditEntry, _ int) string { return e.Action })
-			assert.Equal(t, []string{"organization.billing_member_invite_revoke", "organization.billing_member_invite_revoke"}, actions)
+			named := lo.Map(ofBilling, func(e *ent.OrganizationAuditEntry, _ int) string {
+				diff, err := json.Marshal(e.Diff)
+				require.NoError(t, err)
+				return string(diff)
+			})
+			assert.ElementsMatch(t, []string{
+				`{"invitationId":{"from":` + testhelper.ID(fixtures.InvitationTidewaterBillingID) + `}}`,
+				`{"invitationId":{"from":` + testhelper.ID(fixtures.InvitationTidewaterBillingNellID) + `}}`,
+			}, named)
 		})
 	}
 }

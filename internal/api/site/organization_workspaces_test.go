@@ -152,6 +152,8 @@ func TestSiteWorkspacesCreateGoesToAnExistingOrganization(t *testing.T) {
 
 			require.NoError(t, err)
 			assert.Equal(t, eid(tc.organization), made.Organization.Value.ID)
+			stored := env.DB.Workspace.GetX(t.Context(), testhelper.Key(made.ID))
+			assert.Equal(t, new(tc.organization), stored.OrganizationID)
 		})
 	}
 }
@@ -264,6 +266,8 @@ func TestOnSelfHostedASuspendedWorkspaceRefusesNoCreation(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, eid(fixtures.AcmeOrganizationID), made.Organization.Value.ID)
+	stored := env.DB.Workspace.GetX(t.Context(), testhelper.Key(made.ID))
+	assert.Equal(t, new(int64(fixtures.AcmeOrganizationID)), stored.OrganizationID)
 }
 
 func takeOwnership(t *testing.T, c *siteapi.Client, organization, workspaceID int64) error {

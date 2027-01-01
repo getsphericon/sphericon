@@ -174,7 +174,7 @@ func TestSiteUserPasswordProofsCreateIsRefusedAndCountsAGuess(t *testing.T) {
 
 // Vic's failures are past the budget: while the delay runs even the right password is refused.
 func TestSiteUserPasswordProofsCreateWaitsForTheLoginThrottle(t *testing.T) {
-	env := testhelper.Setup(t, loginBudget)
+	env := testhelper.SetupAtFixturesNow(t, loginBudget)
 	vic := env.SiteActor(t, fixtures.ThrottledVicEmail)
 	form := &siteapi.SitePasswordProofInput{CurrentPassword: fixtures.ThrottledVicPassword}
 

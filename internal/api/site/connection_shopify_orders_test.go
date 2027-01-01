@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
@@ -44,6 +45,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/connectioncallback"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/topicstate"
 )
 
 type failStoreOrderEffects struct{ events.JobQueue }
@@ -294,6 +296,10 @@ func TestSiteConnectionsPutTopicSubscriptionOfAStore(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.TopicSubscriptionStateActive, subscription.State)
 			assert.NotEmpty(t, s.webhooks.URI)
+			stored := storedTopic(t, s.env, s.account, "orders")
+			assert.Equal(t, topicstate.Active, stored.SubscriptionState)
+			assert.True(t, stored.Active)
+			assert.True(t, stored.DesiredActive)
 		})
 	}
 }
@@ -314,6 +320,10 @@ func TestSiteConnectionsPutTopicSubscriptionWhoseAnswerIsLost(t *testing.T) {
 			assert.Equal(t, siteapi.TopicSubscriptionStateFailed, subscription.State)
 			assert.True(t, subscription.DesiredActive)
 			assert.False(t, subscription.Active)
+			stored := storedTopic(t, s.env, s.account, "orders")
+			assert.Equal(t, topicstate.Failed, stored.SubscriptionState)
+			assert.False(t, stored.Active)
+			assert.True(t, stored.DesiredActive)
 		})
 	}
 }
@@ -328,6 +338,10 @@ func TestSiteConnectionsPutTopicSubscriptionCompletesALostOne(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.TopicSubscriptionStateActive, subscription.State)
+	stored := storedTopic(t, s.env, s.account, "orders")
+	assert.Equal(t, topicstate.Active, stored.SubscriptionState)
+	assert.True(t, stored.Active)
+	assert.True(t, stored.DesiredActive)
 }
 
 // Releasing removes the store's subscription.
@@ -342,6 +356,8 @@ func TestSiteConnectionsPutTopicSubscriptionReleasesTheStore(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.TopicSubscriptionStateInactive, subscription.State)
 	assert.Empty(t, s.webhooks.URI)
+	kept := s.env.Unscoped.ConnectionTopicSubscription.Query().Where(connectiontopicsubscription.ConnectionID(s.account)).AllX(t.Context())
+	assert.Empty(t, kept)
 }
 
 func TestSiteConnectionsPutTopicSubscriptionRefusesAnotherWorkspacesStore(t *testing.T) {
