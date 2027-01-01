@@ -51,7 +51,7 @@ func (e whatsAppEnv) challenge(t *testing.T, address, verifyToken string) *httpt
 func TestExternalWhatsAppAppAddressAnswersMetasCheck(t *testing.T) {
 	env := chatline(t)
 
-	res := env.challenge(t, env.ingest("connections", chatAppKey), "fixture-verify-token")
+	res := env.challenge(t, env.appIngest(chatAppKey), "fixture-verify-token")
 
 	assert.Equal(t, http.StatusOK, res.Code)
 	assert.Equal(t, "1158201444", res.Body.String())
@@ -60,7 +60,7 @@ func TestExternalWhatsAppAppAddressAnswersMetasCheck(t *testing.T) {
 func TestExternalWhatsAppAppAddressRefusesAnotherVerifyToken(t *testing.T) {
 	env := chatline(t)
 
-	res := env.challenge(t, env.ingest("connections", chatAppKey), "another-token")
+	res := env.challenge(t, env.appIngest(chatAppKey), "another-token")
 
 	assert.Equal(t, http.StatusForbidden, res.Code)
 }
@@ -141,7 +141,7 @@ func TestExternalWhatsAppAppAddressRefusesABadSignature(t *testing.T) {
 	env := chatline(t)
 	body := chatBody(appWebhook(preferenceChange(firstWhatsAppNumber, "stop", inMinutes(1))))
 
-	forged := env.PostMetaWebhook(t, env.ingest("connections", chatAppKey), "another-secret", body)
+	forged := env.PostMetaWebhook(t, env.appIngest(chatAppKey), "another-secret", body)
 
 	optedOut := env.optedOutOf(t, fixtures.ContactChatlineTessPhone)
 	assert.Equal(t, http.StatusForbidden, forged.Code)

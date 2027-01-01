@@ -302,6 +302,9 @@ func TestErasureKeepsARefusalOfTrackingAndDropsAGrant(t *testing.T) {
 
 			require.NoError(t, err)
 			env.PerformEnqueuedJobs(t)
+			left, err := env.Unscoped.Contact.Query().Where(contact.ID(tc.contact)).Exist(t.Context())
+			require.NoError(t, err)
+			assert.False(t, left, "the Contact is gone")
 			stored := storedTracking(t, env, fixtures.OptlineID, tc.address)
 			assert.Equal(t, tc.kept, stored)
 		})

@@ -60,7 +60,7 @@ func TestExternalTopicsGet(t *testing.T) {
 	assert.Equal(t, testhelper.ETag(int64(read.Response.Revision)), read.ETag)
 }
 
-// The list holds the Workspace's Topics, kept or archived, and no other Workspace's.
+// The list holds the Workspace's Topics, kept or archived, oldest first, and no other Workspace's.
 func TestExternalTopicsList(t *testing.T) {
 	for name, tc := range map[string]struct {
 		archived bool
@@ -83,7 +83,7 @@ func TestExternalTopicsList(t *testing.T) {
 
 			require.NoError(t, err)
 			ids := lo.Map(list.Items, func(s externalapi.TopicResource, _ int) externalapi.EntityID { return s.ID })
-			assert.ElementsMatch(t, tc.want, ids)
+			assert.Equal(t, tc.want, ids)
 		})
 	}
 }
@@ -167,9 +167,12 @@ func TestExternalAnArchivedTopicsNameIsFree(t *testing.T) {
 	created, err := c.TopicsCreate(t.Context(), &externalapi.CreateTopicInput{Name: fixtures.TopicArchivedName}, externalapi.TopicsCreateParams{})
 
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.TopicArchivedName, created.Response.Name)
-	kept := topicNames(t, env, false)
-	assert.Contains(t, kept, fixtures.TopicArchivedName)
+	row := env.Unscoped.Topic.GetX(t.Context(), testhelper.Key(created.Response.ID))
+	assert.Equal(t, fixtures.TopicArchivedName, row.Name)
+	assert.Nil(t, row.ArchivedAt)
+	archived := env.Unscoped.Topic.GetX(t.Context(), fixtures.TopicArchivedID)
+	assert.NotEqual(t, archived.ID, row.ID, "a Topic of its own, not the archived one restored")
+	assert.NotNil(t, archived.ArchivedAt)
 }
 
 // The restore of an archived Topic is refused once another Topic has its name, naming the name.

@@ -21,7 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -70,9 +70,14 @@ func chatline(t *testing.T, opts ...testhelper.Option) whatsAppEnv {
 	}
 }
 
-// ingest is the address of a hook of the Instance.
-func (e whatsAppEnv) ingest(segments ...string) string {
-	return applink.At("/hooks", segments...).On(testhelper.Module[*config.Config](e.TestEnv).LinkOrigin())
+// ingest is the address of the hook of the Integration with the ingest key.
+func (e whatsAppEnv) ingest(key string) string {
+	return paths.HookEndpoint.Link(key).On(testhelper.Module[*config.Config](e.TestEnv).LinkOrigin())
+}
+
+// appIngest is the address of the hook of the Connection with the ingest key.
+func (e whatsAppEnv) appIngest(key string) string {
+	return paths.ConnectionHookEndpoint.Link(key).On(testhelper.Module[*config.Config](e.TestEnv).LinkOrigin())
 }
 
 // post delivers a webhook to the first Chatline number's hook, signed by the app. The builders write
@@ -85,7 +90,7 @@ func (e whatsAppEnv) post(t *testing.T, body string) int {
 // postToApp delivers a webhook of the app's own address.
 func (e whatsAppEnv) postToApp(t *testing.T, changes ...string) int {
 	t.Helper()
-	address := e.ingest("connections", chatAppKey)
+	address := e.appIngest(chatAppKey)
 	return e.PostMetaWebhook(t, address, testhelper.MetaAppSecret, chatBody(appWebhook(changes...))).Code
 }
 

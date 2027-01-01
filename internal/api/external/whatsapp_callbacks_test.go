@@ -45,7 +45,7 @@ func (e whatsAppEnv) writes() []testhelper.MetaRequest {
 func registered(t *testing.T, opts ...testhelper.Option) whatsAppEnv {
 	t.Helper()
 	env := chatline(t, opts...)
-	env.Meta.SetOwnAppCallback(env.ingest("connections", chatAppKey))
+	env.Meta.SetOwnAppCallback(env.appIngest(chatAppKey))
 	env.Meta.SetNumberCallback(chatFirstNumber, env.ingest(fixtures.IntegrationChatlineFirstSenderIngestKey))
 	env.Meta.SetNumberCallback(chatSecondNumber, env.ingest(fixtures.IntegrationChatlineSecondNumberIngestKey))
 	return env
@@ -89,7 +89,7 @@ func TestExternalWhatsAppRegisterWritesTheCallbacks(t *testing.T) {
 
 			app, fields, number := env.Meta.AppCallback(), env.Meta.AppFields(), env.Meta.NumberCallback(chatFirstNumber)
 			assert.Equal(t, siteapi.HookOwnershipOwned, ownership)
-			assert.Equal(t, env.ingest("connections", chatAppKey), app)
+			assert.Equal(t, env.appIngest(chatAppKey), app)
 			assert.ElementsMatch(t, []string{"messages", "user_preferences"}, fields)
 			assert.Equal(t, env.ingest(fixtures.IntegrationChatlineFirstSenderIngestKey), number)
 		})
@@ -174,7 +174,7 @@ func TestExternalWhatsAppAddsANumberBehindAForeignAppCallbackAsManual(t *testing
 	assert.Empty(t, written)
 	assert.Equal(t, foreignCallback, held)
 	assert.Equal(t, externalapi.CallbackSetupManual, cfg.CallbackSetup.Value)
-	assert.Equal(t, externalapi.NewOptString(env.ingest("connections", chatAppKey)), cfg.AccountCallback.Value.URL)
+	assert.Equal(t, externalapi.NewOptString(env.appIngest(chatAppKey)), cfg.AccountCallback.Value.URL)
 	assert.Equal(t, externalapi.NewOptString("fixture-verify-token"), cfg.AccountCallback.Value.VerifyToken)
 	assert.NotEmpty(t, cfg.VerifyToken.Value)
 	assert.NotEmpty(t, row.HookURL)
@@ -232,7 +232,7 @@ func TestExternalWhatsAppADeletedConnectionReleasesOnlyItsOwnAppCallback(t *test
 		holder func(whatsAppEnv) string
 		left   string
 	}{
-		"its own":   {holder: func(e whatsAppEnv) string { return e.ingest("connections", "omik_test_chatline_unused_app") }},
+		"its own":   {holder: func(e whatsAppEnv) string { return e.appIngest("omik_test_chatline_unused_app") }},
 		"another's": {holder: func(whatsAppEnv) string { return foreignCallback }, left: foreignCallback},
 	} {
 		t.Run(name, func(t *testing.T) {
