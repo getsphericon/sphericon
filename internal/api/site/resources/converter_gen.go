@@ -153,6 +153,7 @@ import (
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	trackinghost "github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	unsubscribevia "github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
+	visitorretention "github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 	warehousefeedstate "github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	webhookattemptorigin "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	webhookattemptoutcome "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
@@ -659,10 +660,11 @@ func (c *ConverterImpl) AnalyticsEventActionsToResources(source []analyticsrepor
 	}
 	return siteapiSiteAnalyticsEventActionList
 }
-func (c *ConverterImpl) AnalyticsEventsPage(source pagination.Page[analyticsreport.EventAction]) *site.SiteAnalyticsEvents {
+func (c *ConverterImpl) AnalyticsEventsToResource(source analyticsreport.EventsReport) site.SiteAnalyticsEvents {
 	var siteapiSiteAnalyticsEvents site.SiteAnalyticsEvents
-	siteapiSiteAnalyticsEvents.Actions = c.AnalyticsEventActionsToResources(source.Items)
-	return &siteapiSiteAnalyticsEvents
+	siteapiSiteAnalyticsEvents.Actions = c.AnalyticsEventActionsToResources(source.Actions)
+	siteapiSiteAnalyticsEvents.VisitorsDeletedUpTo = nilTimestamp(source.VisitorsDeletedUpTo)
+	return siteapiSiteAnalyticsEvents
 }
 func (c *ConverterImpl) AnalyticsLinksToResources(source []analyticsreport.LinkClicks) []site.SiteAnalyticsLink {
 	var siteapiSiteAnalyticsLinkList []site.SiteAnalyticsLink
@@ -750,6 +752,7 @@ func (c *ConverterImpl) AnalyticsResultToResource(source *analyticsreport.Result
 		for j := 0; j < len((*source).Channels); j++ {
 			siteapiSiteAnalyticsResult.Channels[j] = c.analyticsreportResultChannelToSiteapiSiteAnalyticsResultChannel((*source).Channels[j])
 		}
+		siteapiSiteAnalyticsResult.VisitorsDeletedUpTo = nilTimestamp((*source).VisitorsDeletedUpTo)
 		pSiteapiSiteAnalyticsResult = &siteapiSiteAnalyticsResult
 	}
 	return pSiteapiSiteAnalyticsResult
@@ -2700,6 +2703,7 @@ func (c *ConverterImpl) CampaignReportToResource(source *analyticsreport.Campaig
 			siteapiSiteCampaignReport.OtherCurrencyOrders[j] = c.ordersCurrencyOrdersToSiteapiSiteOrdersInCurrency((*source).OtherCurrencyOrders[j])
 		}
 		siteapiSiteCampaignReport.AllVisitsRead = (*source).AllVisitsRead
+		siteapiSiteCampaignReport.VisitorsDeletedUpTo = nilTimestamp((*source).VisitorsDeletedUpTo)
 		pSiteapiSiteCampaignReport = &siteapiSiteCampaignReport
 	}
 	return pSiteapiSiteCampaignReport
@@ -11010,6 +11014,32 @@ func (c *ConverterImpl) VerifyEmailResultToResource(source VerifyEmailLanding) s
 	var siteapiSiteVerifyEmailResult site.SiteVerifyEmailResult
 	siteapiSiteVerifyEmailResult.LandingWorkspaceID = nilEntityID(source.WorkspaceID)
 	return siteapiSiteVerifyEmailResult
+}
+func (c *ConverterImpl) VisitorRetentionPeriodToResource(source visitorretention.Period) site.VisitorRetention {
+	var siteapiVisitorRetention site.VisitorRetention
+	switch source {
+	case visitorretention.OneMonth:
+		siteapiVisitorRetention = site.VisitorRetention1m
+	case visitorretention.SixMonths:
+		siteapiVisitorRetention = site.VisitorRetention6m
+	case visitorretention.ThirteenMonths:
+		siteapiVisitorRetention = site.VisitorRetention13m
+	case visitorretention.ThreeMonths:
+		siteapiVisitorRetention = site.VisitorRetention3m
+	case visitorretention.TwentyFiveMonths:
+		siteapiVisitorRetention = site.VisitorRetention25m
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiVisitorRetention
+}
+func (c *ConverterImpl) VisitorRetentionToResource(source *ent.Workspace) site.SiteVisitorRetentionResource {
+	var siteapiSiteVisitorRetentionResource site.SiteVisitorRetentionResource
+	if source != nil {
+		siteapiSiteVisitorRetentionResource.VisitorRetention = visitorRetentionOf(c, source)
+		siteapiSiteVisitorRetentionResource.Revision = revision((*source).Revision)
+	}
+	return siteapiSiteVisitorRetentionResource
 }
 func (c *ConverterImpl) VisitorToExport(source *ent.Visitor) site.ContactExportVisitor {
 	var siteapiContactExportVisitor site.ContactExportVisitor

@@ -94,6 +94,7 @@ import (
 	trackingcall "github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	trackingconsent "github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	trackingdecision "github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	visitorretention "github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 	warehousefeedstate "github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	webhookattemptoutcome "github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	whatsappmessage "github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
@@ -3370,6 +3371,32 @@ func (c *InputsImpl) VerifyEmailLink(source *site.SiteVerifyEmailInput) signup.V
 		signupVerifyEmailLinkInput.SignupItems = c.SignupAnswers((*source).SignupItems)
 	}
 	return signupVerifyEmailLinkInput
+}
+func (c *InputsImpl) VisitorRetentionIn(source site.VisitorRetention) visitorretention.Period {
+	var visitorretentionPeriod visitorretention.Period
+	switch source {
+	case site.VisitorRetention13m:
+		visitorretentionPeriod = visitorretention.ThirteenMonths
+	case site.VisitorRetention1m:
+		visitorretentionPeriod = visitorretention.OneMonth
+	case site.VisitorRetention25m:
+		visitorretentionPeriod = visitorretention.TwentyFiveMonths
+	case site.VisitorRetention3m:
+		visitorretentionPeriod = visitorretention.ThreeMonths
+	case site.VisitorRetention6m:
+		visitorretentionPeriod = visitorretention.SixMonths
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return visitorretentionPeriod
+}
+func (c *InputsImpl) VisitorRetentionSet(source *site.SiteSetVisitorRetentionInput) workspaceview.SetVisitorRetentionInput {
+	var workspaceviewSetVisitorRetentionInput workspaceview.SetVisitorRetentionInput
+	if source != nil {
+		workspaceviewSetVisitorRetentionInput.Revision = noRevision((*source).Revision)
+		workspaceviewSetVisitorRetentionInput.VisitorRetention = c.VisitorRetentionIn((*source).VisitorRetention)
+	}
+	return workspaceviewSetVisitorRetentionInput
 }
 func (c *InputsImpl) WaitStepIn(source site.WaitStepInput) automationstep.Wait {
 	var automationstepWait automationstep.Wait

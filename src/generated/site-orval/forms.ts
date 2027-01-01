@@ -8782,7 +8782,8 @@ export type SiteAnalyticsEventAction = zod.input<typeof SiteAnalyticsEventAction
 export type SiteAnalyticsEventActionOutput = zod.output<typeof SiteAnalyticsEventAction>;
 
 export const SiteAnalyticsEvents = zod.object({
-  "actions": zod.array(SiteAnalyticsEventAction).describe('One row per action')
+  "actions": zod.array(SiteAnalyticsEventAction).describe('One row per action'),
+  "visitorsDeletedUpTo": zod.union([Timestamp,zod.null()]).describe('Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it: the\ncounts are without their Events there. Null when nothing is missing.')
 }).describe('The Events report: each action in the range, most frequent first. Machine opens and\nclicks are left out.');
 
 export type SiteAnalyticsEvents = zod.input<typeof SiteAnalyticsEvents>;
@@ -8896,7 +8897,8 @@ export const SiteAnalyticsResult = zod.object({
   "current": SiteAnalyticsResultCounts,
   "previous": SiteAnalyticsResultCounts.describe('As many Report days just before it'),
   "series": zod.array(SiteAnalyticsResultCounts).describe('One point per step of the current period, oldest first, zero-filled'),
-  "channels": zod.array(SiteAnalyticsResultChannel).describe('A row per Channel of the Channels table, and per Channel with a credited Event. Their\ncredited counts add up to `credited`.')
+  "channels": zod.array(SiteAnalyticsResultChannel).describe('A row per Channel of the Channels table, and per Channel with a credited Event. Their\ncredited counts add up to `credited`.'),
+  "visitorsDeletedUpTo": zod.union([Timestamp,zod.null()]).describe('Up to when the Visitors nobody identified were deleted (ADR 0215), when the period or the one before it\nstarts before it: the totals are without their Events there. Null when nothing is missing.')
 }).describe('One Result of the Workspace\'s list over a period and over the one before it (ADR 0404)');
 
 export type SiteAnalyticsResult = zod.input<typeof SiteAnalyticsResult>;
@@ -9644,7 +9646,8 @@ export const SiteCampaignReport = zod.object({
   "total": SiteCampaignFigures.describe('All the rows of every page together, each Order once'),
   "overlappingCampaigns": zod.int().describe('How many campaigns more than one origin holds spend of for one day'),
   "otherCurrencyOrders": zod.array(SiteOrdersInCurrency).describe('Orders placed in the period in another currency, which are in no figure'),
-  "allVisitsRead": zod.boolean().describe('False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most visited of\nthem have a row then, and no campaign is told to have no visits')
+  "allVisitsRead": zod.boolean().describe('False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most visited of\nthem have a row then, and no campaign is told to have no visits'),
+  "visitorsDeletedUpTo": zod.union([Timestamp,zod.null()]).describe('Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it: a\ncampaign only they came by has no row then, or is told to have no visits. Null when nothing is missing.')
 }).describe('What each campaign cost and brought (ADR 0427): an Order belongs to the last Source before it that is\nnot direct, within the Ad window. It is apart from the revenue credited to messages: an Order may stand\nin both, and the two are never added up. The rows are the two of no campaign, when anything\ncame to them, then the campaigns, the most spent first.');
 
 export type SiteCampaignReport = zod.input<typeof SiteCampaignReport>;
@@ -13696,6 +13699,19 @@ export const SiteSetVerifiedAddressRuleInput = zod.object({
 export type SiteSetVerifiedAddressRuleInput = zod.input<typeof SiteSetVerifiedAddressRuleInput>;
 export type SiteSetVerifiedAddressRuleInputOutput = zod.output<typeof SiteSetVerifiedAddressRuleInput>;
 
+export const VisitorRetention = zod.enum(['1m', '3m', '6m', '13m', '25m']).describe('How long after its last visit a Visitor nobody identified is kept, in calendar months (ADR 0215)');
+
+export type VisitorRetention = zod.input<typeof VisitorRetention>;
+export type VisitorRetentionOutput = zod.output<typeof VisitorRetention>;
+
+export const SiteSetVisitorRetentionInput = zod.object({
+  "visitorRetention": VisitorRetention,
+  "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored')
+}).describe('Set how long the Workspace keeps a Visitor nobody identified (ADR 0215)');
+
+export type SiteSetVisitorRetentionInput = zod.input<typeof SiteSetVisitorRetentionInput>;
+export type SiteSetVisitorRetentionInputOutput = zod.output<typeof SiteSetVisitorRetentionInput>;
+
 export const siteSettleAdSpendOverlapInputPlacesMin = 1;
 export const siteSettleAdSpendOverlapInputPlacesMax = 50;
 
@@ -14901,6 +14917,21 @@ export const SiteVerifyEmailResult = zod.object({
 
 export type SiteVerifyEmailResult = zod.input<typeof SiteVerifyEmailResult>;
 export type SiteVerifyEmailResultOutput = zod.output<typeof SiteVerifyEmailResult>;
+
+export const SiteVisitorRetentionPreview = zod.object({
+  "visitors": zod.int().describe('Visitors with no contact last seen longer ago than the period asked for')
+}).describe('What a period would delete (ADR 0215)');
+
+export type SiteVisitorRetentionPreview = zod.input<typeof SiteVisitorRetentionPreview>;
+export type SiteVisitorRetentionPreviewOutput = zod.output<typeof SiteVisitorRetentionPreview>;
+
+export const SiteVisitorRetentionResource = zod.object({
+  "visitorRetention": VisitorRetention.describe('A Visitor with no contact last seen longer ago than this is deleted with its events by the next daily\nrun; `13m` until an Owner or Admin sets another'),
+  "revision": Revision.describe('The Workspace\'s revision this answer shows (ADR 0119): a change of the period may carry it, and it is ignored (ADR 0205)')
+}).describe('How long the Workspace keeps a Visitor nobody identified (ADR 0215)');
+
+export type SiteVisitorRetentionResource = zod.input<typeof SiteVisitorRetentionResource>;
+export type SiteVisitorRetentionResourceOutput = zod.output<typeof SiteVisitorRetentionResource>;
 
 export const SiteWarehouseFeedState = zod.enum(['running', 'paused']).describe('Whether a Warehouse feed loads: `paused` when a Member paused it, and while its Connection is paused.');
 
@@ -22169,6 +22200,44 @@ export const SiteWorkspacesSetVerifiedAddressRuleParams = zod.object({
 export const SiteWorkspacesSetVerifiedAddressRuleBody = SiteSetVerifiedAddressRuleInput
 
 export const SiteWorkspacesSetVerifiedAddressRuleResponse = SiteVerifiedAddressRuleResource
+
+
+/**
+ * Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.
+ */
+export const SiteWorkspacesGetVisitorRetentionParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWorkspacesGetVisitorRetentionResponse = SiteVisitorRetentionResource
+
+
+/**
+ * Set how long the Workspace keeps a Visitor nobody identified (Owner and Admin, ADR 0215). The next daily
+ * run deletes what is past a shorter period, and a longer one brings nothing back. A change is recorded
+ * as an Audit entry.
+ */
+export const SiteWorkspacesSetVisitorRetentionParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWorkspacesSetVisitorRetentionBody = SiteSetVisitorRetentionInput
+
+export const SiteWorkspacesSetVisitorRetentionResponse = SiteVisitorRetentionResource
+
+
+/**
+ * Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215)
+ */
+export const SiteWorkspacesPreviewVisitorRetentionParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteWorkspacesPreviewVisitorRetentionQueryParams = zod.object({
+  "visitorRetention": VisitorRetention.describe('The period to count by')
+})
+
+export const SiteWorkspacesPreviewVisitorRetentionResponse = SiteVisitorRetentionPreview
 
 
 /**

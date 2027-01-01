@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
@@ -193,6 +194,36 @@ func (h *Handlers) SiteWorkspacesSetExcludedReferrers(ctx context.Context, req *
 		return nil, err
 	}
 	return new(mapper.ExcludedReferrersToResource(v.Summary.Workspace)), nil
+}
+
+// SiteWorkspacesGetVisitorRetention reads how long the Workspace keeps a Visitor nobody identified (every
+// member, ADR 0215).
+func (h *Handlers) SiteWorkspacesGetVisitorRetention(ctx context.Context, _ siteapi.SiteWorkspacesGetVisitorRetentionParams) (*siteapi.SiteVisitorRetentionResource, error) {
+	w, err := callerWorkspace(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.VisitorRetentionToResource(w)), nil
+}
+
+// SiteWorkspacesSetVisitorRetention sets how long the Workspace keeps a Visitor nobody identified
+// (Permission workspace:update, ADR 0215).
+func (h *Handlers) SiteWorkspacesSetVisitorRetention(ctx context.Context, req *siteapi.SiteSetVisitorRetentionInput, _ siteapi.SiteWorkspacesSetVisitorRetentionParams) (*siteapi.SiteVisitorRetentionResource, error) {
+	v, err := h.WorkspaceView.SetVisitorRetention(ctx, workspaceScope(ctx), callerOf(ctx), inputs.VisitorRetentionSet(req))
+	if err != nil {
+		return nil, err
+	}
+	return new(mapper.VisitorRetentionToResource(v.Summary.Workspace)), nil
+}
+
+// SiteWorkspacesPreviewVisitorRetention counts the Visitors that are past a period (Permission
+// workspace:update, ADR 0215).
+func (h *Handlers) SiteWorkspacesPreviewVisitorRetention(ctx context.Context, params siteapi.SiteWorkspacesPreviewVisitorRetentionParams) (*siteapi.SiteVisitorRetentionPreview, error) {
+	n, err := h.VisitorRetention.Past(ctx, workspaceScope(ctx), inputs.VisitorRetentionIn(params.VisitorRetention))
+	if err != nil {
+		return nil, err
+	}
+	return &siteapi.SiteVisitorRetentionPreview{Visitors: narrow.Int32(n)}, nil
 }
 
 // SiteWorkspaceDeletionsList lists the Workspaces in their deletion window where the caller's Role

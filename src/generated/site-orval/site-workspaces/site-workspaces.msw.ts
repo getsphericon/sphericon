@@ -45,7 +45,8 @@ import {
   getSiteWorkspaceOrganizationMock,
   getSiteWorkspaceResourceMock,
   getTimeZoneNameMock,
-  getTimestampMock
+  getTimestampMock,
+  getVisitorRetentionMock
 } from '../factories/index.faker.ts';
 
 import type {
@@ -68,12 +69,15 @@ import type {
   SiteSetLinkIdentityInput,
   SiteSetTrackerConsentInput,
   SiteSetVerifiedAddressRuleInput,
+  SiteSetVisitorRetentionInput,
   SiteTrackerConsentResource,
   SiteUpdateConfirmationEmailInput,
   SiteUpdateControlGroupInput,
   SiteUpdateRevenueSettingsInput,
   SiteUpdateWorkspaceInput,
   SiteVerifiedAddressRuleResource,
+  SiteVisitorRetentionPreview,
+  SiteVisitorRetentionResource,
   SiteWorkspaceResource,
   SiteWorkspaceUpdateResult
 } from '../models.ts';
@@ -140,6 +144,12 @@ export const getSiteWorkspacesSetTrackerConsentResponseMock = (overrideResponse:
 export const getSiteWorkspacesGetVerifiedAddressRuleResponseMock = (overrideResponse: Partial<Extract<SiteVerifiedAddressRuleResource, object>> = {}): SiteVerifiedAddressRuleResource => ({requireVerifiedAddress: faker.datatype.boolean(), heldBackAt: faker.helpers.arrayElement([getTimestampMock(),null,]), revision: getRevisionMock(), ...overrideResponse})
 
 export const getSiteWorkspacesSetVerifiedAddressRuleResponseMock = (overrideResponse: Partial<Extract<SiteVerifiedAddressRuleResource, object>> = {}): SiteVerifiedAddressRuleResource => ({requireVerifiedAddress: faker.datatype.boolean(), heldBackAt: faker.helpers.arrayElement([getTimestampMock(),null,]), revision: getRevisionMock(), ...overrideResponse})
+
+export const getSiteWorkspacesGetVisitorRetentionResponseMock = (overrideResponse: Partial<Extract<SiteVisitorRetentionResource, object>> = {}): SiteVisitorRetentionResource => ({visitorRetention: getVisitorRetentionMock(), revision: getRevisionMock(), ...overrideResponse})
+
+export const getSiteWorkspacesSetVisitorRetentionResponseMock = (overrideResponse: Partial<Extract<SiteVisitorRetentionResource, object>> = {}): SiteVisitorRetentionResource => ({visitorRetention: getVisitorRetentionMock(), revision: getRevisionMock(), ...overrideResponse})
+
+export const getSiteWorkspacesPreviewVisitorRetentionResponseMock = (overrideResponse: Partial<Extract<SiteVisitorRetentionPreview, object>> = {}): SiteVisitorRetentionPreview => ({visitors: faker.number.int(), ...overrideResponse})
 
 
 export const getSiteWorkspaceDeletionsListMockHandler = (overrideResponse?: SiteDeletedWorkspaceResource[] | ((info: Parameters<HttpResponseResolver>[0]) => Promise<SiteDeletedWorkspaceResource[]> | SiteDeletedWorkspaceResource[]), options?: RequestHandlerOptions) => {
@@ -511,6 +521,42 @@ export const getSiteWorkspacesSetVerifiedAddressRuleMockHandler = (overrideRespo
       })
   }, options)
 }
+
+export const getSiteWorkspacesGetVisitorRetentionMockHandler = (overrideResponse?: SiteVisitorRetentionResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteVisitorRetentionResource> | SiteVisitorRetentionResource), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/visitor-retention', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteWorkspacesGetVisitorRetentionResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteWorkspacesSetVisitorRetentionMockHandler = (overrideResponse?: SiteVisitorRetentionResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetVisitorRetentionInput>>[0]) => Promise<SiteVisitorRetentionResource> | SiteVisitorRetentionResource), options?: RequestHandlerOptions) => {
+  return http.put<{ workspaceId: string }, SiteSetVisitorRetentionInput>('*/ui/workspaces/:workspaceId/visitor-retention', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }, SiteSetVisitorRetentionInput>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteWorkspacesSetVisitorRetentionResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
+
+export const getSiteWorkspacesPreviewVisitorRetentionMockHandler = (overrideResponse?: SiteVisitorRetentionPreview | ((info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => Promise<SiteVisitorRetentionPreview> | SiteVisitorRetentionPreview), options?: RequestHandlerOptions) => {
+  return http.get<{ workspaceId: string }>('*/ui/workspaces/:workspaceId/visitor-retention-preview', async (info: Parameters<HttpResponseResolver<{ workspaceId: string }>>[0]) => {
+
+
+    return HttpResponse.json(overrideResponse !== undefined
+    ? (typeof overrideResponse === "function" ? await overrideResponse(info) : overrideResponse)
+    : getSiteWorkspacesPreviewVisitorRetentionResponseMock(),
+      { status: 200
+      })
+  }, options)
+}
 export const getSiteWorkspacesMock = () => [
   getSiteWorkspaceDeletionsListMockHandler(),
   getSiteWorkspaceDeletionsRestoreMockHandler(),
@@ -542,5 +588,8 @@ export const getSiteWorkspacesMock = () => [
   getSiteWorkspacesGetTrackerConsentMockHandler(),
   getSiteWorkspacesSetTrackerConsentMockHandler(),
   getSiteWorkspacesGetVerifiedAddressRuleMockHandler(),
-  getSiteWorkspacesSetVerifiedAddressRuleMockHandler()
+  getSiteWorkspacesSetVerifiedAddressRuleMockHandler(),
+  getSiteWorkspacesGetVisitorRetentionMockHandler(),
+  getSiteWorkspacesSetVisitorRetentionMockHandler(),
+  getSiteWorkspacesPreviewVisitorRetentionMockHandler()
 ]

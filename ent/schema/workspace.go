@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 )
 
 type Workspace struct {
@@ -149,6 +150,13 @@ func (Workspace) Fields() []ent.Field {
 			Optional().
 			Nillable().
 			Positive(),
+		// How long a Visitor nobody identified is kept after it was last seen (ADR 0215), null until the
+		// Workspace sets a period (workspaces.VisitorRetention reads it).
+		field.Enum("visitor_retention").
+			GoType(visitorretention.Period("")).
+			Annotations(Attribute(reasonSetting)).
+			Optional().
+			Nillable(),
 		// The Send cap (ADR 0067): the most messages the Workspace may send per rolling 24 hours,
 		// across all its Integrations, as a Staff member set it. NULL: no Send cap. It applies only
 		// on an Instance that has Send caps (the send path is built with them); elsewhere a stored

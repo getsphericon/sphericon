@@ -80,5 +80,10 @@ func (Visitor) Indexes() []ent.Index {
 			Annotations(entsql.IndexNullsNotDistinct()).
 			StorageKey(visitornamespace.VisitorIndex),
 		index.Fields("workspace_id", "contact_id"),
+		// The Visitors nobody identified by when they were last seen: those the Workspace keeps no
+		// longer (ADR 0215).
+		index.Fields("workspace_id", "last_seen_at").
+			StorageKey("visitors_unidentified_last_seen_at").
+			Annotations(entsql.IndexWhere("contact_id IS NULL")),
 	}
 }

@@ -17,9 +17,9 @@ import (
 
 func eventActions(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period) []analyticsreport.EventAction {
 	t.Helper()
-	rows, err := newReport(env, env.FixturesNow).Events(t.Context(), scoped.New(env.DB, ws), p)
+	report, err := newReport(env, env.FixturesNow).Events(t.Context(), scoped.New(env.DB, ws), p)
 	require.NoError(t, err)
-	return rows
+	return report.Actions
 }
 
 func actionRow(t *testing.T, rows []analyticsreport.EventAction, action string) analyticsreport.EventAction {

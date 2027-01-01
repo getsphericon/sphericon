@@ -1183,3 +1183,14 @@
   workspace_id: 4790000
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Passerby: the chat of a Visitor past the period (visitors.yml).
+- id: 453600 # fixture: BindingPasserbyLongAgo
+  integration_id: 453600
+  channel: telegram
+  destination: '453600'
+  chat_id: '453600'
+  visitor_id: 453601
+  bound_at: '{{daysAgo 500}}'
+  workspace_id: 453600
+  created_at: '{{daysAgo 500}}'
+  updated_at: '{{daysAgo 500}}'

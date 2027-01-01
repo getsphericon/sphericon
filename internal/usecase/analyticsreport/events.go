@@ -22,12 +22,27 @@ type EventAction struct {
 	LastAt   time.Time `sql:"last_at"`
 }
 
+// EventsReport is the Events report.
+type EventsReport struct {
+	Actions []EventAction
+	// VisitorsDeletedUpTo is set when the window reaches back before it: the counts miss the Events of the
+	// Visitors nobody identified deleted up to then (ADR 0215).
+	VisitorsDeletedUpTo *time.Time
+}
+
 // Events groups the Events of the window by action, most frequent first. The System events of
 // every Channel (`email.*`, `telegram.*`, `sms.*`) and customer-tracked ones are all listed;
 // machine opens and clicks are left out (ADR 0053). An Event is placed at its `occurred_at`
 // (ADR 0044), so backfilled history lands on the day it happened.
-func (m *UseCase) Events(ctx context.Context, s *scoped.Scoped, p reportday.Period) ([]EventAction, error) {
-	return readOver(ctx, m, s, p, eventsIn)
+func (m *UseCase) Events(ctx context.Context, s *scoped.Scoped, p reportday.Period) (EventsReport, error) {
+	return readOver(ctx, m, s, p, func(ctx context.Context, s *scoped.Scoped, days reportday.Window) (EventsReport, error) {
+		missing, err := m.visitorsDeletedUpTo(ctx, s, days)
+		if err != nil {
+			return EventsReport{}, err
+		}
+		actions, err := eventsIn(ctx, s, days)
+		return EventsReport{Actions: actions, VisitorsDeletedUpTo: missing}, err
+	})
 }
 
 func eventsIn(ctx context.Context, s *scoped.Scoped, days reportday.Window) ([]EventAction, error) {

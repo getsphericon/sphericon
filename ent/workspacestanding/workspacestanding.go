@@ -28,6 +28,8 @@ const (
 	FieldAbuseWarningNotifiedAt = "abuse_warning_notified_at"
 	// FieldAbuseFreezeNotifiedAt holds the string denoting the abuse_freeze_notified_at field in the database.
 	FieldAbuseFreezeNotifiedAt = "abuse_freeze_notified_at"
+	// FieldVisitorsDeletedUpTo holds the string denoting the visitors_deleted_up_to field in the database.
+	FieldVisitorsDeletedUpTo = "visitors_deleted_up_to"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// Table holds the table name of the workspacestanding in the database.
@@ -51,6 +53,7 @@ var Columns = []string{
 	FieldSetupCompletedAt,
 	FieldAbuseWarningNotifiedAt,
 	FieldAbuseFreezeNotifiedAt,
+	FieldVisitorsDeletedUpTo,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -115,6 +118,11 @@ func ByAbuseWarningNotifiedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByAbuseFreezeNotifiedAt orders the results by the abuse_freeze_notified_at field.
 func ByAbuseFreezeNotifiedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAbuseFreezeNotifiedAt, opts...).ToFunc()
+}
+
+// ByVisitorsDeletedUpTo orders the results by the visitors_deleted_up_to field.
+func ByVisitorsDeletedUpTo(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVisitorsDeletedUpTo, opts...).ToFunc()
 }
 
 // ByWorkspaceField orders the results by workspace field.

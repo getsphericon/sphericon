@@ -208,6 +208,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/usecase/userdeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/visitoridentification"
+	"github.com/getsphericon/sphericon/internal/usecase/visitorretention"
 	"github.com/getsphericon/sphericon/internal/usecase/webhookendpointediting"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
@@ -351,14 +352,15 @@ func (p *riverPool) Shutdown() {
 	cleanup.Close(p, "the job queue pool")
 }
 
-// JobRegistrations is every job the Instance works: the core's, the Instance's ticks and the
-// Edition's.
+// JobRegistrations is every job the Instance works: the core's, the Instance's ticks, the
+// Visitor retention's and the Edition's.
 type JobRegistrations []jobextension.Registration
 
 // addedJobs are the jobs the runner is handed beside the core's.
 func addedJobs(i do.Injector) []jobextension.Registration {
 	return slices.Concat(
 		jobs.InstanceRegistrations(do.MustInvoke[*instancestates.Releases](i), do.MustInvoke[*instancestates.Telemetry](i)),
+		jobs.VisitorRetentionRegistrations(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[*workspaces.Module](i), do.MustInvoke[*visitorretention.UseCase](i), do.MustInvoke[Clock](i)),
 		do.MustInvoke[EditionParts](i).Jobs)
 }
 
@@ -1654,6 +1656,10 @@ var usecasePackage = do.Package(
 			Erasure:            do.MustInvoke[*contacterasure.UseCase](i),
 		}, do.MustInvoke[*throttle.Attempts](i).For(throttle.KindLogin), do.MustInvoke[*credentials.Hasher](i), do.MustInvoke[Clock](i)), nil
 	}),
+	// The deletion of the Visitors nobody identified (a use case, ADR 0215): the daily job runs it.
+	do.Lazy(func(i do.Injector) (*visitorretention.UseCase, error) {
+		return visitorretention.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*workspaces.Module](i), visitorretention.DefaultBatch, do.MustInvoke[Clock](i)), nil
+	}),
 	// The prune of Unverified Users (a use case, ADR 0030, ADR 0231): the daily job deletes them
 	// after their Contacts' Erasure.
 	do.Lazy(func(i do.Injector) (*unverifieduserprune.UseCase, error) {
@@ -1854,6 +1860,7 @@ var usecasePackage = do.Package(
 			Broadcasts: do.MustInvoke[*broadcasts.Module](i), Automations: do.MustInvoke[*automations.Module](i),
 			Revenues: do.MustInvoke[*orders.Revenues](i), Results: do.MustInvoke[*workspaceresults.Module](i),
 			Bus: do.MustInvoke[*events.Bus](i), Spend: do.MustInvoke[*adspend.Module](i), Sources: do.MustInvoke[*contactsources.Module](i),
+			Workspaces: do.MustInvoke[*workspaces.Module](i),
 		}, do.MustInvoke[Clock](i)), nil
 	}),
 )
@@ -2122,6 +2129,7 @@ func siteDeps(i do.Injector) (*apisite.Deps, error) {
 
 		Shared:               do.MustInvoke[apisurface.Shared](i),
 		PreferencePage:       do.MustInvoke[*unsubscriberecording.PreferencePage](i),
+		VisitorRetention:     do.MustInvoke[*visitorretention.UseCase](i),
 		Links:                do.MustInvoke[*users.Links](i),
 		SignupSurvey:         do.MustInvoke[*signupsurveyresponses.Module](i),
 		Holds:                do.MustInvoke[*holds.Holds](i),

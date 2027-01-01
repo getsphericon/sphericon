@@ -4703,6 +4703,15 @@ func (UnimplementedHandler) SiteWorkspacesGetVerifiedAddressRule(ctx context.Con
 	return r, ht.ErrNotImplemented
 }
 
+// SiteWorkspacesGetVisitorRetention implements SiteWorkspaces_getVisitorRetention operation.
+//
+// Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.
+//
+// GET /workspaces/{workspaceId}/visitor-retention
+func (UnimplementedHandler) SiteWorkspacesGetVisitorRetention(ctx context.Context, params SiteWorkspacesGetVisitorRetentionParams) (r *SiteVisitorRetentionResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
 // SiteWorkspacesLiftSecondFactorRequirement implements SiteWorkspaces_liftSecondFactorRequirement operation.
 //
 // Switch the Two-factor requirement off (owner and admin only). It is the one operation a User
@@ -4721,6 +4730,15 @@ func (UnimplementedHandler) SiteWorkspacesLiftSecondFactorRequirement(ctx contex
 //
 // GET /workspaces
 func (UnimplementedHandler) SiteWorkspacesList(ctx context.Context) (r []SiteWorkspaceResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWorkspacesPreviewVisitorRetention implements SiteWorkspaces_previewVisitorRetention operation.
+//
+// Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215).
+//
+// GET /workspaces/{workspaceId}/visitor-retention-preview
+func (UnimplementedHandler) SiteWorkspacesPreviewVisitorRetention(ctx context.Context, params SiteWorkspacesPreviewVisitorRetentionParams) (r *SiteVisitorRetentionPreview, _ error) {
 	return r, ht.ErrNotImplemented
 }
 
@@ -4814,6 +4832,17 @@ func (UnimplementedHandler) SiteWorkspacesSetTrackerConsent(ctx context.Context,
 //
 // PUT /workspaces/{workspaceId}/verified-address-rule
 func (UnimplementedHandler) SiteWorkspacesSetVerifiedAddressRule(ctx context.Context, req *SiteSetVerifiedAddressRuleInput, params SiteWorkspacesSetVerifiedAddressRuleParams) (r *SiteVerifiedAddressRuleResource, _ error) {
+	return r, ht.ErrNotImplemented
+}
+
+// SiteWorkspacesSetVisitorRetention implements SiteWorkspaces_setVisitorRetention operation.
+//
+// Set how long the Workspace keeps a Visitor nobody identified (Owner and Admin, ADR 0215). The next
+// daily run deletes what is past a shorter period, and a longer one brings nothing back. A change is
+// recorded as an Audit entry.
+//
+// PUT /workspaces/{workspaceId}/visitor-retention
+func (UnimplementedHandler) SiteWorkspacesSetVisitorRetention(ctx context.Context, req *SiteSetVisitorRetentionInput, params SiteWorkspacesSetVisitorRetentionParams) (r *SiteVisitorRetentionResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

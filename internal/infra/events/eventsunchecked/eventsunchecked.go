@@ -2,8 +2,9 @@
 // customer-tracked Events and anonymizing its system Events. It is a step of a Contact's Erasure
 // (ADR 0021), which harms a live Contact when it runs alone: the use case
 // internal/usecase/contacterasure runs each owner's step in its order, in the one transaction of
-// the Erasure. It also holds the deletion of the opens and clicks a refusal's reach-back takes
-// back. Only a use case may
+// the Erasure. The deletion of the Visitors nobody identified runs the same step for their Events
+// (ADR 0215, internal/usecase/visitorretention). It also holds the deletion of the opens and clicks a
+// refusal's reach-back takes back. Only a use case may
 // import this one, or an unchecked operation of orchestration that only a use case imports in
 // turn, the reach-back (ADR 0110). The events module does not import it.
 package eventsunchecked
@@ -31,8 +32,9 @@ import (
 // bind-parameter limit.
 const eraseChunk = 10_000
 
-// Module holds the Events steps of the operations that remove Events: a Contact's Erasure and a
-// refusal's reach-back. It holds nothing: every call takes the scope of its caller's transaction.
+// Module holds the Events steps of the operations that remove Events: a Contact's Erasure, the deletion of
+// the Visitors nobody identified and a refusal's reach-back. It holds nothing: every call
+// takes the scope of its caller's transaction.
 type Module struct{ registry *events.Registry }
 
 // New builds the module over the registry that says which Events an Erasure keeps.

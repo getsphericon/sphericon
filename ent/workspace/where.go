@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 )
 
 // ID filters vertices based on their ID field.
@@ -2116,6 +2117,46 @@ func AdWindowDaysIsNil() predicate.Workspace {
 // AdWindowDaysNotNil applies the NotNil predicate on the "ad_window_days" field.
 func AdWindowDaysNotNil() predicate.Workspace {
 	return predicate.Workspace(sql.FieldNotNull(FieldAdWindowDays))
+}
+
+// VisitorRetentionEQ applies the EQ predicate on the "visitor_retention" field.
+func VisitorRetentionEQ(v visitorretention.Period) predicate.Workspace {
+	vc := v
+	return predicate.Workspace(sql.FieldEQ(FieldVisitorRetention, vc))
+}
+
+// VisitorRetentionNEQ applies the NEQ predicate on the "visitor_retention" field.
+func VisitorRetentionNEQ(v visitorretention.Period) predicate.Workspace {
+	vc := v
+	return predicate.Workspace(sql.FieldNEQ(FieldVisitorRetention, vc))
+}
+
+// VisitorRetentionIn applies the In predicate on the "visitor_retention" field.
+func VisitorRetentionIn(vs ...visitorretention.Period) predicate.Workspace {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Workspace(sql.FieldIn(FieldVisitorRetention, v...))
+}
+
+// VisitorRetentionNotIn applies the NotIn predicate on the "visitor_retention" field.
+func VisitorRetentionNotIn(vs ...visitorretention.Period) predicate.Workspace {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Workspace(sql.FieldNotIn(FieldVisitorRetention, v...))
+}
+
+// VisitorRetentionIsNil applies the IsNil predicate on the "visitor_retention" field.
+func VisitorRetentionIsNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldIsNull(FieldVisitorRetention))
+}
+
+// VisitorRetentionNotNil applies the NotNil predicate on the "visitor_retention" field.
+func VisitorRetentionNotNil() predicate.Workspace {
+	return predicate.Workspace(sql.FieldNotNull(FieldVisitorRetention))
 }
 
 // SendCapEQ applies the EQ predicate on the "send_cap" field.

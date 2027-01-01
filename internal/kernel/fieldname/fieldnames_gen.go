@@ -550,6 +550,7 @@ const (
 	Visitor                            = "visitor"
 	VisitorID                          = "visitorId"
 	VisitorNamespace                   = "visitorNamespace"
+	VisitorRetention                   = "visitorRetention"
 	VouchForSubscribers                = "vouchForSubscribers"
 	WaitOutcomes                       = "waitOutcomes"
 	WaitingDeliveries                  = "waitingDeliveries"

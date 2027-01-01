@@ -51067,6 +51067,29 @@ func (s *SiteSetLinkIdentityInput) Validate() error {
 	return nil
 }
 
+func (s *SiteSetVisitorRetentionInput) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.VisitorRetention.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "visitorRetention",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
 func (s *SiteSettleAdSpendOverlapInput) Validate() error {
 	if s == nil {
 		return validate.ErrNilPointer
@@ -55492,6 +55515,40 @@ func (s *SiteVerifyEmailResultHeaders) Validate() error {
 	}(); err != nil {
 		failures = append(failures, validate.FieldError{
 			Name:  "Response",
+			Error: err,
+		})
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+	return nil
+}
+
+func (s *SiteVisitorRetentionResource) Validate() error {
+	if s == nil {
+		return validate.ErrNilPointer
+	}
+
+	var failures []validate.FieldError
+	if err := func() error {
+		if err := s.VisitorRetention.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "visitorRetention",
+			Error: err,
+		})
+	}
+	if err := func() error {
+		if err := s.Revision.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "revision",
 			Error: err,
 		})
 	}
@@ -61127,6 +61184,23 @@ func (s *VisitStartedHistoryEvent) Validate() error {
 func (s VisitStartedHistoryEventAction) Validate() error {
 	switch s {
 	case "visit.started":
+		return nil
+	default:
+		return errors.Errorf("invalid value: %v", s)
+	}
+}
+
+func (s VisitorRetention) Validate() error {
+	switch s {
+	case "1m":
+		return nil
+	case "3m":
+		return nil
+	case "6m":
+		return nil
+	case "13m":
+		return nil
+	case "25m":
 		return nil
 	default:
 		return errors.Errorf("invalid value: %v", s)

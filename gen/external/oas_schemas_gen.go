@@ -2519,6 +2519,10 @@ type AnalyticsResult struct {
 	Series []AnalyticsResultCounts `json:"series"`
 	// Their credited counts add up to `credited`.
 	Channels []AnalyticsResultChannel `json:"channels"`
+	// Set when either period starts before it: the Visitors nobody identified were deleted up to this
+	// moment with their Events, so the totals before it are too low. Do not compare them with later ones.
+	// Null when nothing is missing.
+	VisitorsDeletedUpTo NilTimestamp `json:"visitorsDeletedUpTo"`
 }
 
 // GetResultID returns the value of ResultID.
@@ -2556,6 +2560,11 @@ func (s *AnalyticsResult) GetChannels() []AnalyticsResultChannel {
 	return s.Channels
 }
 
+// GetVisitorsDeletedUpTo returns the value of VisitorsDeletedUpTo.
+func (s *AnalyticsResult) GetVisitorsDeletedUpTo() NilTimestamp {
+	return s.VisitorsDeletedUpTo
+}
+
 // SetResultID sets the value of ResultID.
 func (s *AnalyticsResult) SetResultID(val EntityID) {
 	s.ResultID = val
@@ -2589,6 +2598,11 @@ func (s *AnalyticsResult) SetSeries(val []AnalyticsResultCounts) {
 // SetChannels sets the value of Channels.
 func (s *AnalyticsResult) SetChannels(val []AnalyticsResultChannel) {
 	s.Channels = val
+}
+
+// SetVisitorsDeletedUpTo sets the value of VisitorsDeletedUpTo.
+func (s *AnalyticsResult) SetVisitorsDeletedUpTo(val NilTimestamp) {
+	s.VisitorsDeletedUpTo = val
 }
 
 // What one Channel's messages led to. The count is by the day of the Event, the rate is of the tracked
@@ -20308,6 +20322,10 @@ type CampaignReport struct {
 	// False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most
 	// visited of them have a row then, and no campaign is told to have no visits.
 	AllVisitsRead bool `json:"allVisitsRead"`
+	// Set when the period starts before it: the Visitors nobody identified were deleted up to this moment
+	// with their Events, so a campaign only they came by has no row before it, or is told to have no
+	// visits. Null when nothing is missing.
+	VisitorsDeletedUpTo NilTimestamp `json:"visitorsDeletedUpTo"`
 }
 
 // GetItems returns the value of Items.
@@ -20360,6 +20378,11 @@ func (s *CampaignReport) GetAllVisitsRead() bool {
 	return s.AllVisitsRead
 }
 
+// GetVisitorsDeletedUpTo returns the value of VisitorsDeletedUpTo.
+func (s *CampaignReport) GetVisitorsDeletedUpTo() NilTimestamp {
+	return s.VisitorsDeletedUpTo
+}
+
 // SetItems sets the value of Items.
 func (s *CampaignReport) SetItems(val []CampaignRow) {
 	s.Items = val
@@ -20408,6 +20431,11 @@ func (s *CampaignReport) SetOtherCurrencyOrders(val []CampaignOrdersInCurrency) 
 // SetAllVisitsRead sets the value of AllVisitsRead.
 func (s *CampaignReport) SetAllVisitsRead(val bool) {
 	s.AllVisitsRead = val
+}
+
+// SetVisitorsDeletedUpTo sets the value of VisitorsDeletedUpTo.
+func (s *CampaignReport) SetVisitorsDeletedUpTo(val NilTimestamp) {
+	s.VisitorsDeletedUpTo = val
 }
 
 // A row of the report of campaigns.

@@ -46028,7 +46028,15 @@
       },
       "AnalyticsResult": {
         "type": "object",
-        "required": ["resultId", "name", "counting", "current", "previous", "channels"],
+        "required": [
+          "resultId",
+          "name",
+          "counting",
+          "current",
+          "previous",
+          "channels",
+          "visitorsDeletedUpTo"
+        ],
         "properties": {
           "resultId": {
             "$ref": "#/components/schemas/EntityId"
@@ -46067,6 +46075,17 @@
               "$ref": "#/components/schemas/AnalyticsResultChannel"
             },
             "description": "Their credited counts add up to `credited`"
+          },
+          "visitorsDeletedUpTo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when either period starts before it: the Visitors nobody identified were deleted up to this moment with\ntheir Events, so the totals before it are too low. Do not compare them with later ones. Null when nothing\nis missing"
           }
         },
         "description": "One Result of the Workspace's list. A credit says which message was clicked before the Event,\nnot that it caused it."
@@ -54052,7 +54071,8 @@
           "total",
           "overlappingCampaigns",
           "otherCurrencyOrders",
-          "allVisitsRead"
+          "allVisitsRead",
+          "visitorsDeletedUpTo"
         ],
         "properties": {
           "items": {
@@ -54111,6 +54131,17 @@
           "allVisitsRead": {
             "type": "boolean",
             "description": "False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most visited of\nthem have a row then, and no campaign is told to have no visits"
+          },
+          "visitorsDeletedUpTo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the period starts before it: the Visitors nobody identified were deleted up to this moment with\ntheir Events, so a campaign only they came by has no row before it, or is told to have no visits. Null when\nnothing is missing"
           }
         },
         "description": "What each campaign cost and brought. The two rows of no campaign come first, when anything\ncame to them, then the campaigns, the most spent first",
@@ -54163,7 +54194,8 @@
             },
             "overlappingCampaigns": 0,
             "otherCurrencyOrders": [],
-            "allVisitsRead": true
+            "allVisitsRead": true,
+            "visitorsDeletedUpTo": null
           }
         ]
       },

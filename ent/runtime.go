@@ -4092,35 +4092,35 @@ func init() {
 	// workspace.AdWindowDaysValidator is a validator for the "ad_window_days" field. It is called by the builders before save.
 	workspace.AdWindowDaysValidator = workspaceDescAdWindowDays.Validators[0].(func(int) error)
 	// workspaceDescSendCap is the schema descriptor for send_cap field.
-	workspaceDescSendCap := workspaceFields[27].Descriptor()
+	workspaceDescSendCap := workspaceFields[28].Descriptor()
 	// workspace.SendCapValidator is a validator for the "send_cap" field. It is called by the builders before save.
 	workspace.SendCapValidator = workspaceDescSendCap.Validators[0].(func(int) error)
 	// workspaceDescDomainJoinEnabled is the schema descriptor for domain_join_enabled field.
-	workspaceDescDomainJoinEnabled := workspaceFields[28].Descriptor()
+	workspaceDescDomainJoinEnabled := workspaceFields[29].Descriptor()
 	// workspace.DefaultDomainJoinEnabled holds the default value on creation for the domain_join_enabled field.
 	workspace.DefaultDomainJoinEnabled = workspaceDescDomainJoinEnabled.Default.(bool)
 	// workspaceDescDomainJoinNotify is the schema descriptor for domain_join_notify field.
-	workspaceDescDomainJoinNotify := workspaceFields[30].Descriptor()
+	workspaceDescDomainJoinNotify := workspaceFields[31].Descriptor()
 	// workspace.DefaultDomainJoinNotify holds the default value on creation for the domain_join_notify field.
 	workspace.DefaultDomainJoinNotify = workspaceDescDomainJoinNotify.Default.(bool)
 	// workspaceDescRequireTrackerConsent is the schema descriptor for require_tracker_consent field.
-	workspaceDescRequireTrackerConsent := workspaceFields[31].Descriptor()
+	workspaceDescRequireTrackerConsent := workspaceFields[32].Descriptor()
 	// workspace.DefaultRequireTrackerConsent holds the default value on creation for the require_tracker_consent field.
 	workspace.DefaultRequireTrackerConsent = workspaceDescRequireTrackerConsent.Default.(bool)
 	// workspaceDescLinkIdentityEnabled is the schema descriptor for link_identity_enabled field.
-	workspaceDescLinkIdentityEnabled := workspaceFields[32].Descriptor()
+	workspaceDescLinkIdentityEnabled := workspaceFields[33].Descriptor()
 	// workspace.DefaultLinkIdentityEnabled holds the default value on creation for the link_identity_enabled field.
 	workspace.DefaultLinkIdentityEnabled = workspaceDescLinkIdentityEnabled.Default.(bool)
 	// workspaceDescLinkIdentityHosts is the schema descriptor for link_identity_hosts field.
-	workspaceDescLinkIdentityHosts := workspaceFields[33].Descriptor()
+	workspaceDescLinkIdentityHosts := workspaceFields[34].Descriptor()
 	// workspace.DefaultLinkIdentityHosts holds the default value on creation for the link_identity_hosts field.
 	workspace.DefaultLinkIdentityHosts = workspaceDescLinkIdentityHosts.Default.([]string)
 	// workspaceDescExcludedReferrers is the schema descriptor for excluded_referrers field.
-	workspaceDescExcludedReferrers := workspaceFields[34].Descriptor()
+	workspaceDescExcludedReferrers := workspaceFields[35].Descriptor()
 	// workspace.DefaultExcludedReferrers holds the default value on creation for the excluded_referrers field.
 	workspace.DefaultExcludedReferrers = workspaceDescExcludedReferrers.Default.([]string)
 	// workspaceDescAbuseExempt is the schema descriptor for abuse_exempt field.
-	workspaceDescAbuseExempt := workspaceFields[43].Descriptor()
+	workspaceDescAbuseExempt := workspaceFields[44].Descriptor()
 	// workspace.DefaultAbuseExempt holds the default value on creation for the abuse_exempt field.
 	workspace.DefaultAbuseExempt = workspaceDescAbuseExempt.Default.(bool)
 	workspaceresultMixin := schema.WorkspaceResult{}.Mixin()

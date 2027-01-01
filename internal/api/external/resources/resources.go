@@ -1254,6 +1254,7 @@ type Converter interface {
 
 	// The report of campaigns (ADR 0427).
 	// goverter:autoMap Rows
+	// goverter:map VisitorsDeletedUpTo | nilTimestamp
 	CampaignReportToResource(source *analyticsreport.Campaigns) *externalapi.CampaignReport
 	// goverter:autoMap CampaignFigures
 	CampaignRowToResource(source analyticsreport.CampaignRow) externalapi.CampaignRow
@@ -1312,6 +1313,7 @@ type Converter interface {
 	AnalyticsWhatsAppFiguresToResource(source analyticsreport.WhatsAppFigures) externalapi.AnalyticsWhatsAppFigures
 	// goverter:useEmptyOnNil:slice no
 	// goverter:autoMap Compared
+	// goverter:map VisitorsDeletedUpTo | nilTimestamp
 	AnalyticsResultToResource(source analyticsreport.ResultSummary) externalapi.AnalyticsResult
 	AnalyticsResultCountsToResource(source analyticsreport.ResultCounts) externalapi.AnalyticsResultCounts
 	AnalyticsResultChannelToResource(source analyticsreport.ResultChannel) externalapi.AnalyticsResultChannel

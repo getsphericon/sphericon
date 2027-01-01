@@ -2,6 +2,7 @@ package analyticsreport
 
 import (
 	"context"
+	"time"
 
 	"github.com/samber/lo"
 
@@ -28,6 +29,9 @@ type ResultSummary struct {
 	// period, or has a credited Event of in either, in the order channels.All lists them. Their
 	// credited counts add up to the period's.
 	Channels []ResultChannel
+	// VisitorsDeletedUpTo is set when the period or the one before it reaches back before it: the totals miss
+	// the Events of the Visitors nobody identified deleted up to then (ADR 0215).
+	VisitorsDeletedUpTo *time.Time
 }
 
 // ResultCounts is the Events of a Result over some Report days: all that matched it, and those of
@@ -101,6 +105,9 @@ func (m *UseCase) resultSummary(ctx context.Context, s *scoped.Scoped, r *ent.Wo
 				Total: reportday.Sum(w, total, sum), Credited: reportday.Sum(w, credited, sum),
 			}
 		}),
+	}
+	if out.VisitorsDeletedUpTo, err = m.visitorsDeletedUpTo(ctx, s, both); err != nil {
+		return nil, err
 	}
 	out.Channels, err = m.resultChannels(ctx, s, r.ID, span.days, byChannel)
 	return out, err

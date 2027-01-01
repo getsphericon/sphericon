@@ -3327,6 +3327,12 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/verified-address-rule
 	SiteWorkspacesGetVerifiedAddressRule(ctx context.Context, params SiteWorkspacesGetVerifiedAddressRuleParams) (*SiteVerifiedAddressRuleResource, error)
+	// SiteWorkspacesGetVisitorRetention implements SiteWorkspaces_getVisitorRetention operation.
+	//
+	// Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/visitor-retention
+	SiteWorkspacesGetVisitorRetention(ctx context.Context, params SiteWorkspacesGetVisitorRetentionParams) (*SiteVisitorRetentionResource, error)
 	// SiteWorkspacesLiftSecondFactorRequirement implements SiteWorkspaces_liftSecondFactorRequirement operation.
 	//
 	// Switch the Two-factor requirement off (owner and admin only). It is the one operation a User
@@ -3342,6 +3348,12 @@ type Handler interface {
 	//
 	// GET /workspaces
 	SiteWorkspacesList(ctx context.Context) ([]SiteWorkspaceResource, error)
+	// SiteWorkspacesPreviewVisitorRetention implements SiteWorkspaces_previewVisitorRetention operation.
+	//
+	// Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215).
+	//
+	// GET /workspaces/{workspaceId}/visitor-retention-preview
+	SiteWorkspacesPreviewVisitorRetention(ctx context.Context, params SiteWorkspacesPreviewVisitorRetentionParams) (*SiteVisitorRetentionPreview, error)
 	// SiteWorkspacesReplaceSendingRules implements SiteWorkspaces_replaceSendingRules operation.
 	//
 	// Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
@@ -3411,6 +3423,14 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/verified-address-rule
 	SiteWorkspacesSetVerifiedAddressRule(ctx context.Context, req *SiteSetVerifiedAddressRuleInput, params SiteWorkspacesSetVerifiedAddressRuleParams) (*SiteVerifiedAddressRuleResource, error)
+	// SiteWorkspacesSetVisitorRetention implements SiteWorkspaces_setVisitorRetention operation.
+	//
+	// Set how long the Workspace keeps a Visitor nobody identified (Owner and Admin, ADR 0215). The next
+	// daily run deletes what is past a shorter period, and a longer one brings nothing back. A change is
+	// recorded as an Audit entry.
+	//
+	// PUT /workspaces/{workspaceId}/visitor-retention
+	SiteWorkspacesSetVisitorRetention(ctx context.Context, req *SiteSetVisitorRetentionInput, params SiteWorkspacesSetVisitorRetentionParams) (*SiteVisitorRetentionResource, error)
 	// SiteWorkspacesUpdate implements SiteWorkspaces_update operation.
 	//
 	// Rename a workspace, change its postal address or its time zone (Owner and Admin only; the time zone,

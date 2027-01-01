@@ -50,14 +50,18 @@ import type {
   SiteSetLinkIdentityInput,
   SiteSetTrackerConsentInput,
   SiteSetVerifiedAddressRuleInput,
+  SiteSetVisitorRetentionInput,
   SiteTrackerConsentResource,
   SiteUpdateConfirmationEmailInput,
   SiteUpdateControlGroupInput,
   SiteUpdateRevenueSettingsInput,
   SiteUpdateWorkspaceInput,
   SiteVerifiedAddressRuleResource,
+  SiteVisitorRetentionPreview,
+  SiteVisitorRetentionResource,
   SiteWorkspaceResource,
-  SiteWorkspaceUpdateResult
+  SiteWorkspaceUpdateResult,
+  SiteWorkspacesPreviewVisitorRetentionParams
 } from '../models.ts';
 
 
@@ -4781,3 +4785,539 @@ export const useSiteWorkspacesSetVerifiedAddressRule = <TError = globalThis.Erro
       > => {
       return useMutation(getSiteWorkspacesSetVerifiedAddressRuleMutationOptions(options), queryClient);
     }
+    export const getSiteWorkspacesGetVisitorRetentionUrl = (workspaceId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/visitor-retention`
+}
+
+/**
+ * Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWorkspacesGetVisitorRetention = async (workspaceId: string, options?: RequestInit): Promise<SiteVisitorRetentionResource> => {
+
+  const res = await fetch(getSiteWorkspacesGetVisitorRetentionUrl(workspaceId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteVisitorRetentionResource, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteVisitorRetentionResource = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWorkspacesGetVisitorRetentionQueryKey = (workspaceId: string,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/visitor-retention`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteWorkspacesGetVisitorRetentionQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetVisitorRetentionQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>> = ({ signal }) => siteWorkspacesGetVisitorRetention(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError> }
+}
+
+export type SiteWorkspacesGetVisitorRetentionQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>>
+export type SiteWorkspacesGetVisitorRetentionQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVisitorRetention<TData = Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>,
+          TError,
+          Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError> }
+/**
+ * Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVisitorRetention<TData = Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>,
+          TError,
+          Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError> }
+/**
+ * Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVisitorRetention<TData = Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError> }
+/**
+ * Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVisitorRetention<TData = Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetVisitorRetentionQueryOptions(workspaceId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWorkspacesGetVisitorRetentionSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesGetVisitorRetentionQueryKey(workspaceId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>> = ({ signal }) => siteWorkspacesGetVisitorRetention(workspaceId, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesGetVisitorRetentionSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>>
+export type SiteWorkspacesGetVisitorRetentionSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVisitorRetentionSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError> }
+/**
+ * Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVisitorRetentionSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError> }
+/**
+ * Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVisitorRetentionSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError> }
+/**
+ * Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesGetVisitorRetentionSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesGetVisitorRetentionSuspenseQueryOptions(workspaceId,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesGetVisitorRetention>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWorkspacesSetVisitorRetentionUrl = (workspaceId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/visitor-retention`
+}
+
+/**
+ * Set how long the Workspace keeps a Visitor nobody identified (Owner and Admin, ADR 0215). The next daily
+ * run deletes what is past a shorter period, and a longer one brings nothing back. A change is recorded
+ * as an Audit entry.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWorkspacesSetVisitorRetention = async (workspaceId: string,
+    siteSetVisitorRetentionInput: SiteSetVisitorRetentionInput, options?: RequestInit): Promise<SiteVisitorRetentionResource> => {
+
+  const res = await fetch(getSiteWorkspacesSetVisitorRetentionUrl(workspaceId),
+  {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteSetVisitorRetentionInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteVisitorRetentionResource, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteVisitorRetentionResource = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWorkspacesSetVisitorRetentionMutationKey = () => ['siteWorkspacesSetVisitorRetention'] as const;
+
+export const getSiteWorkspacesSetVisitorRetentionMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetVisitorRetention>>, TError,SiteWorkspacesSetVisitorRetentionMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetVisitorRetention>>, TError,SiteWorkspacesSetVisitorRetentionMutationVariables, TContext> => {
+
+const mutationKey = getSiteWorkspacesSetVisitorRetentionMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteWorkspacesSetVisitorRetention>>, SiteWorkspacesSetVisitorRetentionMutationVariables> = (props) => {
+          const {workspaceId,data} = props ?? {};
+
+          return  siteWorkspacesSetVisitorRetention(workspaceId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteWorkspacesSetVisitorRetentionMutationResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesSetVisitorRetention>>>
+    export type SiteWorkspacesSetVisitorRetentionMutationBody = SiteSetVisitorRetentionInput
+    export type SiteWorkspacesSetVisitorRetentionMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteWorkspacesSetVisitorRetentionMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;data: SiteSetVisitorRetentionInput}
+
+    /**
+ * Set how long the Workspace keeps a Visitor nobody identified (Owner and Admin, ADR 0215). The next daily
+ * run deletes what is past a shorter period, and a longer one brings nothing back. A change is recorded
+ * as an Audit entry.
+ */
+export const useSiteWorkspacesSetVisitorRetention = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteWorkspacesSetVisitorRetention>>, TError,SiteWorkspacesSetVisitorRetentionMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteWorkspacesSetVisitorRetention>>,
+        TError,
+        SiteWorkspacesSetVisitorRetentionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteWorkspacesSetVisitorRetentionMutationOptions(options), queryClient);
+    }
+    export const getSiteWorkspacesPreviewVisitorRetentionUrl = (workspaceId: string,
+    params: SiteWorkspacesPreviewVisitorRetentionParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/visitor-retention-preview?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/visitor-retention-preview`
+}
+
+/**
+ * Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteWorkspacesPreviewVisitorRetention = async (workspaceId: string,
+    params: SiteWorkspacesPreviewVisitorRetentionParams, options?: RequestInit): Promise<SiteVisitorRetentionPreview> => {
+
+  const res = await fetch(getSiteWorkspacesPreviewVisitorRetentionUrl(workspaceId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteVisitorRetentionPreview, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteVisitorRetentionPreview = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteWorkspacesPreviewVisitorRetentionQueryKey = (workspaceId: string,
+    params?: SiteWorkspacesPreviewVisitorRetentionParams,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/visitor-retention-preview`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteWorkspacesPreviewVisitorRetentionQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params: SiteWorkspacesPreviewVisitorRetentionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesPreviewVisitorRetentionQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>> = ({ signal }) => siteWorkspacesPreviewVisitorRetention(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError> }
+}
+
+export type SiteWorkspacesPreviewVisitorRetentionQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>>
+export type SiteWorkspacesPreviewVisitorRetentionQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesPreviewVisitorRetention<TData = Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: SiteWorkspacesPreviewVisitorRetentionParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>,
+          TError,
+          Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError> }
+/**
+ * Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesPreviewVisitorRetention<TData = Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: SiteWorkspacesPreviewVisitorRetentionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>,
+          TError,
+          Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError> }
+/**
+ * Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesPreviewVisitorRetention<TData = Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: SiteWorkspacesPreviewVisitorRetentionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError> }
+/**
+ * Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesPreviewVisitorRetention<TData = Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: SiteWorkspacesPreviewVisitorRetentionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesPreviewVisitorRetentionQueryOptions(workspaceId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteWorkspacesPreviewVisitorRetentionSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params: SiteWorkspacesPreviewVisitorRetentionParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteWorkspacesPreviewVisitorRetentionQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>> = ({ signal }) => siteWorkspacesPreviewVisitorRetention(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteWorkspacesPreviewVisitorRetentionSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>>
+export type SiteWorkspacesPreviewVisitorRetentionSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesPreviewVisitorRetentionSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: SiteWorkspacesPreviewVisitorRetentionParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError> }
+/**
+ * Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesPreviewVisitorRetentionSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: SiteWorkspacesPreviewVisitorRetentionParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError> }
+/**
+ * Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesPreviewVisitorRetentionSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: SiteWorkspacesPreviewVisitorRetentionParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError> }
+/**
+ * Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215)
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteWorkspacesPreviewVisitorRetentionSuspense<TData = Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: SiteWorkspacesPreviewVisitorRetentionParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError> } {
+
+  const queryOptions = getSiteWorkspacesPreviewVisitorRetentionSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteWorkspacesPreviewVisitorRetention>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+

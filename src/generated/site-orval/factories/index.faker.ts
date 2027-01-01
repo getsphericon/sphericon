@@ -1231,6 +1231,7 @@ import type {
   SiteSetLinkIdentityInput,
   SiteSetTrackerConsentInput,
   SiteSetVerifiedAddressRuleInput,
+  SiteSetVisitorRetentionInput,
   SiteSettleAdSpendOverlapInput,
   SiteSetupProgress,
   SiteSetupSender,
@@ -1316,6 +1317,8 @@ import type {
   SiteVerifiedAddressRuleResource,
   SiteVerifyEmailInput,
   SiteVerifyEmailResult,
+  SiteVisitorRetentionPreview,
+  SiteVisitorRetentionResource,
   SiteWarehouseFeed,
   SiteWarehouseFeedInterval,
   SiteWarehouseFeedLoadState,
@@ -1473,6 +1476,7 @@ import type {
   VersionNumber,
   VisitStartedEventProperties,
   VisitStartedHistoryEvent,
+  VisitorRetention,
   WaitEventMatcher,
   WaitEventMatcherInput,
   WaitForEventAwaits,
@@ -3449,7 +3453,7 @@ export const getSiteAnalyticsEmailReportMock = (overrideResponse: Partial<SiteAn
 
 export const getSiteAnalyticsEventActionMock = (overrideResponse: Partial<SiteAnalyticsEventAction> = {}): SiteAnalyticsEventAction => ({action: faker.string.alpha({length: {min: 10, max: 20}}), count: faker.number.int(), contacts: faker.number.int(), lastAt: getTimestampMock(), ...overrideResponse})
 
-export const getSiteAnalyticsEventsMock = (overrideResponse: Partial<SiteAnalyticsEvents> = {}): SiteAnalyticsEvents => ({actions: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteAnalyticsEventActionMock() })), ...overrideResponse})
+export const getSiteAnalyticsEventsMock = (overrideResponse: Partial<SiteAnalyticsEvents> = {}): SiteAnalyticsEvents => ({actions: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteAnalyticsEventActionMock() })), visitorsDeletedUpTo: faker.helpers.arrayElement([getTimestampMock(),null,]), ...overrideResponse})
 
 export const getSiteAnalyticsOpensCellMock = (overrideResponse: Partial<SiteAnalyticsOpensCell> = {}): SiteAnalyticsOpensCell => ({weekday: faker.number.int(), hour: faker.number.int(), opens: { ...getOpenCountMock() }, ...overrideResponse})
 
@@ -3473,7 +3477,7 @@ export const getWorkspaceResultFigureMock = (overrideResponse: Partial<Workspace
 
 export const getSiteAnalyticsResultChannelMock = (overrideResponse: Partial<SiteAnalyticsResultChannel> = {}): SiteAnalyticsResultChannel => ({channel: getSiteAnalyticsChannelMock(), tracked: faker.number.int(), previousTracked: faker.number.int(), current: { ...getWorkspaceResultFigureMock() }, previous: { ...getWorkspaceResultFigureMock() }, ...overrideResponse})
 
-export const getSiteAnalyticsResultMock = (overrideResponse: Partial<SiteAnalyticsResult> = {}): SiteAnalyticsResult => ({resultId: getEntityIdMock(), name: getNameMock(), counting: faker.helpers.arrayElement([faker.number.float({fractionDigits: 2}),null,]), current: { ...getSiteAnalyticsResultCountsMock() }, previous: { ...getSiteAnalyticsResultCountsMock() }, series: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteAnalyticsResultCountsMock() })), channels: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteAnalyticsResultChannelMock() })), ...overrideResponse})
+export const getSiteAnalyticsResultMock = (overrideResponse: Partial<SiteAnalyticsResult> = {}): SiteAnalyticsResult => ({resultId: getEntityIdMock(), name: getNameMock(), counting: faker.helpers.arrayElement([faker.number.float({fractionDigits: 2}),null,]), current: { ...getSiteAnalyticsResultCountsMock() }, previous: { ...getSiteAnalyticsResultCountsMock() }, series: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteAnalyticsResultCountsMock() })), channels: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteAnalyticsResultChannelMock() })), visitorsDeletedUpTo: faker.helpers.arrayElement([getTimestampMock(),null,]), ...overrideResponse})
 
 export const getSiteOrdersInCurrencyMock = (overrideResponse: Partial<SiteOrdersInCurrency> = {}): SiteOrdersInCurrency => ({currency: getCurrencyCodeMock(), orders: faker.number.int(), ...overrideResponse})
 
@@ -3609,7 +3613,7 @@ export const getSiteCampaignRowKindMock = (): SiteCampaignRowKind => (faker.help
 
 export const getSiteCampaignRowMock = (overrideResponse: Partial<SiteCampaignRow> = {}): SiteCampaignRow => ({kind: getSiteCampaignRowKindMock(), campaignId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), campaignName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), spend: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteCampaignAmountMock() })), impressions: faker.helpers.arrayElement([faker.number.int(),null,]), clicks: faker.helpers.arrayElement([faker.number.int(),null,]), newContacts: faker.number.int(), newBuyers: faker.number.int(), orders: faker.number.int(), revenue: getMoneyAmountMock(), costOfNewBuyer: faker.helpers.arrayElement([getMoneyAmountMock(),null,]), returnOnAdSpend: faker.helpers.arrayElement([faker.number.float({fractionDigits: 2}),null,]), overlap: faker.helpers.arrayElement([{ ...getSiteCampaignOverlapMock() },null,]), nameShared: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSiteCampaignReportMock = (overrideResponse: Partial<SiteCampaignReport> = {}): SiteCampaignReport => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteCampaignRowMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), period: { ...getSiteReportPeriodMock() }, adWindowDays: getAdWindowDaysMock(), reportingCurrency: faker.helpers.arrayElement([getCurrencyCodeMock(),null,]), total: { ...getSiteCampaignFiguresMock() }, overlappingCampaigns: faker.number.int(), otherCurrencyOrders: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrdersInCurrencyMock() })), allVisitsRead: faker.datatype.boolean(), ...overrideResponse})
+export const getSiteCampaignReportMock = (overrideResponse: Partial<SiteCampaignReport> = {}): SiteCampaignReport => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteCampaignRowMock() })), page: faker.number.int(), pageSize: faker.number.int(), totalItems: (() => 0)(), totalPages: faker.number.int(), period: { ...getSiteReportPeriodMock() }, adWindowDays: getAdWindowDaysMock(), reportingCurrency: faker.helpers.arrayElement([getCurrencyCodeMock(),null,]), total: { ...getSiteCampaignFiguresMock() }, overlappingCampaigns: faker.number.int(), otherCurrencyOrders: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrdersInCurrencyMock() })), allVisitsRead: faker.datatype.boolean(), visitorsDeletedUpTo: faker.helpers.arrayElement([getTimestampMock(),null,]), ...overrideResponse})
 
 export const getSiteCapturedMessageFieldsMock = (overrideResponse: Partial<SiteCapturedMessageFields> = {}): SiteCapturedMessageFields => ({integrationId: getEntityIdMock(), outboundMessageId: faker.helpers.arrayElement([getEntityIdMock(),null,]), surface: getCapturedMessageSurfaceMock(), sendingSource: faker.helpers.arrayElement([{ ...getSendingSourceMock() },null,]), recipient: faker.string.alpha({length: {min: 10, max: 20}}), from: faker.string.alpha({length: {min: 10, max: 20}}), fromName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), subject: faker.string.alpha({length: {min: 10, max: 20}}), fromUnverified: faker.datatype.boolean(), createdAt: getTimestampMock(), ...overrideResponse})
 
@@ -4349,6 +4353,10 @@ export const getSiteSetTrackerConsentInputMock = (overrideResponse: Partial<Site
 
 export const getSiteSetVerifiedAddressRuleInputMock = (overrideResponse: Partial<SiteSetVerifiedAddressRuleInput> = {}): SiteSetVerifiedAddressRuleInput => ({requireVerifiedAddress: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {heldBackAt: {}} : {}), ...(faker.datatype.boolean() ? {revision: {}} : {}), ...overrideResponse})
 
+export const getVisitorRetentionMock = (): VisitorRetention => (faker.helpers.arrayElement(['1m','3m','6m','13m','25m'] as const))
+
+export const getSiteSetVisitorRetentionInputMock = (overrideResponse: Partial<SiteSetVisitorRetentionInput> = {}): SiteSetVisitorRetentionInput => ({visitorRetention: getVisitorRetentionMock(), ...(faker.datatype.boolean() ? {revision: {}} : {}), ...overrideResponse})
+
 export const getSiteSettleAdSpendOverlapInputMock = (overrideResponse: Partial<SiteSettleAdSpendOverlapInput> = {}): SiteSettleAdSpendOverlapInput => ({places: Array.from({ length: faker.number.int({min: 1, max: 50}) }, (_, i) => i + 1).map(() => ({ ...getSiteAdSpendPlaceMock() })), choice: getSiteAdSpendOverlapChoiceMock(), ...overrideResponse})
 
 export const getSiteSetupSenderStatusMock = (): SiteSetupSenderStatus => (faker.helpers.arrayElement(['ready','pendingDns','missingBusinessDetails','unavailable'] as const))
@@ -4512,6 +4520,10 @@ export const getSiteVerifiedAddressRuleResourceMock = (overrideResponse: Partial
 export const getSiteVerifyEmailInputMock = (overrideResponse: Partial<SiteVerifyEmailInput> = {}): SiteVerifyEmailInput => ({token: faker.internet.password(), ...(faker.datatype.boolean() ? {password: faker.internet.password()} : {}), ...(faker.datatype.boolean() ? {signupItems: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSignupItemAnswerMock() }))} : {}), ...overrideResponse})
 
 export const getSiteVerifyEmailResultMock = (overrideResponse: Partial<SiteVerifyEmailResult> = {}): SiteVerifyEmailResult => ({landingWorkspaceId: faker.helpers.arrayElement([getEntityIdMock(),null,]), ...overrideResponse})
+
+export const getSiteVisitorRetentionPreviewMock = (overrideResponse: Partial<SiteVisitorRetentionPreview> = {}): SiteVisitorRetentionPreview => ({visitors: faker.number.int(), ...overrideResponse})
+
+export const getSiteVisitorRetentionResourceMock = (overrideResponse: Partial<SiteVisitorRetentionResource> = {}): SiteVisitorRetentionResource => ({visitorRetention: getVisitorRetentionMock(), revision: getRevisionMock(), ...overrideResponse})
 
 export const getSiteWarehouseFeedStateMock = (): SiteWarehouseFeedState => (faker.helpers.arrayElement(['running','paused'] as const))
 

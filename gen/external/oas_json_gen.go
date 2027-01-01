@@ -4750,9 +4750,13 @@ func (s *AnalyticsResult) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("visitorsDeletedUpTo")
+		s.VisitorsDeletedUpTo.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfAnalyticsResult = [7]string{
+var jsonFieldsNameOfAnalyticsResult = [8]string{
 	0: "resultId",
 	1: "name",
 	2: "counting",
@@ -4760,6 +4764,7 @@ var jsonFieldsNameOfAnalyticsResult = [7]string{
 	4: "previous",
 	5: "series",
 	6: "channels",
+	7: "visitorsDeletedUpTo",
 }
 
 // Decode decodes AnalyticsResult from json.
@@ -4856,6 +4861,16 @@ func (s *AnalyticsResult) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"channels\"")
 			}
+		case "visitorsDeletedUpTo":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.VisitorsDeletedUpTo.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"visitorsDeletedUpTo\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -4866,7 +4881,7 @@ func (s *AnalyticsResult) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01011111,
+		0b11011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -34745,19 +34760,24 @@ func (s *CampaignReport) encodeFields(e *jx.Encoder) {
 		e.FieldStart("allVisitsRead")
 		e.Bool(s.AllVisitsRead)
 	}
+	{
+		e.FieldStart("visitorsDeletedUpTo")
+		s.VisitorsDeletedUpTo.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfCampaignReport = [10]string{
-	0: "items",
-	1: "totalItems",
-	2: "totalPages",
-	3: "period",
-	4: "adWindowDays",
-	5: "reportingCurrency",
-	6: "total",
-	7: "overlappingCampaigns",
-	8: "otherCurrencyOrders",
-	9: "allVisitsRead",
+var jsonFieldsNameOfCampaignReport = [11]string{
+	0:  "items",
+	1:  "totalItems",
+	2:  "totalPages",
+	3:  "period",
+	4:  "adWindowDays",
+	5:  "reportingCurrency",
+	6:  "total",
+	7:  "overlappingCampaigns",
+	8:  "otherCurrencyOrders",
+	9:  "allVisitsRead",
+	10: "visitorsDeletedUpTo",
 }
 
 // Decode decodes CampaignReport from json.
@@ -34895,6 +34915,16 @@ func (s *CampaignReport) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"allVisitsRead\"")
 			}
+		case "visitorsDeletedUpTo":
+			requiredBitSet[1] |= 1 << 2
+			if err := func() error {
+				if err := s.VisitorsDeletedUpTo.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"visitorsDeletedUpTo\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -34906,7 +34936,7 @@ func (s *CampaignReport) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

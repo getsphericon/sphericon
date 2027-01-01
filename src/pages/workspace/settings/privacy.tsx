@@ -9,6 +9,7 @@ import { ConfirmationEmailSection } from './ConfirmationEmailSection.tsx'
 import { EngagementTrackingDefaultSection } from './EngagementTrackingDefaultSection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
 import { VerifiedAddressSection } from './VerifiedAddressSection.tsx'
+import { VisitorRetentionSection } from './VisitorRetentionSection.tsx'
 
 // The Workspace's consent policy and its Privacy requests (ADR 0297, ADR 0423). Every member opens
 // the page: it shows them the policy as it is, and the requests only to those who handle them.
@@ -26,6 +27,7 @@ export function PrivacyPage() {
             <ConfirmationEmailSection workspaceId={workspace.id} />
           ) : null}
           <EngagementTrackingDefaultSection workspace={workspace} />
+          <VisitorRetentionSection workspace={workspace} />
           <Stack gap="xs">
             <Title order={2}>{t(($) => $.settings.privacy.title)}</Title>
             {can(workspace, 'contacts:erase') ? (

@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 )
 
 // Module reads and writes the Workspace row over the raw client.
@@ -264,6 +265,10 @@ var (
 var ErrEngagementTrackingDefault = validation.RefuseField(fieldname.EngagementTrackingDefault,
 	"workspaces: unknown engagement tracking default", i18n.ErrorsEngagementTrackingDefaultUnknown)
 
+// ErrVisitorRetention refuses a period to keep a Visitor nobody identified that is none of the contract's.
+var ErrVisitorRetention = validation.RefuseField(fieldname.VisitorRetention,
+	"workspaces: unknown visitor retention", i18n.ErrorsVisitorRetentionUnknown)
+
 // ErrUnknownCurrency refuses a Reporting currency code that is not in ISO 4217.
 var ErrUnknownCurrency = validation.RefuseField(fieldname.ReportingCurrency, "workspaces: unknown currency code", i18n.ErrorsCurrencyUnknown)
 
@@ -289,6 +294,62 @@ func AdWindowDays(ws *ent.Workspace) int {
 		return workspacebounds.NewAdWindowDaysDefault
 	}
 	return *ws.AdWindowDays
+}
+
+// defaultVisitorRetention is the period of a Workspace that has set none: the year in which the Visitor can
+// still become a Contact, and a month more.
+const defaultVisitorRetention = visitorretention.ThirteenMonths
+
+// VisitorRetention is how long the Workspace keeps a Visitor nobody identified (ADR 0215): the period it set,
+// or the default.
+func VisitorRetention(ws *ent.Workspace) visitorretention.Period {
+	if ws.VisitorRetention == nil {
+		return defaultVisitorRetention
+	}
+	return *ws.VisitorRetention
+}
+
+// CheckVisitorRetention refuses with ErrVisitorRetention a period that is none of the contract's.
+func CheckVisitorRetention(p visitorretention.Period) error {
+	if workspace.VisitorRetentionValidator(p) != nil {
+		return ErrVisitorRetention
+	}
+	return nil
+}
+
+// SetVisitorRetention sets how long the Workspace keeps a Visitor nobody identified (ADR 0215). The next
+// daily run reads it (internal/usecase/visitorretention). It is an edit made on revision, as every edit of its
+// settings is (ADR 0119).
+func (m *Module) SetVisitorRetention(ctx context.Context, s *scoped.Scoped, revision *int64, p visitorretention.Period) (*ent.Workspace, error) {
+	if err := CheckVisitorRetention(p); err != nil {
+		return nil, err
+	}
+	return edit(s, revision).SetVisitorRetention(p).Save(ctx)
+}
+
+// VisitorsDeletedUpTo is the moment up to which the Visitors nobody identified of the scoped Workspace were
+// deleted (ADR 0215), nil while none was: before it a count of Events may miss theirs.
+func (m *Module) VisitorsDeletedUpTo(ctx context.Context, s *scoped.Scoped) (*time.Time, error) {
+	ws, err := s.Workspace(ctx)
+	if err != nil {
+		return nil, err
+	}
+	standing, err := ws.QueryStanding().Only(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return standing.VisitorsDeletedUpTo, nil
+}
+
+// VisitorsDeletedIn records that the Visitors nobody identified of the scoped Workspace were deleted up to a
+// moment, in the transaction that deletes them. The moment only moves forward: what a shorter period deleted
+// is still missing after a longer one is set.
+func (*Module) VisitorsDeletedIn(ctx context.Context, s *scoped.Scoped, upTo time.Time) error {
+	_, err := s.UpdateWorkspaceStanding().
+		Where(workspacestanding.Or(workspacestanding.VisitorsDeletedUpToIsNil(), workspacestanding.VisitorsDeletedUpToLT(upTo))).
+		SetVisitorsDeletedUpTo(upTo).
+		Save(ctx)
+	return err
 }
 
 // SetRevenueSettingsInput is the change of the Reporting currency, the Attribution window and the Ad window made
@@ -522,6 +583,11 @@ func NameOrID(search string) predicate.Workspace {
 		return name
 	}
 	return workspace.Or(name, workspace.ID(id))
+}
+
+// LiveIDs is the id of every Workspace that is Live, for a job that queues one for each.
+func (m *Module) LiveIDs(ctx context.Context) ([]int64, error) {
+	return m.client.Workspace.Query().Where(Live()).Order(ent.Asc(workspace.FieldID)).IDs(ctx)
 }
 
 // LiveIn loads, on the transaction tx, the Workspaces among ids that are Live, in ascending id

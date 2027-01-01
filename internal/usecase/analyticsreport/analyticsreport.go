@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
@@ -59,12 +60,13 @@ type UseCase struct {
 	bus              *events.Bus
 	spend            *adspend.Module
 	sources          *contactsources.Module
+	workspaces       *workspaces.Module
 }
 
 // Modules are the modules the reports read: the count of the Link clicks, the Sending domains'
 // rates, the split of the messages by Mailbox provider, the Broadcasts and Automations whose
-// names a report shows, the reads of revenue, the Workspace's Results, and the ad spend and the Sources
-// the report of campaigns puts side by side.
+// names a report shows, the reads of revenue, the Workspace's Results, the ad spend and the Sources
+// the report of campaigns puts side by side, and the Workspaces, which know up to when Visitors were deleted.
 type Modules struct {
 	Clicks      *linkclick.Module
 	Rates       *reputation.Module
@@ -76,6 +78,7 @@ type Modules struct {
 	Bus         *events.Bus
 	Spend       *adspend.Module
 	Sources     *contactsources.Module
+	Workspaces  *workspaces.Module
 }
 
 // New builds the use case over the modules it reads and the Instance clock.
@@ -83,7 +86,7 @@ func New(m Modules, now func() time.Time) *UseCase {
 	return &UseCase{
 		clicks: m.Clicks, rates: m.Rates, split: m.Split, broadcasts: m.Broadcasts, automations: m.Automations,
 		now: now, revenues: m.Revenues, workspaceResults: m.Results, bus: m.Bus,
-		spend: m.Spend, sources: m.Sources,
+		spend: m.Spend, sources: m.Sources, workspaces: m.Workspaces,
 	}
 }
 
@@ -110,6 +113,17 @@ func readOver[T any](ctx context.Context, m *UseCase, s *scoped.Scoped, p report
 		return err
 	})
 	return report, err
+}
+
+// visitorsDeletedUpTo is the moment up to which the Visitors nobody identified of the Workspace behind s were
+// deleted (ADR 0215), when days reach back before it: a count of Events over days misses theirs. It is nil
+// when days begin at it or later, which count every Event.
+func (m *UseCase) visitorsDeletedUpTo(ctx context.Context, s *scoped.Scoped, days reportday.Window) (*time.Time, error) {
+	upTo, err := m.workspaces.VisitorsDeletedUpTo(ctx, s)
+	if err != nil || upTo == nil || !days.Since.Before(*upTo) {
+		return nil, err
+	}
+	return upTo, nil
 }
 
 // sentIn matches the Outbound messages sent in [since, until), through every surface. The send

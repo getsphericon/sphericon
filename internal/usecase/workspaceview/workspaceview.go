@@ -48,6 +48,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 	"github.com/getsphericon/sphericon/libs/sms"
 )
 
@@ -146,6 +147,13 @@ type SetLinkIdentityInput struct {
 type SetExcludedReferrersInput struct {
 	Revision          *int64
 	ExcludedReferrers []string
+}
+
+// SetVisitorRetentionInput is a change of how long the Workspace keeps a Visitor nobody identified (ADR
+// 0215), made on Revision (ADR 0119).
+type SetVisitorRetentionInput struct {
+	Revision         *int64
+	VisitorRetention visitorretention.Period
 }
 
 // UseCase reads the Workspace view, and makes the changes of a Workspace that answer with it.
@@ -426,6 +434,16 @@ func (u *UseCase) SetLinkIdentity(ctx context.Context, s *scoped.Scoped, c membe
 	ws, err := u.leavingOut(ctx, s, func(ts *scoped.Scoped) (*ent.Workspace, error) {
 		return u.workspaces.SetLinkIdentity(ctx, ts, in.Revision, workspaces.SetLinkIdentityInput{Enabled: in.LinkIdentityEnabled, Hosts: in.LinkIdentityHosts})
 	})
+	if err != nil {
+		return View{}, err
+	}
+	return u.view(ctx, s, c.Membership, c.StrongSession, ws)
+}
+
+// SetVisitorRetention sets how long the Workspace of s keeps a Visitor nobody identified
+// (workspaces.Module.SetVisitorRetention, ADR 0215) and answers its View for the caller.
+func (u *UseCase) SetVisitorRetention(ctx context.Context, s *scoped.Scoped, c memberships.Caller, in SetVisitorRetentionInput) (View, error) {
+	ws, err := u.workspaces.SetVisitorRetention(ctx, s, in.Revision, in.VisitorRetention)
 	if err != nil {
 		return View{}, err
 	}

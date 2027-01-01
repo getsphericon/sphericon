@@ -23,6 +23,7 @@ import { analyticsReportRoutes } from '../../../utils/analyticsReports.ts'
 import { pickedResult } from '../../../utils/pickedResult.ts'
 import type { ReportPeriod } from '../../../utils/reportPeriod.ts'
 import { PeriodFigure } from '../ChannelTable.tsx'
+import { DeletedVisitorsNote } from './DeletedVisitorsNote.tsx'
 import { PeriodStatCard } from './PeriodStatCard.tsx'
 import { ReportSeriesChart } from './ReportSeriesChart.tsx'
 
@@ -75,10 +76,11 @@ function ResultFigures({
   const { t } = useTranslation()
   const { formatPercent } = useFormat()
   const channelNames = useAnalyticsChannelNames()
-  const { current, previous, series, channels, name, counting } = useSuspenseQuery({
-    ...getSiteAnalyticsResultSuspenseQueryOptions(workspaceId, resultId, period),
-    refetchInterval: (query) => whileCounting(query.state.data && [query.state.data]),
-  }).data
+  const { current, previous, series, channels, name, counting, visitorsDeletedUpTo } =
+    useSuspenseQuery({
+      ...getSiteAnalyticsResultSuspenseQueryOptions(workspaceId, resultId, period),
+      refetchInterval: (query) => whileCounting(query.state.data && [query.state.data]),
+    }).data
   const channelReport = (row: SiteAnalyticsResultChannel) =>
     linkOptions({
       to: analyticsReportRoutes[row.channel].to,
@@ -89,6 +91,7 @@ function ResultFigures({
   return (
     <Stack gap="md">
       <StillCounting counting={counting} />
+      <DeletedVisitorsNote upTo={visitorsDeletedUpTo} />
       <SimpleGrid cols={{ base: 1, sm: 2 }}>
         <PeriodStatCard
           label={t(($) => $.workspaceResults.summary.total)}

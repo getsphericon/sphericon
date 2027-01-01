@@ -473,6 +473,7 @@ func (c *ConverterImpl) AnalyticsResultToResource(source analyticsreport.ResultS
 			externalapiAnalyticsResult.Channels[j] = c.AnalyticsResultChannelToResource(source.Channels[j])
 		}
 	}
+	externalapiAnalyticsResult.VisitorsDeletedUpTo = nilTimestamp(source.VisitorsDeletedUpTo)
 	return externalapiAnalyticsResult
 }
 func (c *ConverterImpl) AnalyticsRevenueFiguresToResource(source analyticsreport.RevenueFigures) external.AnalyticsRevenueFigures {
@@ -2340,6 +2341,7 @@ func (c *ConverterImpl) CampaignReportToResource(source *analyticsreport.Campaig
 			externalapiCampaignReport.OtherCurrencyOrders[j] = c.ordersCurrencyOrdersToExternalapiCampaignOrdersInCurrency((*source).OtherCurrencyOrders[j])
 		}
 		externalapiCampaignReport.AllVisitsRead = (*source).AllVisitsRead
+		externalapiCampaignReport.VisitorsDeletedUpTo = nilTimestamp((*source).VisitorsDeletedUpTo)
 		pExternalapiCampaignReport = &externalapiCampaignReport
 	}
 	return pExternalapiCampaignReport

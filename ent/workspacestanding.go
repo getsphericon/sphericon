@@ -32,6 +32,8 @@ type WorkspaceStanding struct {
 	AbuseWarningNotifiedAt *time.Time `json:"abuse_warning_notified_at,omitempty"`
 	// AbuseFreezeNotifiedAt holds the value of the "abuse_freeze_notified_at" field.
 	AbuseFreezeNotifiedAt *time.Time `json:"abuse_freeze_notified_at,omitempty"`
+	// VisitorsDeletedUpTo holds the value of the "visitors_deleted_up_to" field.
+	VisitorsDeletedUpTo *time.Time `json:"visitors_deleted_up_to,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the WorkspaceStandingQuery when eager-loading is set.
 	Edges        WorkspaceStandingEdges `json:"edges"`
@@ -65,7 +67,7 @@ func (*WorkspaceStanding) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case workspacestanding.FieldID, workspacestanding.FieldWorkspaceID, workspacestanding.FieldFeedPosition:
 			values[i] = new(sql.NullInt64)
-		case workspacestanding.FieldCreatedAt, workspacestanding.FieldUpdatedAt, workspacestanding.FieldSetupCompletedAt, workspacestanding.FieldAbuseWarningNotifiedAt, workspacestanding.FieldAbuseFreezeNotifiedAt:
+		case workspacestanding.FieldCreatedAt, workspacestanding.FieldUpdatedAt, workspacestanding.FieldSetupCompletedAt, workspacestanding.FieldAbuseWarningNotifiedAt, workspacestanding.FieldAbuseFreezeNotifiedAt, workspacestanding.FieldVisitorsDeletedUpTo:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -133,6 +135,13 @@ func (_m *WorkspaceStanding) assignValues(columns []string, values []any) error 
 				_m.AbuseFreezeNotifiedAt = new(time.Time)
 				*_m.AbuseFreezeNotifiedAt = value.Time
 			}
+		case workspacestanding.FieldVisitorsDeletedUpTo:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field visitors_deleted_up_to", values[i])
+			} else if value.Valid {
+				_m.VisitorsDeletedUpTo = new(time.Time)
+				*_m.VisitorsDeletedUpTo = value.Time
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -198,6 +207,11 @@ func (_m *WorkspaceStanding) String() string {
 	builder.WriteString(", ")
 	if v := _m.AbuseFreezeNotifiedAt; v != nil {
 		builder.WriteString("abuse_freeze_notified_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	if v := _m.VisitorsDeletedUpTo; v != nil {
+		builder.WriteString("visitors_deleted_up_to=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteByte(')')

@@ -201,7 +201,9 @@ Removal writes), the restore and the tombstone of a Workspace's deletion cycle
 0110, so no owner's removal of them has a name) and each owner's step of a Contact's Erasure (`visitorsunchecked.Module.EraseSubject`, `eventsunchecked.Module.EraseSubject` of
 the bus, `trackingattemptsunchecked.Module.EraseSubject`, `suppressionsunchecked.Module.EraseContact` and the others
 `internal/usecase/contacterasure`
-sequences, with the Contact row last, `contactsunchecked.Module.DeleteIn`; no step touches the job queue, whose work for the Contact is left to its workers, ADR 0021), and a refusal's reach-back (`reachbackunchecked.Module.Withdraw`, with the bus's `eventsunchecked.Module.DeleteEngagementOf` it calls). A new fence for any other caller has the same form: a
+sequences, with the Contact row last, `contactsunchecked.Module.DeleteIn`; no step touches the job queue, whose work for the Contact is left to its workers, ADR 0021), the deletion of the Visitors nobody
+identified (`visitorsunchecked.Module.TakeUnidentifiedIn` and `DeleteIn` around the same
+`eventsunchecked.Module.EraseSubject`, run by `internal/usecase/visitorretention`, ADR 0215), and a refusal's reach-back (`reachbackunchecked.Module.Withdraw`, with the bus's `eventsunchecked.Module.DeleteEngagementOf` it calls). A new fence for any other caller has the same form: a
 subpackage and one component whose `allow_importers` names who may import it, as the readers of
 the Removal check are (`<module>use`). The tests of the operation live in the use case's own `_test` package
 (`internal/usecase/tagdeletion`, `internal/usecase/unsubscriberecording`; a retype's refusal is tested through the API's Custom field update, an Erasure through the APIs' Contact deletion and Privacy request), through its exports; the domain module keeps the tests of its own

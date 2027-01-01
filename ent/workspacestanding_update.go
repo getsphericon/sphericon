@@ -84,6 +84,18 @@ func (_u *WorkspaceStandingUpdate) ClearAbuseFreezeNotifiedAt() *WorkspaceStandi
 	return _u
 }
 
+// SetVisitorsDeletedUpTo sets the "visitors_deleted_up_to" field.
+func (_u *WorkspaceStandingUpdate) SetVisitorsDeletedUpTo(v time.Time) *WorkspaceStandingUpdate {
+	_u.mutation.SetVisitorsDeletedUpTo(v)
+	return _u
+}
+
+// ClearVisitorsDeletedUpTo clears the value of the "visitors_deleted_up_to" field.
+func (_u *WorkspaceStandingUpdate) ClearVisitorsDeletedUpTo() *WorkspaceStandingUpdate {
+	_u.mutation.ClearVisitorsDeletedUpTo()
+	return _u
+}
+
 // Mutation returns the WorkspaceStandingMutation object of the builder.
 func (_u *WorkspaceStandingUpdate) Mutation() *WorkspaceStandingMutation {
 	return _u.mutation
@@ -178,6 +190,12 @@ func (_u *WorkspaceStandingUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if _u.mutation.AbuseFreezeNotifiedAtCleared() {
 		_spec.ClearField(workspacestanding.FieldAbuseFreezeNotifiedAt, field.TypeTime)
 	}
+	if value, ok := _u.mutation.VisitorsDeletedUpTo(); ok {
+		_spec.SetField(workspacestanding.FieldVisitorsDeletedUpTo, field.TypeTime, value)
+	}
+	if _u.mutation.VisitorsDeletedUpToCleared() {
+		_spec.ClearField(workspacestanding.FieldVisitorsDeletedUpTo, field.TypeTime)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -252,6 +270,18 @@ func (_u *WorkspaceStandingUpdateOne) SetAbuseFreezeNotifiedAt(v time.Time) *Wor
 // ClearAbuseFreezeNotifiedAt clears the value of the "abuse_freeze_notified_at" field.
 func (_u *WorkspaceStandingUpdateOne) ClearAbuseFreezeNotifiedAt() *WorkspaceStandingUpdateOne {
 	_u.mutation.ClearAbuseFreezeNotifiedAt()
+	return _u
+}
+
+// SetVisitorsDeletedUpTo sets the "visitors_deleted_up_to" field.
+func (_u *WorkspaceStandingUpdateOne) SetVisitorsDeletedUpTo(v time.Time) *WorkspaceStandingUpdateOne {
+	_u.mutation.SetVisitorsDeletedUpTo(v)
+	return _u
+}
+
+// ClearVisitorsDeletedUpTo clears the value of the "visitors_deleted_up_to" field.
+func (_u *WorkspaceStandingUpdateOne) ClearVisitorsDeletedUpTo() *WorkspaceStandingUpdateOne {
+	_u.mutation.ClearVisitorsDeletedUpTo()
 	return _u
 }
 
@@ -378,6 +408,12 @@ func (_u *WorkspaceStandingUpdateOne) sqlSave(ctx context.Context) (_node *Works
 	}
 	if _u.mutation.AbuseFreezeNotifiedAtCleared() {
 		_spec.ClearField(workspacestanding.FieldAbuseFreezeNotifiedAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.VisitorsDeletedUpTo(); ok {
+		_spec.SetField(workspacestanding.FieldVisitorsDeletedUpTo, field.TypeTime, value)
+	}
+	if _u.mutation.VisitorsDeletedUpToCleared() {
+		_spec.ClearField(workspacestanding.FieldVisitorsDeletedUpTo, field.TypeTime)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &WorkspaceStanding{config: _u.config}

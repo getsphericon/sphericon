@@ -490,6 +490,9 @@ var (
 	rn597AllowedHeaders = map[string]string{
 		"PUT": "Content-Type",
 	}
+	rn599AllowedHeaders = map[string]string{
+		"PUT": "Content-Type",
+	}
 	rn560AllowedHeaders = map[string]string{
 		"POST": "Content-Type",
 	}
@@ -13604,35 +13607,108 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 									return
 								}
 
-							case 'v': // Prefix: "verified-address-rule"
+							case 'v': // Prefix: "v"
 
-								if l := len("verified-address-rule"); len(elem) >= l && elem[0:l] == "verified-address-rule" {
+								if l := len("v"); len(elem) >= l && elem[0:l] == "v" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
 								if len(elem) == 0 {
-									// Leaf node.
-									switch r.Method {
-									case "GET":
-										s.handleSiteWorkspacesGetVerifiedAddressRuleRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									case "PUT":
-										s.handleSiteWorkspacesSetVerifiedAddressRuleRequest([1]string{
-											args[0],
-										}, elemIsEscaped, w, r)
-									default:
-										s.notAllowed(w, r, notAllowedParams{
-											allowedMethods: "GET,PUT",
-											allowedHeaders: rn597AllowedHeaders,
-											acceptPost:     "",
-											acceptPatch:    "",
-										})
+									break
+								}
+								switch elem[0] {
+								case 'e': // Prefix: "erified-address-rule"
+
+									if l := len("erified-address-rule"); len(elem) >= l && elem[0:l] == "erified-address-rule" {
+										elem = elem[l:]
+									} else {
+										break
 									}
 
-									return
+									if len(elem) == 0 {
+										// Leaf node.
+										switch r.Method {
+										case "GET":
+											s.handleSiteWorkspacesGetVerifiedAddressRuleRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										case "PUT":
+											s.handleSiteWorkspacesSetVerifiedAddressRuleRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET,PUT",
+												allowedHeaders: rn597AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+
+								case 'i': // Prefix: "isitor-retention"
+
+									if l := len("isitor-retention"); len(elem) >= l && elem[0:l] == "isitor-retention" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch r.Method {
+										case "GET":
+											s.handleSiteWorkspacesGetVisitorRetentionRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										case "PUT":
+											s.handleSiteWorkspacesSetVisitorRetentionRequest([1]string{
+												args[0],
+											}, elemIsEscaped, w, r)
+										default:
+											s.notAllowed(w, r, notAllowedParams{
+												allowedMethods: "GET,PUT",
+												allowedHeaders: rn599AllowedHeaders,
+												acceptPost:     "",
+												acceptPatch:    "",
+											})
+										}
+
+										return
+									}
+									switch elem[0] {
+									case '-': // Prefix: "-preview"
+
+										if l := len("-preview"); len(elem) >= l && elem[0:l] == "-preview" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch r.Method {
+											case "GET":
+												s.handleSiteWorkspacesPreviewVisitorRetentionRequest([1]string{
+													args[0],
+												}, elemIsEscaped, w, r)
+											default:
+												s.notAllowed(w, r, notAllowedParams{
+													allowedMethods: "GET",
+													allowedHeaders: nil,
+													acceptPost:     "",
+													acceptPatch:    "",
+												})
+											}
+
+											return
+										}
+
+									}
+
 								}
 
 							case 'w': // Prefix: "w"
@@ -26837,38 +26913,112 @@ func (s *Server) FindPath(method string, u *url.URL) (r Route, _ bool) {
 									}
 								}
 
-							case 'v': // Prefix: "verified-address-rule"
+							case 'v': // Prefix: "v"
 
-								if l := len("verified-address-rule"); len(elem) >= l && elem[0:l] == "verified-address-rule" {
+								if l := len("v"); len(elem) >= l && elem[0:l] == "v" {
 									elem = elem[l:]
 								} else {
 									break
 								}
 
 								if len(elem) == 0 {
-									// Leaf node.
-									switch method {
-									case "GET":
-										r.name = SiteWorkspacesGetVerifiedAddressRuleOperation
-										r.summary = ""
-										r.operationID = "SiteWorkspaces_getVerifiedAddressRule"
-										r.operationGroup = ""
-										r.pathPattern = "/workspaces/{workspaceId}/verified-address-rule"
-										r.args = args
-										r.count = 1
-										return r, true
-									case "PUT":
-										r.name = SiteWorkspacesSetVerifiedAddressRuleOperation
-										r.summary = ""
-										r.operationID = "SiteWorkspaces_setVerifiedAddressRule"
-										r.operationGroup = ""
-										r.pathPattern = "/workspaces/{workspaceId}/verified-address-rule"
-										r.args = args
-										r.count = 1
-										return r, true
-									default:
-										return
+									break
+								}
+								switch elem[0] {
+								case 'e': // Prefix: "erified-address-rule"
+
+									if l := len("erified-address-rule"); len(elem) >= l && elem[0:l] == "erified-address-rule" {
+										elem = elem[l:]
+									} else {
+										break
 									}
+
+									if len(elem) == 0 {
+										// Leaf node.
+										switch method {
+										case "GET":
+											r.name = SiteWorkspacesGetVerifiedAddressRuleOperation
+											r.summary = ""
+											r.operationID = "SiteWorkspaces_getVerifiedAddressRule"
+											r.operationGroup = ""
+											r.pathPattern = "/workspaces/{workspaceId}/verified-address-rule"
+											r.args = args
+											r.count = 1
+											return r, true
+										case "PUT":
+											r.name = SiteWorkspacesSetVerifiedAddressRuleOperation
+											r.summary = ""
+											r.operationID = "SiteWorkspaces_setVerifiedAddressRule"
+											r.operationGroup = ""
+											r.pathPattern = "/workspaces/{workspaceId}/verified-address-rule"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+
+								case 'i': // Prefix: "isitor-retention"
+
+									if l := len("isitor-retention"); len(elem) >= l && elem[0:l] == "isitor-retention" {
+										elem = elem[l:]
+									} else {
+										break
+									}
+
+									if len(elem) == 0 {
+										switch method {
+										case "GET":
+											r.name = SiteWorkspacesGetVisitorRetentionOperation
+											r.summary = ""
+											r.operationID = "SiteWorkspaces_getVisitorRetention"
+											r.operationGroup = ""
+											r.pathPattern = "/workspaces/{workspaceId}/visitor-retention"
+											r.args = args
+											r.count = 1
+											return r, true
+										case "PUT":
+											r.name = SiteWorkspacesSetVisitorRetentionOperation
+											r.summary = ""
+											r.operationID = "SiteWorkspaces_setVisitorRetention"
+											r.operationGroup = ""
+											r.pathPattern = "/workspaces/{workspaceId}/visitor-retention"
+											r.args = args
+											r.count = 1
+											return r, true
+										default:
+											return
+										}
+									}
+									switch elem[0] {
+									case '-': // Prefix: "-preview"
+
+										if l := len("-preview"); len(elem) >= l && elem[0:l] == "-preview" {
+											elem = elem[l:]
+										} else {
+											break
+										}
+
+										if len(elem) == 0 {
+											// Leaf node.
+											switch method {
+											case "GET":
+												r.name = SiteWorkspacesPreviewVisitorRetentionOperation
+												r.summary = ""
+												r.operationID = "SiteWorkspaces_previewVisitorRetention"
+												r.operationGroup = ""
+												r.pathPattern = "/workspaces/{workspaceId}/visitor-retention-preview"
+												r.args = args
+												r.count = 1
+												return r, true
+											default:
+												return
+											}
+										}
+
+									}
+
 								}
 
 							case 'w': // Prefix: "w"

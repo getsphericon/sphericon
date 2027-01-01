@@ -177,6 +177,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
@@ -670,6 +671,10 @@ type Converter interface {
 	VerifiedAddressRuleToResource(source *ent.Workspace) siteapi.SiteVerifiedAddressRuleResource
 	LinkIdentityToResource(source *ent.Workspace) siteapi.SiteLinkIdentityResource
 	ExcludedReferrersToResource(source *ent.Workspace) siteapi.SiteExcludedReferrersResource
+	// goverter:map . VisitorRetention | visitorRetentionOf
+	VisitorRetentionToResource(source *ent.Workspace) siteapi.SiteVisitorRetentionResource
+	// goverter:enum:transform value
+	VisitorRetentionPeriodToResource(source visitorretention.Period) siteapi.VisitorRetention
 	// goverter:autoMap Summary
 	// goverter:autoMap Summary.Workspace
 	SecondFactorRequirementToResource(source workspaceview.View) siteapi.SiteSecondFactorRequirementResource
@@ -680,6 +685,7 @@ type Converter interface {
 
 	// The report of campaigns (ADR 0427).
 	// goverter:autoMap Rows
+	// goverter:map VisitorsDeletedUpTo | nilTimestamp
 	CampaignReportToResource(source *analyticsreport.Campaigns) *siteapi.SiteCampaignReport
 	// goverter:autoMap CampaignFigures
 	CampaignRowToResource(source analyticsreport.CampaignRow) siteapi.SiteCampaignRow
@@ -690,6 +696,7 @@ type Converter interface {
 	// goverter:map . Amount
 	CampaignAmountToResource(source money.Amount) siteapi.SiteCampaignAmount
 	// goverter:autoMap Compared
+	// goverter:map VisitorsDeletedUpTo | nilTimestamp
 	AnalyticsResultToResource(source *analyticsreport.ResultSummary) *siteapi.SiteAnalyticsResult
 
 	// The analytics reports map whole from the module's report, so a field the response gains
@@ -731,8 +738,8 @@ type Converter interface {
 	MailboxProviderToResource(source mailboxproviders.Provider) siteapi.MailboxProvider
 	AnalyticsContactsToResource(source analyticsreport.Contacts) siteapi.SiteAnalyticsContacts
 	AnalyticsPeriodToResource(source analyticsreport.Period) siteapi.SiteAnalyticsPeriod
-	// The Events and Clicks by link reports are lists, which goverter cannot map onto their
-	// envelopes: the handler builds those, of one list each.
+	// The Clicks by link report is a list, which goverter cannot map onto its envelope: the handler builds
+	// that, of one list.
 	RecentActivityItems(source []analyticsreport.RecentActivityItem) []siteapi.SiteRecentActivityItem
 
 	// The two enums hold the same calls (ADR 0236, 0171).
@@ -744,8 +751,8 @@ type Converter interface {
 	TrackingAttempt(source *ent.TrackingAttempt) siteapi.SiteTrackingAttempt
 	LiveEventsListPage(source pagination.Page[*ent.TrackingAttempt]) *siteapi.SiteLiveEventsListOK
 	AnalyticsEventActionsToResources(source []analyticsreport.EventAction) []siteapi.SiteAnalyticsEventAction
-	// goverter:map Items Actions
-	AnalyticsEventsPage(source pagination.Page[analyticsreport.EventAction]) *siteapi.SiteAnalyticsEvents
+	// goverter:map VisitorsDeletedUpTo | nilTimestamp
+	AnalyticsEventsToResource(source analyticsreport.EventsReport) siteapi.SiteAnalyticsEvents
 	AnalyticsSubscribedPeopleToResource(source *analyticsreport.SubscribedPeople) *siteapi.SiteAnalyticsSubscribedPeople
 	AnalyticsLinksToResources(source []analyticsreport.LinkClicks) []siteapi.SiteAnalyticsLink
 	// goverter:map Items Links
@@ -2947,6 +2954,11 @@ func onsiteFormVersionNumber(v *ent.OnsiteFormVersion) siteapi.NilInt32 {
 		return siteapi.NilInt32{Null: true}
 	}
 	return siteapi.NewNilInt32(narrow.Int32(v.Version))
+}
+
+// visitorRetentionOf is how long the Workspace keeps a Visitor nobody identified, its default too.
+func visitorRetentionOf(c Converter, ws *ent.Workspace) siteapi.VisitorRetention {
+	return c.VisitorRetentionPeriodToResource(workspaces.VisitorRetention(ws))
 }
 
 // nilTimestamp is a required time that may be null (the first Order of a Workspace that sent none).

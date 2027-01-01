@@ -394,6 +394,7 @@
       "manual": "Manual",
       "tracker": "Tracker"
     },
+    "deletedVisitors": "Before {{date}}, the events of unidentified visitors are missing: visitors who never became contacts are deleted some time after their last visit",
     "deliverability": {
       "bounceRate": "Bounce rate",
       "complaintCoverage": "Covered",
@@ -6143,6 +6144,21 @@
       "verify": "Verify the address on your site, for example with a link you email to the person"
     },
     "viewActivity": "Open Live Events",
+    "visitorRetention": {
+      "confirm": "Change",
+      "description": "A visitor who never became a contact is deleted together with their events once this much time has passed since their last visit. Contacts, their events and all orders are kept. A Warehouse feed loses the same events.",
+      "edit": "Edit how long unidentified visitors are kept",
+      "errorTitle": "Could not change how long unidentified visitors are kept",
+      "label": "Keep after the last visit",
+      "loadError": "Could not load how long unidentified visitors are kept",
+      "months_one": "{{count, number}} month",
+      "months_other": "{{count, number}} months",
+      "shorten_one": "{{count, number}} visitor is past this period now. The next daily run deletes them with their events. This cannot be undone: a longer period set later does not bring them back.",
+      "shorten_other": "{{count, number}} visitors are past this period now. The next daily run deletes them with their events. This cannot be undone: a longer period set later does not bring them back.",
+      "shortenNone": "No visitor is past this period now. From now on, each is deleted with their events once the period has passed since their last visit. This cannot be undone.",
+      "shortenTitle": "Delete unidentified visitors sooner?",
+      "title": "Unidentified visitors"
+    },
     "vouchedSubscribers": {
       "description": "Broadcasts go only to verified addresses, unless your workspace turns that off. If this service checked its subscribers' addresses itself, for example with a confirmation email, you can vouch for them. This covers the people the service says are subscribed, those already here and those who come later. Nobody else is affected.",
       "saved": "Subscriber verification setting saved",

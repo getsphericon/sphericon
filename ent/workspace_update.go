@@ -141,6 +141,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 )
 
 // WorkspaceUpdate is the builder for updating Workspace entities.
@@ -506,6 +507,18 @@ func (_u *WorkspaceUpdate) AddAdWindowDays(v int) *WorkspaceUpdate {
 // ClearAdWindowDays clears the value of the "ad_window_days" field.
 func (_u *WorkspaceUpdate) ClearAdWindowDays() *WorkspaceUpdate {
 	_u.mutation.ClearAdWindowDays()
+	return _u
+}
+
+// SetVisitorRetention sets the "visitor_retention" field.
+func (_u *WorkspaceUpdate) SetVisitorRetention(v visitorretention.Period) *WorkspaceUpdate {
+	_u.mutation.SetVisitorRetention(v)
+	return _u
+}
+
+// ClearVisitorRetention clears the value of the "visitor_retention" field.
+func (_u *WorkspaceUpdate) ClearVisitorRetention() *WorkspaceUpdate {
+	_u.mutation.ClearVisitorRetention()
 	return _u
 }
 
@@ -5231,6 +5244,11 @@ func (_u *WorkspaceUpdate) check() error {
 			return &ValidationError{Name: "ad_window_days", err: fmt.Errorf(`ent: validator failed for field "Workspace.ad_window_days": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.VisitorRetention(); ok {
+		if err := workspace.VisitorRetentionValidator(v); err != nil {
+			return &ValidationError{Name: "visitor_retention", err: fmt.Errorf(`ent: validator failed for field "Workspace.visitor_retention": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.SendCap(); ok {
 		if err := workspace.SendCapValidator(v); err != nil {
 			return &ValidationError{Name: "send_cap", err: fmt.Errorf(`ent: validator failed for field "Workspace.send_cap": %w`, err)}
@@ -5431,6 +5449,12 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.AdWindowDaysCleared() {
 		_spec.ClearField(workspace.FieldAdWindowDays, field.TypeInt)
+	}
+	if value, ok := _u.mutation.VisitorRetention(); ok {
+		_spec.SetField(workspace.FieldVisitorRetention, field.TypeEnum, value)
+	}
+	if _u.mutation.VisitorRetentionCleared() {
+		_spec.ClearField(workspace.FieldVisitorRetention, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.SendCap(); ok {
 		_spec.SetField(workspace.FieldSendCap, field.TypeInt, value)
@@ -11410,6 +11434,18 @@ func (_u *WorkspaceUpdateOne) ClearAdWindowDays() *WorkspaceUpdateOne {
 	return _u
 }
 
+// SetVisitorRetention sets the "visitor_retention" field.
+func (_u *WorkspaceUpdateOne) SetVisitorRetention(v visitorretention.Period) *WorkspaceUpdateOne {
+	_u.mutation.SetVisitorRetention(v)
+	return _u
+}
+
+// ClearVisitorRetention clears the value of the "visitor_retention" field.
+func (_u *WorkspaceUpdateOne) ClearVisitorRetention() *WorkspaceUpdateOne {
+	_u.mutation.ClearVisitorRetention()
+	return _u
+}
+
 // SetSendCap sets the "send_cap" field.
 func (_u *WorkspaceUpdateOne) SetSendCap(v int) *WorkspaceUpdateOne {
 	_u.mutation.ResetSendCap()
@@ -16145,6 +16181,11 @@ func (_u *WorkspaceUpdateOne) check() error {
 			return &ValidationError{Name: "ad_window_days", err: fmt.Errorf(`ent: validator failed for field "Workspace.ad_window_days": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.VisitorRetention(); ok {
+		if err := workspace.VisitorRetentionValidator(v); err != nil {
+			return &ValidationError{Name: "visitor_retention", err: fmt.Errorf(`ent: validator failed for field "Workspace.visitor_retention": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.SendCap(); ok {
 		if err := workspace.SendCapValidator(v); err != nil {
 			return &ValidationError{Name: "send_cap", err: fmt.Errorf(`ent: validator failed for field "Workspace.send_cap": %w`, err)}
@@ -16362,6 +16403,12 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 	}
 	if _u.mutation.AdWindowDaysCleared() {
 		_spec.ClearField(workspace.FieldAdWindowDays, field.TypeInt)
+	}
+	if value, ok := _u.mutation.VisitorRetention(); ok {
+		_spec.SetField(workspace.FieldVisitorRetention, field.TypeEnum, value)
+	}
+	if _u.mutation.VisitorRetentionCleared() {
+		_spec.ClearField(workspace.FieldVisitorRetention, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.SendCap(); ok {
 		_spec.SetField(workspace.FieldSendCap, field.TypeInt, value)
