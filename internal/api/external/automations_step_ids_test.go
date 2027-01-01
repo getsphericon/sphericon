@@ -5,6 +5,8 @@ import (
 	"testing"
 	"uuid"
 
+	"github.com/getsphericon/sphericon/internal/fixtures"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -68,8 +70,7 @@ func externalStepID(st *externalapi.AutomationStep) string {
 }
 
 // A version saved without ids comes back as a root path of typed Steps, the path and each Step
-// given an id; the ids it was saved with are kept by the next save, and a Step added then gets one
-// of its own (ADR 0122).
+// given an id (ADR 0122).
 func TestExternalAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
@@ -94,28 +95,37 @@ func TestExternalAutomationVersionIsARootPathOfTypedStepsWithIDs(t *testing.T) {
 	assert.NotEmpty(t, ids[0])
 	assert.NotEmpty(t, ids[1])
 	assert.NotEqual(t, ids[0], ids[1])
+	assertStoredAutomation(t, env, &created.Response, "Ids")
+}
 
+// The ids a version was saved with are kept by the next save, and a Step added then gets one of its
+// own (the fixture Win-back draft: a wait, then an email).
+func TestExternalAutomationEditKeepsTheStepIDs(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+	root, waitID, emailID := "53e76805-97bc-5c59-b7b1-58384faf2da4", "e4f3b41f-422b-5f18-a945-57c11331bcd9", "e8082001-6b87-5552-8370-aae0ae62559a"
 	resent := testhelper.ExternalPath(
 		externalapi.ApplyTagStepInput{Tag: "new"},
-		externalapi.EmailStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(ids[0]))), Subject: "Hi again", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hi"))},
-		externalapi.WaitStepInput{ID: externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(ids[1]))), Seconds: 120},
+		externalapi.EmailStepInput{ID: stepID(emailID), Subject: "Hi again", Doc: testhelper.ExternalBlocks(t, testhelper.ParagraphBlocks("Hi"))},
+		externalapi.WaitStepInput{ID: stepID(waitID), Seconds: 120},
 	)
-	resent.ID = externalapi.NewOptStepID(first.ID)
-	updated, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
-		Steps: externalapi.NewOptAutomationPathInput(resent),
-	}, externalapi.AutomationsUpdateParams{AutomationID: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
-	require.NoError(t, err)
+	resent.ID = stepID(root)
+	form := &externalapi.UpdateAutomationInput{Steps: externalapi.NewOptAutomationPathInput(resent)}
+	params := externalapi.AutomationsUpdateParams{AutomationID: entityIDString(fixtures.AutomationWinBackID), IfMatch: testhelper.ETag(1)}
 
-	second := updated.Response.Draft.Value.Steps
-	assert.Equal(t, first.ID, second.ID, "the path keeps its id")
-	secondTypes := stepTypes(second.Steps)
+	updated, err := c.AutomationsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	stored := updated.Response.Draft.Value.Steps
+	assert.Equal(t, root, uuid.UUID(stored.ID).String(), "the path keeps its id")
+	types := stepTypes(stored.Steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{
 		externalapi.ApplyTagStepAutomationStepSum, externalapi.EmailStepAutomationStepSum, externalapi.WaitStepAutomationStepSum,
-	}, secondTypes)
-	got := stepIDs(second)
-	assert.NotEmpty(t, got[0])
-	assert.NotContains(t, ids, got[0], "an added Step gets an id of its own")
-	assert.Equal(t, ids, got[1:], "each Step keeps the id it was saved with")
+	}, types)
+	got := stepIDs(stored)
+	assert.NotContains(t, []string{"", root, waitID, emailID}, got[0], "an added Step gets an id of its own")
+	assert.Equal(t, []string{emailID, waitID}, got[1:], "each Step keeps the id it was saved with")
+	assertStoredAutomation(t, env, &updated.Response, fixtures.AutomationWinBackName)
 }
 
 // An id the client minted is kept as it is.
@@ -134,6 +144,7 @@ func TestExternalAutomationKeepsTheIDsAClientMints(t *testing.T) {
 	steps := created.Response.Draft.Value.Steps
 	assert.EqualValues(t, keptPathID, steps.ID)
 	assert.Equal(t, []string{keptStepID.String()}, stepIDs(steps))
+	assertStoredAutomation(t, env, &created.Response, "Minted")
 }
 
 // An id two Steps share refuses the save.
@@ -150,6 +161,7 @@ func TestExternalAutomationRefusesADuplicateStepID(t *testing.T) {
 	}, externalapi.AutomationsCreateParams{})
 
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assertNoAutomationNamed(t, env, fixtures.AcmeID, "Bad ids")
 }
 
 // A Step is closed (ADR 0148): a field nobody declares, and a field of another kind, are a 400
@@ -180,6 +192,7 @@ func TestExternalAutomationRefusesAFieldItsStepKindDoesNotHold(t *testing.T) {
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, testhelper.FieldDetails(refused.Errors), testhelper.FieldPointer("steps.steps[1]."+tc.field))
+			assertNoAutomationNamed(t, env, fixtures.AcmeID, "Closed")
 		})
 	}
 }

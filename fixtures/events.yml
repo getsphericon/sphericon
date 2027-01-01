@@ -7686,6 +7686,24 @@
   workspace_id: 3700100
   occurred_at: '{{daysAgo 8}}'
   created_at: '{{daysAgo 8}}'
+- id: 3700110 # fixture: EventEventLogCoreFieldChange
+  action: contact.field_changed
+  properties: '{"fieldKind":"core","coreField":"firstName","operation":"set","newValue":"Ann"}'
+  workspace_id: 3700100
+  occurred_at: '{{daysAgo 20}}'
+  contact_id: 3700100
+  linked_on_recording: true
+  email: ann@eventlog.test
+  created_at: '{{daysAgo 20}}'
+- id: 3700111 # fixture: EventEventLogCustomFieldChange
+  action: contact.field_changed
+  properties: '{"fieldKind":"custom","customFieldKey":"plan","operation":"set","newValue":"team"}'
+  workspace_id: 3700100
+  occurred_at: '{{daysAgo 21}}'
+  contact_id: 3700100
+  linked_on_recording: true
+  email: ann@eventlog.test
+  created_at: '{{daysAgo 21}}'
 # Vantage: the Consent history of the reachable Contact (ADR 0141). Its address was confirmed, opted
 # out of everything by hand, returned through a confirmation link, and in between a stop that
 # occurred before the return arrived after it and changed nothing (ADR 0154); its Suppression and
@@ -11748,3 +11766,24 @@
   workspace_id: 3700100
   occurred_at: '{{daysAgo 60}}'
   created_at: '{{daysAgo 60}}'
+# Relay: a recorded change of Vera's plan.
+- id: 4830000 # fixture: EventRelayVeraFieldChanged
+  email: vera@relay.test
+  contact_id: 4830000
+  action: contact.field_changed
+  properties: '{"fieldKind":"custom","customFieldKey":"plan","operation":"set","newValue":"pro"}'
+  workspace_id: 4830000
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+# Relay: an Event the example-cdp source's default input already delivered under the message id seen-before.
+- id: 4830001 # fixture: EventRelaySeenMessage
+  source_id: 'event.collected:event-source-4830000:4830000:seen-before'
+  action: Example recorded
+  visitor_id: relay-vera
+  contact_id: 4830000
+  event_source_id: 4830000
+  event_source_input_id: 4830000
+  properties: '{}'
+  workspace_id: 4830000
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'

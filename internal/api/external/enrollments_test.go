@@ -2,9 +2,17 @@ package external_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
+
+	"github.com/riverqueue/river/rivertype"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+
+	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
@@ -22,82 +30,114 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// A failed Enrollment of the NotifySlack automation carries its closed error kind, the
-// receiver's status and the start of its answer.
-func TestExternalEnrollmentsReadAFailedEnrollment(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
+// assertHTTPFailure asserts the failure of the NotifySlack automation's failed Enrollment: its closed
+// error kind, the receiver's status and the start of its answer.
+func assertHTTPFailure(t *testing.T, failed *externalapi.EnrollmentResource) {
+	t.Helper()
+	assert.Equal(t, externalapi.EnrollmentProgressStateFailed, failed.ProgressState)
+	f, ok := failed.Failure.Get()
+	require.True(t, ok)
+	assert.Equal(t, externalapi.EnrollmentFailureKindHTTPStatus, f.Kind)
+	assert.Equal(t, int32(503), f.Status.Or(0))
+	assert.Equal(t, "upstream unavailable, try again later", f.Excerpt.Or(""))
+}
 
-	listed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{
+func TestExternalEnrollmentsListAFailedEnrollment(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
+	params := externalapi.EnrollmentsListParams{
 		AutomationID:  entityIDString(fixtures.AutomationNotifySlackID),
 		ProgressState: externalapi.NewOptEnrollmentProgressState(externalapi.EnrollmentProgressStateFailed),
-	})
+	}
+
+	listed, err := c.EnrollmentsList(t.Context(), params)
+
 	require.NoError(t, err)
 	failed, found := lo.Find(listed.Items, func(e externalapi.EnrollmentResource) bool {
 		return e.ID == entityIDString(fixtures.AutomationRunHTTPFailedID)
 	})
 	require.True(t, found, "the failed Enrollment is listed")
-	assert.Equal(t, externalapi.EnrollmentProgressStateFailed, failed.ProgressState)
-	f, ok := failed.Failure.Get()
-	require.True(t, ok)
-	assert.Equal(t, externalapi.EnrollmentFailureKindHTTPStatus, f.Kind)
-	assert.EqualValues(t, 503, f.Status.Or(0))
-	assert.Equal(t, "upstream unavailable, try again later", f.Excerpt.Or(""))
-
-	one, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		EnrollmentID: entityIDString(fixtures.AutomationRunHTTPFailedID),
-	})
-	require.NoError(t, err)
-	assert.Equal(t, failed.Failure, one.Failure)
+	assertHTTPFailure(t, &failed)
 }
 
-func TestExternalEnrollmentsAreFilteredByStatusAndScoped(t *testing.T) {
+func TestExternalEnrollmentsReadAFailedEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
+	params := externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(fixtures.AutomationRunHTTPFailedID)}
 
-	completed, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{
+	one, err := c.EnrollmentsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assertHTTPFailure(t, one)
+}
+
+func TestExternalEnrollmentsAreFilteredByStatus(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
+	params := externalapi.EnrollmentsListParams{
 		AutomationID:  entityIDString(fixtures.AutomationWelcomeSeriesID),
 		ProgressState: externalapi.NewOptEnrollmentProgressState(externalapi.EnrollmentProgressStateCompleted),
-	})
-	require.NoError(t, err)
-	items := completed.Items
-	require.NotEmpty(t, items)
-	for _, e := range items {
-		assert.Equal(t, externalapi.EnrollmentProgressStateCompleted, e.ProgressState)
-		assert.Equal(t, entityIDString(fixtures.AutomationWelcomeSeriesID), e.AutomationID)
 	}
 
-	// Another Workspace's Automation, and another Workspace's Enrollment, are not found.
-	_, err = c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: entityIDString(fixtures.AutomationGlobexID)})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		EnrollmentID: entityIDString(fixtures.AutomationRunErasableID),
-	})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	listed, err := c.EnrollmentsList(t.Context(), params)
+
+	require.NoError(t, err)
+	want := env.Unscoped.AutomationRun.Query().Where(
+		automationrun.AutomationID(fixtures.AutomationWelcomeSeriesID),
+		automationrun.ProgressStateEQ(runstate.ProgressStateCompleted),
+	).IDsX(t.Context())
+	require.NotEmpty(t, want)
+	ids := lo.Map(listed.Items, func(e externalapi.EnrollmentResource, _ int) int64 { return testhelper.Key(e.ID) })
+	assert.ElementsMatch(t, want, ids)
+}
+
+// Another Workspace's Automation, and another Workspace's Enrollment, are not found.
+func TestExternalEnrollmentsAreWorkspaceScoped(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
+	for name, read := range map[string]func(context.Context) error{
+		"the list of another Workspace's Automation": func(ctx context.Context) error {
+			_, err := c.EnrollmentsList(ctx, externalapi.EnrollmentsListParams{AutomationID: entityIDString(fixtures.AutomationGlobexID)})
+			return err
+		},
+		"another Workspace's Enrollment": func(ctx context.Context) error {
+			_, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(fixtures.AutomationRunErasableID)})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			err := read(t.Context())
+
+			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+		})
+	}
 }
 
 // An Enrollment of a date Trigger carries the occurrence it was made for (ADR 0126): its
-// anniversary year (fixture Birthday greeting: Alice's for 2026). One an Event began carries none.
+// anniversary year (fixture Birthday greeting: Alice's for 2026).
 func TestExternalEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
+	params := externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(fixtures.AutomationRunBirthdayGreetingAliceID)}
 
-	dated, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		EnrollmentID: entityIDString(fixtures.AutomationRunBirthdayGreetingAliceID),
-	})
-	require.NoError(t, err)
-	evented, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		EnrollmentID: entityIDString(fixtures.AutomationRunWelcomeCompletedID),
-	})
-	require.NoError(t, err)
+	dated, err := c.EnrollmentsGet(t.Context(), params)
 
+	require.NoError(t, err)
 	occurrence, ok := dated.Occurrence.Get()
 	require.True(t, ok)
 	occurrenceJSON := testhelper.JSONOf(t, &occurrence)
 	assert.JSONEq(t, `{"recurrence":"yearly","year":2026}`, occurrenceJSON)
+}
+
+// An Enrollment an Event began carries no occurrence.
+func TestExternalEnrollmentOfAnEventTriggerShowsNoOccurrence(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
+	params := externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(fixtures.AutomationRunWelcomeCompletedID)}
+
+	evented, err := c.EnrollmentsGet(t.Context(), params)
+
+	require.NoError(t, err)
 	assert.False(t, evented.Occurrence.IsSet())
 }
 
@@ -128,36 +168,63 @@ func unfencedSteps(env *testhelper.TestEnv) *automations.StepExecution {
 	return automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), effects, unfenced, time.Now)
 }
 
-// An Enrollment whose send waits at its step reads since when, why and until when (ADR 0178); once
-// it moves on, it reads none. The Provider throttles the first text: its own Deferral.
+// A text the Provider throttles is its own Deferral: the Enrollment records since when it waits, why,
+// and when the queued retry runs (ADR 0178).
+func TestAThrottledSendIsRecordedAsADeferral(t *testing.T) {
+	env := testhelper.Setup(t)
+	step := unfencedSteps(env)
+	runID := int64(fixtures.AutomationRunJobsSMSHelloConfirmedID)
+	env.SMS.RefuseNext(integrationv1.FailureKind_FAILURE_KIND_THROTTLED, 0)
+	firstStep := env.StepIDAt(t, runID, 0)
+	deferredAt := time.Now()
+
+	// test writes: the Step whose refused send defers the Enrollment is the operation under test
+	err := step.Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), runID, firstStep)
+
+	require.NoError(t, err)
+	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
+	assert.WithinDuration(t, deferredAt, lo.FromPtr(run.DeferredSince), time.Second)
+	assert.Equal(t, deferralcause.SlowDown, lo.FromPtr(run.DeferralCause))
+	rows := env.JobRowsOf(t, automations.RunStepArgs{}.Kind())
+	retries := lo.Map(rows, func(j *rivertype.JobRow, _ int) automations.RunStepArgs {
+		var args automations.RunStepArgs
+		require.NoError(t, json.Unmarshal(j.EncodedArgs, &args))
+		return args
+	})
+	require.Equal(t, []automations.RunStepArgs{{WorkspaceID: fixtures.AcmeID, RunID: runID, StepID: firstStep}}, retries)
+	assert.WithinDuration(t, rows[0].ScheduledAt, lo.FromPtr(run.ResumeAt), time.Second)
+}
+
+// An Enrollment whose send waits at its step reads since when, why and until when. Fixtures:
+// AutomationRunDeferringDee waits for the send cap.
 func TestExternalEnrollmentsReadTheWaitOfADeferredSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	step := unfencedSteps(env)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
-	runID := int64(fixtures.AutomationRunJobsSMSHelloConfirmedID)
-	params := externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(runID)}
-	env.SMS.RefuseNext(integrationv1.FailureKind_FAILURE_KIND_THROTTLED, 0)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.DeferringID, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead))
+	params := externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(fixtures.AutomationRunDeferringDeeID)}
 
-	deferredAt := time.Now()
-	firstStep := env.StepIDAt(t, runID, 0)
-	// test writes: the Step runs the send that the provider's refusal defers, which the test asserts
-	err := step.Step(ctx, s, runID, firstStep)
-	require.NoError(t, err)
-	retry := env.JobSchedules(t, automations.RunStepArgs{}.Kind())[0]
-	waiting, err := c.EnrollmentsGet(ctx, params)
+	waiting, err := c.EnrollmentsGet(t.Context(), params)
+
 	require.NoError(t, err)
 	since, ok := waiting.DeferredSince.Get()
 	require.True(t, ok, "since when it waits")
-	assert.WithinDuration(t, deferredAt, time.Time(since), time.Second)
-	assert.Equal(t, externalapi.NewOptDeferralCause(externalapi.DeferralCauseProvider), waiting.DeferralCause, "why")
+	assert.Equal(t, time.Date(2030, 3, 4, 10, 0, 0, 0, time.UTC), time.Time(since).UTC())
+	assert.Equal(t, externalapi.NewOptDeferralCause(externalapi.DeferralCauseSendCap), waiting.DeferralCause, "why")
 	until, ok := waiting.ResumeAt.Get()
 	require.True(t, ok, "until when")
-	assert.WithinDuration(t, retry, time.Time(until), time.Second)
+	assert.Equal(t, time.Date(2030, 3, 4, 10, 10, 0, 0, time.UTC), time.Time(until).UTC())
+}
 
-	env.RunQueuedSteps(t, step)
-	moved, err := c.EnrollmentsGet(ctx, params)
+// Once the Enrollment moves on, it reads no wait.
+func TestExternalEnrollmentsReadNoWaitOnceTheDeferredSendWentOut(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
+	const runID = int64(fixtures.AutomationRunJobsSMSHelloDeferredID)
+	firstStep := env.StepIDAt(t, runID, 0)
+	// test writes: the retried Step that ends the Deferral is the operation under test
+	require.NoError(t, unfencedSteps(env).Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), runID, firstStep))
+
+	moved, err := c.EnrollmentsGet(t.Context(), externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(runID)})
+
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.EnrollmentProgressStateCompleted, moved.ProgressState)
 	assert.False(t, moved.DeferredSince.Set)

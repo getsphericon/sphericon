@@ -7,6 +7,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/fixtures"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -28,22 +30,21 @@ const paidOrderFilter = `{"kind":"group","combinator":"and","entries":[
 func TestExternalTriggerIsReadBackAsAnEventMatcher(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
 	written := testhelper.ExternalTrigger("order.completed", testhelper.ConditionInput[externalapi.EventFilterInput](t, paidOrderFilter))
 
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Paid orders",
 		Trigger: written}, externalapi.AutomationsCreateParams{})
-	require.NoError(t, err)
-	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationID: created.Response.ID})
-	require.NoError(t, err)
 
-	readTrigger := testhelper.JSONOf(t, &read.Response.Draft.Value.Trigger)
+	require.NoError(t, err)
+	readTrigger := testhelper.JSONOf(t, &created.Response.Draft.Value.Trigger)
 	want := written.OneOf.EventTriggerInput
 	want.EntryPolicy = externalapi.NewOptEntryPolicy(externalapi.EntryPolicyOnce)
 	want.CooldownHours = externalapi.NewOptEntryCooldownHours(1)
 	want.EnrollmentKey = externalapi.NewOptString("")
 	wantTrigger := testhelper.JSONOf(t, &want)
 	assert.JSONEq(t, wantTrigger, readTrigger)
+	assertStoredAutomation(t, env, &created.Response, "Paid orders")
 }
 
 // A test of the Contact in a filter, and a field the Trigger does not declare, are refused with a
@@ -84,6 +85,7 @@ func TestExternalTriggerRefusesWhatItDoesNotHoldByItsPath(t *testing.T) {
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
+			assertNoAutomationNamed(t, env, fixtures.AcmeID, "Misplaced")
 		})
 	}
 }

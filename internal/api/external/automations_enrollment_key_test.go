@@ -12,26 +12,32 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// An Event Trigger's Enrollment key round-trips through /api, and an Enrollment of a keyed
-// Automation is read with its key value (ADR 0165; fixture Order series: Alice's order B).
-func TestExternalEnrollmentKeyAndKeyValueRoundTrip(t *testing.T) {
+// An Event Trigger's Enrollment key round-trips through /api (ADR 0165).
+func TestExternalEnrollmentKeyRoundTrips(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
 	trigger := externalapi.AutomationTriggerInput{OneOf: externalapi.NewEventTriggerInputAutomationTriggerInputSum(externalapi.EventTriggerInput{
 		Kind: externalapi.EventTriggerInputKindEvent, Selection: testhelper.ExternalTrigger("order.completed").OneOf.EventTriggerInput.Selection, EnrollmentKey: externalapi.NewOptString("order_id"),
 	})}
+	form := &externalapi.CreateAutomationInput{Name: "Post-purchase", Trigger: trigger}
 
-	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{Name: "Post-purchase", Trigger: trigger}, externalapi.AutomationsCreateParams{})
-	require.NoError(t, err)
-	read, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationID: created.Response.ID})
-	require.NoError(t, err)
-	b, err := c.EnrollmentsGet(ctx, externalapi.EnrollmentsGetParams{
-		EnrollmentID: entityIDString(fixtures.AutomationRunOrderSeriesBID),
-	})
-	require.NoError(t, err)
+	created, err := c.AutomationsCreate(t.Context(), form, externalapi.AutomationsCreateParams{})
 
-	readTrigger := testhelper.JSONOf(t, &read.Response.Draft.Value.Trigger)
-	assert.JSONEq(t, `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"entryPolicy":"once","cooldownHours":1,"enrollmentKey":"order_id"}`, readTrigger)
-	assert.Equal(t, externalapi.NewOptString("B"), b.KeyValue)
+	require.NoError(t, err)
+	stored := testhelper.JSONOf(t, &created.Response.Draft.Value.Trigger)
+	assert.JSONEq(t, `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"entryPolicy":"once","cooldownHours":1,"enrollmentKey":"order_id"}`, stored)
+	assertStoredAutomation(t, env, &created.Response, "Post-purchase")
+}
+
+// An Enrollment of a keyed Automation is read with its key value (fixture Order series: Alice's
+// order B).
+func TestExternalEnrollmentIsReadWithItsKeyValue(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeContactsRead, apitokens.ScopeEnrollmentsRead)
+	params := externalapi.EnrollmentsGetParams{EnrollmentID: entityIDString(fixtures.AutomationRunOrderSeriesBID)}
+
+	enrollment, err := c.EnrollmentsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.NewOptString("B"), enrollment.KeyValue)
 }

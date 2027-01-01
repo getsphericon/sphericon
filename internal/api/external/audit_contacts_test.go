@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -40,36 +41,68 @@ func TestExternalBatchUpsertRecordsOneImportEntry(t *testing.T) {
 	require.NoError(t, err)
 	assert.NotContains(t, string(raw), "example.org")
 	assert.NotContains(t, string(raw), fixtures.ContactAliceEmail)
-	assert.EqualValues(t, 2, e.Diff["created"])
-	assert.EqualValues(t, 1, e.Diff["updated"])
-	assert.EqualValues(t, 1, e.Diff["failed"])
+	assert.InDelta(t, 2, e.Diff["created"], 0)
+	assert.InDelta(t, 1, e.Diff["updated"], 0)
+	assert.InDelta(t, 1, e.Diff["failed"], 0)
 }
 
-// The same Contact edit through /api is audited under the token with names only, and
-// deleting the Contact (erasure) leaves the entry as it was: it holds no personal data.
+// A Contact edit through /api is audited under the token with the names of the fields only, so
+// the entry holds no personal data for an erasure to leave behind.
 func TestExternalContactEditIsAuditedWithNamesOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
-	ctx := t.Context()
+	writer := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+	form := &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName(externalapi.ContactName(gofakeit.New(1).FirstName()))}
+	params := externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactBobID), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, fixtures.ContactBobID))}
 
-	_, err := c.ContactsUpdate(ctx, &externalapi.UpdateContactInput{FirstName: externalapi.NewOptNilContactName("Renamed")},
-		externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactBobID), IfMatch: testhelper.ETag(env.ContactRevision(ctx, t, testhelper.Key(entityIDString(fixtures.ContactBobID))))})
-	require.NoError(t, err)
-	err = c.ContactsDelete(ctx, externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactBobID)})
-	require.NoError(t, err)
+	_, err := writer.ContactsUpdate(t.Context(), form, params)
 
-	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	actions := lo.Map(got, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
-	require.Equal(t, []auditaction.Action{"contact.update", "contact.delete"}, actions)
-	for _, e := range got {
-		assert.Equal(t, events.ActorAPIToken, e.Actor.Kind)
-		assert.Equal(t, testhelper.ID(fixtures.ContactBobID), e.TargetID)
-		assert.Empty(t, e.TargetName)
-		raw, err := json.Marshal(e)
-		require.NoError(t, err)
-		assert.NotContains(t, string(raw), fixtures.ContactBobEmail)
-		assert.NotContains(t, string(raw), "Renamed")
-		assert.NotContains(t, string(raw), "Bob")
-	}
-	assert.Equal(t, map[string]any{"first_name": "changed"}, got[0].Diff)
+	require.NoError(t, err)
+	entry := assertContactBobAudited(t, env, auditaction.ContactUpdate, string(form.FirstName.Value))
+	assert.Equal(t, map[string]any{"first_name": "changed"}, entry.Diff)
+}
+
+// An erasure is audited under the token and names nobody.
+func TestExternalContactErasureIsAuditedWithoutPersonalData(t *testing.T) {
+	env := testhelper.Setup(t)
+	eraser := env.ExternalScoped(t, apitokens.ScopeContactsErase)
+	params := externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactBobID)}
+
+	err := eraser.ContactsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	assertContactBobAudited(t, env, auditaction.ContactDelete, "Bob")
+}
+
+// What was recorded about a Contact stays as it was when the Contact is erased: the entries name
+// fields only, so the Erasure has nothing in them to take.
+func TestExternalContactErasureLeavesTheEarlierEntries(t *testing.T) {
+	env := testhelper.Setup(t)
+	eraser := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.RelayKeptID, apitokens.ScopeContactsErase))
+	params := externalapi.ContactsDeleteParams{ContactID: entityIDString(fixtures.ContactRelayKeptID)}
+	before := env.Unscoped.AuditEntry.GetX(t.Context(), fixtures.AuditEntryRelayKeptContactUpdateID)
+
+	err := eraser.ContactsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	after := env.Unscoped.AuditEntry.GetX(t.Context(), fixtures.AuditEntryRelayKeptContactUpdateID)
+	assert.Equal(t, before.String(), after.String())
+}
+
+// assertContactBobAudited checks the one queued entry is the action on Bob under a token, and that
+// neither his address nor the name it must not hold reaches it.
+func assertContactBobAudited(t *testing.T, env *testhelper.TestEnv, action auditaction.Action, name string) *events.AuditEntry {
+	t.Helper()
+	queued := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	actions := lo.Map(queued, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
+	require.Equal(t, []auditaction.Action{action}, actions)
+	entry := queued[0]
+	assert.Equal(t, events.ActorAPIToken, entry.Actor.Kind)
+	assert.Equal(t, testhelper.ID(fixtures.ContactBobID), entry.TargetID)
+	assert.Empty(t, entry.TargetName)
+	raw, err := json.Marshal(entry)
+	require.NoError(t, err)
+	assert.NotContains(t, string(raw), fixtures.ContactBobEmail)
+	assert.NotContains(t, string(raw), name)
+	assert.NotContains(t, string(raw), "Bob")
+	return entry
 }

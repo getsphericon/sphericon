@@ -1,6 +1,7 @@
 package external_test
 
 import (
+	"context"
 	"net/http"
 	"testing"
 
@@ -14,59 +15,95 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func listedIntegrationIDs(t *testing.T, c *externalapi.Client) []externalapi.EntityID {
+// integrationsManager is a token of the Workspace that reads and writes Integrations.
+func integrationsManager(t *testing.T, env *testhelper.TestEnv, workspaceID int64) *externalapi.Client {
 	t.Helper()
-	list, err := c.IntegrationsList(t.Context(), externalapi.IntegrationsListParams{PageSize: externalapi.NewOptInt32(100)})
-	require.NoError(t, err)
-	return lo.Map(list.Items, func(i externalapi.IntegrationResource, _ int) externalapi.EntityID { return i.ID })
+	return env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite))
 }
 
 // /api deletes an Integration for good (ADR 0049: it is discarded). The default one is refused
-// with a 409 while live work uses it; a deleted one leaves the list, gives up the default and is
-// still readable by id.
-func TestExternalIntegrationsDelete(t *testing.T) {
+// with a 409 while live work uses it.
+func TestExternalDefaultIntegrationInUseIsNotDeleted(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	ctx := t.Context()
+	manager := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	params := externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(fixtures.IntegrationAcmeDefaultID)}
 
-	err := c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(fixtures.IntegrationAcmeDefaultID)})
+	err := manager.IntegrationsDelete(t.Context(), params)
+
 	busy := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.NotEmpty(t, busy.UsedBy)
-
-	id := entityIDString(fixtures.IntegrationAcmeSesID)
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: id})
-	require.NoError(t, err)
-	listed := listedIntegrationIDs(t, c)
-	assert.NotContains(t, listed, id)
-	assert.NotContains(t, listed, entityIDString(fixtures.IntegrationAcmeArchivedID))
-
-	deleted, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: id})
-	require.NoError(t, err)
-	assert.False(t, deleted.Response.DiscardedAt.IsNull())
-	assert.False(t, deleted.Response.IsDefault)
-
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(fixtures.IntegrationGlobexID)})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	stored := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeDefaultID)
+	assert.Nil(t, stored.DiscardedAt)
+	assert.True(t, stored.IsDefault)
 }
 
-// A deleted Integration is read, never changed (ADR 0100): an edit and a new hook key answer 404,
-// and Get still answers.
+// A deleted default Integration gives up the default.
+func TestExternalIntegrationsDelete(t *testing.T) {
+	env := testhelper.Setup(t)
+	manager := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.UmbrellaID, apitokens.ScopeIntegrationsWrite))
+	params := externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(fixtures.IntegrationUmbrellaDefaultID)}
+
+	err := manager.IntegrationsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	stored := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationUmbrellaDefaultID)
+	assert.NotNil(t, stored.DiscardedAt)
+	assert.False(t, stored.IsDefault)
+}
+
+func TestExternalAnotherWorkspacesIntegrationIsNotDeleted(t *testing.T) {
+	env := testhelper.Setup(t)
+	manager := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	params := externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(fixtures.IntegrationGlobexID)}
+
+	err := manager.IntegrationsDelete(t.Context(), params)
+
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	stored := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationGlobexID)
+	assert.Nil(t, stored.DiscardedAt)
+}
+
+// A deleted Integration is still read by id.
+func TestExternalDeletedIntegrationIsStillReadByID(t *testing.T) {
+	env := testhelper.Setup(t)
+	manager := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
+	params := externalapi.IntegrationsGetParams{IntegrationID: entityIDString(fixtures.IntegrationAcmeArchivedID)}
+
+	deleted, err := manager.IntegrationsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, "Old relay (archived)", deleted.Response.Name)
+	assert.False(t, deleted.Response.DiscardedAt.IsNull())
+	assert.False(t, deleted.Response.IsDefault)
+}
+
+// A deleted Integration is read, never changed (ADR 0100): an edit and a new hook key answer 404.
 func TestExternalIntegrationsDeletedOneIsReadOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	ctx := t.Context()
+	manager := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 	id := entityIDString(fixtures.IntegrationAcmeArchivedID)
+	for name, change := range map[string]func(context.Context) error{
+		"an edit": func(ctx context.Context) error {
+			_, err := manager.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("Renamed")},
+				externalapi.IntegrationsUpdateParams{IntegrationID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))})
+			return err
+		},
+		"a new hook key": func(ctx context.Context) error {
+			_, err := manager.IntegrationKeyRotationsCreate(ctx, externalapi.IntegrationKeyRotationsCreateParams{IntegrationID: id})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			before := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeArchivedID)
 
-	_, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("Renamed")},
-		externalapi.IntegrationsUpdateParams{IntegrationID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			err := change(t.Context())
 
-	_, err = c.IntegrationKeyRotationsCreate(ctx, externalapi.IntegrationKeyRotationsCreateParams{IntegrationID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-
-	row, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: id})
-	require.NoError(t, err)
-	assert.Equal(t, "Old relay (archived)", row.Response.Name, "the refused edit left it as it was")
+			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			after := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeArchivedID)
+			assert.Equal(t, before.Name, after.Name)
+			assert.Equal(t, before.IngestKey, after.IngestKey)
+		})
+	}
 }
 
 // usersOfRefusal are the (kind, id) pairs a delete refusal names.

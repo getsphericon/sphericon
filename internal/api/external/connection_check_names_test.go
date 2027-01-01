@@ -12,6 +12,7 @@ import (
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -38,26 +39,32 @@ func (w *unfitWarehouse) CheckConnection(ctx context.Context, req *v1.CheckConne
 }
 
 func TestExternalConnectionCheckNamesWhatStandsInTheWayOfAFeed(t *testing.T) {
-	database := &unfitWarehouse{Warehouse: &integrationstest.Warehouse{}}
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(database.Provider()))
-	client := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
-	connection := connectReports(t, client)
-	check := func() []externalapi.ConnectionFeatureCheck {
-		report, err := client.ConnectionsCreateCheck(t.Context(), externalapi.ConnectionsCreateCheckParams{ConnectionID: connection})
-		require.NoError(t, err)
-		return report.Features
-	}
 	unavailable := externalapi.ConnectionFeatureCheck{
 		Capability: externalapi.ProviderCapabilityWarehouseFeed, Availability: externalapi.ConnectionCheckStateUnavailable,
 	}
-
-	database.issue, database.rights = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED}, []string{"CREATE VIEW"}
 	lacking := unavailable
 	lacking.Issue, lacking.MissingRights = externalapi.NewOptConnectionCheckIssue(externalapi.ConnectionCheckIssuePermissionDenied), []string{"CREATE VIEW"}
-	assert.Equal(t, []externalapi.ConnectionFeatureCheck{lacking}, check())
-
-	database.issue, database.rights = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, Setting: "database"}, nil
 	wrong := unavailable
 	wrong.Issue, wrong.Setting = externalapi.NewOptConnectionCheckIssue(externalapi.ConnectionCheckIssueSetupRequired), externalapi.NewOptString("database")
-	assert.Equal(t, []externalapi.ConnectionFeatureCheck{wrong}, check())
+
+	for name, tc := range map[string]struct {
+		issue  *v1.Issue
+		rights []string
+		want   externalapi.ConnectionFeatureCheck
+	}{
+		"the rights it lacks": {&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED}, []string{"CREATE VIEW"}, lacking},
+		"the setting to fix":  {&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, Setting: "database"}, nil, wrong},
+	} {
+		t.Run(name, func(t *testing.T) {
+			database := &unfitWarehouse{Warehouse: &integrationstest.Warehouse{}, issue: tc.issue, rights: tc.rights}
+			env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(database.Provider()))
+			manager := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.HarborID, apitokens.ScopeIntegrationsWrite))
+			params := externalapi.ConnectionsCreateCheckParams{ConnectionID: entityIDString(fixtures.ConnectionHarborWarehouseID)}
+
+			report, err := manager.ConnectionsCreateCheck(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, []externalapi.ConnectionFeatureCheck{tc.want}, report.Features)
+		})
+	}
 }

@@ -1,11 +1,11 @@
 package external_test
 
 import (
+	"context"
 	"net/http"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -20,35 +20,40 @@ var missingAutomation = entityIDString(999999)
 // exist, and the same for another workspace's automation, which stays untouched.
 func TestExternalAutomationsAreWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
-
-	foreign := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationGlobexID)
-
-	for name, id := range map[string]externalapi.EntityID{
-		"missing": missingAutomation,
-		"foreign": entityIDString(foreign.ID),
-	} {
-		t.Run(name, func(t *testing.T) {
+	foreign := entityIDString(fixtures.AutomationGlobexID)
+	for name, operation := range map[string]func(context.Context, externalapi.EntityID) error{
+		"get": func(ctx context.Context, id externalapi.EntityID) error {
 			_, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationID: id})
-			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			return err
+		},
+		"update": func(ctx context.Context, id externalapi.EntityID) error {
+			_, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Name: externalapi.NewOptName("hijack")}, externalapi.AutomationsUpdateParams{AutomationID: id, IfMatch: testhelper.ETag(1)})
+			return err
+		},
+		"publish": func(ctx context.Context, id externalapi.EntityID) error {
+			_, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationID: id, IfMatch: testhelper.ETag(1)})
+			return err
+		},
+		"deactivate": func(ctx context.Context, id externalapi.EntityID) error {
+			_, err := c.AutomationsDeactivate(ctx, externalapi.AutomationsDeactivateParams{AutomationID: id})
+			return err
+		},
+		"archive": func(ctx context.Context, id externalapi.EntityID) error {
+			_, err := c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{AutomationID: id})
+			return err
+		},
+	} {
+		for owner, id := range map[string]externalapi.EntityID{"missing": missingAutomation, "another Workspace's": foreign} {
+			t.Run(name+" "+owner, func(t *testing.T) {
+				err := operation(t.Context(), id)
 
-			_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{Name: externalapi.NewOptName("hijack")}, externalapi.AutomationsUpdateParams{AutomationID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id)))})
-			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-
-			_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationID: id, IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, testhelper.Key(id)))})
-			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-
-			_, err = c.AutomationsDeactivate(ctx, externalapi.AutomationsDeactivateParams{AutomationID: id})
-			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-
-			_, err = c.AutomationsArchive(ctx, externalapi.AutomationsArchiveParams{AutomationID: id})
-			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-		})
+				testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+				stored := env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationGlobexID)
+				assert.Equal(t, fixtures.AutomationGlobexName, stored.Name)
+				assert.Equal(t, definitionstate.ActivityStateInactive, stored.ActivityState, "never published across tenants")
+				assert.Nil(t, stored.ArchivedAt)
+			})
+		}
 	}
-
-	stored, err := env.Unscoped.Automation.Get(ctx, foreign.ID)
-	require.NoError(t, err, "the foreign automation survives")
-	assert.Equal(t, fixtures.AutomationGlobexName, stored.Name)
-	assert.Equal(t, definitionstate.ActivityStateInactive, stored.ActivityState, "never published across tenants")
 }

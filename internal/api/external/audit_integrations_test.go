@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -28,7 +29,7 @@ func tokenActor(t *testing.T, env *testhelper.TestEnv, scopes ...apitokens.Scope
 
 // assertTokenAudited checks the queued events of one target hold exactly the wanted actions, in
 // order: every entry is attributed to the token, and no secret (nor any sealed value the row
-// held) reaches an entry; a sensitive field appears in a diff only as "changed". The entries of
+// held) reaches an entry; every entry's diff names each sensitive field, and only as "changed". The entries of
 // another target (the first sender an account is saved with) are checked by the caller.
 func assertTokenAudited(t *testing.T, env *testhelper.TestEnv, scopes []apitokens.Scope, targetID externalapi.EntityID, targetName string, wantActions []auditaction.Action, sensitiveFields, secrets []string) {
 	t.Helper()
@@ -49,78 +50,121 @@ func assertTokenAudited(t *testing.T, env *testhelper.TestEnv, scopes []apitoken
 			assert.NotContains(t, string(raw), secret)
 		}
 		for _, field := range sensitiveFields {
-			if v, ok := e.Diff[field]; ok {
-				assert.Equal(t, "changed", v, "a sensitive field is redacted")
-			}
+			assert.Equal(t, "changed", e.Diff[field], "a sensitive field is in the diff, redacted")
 		}
 	}
 }
 
+var integrationAuditScopes = []apitokens.Scope{apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite}
+
 // Integration writes through /api are audited under the token, and the credentials never
 // reach the entry.
-func TestExternalIntegrationWritesAreAuditedUnderTheToken(t *testing.T) {
+func TestExternalIntegrationCreateIsAuditedUnderTheToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	scoped := env.DB.Scoped(fixtures.AcmeID)
+	writer := env.ExternalScoped(t, integrationAuditScopes...)
+	form := &externalapi.CreateIntegrationInput{
+		Name: externalapi.Name(gofakeit.New(1).Company()), Config: smtpInput(entityIDString(fixtures.ConnectionAcmeSmtpID)),
+	}
 
-	created := createSMTP(t, c, "Audited mailer", false)
-	row, err := scoped.Integration().Get(ctx, testhelper.Key(created.ID))
-	require.NoError(t, err)
+	created, err := writer.IntegrationsCreate(t.Context(), form, externalapi.IntegrationsCreateParams{})
 
-	cfg, connected := created.Config.OneOf.GetGenericConfig()
-	require.True(t, connected)
-	_, err = c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{
-		Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{
-			OneOf: externalapi.NewGenericConfigInputIntegrationConfigInputSum(genericSender("smtp", cfg.ConnectionID.Value, "another@mail.acme.com")),
-		}),
-	},
-		externalapi.IntegrationsUpdateParams{IntegrationID: created.ID, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(created.ID)))})
 	require.NoError(t, err)
-	updated, err := scoped.Integration().Get(ctx, row.ID)
-	require.NoError(t, err)
-	require.NotEqual(t, row.ConfigEncrypted, updated.ConfigEncrypted, "the update sealed a new config")
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: created.ID})
-	require.NoError(t, err)
-
-	// The account the Integration sends through is saved with its first sender (#3410): a Connection
-	// and one more Integration, created by the token, that the entries below are not about.
-	queued := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	others := lo.FilterMap(queued, func(e *events.AuditEntry, _ int) (auditaction.Action, bool) {
-		return e.Action, e.TargetID != string(created.ID)
-	})
-	require.Equal(t, []auditaction.Action{"connection.create", "integration.create"}, others)
-	assertTokenAudited(t, env, []apitokens.Scope{apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite}, created.ID, "Audited mailer",
-		[]auditaction.Action{"integration.create", "integration.update", "integration.discard"},
-		[]string{"config_encrypted"},
-		[]string{smtpSecret, row.ConfigEncrypted, updated.ConfigEncrypted})
+	row := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(created.Response.ID))
+	assertTokenAudited(t, env, integrationAuditScopes, created.Response.ID, string(form.Name),
+		[]auditaction.Action{"integration.create"}, []string{"config_encrypted"}, []string{smtpSecret, row.ConfigEncrypted})
 }
 
-// Sending domain writes through /api, are audited under the token,
-// and the DKIM key never reaches the entry.
-func TestExternalSendingDomainWritesAreAuditedUnderTheToken(t *testing.T) {
+func TestExternalIntegrationUpdateIsAuditedUnderTheToken(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite)
-	scoped := env.DB.Scoped(fixtures.AcmeID)
+	writer := env.ExternalScoped(t, integrationAuditScopes...)
+	id := entityIDString(fixtures.IntegrationAcmeSmtpLoginID)
+	form := &externalapi.UpdateIntegrationInput{Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{
+		OneOf: externalapi.NewGenericConfigInputIntegrationConfigInputSum(
+			genericSender("smtp", entityIDString(fixtures.ConnectionAcmeSmtpID), gofakeit.New(1).Username()+"@codebasics.dev")),
+	})}
+	params := updateParams(t.Context(), t, env, id)
+	before := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeSmtpLoginID)
 
-	created := createDomain(t, c, externalapi.CreateSendingDomainInput{Domain: "audited.example.com"})
-	row, err := scoped.SendingDomain().Get(ctx, testhelper.Key(created.ID))
-	require.NoError(t, err)
+	_, err := writer.IntegrationsUpdate(t.Context(), form, params)
 
-	_, err = c.SendingDomainsUpdate(ctx, &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("s2")},
-		externalapi.SendingDomainsUpdateParams{SendingDomainID: created.ID})
 	require.NoError(t, err)
-	updated, err := scoped.SendingDomain().Get(ctx, row.ID)
-	require.NoError(t, err)
-	// A verify only records a check result; it is not an audited edit.
-	_, err = c.SendingDomainsVerify(ctx, externalapi.SendingDomainsVerifyParams{SendingDomainID: created.ID})
-	require.NoError(t, err)
-	err = c.SendingDomainsDelete(ctx, externalapi.SendingDomainsDeleteParams{SendingDomainID: created.ID})
-	require.NoError(t, err)
+	after := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeSmtpLoginID)
+	require.NotEqual(t, before.ConfigEncrypted, after.ConfigEncrypted, "the update sealed a new config")
+	assertTokenAudited(t, env, integrationAuditScopes, id, before.Name,
+		[]auditaction.Action{"integration.update"}, []string{"config_encrypted"},
+		[]string{smtpSecret, before.ConfigEncrypted, after.ConfigEncrypted})
+}
 
-	assertTokenAudited(t, env, []apitokens.Scope{apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite}, created.ID, "audited.example.com",
-		[]auditaction.Action{"sending_domain.create", "sending_domain.update", "sending_domain.discard"},
-		[]string{"dkim_private_key_encrypted"},
-		[]string{"PRIVATE KEY", row.DkimPrivateKeyEncrypted, updated.DkimPrivateKeyEncrypted})
+func TestExternalIntegrationDeleteIsAuditedUnderTheToken(t *testing.T) {
+	env := testhelper.Setup(t)
+	writer := env.ExternalScoped(t, integrationAuditScopes...)
+	params := externalapi.IntegrationsDeleteParams{IntegrationID: entityIDString(fixtures.IntegrationAcmeSesID)}
+	before := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeSesID)
+
+	err := writer.IntegrationsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	assertTokenAudited(t, env, integrationAuditScopes, params.IntegrationID, before.Name,
+		[]auditaction.Action{"integration.discard"}, nil, []string{before.ConfigEncrypted})
+}
+
+var sendingDomainAuditScopes = []apitokens.Scope{apitokens.ScopeSendingDomainsRead, apitokens.ScopeSendingDomainsWrite}
+
+// Sending domain writes through /api are audited under the token, and the DKIM key never reaches
+// the entry.
+func TestExternalSendingDomainCreateIsAuditedUnderTheToken(t *testing.T) {
+	env := testhelper.Setup(t)
+	writer := env.ExternalScoped(t, sendingDomainAuditScopes...)
+	form := &externalapi.CreateSendingDomainInput{Domain: "audited.example.com"}
+
+	created, err := writer.SendingDomainsCreate(t.Context(), form, externalapi.SendingDomainsCreateParams{})
+
+	require.NoError(t, err)
+	row := env.Unscoped.SendingDomain.GetX(t.Context(), testhelper.Key(created.Response.ID))
+	assertTokenAudited(t, env, sendingDomainAuditScopes, created.Response.ID, form.Domain,
+		[]auditaction.Action{"sending_domain.create"}, []string{"dkim_private_key_encrypted"},
+		[]string{"PRIVATE KEY", row.DkimPrivateKeyEncrypted})
+}
+
+func TestExternalSendingDomainUpdateIsAuditedUnderTheToken(t *testing.T) {
+	env := testhelper.Setup(t)
+	writer := env.ExternalScoped(t, sendingDomainAuditScopes...)
+	id := entityIDString(fixtures.SendingDomainUnverifiedID)
+	form := &externalapi.UpdateSendingDomainInput{DkimSelector: externalapi.NewOptString("s2")}
+	params := externalapi.SendingDomainsUpdateParams{SendingDomainID: id}
+
+	_, err := writer.SendingDomainsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	row := env.Unscoped.SendingDomain.GetX(t.Context(), fixtures.SendingDomainUnverifiedID)
+	assertTokenAudited(t, env, sendingDomainAuditScopes, id, row.Domain,
+		[]auditaction.Action{"sending_domain.update"}, nil,
+		[]string{"PRIVATE KEY", row.DkimPrivateKeyEncrypted})
+}
+
+func TestExternalSendingDomainDeleteIsAuditedUnderTheToken(t *testing.T) {
+	env := testhelper.Setup(t)
+	writer := env.ExternalScoped(t, sendingDomainAuditScopes...)
+	id := entityIDString(fixtures.SendingDomainLostID)
+	before := env.Unscoped.SendingDomain.GetX(t.Context(), fixtures.SendingDomainLostID)
+
+	err := writer.SendingDomainsDelete(t.Context(), externalapi.SendingDomainsDeleteParams{SendingDomainID: id})
+
+	require.NoError(t, err)
+	assertTokenAudited(t, env, sendingDomainAuditScopes, id, before.Domain,
+		[]auditaction.Action{"sending_domain.discard"}, nil,
+		[]string{"PRIVATE KEY", before.DkimPrivateKeyEncrypted})
+}
+
+// A verify only records a check result; it is not an audited edit.
+func TestExternalSendingDomainVerifyIsNotAudited(t *testing.T) {
+	env := testhelper.Setup(t)
+	writer := env.ExternalScoped(t, sendingDomainAuditScopes...)
+	params := externalapi.SendingDomainsVerifyParams{SendingDomainID: entityIDString(fixtures.SendingDomainUnverifiedID)}
+
+	_, err := writer.SendingDomainsVerify(t.Context(), params)
+
+	require.NoError(t, err)
+	queued := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	assert.Empty(t, queued)
 }

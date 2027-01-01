@@ -47,8 +47,6 @@ func TestExternalAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *t
 		AutomationID: entityIDString(fixtures.AutomationTagOnEngagementID),
 		From:         externalapi.NewOptDate(env.FixturesNow().In(loc).AddDate(0, 0, -13)),
 	}
-	before := automationReport(t, c, params)
-
 	// The Enrollment walks its two tag steps and completes.
 	stepper := testhelper.Module[*automations.StepExecution](env)
 	firstStep := env.StepIDAt(t, fixtures.AutomationRunTagOnEngagementAliceID, 0)
@@ -56,12 +54,16 @@ func TestExternalAutomationReportCountsAnEnrollmentThatEndsTodayInThePeriod(t *t
 	err := stepper.Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationRunTagOnEngagementAliceID, firstStep)
 	require.NoError(t, err)
 	env.RunQueuedSteps(t, stepper)
-	after := automationReport(t, c, params)
 
-	dates := lo.Map(after.Results.Series, func(p externalapi.AutomationResultsPoint, _ int) string { return p.From })
+	report := automationReport(t, c, params)
+
+	dates := lo.Map(report.Results.Series, func(p externalapi.AutomationResultsPoint, _ int) string { return p.From })
 	assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().In(loc), 14), dates)
-	assert.Equal(t, before.Results.Current.Completed+1, after.Results.Current.Completed)
-	assert.Equal(t, before.Results.Previous, after.Results.Previous)
+	assert.Equal(t, int32(1), report.Results.Current.Completed)
+	days := testhelper.TrailingDays(env.FixturesNow().In(loc), 28)
+	previous := report.Results.Previous
+	assert.Equal(t, []string{days[0], days[13]}, []string{previous.From, previous.To})
+	assert.Equal(t, int32(0), previous.Completed, "the period before does not move")
 }
 
 func TestExternalAutomationReportReadsThirtyDaysByDefault(t *testing.T) {
@@ -108,15 +110,25 @@ func TestExternalAutomationReportRefusesAPeriodThatEndsAfterToday(t *testing.T) 
 	assert.Contains(t, testhelper.FieldDetails(problem.Errors), "/to")
 }
 
-func TestExternalAutomationReportNeedsTheReadScopeAndTheTokensWorkspace(t *testing.T) {
+func TestExternalAutomationReportIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
+	for name, tc := range map[string]struct {
+		scope      apitokens.Scope
+		automation int64
+		status     int
+	}{
+		"of another Workspace's Automation": {apitokens.ScopeAutomationsRead, fixtures.AutomationGlobexID, http.StatusNotFound},
+		"without the read scope":            {apitokens.ScopeContactsRead, fixtures.AutomationWelcomeSeriesID, http.StatusForbidden},
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := env.ExternalScoped(t, tc.scope)
+			params := externalapi.AutomationsReportParams{AutomationID: entityIDString(tc.automation)}
 
-	_, foreign := env.ExternalScoped(t, apitokens.ScopeAutomationsRead).AutomationsReport(ctx, externalapi.AutomationsReportParams{AutomationID: entityIDString(fixtures.AutomationGlobexID)})
-	_, denied := env.ExternalScoped(t, apitokens.ScopeContactsRead).AutomationsReport(ctx, externalapi.AutomationsReportParams{AutomationID: entityIDString(fixtures.AutomationWelcomeSeriesID)})
+			_, err := c.AutomationsReport(t.Context(), params)
 
-	testhelper.ExternalRefusal(t, foreign, http.StatusNotFound)
-	testhelper.ExternalRefusal(t, denied, http.StatusForbidden)
+			testhelper.ExternalRefusal(t, err, tc.status)
+		})
+	}
 }
 
 // The Branch and its otherwise path of the fixture Forking Automation (fixtures/automation_versions.yml).

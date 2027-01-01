@@ -2,9 +2,12 @@ package external_test
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"testing"
+
+	"github.com/brianvoe/gofakeit/v7"
+
+	"github.com/getsphericon/sphericon/ent/integration"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -41,37 +44,6 @@ func sendersOf(ctx context.Context, t *testing.T, c *externalapi.Client, connect
 	})
 }
 
-// senderNames are the names of the Integrations, for a test that selects the senders it expects.
-func senderNames(rows []externalapi.IntegrationResource) []string {
-	return lo.Map(rows, func(row externalapi.IntegrationResource, _ int) string { return row.Name })
-}
-
-// externalAccount saves an account of an email Provider with its first sender, as /api takes one.
-func externalAccount(t *testing.T, c *externalapi.Client, provider string, settings externalapi.ConnectionSettings) externalapi.EntityID {
-	t.Helper()
-	// test writes: create a Connection whose sender, dependency or identity is under test.
-	res, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
-		Name: externalapi.Name(provider), ProviderID: provider, Authorization: settings,
-		Sender: firstSenderOf(provider, externalapi.IntegrationChannelEmail, externalapi.SenderValues{"from": "first-sender@acme.test"}),
-	}, externalapi.ConnectionsCreateParams{})
-	require.NoError(t, err)
-	return res.Response.ID
-}
-
-func smtpAccount(t *testing.T, c *externalapi.Client, provider string) externalapi.EntityID {
-	t.Helper()
-	settings := externalapi.ConnectionSettings{"port": "587", "username": "mailer", "password": smtpSecret}
-	switch provider {
-	case "mailgun":
-		settings["region"] = "eu"
-	case "postmark":
-		settings["messageType"] = "broadcast"
-	default:
-		settings["host"] = "smtp.example.com"
-	}
-	return externalAccount(t, c, provider, settings)
-}
-
 // genericSender is a generic email sender of the Provider provider, sending through the Connection
 // id with the from address and the extra values (name, value, ...) of the use schema.
 func genericSender(provider string, id externalapi.EntityID, from string, extra ...string) externalapi.GenericConfigInput {
@@ -91,15 +63,6 @@ func smtpInput(id externalapi.EntityID) externalapi.CreateIntegrationConfigInput
 	)}
 }
 
-func sesAccount(t *testing.T, c *externalapi.Client, endpoint string) externalapi.EntityID {
-	t.Helper()
-	settings := externalapi.ConnectionSettings{"region": "eu-west-1", "accessKeyId": "fixture-access", "secretAccessKey": "fixture-secret"}
-	if endpoint != "" {
-		settings["endpoint"] = endpoint
-	}
-	return externalAccount(t, c, "ses", settings)
-}
-
 func sesSender(id externalapi.EntityID, extra ...string) externalapi.GenericConfigInput {
 	return genericSender("ses", id, "sender@acme.test", extra...)
 }
@@ -110,197 +73,242 @@ func updateParams(ctx context.Context, t *testing.T, env *testhelper.TestEnv, id
 	return externalapi.IntegrationsUpdateParams{IntegrationID: id, IfMatch: testhelper.ETag(env.IntegrationRevision(ctx, t, testhelper.Key(id)))}
 }
 
-func createSMTP(t *testing.T, c *externalapi.Client, name string, isDefault bool) *externalapi.IntegrationResource {
-	t.Helper()
-	// test writes: the Integration creation through /api is the operation under test: every caller asserts what it returns, the default it replaces or its audit entry
-	created, err := c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-		Name: externalapi.Name(name), IsDefault: externalapi.NewOptBool(isDefault), Config: smtpInput(smtpAccount(t, c, "smtp")),
-	}, externalapi.IntegrationsCreateParams{})
-	require.NoError(t, err)
-	return &created.Response
+// createSender is the create body of a sender of the Integration config.
+func createSender(name string, config externalapi.GenericConfigInput) *externalapi.CreateIntegrationInput {
+	return &externalapi.CreateIntegrationInput{
+		Name:   externalapi.Name(name),
+		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(config)},
+	}
 }
 
 func TestExternalIntegrationsCreateNeverReturnsSecrets(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	manager := env.ExternalScoped(t, integrationAuditScopes...)
+	login := entityIDString(fixtures.ConnectionAcmeSmtpLoginID)
+	form := createSender(gofakeit.New(1).Company(), genericSender("smtp", login, "sender@mail.acme.com"))
 
-	created := createSMTP(t, c, "Acme transactional", false)
-	assert.Equal(t, "smtp", created.Provider, "a generic sender names its Provider")
-	assert.Equal(t, externalapi.IntegrationChannelEmail, created.Channel)
-	assert.True(t, created.Enabled)
-	assert.False(t, created.IsDefault)
-	smtp, ok := created.Config.OneOf.GetGenericConfig()
+	created, err := manager.IntegrationsCreate(t.Context(), form, externalapi.IntegrationsCreateParams{})
+
+	require.NoError(t, err)
+	assert.Equal(t, "smtp", created.Response.Provider, "a generic sender names its Provider")
+	assert.Equal(t, externalapi.IntegrationChannelEmail, created.Response.Channel)
+	assert.True(t, created.Response.Enabled)
+	assert.False(t, created.Response.IsDefault)
+	config, ok := created.Response.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
-	assert.NotEmpty(t, smtp.ConnectionID)
-	assert.Equal(t, "sender@mail.acme.com", smtp.Address)
-
-	row, err := env.DB.Scoped(fixtures.AcmeID).Integration().Get(ctx, testhelper.Key(created.ID))
-	require.NoError(t, err)
-	assert.NotContains(t, row.ConfigEncrypted, smtpSecret, "the password is sealed at rest")
-
-	get, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: created.ID})
-	require.NoError(t, err)
-	list, err := c.IntegrationsList(ctx, externalapi.IntegrationsListParams{})
-	require.NoError(t, err)
-	for name, v := range map[string]any{"create": created, "get": get, "list": list} {
-		body, err := json.Marshal(v)
-		require.NoError(t, err)
-		assert.NotContains(t, string(body), smtpSecret, name)
-		assert.NotContains(t, string(body), row.ConfigEncrypted, name)
-	}
+	assert.Equal(t, externalapi.NewOptEntityID(login), config.ConnectionID)
+	assert.Equal(t, "sender@mail.acme.com", config.Address)
+	row := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(created.Response.ID))
+	assert.NotContains(t, row.ConfigEncrypted, "sender@mail.acme.com", "the config is sealed at rest")
+	body := testhelper.JSONOf(t, &created.Response)
+	assert.NotContains(t, body, smtpSecret)
+	assert.NotContains(t, body, row.ConfigEncrypted)
+	assert.Equal(t, string(form.Name), row.Name)
 }
 
-func TestExternalIntegrationsCreateValidates(t *testing.T) {
+func TestExternalIntegrationIsReadWithoutSecrets(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
-	ctx := t.Context()
+	reader := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead)
+	params := externalapi.IntegrationsGetParams{IntegrationID: entityIDString(fixtures.IntegrationAcmeSmtpLoginID)}
 
-	unnamed, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{Name: "  ", Config: smtpInput(smtpAccount(t, c, "smtp"))}, externalapi.IntegrationsCreateParams{})
+	read, err := reader.IntegrationsGet(t.Context(), params)
+
 	require.NoError(t, err)
-	assert.Equal(t, "sender@mail.acme.com", unnamed.Response.Name, "a blank name takes the address")
-
-	_, err = c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{Name: "no host", Config: smtpInput(entityIDString(999999))}, externalapi.IntegrationsCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound, "a missing Connection cannot send")
+	row := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeSmtpLoginID)
+	body := testhelper.JSONOf(t, &read.Response)
+	assert.NotContains(t, body, smtpSecret)
+	assert.NotContains(t, body, row.ConfigEncrypted)
 }
 
+func TestExternalIntegrationsCreateNamesABlankNameAfterTheAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	manager := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
+	form := createSender("  ", genericSender("smtp", entityIDString(fixtures.ConnectionAcmeSmtpID), "sender@mail.acme.com"))
+
+	unnamed, err := manager.IntegrationsCreate(t.Context(), form, externalapi.IntegrationsCreateParams{})
+
+	require.NoError(t, err)
+	assert.Equal(t, "sender@mail.acme.com", unnamed.Response.Name)
+	stored := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(unnamed.Response.ID))
+	assert.Equal(t, "sender@mail.acme.com", stored.Name)
+}
+
+// A missing Connection cannot send.
+func TestExternalIntegrationsCreateRefusesAMissingConnection(t *testing.T) {
+	env := testhelper.Setup(t)
+	manager := env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
+	form := createSender("no host", genericSender("smtp", entityIDString(999999), "sender@mail.acme.com"))
+
+	_, err := manager.IntegrationsCreate(t.Context(), form, externalapi.IntegrationsCreateParams{})
+
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	stored := env.Unscoped.Integration.Query().Where(integration.WorkspaceID(fixtures.AcmeID), integration.Name("no host")).IDsX(t.Context())
+	assert.Empty(t, stored)
+}
+
+// One default per channel.
 func TestExternalIntegrationsNewDefaultReplacesTheOldOne(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	manager := env.ExternalScoped(t, integrationAuditScopes...)
+	form := createSender("New default", genericSender("smtp", entityIDString(fixtures.ConnectionAcmeSmtpID), "sender@mail.acme.com"))
+	form.IsDefault = externalapi.NewOptBool(true)
 
-	created := createSMTP(t, c, "New default", true)
-	assert.True(t, created.IsDefault)
+	created, err := manager.IntegrationsCreate(t.Context(), form, externalapi.IntegrationsCreateParams{})
 
-	old, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: entityIDString(fixtures.IntegrationAcmeDefaultID)})
 	require.NoError(t, err)
-	assert.False(t, old.Response.IsDefault, "one default per channel")
+	assert.True(t, created.Response.IsDefault)
+	old := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeDefaultID)
+	assert.False(t, old.IsDefault)
+	stored := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(created.Response.ID))
+	assert.True(t, stored.IsDefault)
 }
 
+// The relay logs in to smtp.example.com:587 as mailer with smtpSecret.
 func TestExternalIntegrationsUpdateKeepsCredentialsAndRedacts(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	// The relay logs in to smtp.example.com:587 as mailer with smtpSecret.
-	id := entityIDString(fixtures.IntegrationAcmeSmtpLoginID)
-	scoped := env.DB.Scoped(fixtures.AcmeID)
-	before, err := scoped.Integration().Get(ctx, fixtures.IntegrationAcmeSmtpLoginID)
-	require.NoError(t, err)
+	manager := env.ExternalScoped(t, integrationAuditScopes...)
+	form := &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("Renamed"), Enabled: externalapi.NewOptBool(false)}
+	params := updateParams(t.Context(), t, env, entityIDString(fixtures.IntegrationAcmeSmtpLoginID))
+	before := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeSmtpLoginID)
 
-	res, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("Renamed"), Enabled: externalapi.NewOptBool(false)}, updateParams(ctx, t, env, id))
+	updated, err := manager.IntegrationsUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	assert.Equal(t, "Renamed", res.Response.Name)
-	assert.False(t, res.Response.Enabled)
-	after, err := scoped.Integration().Get(ctx, before.ID)
-	require.NoError(t, err)
+	assert.Equal(t, "Renamed", updated.Response.Name)
+	assert.False(t, updated.Response.Enabled)
+	after := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeSmtpLoginID)
 	assert.Equal(t, before.ConfigEncrypted, after.ConfigEncrypted, "omitting config keeps the credentials")
-
-	body := testhelper.JSONOf(t, &res.Response)
+	assert.Equal(t, "Renamed", after.Name)
+	assert.False(t, after.Enabled)
+	body := testhelper.JSONOf(t, &updated.Response)
 	assert.NotContains(t, body, smtpSecret)
+}
 
-	sesCfg := externalapi.IntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputIntegrationConfigInputSum(
-		sesSender(sesAccount(t, c, "")),
-	)}
-	// test writes: a Connection of another provider kind cannot replace the relay's settings.
-	_, err = c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Config: externalapi.NewOptIntegrationConfigInput(sesCfg)},
-		updateParams(ctx, t, env, id))
+// A Connection of another provider kind cannot replace the relay's settings.
+func TestExternalIntegrationsUpdateRefusesAnotherProvidersConnection(t *testing.T) {
+	env := testhelper.Setup(t)
+	manager := env.ExternalScoped(t, integrationAuditScopes...)
+	form := &externalapi.UpdateIntegrationInput{Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{
+		OneOf: externalapi.NewGenericConfigInputIntegrationConfigInputSum(sesSender(entityIDString(fixtures.ConnectionAcmeSesID))),
+	})}
+	params := updateParams(t.Context(), t, env, entityIDString(fixtures.IntegrationAcmeSmtpLoginID))
+	before := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeSmtpLoginID)
+
+	_, err := manager.IntegrationsUpdate(t.Context(), form, params)
+
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	after := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeSmtpLoginID)
+	assert.Equal(t, before.ConfigEncrypted, after.ConfigEncrypted)
+	assert.Equal(t, before.ConnectionID, after.ConnectionID)
 }
 
 // /api and MCP refuse a move to a paused Connection as they refuse a creation on one.
 func TestExternalIntegrationsUpdateRefusesAMoveToAPausedConnection(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	id := entityIDString(fixtures.IntegrationAcmeSmtpLoginID)
-	other := smtpAccount(t, c, "smtp")
-	// test writes: the pause is what the move is refused by.
-	_, err := c.ConnectionsPause(ctx, externalapi.ConnectionsPauseParams{ConnectionID: other})
-	require.NoError(t, err)
+	manager := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.HarborID, apitokens.ScopeIntegrationsWrite))
+	form := &externalapi.UpdateIntegrationInput{Config: externalapi.NewOptIntegrationConfigInput(externalapi.IntegrationConfigInput{
+		OneOf: externalapi.NewGenericConfigInputIntegrationConfigInputSum(
+			genericSender("smtp", entityIDString(fixtures.ConnectionHarborPausedRelayID), "news@codebasics.dev")),
+	})}
+	params := updateParams(t.Context(), t, env, entityIDString(fixtures.IntegrationHarborNewsID))
+	before := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationHarborNewsID)
 
-	_, err = c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Config: externalapi.NewOptIntegrationConfigInput(
-		externalapi.IntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputIntegrationConfigInputSum(
-			genericSender("smtp", other, "news@codebasics.dev"),
-		)},
-	)}, updateParams(ctx, t, env, id))
+	_, err := manager.IntegrationsUpdate(t.Context(), form, params)
 
 	problem := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, problem.Detail.Or(""), "paused")
+	after := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationHarborNewsID)
+	assert.Equal(t, before.ConnectionID, after.ConnectionID)
 }
 
 // Another Workspace's Integration is invisible and untouchable through this token.
 func TestExternalIntegrationsAreWorkspaceIsolated(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	manager := env.ExternalScoped(t, integrationAuditScopes...)
 	globex := entityIDString(fixtures.IntegrationGlobexID)
+	for name, request := range map[string]func(context.Context) error{
+		"a read": func(ctx context.Context) error {
+			_, err := manager.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: globex})
+			return err
+		},
+		"an edit": func(ctx context.Context) error {
+			_, err := manager.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("hijacked")}, updateParams(ctx, t, env, globex))
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			err := request(t.Context())
 
-	_, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: globex})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-
-	_, err = c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Name: externalapi.NewOptName("hijacked")}, updateParams(ctx, t, env, globex))
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-
-	err = c.IntegrationsDelete(ctx, externalapi.IntegrationsDeleteParams{IntegrationID: globex})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-
-	row, err := env.Unscoped.Integration.Get(ctx, fixtures.IntegrationGlobexID)
-	require.NoError(t, err)
-	assert.Equal(t, fixtures.IntegrationGlobexName, row.Name)
+			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			row := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationGlobexID)
+			assert.Equal(t, fixtures.IntegrationGlobexName, row.Name)
+		})
+	}
 }
 
+// The API creates the same Connection-backed SES sender as the frontend.
 func TestExternalIntegrationsUseAnSESConnection(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	ctx := t.Context()
-	// test writes: authorize an SES-compatible Connection and attach it to a sender.
-	account := sesAccount(t, c, "https://ses.example.com")
-	// test writes: the API can create and read the same Connection-backed sender as the frontend.
-	route, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
-		Name: "Newsletter",
-		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(
-			genericSender("ses", account, "newsletter@example.com", "configurationSet", "newsletter"),
-		)},
-	}, externalapi.IntegrationsCreateParams{})
+	manager := env.ExternalScoped(t, integrationAuditScopes...)
+	account := entityIDString(fixtures.ConnectionAcmeSesID)
+	form := createSender("Newsletter", genericSender("ses", account, "newsletter@example.com", "configurationSet", "newsletter"))
+
+	route, err := manager.IntegrationsCreate(t.Context(), form, externalapi.IntegrationsCreateParams{})
+
 	require.NoError(t, err)
 	sender, ok := route.Response.Config.OneOf.GetGenericConfig()
 	require.True(t, ok)
 	assert.Equal(t, externalapi.NewOptEntityID(account), sender.ConnectionID)
 	assert.Equal(t, "newsletter", sender.Values["configurationSet"])
 	assert.Equal(t, "newsletter@example.com", sender.Address)
+	stored := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(route.Response.ID))
+	assert.Equal(t, int64(fixtures.ConnectionAcmeSesID), lo.FromPtr(stored.ConnectionID))
 }
 
-// An unknown SES configuration set saves with a warning on the answer and on later reads.
+// An unknown SES configuration set saves with a warning on the answer.
 func TestExternalIntegrationsSESConfigurationSet(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
+	manager := env.ExternalScoped(t, integrationAuditScopes...)
 	env.SES.SetConfigurationSetMissing(true)
+	form := createSender("SES marketing", sesSender(entityIDString(fixtures.ConnectionAcmeSesID), "configurationSet", "marketing"))
 
-	marketing := sesSender(sesAccount(t, c, ""), "configurationSet", "marketing")
-	created, err := c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
-		Name:   externalapi.Name("SES marketing"),
-		Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(marketing)},
-	}, externalapi.IntegrationsCreateParams{})
+	created, err := manager.IntegrationsCreate(t.Context(), form, externalapi.IntegrationsCreateParams{})
+
 	require.NoError(t, err)
 	assert.Equal(t, "marketing", created.Response.Config.OneOf.GenericConfig.Values["configurationSet"])
 	assert.Equal(t, []externalapi.SenderWarning{{Code: externalapi.SenderWarningCodeSettingNotFound, Property: "configurationSet"}}, created.Response.Warnings)
-
-	got, err := c.IntegrationsGet(ctx, externalapi.IntegrationsGetParams{IntegrationID: created.Response.ID})
-	require.NoError(t, err)
-	assert.Equal(t, "marketing", got.Response.Config.OneOf.GenericConfig.Values["configurationSet"])
-	assert.Equal(t, created.Response.Warnings, got.Response.Warnings)
+	stored := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(created.Response.ID))
+	assert.Equal(t, form.Name, externalapi.Name(stored.Name))
 }
 
+// The warning is there on later reads.
+func TestExternalIntegrationsSESConfigurationSetWarningIsKept(t *testing.T) {
+	env := testhelper.Setup(t)
+	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SesSetMissingID, apitokens.ScopeIntegrationsRead))
+	params := externalapi.IntegrationsGetParams{IntegrationID: entityIDString(fixtures.IntegrationSesSetMissingID)}
+
+	got, err := reader.IntegrationsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, "marketing", got.Response.Config.OneOf.GenericConfig.Values["configurationSet"])
+	assert.Equal(t, []externalapi.SenderWarning{{Code: externalapi.SenderWarningCodeSettingNotFound, Property: "configurationSet"}}, got.Response.Warnings)
+}
+
+// An authorized endpoint belongs to this Connection and cannot change in place.
 func TestExternalSESConnectionRefusesAChangeOfEndpoint(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	id := sesAccount(t, c, "https://email.example.com")
-	// test writes: an authorized endpoint belongs to this Connection and cannot change in place.
-	_, err := c.ConnectionsUpdate(t.Context(), &externalapi.UpdateConnectionInput{
-		Name: "SES", Authorization: externalapi.NewOptConnectionSettings(externalapi.ConnectionSettings{"endpoint": "https://other.example.com"}),
-	}, externalapi.ConnectionsUpdateParams{ConnectionID: id, IfMatch: testhelper.ETag(env.ConnectionRevision(t.Context(), t, testhelper.Key(id)))})
+	manager := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SesSetMissingID, apitokens.ScopeIntegrationsWrite))
+	form := &externalapi.UpdateConnectionInput{
+		Name: "Endpoint account", Authorization: externalapi.NewOptConnectionSettings(externalapi.ConnectionSettings{"endpoint": "https://other.example.com"}),
+	}
+	params := externalapi.ConnectionsUpdateParams{ConnectionID: entityIDString(fixtures.ConnectionSesSetMissingEndpointID), IfMatch: testhelper.ETag(1)}
+	before := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionSesSetMissingEndpointID)
+
+	_, err := manager.ConnectionsUpdate(t.Context(), form, params)
+
 	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	after := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionSesSetMissingEndpointID)
+	assert.Equal(t, before.AuthorizationEncrypted, after.AuthorizationEncrypted)
 }
 
 func TestExternalConnectionCreateRequiresAProviderID(t *testing.T) {

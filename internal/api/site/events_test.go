@@ -56,8 +56,23 @@ func TestSiteEventsList(t *testing.T) {
 		eid(fixtures.EventEventLogClickID), eid(fixtures.EventEventLogErasedClickID), eid(fixtures.EventEventLogErasedTelegramClickID),
 		eid(fixtures.EventEventLogNamelessClickID), eid(fixtures.EventEventLogBouncedID), eid(fixtures.EventEventLogCreatedID),
 		eid(fixtures.EventEventLogTrialAnonymousID), eid(fixtures.EventEventLogTrialAgainID), eid(fixtures.EventEventLogTrialID),
+		eid(fixtures.EventEventLogCoreFieldChangeID), eid(fixtures.EventEventLogCustomFieldChangeID),
 		eid(fixtures.EventEventLogVerifiedID),
 	}, eventIDs(log.Items))
+}
+
+// fieldChange is the wire form of the System event of a Contact's field change.
+func fieldChange(t *testing.T, properties siteapi.ContactFieldEventProperties) string {
+	t.Helper()
+	return testhelper.JSONOf(t, &siteapi.SystemHistoryEvent{OneOf: siteapi.NewContactFieldChangedHistoryEventSystemHistoryEventSum(
+		siteapi.ContactFieldChangedHistoryEvent{
+			Action:     siteapi.ContactFieldChangedHistoryEventActionContactFieldChanged,
+			Properties: siteapi.NewNilContactFieldEventProperties(properties),
+		})})
+}
+
+func newFieldValue(v string) siteapi.OptContactFieldEventPropertiesNewValue {
+	return siteapi.NewOptContactFieldEventPropertiesNewValue(siteapi.NewStringContactFieldEventPropertiesNewValue(v))
 }
 
 // A System event carries its typed facts and its Channel, null for one about no Channel. It is reported
@@ -89,6 +104,16 @@ func TestSiteEventsListTypesTheSystemEvents(t *testing.T) {
 		facts[eid(fixtures.EventEventLogCreatedID)])
 	assert.JSONEq(t, `{"action":"email.verified","channel":"email","properties":{"via":"server"}}`,
 		facts[eid(fixtures.EventEventLogVerifiedID)])
+	coreChange := fieldChange(t, siteapi.ContactFieldEventProperties{
+		FieldKind: siteapi.ContactEventFieldKindCore, CoreField: siteapi.NewOptContactCoreField(siteapi.ContactCoreFieldFirstName),
+		Operation: siteapi.ContactFieldOperationSet, NewValue: newFieldValue("Ann"),
+	})
+	assert.JSONEq(t, coreChange, facts[eid(fixtures.EventEventLogCoreFieldChangeID)])
+	customChange := fieldChange(t, siteapi.ContactFieldEventProperties{
+		FieldKind: siteapi.ContactEventFieldKindCustom, CustomFieldKey: siteapi.NewOptString("plan"),
+		Operation: siteapi.ContactFieldOperationSet, NewValue: newFieldValue("team"),
+	})
+	assert.JSONEq(t, customChange, facts[eid(fixtures.EventEventLogCustomFieldChangeID)])
 }
 
 func TestSiteEventsListFilters(t *testing.T) {
@@ -140,7 +165,7 @@ func TestSiteEventsActions(t *testing.T) {
 	result, err := lea.SiteEventsActions(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"contact.created", "email.bounced", "email.verified", "message.clicked", "trial_extended"}, result.Actions)
+	assert.Equal(t, []string{"contact.created", "contact.field_changed", "email.bounced", "email.verified", "message.clicked", "trial_extended"}, result.Actions)
 }
 
 func TestSiteEventsActionsIsClosedToAnotherWorkspacesMember(t *testing.T) {
@@ -197,11 +222,15 @@ func TestSiteContactTimelinesGet(t *testing.T) {
 	}{
 		"people alone": {false, []siteapi.SiteContactTimelinePoint{
 			{Day: days[22], Action: "contact.created", Count: 1},
+			{Day: days[8], Action: "contact.field_changed", Count: 1},
+			{Day: days[9], Action: "contact.field_changed", Count: 1},
 			{Day: days[28], Action: "message.clicked", Count: 1},
 			{Day: days[21], Action: "trial_extended", Count: 2},
 		}},
 		"with software": {true, []siteapi.SiteContactTimelinePoint{
 			{Day: days[22], Action: "contact.created", Count: 1},
+			{Day: days[8], Action: "contact.field_changed", Count: 1},
+			{Day: days[9], Action: "contact.field_changed", Count: 1},
 			{Day: days[27], Action: "message.clicked", Count: 1},
 			{Day: days[28], Action: "message.clicked", Count: 1},
 			{Day: days[21], Action: "trial_extended", Count: 2},

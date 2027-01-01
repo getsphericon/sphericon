@@ -4,11 +4,15 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
+
+	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -19,84 +23,113 @@ func inboundWith(adapter string, values map[string]string) externalapi.OptNilInb
 	return externalapi.NewOptNilInboundInput(externalapi.InboundInput{Adapter: adapter, Values: externalapi.InboundValues(values)})
 }
 
+// inboundSender is the create body of a sender named name that reads its callbacks through inbound.
+func inboundSender(name string, config externalapi.GenericConfigInput, inbound externalapi.OptNilInboundInput) *externalapi.CreateIntegrationInput {
+	return &externalapi.CreateIntegrationInput{
+		Name:    externalapi.Name(name),
+		Config:  externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(config)},
+		Inbound: inbound,
+	}
+}
+
+const sesTopic = "arn:aws:sns:eu-west-1:123456789012:ses-events"
+
 func TestExternalIntegrationsSESTakesTheSnsAdapter(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	const topic = "arn:aws:sns:eu-west-1:123456789012:ses-events"
-	sender := sesSender(sesAccount(t, c, ""))
-	create := func(inbound externalapi.OptNilInboundInput) (*externalapi.IntegrationResourceHeaders, error) {
-		return c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
-			Name:    externalapi.Name("SES inbound"),
-			Config:  externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(sender)},
-			Inbound: inbound,
-		}, externalapi.IntegrationsCreateParams{})
-	}
+	manager := env.ExternalScoped(t, integrationAuditScopes...)
+	form := inboundSender("SES inbound", sesSender(entityIDString(fixtures.ConnectionAcmeSesID)), inboundWith("sns", map[string]string{"topic": sesTopic}))
 
-	_, noTopic := create(inboundWith("sns", map[string]string{"topic": ""}))
-	refused := testhelper.ExternalRefusal(t, noTopic, http.StatusBadRequest)
-	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/inbound/values/topic")
+	created, err := manager.IntegrationsCreate(t.Context(), form, externalapi.IntegrationsCreateParams{})
 
-	created, err := create(inboundWith("sns", map[string]string{"topic": topic}))
 	require.NoError(t, err)
 	assert.Equal(t, "sns", created.Response.Inbound.Value.Adapter)
-	assert.Equal(t, topic, created.Response.Inbound.Value.Values["topic"])
+	assert.Equal(t, sesTopic, created.Response.Inbound.Value.Values["topic"])
+	stored := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(created.Response.ID))
+	assert.Equal(t, "sns", string(lo.FromPtr(stored.InboundAdapter)))
+	assert.Equal(t, testhelper.ETag(stored.Revision), created.ETag, "the ETag an edit sends back")
+}
 
-	cleared, err := c.IntegrationsUpdate(ctx, &externalapi.UpdateIntegrationInput{Inbound: externalapi.OptNilInboundInput{Set: true, Null: true}},
-		externalapi.IntegrationsUpdateParams{IntegrationID: created.Response.ID, IfMatch: created.ETag})
+func TestExternalIntegrationsInboundAdapterIsClearedByNull(t *testing.T) {
+	env := testhelper.Setup(t)
+	manager := env.ExternalScoped(t, integrationAuditScopes...)
+	form := &externalapi.UpdateIntegrationInput{Inbound: externalapi.OptNilInboundInput{Set: true, Null: true}}
+	params := updateParams(t.Context(), t, env, entityIDString(fixtures.IntegrationAcmeSesID))
+
+	cleared, err := manager.IntegrationsUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
 	assert.True(t, cleared.Response.Inbound.Null)
+	stored := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeSesID)
+	assert.Empty(t, stored.InboundAdapter)
+}
+
+func TestExternalIntegrationsInboundValuesAreRequired(t *testing.T) {
+	env := testhelper.Setup(t)
+	manager := env.ExternalScoped(t, integrationAuditScopes...)
+	ses, postmark := entityIDString(fixtures.ConnectionAcmeSesID), entityIDString(fixtures.ConnectionAcmePostmarkID)
+	for name, tc := range map[string]struct {
+		config  externalapi.GenericConfigInput
+		inbound externalapi.OptNilInboundInput
+		field   string
+	}{
+		"an SNS topic":                 {sesSender(ses), inboundWith("sns", map[string]string{"topic": ""}), "/inbound/values/topic"},
+		"an event publishing user":     {sesSender(ses), inboundWith("eventPublishing", map[string]string{"user": "", "password": "pw"}), "/inbound/values/user"},
+		"an event publishing password": {sesSender(ses), inboundWith("eventPublishing", map[string]string{"user": "hook", "password": ""}), "/inbound/values/password"},
+		"a Postmark password": {
+			genericSender("postmark", postmark, "sender@acme.test"),
+			inboundWith("postmark", map[string]string{"user": "pm-user", "password": ""}), "/inbound/values/password",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			form := inboundSender("Refused inbound", tc.config, tc.inbound)
+
+			_, err := manager.IntegrationsCreate(t.Context(), form, externalapi.IntegrationsCreateParams{})
+
+			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, testhelper.FieldDetails(refused.Errors), tc.field)
+			stored := env.Unscoped.Integration.Query().Where(integration.WorkspaceID(fixtures.AcmeID), integration.Name("Refused inbound")).IDsX(t.Context())
+			assert.Empty(t, stored)
+		})
+	}
 }
 
 func TestExternalIntegrationsSESTakesTheEventPublishingAdapter(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	sender := sesSender(sesAccount(t, c, ""))
-	create := func(user, secret string) (*externalapi.IntegrationResourceHeaders, error) {
-		return c.IntegrationsCreate(ctx, &externalapi.CreateIntegrationInput{
-			Name:    externalapi.Name("SES event publishing"),
-			Config:  externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(sender)},
-			Inbound: inboundWith("eventPublishing", map[string]string{"user": user, "password": secret}),
-		}, externalapi.IntegrationsCreateParams{})
-	}
+	manager := env.ExternalScoped(t, integrationAuditScopes...)
+	form := inboundSender("SES event publishing", sesSender(entityIDString(fixtures.ConnectionAcmeSesID)),
+		inboundWith("eventPublishing", map[string]string{"user": "hook", "password": "pw"}))
 
-	_, noUser := create("", "pw")
-	_, noPassword := create("hook", "")
-	created, err := create("hook", "pw")
+	created, err := manager.IntegrationsCreate(t.Context(), form, externalapi.IntegrationsCreateParams{})
 
-	noUserFields := testhelper.FieldDetails(testhelper.ExternalRefusal(t, noUser, http.StatusBadRequest).Errors)
-	noPasswordFields := testhelper.FieldDetails(testhelper.ExternalRefusal(t, noPassword, http.StatusBadRequest).Errors)
-	assert.Contains(t, noUserFields, "/inbound/values/user")
-	assert.Contains(t, noPasswordFields, "/inbound/values/password")
 	require.NoError(t, err)
 	assert.Equal(t, "hook", created.Response.Inbound.Value.Values["user"])
 	assert.Equal(t, []string{"password"}, created.Response.Inbound.Value.SecretsSet)
+	stored := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(created.Response.ID))
+	assert.Equal(t, "eventPublishing", string(lo.FromPtr(stored.InboundAdapter)))
 }
 
 func TestExternalIntegrationsSMTPTakesThePostmarkAndMailgunAdapters(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	create := func(provider string, inbound externalapi.OptNilInboundInput) (*externalapi.IntegrationResourceHeaders, error) {
-		return c.IntegrationsCreate(t.Context(), &externalapi.CreateIntegrationInput{
-			Name: externalapi.Name("Relay"), Config: externalapi.CreateIntegrationConfigInput{OneOf: externalapi.NewGenericConfigInputCreateIntegrationConfigInputSum(
-				genericSender(provider, smtpAccount(t, c, provider), "sender@acme.test"),
-			)}, Inbound: inbound,
-		}, externalapi.IntegrationsCreateParams{})
-	}
-	postmarkIn := func(secret string) externalapi.OptNilInboundInput {
-		return inboundWith("postmark", map[string]string{"user": "pm-user", "password": secret})
-	}
+	manager := env.ExternalScoped(t, integrationAuditScopes...)
+	for name, tc := range map[string]struct {
+		provider   string
+		connection int64
+		inbound    externalapi.OptNilInboundInput
+		secrets    []string
+	}{
+		"postmark": {"postmark", fixtures.ConnectionAcmePostmarkID, inboundWith("postmark", map[string]string{"user": "pm-user", "password": "pm-password"}), []string{"password"}},
+		"mailgun":  {"mailgun", fixtures.ConnectionAcmeMailgunID, inboundWith("mailgun", map[string]string{"signingKey": "mailgun-signing-value"}), []string{"signingKey"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			form := inboundSender("Relay", genericSender(tc.provider, entityIDString(tc.connection), "sender@acme.test"), tc.inbound)
 
-	_, noPassword := create("postmark", postmarkIn(""))
-	postmark, err := create("postmark", postmarkIn("pm-password"))
-	require.NoError(t, err)
-	mailgun, err := create("mailgun", inboundWith("mailgun", map[string]string{"signingKey": "mailgun-signing-value"}))
-	require.NoError(t, err)
+			created, err := manager.IntegrationsCreate(t.Context(), form, externalapi.IntegrationsCreateParams{})
 
-	noPasswordFields := testhelper.FieldDetails(testhelper.ExternalRefusal(t, noPassword, http.StatusBadRequest).Errors)
-	assert.Contains(t, noPasswordFields, "/inbound/values/password")
-	assert.Equal(t, "pm-user", postmark.Response.Inbound.Value.Values["user"])
-	assert.Equal(t, []string{"password"}, postmark.Response.Inbound.Value.SecretsSet)
-	assert.Equal(t, []string{"signingKey"}, mailgun.Response.Inbound.Value.SecretsSet)
+			require.NoError(t, err)
+			assert.Equal(t, tc.provider, created.Response.Inbound.Value.Adapter)
+			assert.Equal(t, tc.secrets, created.Response.Inbound.Value.SecretsSet)
+			stored := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(created.Response.ID))
+			assert.Equal(t, tc.provider, string(lo.FromPtr(stored.InboundAdapter)))
+		})
+	}
 }

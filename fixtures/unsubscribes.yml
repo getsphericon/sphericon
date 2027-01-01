@@ -1212,3 +1212,12 @@
   workspace_id: 4810000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Relay.
+- id: 4830000
+  channel: email
+  destination: scarlett.sql@codebasics.dev
+  sending_source: everything
+  contact_id: 4830001
+  workspace_id: 4830000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -266,3 +266,12 @@
   expires_at: '2026-06-01 12:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# The Key is omes_relayexample_relay-example-cdp-secret-000000000000000.
+- id: 4830000
+  event_source_input_id: 4830000
+  workspace_id: 4830000
+  prefix: relayexample
+  hash: '{{secretHash "relay-example-cdp-secret-000000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -7,6 +7,8 @@ import (
 	"testing"
 	"uuid"
 
+	"github.com/getsphericon/sphericon/internal/fixtures"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -60,12 +62,9 @@ func TestExternalAutomationKeepsAWaitUntil(t *testing.T) {
 			testhelper.ExternalSplit(t, everyDay),
 		)),
 	}, externalapi.AutomationsCreateParams{})
-	require.NoError(t, err)
-
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.Response.ID})
 
 	require.NoError(t, err)
-	steps := got.Response.Draft.Value.Steps.Steps
+	steps := created.Response.Draft.Value.Steps.Steps
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitUntilStepAutomationStepSum, externalapi.SplitStepAutomationStepSum}, types)
 	waitUntil := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
@@ -76,6 +75,7 @@ func TestExternalAutomationKeepsAWaitUntil(t *testing.T) {
 	require.Equal(t, []externalapi.SplitPathStepSumType{externalapi.WaitUntilStepSplitPathStepSum}, nestedTypes, "a Wait until in a Split's path")
 	nestedUntil := testhelper.JSONOf(t, &nested[0].OneOf.WaitUntilStep.Until)
 	assert.JSONEq(t, `{"form":"time_of_day","localTime":"18:30","weekdays":[]}`, nestedUntil)
+	assertStoredAutomation(t, env, &created.Response, "Mornings")
 }
 
 // A repeated weekday is refused by the save (400), naming the Step.
@@ -90,6 +90,7 @@ func TestExternalAutomationRefusesAWaitUntilWithARepeatedWeekday(t *testing.T) {
 
 	detail := refusedNaming(t, err, waitUntilID, "wait_until")
 	assert.Contains(t, detail, "repeated weekday")
+	assertNoAutomationNamed(t, env, fixtures.AcmeID, "Mornings")
 }
 
 // What the contract does not admit in a Wait until is refused with a 400 naming its path (ADR
@@ -114,6 +115,7 @@ func TestExternalAutomationRefusesAWaitUntilOutsideTheContract(t *testing.T) {
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
+			assertNoAutomationNamed(t, env, fixtures.AcmeID, "Mornings")
 		})
 	}
 }

@@ -1,7 +1,6 @@
 package external_test
 
 import (
-	"context"
 	"net/http"
 	"testing"
 
@@ -251,16 +250,6 @@ func TestExternalTagsRemoveOfATagOutsideTheWorkspaceIsNotFound(t *testing.T) {
 			assert.Equal(t, []string{"newsletter", "vip"}, kept)
 		})
 	}
-}
-
-// tagIDNamed is the id of the Workspace's Tag with the name, read through the API.
-func tagIDNamed(ctx context.Context, t *testing.T, c *externalapi.Client, name string) externalapi.EntityID {
-	t.Helper()
-	all, err := c.TagsList(ctx, externalapi.TagsListParams{})
-	require.NoError(t, err)
-	tag, ok := lo.Find(all.Items, func(tag externalapi.TagResource) bool { return tag.Name == name })
-	require.True(t, ok, "no Tag %q", name)
-	return tag.ID
 }
 
 // contactTagNames is the stored Tags of the Contact, by name.

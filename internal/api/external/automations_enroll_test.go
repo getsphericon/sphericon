@@ -40,18 +40,17 @@ func TestExternalAutomationKeepsAnEnrollStep(t *testing.T) {
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 	target := int64(fixtures.AutomationWelcomeSeriesID)
 
+	// The answer is the Automation read back from storage.
 	created, err := saveEnroll(t, c, target)
-	require.NoError(t, err)
-
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
 
 	require.NoError(t, err)
-	steps := got.Response.Draft.Value.Steps.Steps
+	steps := created.Draft.Value.Steps.Steps
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EnrollStepAutomationStepSum}, stepTypes(steps))
 	sent := enrollStep(target)
 	written := testhelper.JSONOf(t, &sent)
 	kept := testhelper.JSONOf(t, &steps[0].OneOf.EnrollStep)
 	assert.JSONEq(t, written, kept)
+	assertStoredAutomation(t, env, created, "Hands the Contact on")
 }
 
 const (
@@ -85,95 +84,118 @@ func TestExternalAutomationKeepsASetFieldAndANotifyStep(t *testing.T) {
 		Name: "Writes and tells", Trigger: testhelper.ExternalTrigger("demo.requested"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(setField, notify)),
 	}, externalapi.AutomationsCreateParams{}))
-	require.NoError(t, err)
-
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
 
 	require.NoError(t, err)
-	steps := got.Response.Draft.Value.Steps.Steps
+	steps := created.Draft.Value.Steps.Steps
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.SetFieldStepAutomationStepSum, externalapi.NotifyStepAutomationStepSum}, stepTypes(steps))
 	setFieldKept := testhelper.JSONOf(t, &steps[0].OneOf.SetFieldStep)
 	notifyKept := testhelper.JSONOf(t, &steps[1].OneOf.NotifyStep)
 	wantSetField, wantNotify := testhelper.JSONOf(t, &setField), testhelper.JSONOf(t, &notify)
 	assert.JSONEq(t, wantSetField, setFieldKept)
 	assert.JSONEq(t, wantNotify, notifyKept)
+	assertStoredAutomation(t, env, created, "Writes and tells")
+}
+
+// couponSetField is a Set field step copying a property of the response of the HTTP step from.
+func couponSetField(from string) externalapi.SetFieldStepInput {
+	return externalapi.SetFieldStepInput{
+		ID:    externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(setFieldStepID))),
+		Type:  externalapi.SetFieldStepInputTypeSetField,
+		Field: fixtures.CustomFieldAcmePlanKey,
+		Value: externalapi.SetFieldStepValueInput{OneOf: externalapi.NewSetFieldStepPropertyInputSetFieldStepValueInputSum(externalapi.SetFieldStepPropertyInput{
+			Kind: externalapi.SetFieldStepPropertyInputKindProperty, Key: "coupon",
+			Subject: externalapi.StepPropertySourceInput{OneOf: externalapi.NewHTTPSourceInputStepPropertySourceInputSum(externalapi.HTTPSourceInput{Kind: externalapi.HTTPSourceInputKindHTTP, Name: externalapi.StepName(from)})},
+		})},
+	}
+}
+
+// couponCall is the HTTP step the coupon tests copy from.
+var couponCall = externalapi.HTTPStepInput{Name: "shop", Body: `{}`, URL: externalapi.NewOptString("https://example.com/coupon")}
+
+// stepsForm is a new Automation of the name whose root path holds the Steps.
+func stepsForm(name string, steps ...any) *externalapi.CreateAutomationInput {
+	return &externalapi.CreateAutomationInput{
+		Name: externalapi.Name(name), Trigger: testhelper.ExternalTrigger("demo.requested"),
+		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(steps...)),
+	}
 }
 
 // A Set field step copying a property of an HTTP step's response round-trips through /api with its
-// subject as written, and one naming no HTTP step before it is refused on save.
+// subject as written.
 func TestExternalAutomationKeepsASetFieldStepOfAnHTTPResponse(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
-	call := externalapi.HTTPStepInput{Name: "shop", Body: `{}`, URL: externalapi.NewOptString("https://example.com/coupon")}
-	setField := func(from string) externalapi.SetFieldStepInput {
-		return externalapi.SetFieldStepInput{
-			ID:    externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(setFieldStepID))),
-			Type:  externalapi.SetFieldStepInputTypeSetField,
-			Field: fixtures.CustomFieldAcmePlanKey,
-			Value: externalapi.SetFieldStepValueInput{OneOf: externalapi.NewSetFieldStepPropertyInputSetFieldStepValueInputSum(externalapi.SetFieldStepPropertyInput{
-				Kind: externalapi.SetFieldStepPropertyInputKindProperty, Key: "coupon",
-				Subject: externalapi.StepPropertySourceInput{OneOf: externalapi.NewHTTPSourceInputStepPropertySourceInputSum(externalapi.HTTPSourceInput{Kind: externalapi.HTTPSourceInputKindHTTP, Name: externalapi.StepName(from)})},
-			})},
-		}
-	}
-	body := func(steps ...any) *externalapi.CreateAutomationInput {
-		return &externalapi.CreateAutomationInput{
-			Name: "Coupon", Trigger: testhelper.ExternalTrigger("demo.requested"),
-			Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(steps...)),
-		}
-	}
+	form := stepsForm("Coupon", couponCall, couponSetField("shop"))
 
-	// test writes: saving the Steps through /api is the operation under test
-	created, err := testhelper.ResponseOf(c.AutomationsCreate(t.Context(), body(call, setField("shop")), externalapi.AutomationsCreateParams{}))
-	require.NoError(t, err)
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
-	require.NoError(t, err)
-	_, refused := testhelper.ResponseOf(c.AutomationsCreate(t.Context(), body(setField("shop"), call), externalapi.AutomationsCreateParams{}))
+	created, err := c.AutomationsCreate(t.Context(), form, externalapi.AutomationsCreateParams{})
 
-	kept := testhelper.JSONOf(t, &got.Response.Draft.Value.Steps.Steps[1].OneOf.SetFieldStep)
-	sent := setField("shop")
+	require.NoError(t, err)
+	kept := testhelper.JSONOf(t, &created.Response.Draft.Value.Steps.Steps[1].OneOf.SetFieldStep)
+	sent := couponSetField("shop")
 	want := testhelper.JSONOf(t, &sent)
 	assert.JSONEq(t, want, kept)
-	testhelper.ExternalRefusal(t, refused, http.StatusBadRequest)
+	assertStoredAutomation(t, env, &created.Response, "Coupon")
+}
+
+// One naming no HTTP step before it is refused on save.
+func TestExternalAutomationRefusesASetFieldStepOfALaterHTTPResponse(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+	form := stepsForm("Coupon", couponSetField("shop"), couponCall)
+
+	_, err := c.AutomationsCreate(t.Context(), form, externalapi.AutomationsCreateParams{})
+
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assertNoAutomationNamed(t, env, fixtures.AcmeID, "Coupon")
+}
+
+// purchaseSetField is a Set field step copying the product of the Event the Wait for event name
+// awaited.
+func purchaseSetField(name string) externalapi.SetFieldStepInput {
+	return externalapi.SetFieldStepInput{
+		ID:    externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(setFieldStepID))),
+		Type:  externalapi.SetFieldStepInputTypeSetField,
+		Field: fixtures.CustomFieldAcmePlanKey,
+		Value: externalapi.SetFieldStepValueInput{OneOf: externalapi.NewSetFieldStepPropertyInputSetFieldStepValueInputSum(externalapi.SetFieldStepPropertyInput{
+			Kind: externalapi.SetFieldStepPropertyInputKindProperty, Key: "product",
+			Subject: externalapi.StepPropertySourceInput{OneOf: externalapi.NewAwaitedSourceInputStepPropertySourceInputSum(externalapi.AwaitedSourceInput{
+				Kind: externalapi.AwaitedSourceInputKindAwaited, Name: externalapi.StepName(name)})},
+		})},
+	}
+}
+
+// orderWait is the Wait for event named purchase the awaited subject names.
+func orderWait(t *testing.T) externalapi.WaitForEventStepInput {
+	t.Helper()
+	return testhelper.ExternalWaitForEvent(t, `{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c20","type":"wait_for_event","name":"purchase","timeoutSeconds":3600,
+		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"}}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
 }
 
 // A Set field step's `awaited` subject round-trips through /api with the Wait for event's name in a
-// field of its own, and one naming no Wait for event before it is refused.
-func TestExternalAutomationKeepsASetFieldStepsAwaitedSubjectAndRefusesOneNamingNoWait(t *testing.T) {
+// field of its own.
+func TestExternalAutomationKeepsASetFieldStepsAwaitedSubject(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
-	wait := testhelper.ExternalWaitForEvent(t, `{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c20","type":"wait_for_event","name":"purchase","timeoutSeconds":3600,
-		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"}}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
-	setField := func(name string) externalapi.SetFieldStepInput {
-		return externalapi.SetFieldStepInput{
-			ID:    externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(setFieldStepID))),
-			Type:  externalapi.SetFieldStepInputTypeSetField,
-			Field: fixtures.CustomFieldAcmePlanKey,
-			Value: externalapi.SetFieldStepValueInput{OneOf: externalapi.NewSetFieldStepPropertyInputSetFieldStepValueInputSum(externalapi.SetFieldStepPropertyInput{
-				Kind: externalapi.SetFieldStepPropertyInputKindProperty, Key: "product",
-				Subject: externalapi.StepPropertySourceInput{OneOf: externalapi.NewAwaitedSourceInputStepPropertySourceInputSum(externalapi.AwaitedSourceInput{
-					Kind: externalapi.AwaitedSourceInputKindAwaited, Name: externalapi.StepName(name)})},
-			})},
-		}
-	}
+	form := stepsForm("Copies the purchase", orderWait(t), purchaseSetField("purchase"))
 
-	// test writes: saving the Steps through /api is the operation under test
-	created, err := testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
-		Name: "Copies the purchase", Trigger: testhelper.ExternalTrigger("demo.requested"),
-		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(wait, setField("purchase"))),
-	}, externalapi.AutomationsCreateParams{}))
-	require.NoError(t, err)
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
-	require.NoError(t, err)
-	_, refused := testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
-		Name: "Names no wait", Trigger: testhelper.ExternalTrigger("demo.requested"),
-		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(wait, setField("refund"))),
-	}, externalapi.AutomationsCreateParams{}))
+	created, err := c.AutomationsCreate(t.Context(), form, externalapi.AutomationsCreateParams{})
 
-	steps := got.Response.Draft.Value.Steps.Steps
-	setFieldKept := testhelper.JSONOf(t, &steps[1].OneOf.SetFieldStep)
-	sent := setField("purchase")
+	require.NoError(t, err)
+	kept := testhelper.JSONOf(t, &created.Response.Draft.Value.Steps.Steps[1].OneOf.SetFieldStep)
+	sent := purchaseSetField("purchase")
 	want := testhelper.JSONOf(t, &sent)
-	assert.JSONEq(t, want, setFieldKept)
-	testhelper.ExternalRefusal(t, refused, http.StatusBadRequest)
+	assert.JSONEq(t, want, kept)
+	assertStoredAutomation(t, env, &created.Response, "Copies the purchase")
+}
+
+// One naming no Wait for event before it is refused.
+func TestExternalAutomationRefusesASetFieldStepsAwaitedSubjectNamingNoWait(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+	form := stepsForm("Names no wait", orderWait(t), purchaseSetField("refund"))
+
+	_, err := c.AutomationsCreate(t.Context(), form, externalapi.AutomationsCreateParams{})
+
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assertNoAutomationNamed(t, env, fixtures.AcmeID, "Names no wait")
 }

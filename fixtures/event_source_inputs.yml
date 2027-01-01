@@ -357,3 +357,13 @@
   trust_state: claim
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4830000 # fixture: EventSourceRelayExampleCDPDefault
+  event_source_id: 4830000
+  workspace_id: 4830000
+  name: Website
+  is_default: true
+  enabled: true
+  trust_state: server_only
+  last_delivered_at: '{{daysAgo 3}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -7,6 +7,12 @@ import (
 	"testing"
 	"uuid"
 
+	"github.com/samber/lo"
+
+	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -54,17 +60,27 @@ func saveWaitForEvent(t *testing.T, c *externalapi.Client, exits []externalapi.A
 	}, externalapi.AutomationsCreateParams{}))
 }
 
-// editSteps writes the Steps of the Automation's draft, the Wait for events given.
-func editSteps(t *testing.T, c *externalapi.Client, a *externalapi.AutomationResource, waits ...externalapi.WaitForEventStepInput) (*externalapi.AutomationResource, error) {
+// editSteps writes the Steps of the draft of the fixture Automation id, at its first revision.
+func editSteps(t *testing.T, c *externalapi.Client, id int64, waits ...externalapi.WaitForEventStepInput) error {
 	t.Helper()
 	steps := make([]any, len(waits))
 	for i := range waits {
 		steps[i] = waits[i]
 	}
-	// test writes: editing the saved Automation through /api is the operation under test: every caller asserts the name the edit keeps or the refusal of a name that is not its own
-	return testhelper.ResponseOf(c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
+	// test writes: editing the Automation through /api is the operation under test: every caller asserts the name the edit keeps or the refusal of a name that is not its own
+	_, err := c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(steps...)),
-	}, externalapi.AutomationsUpdateParams{AutomationID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))}))
+	}, externalapi.AutomationsUpdateParams{AutomationID: entityIDString(id), IfMatch: testhelper.ETag(1)})
+	return err
+}
+
+// The Wait for event of the fixture Enrolling purchase Automation, named purchase.
+const enrollingPurchaseWaitID = "94730000-0000-4000-8000-000000000021"
+
+// purchaseAuthor edits the Automations of the fixtures' enrolling Workspace.
+func purchaseAuthor(t *testing.T, env *testhelper.TestEnv) *externalapi.Client {
+	t.Helper()
+	return env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.EnrollingID, apitokens.ScopeAutomationsWrite))
 }
 
 // A Wait for event round-trips through /api as {type: "wait_for_event", name, timeoutSeconds,
@@ -100,12 +116,9 @@ func TestExternalAutomationKeepsAWaitForEvent(t *testing.T) {
 			nested,
 		)),
 	}, externalapi.AutomationsCreateParams{})
-	require.NoError(t, err)
-
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.Response.ID})
 
 	require.NoError(t, err)
-	steps := got.Response.Draft.Value.Steps.Steps
+	steps := created.Response.Draft.Value.Steps.Steps
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitForEventStepAutomationStepSum, externalapi.SplitStepAutomationStepSum}, types)
 	waitForEvent := testhelper.JSONOf(t, &steps[0].OneOf.WaitForEventStep)
@@ -115,68 +128,119 @@ func TestExternalAutomationKeepsAWaitForEvent(t *testing.T) {
 	inSplitTypes := splitPathStepTypes(inSplit)
 	require.Equal(t, []externalapi.SplitPathStepSumType{externalapi.WaitForEventStepSplitPathStepSum}, inSplitTypes, "a Wait for event in a Split's path")
 	assert.NotEmpty(t, inSplit[0].OneOf.WaitForEventStep.Arrived.ID, "its paths are given ids")
+	assertStoredAutomation(t, env, &created.Response, "Waits for a purchase")
 }
 
 // A Wait for event that awaits an action an exit matches with no filter is refused, naming it: the
-// exit would end the Enrollment first. With a filtered exit on that action it is accepted, and an
-// edit that later adds the unfiltered exit is refused too.
+// exit would end the Enrollment first.
 func TestExternalAutomationRefusesAWaitForAnEventAnUnfilteredExitEndsOn(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+	exits := []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher("order.created")}
+
+	_, err := saveWaitForEvent(t, c, exits, purchaseWait(t, waitForEventID, "purchase"))
+
+	detail := refusedNaming(t, err, waitForEventID, "wait_for_event")
+	assert.Contains(t, detail, "order.created")
+	assertNoAutomationNamed(t, env, fixtures.AcmeID, "Waits for a purchase")
+}
+
+func TestExternalAutomationTakesAWaitForAnEventAFilteredExitEndsOn(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 	paid := externalapi.EventFilterInput{}
 	require.NoError(t, paid.UnmarshalJSON([]byte(`{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"status","test":{"kind":"text","operator":"eq","value":"paid"}}]}`)))
+	exits := []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher("order.created", paid)}
 
-	_, unfiltered := saveWaitForEvent(t, c, []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher("order.created")}, purchaseWait(t, waitForEventID, "purchase"))
-	filtered, err := saveWaitForEvent(t, c, []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher("order.created", paid)}, purchaseWait(t, waitForEventID, "purchase"))
+	created, err := saveWaitForEvent(t, c, exits, purchaseWait(t, waitForEventID, "purchase"))
+
 	require.NoError(t, err)
-	_, exitAdded := c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
-		ExitEvents: []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher("call.booked")},
-	}, externalapi.AutomationsUpdateParams{AutomationID: filtered.ID, IfMatch: testhelper.ETag(int64(filtered.Revision))})
-
-	detail := refusedNaming(t, unfiltered, waitForEventID, "wait_for_event")
-	assert.Contains(t, detail, "order.created")
-	detail = refusedNaming(t, exitAdded, waitForEventID, "wait_for_event")
-	assert.Contains(t, detail, "call.booked")
+	assertStoredAutomation(t, env, created, "Waits for a purchase")
 }
 
-// A Wait for event's name is its Step's for the Automation's life (ADR 0136): renaming it, giving two
-// of them one name, and giving a new one the name a Wait for event of an earlier version had are
-// refused, naming the Step.
-func TestExternalAutomationRefusesAWaitForEventNameThatIsNotItsOwn(t *testing.T) {
+// An edit that adds an unfiltered exit on the awaited action is refused too.
+func TestExternalAutomationRefusesAnExitAddedOnTheAwaitedEvent(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, append(slices.Clone(stepAuthorScopes), apitokens.ScopeAutomationsPublish)...)
-	ctx := t.Context()
+	c := purchaseAuthor(t, env)
+	form := &externalapi.UpdateAutomationInput{ExitEvents: []externalapi.AutomationExitMatcherInput{testhelper.ExternalExitMatcher("order.created")}}
+	params := externalapi.AutomationsUpdateParams{AutomationID: entityIDString(fixtures.AutomationEnrollingPurchaseID), IfMatch: testhelper.ETag(1)}
 
-	_, twice := saveWaitForEvent(t, c, nil, purchaseWait(t, waitForEventID, "purchase"), purchaseWait(t, otherWaitID, "purchase"))
-	a, err := saveWaitForEvent(t, c, nil, purchaseWait(t, waitForEventID, "purchase"))
-	require.NoError(t, err)
-	_, renamed := editSteps(t, c, a, purchaseWait(t, waitForEventID, "order"))
-	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
-	require.NoError(t, err)
-	_, reused := editSteps(t, c, &published.Response, purchaseWait(t, otherWaitID, "purchase"))
+	_, err := c.AutomationsUpdate(t.Context(), form, params)
 
-	detail := refusedNaming(t, twice, otherWaitID, "wait_for_event")
+	detail := refusedNaming(t, err, enrollingPurchaseWaitID, "wait_for_event")
+	assert.Contains(t, detail, "order.created")
+	assertNoDraft(t, env, fixtures.AutomationEnrollingPurchaseID)
+}
+
+// A Wait for event's name is its Step's for the Automation's life (ADR 0136): two of them with one
+// name are refused, naming both.
+func TestExternalAutomationRefusesTwoWaitForEventsOfOneName(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+
+	_, err := saveWaitForEvent(t, c, nil, purchaseWait(t, waitForEventID, "purchase"), purchaseWait(t, otherWaitID, "purchase"))
+
+	detail := refusedNaming(t, err, otherWaitID, "wait_for_event")
 	assert.Contains(t, detail, waitForEventID)
-	detail = refusedNaming(t, renamed, waitForEventID, "wait_for_event")
-	assert.Contains(t, detail, `"purchase"`)
-	detail = refusedNaming(t, reused, otherWaitID, "wait_for_event")
-	assert.Contains(t, detail, waitForEventID)
+	assertNoAutomationNamed(t, env, fixtures.AcmeID, "Waits for a purchase")
+}
+
+// A Wait for event's name is its Step's for the Automation's life (ADR 0161): renaming it is refused,
+// of an Automation that was never published as of a live one.
+func TestExternalAutomationRefusesRenamingAWaitForEvent(t *testing.T) {
+	for name, tc := range map[string]struct {
+		workspaceID, automationID int64
+		stepID, held              string
+	}{
+		"published": {fixtures.EnrollingID, fixtures.AutomationEnrollingPurchaseID, enrollingPurchaseWaitID, `"purchase"`},
+		"never published": {fixtures.OrScenariosID, fixtures.AutomationWaitsForOpenDraftID,
+			"5a0f6d2e-8b1c-4e3a-9f7d-00000000000a", `"welcome_open"`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalWithToken(t, env.ScopedBearerFor(t, tc.workspaceID, apitokens.ScopeAutomationsWrite))
+			before := storedSteps(t, env, tc.automationID)
+
+			err := editSteps(t, c, tc.automationID, purchaseWait(t, tc.stepID, "order"))
+
+			detail := refusedNaming(t, err, tc.stepID, "wait_for_event")
+			assert.Contains(t, detail, tc.held)
+			after := storedSteps(t, env, tc.automationID)
+			assert.Equal(t, before, after)
+		})
+	}
+}
+
+// A new Wait for event takes no name a Wait for event of a published version held.
+func TestExternalAutomationRefusesANewStepTheNameAPublishedWaitForEventHolds(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := purchaseAuthor(t, env)
+
+	err := editSteps(t, c, fixtures.AutomationEnrollingPurchaseID, purchaseWait(t, otherWaitID, "purchase"))
+
+	detail := refusedNaming(t, err, otherWaitID, "wait_for_event")
+	assert.Contains(t, detail, enrollingPurchaseWaitID)
+	assertNoDraft(t, env, fixtures.AutomationEnrollingPurchaseID)
 }
 
 // A Wait for event saved again under its own id keeps its name: an edit of its timeout is accepted.
 func TestExternalAutomationKeepsAWaitForEventsNameAcrossEdits(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, stepAuthorScopes...)
-	a, err := saveWaitForEvent(t, c, nil, purchaseWait(t, waitForEventID, "purchase"))
-	require.NoError(t, err)
+	c := purchaseAuthor(t, env)
+	shorter := purchaseWait(t, enrollingPurchaseWaitID, "purchase")
+	shorter.TimeoutSeconds = 60
 
-	shorter := testhelper.ExternalWaitForEvent(t, `{"type":"wait_for_event","name":"purchase","timeoutSeconds":60,
-		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"}}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
-	shorter.ID = stepID(waitForEventID)
-
-	_, err = editSteps(t, c, a, shorter)
+	err := editSteps(t, c, fixtures.AutomationEnrollingPurchaseID, shorter)
 
 	require.NoError(t, err)
+	stored := env.Unscoped.Automation.Query().Where(automation.ID(fixtures.AutomationEnrollingPurchaseID)).WithLiveAndDraftVersions().OnlyX(t.Context())
+	draft := stored.DraftVersion()
+	require.NotNil(t, draft)
+	step, found := lo.Find(draft.Steps.Steps, func(st automationstep.Step) bool { return st.ID.String() == enrollingPurchaseWaitID })
+	require.True(t, found)
+	wait, ok := step.Payload.(automationstep.WaitForEvent)
+	require.True(t, ok)
+	assert.Equal(t, 60, wait.TimeoutSeconds)
 }
 
 // What the contract does not admit in a Wait for event is refused with a 400 naming its path: a
@@ -211,6 +275,7 @@ func TestExternalAutomationRefusesAWaitForEventOutsideTheContract(t *testing.T) 
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
+			assertNoAutomationNamed(t, env, fixtures.AcmeID, "Waits for a purchase")
 		})
 	}
 }
@@ -256,46 +321,56 @@ func TestExternalAutomationKeepsAWaitForAnOpenWithItsUnknownPath(t *testing.T) {
 		ID:    stepID(otherWaitID),
 		Steps: testhelper.ExternalPath(externalapi.ApplyTagStepInput{ID: stepID(thankedID), Type: externalapi.ApplyTagStepInputTypeApplyTag, Tag: "untracked"}).Steps,
 	})
+
 	created, err := saveOpenWait(t, c, written)
-	require.NoError(t, err)
-
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
 
 	require.NoError(t, err)
-	steps := got.Response.Draft.Value.Steps.Steps
+	steps := created.Draft.Value.Steps.Steps
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EmailStepAutomationStepSum, externalapi.WaitForEventStepAutomationStepSum}, types)
 	waitForEvent := testhelper.JSONOf(t, &steps[1].OneOf.WaitForEventStep)
 	want := testhelper.JSONOf(t, &written)
 	assert.JSONEq(t, want, waitForEvent)
+	assertStoredAutomation(t, env, created, "Waits for an open")
 }
 
 // A Wait for event on an open is refused as one on an Event is when an exit matches every open with no
-// filter: the exit would end the Enrollment first. An exit on clicks leaves the open to await.
+// filter: the exit would end the Enrollment first.
 func TestExternalAutomationRefusesAWaitForAnOpenAnUnfilteredExitEndsOn(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 
-	_, everyOpen := saveOpenWait(t, c, openWait(), testhelper.ExternalExitMatcher(systemevent.EmailOpened))
-	_, everyClick := saveOpenWait(t, c, openWait(), testhelper.ExternalExitMatcher(systemevent.MessageClicked))
+	_, err := saveOpenWait(t, c, openWait(), testhelper.ExternalExitMatcher(systemevent.EmailOpened))
 
-	detail := refusedNaming(t, everyOpen, waitForEventID, "wait_for_event")
+	detail := refusedNaming(t, err, waitForEventID, "wait_for_event")
 	assert.Contains(t, detail, systemevent.EmailOpened)
-	assert.NoError(t, everyClick)
+	assertNoAutomationNamed(t, env, fixtures.AcmeID, "Waits for an open")
+}
+
+// An exit on clicks leaves the open to await.
+func TestExternalAutomationTakesAWaitForAnOpenBesideAnExitOnClicks(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+
+	created, err := saveOpenWait(t, c, openWait(), testhelper.ExternalExitMatcher(systemevent.MessageClicked))
+
+	require.NoError(t, err)
+	assertStoredAutomation(t, env, created, "Waits for an open")
 }
 
 // Publish refuses a Wait for event on an open without its unknown path (400), naming it; the draft
 // keeps it.
 func TestExternalPublishRefusesAWaitForAnOpenWithoutItsUnknownPath(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, append(slices.Clone(stepAuthorScopes), apitokens.ScopeAutomationsPublish)...)
-	a, err := saveOpenWait(t, c, openWait())
-	require.NoError(t, err)
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish)
+	params := externalapi.AutomationsPublishParams{AutomationID: entityIDString(fixtures.AutomationOpenWaitUntrackedID), IfMatch: testhelper.ETag(1)}
 
-	_, err = c.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationID: a.ID, IfMatch: testhelper.ETag(int64(a.Revision))})
+	_, err := c.AutomationsPublish(t.Context(), params)
 
-	detail := refusedNaming(t, err, waitForEventID, "wait_for_event")
+	detail := refusedNaming(t, err, "5a0f6d2e-8b1c-4e3a-9f7d-00000000000a", "wait_for_event")
 	assert.Contains(t, detail, "unknown path")
+	stored := env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationOpenWaitUntrackedID)
+	assert.Equal(t, definitionstate.ActivityStateInactive, stored.ActivityState)
 }
 
 // What a Wait for event awaits is checked against the Workspace at save (400), naming the Step: a
@@ -315,7 +390,6 @@ func TestExternalAutomationRefusesAWaitForEventNamingWhatTheWorkspaceLacks(t *te
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			c := env.ExternalScoped(t, stepAuthorScopes...)
-
 			wait := testhelper.ExternalWaitForEvent(t, tc.step)
 			wait.ID = stepID(waitForEventID)
 
@@ -323,42 +397,55 @@ func TestExternalAutomationRefusesAWaitForEventNamingWhatTheWorkspaceLacks(t *te
 
 			detail := refusedNaming(t, err, waitForEventID, "wait_for_event")
 			assert.Contains(t, detail, tc.named)
+			assertNoAutomationNamed(t, env, fixtures.AcmeID, "Waits for a purchase")
 		})
 	}
 }
 
-func TestExternalAutomationKeepsAnAwaitedListTestAfterARefusedEdit(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, stepAuthorScopes...)
-	purchase := purchaseWait(t, waitForEventID, "purchase")
+// reviewWait is a Wait for event named review whose Condition tests the list products of what the
+// Wait for event source awaited.
+func reviewWait(t *testing.T, source string) externalapi.WaitForEventStepInput {
+	t.Helper()
 	var listHoldsY externalapi.EventPropertyTestInput
 	require.NoError(t, listHoldsY.UnmarshalJSON([]byte(`{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}}]}}`)))
-	review := func(source string) externalapi.WaitForEventStepInput {
-		leaf := testhelper.JSONOf(t, &externalapi.WaitForEventPropertyLeafInput{
-			Kind: externalapi.WaitForEventPropertyLeafInputKindProperty,
-			Of: externalapi.WaitForEventPropertySourceInput{OneOf: externalapi.NewAwaitedSourceInputWaitForEventPropertySourceInputSum(externalapi.AwaitedSourceInput{
-				Kind: externalapi.AwaitedSourceInputKindAwaited, Name: externalapi.StepName(source),
-			})},
-			Key: "products", Test: listHoldsY,
-		})
-		step := testhelper.ExternalWaitForEvent(t, `{"type":"wait_for_event","name":"review","timeoutSeconds":259200,
-			"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"review.posted"}}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
-		step.ID, step.Arrived.ID, step.TimedOut.ID = stepID(otherWaitID), stepID(arrivedPathID), stepID(timedOutPathID)
-		step.Awaits.OneOf.AwaitedEventInput.Condition = externalapi.NewOptWaitForEventConditionInput(
-			testhelper.ConditionInput[externalapi.WaitForEventConditionInput](t, testhelper.GroupOf(t, conditiontree.And, leaf)))
-		return step
-	}
-	created, err := saveWaitForEvent(t, c, nil, purchase, review("purchase"))
-	require.NoError(t, err)
+	leaf := testhelper.JSONOf(t, &externalapi.WaitForEventPropertyLeafInput{
+		Kind: externalapi.WaitForEventPropertyLeafInputKindProperty,
+		Of: externalapi.WaitForEventPropertySourceInput{OneOf: externalapi.NewAwaitedSourceInputWaitForEventPropertySourceInputSum(externalapi.AwaitedSourceInput{
+			Kind: externalapi.AwaitedSourceInputKindAwaited, Name: externalapi.StepName(source),
+		})},
+		Key: "products", Test: listHoldsY,
+	})
+	step := testhelper.ExternalWaitForEvent(t, `{"type":"wait_for_event","name":"review","timeoutSeconds":259200,
+		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"review.posted"}}]},"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
+	step.ID, step.Arrived.ID, step.TimedOut.ID = stepID(otherWaitID), stepID(arrivedPathID), stepID(timedOutPathID)
+	step.Awaits.OneOf.AwaitedEventInput.Condition = externalapi.NewOptWaitForEventConditionInput(
+		testhelper.ConditionInput[externalapi.WaitForEventConditionInput](t, testhelper.GroupOf(t, conditiontree.And, leaf)))
+	return step
+}
 
-	_, err = editSteps(t, c, created, purchase, review("review"))
+// A list test of what an earlier Wait for event awaited is kept as written.
+func TestExternalAutomationKeepsAnAwaitedListTest(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+	review := reviewWait(t, "purchase")
+
+	created, err := saveWaitForEvent(t, c, nil, purchaseWait(t, waitForEventID, "purchase"), review)
+
+	require.NoError(t, err)
+	want := testhelper.JSONOf(t, &review)
+	kept := testhelper.JSONOf(t, &created.Draft.Value.Steps.Steps[1].OneOf.WaitForEventStep)
+	assert.JSONEq(t, want, kept)
+	assertStoredAutomation(t, env, created, "Waits for a purchase")
+}
+
+// A Wait for event cannot test what it awaits itself, and the refused edit stores nothing.
+func TestExternalAutomationRefusesAWaitTestingItsOwnAwaitedEvent(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := purchaseAuthor(t, env)
+
+	err := editSteps(t, c, fixtures.AutomationEnrollingPurchaseID, purchaseWait(t, enrollingPurchaseWaitID, "purchase"), reviewWait(t, "review"))
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/1/awaits/condition/entries/0/of/name")
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
-	require.NoError(t, err)
-	kept := review("purchase")
-	want := testhelper.JSONOf(t, &kept)
-	stored := testhelper.JSONOf(t, &got.Response.Draft.Value.Steps.Steps[1].OneOf.WaitForEventStep)
-	assert.JSONEq(t, want, stored)
+	assertNoDraft(t, env, fixtures.AutomationEnrollingPurchaseID)
 }

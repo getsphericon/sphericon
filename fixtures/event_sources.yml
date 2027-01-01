@@ -127,3 +127,9 @@
   workspace_id: 4800000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Relay's Event source of an installed platform (example-cdp).
+- id: 4830000 # fixture: EventSourceRelayExampleCDP
+  platform: example-cdp
+  workspace_id: 4830000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

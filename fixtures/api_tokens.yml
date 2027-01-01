@@ -4559,3 +4559,319 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
+# Harbor and Initech, for the Connection and Business event tests of internal/api/external.
+- id: 948300 # key: [3200000, "", 0, "", ["integrations:write"]]
+  name: scoped integrations:write
+  prefix: sc0000948300
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948300"}}'
+  scopes: '["integrations:write"]'
+  workspace_id: 3200000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948301 # key: [3, "", 0, "", ["integrations:write"]]
+  name: scoped integrations:write
+  prefix: sc0000948301
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948301"}}'
+  scopes: '["integrations:write"]'
+  workspace_id: 3
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948302 # key: [1110020, "", 0, "", ["integrations:read"]]
+  name: scoped integrations:read
+  prefix: sc0000948302
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948302"}}'
+  scopes: '["integrations:read"]'
+  workspace_id: 1110020
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948303 # key: [4, "", 0, "", ["integrations:write"]]
+  name: scoped integrations:write
+  prefix: sc0000948303
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948303"}}'
+  scopes: '["integrations:write"]'
+  workspace_id: 4
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948304 # key: [1110020, "", 0, "", ["integrations:write"]]
+  name: scoped integrations:write
+  prefix: sc0000948304
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948304"}}'
+  scopes: '["integrations:write"]'
+  workspace_id: 1110020
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948305 # key: [3700400, "", 0, "", ["automations:write"]]
+  name: scoped automations:write
+  prefix: sc0000948305
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948305"}}'
+  scopes: '["automations:write"]'
+  workspace_id: 3700400
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948306 # key: [947400, "", 0, "", ["automations:write"]]
+  name: scoped automations:write
+  prefix: sc0000948306
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948306"}}'
+  scopes: '["automations:write"]'
+  workspace_id: 947400
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948307 # key: [4650000, "", 0, "", ["automations:read"]]
+  name: scoped automations:read
+  prefix: sc0000948307
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948307"}}'
+  scopes: '["automations:read"]'
+  workspace_id: 4650000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948308 # key: [4830000, "", 0, "", ["contacts:export"]]
+  name: scoped contacts:export
+  prefix: sc0000948308
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948308"}}'
+  scopes: '["contacts:export"]'
+  workspace_id: 4830000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948309 # key: [4830000, "", 0, "", ["contacts:erase"]]
+  name: scoped contacts:erase
+  prefix: sc0000948309
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948309"}}'
+  scopes: '["contacts:erase"]'
+  workspace_id: 4830000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948310 # key: [4830000, "", 0, "", ["integrations:write", "contacts:import"]]
+  name: scoped integrations:write contacts:import
+  prefix: sc0000948310
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948310"}}'
+  scopes: '["integrations:write","contacts:import"]'
+  workspace_id: 4830000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948311 # key: [4830000, "", 0, "", ["integrations:write", "events:write"]]
+  name: scoped integrations:write events:write
+  prefix: sc0000948311
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948311"}}'
+  scopes: '["integrations:write","events:write"]'
+  workspace_id: 4830000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948312 # key: [4830000, "", 0, "", ["integrations:write"]]
+  name: scoped integrations:write
+  prefix: sc0000948312
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948312"}}'
+  scopes: '["integrations:write"]'
+  workspace_id: 4830000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948313 # key: [4830000, "", 0, "", ["integrations:read"]]
+  name: scoped integrations:read
+  prefix: sc0000948313
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948313"}}'
+  scopes: '["integrations:read"]'
+  workspace_id: 4830000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948314 # key: [4830000, "", 0, "", ["integrations:write", "contacts:import", "events:write"]]
+  name: scoped integrations:write contacts:import events:write
+  prefix: sc0000948314
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948314"}}'
+  scopes: '["integrations:write","contacts:import","events:write"]'
+  workspace_id: 4830000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948315 # key: [4830001, "", 0, "", ["webhooks:read", "webhooks:write"]]
+  name: scoped webhooks:read webhooks:write
+  prefix: sc0000948315
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948315"}}'
+  scopes: '["webhooks:read","webhooks:write"]'
+  workspace_id: 4830001
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948316 # key: [4830001, "", 0, "", ["webhooks:read"]]
+  name: scoped webhooks:read
+  prefix: sc0000948316
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948316"}}'
+  scopes: '["webhooks:read"]'
+  workspace_id: 4830001
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948317 # key: [4830001, "", 0, "", ["webhooks:test"]]
+  name: scoped webhooks:test
+  prefix: sc0000948317
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948317"}}'
+  scopes: '["webhooks:test"]'
+  workspace_id: 4830001
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948318 # key: [4830001, "", 0, "", ["contacts:erase"]]
+  name: scoped contacts:erase
+  prefix: sc0000948318
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948318"}}'
+  scopes: '["contacts:erase"]'
+  workspace_id: 4830001
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948319 # key: [4830001, "", 0, "", ["attention:read"]]
+  name: scoped attention:read
+  prefix: sc0000948319
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948319"}}'
+  scopes: '["attention:read"]'
+  workspace_id: 4830001
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948320 # key: [4830002, "", 0, "", ["webhooks:read", "webhooks:write"]]
+  name: scoped webhooks:read webhooks:write
+  prefix: sc0000948320
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948320"}}'
+  scopes: '["webhooks:read","webhooks:write"]'
+  workspace_id: 4830002
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948321 # key: [4830002, "", 0, "", ["webhooks:read"]]
+  name: scoped webhooks:read
+  prefix: sc0000948321
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948321"}}'
+  scopes: '["webhooks:read"]'
+  workspace_id: 4830002
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948322 # key: [4830002, "", 0, "", ["contacts:read"]]
+  name: scoped contacts:read
+  prefix: sc0000948322
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948322"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 4830002
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948323 # key: [4830001, "", 0, "", ["contacts:write", "contacts:erase"]]
+  name: scoped contacts:write contacts:erase
+  prefix: sc0000948323
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948323"}}'
+  scopes: '["contacts:write","contacts:erase"]'
+  workspace_id: 4830001
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948324 # key: [4830001, "", 0, "", ["contacts:read", "contacts:write"]]
+  name: scoped contacts:read contacts:write
+  prefix: sc0000948324
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948324"}}'
+  scopes: '["contacts:read","contacts:write"]'
+  workspace_id: 4830001
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948325 # key: [4830000, "", 0, "", ["webhooks:write"]]
+  name: scoped webhooks:write
+  prefix: sc0000948325
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948325"}}'
+  scopes: '["webhooks:write"]'
+  workspace_id: 4830000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948326 # key: [4830000, "", 0, "", ["webhooks:test"]]
+  name: scoped webhooks:test
+  prefix: sc0000948326
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948326"}}'
+  scopes: '["webhooks:test"]'
+  workspace_id: 4830000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948327 # key: [3500000, "", 0, "", ["automations:read"]]
+  name: scoped automations:read
+  prefix: sc0000948327
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948327"}}'
+  scopes: '["automations:read"]'
+  workspace_id: 3500000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948328 # key: [938200, "", 0, "", ["automations:write"]]
+  name: scoped automations:write
+  prefix: sc0000948328
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948328"}}'
+  scopes: '["automations:write"]'
+  workspace_id: 938200
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948329 # key: [4830003, "", 0, "", ["webhooks:read", "webhooks:write"]]
+  name: scoped webhooks:read webhooks:write
+  prefix: sc0000948329
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948329"}}'
+  scopes: '["webhooks:read","webhooks:write"]'
+  workspace_id: 4830003
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948330 # key: [4830003, "", 0, "", ["webhooks:read"]]
+  name: scoped webhooks:read
+  prefix: sc0000948330
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948330"}}'
+  scopes: '["webhooks:read"]'
+  workspace_id: 4830003
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948331 # key: [4830003, "", 0, "", ["webhooks:test"]]
+  name: scoped webhooks:test
+  prefix: sc0000948331
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948331"}}'
+  scopes: '["webhooks:test"]'
+  workspace_id: 4830003
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948332 # key: [4830003, "", 0, "", ["contacts:erase"]]
+  name: scoped contacts:erase
+  prefix: sc0000948332
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948332"}}'
+  scopes: '["contacts:erase"]'
+  workspace_id: 4830003
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948333 # key: [4830003, "", 0, "", ["attention:read"]]
+  name: scoped attention:read
+  prefix: sc0000948333
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948333"}}'
+  scopes: '["attention:read"]'
+  workspace_id: 4830003
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948334 # key: [947500, "", 0, "", ["contacts:read", "enrollments:read"]]
+  name: scoped contacts:read enrollments:read
+  prefix: sc0000948334
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948334"}}'
+  scopes: '["contacts:read","enrollments:read"]'
+  workspace_id: 947500
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -1,13 +1,20 @@
 package external_test
 
 import (
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/webhookdelivery"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -21,7 +28,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
 // received is one request the receiver of a redelivery harness got.
@@ -40,7 +46,6 @@ type webhookRedeliveriesHarness struct {
 
 	mu       sync.Mutex
 	requests []received
-	writer   *externalapi.Client
 	// retryAfter is the Retry-After the receiver answers with, none while empty.
 	retryAfter atomic.Value
 	// during runs while the endpoint's receiver has a request, between what it decides to answer and the
@@ -74,24 +79,10 @@ func newWebhookRedeliveriesHarness(t *testing.T, opts ...testhelper.Option) *web
 	t.Cleanup(receiver.Close)
 	clock := testhelper.NewClock(time.Now().Truncate(time.Second))
 	env := testhelper.Setup(t, append(opts, testhelper.WithClock(clock.Now), testhelper.WithWebhookReceiver(receiver.URL))...)
-	manager := env.ExternalScoped(t, apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite)
-	h.webhookAttemptsHarness = &webhookAttemptsHarness{t: t, env: env, clock: clock, status: status, manager: manager,
-		contacts: env.ExternalScoped(t, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)}
-	h.writer = manager
-	h.id = h.subscribe()
+	h.webhookAttemptsHarness = &webhookAttemptsHarness{t: t, env: env, clock: clock, status: status, workspace: fixtures.RelayHooksID,
+		manager: env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.RelayHooksID, apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite)),
+		id:      entityIDString(fixtures.WebhookRelayHooksID)}
 	return h
-}
-
-// subscribe makes an endpoint at the harness's URL that hears of new Contacts, and returns its id.
-func (h *webhookRedeliveriesHarness) subscribe() externalapi.EntityID {
-	h.t.Helper()
-	// test writes: the endpoint whose deliveries are under test
-	created, err := h.manager.WebhooksCreate(h.t.Context(), &externalapi.CreateWebhookInput{
-		URL:        "https://example.com" + redeliveryPath,
-		EventTypes: []externalapi.WebhookEventSelectionInput{testhelper.ExternalSystemWebhook(systemevent.ContactCreated)},
-	}, externalapi.WebhooksCreateParams{})
-	require.NoError(h.t, err)
-	return created.Response.ID
 }
 
 // requestsOf are the requests the receiver got for the delivery, in the order it got them.
@@ -101,126 +92,147 @@ func (h *webhookRedeliveriesHarness) requestsOf(deliveryID string) []received {
 	return lo.Filter(h.requests, func(r received, _ int) bool { return r.header.Get(standardwebhooks.HeaderWebhookID) == deliveryID })
 }
 
+// keptHarness is a redelivery harness whose endpoint is the fixture one of Relay Kept with the id: its
+// deliveries, its attempts and its pause are rows.
+func keptHarness(t *testing.T, endpointID int64) *webhookRedeliveriesHarness {
+	t.Helper()
+	h := newWebhookRedeliveriesHarness(t)
+	h.workspace, h.id = fixtures.RelayKeptID, entityIDString(endpointID)
+	h.manager = h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, fixtures.RelayKeptID, apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite))
+	return h
+}
+
 // deliverOne makes the Contact the endpoint hears of and returns the delivery's id.
-func (h *webhookRedeliveriesHarness) deliverOne(email string) (contactID externalapi.EntityID, deliveryID string) {
+func (h *webhookRedeliveriesHarness) deliverOne(email string) (deliveryID string) {
 	h.t.Helper()
-	// test writes: the Contact whose creation the endpoint hears of
-	c, err := h.contacts.ContactsCreate(h.t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email))}, externalapi.ContactsCreateParams{})
-	require.NoError(h.t, err)
+	h.create(email)
 	h.env.TryPerformEnqueuedJobs(h.t, jobs.WebhookEventArgs{}, webhookendpoints.DeliverArgs{})
-	return c.Response.ID, h.list(externalapi.OptWebhookAttemptOutcome{}, 1, 1).Items[0].DeliveryID
+	return h.rows()[0].DeliveryID
 }
 
 func (h *webhookRedeliveriesHarness) redeliver(deliveryID string) (*externalapi.WebhookRedelivery, error) {
-	// test writes: the Redelivery under test
-	return h.writer.WebhookRedeliveriesCreate(h.t.Context(), &externalapi.RedeliverWebhookInput{DeliveryID: deliveryID},
+	// test writes: the Redelivery is what every caller checks
+	return h.manager.WebhookRedeliveriesCreate(h.t.Context(), &externalapi.RedeliverWebhookInput{DeliveryID: deliveryID},
 		externalapi.WebhookRedeliveriesCreateParams{WebhookID: h.id})
+}
+
+// askAgain asks for another Redelivery beside the one a test sends.
+func (h *webhookRedeliveriesHarness) askAgain(deliveryID string) {
+	h.t.Helper()
+	// test writes: an earlier or a further Redelivery, whose queued job no row can hold.
+	require.NoError(h.t, testhelper.Module[*webhookendpoints.Module](h.env).
+		RequestRedelivery(h.t.Context(), h.env.DB.Scoped(h.workspace), testhelper.Key(h.id), deliveryID))
+}
+
+// endpointRow is the endpoint as the application reads it.
+func (h *webhookRedeliveriesHarness) endpointRow(id externalapi.EntityID) webhookendpoints.Endpoint {
+	h.t.Helper()
+	e, err := testhelper.Module[*webhookendpoints.Module](h.env).Get(h.t.Context(), h.env.DB.Scoped(h.workspace), testhelper.Key(id))
+	require.NoError(h.t, err)
+	return e
+}
+
+// failures is how many deliveries the endpoint says failed in a row.
+func (h *webhookRedeliveriesHarness) failures() int {
+	h.t.Helper()
+	return lo.FromPtr(webhookendpoints.HealthOf(h.endpointRow(h.id).WebhookEndpoint).ConsecutiveFailures)
 }
 
 func TestExternalWebhookRedeliverySendsTheSameBodyAndIDSignedAgain(t *testing.T) {
-	h := newWebhookRedeliveriesHarness(t)
-	_, deliveryID := h.deliverOne("redeliver.same@example.com")
-	// The Workspace's other endpoints hear of the Contact too, so the first requests are several.
-	first := h.requestsOf(deliveryID)
-	firstBodies := lo.Map(first, func(r received, _ int) []byte { return r.body })
+	h := keptHarness(t, fixtures.WebhookRelayKeptSentID)
+	stored := h.env.Unscoped.WebhookDelivery.GetX(t.Context(), fixtures.WebhookDeliveryRelayKeptSentID)
 
-	h.clock.Advance(time.Minute)
-	accepted, err := h.redeliver(deliveryID)
+	accepted, err := h.redeliver(stored.DeliveryID)
+
 	require.NoError(t, err)
-	assert.Equal(t, deliveryID, accepted.DeliveryID)
-	assert.Equal(t, first, h.requestsOf(deliveryID), "202 queues the send: nothing went out yet")
+	assert.Equal(t, stored.DeliveryID, accepted.DeliveryID)
+	queued := h.got()
+	assert.Empty(t, queued, "202 queues the send: nothing went out yet")
 	h.env.TryPerformEnqueuedJobs(t, webhookendpoints.RedeliverArgs{})
-
-	sent := h.requestsOf(deliveryID)
-	assert.Equal(t, first, sent[:len(first)], "the first requests are as they were")
-	sentAgain := sent[len(first):]
-	again := lo.FirstOrEmpty(sentAgain)
-	assert.Equal(t, []received{again}, sentAgain, "exactly one request went out")
-	assert.Contains(t, firstBodies, again.body, "the same body as the first delivery")
-	assert.Equal(t, deliveryID, again.header.Get(standardwebhooks.HeaderWebhookID))
-	firstTimestamps := lo.Map(first, func(r received, _ int) string { return r.header.Get(standardwebhooks.HeaderWebhookTimestamp) })
-	assert.NotContains(t, firstTimestamps, again.header.Get(standardwebhooks.HeaderWebhookTimestamp), "signed at the time of sending")
+	sent := h.got()
+	again := lo.FirstOrEmpty(sent)
+	assert.Equal(t, []received{again}, sent, "exactly one request went out")
+	assert.Equal(t, stored.Body, again.body, "the same body as the first delivery")
+	assert.Equal(t, stored.DeliveryID, again.header.Get(standardwebhooks.HeaderWebhookID))
+	signedAt := again.header.Get(standardwebhooks.HeaderWebhookTimestamp)
+	assert.Equal(t, strconv.FormatInt(h.clock.Now().Unix(), 10), signedAt, "signed at the time of sending")
 	assert.NotEmpty(t, again.header.Get(standardwebhooks.HeaderWebhookSignature))
-
-	attempts := h.list(externalapi.OptWebhookAttemptOutcome{}, 1, 25)
-	require.EqualValues(t, 2, attempts.TotalItems)
-	assert.Equal(t, externalapi.WebhookAttemptOriginRedelivery, attempts.Items[0].Origin)
-	assert.Equal(t, externalapi.WebhookAttemptOutcomeDelivered, attempts.Items[0].Outcome)
-	assert.Equal(t, deliveryID, attempts.Items[0].DeliveryID)
-	assert.Equal(t, externalapi.WebhookAttemptOriginSchedule, attempts.Items[1].Origin)
+	made := lo.Map(h.rows(), func(a *ent.WebhookAttempt, _ int) string {
+		return fmt.Sprintf("%s %s %v", a.Origin, a.DeliveryID, a.ErrorKind == nil)
+	})
+	assert.Equal(t, []string{"redelivery msg_kept_sent true", "schedule msg_kept_sent true"}, made)
 }
 
 func TestExternalWebhookRedeliveryThatFailsIsOneAttemptAndLeavesTheFailureRunAlone(t *testing.T) {
-	h := newWebhookRedeliveriesHarness(t)
-	_, deliveryID := h.deliverOne("redeliver.failing@example.com")
-
+	h := keptHarness(t, fixtures.WebhookRelayKeptSentID)
 	h.status.Store(http.StatusServiceUnavailable)
-	_, err := h.redeliver(deliveryID)
+
+	_, err := h.redeliver("msg_kept_sent")
+
 	require.NoError(t, err)
 	h.env.PerformEnqueuedJobs(t, webhookendpoints.RedeliverArgs{})
-
-	attempts := h.list(externalapi.NewOptWebhookAttemptOutcome(externalapi.WebhookAttemptOutcomeFailed), 1, 25)
-	require.EqualValues(t, 1, attempts.TotalItems, "one attempt, with no retry scheduled")
-	assert.Equal(t, externalapi.WebhookAttemptOriginRedelivery, attempts.Items[0].Origin)
+	failed := lo.FilterMap(h.rows(), func(a *ent.WebhookAttempt, _ int) (webhookattemptorigin.Origin, bool) {
+		return a.Origin, a.ErrorKind != nil
+	})
+	require.Equal(t, []webhookattemptorigin.Origin{webhookattemptorigin.Redelivery}, failed, "one attempt, with no retry scheduled")
 	states := lo.Map(h.env.JobRowsOf(t, webhookendpoints.RedeliverArgs{}.Kind()), func(r *rivertype.JobRow, _ int) rivertype.JobState { return r.State })
 	assert.Equal(t, []rivertype.JobState{rivertype.JobStateCompleted}, states, "a failed redelivery is not retried: its job is done")
-
-	hook, err := h.manager.WebhooksGet(t.Context(), externalapi.WebhooksGetParams{WebhookID: h.id})
-	require.NoError(t, err)
-	assert.False(t, hook.Response.Failure.Set, "the failure run is unchanged")
-	assert.True(t, hook.Response.Enabled)
+	failures := h.failures()
+	assert.Zero(t, failures, "the failure run is unchanged")
+	enabled := webhookendpoints.IsEnabled(h.endpointRow(h.id).WebhookEndpoint)
+	assert.True(t, enabled)
 }
 
-func TestExternalWebhookRedeliveryIsRefusedOrNotFound(t *testing.T) {
+func TestExternalWebhookRedeliveryOfAnUnknownDeliveryIsNotFound(t *testing.T) {
 	h := newWebhookRedeliveriesHarness(t)
-	contactID, deliveryID := h.deliverOne("redeliver.refused@example.com")
 
 	_, err := h.redeliver("evt_unknown")
+
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	queued := h.env.JobSchedules(t, webhookendpoints.RedeliverArgs{}.Kind())
+	assert.Empty(t, queued)
+}
 
-	reader := h.env.ExternalScoped(t, apitokens.ScopeWebhooksRead)
-	_, err = reader.WebhookRedeliveriesCreate(t.Context(), &externalapi.RedeliverWebhookInput{DeliveryID: deliveryID},
+func TestExternalWebhookRedeliveryTakesTheWebhooksWriteScope(t *testing.T) {
+	h := keptHarness(t, fixtures.WebhookRelayKeptSentID)
+	reader := h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, h.workspace, apitokens.ScopeWebhooksRead))
+
+	_, err := reader.WebhookRedeliveriesCreate(t.Context(), &externalapi.RedeliverWebhookInput{DeliveryID: "msg_kept_sent"},
 		externalapi.WebhookRedeliveriesCreateParams{WebhookID: h.id})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 
-	// Disabled: 409 with its code.
-	hook, err := h.manager.WebhooksGet(t.Context(), externalapi.WebhooksGetParams{WebhookID: h.id})
-	require.NoError(t, err)
-	_, err = h.manager.WebhooksUpdate(t.Context(), &externalapi.UpdateWebhookInput{Enabled: externalapi.NewOptBool(false)},
-		externalapi.WebhooksUpdateParams{WebhookID: h.id, IfMatch: hook.ETag})
-	require.NoError(t, err)
-	_, err = h.redeliver(deliveryID)
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	queued := h.env.JobSchedules(t, webhookendpoints.RedeliverArgs{}.Kind())
+	assert.Empty(t, queued)
+}
+
+func TestExternalWebhookRedeliveryToADisabledEndpointIsRefused(t *testing.T) {
+	h := keptHarness(t, fixtures.WebhookRelayKeptDisabledID)
+
+	_, err := h.redeliver("msg_kept_gone")
+
 	problem := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, externalapi.ProblemCodeWebhookEndpointDisabled, problem.Code)
-	hook, err = h.manager.WebhooksGet(t.Context(), externalapi.WebhooksGetParams{WebhookID: h.id})
-	require.NoError(t, err)
-	_, err = h.manager.WebhooksUpdate(t.Context(), &externalapi.UpdateWebhookInput{Enabled: externalapi.NewOptBool(true)},
-		externalapi.WebhooksUpdateParams{WebhookID: h.id, IfMatch: hook.ETag})
-	require.NoError(t, err)
+	queued := h.env.JobSchedules(t, webhookendpoints.RedeliverArgs{}.Kind())
+	assert.Empty(t, queued)
+}
 
-	// Erased with its Contact: 404.
-	require.NoError(t, h.contacts.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: contactID}))
-	_, err = h.redeliver(deliveryID)
+func TestExternalWebhookDeliveryOlderThanThirtyDaysIsNotRedelivered(t *testing.T) {
+	h := keptHarness(t, fixtures.WebhookRelayKeptSentID)
+
+	_, err := h.redeliver("msg_kept_old")
+
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	queued := h.env.JobSchedules(t, webhookendpoints.RedeliverArgs{}.Kind())
+	assert.Empty(t, queued)
 }
 
 func TestExternalWebhookDeliveriesOlderThanThirtyDaysArePruned(t *testing.T) {
-	h := newWebhookRedeliveriesHarness(t)
-	start := h.clock.Now()
-	_, old := h.deliverOne("redeliver.old@example.com")
-
-	h.clock.Advance(30*24*time.Hour + time.Hour)
-	_, young := h.deliverOne("redeliver.young@example.com")
-	_, err := h.redeliver(old)
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-
+	h := keptHarness(t, fixtures.WebhookRelayKeptSentID)
 	h.env.EnqueueJob(t, jobs.PruneWebhookDeliveriesArgs{})
+
 	h.env.PerformEnqueuedJobs(t, jobs.PruneWebhookDeliveriesArgs{})
 
-	// Back at the time the old delivery was kept, it would be sent again if the job had not deleted it.
-	h.clock.Set(start)
-	_, err = h.redeliver(old)
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = h.redeliver(young)
-	require.NoError(t, err, "pruning keeps the deliveries within 30 days")
+	kept := h.env.Unscoped.WebhookDelivery.Query().Where(webhookdelivery.WebhookEndpointID(testhelper.Key(h.id))).AllX(t.Context())
+	ids := lo.Map(kept, func(d *ent.WebhookDelivery, _ int) string { return d.DeliveryID })
+	assert.Equal(t, []string{"msg_kept_sent"}, ids, "pruning keeps the deliveries within 30 days")
 }

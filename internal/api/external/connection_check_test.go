@@ -30,28 +30,31 @@ func (smsAccountExecutor) CheckConnection(context.Context, *integrationv1.CheckC
 }
 
 // POST /connections/{connectionId}/checks answers what the saved account can do and records nothing:
-// the Connection reads the same afterwards and no Audit entry is written.
+// the Connection is stored as it was and no Audit entry is written.
 func TestExternalConnectionCheckAnswersTheCapabilitiesAndRecordsNothing(t *testing.T) {
 	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(vonage.New(&http.Client{}, "")))
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(smsAccountExecutor{registry}))
-	id := entityIDString(fixtures.ConnectionAcmeVonageID)
 	manager := env.ExternalWithToken(t, env.ScopedBearer(t, apitokens.Scopes...))
-	connection := externalapi.ConnectionsGetParams{ConnectionID: id}
-	connectionBefore, err := manager.ConnectionsGet(t.Context(), connection)
-	require.NoError(t, err)
+	params := externalapi.ConnectionsCreateCheckParams{ConnectionID: entityIDString(fixtures.ConnectionAcmeVonageID)}
+	before := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionAcmeVonageID)
 
 	// test writes: the check is the operation under test.
-	report, err := manager.ConnectionsCreateCheck(t.Context(), externalapi.ConnectionsCreateCheckParams{ConnectionID: id})
+	report, err := manager.ConnectionsCreateCheck(t.Context(), params)
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.ConnectionCheckStateAvailable, report.Access)
-	assert.Contains(t, report.Features, externalapi.ConnectionFeatureCheck{
+	assert.Equal(t, []externalapi.ConnectionFeatureCheck{{
 		Capability: externalapi.ProviderCapabilitySMSSend, Availability: externalapi.ConnectionCheckStateAvailable,
-	})
-	connectionAfter, err := manager.ConnectionsGet(t.Context(), connection)
-	require.NoError(t, err)
-	assert.Equal(t, connectionBefore.Response, connectionAfter.Response)
+	}, {
+		Capability: externalapi.ProviderCapabilityDeliveryCallbacks, Availability: externalapi.ConnectionCheckStateUnavailable,
+		Issue:     externalapi.NewOptConnectionCheckIssue(externalapi.ConnectionCheckIssueSetupRequired),
+		HookState: externalapi.NewOptConnectionHookState(externalapi.ConnectionHookStateSetupRequired),
+	}}, report.Features)
+	after := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionAcmeVonageID)
+	assert.Equal(t, before.Revision, after.Revision)
+	assert.Equal(t, before.UpdatedAt, after.UpdatedAt)
+	assert.Equal(t, before.AuthorizationEncrypted, after.AuthorizationEncrypted)
 	audited := env.AuditEntries(t, fixtures.AcmeID)
 	assert.Empty(t, audited)
 }

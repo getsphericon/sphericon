@@ -3065,3 +3065,10 @@
   workspace_id: 4650000
   created_at: '{{hoursAgo 192}}'
   updated_at: '{{hoursAgo 192}}'
+- id: 4830000 # fixture: AutomationStepRecordJobsSMSHelloDeferred
+  run_id: 4830000
+  workspace_id: 1
+  step_id: '26022d63-133d-56dd-bff4-e2e6770499d0'
+  reached_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

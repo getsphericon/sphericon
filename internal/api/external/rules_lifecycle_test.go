@@ -13,25 +13,46 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Delete discards a Rule whether or not it has fired (ADR 0100): each is still read by id with
-// discardedAt set, and a write to it is not found.
+// Delete discards a Rule whether or not it has fired (ADR 0100): the row is kept.
 func TestExternalRulesDeleteKeepsARuleWithOrWithoutFirings(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
+	author := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
+	for name, id := range map[string]int64{"one that fired": fixtures.RuleTagClickedID, "one that did not": fixtures.RuleInactiveID} {
+		t.Run(name, func(t *testing.T) {
+			err := author.RulesDelete(t.Context(), externalapi.RulesDeleteParams{RuleID: entityIDString(id)})
 
-	for _, rule := range []int64{fixtures.RuleTagClickedID, fixtures.RuleInactiveID} {
-		id := entityIDString(rule)
-		err := c.RulesDelete(ctx, externalapi.RulesDeleteParams{RuleID: id})
-		require.NoError(t, err)
-
-		kept, err := c.RulesGet(ctx, externalapi.RulesGetParams{RuleID: id})
-		require.NoError(t, err)
-		res := kept
-		_, discardedAt := res.Response.DiscardedAt.Get()
-		assert.True(t, discardedAt, "the Rule is kept, marked discarded")
-		_, err = c.RulesUpdate(ctx, &externalapi.UpdateRuleInput{Name: externalapi.NewOptName("renamed")},
-			externalapi.RulesUpdateParams{RuleID: id, IfMatch: testhelper.ETag(env.RuleRevision(ctx, t, testhelper.Key(id)))})
-		testhelper.ExternalRefusal(t, err, http.StatusNotFound, "a deleted Rule changes no more")
+			require.NoError(t, err)
+			stored := env.Unscoped.Rule.GetX(t.Context(), id)
+			assert.NotNil(t, stored.DiscardedAt)
+		})
 	}
+}
+
+func TestExternalDeletedRuleIsStillReadByID(t *testing.T) {
+	env := testhelper.Setup(t)
+	reader := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.RuleBookID, apitokens.ScopeAutomationsRead))
+	for name, id := range map[string]int64{"one that fired": fixtures.RuleBookDeletedID, "one that did not": fixtures.RuleBookDeletedUnfiredID} {
+		t.Run(name, func(t *testing.T) {
+			kept, err := reader.RulesGet(t.Context(), externalapi.RulesGetParams{RuleID: entityIDString(id)})
+
+			require.NoError(t, err)
+			_, discarded := kept.Response.DiscardedAt.Get()
+			assert.True(t, discarded, "the Rule is kept, marked discarded")
+		})
+	}
+}
+
+func TestExternalDeletedRuleChangesNoMore(t *testing.T) {
+	env := testhelper.Setup(t)
+	author := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.RuleBookID, apitokens.ScopeAutomationsWrite))
+	form := &externalapi.UpdateRuleInput{Name: externalapi.NewOptName("renamed")}
+	id := entityIDString(fixtures.RuleBookDeletedID)
+	params := externalapi.RulesUpdateParams{RuleID: id, IfMatch: testhelper.ETag(env.RuleRevision(t.Context(), t, fixtures.RuleBookDeletedID))}
+	before := env.Unscoped.Rule.GetX(t.Context(), fixtures.RuleBookDeletedID)
+
+	_, err := author.RulesUpdate(t.Context(), form, params)
+
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	after := env.Unscoped.Rule.GetX(t.Context(), fixtures.RuleBookDeletedID)
+	assert.Equal(t, before.Name, after.Name)
 }

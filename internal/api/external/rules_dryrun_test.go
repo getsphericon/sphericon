@@ -18,21 +18,27 @@ import (
 // A dry run only reads, so the automations:read scope is enough; it writes no Firing.
 func TestExternalRulesPreviewFiringNeedsOnlyTheReadScopeAndWritesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 	reader := env.ExternalScoped(t, apitokens.ScopeAutomationsRead)
+	form := &externalapi.DryRunRuleInput{EventID: entityIDString(fixtures.EventRuleClickLiamID)}
 	params := externalapi.FiringPreviewsCreateParams{RuleID: entityIDString(fixtures.RuleTagClickedID)}
-	body := &externalapi.DryRunRuleInput{EventID: entityIDString(fixtures.EventRuleClickLiamID)}
 
-	res, err := reader.FiringPreviewsCreate(ctx, body, params)
+	res, err := reader.FiringPreviewsCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.RuleDryRunOutcomeWouldFire, res.Outcome)
 	actions := lo.Map(res.Actions, func(a externalapi.RuleDryRunAction, _ int) string { return a.Type })
 	assert.Equal(t, []string{"apply_tag"}, actions)
-	firings, err := env.Unscoped.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleTagClickedID)).IDs(ctx)
-	require.NoError(t, err)
+	firings := env.Unscoped.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleTagClickedID)).IDsX(t.Context())
 	assert.ElementsMatch(t, []int64{fixtures.RuleFiringDoneID, fixtures.RuleFiringPendingID}, firings, "the Rule's fixture Firings only")
+}
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeContactsRead).FiringPreviewsCreate(ctx, body, params)
+func TestExternalRulesPreviewFiringNeedsTheAutomationsScope(t *testing.T) {
+	env := testhelper.Setup(t)
+	reader := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+	form := &externalapi.DryRunRuleInput{EventID: entityIDString(fixtures.EventRuleClickLiamID)}
+	params := externalapi.FiringPreviewsCreateParams{RuleID: entityIDString(fixtures.RuleTagClickedID)}
+
+	_, err := reader.FiringPreviewsCreate(t.Context(), form, params)
+
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

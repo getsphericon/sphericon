@@ -1,14 +1,17 @@
 package external_test
 
 import (
+	"context"
 	"io"
 	"net/http"
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -19,48 +22,90 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func TestExternalWebhooksCRUD(t *testing.T) {
+func TestExternalWebhookReadsItsURLAndEvents(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite)
-	ctx := t.Context()
+	c := env.ExternalScoped(t, apitokens.ScopeWebhooksRead)
 
-	hook, err := c.WebhooksGet(ctx, externalapi.WebhooksGetParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsID)})
+	hook, err := c.WebhooksGet(t.Context(), externalapi.WebhooksGetParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsID)})
+
 	require.NoError(t, err)
 	assert.Equal(t, "https://codebasics.dev/webhooks/sphericon", hook.Response.URL)
-	assert.Equal(t, []string{systemevent.ContactCreated, systemevent.EmailOpened, systemevent.MessageClicked, orchestrationevents.NameAttentionResolved}, externalWebhookActions(hook.Response.EventTypes))
+	actions := externalWebhookActions(hook.Response.EventTypes)
+	assert.Equal(t, []string{systemevent.ContactCreated, systemevent.EmailOpened, systemevent.MessageClicked, orchestrationevents.NameAttentionResolved}, actions)
+}
 
-	_, err = c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "not-a-url"}, externalapi.WebhooksCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-
-	created, err := c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{
+// A created endpoint is enabled and has a signing secret, stored sealed.
+func TestExternalWebhookCreate(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeWebhooksWrite)
+	form := &externalapi.CreateWebhookInput{
 		URL: "https://example.com/hook", EventTypes: []externalapi.WebhookEventSelectionInput{testhelper.ExternalSystemWebhook(systemevent.ContactCreated)},
-	}, externalapi.WebhooksCreateParams{})
-	require.NoError(t, err)
-	res := created
-	assert.True(t, res.Response.Enabled)
-	assert.Equal(t, []string{systemevent.ContactCreated}, externalWebhookActions(res.Response.EventTypes))
+	}
 
-	// A signing secret was generated and stored encrypted, just not exposed.
-	row, err := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.URL("https://example.com/hook")).Only(ctx)
+	created, err := c.WebhooksCreate(t.Context(), form, externalapi.WebhooksCreateParams{})
+
 	require.NoError(t, err)
+	assert.True(t, created.Response.Enabled)
+	assert.Equal(t, []string{systemevent.ContactCreated}, externalWebhookActions(created.Response.EventTypes))
+	row := env.Unscoped.WebhookEndpoint.GetX(t.Context(), testhelper.Key(created.Response.ID))
+	assert.Equal(t, form.URL, row.URL)
+	assert.Equal(t, []string{systemevent.ContactCreated}, row.EventTypes)
 	assert.NotEmpty(t, row.SecretEncrypted)
+}
 
-	updated, err := c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{Enabled: externalapi.NewOptBool(false), EventTypes: []externalapi.WebhookEventSelectionInput{}}, externalapi.WebhooksUpdateParams{WebhookID: res.Response.ID, IfMatch: testhelper.ETag(env.WebhookRevision(ctx, t, testhelper.Key(res.Response.ID)))})
+func TestExternalWebhookCreateRefusesAnInvalidURL(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeWebhooksWrite)
+
+	_, err := c.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{URL: "not-a-url"}, externalapi.WebhooksCreateParams{})
+
+	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"/url"}, lo.Keys(testhelper.FieldDetails(problem.Errors)))
+	stored := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.URL("not-a-url")).IDsX(t.Context())
+	assert.Empty(t, stored)
+}
+
+func TestExternalWebhookUpdateKeepsTheSecret(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeWebhooksWrite)
+	before := env.Unscoped.WebhookEndpoint.GetX(t.Context(), fixtures.WebhookCodebasicsID)
+	params := externalapi.WebhooksUpdateParams{WebhookID: entityIDString(before.ID), IfMatch: testhelper.ETag(before.Revision)}
+	form := &externalapi.UpdateWebhookInput{Enabled: externalapi.NewOptBool(false), EventTypes: []externalapi.WebhookEventSelectionInput{}}
+
+	updated, err := c.WebhooksUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
 	assert.False(t, updated.Response.Enabled)
 	assert.Empty(t, updated.Response.EventTypes)
-	after, err := env.Unscoped.WebhookEndpoint.Get(ctx, row.ID)
-	require.NoError(t, err)
-	assert.Equal(t, row.SecretEncrypted, after.SecretEncrypted, "update keeps the secret")
+	after := env.Unscoped.WebhookEndpoint.GetX(t.Context(), before.ID)
+	assert.NotNil(t, after.DisabledAt)
+	assert.Empty(t, after.EventTypes)
+	assert.Equal(t, before.SecretEncrypted, after.SecretEncrypted)
+}
 
-	_, err = c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{URL: externalapi.NewOptString("ftp://x")},
-		externalapi.WebhooksUpdateParams{WebhookID: res.Response.ID, IfMatch: testhelper.ETag(env.WebhookRevision(ctx, t, testhelper.Key(res.Response.ID)))})
+func TestExternalWebhookUpdateRefusesAnInvalidURL(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeWebhooksWrite)
+	before := env.Unscoped.WebhookEndpoint.GetX(t.Context(), fixtures.WebhookCodebasicsID)
+	params := externalapi.WebhooksUpdateParams{WebhookID: entityIDString(before.ID), IfMatch: testhelper.ETag(before.Revision)}
+
+	_, err := c.WebhooksUpdate(t.Context(), &externalapi.UpdateWebhookInput{URL: externalapi.NewOptString("ftp://x")}, params)
+
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	after := env.Unscoped.WebhookEndpoint.GetX(t.Context(), before.ID)
+	assert.Equal(t, before.URL, after.URL)
+	assert.Equal(t, before.Revision, after.Revision)
+}
 
-	err = c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{WebhookID: res.Response.ID})
+func TestExternalWebhookDelete(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeWebhooksWrite)
+
+	err := c.WebhooksDelete(t.Context(), externalapi.WebhooksDeleteParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsID)})
+
 	require.NoError(t, err)
-	_, err = c.WebhooksGet(ctx, externalapi.WebhooksGetParams{WebhookID: res.Response.ID})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	left := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).IDsX(t.Context())
+	assert.Empty(t, left)
 }
 
 // The signing secret is never part of any /api response: not on list, get,
@@ -104,48 +149,95 @@ func TestExternalWebhooksNeverReturnSecrets(t *testing.T) {
 	}
 }
 
-func TestExternalWebhooksScopes(t *testing.T) {
+func TestExternalWebhooksRefuseAnAnonymousCaller(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
 
-	_, err := env.ExternalAnonymous(t).WebhooksList(ctx, externalapi.WebhooksListParams{})
+	_, err := env.ExternalAnonymous(t).WebhooksList(t.Context(), externalapi.WebhooksListParams{})
+
 	testhelper.ExternalRefusal(t, err, http.StatusUnauthorized)
-
-	// Template scopes do not grant webhooks.
-	other := env.ExternalScoped(t, apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite)
-	_, err = other.WebhooksList(ctx, externalapi.WebhooksListParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
-	ro := env.ExternalScoped(t, apitokens.ScopeWebhooksRead)
-	_, err = ro.WebhooksGet(ctx, externalapi.WebhooksGetParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsID)})
-	require.NoError(t, err)
-
-	_, err = ro.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://example.com/x"}, externalapi.WebhooksCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	_, err = ro.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{}, externalapi.WebhooksUpdateParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsID), IfMatch: testhelper.ETag(env.WebhookRevision(ctx, t, testhelper.Key(entityIDString(fixtures.WebhookCodebasicsID))))})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	err = ro.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsID)})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }
 
-func TestExternalWebhooksAreWorkspaceScoped(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
+// Template scopes do not grant webhooks, and the read scope writes none.
+func TestExternalWebhooksScopes(t *testing.T) {
+	id := entityIDString(fixtures.WebhookCodebasicsID)
+	templates := []apitokens.Scope{apitokens.ScopeTemplatesRead, apitokens.ScopeTemplatesWrite}
+	reading := []apitokens.Scope{apitokens.ScopeWebhooksRead}
+	for name, tc := range map[string]struct {
+		scopes []apitokens.Scope
+		call   func(context.Context, *externalapi.Client, string) error
+	}{
+		"list with template scopes": {templates, func(ctx context.Context, c *externalapi.Client, _ string) error {
+			_, err := c.WebhooksList(ctx, externalapi.WebhooksListParams{})
+			return err
+		}},
+		"create with the read scope": {reading, func(ctx context.Context, c *externalapi.Client, _ string) error {
+			_, err := c.WebhooksCreate(ctx, &externalapi.CreateWebhookInput{URL: "https://example.com/x"}, externalapi.WebhooksCreateParams{})
+			return err
+		}},
+		"update with the read scope": {reading, func(ctx context.Context, c *externalapi.Client, etag string) error {
+			_, err := c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{Enabled: externalapi.NewOptBool(false)}, externalapi.WebhooksUpdateParams{WebhookID: id, IfMatch: etag})
+			return err
+		}},
+		"delete with the read scope": {reading, func(ctx context.Context, c *externalapi.Client, _ string) error {
+			return c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{WebhookID: id})
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, tc.scopes...)
+			before := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.WorkspaceID(fixtures.AcmeID)).Order(ent.Asc(webhookendpoint.FieldID)).AllX(t.Context())
 
-	id := entityIDString(fixtures.WebhookGlobexID)
+			err := tc.call(t.Context(), c, testhelper.ETag(env.WebhookRevision(t.Context(), t, fixtures.WebhookCodebasicsID)))
 
-	c := env.ExternalScoped(t, apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite)
-	list, err := c.WebhooksList(ctx, externalapi.WebhooksListParams{})
-	require.NoError(t, err)
-	for _, it := range list.Items {
-		assert.NotEqual(t, fixtures.WebhookGlobexURL, it.URL)
+			testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+			after := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.WorkspaceID(fixtures.AcmeID)).Order(ent.Asc(webhookendpoint.FieldID)).AllX(t.Context())
+			kept := func(e *ent.WebhookEndpoint, _ int) [2]int64 { return [2]int64{e.ID, e.Revision} }
+			assert.Equal(t, lo.Map(before, kept), lo.Map(after, kept))
+		})
 	}
-	_, err = c.WebhooksGet(ctx, externalapi.WebhooksGetParams{WebhookID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	_, err = c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{Enabled: externalapi.NewOptBool(false)}, externalapi.WebhooksUpdateParams{WebhookID: id, IfMatch: testhelper.ETag(env.WebhookRevision(ctx, t, testhelper.Key(id)))})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
-	err = c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{WebhookID: id})
-	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+}
+
+func TestExternalWebhooksListIsWorkspaceScoped(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeWebhooksRead)
+
+	list, err := c.WebhooksList(t.Context(), externalapi.WebhooksListParams{PageSize: externalapi.NewOptInt32(100)})
+
+	require.NoError(t, err)
+	want := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.WorkspaceID(fixtures.AcmeID)).IDsX(t.Context())
+	require.NotEmpty(t, want)
+	ids := lo.Map(list.Items, func(e externalapi.WebhookResource, _ int) int64 { return testhelper.Key(e.ID) })
+	assert.ElementsMatch(t, want, ids)
+}
+
+func TestExternalWebhooksOfAnotherWorkspaceAreNotFound(t *testing.T) {
+	id := entityIDString(fixtures.WebhookGlobexID)
+	for name, call := range map[string]func(context.Context, *externalapi.Client, string) error{
+		"get": func(ctx context.Context, c *externalapi.Client, _ string) error {
+			_, err := c.WebhooksGet(ctx, externalapi.WebhooksGetParams{WebhookID: id})
+			return err
+		},
+		"update": func(ctx context.Context, c *externalapi.Client, etag string) error {
+			_, err := c.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{Enabled: externalapi.NewOptBool(false)}, externalapi.WebhooksUpdateParams{WebhookID: id, IfMatch: etag})
+			return err
+		},
+		"delete": func(ctx context.Context, c *externalapi.Client, _ string) error {
+			return c.WebhooksDelete(ctx, externalapi.WebhooksDeleteParams{WebhookID: id})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeWebhooksRead, apitokens.ScopeWebhooksWrite)
+			before := env.Unscoped.WebhookEndpoint.GetX(t.Context(), fixtures.WebhookGlobexID)
+
+			err := call(t.Context(), c, testhelper.ETag(before.Revision))
+
+			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			after := env.Unscoped.WebhookEndpoint.GetX(t.Context(), fixtures.WebhookGlobexID)
+			assert.Equal(t, before.Revision, after.Revision)
+			assert.Equal(t, before.DisabledAt, after.DisabledAt)
+		})
+	}
 }
 
 func externalWebhookActions(selections []externalapi.WebhookEventSelection) []string {

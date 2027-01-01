@@ -6,6 +6,9 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+
 	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -93,24 +96,31 @@ func TestExternalRulesRoundTripASetField(t *testing.T) {
 func TestExternalRulesRefuseASetFieldThatDoesNotFit(t *testing.T) {
 	env := testhelper.Setup(t)
 	author := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
-
-	for name, action := range map[string]externalapi.RuleActionInput{
-		"a field not in the catalogue": setFieldAction("no_such_field", setFieldLiteral(`"x"`)),
-		"a core attribute":             setFieldAction("email", setFieldLiteral(`"a@example.com"`)),
-		"a number given as text":       setFieldAction("courses_completed", setFieldLiteral(`"42"`)),
-		"null":                         setFieldAction("plan", setFieldLiteral(`null`)),
-	} {
-		_, err := createSetFieldRule(t, author, action)
-		testhelper.ExternalRefusal(t, err, http.StatusBadRequest, name)
-	}
-
-	edited := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
+	extra := env.ExternalVia(t, env.ScopedBearer(t, apitokens.ScopeAutomationsWrite), externalapi.WithRequestEditor(testhelper.EditBody(func(body map[string]any) {
 		action := body["actions"].([]any)[0].(map[string]any)
 		action["value"].(map[string]any)["extra"] = true
 	})))
-	_, err := createSetFieldRule(t, edited, setFieldAction("plan", setFieldLiteral(`"pro"`)))
-	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/actions/0/value/extra"}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
+
+	for name, tc := range map[string]struct {
+		client *externalapi.Client
+		action externalapi.RuleActionInput
+		fields []string
+	}{
+		"a field not in the catalogue": {author, setFieldAction("no_such_field", setFieldLiteral(`"x"`)), []string{"/actions/0/field"}},
+		"a core attribute":             {author, setFieldAction("email", setFieldLiteral(`"a@example.com"`)), []string{"/actions/0/field"}},
+		"a number given as text":       {author, setFieldAction("courses_completed", setFieldLiteral(`"42"`)), []string{"/actions/0/field"}},
+		"null":                         {author, setFieldAction("plan", setFieldLiteral(`null`)), []string{"/actions/0/field"}},
+		"a field the contract lacks":   {extra, setFieldAction("plan", setFieldLiteral(`"pro"`)), []string{"/actions/0/value/extra"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := createSetFieldRule(t, tc.client, tc.action)
+
+			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, tc.fields, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
+			stored := env.Unscoped.Rule.Query().Where(rule.WorkspaceID(fixtures.AcmeID), rule.Name("Set fields")).IDsX(t.Context())
+			assert.Empty(t, stored)
+		})
+	}
 }
 
 // A Rule copies a property of the Event it fired on only: an `awaited` or an `http` subject, which

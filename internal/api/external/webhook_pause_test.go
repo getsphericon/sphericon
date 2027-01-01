@@ -8,6 +8,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
@@ -39,68 +45,17 @@ func (h *webhookRedeliveriesHarness) overload() {
 	h.retryAfter.Store("7200")
 }
 
-// failures is how many deliveries the endpoint says failed in a row.
-func (h *webhookRedeliveriesHarness) failures() int32 {
+// pausedUntil is until when the receiver of the endpoint is paused, the zero time while it is not.
+func (h *webhookRedeliveriesHarness) pausedUntil(id externalapi.EntityID) time.Time {
 	h.t.Helper()
-	return h.endpoint().Failure.Value.ConsecutiveFailures
+	return lo.FromPtr(h.endpointRow(id).PausedUntil).UTC()
 }
 
-// endpoint is the endpoint as /api shows it on its own.
-func (h *webhookRedeliveriesHarness) endpoint() externalapi.WebhookResource {
-	h.t.Helper()
-	return h.endpointOf(h.id)
-}
-
-// endpointOf is endpoint for the one of the id.
-func (h *webhookRedeliveriesHarness) endpointOf(id externalapi.EntityID) externalapi.WebhookResource {
-	h.t.Helper()
-	hook, err := h.manager.WebhooksGet(h.t.Context(), externalapi.WebhooksGetParams{WebhookID: id})
-	require.NoError(h.t, err)
-	return hook.Response
-}
-
-// shownPaused is until when each place that shows the endpoint says its receiver is paused: /api on
-// its own and in the list, then /site likewise. The zero time stands for null.
-func (h *webhookRedeliveriesHarness) shownPaused() []time.Time {
-	h.t.Helper()
-	at := func(set bool, v time.Time) time.Time {
-		if !set {
-			return time.Time{}
-		}
-		return v.UTC()
-	}
-	one := h.endpoint().PausedUntil
-	shown := []time.Time{at(!one.Null, time.Time(one.Value))}
-	list, err := h.manager.WebhooksList(h.t.Context(), externalapi.WebhooksListParams{PageSize: externalapi.NewOptInt32(100)})
-	require.NoError(h.t, err)
-	for i := range list.Items {
-		if hook := &list.Items[i]; hook.ID == h.id {
-			shown = append(shown, at(!hook.PausedUntil.Null, time.Time(hook.PausedUntil.Value)))
-		}
-	}
-	owner := h.env.SiteActor(h.t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	onSite, err := owner.SiteWebhooksGet(h.t.Context(), siteapi.SiteWebhooksGetParams{WorkspaceID: workspace, WebhookID: siteapi.EntityID(h.id)})
-	require.NoError(h.t, err)
-	shown = append(shown, at(!onSite.PausedUntil.Null, time.Time(onSite.PausedUntil.Value)))
-	siteList, err := owner.SiteWebhooksList(h.t.Context(), siteapi.SiteWebhooksListParams{WorkspaceID: workspace, PageSize: siteapi.NewOptInt32(100)})
-	require.NoError(h.t, err)
-	for i := range siteList.Items {
-		if hook := &siteList.Items[i]; string(hook.ID) == string(h.id) {
-			shown = append(shown, at(!hook.PausedUntil.Null, time.Time(hook.PausedUntil.Value)))
-		}
-	}
-	return shown
-}
-
-// everywhere is what shownPaused answers when every place shows until.
-func everywhere(until time.Time) []time.Time { return []time.Time{until, until, until, until} }
-
-func TestExternalWebhookEndpointShowsUntilWhenItsReceiverIsPaused(t *testing.T) {
+func TestExternalWebhookEndpointIsPausedUntilItsReceiverAsked(t *testing.T) {
 	h := newWebhookRedeliveriesHarness(t)
-	before := h.shownPaused()
+	before := h.pausedUntil(h.id)
 	h.publish("paused@example.com")
-	revision := h.endpoint().Revision
+	revision := h.endpointRow(h.id).WebhookEndpoint.Revision
 	audited := testhelper.Queued[*events.AuditEntry](t, h.env, events.NameAuditEntry)
 	mailed := h.env.SystemMail.Messages()
 	until := h.clock.Now().Add(2 * time.Hour).UTC()
@@ -108,19 +63,75 @@ func TestExternalWebhookEndpointShowsUntilWhenItsReceiverIsPaused(t *testing.T) 
 
 	h.work()
 
-	during, revisionDuring := h.shownPaused(), h.endpoint().Revision
-	assert.Equal(t, everywhere(time.Time{}), before)
-	assert.Equal(t, everywhere(until), during)
+	during := h.pausedUntil(h.id)
+	assert.True(t, before.IsZero())
+	assert.Equal(t, until, during)
+	revisionDuring := h.endpointRow(h.id).WebhookEndpoint.Revision
 	assert.Equal(t, revision, revisionDuring, "a pause changes no revision")
 	auditedSince := testhelper.Queued[*events.AuditEntry](t, h.env, events.NameAuditEntry)
 	assert.Equal(t, audited, auditedSince, "nor the Audit log")
 	mailedSince := h.env.SystemMail.Messages()
 	assert.Equal(t, mailed, mailedSince, "and no email is sent")
-
 	h.clock.Advance(2 * time.Hour)
+	after := h.pausedUntil(h.id)
+	assert.True(t, after.IsZero(), "the time has passed")
+}
 
-	after := h.shownPaused()
-	assert.Equal(t, everywhere(time.Time{}), after, "the time has passed")
+// Every place that shows the endpoint says until when its receiver is paused.
+func TestExternalWebhookEndpointShowsUntilWhenItsReceiverIsPaused(t *testing.T) {
+	// The zero time stands for null.
+	at := func(set bool, v time.Time) time.Time {
+		if !set {
+			return time.Time{}
+		}
+		return v.UTC()
+	}
+	site := func(h *webhookRedeliveriesHarness) (*siteapi.Client, siteapi.EntityID) {
+		return h.env.SiteActor(h.t, fixtures.RelayOwnerEmail), testhelper.EID[siteapi.EntityID](h.workspace)
+	}
+	for name, shown := range map[string]func(h *webhookRedeliveriesHarness) []time.Time{
+		"/api, the endpoint": func(h *webhookRedeliveriesHarness) []time.Time {
+			hook, err := h.manager.WebhooksGet(h.t.Context(), externalapi.WebhooksGetParams{WebhookID: h.id})
+			require.NoError(h.t, err)
+			until := hook.Response.PausedUntil
+			return []time.Time{at(!until.Null, time.Time(until.Value))}
+		},
+		"/api, the list": func(h *webhookRedeliveriesHarness) []time.Time {
+			list, err := h.manager.WebhooksList(h.t.Context(), externalapi.WebhooksListParams{})
+			require.NoError(h.t, err)
+			return lo.FilterMap(list.Items, func(e externalapi.WebhookResource, _ int) (time.Time, bool) {
+				return at(!e.PausedUntil.Null, time.Time(e.PausedUntil.Value)), e.ID == h.id
+			})
+		},
+		"/ui, the endpoint": func(h *webhookRedeliveriesHarness) []time.Time {
+			c, workspace := site(h)
+			hook, err := c.SiteWebhooksGet(h.t.Context(), siteapi.SiteWebhooksGetParams{WorkspaceID: workspace, WebhookID: siteapi.EntityID(h.id)})
+			require.NoError(h.t, err)
+			return []time.Time{at(!hook.PausedUntil.Null, time.Time(hook.PausedUntil.Value))}
+		},
+		"/ui, the list": func(h *webhookRedeliveriesHarness) []time.Time {
+			c, workspace := site(h)
+			list, err := c.SiteWebhooksList(h.t.Context(), siteapi.SiteWebhooksListParams{WorkspaceID: workspace})
+			require.NoError(h.t, err)
+			return lo.FilterMap(list.Items, func(e siteapi.SiteWebhookEndpointResource, _ int) (time.Time, bool) {
+				return at(!e.PausedUntil.Null, time.Time(e.PausedUntil.Value)), e.ID == siteapi.EntityID(h.id)
+			})
+		},
+	} {
+		for state, endpointID := range map[string]int64{
+			"paused":     fixtures.WebhookRelayKeptPausedID,
+			"not paused": fixtures.WebhookRelayKeptSentID,
+		} {
+			t.Run(name+", "+state, func(t *testing.T) {
+				h := keptHarness(t, endpointID)
+				health := h.env.Unscoped.WebhookEndpointHealth.Query().Where(webhookendpointhealth.WebhookEndpointID(endpointID)).OnlyX(t.Context())
+
+				got := shown(h)
+
+				assert.Equal(t, []time.Time{lo.FromPtr(health.PausedUntil).UTC()}, got)
+			})
+		}
+	}
 }
 
 func TestExternalWebhook503WithRetryAfterPausesTheReceiverAndIsOneFailure(t *testing.T) {
@@ -134,11 +145,11 @@ func TestExternalWebhook503WithRetryAfterPausesTheReceiverAndIsOneFailure(t *tes
 	h.env.RetryFailedJobs(t, webhookendpoints.DeliverArgs{}) // the retry of the first comes within the pause
 	h.work()
 
-	heard, shown, attempts, failures := h.heardOf(), h.shownPaused(), h.attempts(), h.failures()
+	heard, shown, attempts, failures := h.heardOf(), h.pausedUntil(h.id), h.attempts(), h.failures()
 	require.Equal(t, []string{"overloaded.first@example.com"}, heard, "nothing more goes out")
-	assert.Equal(t, everywhere(until), shown)
+	assert.Equal(t, until, shown)
 	assert.Equal(t, []string{"failed http_status"}, attempts, "a held call records no attempt")
-	assert.EqualValues(t, 1, failures, "and is no failure")
+	assert.Equal(t, 1, failures, "and is no failure")
 	spent := lo.Map(h.jobsUnderWay(), func(j *rivertype.JobRow, _ int) int { return j.Attempt })
 	assert.ElementsMatch(t, []int{1, 0}, spent, "only the call that got the 503 spent an attempt")
 
@@ -162,10 +173,10 @@ func TestExternalWebhook503WithoutAReadableRetryAfterPausesNothing(t *testing.T)
 
 			h.work()
 
-			heard, shown, failures := h.heardOf(), h.shownPaused(), h.failures()
+			heard, shown, failures := h.heardOf(), h.pausedUntil(h.id), h.failures()
 			assert.ElementsMatch(t, []string{"unasked.first@example.com", "unasked.second@example.com"}, heard)
-			assert.Equal(t, everywhere(time.Time{}), shown)
-			assert.EqualValues(t, 2, failures)
+			assert.True(t, shown.IsZero())
+			assert.Equal(t, 2, failures)
 		})
 	}
 }
@@ -185,7 +196,7 @@ func TestExternalWebhookDeliveryGivenUpWhileA503HoldsItIsNoFailure(t *testing.T)
 	heard, attempts, failures := h.heardOf(), h.attempts(), h.failures()
 	assert.Equal(t, []string{"given.up.first@example.com"}, heard, "the second is not sent")
 	assert.Equal(t, []string{"failed http_status", "failed http_status"}, attempts, "the refusal is its attempt")
-	assert.EqualValues(t, 1, failures)
+	assert.Equal(t, 1, failures)
 }
 
 func TestExternalWebhookPauseEndsWhenTheOwnerDisablesAndEnablesTheEndpoint(t *testing.T) {
@@ -202,8 +213,8 @@ func TestExternalWebhookPauseEndsWhenTheOwnerDisablesAndEnablesTheEndpoint(t *te
 	h.work()
 
 	require.Equal(t, []string{"ended.first@example.com"}, refused, "the second is held back")
-	shown, heard := h.shownPaused(), h.heardOf()
-	assert.Equal(t, everywhere(time.Time{}), shown)
+	shown, heard := h.pausedUntil(h.id), h.heardOf()
+	assert.True(t, shown.IsZero())
 	assert.Equal(t, []string{"ended.first@example.com", "ended.second@example.com"}, heard[len(refused):])
 }
 
@@ -219,36 +230,40 @@ func TestExternalWebhookPauseEndsWithANewURL(t *testing.T) {
 	h.move(h.id)
 	h.work()
 
-	shown, heard := h.shownPaused(), h.heardOf()
-	assert.Equal(t, everywhere(time.Time{}), shown)
+	shown, heard := h.pausedUntil(h.id), h.heardOf()
+	assert.True(t, shown.IsZero())
 	assert.Equal(t, []string{"moved.first@example.com", "moved.second@example.com"}, heard[len(refused):])
 }
 
+// A test delivery goes out at once during a pause, and whatever the receiver answers it leaves the
+// pause as it was.
 func TestExternalWebhookTestDeliveryDuringAPauseGoesOutAndChangesNothing(t *testing.T) {
-	h := newWebhookRedeliveriesHarness(t)
-	h.publish("tested@example.com")
-	h.limit()
-	h.work()
-	paused := h.shownPaused()
-	tester := h.env.ExternalScoped(t, apitokens.ScopeWebhooksTest)
-	send := func() {
-		// test writes: the test delivery under test
-		_, err := tester.WebhooksCreateTestDelivery(t.Context(), &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)},
-			externalapi.WebhooksCreateTestDeliveryParams{WebhookID: h.id})
-		require.NoError(t, err)
+	for name, answer := range map[string]struct {
+		status     int32
+		retryAfter string
+	}{
+		"refused again for longer": {http.StatusTooManyRequests, "14400"},
+		"taken":                    {http.StatusNoContent, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := keptHarness(t, fixtures.WebhookRelayKeptPausedID)
+			paused := h.pausedUntil(h.id)
+			h.status.Store(answer.status)
+			h.retryAfter.Store(answer.retryAfter)
+			tester := h.env.ExternalWithToken(t, h.env.ScopedBearerFor(t, h.workspace, apitokens.ScopeWebhooksTest))
+			form := &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}
+
+			_, err := tester.WebhooksCreateTestDelivery(t.Context(), form, externalapi.WebhooksCreateTestDeliveryParams{WebhookID: h.id})
+
+			require.NoError(t, err)
+			tests := lo.Map(h.got(), func(r received, _ int) bool {
+				return strings.HasPrefix(r.header.Get(standardwebhooks.HeaderWebhookID), "evt_test_")
+			})
+			assert.Equal(t, []bool{true}, tests, "the test goes out at once")
+			shown := h.pausedUntil(h.id)
+			assert.Equal(t, paused, shown)
+		})
 	}
-
-	h.retryAfter.Store("14400")
-	send()
-	h.status.Store(http.StatusNoContent)
-	send()
-
-	tests := lo.Map(h.got(), func(r received, _ int) bool {
-		return strings.HasPrefix(r.header.Get(standardwebhooks.HeaderWebhookID), "evt_test_")
-	})
-	assert.Equal(t, []bool{false, true, true}, tests, "each test goes out at once")
-	shown := h.shownPaused()
-	assert.Equal(t, paused, shown)
 }
 
 // deliveredAndPaused is a harness whose endpoint took one delivery and, after gap, refused the next, which
@@ -258,7 +273,7 @@ func deliveredAndPaused(t *testing.T, gap time.Duration) (h *webhookRedeliveries
 	h = newWebhookRedeliveriesHarness(t)
 	h.publish("redelivered@example.com")
 	h.work()
-	deliveryID = h.list(externalapi.OptWebhookAttemptOutcome{}, 1, 1).Items[0].DeliveryID
+	deliveryID = h.rows()[0].DeliveryID
 	h.clock.Advance(gap)
 	h.publish("waiting@example.com")
 	h.limit()
@@ -292,16 +307,15 @@ func TestExternalWebhookRedeliveryAskedForDuringAPauseIsSentAfterIt(t *testing.T
 
 	after := h.heardOf()
 	assert.Equal(t, []string{"redelivered@example.com", "waiting@example.com"}, after[len(heard):], "before what waited")
-	origins := lo.CountValuesBy(h.list(externalapi.OptWebhookAttemptOutcome{}, 1, 25).Items,
-		func(a externalapi.WebhookAttemptResource) externalapi.WebhookAttemptOrigin { return a.Origin })
-	assert.Equal(t, 1, origins[externalapi.WebhookAttemptOriginRedelivery])
+	origins := lo.CountValuesBy(h.rows(), func(a *ent.WebhookAttempt) webhookattemptorigin.Origin { return a.Origin })
+	assert.Equal(t, 1, origins[webhookattemptorigin.Redelivery])
 }
 
 func TestExternalWebhookRedeliveryAnswered429PausesTheReceiver(t *testing.T) {
 	h := newWebhookRedeliveriesHarness(t)
 	h.publish("refused.again@example.com")
 	h.work()
-	deliveryID := h.list(externalapi.OptWebhookAttemptOutcome{}, 1, 1).Items[0].DeliveryID
+	deliveryID := h.rows()[0].DeliveryID
 	until := h.clock.Now().Add(2 * time.Hour).UTC()
 	h.limit()
 
@@ -309,9 +323,9 @@ func TestExternalWebhookRedeliveryAnswered429PausesTheReceiver(t *testing.T) {
 	require.NoError(t, err)
 	h.work()
 
-	shown, failure := h.shownPaused(), h.endpoint().Failure
-	assert.Equal(t, everywhere(until), shown)
-	assert.False(t, failure.Set, "the failure run is unchanged")
+	shown, failures := h.pausedUntil(h.id), h.failures()
+	assert.Equal(t, until, shown)
+	assert.Zero(t, failures, "the failure run is unchanged")
 	h.clock.Advance(2 * time.Hour)
 	h.comeBack()
 	attempts := h.attempts()
@@ -322,7 +336,7 @@ func TestExternalWebhookRedeliveryAnswered503PausesTheReceiverAndIsNoFailure(t *
 	h := newWebhookRedeliveriesHarness(t)
 	h.publish("overloaded.again@example.com")
 	h.work()
-	deliveryID := h.list(externalapi.OptWebhookAttemptOutcome{}, 1, 1).Items[0].DeliveryID
+	deliveryID := h.rows()[0].DeliveryID
 	until := h.clock.Now().Add(2 * time.Hour).UTC()
 	h.overload()
 
@@ -330,9 +344,9 @@ func TestExternalWebhookRedeliveryAnswered503PausesTheReceiverAndIsNoFailure(t *
 	require.NoError(t, err)
 	h.work()
 
-	shown, failure := h.shownPaused(), h.endpoint().Failure
-	assert.Equal(t, everywhere(until), shown)
-	assert.False(t, failure.Set, "the failure run is unchanged")
+	shown, failures := h.pausedUntil(h.id), h.failures()
+	assert.Equal(t, until, shown)
+	assert.Zero(t, failures, "the failure run is unchanged")
 }
 
 func TestExternalWebhookRedeliveryHeldFor72HoursIsGivenUp(t *testing.T) {
@@ -344,8 +358,7 @@ func TestExternalWebhookRedeliveryHeldFor72HoursIsGivenUp(t *testing.T) {
 	// A later Redelivery is refused an hour before the first has waited for 72, and pauses the receiver for two.
 	h.clock.Advance(71 * time.Hour)
 	h.limit()
-	_, err = h.redeliver(deliveryID)
-	require.NoError(t, err)
+	h.askAgain(deliveryID)
 	h.work()
 	heard, attempts := h.heardOf(), h.attempts()
 	h.clock.Advance(time.Hour)
@@ -408,33 +421,34 @@ func TestExternalWebhookHeldRedeliveryOfAnOldDeliveryToADisabledEndpointIsGivenU
 	h.enable(false)
 	h.clock.Advance(time.Minute)
 	h.comeBack()
-	last := h.list(externalapi.OptWebhookAttemptOutcome{}, 1, 1).Items[0]
+	last := h.rows()[0]
 
 	h.enable(true)
 	h.work()
 
 	assert.Equal(t, deliveryID, last.DeliveryID)
-	assert.Equal(t, externalapi.WebhookErrorKindExpired, last.Kind.Value)
-	assert.Equal(t, externalapi.WebhookAttemptOriginRedelivery, last.Origin)
+	assert.Equal(t, new(webhookerror.Expired), last.ErrorKind)
+	assert.Equal(t, webhookattemptorigin.Redelivery, last.Origin)
 	after := h.heardOf()
 	assert.Equal(t, []string{"waiting@example.com"}, after[len(heard):])
 }
 
-// refusedAndHeld is a harness with two endpoints of one URL that were sent an event each: the receiver
-// refused the delivery to the one with a pause, which holds that to the other.
+// refusedAndHeld is a harness with the two endpoints of one URL that Relay Twin holds, sent an event
+// each: the receiver refused the delivery to the one with a pause, which holds that to the other.
 func refusedAndHeld(t *testing.T) (h *webhookRedeliveriesHarness, refused, held externalapi.EntityID) {
 	t.Helper()
 	h = newWebhookRedeliveriesHarness(t)
-	refused, held = h.id, h.subscribe()
+	h.workspace = fixtures.RelayTwinID
+	refused, held = entityIDString(fixtures.WebhookRelayTwinFirstID), entityIDString(fixtures.WebhookRelayTwinSecondID)
 	h.publish("shared@example.com")
 	h.limit()
 	h.work()
 	h.status.Store(http.StatusNoContent)
-	if h.endpointOf(refused).PausedUntil.Null {
+	if h.pausedUntil(refused).IsZero() {
 		refused, held = held, refused
 	}
-	require.False(t, h.endpointOf(refused).PausedUntil.Null)
-	require.True(t, h.endpointOf(held).PausedUntil.Null)
+	require.False(t, h.pausedUntil(refused).IsZero())
+	require.True(t, h.pausedUntil(held).IsZero())
 	return h, refused, held
 }
 
@@ -448,22 +462,22 @@ func TestExternalWebhookEnableEndsThePauseForEveryEndpointOfTheURL(t *testing.T)
 	h.work()
 
 	require.Equal(t, []string{"shared@example.com"}, before)
-	pausedRefused, pausedHeld := h.endpointOf(refused).PausedUntil, h.endpointOf(held).PausedUntil
-	assert.True(t, pausedRefused.Null)
-	assert.True(t, pausedHeld.Null)
+	pausedRefused, pausedHeld := h.pausedUntil(refused), h.pausedUntil(held)
+	assert.True(t, pausedRefused.IsZero())
+	assert.True(t, pausedHeld.IsZero())
 	heard := h.heardOf()
 	assert.Equal(t, []string{"shared@example.com", "shared@example.com"}, heard[len(before):], "each endpoint's")
 }
 
 func TestExternalWebhookNewURLEndsNoPauseOfTheEndpointsThatKeepTheOld(t *testing.T) {
 	h, refused, held := refusedAndHeld(t)
-	before, paused := h.heardOf(), h.endpointOf(refused).PausedUntil
+	before, paused := h.heardOf(), h.pausedUntil(refused)
 
 	h.move(held)
 	h.work()
 
 	require.Equal(t, []string{"shared@example.com"}, before)
-	pausedAfter := h.endpointOf(refused).PausedUntil
+	pausedAfter := h.pausedUntil(refused)
 	assert.Equal(t, paused, pausedAfter)
 	heard := h.heardOf()
 	assert.Equal(t, []string{"shared@example.com"}, heard[len(before):], "of the endpoint that moved alone")
@@ -493,9 +507,9 @@ func TestExternalWebhookDeliveryUnderWayWhileThePauseEndsDoesNotWaitForIt(t *tes
 			h.work()
 
 			require.Equal(t, []string{"under.way@example.com"}, refused)
-			heard, shown := h.heardOf(), h.shownPaused()
+			heard, shown := h.heardOf(), h.pausedUntil(h.id)
 			assert.Equal(t, []string{"under.way@example.com"}, heard[len(refused):], "two hours before the end of the pause")
-			assert.Equal(t, everywhere(time.Time{}), shown)
+			assert.True(t, shown.IsZero())
 			underWay := h.jobsUnderWay()
 			assert.Empty(t, underWay)
 		})
@@ -516,14 +530,15 @@ func TestExternalWebhookEndpointThatAnswers503WithRetryAfterForLongEnoughIsDisab
 	for n := range webhookendpoints.DisableFailures - 1 {
 		refuse(n)
 	}
-	before := h.endpoint()
+	before := h.endpointRow(h.id).WebhookEndpoint
 
 	refuse(webhookendpoints.DisableFailures)
 
-	after := h.endpoint()
-	assert.True(t, before.Enabled)
-	assert.False(t, after.Enabled)
-	assert.Equal(t, externalapi.WebhookDisabledReasonPersistentFailure, after.DisabledReason.Value)
+	after := h.endpointRow(h.id).WebhookEndpoint
+	enabledBefore, enabledAfter := webhookendpoints.IsEnabled(before), webhookendpoints.IsEnabled(after)
+	assert.True(t, enabledBefore)
+	assert.False(t, enabledAfter)
+	assert.Equal(t, new(webhookdisabled.ReasonPersistentFailure), after.DisabledReason)
 }
 
 // hang makes the endpoint's receiver leave its requests unanswered until release. most is how many of them it
@@ -554,11 +569,10 @@ func (h *webhookRedeliveriesHarness) hang() (most func() int, release func()) {
 // the others are made once it does.
 func TestExternalWebhookRedeliveriesTakeAtMostHalfOfTheWorkers(t *testing.T) {
 	h := newWebhookRedeliveriesHarness(t, testhelper.Committed())
-	_, deliveryID := h.deliverOne("twenty@example.com")
+	deliveryID := h.deliverOne("twenty@example.com")
 	most, release := h.hang()
 	for range 20 {
-		_, err := h.redeliver(deliveryID)
-		require.NoError(t, err)
+		h.askAgain(deliveryID)
 	}
 	queue := jobs.Queues()[jobkind.QueueWebhooks]
 	h.env.StartWorkers(t, map[string]river.QueueConfig{jobkind.QueueWebhooks: queue})

@@ -1,9 +1,15 @@
 package external_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"testing"
 	"uuid"
+
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automationversion"
+
+	"github.com/getsphericon/sphericon/ent/automation"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -56,12 +62,11 @@ func TestExternalAutomationKeepsABranchesTree(t *testing.T) {
 	written.Paths[0].Steps[0].OneOf.ApplyTagStepInput.ID = stepID(vipStepID)
 	written.Paths[0].Steps[1].OneOf.BranchStepInput.ID = stepID(nestedID)
 
+	// The answer is the Automation read back from storage.
 	created, err := saveBranch(t, c, written)
-	require.NoError(t, err)
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
-	require.NoError(t, err)
 
-	steps := got.Response.Draft.Value.Steps.Steps
+	require.NoError(t, err)
+	steps := created.Draft.Value.Steps.Steps
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.BranchStepAutomationStepSum, externalapi.WaitStepAutomationStepSum}, types)
 	b := steps[0].OneOf.BranchStep
@@ -81,6 +86,7 @@ func TestExternalAutomationKeepsABranchesTree(t *testing.T) {
 	otherwiseTypes := stepTypes(b.Otherwise.Steps)
 	assert.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitStepAutomationStepSum}, otherwiseTypes)
 	assert.False(t, b.Unknown.Set, "a Branch saved without an unknown path has none")
+	assertStoredAutomation(t, env, created, "Branches")
 }
 
 // refusedNaming asserts err is the refusal of a save that names the Step by its id and kind.
@@ -109,24 +115,79 @@ func TestExternalAutomationRefusesABranchConditionOnAnUnknownCustomField(t *test
 
 	detail := refusedNaming(t, err, branchID, "branch")
 	assert.Contains(t, detail, "no_such_field")
+	assertNoAutomationNamed(t, env, fixtures.AcmeID, "Branches")
 }
 
-// A Branch path's Condition takes the order test (ADR 0162), and the one that bounds a count by a
-// negative number is refused.
+// assertNoAutomationNamed asserts the Workspace holds no Automation of the name: a refused save
+// stored nothing.
+func assertNoAutomationNamed(t *testing.T, env *testhelper.TestEnv, workspaceID int64, name string) {
+	t.Helper()
+	stored := env.Unscoped.Automation.Query().Where(automation.WorkspaceID(workspaceID), automation.Name(name)).IDsX(t.Context())
+	assert.Empty(t, stored)
+}
+
+// assertStoredAutomation asserts the id and revision the answer gives, which a client sends next, are
+// those of the stored Automation of the name.
+func assertStoredAutomation(t *testing.T, env *testhelper.TestEnv, answered *externalapi.AutomationResource, name string) {
+	t.Helper()
+	stored := env.Unscoped.Automation.GetX(t.Context(), testhelper.Key(answered.ID))
+	assert.Equal(t, name, stored.Name)
+	assert.Equal(t, stored.Revision, int64(answered.Revision))
+	// The newest version holds the Steps the answer shows: the draft, or the live one without a draft.
+	shown := answered.Draft.Or(answered.Live.Value)
+	newest := env.Unscoped.AutomationVersion.Query().Where(automationversion.AutomationID(stored.ID)).
+		Order(ent.Desc(automationversion.FieldVersion)).FirstX(t.Context())
+	answeredJSON := testhelper.JSONOf(t, &shown.Steps)
+	answeredPath := pathIDs(t, []byte(answeredJSON))
+	storedJSON, err := json.Marshal(newest.Steps)
+	require.NoError(t, err)
+	storedPath := pathIDs(t, storedJSON)
+	assert.Equal(t, answeredPath, storedPath)
+}
+
+// rootPath is a path of Steps by its id and theirs.
+type rootPath struct {
+	ID    string `json:"id"`
+	Steps []struct {
+		ID string `json:"id"`
+	} `json:"steps"`
+}
+
+func pathIDs(t *testing.T, document []byte) rootPath {
+	t.Helper()
+	var path rootPath
+	require.NoError(t, json.Unmarshal(document, &path))
+	return path
+}
+
+// A Branch path's Condition takes the order test (ADR 0162).
 func TestExternalAutomationBranchConditionTakesAnOrderTest(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
-	branchOn := func(leaf string) externalapi.BranchStepInput {
-		return branchWith(t, testhelper.GroupOf(t, conditiontree.And, leaf))
+	for name, leaf := range map[string]string{
+		"a count":    `{"kind":"order","test":{"measure":"count","operator":"atLeast","times":2}}`,
+		"the latest": `{"kind":"order","test":{"measure":"last","when":{"kind":"withinLast","days":90}}}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			branch := branchWith(t, testhelper.GroupOf(t, conditiontree.And, leaf))
+
+			created, err := saveBranch(t, c, branch)
+
+			require.NoError(t, err)
+			assertStoredAutomation(t, env, created, "Branches")
+		})
 	}
+}
 
-	_, repeat := saveBranch(t, c, branchOn(`{"kind":"order","test":{"measure":"count","operator":"atLeast","times":2}}`))
-	_, lapsed := saveBranch(t, c, branchOn(`{"kind":"order","test":{"measure":"last","when":{"kind":"withinLast","days":90}}}`))
-	_, negative := saveBranch(t, c, branchOn(`{"kind":"order","test":{"measure":"count","operator":"atLeast","times":-1}}`))
+func TestExternalAutomationRefusesAnOrderTestBoundByANegativeCount(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+	branch := branchWith(t, testhelper.GroupOf(t, conditiontree.And, `{"kind":"order","test":{"measure":"count","operator":"atLeast","times":-1}}`))
 
-	require.NoError(t, repeat)
-	require.NoError(t, lapsed)
-	testhelper.ExternalRefusal(t, negative, http.StatusBadRequest)
+	_, err := saveBranch(t, c, branch)
+
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assertNoAutomationNamed(t, env, fixtures.AcmeID, "Branches")
 }
 
 // branchWith is the Branch branchID whose one path holds the Condition written as condition.
@@ -158,19 +219,39 @@ func branchOnSender(t *testing.T, selection string, id int64) externalapi.Branch
 }
 
 // A Branch path's event test takes a filter as a Segment's does (ADR 0153): one naming a Broadcast
-// of the Workspace, archived or not, is saved; one naming a Broadcast it does not have is refused
-// (400) naming the Branch, the path and the test; a sent-by test of an action no message sends is
-// refused (400).
+// of the Workspace, archived or not, is saved.
 func TestExternalAutomationBranchConditionNamesWhatSentAMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
+	branch := branchOnSender(t, `{"kind":"system","action":"message.clicked","channels":["email"]}`, fixtures.BroadcastArchivedID)
 
-	_, known := saveBranch(t, c, branchOnSender(t, `{"kind":"system","action":"message.clicked","channels":["email"]}`, fixtures.BroadcastArchivedID))
-	_, unknown := saveBranch(t, c, branchOnSender(t, `{"kind":"system","action":"message.clicked","channels":["email"]}`, fixtures.BroadcastDunderNewsletterID))
-	_, notAMessage := saveBranch(t, c, branchOnSender(t, `{"kind":"customer","action":"order.completed"}`, fixtures.BroadcastArchivedID))
+	created, err := saveBranch(t, c, branch)
 
-	require.NoError(t, known)
-	refused := testhelper.ExternalRefusal(t, unknown, http.StatusBadRequest)
-	assert.Contains(t, refused.Detail.Or(""), branchID+" (branch): path 1: entry 0: filter: entry 0:")
-	refusedNaming(t, notAMessage, branchID, "branch")
+	require.NoError(t, err)
+	assertStoredAutomation(t, env, created, "Branches")
+}
+
+// One naming a Broadcast the Workspace does not have is refused (400) naming the Branch, the path
+// and the test, and so is a sent-by test of an action no message sends.
+func TestExternalAutomationRefusesABranchConditionNamingNoSender(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+	for name, tc := range map[string]struct {
+		selection string
+		sender    int64
+		detail    string
+	}{
+		"another Workspace's Broadcast": {`{"kind":"system","action":"message.clicked","channels":["email"]}`, fixtures.BroadcastDunderNewsletterID, branchID + " (branch): path 1: entry 0: filter: entry 0:"},
+		"an action no message sends":    {`{"kind":"customer","action":"order.completed"}`, fixtures.BroadcastArchivedID, branchID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			branch := branchOnSender(t, tc.selection, tc.sender)
+
+			_, err := saveBranch(t, c, branch)
+
+			detail := refusedNaming(t, err, branchID, "branch")
+			assert.Contains(t, detail, tc.detail)
+			assertNoAutomationNamed(t, env, fixtures.AcmeID, "Branches")
+		})
+	}
 }

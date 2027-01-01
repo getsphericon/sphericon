@@ -84,3 +84,59 @@
   error_kind: http_status
   created_at: '{{hoursAgo 2}}'
   updated_at: '{{hoursAgo 2}}'
+# Relay Twin's second endpoint: an attempt past the retention and three within it.
+- id: 4830000 # fixture: WebhookAttemptRelayOld
+  webhook_endpoint_id: 4830002
+  delivery_id: evt_relay_old
+  event_type: contact.created
+  http_status: 204
+  origin: schedule
+  workspace_id: 4830002
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 4830001 # fixture: WebhookAttemptRelayFailed
+  webhook_endpoint_id: 4830002
+  delivery_id: evt_relay_failed
+  event_type: contact.created
+  http_status: 503
+  origin: schedule
+  error_kind: http_status
+  workspace_id: 4830002
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4830002 # fixture: WebhookAttemptRelayDelivered
+  webhook_endpoint_id: 4830002
+  delivery_id: evt_relay_delivered
+  event_type: contact.created
+  http_status: 204
+  origin: schedule
+  workspace_id: 4830002
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 4830003 # fixture: WebhookAttemptRelayTest
+  webhook_endpoint_id: 4830002
+  delivery_id: evt_test_relay
+  event_type: contact.created
+  http_status: 200
+  origin: test
+  workspace_id: 4830002
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4830004 # fixture: WebhookAttemptRelayKeptSent
+  webhook_endpoint_id: 4830004
+  delivery_id: msg_kept_sent
+  event_type: contact.created
+  http_status: 204
+  origin: schedule
+  workspace_id: 4830003
+  created_at: '{{hoursAgo 26}}'
+  updated_at: '{{hoursAgo 26}}'
+- id: 4830005 # fixture: WebhookAttemptRelayKeptExpired
+  webhook_endpoint_id: 4830008
+  delivery_id: msg_kept_expired
+  event_type: contact.created
+  origin: schedule
+  error_kind: expired
+  workspace_id: 4830003
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

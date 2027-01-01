@@ -17,27 +17,11 @@ import (
 )
 
 // waitingDeliveries is the number the endpoint shows when it is read on its own.
-func (h *webhookRedeliveriesHarness) waitingDeliveries() externalapi.OptInt32 {
+func (h *webhookRedeliveriesHarness) waitingDeliveries() int {
 	h.t.Helper()
-	hook, err := h.manager.WebhooksGet(h.t.Context(), externalapi.WebhooksGetParams{WebhookID: h.id})
-	require.NoError(h.t, err)
-	return hook.Response.WaitingDeliveries
-}
-
-// attentionItems are the items of Needs attention about the endpoint.
-func (h *webhookRedeliveriesHarness) attentionItems() []externalapi.AttentionItem {
-	h.t.Helper()
-	report, err := h.env.ExternalScoped(h.t, apitokens.ScopeAttentionRead).AttentionGet(h.t.Context())
-	require.NoError(h.t, err)
-	return lo.Filter(report.Items, func(i externalapi.AttentionItem, _ int) bool {
-		return !i.Object.Null && i.Object.Value.OneOf.AttentionWebhookEndpointObject.ID == h.id
-	})
-}
-
-// attentionKinds are the kinds of those items.
-func (h *webhookRedeliveriesHarness) attentionKinds() []externalapi.AttentionKind {
-	h.t.Helper()
-	return lo.Map(h.attentionItems(), func(i externalapi.AttentionItem, _ int) externalapi.AttentionKind { return i.Kind })
+	waiting := h.endpointRow(h.id).WaitingDeliveries
+	require.NotNil(h.t, waiting)
+	return *waiting
 }
 
 func TestExternalWebhookEndpointCountsWhatWaitsForItsTurnAndWhatItKeepsWhileDisabled(t *testing.T) {
@@ -49,24 +33,56 @@ func TestExternalWebhookEndpointCountsWhatWaitsForItsTurnAndWhatItKeepsWhileDisa
 	h.enable(false)
 	h.work()
 	parked := h.waitingDeliveries()
-	listed, err := h.manager.WebhooksList(t.Context(), externalapi.WebhooksListParams{})
-	require.NoError(t, err)
-	onSite, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWebhooksGet(t.Context(), siteapi.SiteWebhooksGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: siteapi.EntityID(h.id),
-	})
-	require.NoError(t, err)
 
 	h.enable(true)
 	h.work()
 
 	sent := h.waitingDeliveries()
-	assert.Equal(t, externalapi.NewOptInt32(0), none)
-	assert.Equal(t, externalapi.NewOptInt32(2), queued)
-	assert.Equal(t, externalapi.NewOptInt32(2), parked)
+	assert.Equal(t, []int{0, 2, 2, 0}, []int{none, queued, parked, sent})
+}
+
+// parkedTwo is a harness whose disabled endpoint keeps two deliveries.
+func parkedTwo(t *testing.T) *webhookRedeliveriesHarness {
+	t.Helper()
+	return keptHarness(t, fixtures.WebhookRelayKeptDisabledID)
+}
+
+func TestExternalWebhookEndpointShowsHowManyDeliveriesWait(t *testing.T) {
+	h := parkedTwo(t)
+
+	hook, err := h.manager.WebhooksGet(t.Context(), externalapi.WebhooksGetParams{WebhookID: h.id})
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.NewOptInt32(2), hook.Response.WaitingDeliveries)
+}
+
+func TestExternalWebhookEndpointShowsHowManyDeliveriesWaitInTheFrontend(t *testing.T) {
+	h := parkedTwo(t)
+	owner := h.env.SiteActor(t, fixtures.RelayOwnerEmail)
+	params := siteapi.SiteWebhooksGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](h.workspace), WebhookID: siteapi.EntityID(h.id)}
+
+	onSite, err := owner.SiteWebhooksGet(t.Context(), params)
+
+	require.NoError(t, err)
 	assert.Equal(t, siteapi.NewOptInt32(2), onSite.WaitingDeliveries)
-	inList := lo.Filter(listed.Items, func(e externalapi.WebhookResource, _ int) bool { return e.WaitingDeliveries.Set })
-	assert.Empty(t, inList, "the list does not count")
-	assert.Equal(t, externalapi.NewOptInt32(0), sent)
+}
+
+func TestExternalWebhookListDoesNotCountWhatWaits(t *testing.T) {
+	h := parkedTwo(t)
+
+	listed, err := h.manager.WebhooksList(t.Context(), externalapi.WebhooksListParams{})
+
+	require.NoError(t, err)
+	counts := lo.Map(listed.Items, func(e externalapi.WebhookResource, _ int) lo.Tuple2[externalapi.EntityID, externalapi.OptInt32] {
+		return lo.T2(e.ID, e.WaitingDeliveries)
+	})
+	uncounted := lo.Map([]int64{
+		fixtures.WebhookRelayKeptSentID, fixtures.WebhookRelayKeptDisabledID, fixtures.WebhookRelayKeptWaitingID,
+		fixtures.WebhookRelayKeptLateID, fixtures.WebhookRelayKeptExpiredID, fixtures.WebhookRelayKeptPausedID,
+	}, func(id int64, _ int) lo.Tuple2[externalapi.EntityID, externalapi.OptInt32] {
+		return lo.T2(entityIDString(id), externalapi.OptInt32{})
+	})
+	assert.ElementsMatch(t, uncounted, counts)
 }
 
 func TestExternalWebhookEndpointCountsWhatItsReceiverRefusedForNow(t *testing.T) {
@@ -77,31 +93,50 @@ func TestExternalWebhookEndpointCountsWhatItsReceiverRefusedForNow(t *testing.T)
 	h.work()
 
 	waiting := h.waitingDeliveries()
-	assert.Equal(t, externalapi.NewOptInt32(1), waiting)
+	assert.Equal(t, 1, waiting)
+}
+
+// attentionItems are the items of Needs attention about the endpoint.
+func (h *webhookRedeliveriesHarness) attentionItems() []externalapi.AttentionItem {
+	h.t.Helper()
+	reader := h.env.ExternalWithToken(h.t, h.env.ScopedBearerFor(h.t, h.workspace, apitokens.ScopeAttentionRead))
+	report, err := reader.AttentionGet(h.t.Context())
+	require.NoError(h.t, err)
+	return lo.Filter(report.Items, func(i externalapi.AttentionItem, _ int) bool {
+		return !i.Object.Null && i.Object.Value.OneOf.AttentionWebhookEndpointObject.ID == h.id
+	})
 }
 
 func TestExternalWebhookDeliveryThatWaitedADayNeedsAttention(t *testing.T) {
-	h := newWebhookRedeliveriesHarness(t)
-	h.publish("late@example.com")
-	h.clock.Advance(23 * time.Hour)
-	early := h.attentionKinds()
+	for name, tc := range map[string]struct {
+		endpointID int64
+		kinds      []externalapi.AttentionKind
+	}{
+		"not within a day": {fixtures.WebhookRelayKeptWaitingID, []externalapi.AttentionKind{}},
+		"after a day":      {fixtures.WebhookRelayKeptLateID, []externalapi.AttentionKind{externalapi.AttentionKindWebhookDeliveriesLate}},
+		"of a disabled endpoint, which says that alone": {fixtures.WebhookRelayKeptDisabledID, []externalapi.AttentionKind{externalapi.AttentionKindWebhookDisabled}},
+		"not once it was sent":                          {fixtures.WebhookRelayKeptSentID, []externalapi.AttentionKind{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := keptHarness(t, tc.endpointID)
 
-	h.clock.Advance(2 * time.Hour)
-	late := h.attentionItems()
-	h.enable(false)
-	h.work()
-	disabled := h.attentionKinds()
-	h.enable(true)
-	h.work()
+			items := h.attentionItems()
 
-	sent := h.attentionKinds()
-	assert.Empty(t, early)
+			kinds := lo.Map(items, func(i externalapi.AttentionItem, _ int) externalapi.AttentionKind { return i.Kind })
+			assert.Equal(t, tc.kinds, kinds)
+		})
+	}
+}
+
+func TestExternalWebhookLateDeliveriesAreANoticeWithASince(t *testing.T) {
+	h := keptHarness(t, fixtures.WebhookRelayKeptLateID)
+
+	items := h.attentionItems()
+
 	require.Equal(t, []externalapi.AttentionKind{externalapi.AttentionKindWebhookDeliveriesLate},
-		lo.Map(late, func(i externalapi.AttentionItem, _ int) externalapi.AttentionKind { return i.Kind }))
-	assert.Equal(t, externalapi.AttentionSeverityNotice, late[0].Severity)
-	assert.False(t, late[0].Since.Null)
-	assert.Equal(t, []externalapi.AttentionKind{externalapi.AttentionKindWebhookDisabled}, disabled)
-	assert.Empty(t, sent)
+		lo.Map(items, func(i externalapi.AttentionItem, _ int) externalapi.AttentionKind { return i.Kind }))
+	assert.Equal(t, externalapi.AttentionSeverityNotice, items[0].Severity)
+	assert.False(t, items[0].Since.Null)
 }
 
 func TestExternalWebhookDeliveriesThatOnlyFailAndAreRetriedNeedNoAttention(t *testing.T) {
@@ -111,9 +146,9 @@ func TestExternalWebhookDeliveriesThatOnlyFailAndAreRetriedNeedNoAttention(t *te
 	h.work()
 	h.clock.Advance(25 * time.Hour)
 
-	items := h.attentionKinds()
+	items := h.attentionItems()
 
-	waiting := h.waitingDeliveries()
 	assert.Empty(t, items)
-	assert.Equal(t, externalapi.NewOptInt32(0), waiting)
+	waiting := h.waitingDeliveries()
+	assert.Zero(t, waiting)
 }

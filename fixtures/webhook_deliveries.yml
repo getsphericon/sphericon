@@ -139,3 +139,74 @@
   wait_state: parked
   webhook_endpoint_id: 980060
   workspace_id: 980060
+# Relay Kept: what an earlier delivery job left, read by the outgoing webhook tests of /api.
+- id: 4830000 # fixture: WebhookDeliveryRelayKeptSent
+  created_at: '{{hoursAgo 26}}'
+  updated_at: '{{hoursAgo 26}}'
+  delivery_id: msg_kept_sent
+  event_type: contact.created
+  body: '{"type":"contact.created","data":{"email":"msg_kept_sent@relay.test"}}'
+  contact_id: 4830004
+  webhook_endpoint_id: 4830004
+  workspace_id: 4830003
+- id: 4830001 # fixture: WebhookDeliveryRelayKeptOld
+  created_at: '{{daysAgo 31}}'
+  updated_at: '{{daysAgo 31}}'
+  delivery_id: msg_kept_old
+  event_type: contact.created
+  body: '{"type":"contact.created","data":{"email":"msg_kept_old@relay.test"}}'
+  webhook_endpoint_id: 4830004
+  workspace_id: 4830003
+- id: 4830002 # fixture: WebhookDeliveryRelayKeptGone
+  created_at: '{{hoursAgo 74}}'
+  updated_at: '{{hoursAgo 74}}'
+  delivery_id: msg_kept_gone
+  event_type: contact.created
+  body: '{"type":"contact.created","data":{"email":"msg_kept_gone@relay.test"}}'
+  webhook_endpoint_id: 4830005
+  workspace_id: 4830003
+- id: 4830003 # fixture: WebhookDeliveryRelayKeptParkedOld
+  created_at: '{{hoursAgo 73}}'
+  updated_at: '{{hoursAgo 73}}'
+  delivery_id: msg_kept_parked_old
+  event_type: contact.created
+  body: '{"type":"contact.created","data":{"email":"msg_kept_parked_old@relay.test"}}'
+  wait_state: parked
+  webhook_endpoint_id: 4830005
+  workspace_id: 4830003
+- id: 4830004 # fixture: WebhookDeliveryRelayKeptParkedYoung
+  created_at: '{{hoursAgo 71}}'
+  updated_at: '{{hoursAgo 71}}'
+  delivery_id: msg_kept_parked_young
+  event_type: contact.created
+  body: '{"type":"contact.created","data":{"email":"msg_kept_parked_young@relay.test"}}'
+  wait_state: parked
+  contact_id: 4830004
+  webhook_endpoint_id: 4830005
+  workspace_id: 4830003
+- id: 4830005 # fixture: WebhookDeliveryRelayKeptWaiting
+  created_at: '{{hoursAgo 23}}'
+  updated_at: '{{hoursAgo 23}}'
+  delivery_id: msg_kept_waiting
+  event_type: contact.created
+  body: '{"type":"contact.created","data":{"email":"msg_kept_waiting@relay.test"}}'
+  wait_state: waiting
+  webhook_endpoint_id: 4830006
+  workspace_id: 4830003
+- id: 4830006 # fixture: WebhookDeliveryRelayKeptLate
+  created_at: '{{hoursAgo 25}}'
+  updated_at: '{{hoursAgo 25}}'
+  delivery_id: msg_kept_late
+  event_type: contact.created
+  body: '{"type":"contact.created","data":{"email":"msg_kept_late@relay.test"}}'
+  wait_state: waiting
+  webhook_endpoint_id: 4830007
+  workspace_id: 4830003
+- id: 4830007 # fixture: WebhookDeliveryRelayKeptExpired
+  created_at: '{{hoursAgo 73}}'
+  updated_at: '{{hoursAgo 73}}'
+  delivery_id: msg_kept_expired
+  event_type: contact.created
+  body: '{"type":"contact.created","data":{"email":"msg_kept_expired@relay.test"}}'
+  webhook_endpoint_id: 4830008
+  workspace_id: 4830003
