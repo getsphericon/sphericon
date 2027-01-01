@@ -367,10 +367,10 @@ run = "pnpm run i18n:types"
 description = "OpenAPI/ent -> Go: generate:ent, generate:ogen, then generate:goverter"
 run = [{ task = "generate:ent" }, { task = "generate:ogen" }, { task = "generate:goverter" }]
 
-# entc and goverter run with Go 1.27's json v2 experiment off: with it on, json.RawMessage is an
-# alias of jsontext.Value and both write `jsontext.Value` where the committed code (and CI's
-# check:generated) has `json.RawMessage`. ogen (since v1.25) needs it off no longer, but runs with
-# it all the same.
+# entc runs with Go 1.27's json v2 experiment off: with it on, json.RawMessage is an alias of
+# jsontext.Value and entc writes `jsontext.Value` where the schema has `json.RawMessage`. Only a task that
+# does not compile package ent may set it: the experiment is part of every compile's cache key, so goverter or
+# moq under it compiled ent, the largest package by far, a second time after every schema change.
 ["generate:ent"]
 description = "ent/schema + ent/template -> Go (ent/, through entc and internal/entgen); the one to run after an ent/schema edit, before db:migration"
 env = { GOEXPERIMENT = "nojsonv2" }
@@ -398,7 +398,6 @@ find . -mindepth 1 -type d -empty -not -path './schema*' -not -path './template*
 
 ["generate:ogen"]
 description = "openapi/*.openapi.json -> Go (gen/<api>, ogen)"
-env = { GOEXPERIMENT = "nojsonv2" }
 run = [
   # The external server is built from the contract without the headers only the server writes (openapi/ogen-server.jq).
   "mkdir -p tmp/ogen && jq -f openapi/ogen-server.jq openapi/external.openapi.json | jq -f openapi/ogen-data-export.jq > tmp/ogen/external.openapi.json",
@@ -411,7 +410,6 @@ run = [
 
 ["generate:goverter"]
 description = "Converter interfaces -> Go (goverter, the resource DTOs and problem mapping); pass packages after `--` to regenerate only them"
-env = { GOEXPERIMENT = "nojsonv2" }
 usage = 'arg "[packages]" var=#true help="the packages whose converters to generate (every Converter package by default)"'
 run = '''
 eval "set -- ${usage_packages:-}"
@@ -421,10 +419,6 @@ heavy -- go run ./tools/goverter gen "$@"
 
 ["generate:mocks"]
 description = "Go interfaces -> test mocks (moq, *_gen_test.go next to the tests that use them)"
-# The experiment is part of every compile's cache key, and goverter, just before, compiled every
-# package moq loads with it off: under Go's default moq compiled them all again, 90 s on CI after a
-# change that reaches ent. The mocks name no JSON type, so they come out the same either way.
-env = { GOEXPERIMENT = "nojsonv2" }
 run = [
   "go tool moq -out internal/jobs/mocks_gen_test.go -pkg jobs_test ./internal/domain/sending/outboundmessages Senders",
   "go tool moq -out internal/jobs/sender_mocks_gen_test.go -pkg jobs_test ./internal/infra/messaging DefaultFromSender",
