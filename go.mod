@@ -11,19 +11,19 @@ require (
 	github.com/altcha-org/altcha-lib-go/v2 v2.5.0
 	github.com/bojanz/address v1.5.0
 	github.com/bojanz/currency v1.5.1
-	github.com/brianvoe/gofakeit/v7 v7.20.9
+	github.com/brianvoe/gofakeit/v7 v7.20.11
 	github.com/caarlos0/env/v11 v11.4.2
 	github.com/coreos/go-oidc/v3 v3.22.0
 	github.com/descope/virtualwebauthn v1.0.5
 	github.com/doyensec/safeurl v0.2.6
 	github.com/emersion/go-msgauth v0.7.3
-	github.com/emersion/go-smtp v0.26.0
+	github.com/emersion/go-smtp v0.26.1
 	github.com/exaring/otelpgx v0.14.0
 	github.com/foxcpp/go-mockdns v1.3.0
 	github.com/gaissmai/bart v0.32.2
 	github.com/getkin/kin-openapi v0.154.0
 	github.com/getsphericon/integrations v0.3.1-0.20261231210408-67a3c42b5511
-	github.com/getsphericon/sphericon/libs/whatsapp v0.0.0-20261230232609-eed0587a1f59
+	github.com/getsphericon/sphericon/libs/whatsapp v0.0.0-20270101231003-8533653dfb0f
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-chi/httprate v0.16.1
 	github.com/go-crypt/crypt v0.14.15
@@ -48,7 +48,7 @@ require (
 	github.com/mjl-/mox v0.0.18
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/mokevnin/dbcleaner/v2 v2.0.0
-	github.com/monperrus/crawler-user-agents v1.103.0
+	github.com/monperrus/crawler-user-agents v1.104.0
 	github.com/nicksnyder/go-i18n/v2 v2.7.0
 	github.com/nyaruka/phonenumbers/v2 v2.1.3
 	github.com/ogen-go/ogen v1.27.0
@@ -69,7 +69,7 @@ require (
 	github.com/riverqueue/river/rivertype v0.51.3
 	github.com/riverqueue/rivercontrib/otelriver v0.12.0
 	github.com/robfig/cron/v3 v3.0.1
-	github.com/rs/cors v1.11.1
+	github.com/rs/cors v1.12.0
 	github.com/samber/do/v2 v2.1.0
 	github.com/samber/lo v1.53.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
