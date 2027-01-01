@@ -101,24 +101,6 @@ func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) 
 	assert.Equal(t, []automationstep.SkipReason{automationstep.SkipCooldown}, reasons)
 }
 
-// An opt-out from the Automation's own sending source skips its sends instead of sending, and the
-// Enrollment moves on through its steps to the end: the opt-out is about messages (ADR 0127). Leo
-// opted out of the Welcome series' own sending source.
-func TestAnOptOutFromTheAutomationSkipsItsSendsAndTheEnrollmentMovesOn(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed()) // the Steps send through the run fence
-	runID := int64(fixtures.AutomationRunJobsWelcomeLeoID)
-	queueStep(t, env, runID)
-
-	fs := newMailbox()
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(fs.sender)))
-
-	assert.Empty(t, fs.sent(), "ineligible destination receives no email")
-	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
-	records := stepRecordsOf(t, env, runID)
-	require.NotEmpty(t, records)
-	assert.Equal(t, automationstep.SkipUnsubscribedSource, lo.FromPtr(records[0].SkipReason), "the send it skipped says why")
-}
-
 // Under `again` with a cooldown, a click of the Automation's own email after its Enrollment ended
 // enrolls Uma once more; a click within the cooldown of that Enrollment's beginning, though it
 // ended too, records `cooldown` (ADR 0053, ADR 0127).

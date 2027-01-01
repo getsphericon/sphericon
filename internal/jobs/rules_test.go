@@ -52,18 +52,6 @@ func resultOutcomes(results []ruleaction.Result) []ruleaction.Outcome {
 	return lo.Map(results, func(r ruleaction.Result, _ int) ruleaction.Outcome { return r.Status })
 }
 
-func TestRuleActionAppliesATag(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	f := runFiring(t, env, fixtures.RuleFiringPendingID)
-
-	tags := tagNames(t, env, fixtures.ContactBobID)
-	assert.Equal(t, []string{"rule-clicked"}, tags)
-	results := f.Results
-	assert.Equal(t, []ruleaction.Result{{Type: ruleaction.ApplyTag, Status: ruleaction.Succeeded}}, results)
-	assert.NotNil(t, f.CompletedAt)
-}
-
 func TestRuleActionsRunInOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 

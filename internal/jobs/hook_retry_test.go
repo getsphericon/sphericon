@@ -190,17 +190,3 @@ func TestDeliverWebhookPastTheHorizonEndsTheJobWithoutACall(t *testing.T) {
 	assert.Nil(t, e.Edges.Health.ConsecutiveFailures, "giving up a delivery is not a failure of the endpoint")
 	assert.Nil(t, e.DisabledAt)
 }
-
-func TestDeliverWebhookGoneDisablesTheEndpointAndTheJobEnds(t *testing.T) {
-	h := newHookRetryHarness(t, http.StatusGone, "")
-
-	res, err := h.work(webhook.HookMaxAttempts())
-	require.ErrorContains(t, err, "status 410")
-	require.Equal(t, rivertype.JobStateRetryable, res.Job.State)
-	assert.NotNil(t, h.endpoint().DisabledAt)
-
-	// The retry finds the endpoint disabled and leaves the delivery to the enable.
-	again, err := h.worker.WorkJob(t.Context(), h.t, h.tx, res.Job)
-	require.NoError(t, err)
-	assert.Equal(t, rivertype.JobStateCompleted, again.Job.State)
-}

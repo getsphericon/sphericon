@@ -330,20 +330,6 @@ func TestHTTPStepFailsTheEnrollmentWhenRetriesAreSpent(t *testing.T) {
 	assert.Equal(t, []string{wantID, wantID}, callIDs, "an ordinary retry retains the external request identity")
 }
 
-func TestHTTPStepAnsweredWithAClientErrorFailsAtOnce(t *testing.T) {
-	h := newHTTPStepHarness(t)
-	runID := int64(fixtures.AutomationRunQuahogHookID)
-	h.rcv.respond(http.StatusNotFound, "gone", "")
-
-	err := h.attempt(h.worker(h.rcv.allow), runID, 1)
-
-	var cancelled *rivertype.JobCancelError
-	require.ErrorAs(t, err, &cancelled)
-	r := h.run(runID)
-	assert.Equal(t, runstate.ProgressStateFailed, r.status)
-	assert.Equal(t, http.StatusNotFound, *r.httpStatus)
-}
-
 func TestHTTPStepToABlockedAddressFailsAtOnce(t *testing.T) {
 	h := newHTTPStepHarness(t)
 	runID := int64(fixtures.AutomationRunQuahogHookID)

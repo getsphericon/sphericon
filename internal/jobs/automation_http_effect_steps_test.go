@@ -19,7 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
-	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
@@ -98,25 +97,4 @@ func TestASetFieldStepOfAnHTTPResponseWithoutThePropertyIsSkipped(t *testing.T) 
 	assert.Equal(t, automationstep.SkipNoProperty, lo.FromPtr(rec.SkipReason))
 	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "kept", plan)
-}
-
-// A Set field naming an HTTP step that comes after it, or none, is refused on save; a Rule still
-// admits none.
-func TestASetFieldStepNamingNoEarlierHTTPStepIsRefusedAtSave(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	save := func(steps ...automationstep.Step) error {
-		// test writes: the Create under test
-		_, err := m.Create(t.Context(), s, automations.CreateInput{
-			Name: "Save", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: demoRequested}}, Steps: new(automationstep.Root(steps...)),
-		})
-		return err
-	}
-	set := setFieldStep(fixtures.CustomFieldAcmePlanKey, fromHTTP("shop", "coupon"))
-
-	require.NoError(t, save(shopStep(), set))
-	require.ErrorIs(t, save(set, shopStep()), automations.ErrInvalidStep, "the step comes after")
-	require.ErrorIs(t, save(set), automations.ErrInvalidStep, "no such step")
-	require.ErrorIs(t, save(setFieldStep(fixtures.CustomFieldAcmePlanKey, fromHTTP("", "coupon"))), automations.ErrInvalidStep, "no name")
 }

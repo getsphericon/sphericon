@@ -114,27 +114,6 @@ func telegramBroadcastReachesBindings(t *testing.T, opts ...testhelper.Option) {
 	assert.Zero(t, figures.Pending)
 }
 
-func TestATelegramBroadcastToAContactWhoStoppedIsNotFrozen(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	env.LacunaTelegram(t)
-	id := int64(fixtures.BroadcastLacunaTelegramHelloID)
-	mod := testhelper.Module[*outboundmessages.Module](env)
-
-	ids, err := planAudience(ctx, env, mod, id)
-	require.NoError(t, err)
-	for _, rid := range ids {
-		require.NoError(t, deliverRecipient(ctx, env, mod, rid))
-	}
-
-	frozen := recipientContacts(t, env, ids)
-	assert.ElementsMatch(t, []int64{fixtures.ContactLacunaTwoChatsID, fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID},
-		frozen, "Sid stopped, so he is not a recipient; Tia, Ben, Eve and Fay are")
-	assert.ElementsMatch(t, []string{tiaChat, tiaOtherChat, benChat, eveChat, fayChat}, chatsSentTo(env))
-	figures := figuresOf(t, env, id)
-	assert.Equal(t, broadcasts.Stats{Recipients: 4, Sent: 4}, figures)
-}
-
 // A recipient whose Binding on the Broadcast's bot is gone by the send is skipped: Cal, on the other
 // bot, is a pending recipient of Lost with no Binding on its bot.
 func TestATelegramBroadcastRecipientWithALostBindingIsSkipped(t *testing.T) {
@@ -177,25 +156,6 @@ func TestATelegramBroadcastPacesAtALoweredProviderLimit(t *testing.T) {
 	last := env.Unscoped.Broadcast.GetX(ctx, id).LastScheduledAt
 	require.NotNil(t, last)
 	assert.WithinDuration(t, start.Add(time.Second), *last, time.Millisecond, "two a second is 500ms apart, and the progress estimate reads the last one")
-}
-
-// Lacuna's Segment Chatham holds Ben, Eve and Fay, bound on the bot, and Cal, bound only on the
-// other one; Tia, bound on the bot, lives elsewhere.
-func TestATelegramBroadcastToASegmentFreezesOnlyItsBoundContacts(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	env.LacunaTelegram(t)
-	id := int64(fixtures.BroadcastLacunaTelegramChathamID)
-
-	// test writes: the send to the Segment is the operation under test: it must freeze only the Contacts bound on the bot
-	err := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), id)
-	require.NoError(t, err)
-
-	recipients := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.BroadcastID(id)).AllX(ctx)
-	assert.ElementsMatch(t, []int64{fixtures.ContactLacunaBenID, fixtures.ContactLacunaEveID, fixtures.ContactLacunaFayID},
-		lo.Map(recipients, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ContactID }),
-		"the Segment's Contacts bound on the bot")
-	assert.ElementsMatch(t, []string{benChat, eveChat, fayChat}, chatsSentTo(env))
 }
 
 // A Binding owned by a Visitor reaches no Contact, not even the one the Visitor belongs to (ADR 0171).

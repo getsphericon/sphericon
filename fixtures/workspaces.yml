@@ -3435,7 +3435,7 @@
   attribution_window_days: 5
 # JcPostlessObserved: a Workspace with an email Integration and no postal address whose webhook endpoint already observes the
 # Needs attention changes (it holds its baseline) and has stored no item: an observer that ran before the missing address was an item
-# of its own. TestAWorkspaceAlreadyWithoutAPostalAddressDeliversItOnTheNextRun (internal/jobs) reads it. It has a Consent
+# of its own. TestAMissingPostalAddressDeliversTheWorkspace (internal/jobs) reads it. It has a Consent
 # statement, so the missing address is its one item.
 - id: 928000 # fixture: JcPostlessObserved
   revision: 1
@@ -5473,8 +5473,8 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# PayGoal: a Workspace of its own for the Enrollment a payment_succeeded goal Event ends before its next step
-# (internal/jobs/automation_test.go): a payment recovery Automation and Pia, standing on its first email.
+# PayGoal: a Workspace with a payment recovery Automation, whose first email the event render tests send
+# (internal/jobs/automation_event_test.go).
 - id: 1020002 # fixture: PayGoal
   revision: 1
   name: Pay goal

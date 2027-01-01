@@ -576,11 +576,6 @@
   number: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- segment_id: 919700
-  workspace_id: 928230
-  number: 1
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 - segment_id: 919800
   workspace_id: 919400
   number: 1

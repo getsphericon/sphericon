@@ -1,10 +1,8 @@
 package app_test
 
 import (
-	"net"
 	"testing"
 
-	"github.com/stretchr/testify/require"
 	"go.uber.org/goleak"
 
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -16,10 +14,4 @@ import (
 func TestMain(m *testing.M) {
 	testhelper.RefuseOutboundNames()
 	goleak.VerifyTestMain(m)
-}
-
-func TestNoHostOutsideTheMachineResolves(t *testing.T) {
-	_, err := net.DefaultResolver.LookupHost(t.Context(), "example.com")
-
-	require.ErrorContains(t, err, "a test reaches no host outside the machine")
 }

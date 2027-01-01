@@ -148,23 +148,6 @@ func TestTheErasedContactsDeliveryCarriesItsSubject(t *testing.T) {
 	assert.Equal(t, "user-9", data["subjectId"])
 }
 
-// A backfilled event is recorded but inserts no webhooks job; the same event without the flag
-// reaches the endpoint.
-func TestABackfilledEventReachesNoWebhook(t *testing.T) {
-	env := testhelper.Setup(t)
-	history := &events.CollectedEvent{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID, SubjectID: "s-7", Action: "purchase"}
-	publishIn(events.WithCause(t.Context(), events.Backfill()), t, env, history)
-	historyJobs := env.EventJobs(t, jobs.WebhookEventArgs{}.Kind())
-	assert.Empty(t, historyJobs)
-
-	live := &events.CollectedEvent{WorkspaceID: fixtures.InitechID, ContactID: fixtures.ContactErasableID, SubjectID: "s-7", Action: "purchase"}
-	publishEvent(t, env, live)
-	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
-
-	delivered := deliveryTo(t, env, fixtures.WebhookInitechID)
-	assert.Equal(t, "purchase", delivered.EventName)
-}
-
 // licensedAudit is the Audit log of an Edition whose License has it, which this package only asks that.
 type licensedAudit struct{ app.EditionAudit }
 

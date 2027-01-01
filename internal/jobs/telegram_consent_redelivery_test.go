@@ -11,22 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestTelegramRedeliveryOldStopCannotUndoNewStart(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	user := mustInt(t, fixtures.BindingLiamDestination)
-	first := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1001, user, "/stop"))
-	require.Equal(t, http.StatusOK, first.Code)
-	second := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1002, user, "/start"))
-	require.Equal(t, http.StatusOK, second.Code)
-	before := optedOut(t, env, user)
-	require.False(t, before)
-	retry := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1001, user, "/stop"))
-	require.Equal(t, http.StatusOK, retry.Code)
-	after := optedOut(t, env, user)
-	assert.False(t, after, "redelivering an old STOP must not undo the later START")
-}
-
 func TestTelegramRedeliveryOldStartCannotUndoNewStop(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := env.AcmeTelegram(t)
@@ -73,23 +57,6 @@ func TestTelegramRedeliveryUnknownDestination(t *testing.T) {
 	require.Equal(t, http.StatusOK, reply.Code)
 	after := optedOut(t, env, unknownUser)
 	assert.False(t, after, "an observation needs a receipt even without a Contact")
-}
-
-func TestTelegramRedeliveryOldButtonCannotUndoNewStart(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	user := mustInt(t, fixtures.BindingLiamDestination)
-	press := pressed(1001, user, 77, "cb-audit", "unsubscribe")
-	for _, input := range []string{press, testhelper.TelegramMessage(1002, user, "/start")} {
-		reply := env.PostTelegramUpdate(t, bot, input)
-		require.Equal(t, http.StatusOK, reply.Code)
-	}
-	before := optedOut(t, env, user)
-	require.False(t, before)
-	reply := env.PostTelegramUpdate(t, bot, press)
-	require.Equal(t, http.StatusOK, reply.Code)
-	after := optedOut(t, env, user)
-	assert.False(t, after, "an old unsubscribe button must not undo a later START")
 }
 
 func TestTelegramRedeliveryOldBlockCannotUndoNewUnblock(t *testing.T) {

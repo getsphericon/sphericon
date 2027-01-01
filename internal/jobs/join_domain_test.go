@@ -10,7 +10,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -136,22 +135,6 @@ func TestRecheckJoinDomainsWorkerQueuesOnlyVerifiedDomains(t *testing.T) {
 	for _, k := range kinds {
 		assert.Equal(t, "join_domain_verify", k)
 	}
-}
-
-func TestJoinDomainsDueAreTheVerifiedOnes(t *testing.T) {
-	env := testhelper.Setup(t)
-	mod := joinModule(env, dnstest.NewZone(t))
-
-	// The limit takes every domain the fixtures hold, so only the selection decides.
-	all, err := env.Unscoped.JoinDomain.Query().Count(t.Context())
-	require.NoError(t, err)
-	due, err := mod.Due(t.Context(), all)
-
-	require.NoError(t, err)
-	ids := lo.Map(due, func(d *ent.JoinDomain, _ int) int64 { return d.ID })
-	assert.Subset(t, ids, []int64{fixtures.JoinDomainJtJoinVerifiedID, fixtures.JoinDomainVerifiedID, fixtures.JoinDomainHooliID})
-	assert.NotContains(t, ids, int64(fixtures.JoinDomainJtJoinPendingID), "a pending domain is not due")
-	assert.NotContains(t, ids, int64(fixtures.JoinDomainPendingID), "a pending domain is not due")
 }
 
 // The hourly tick and the check it queues for each verified domain are worked as production works

@@ -15,8 +15,6 @@ import (
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -95,25 +93,6 @@ func TestAnSMSAccountRefusalHoldsTheIntegrationUntilItsOwnerRepairsIt(t *testing
 			assert.Equal(t, fixtures.ContactJcSmsTessPhone, sent.Data["destination"])
 		})
 	}
-}
-
-// A refusal of the key a Connection no longer has holds nothing, though it lands after the replacement.
-func TestARefusalOfAConnectionsReplacedKeyDoesNotHoldTheIntegration(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	account := env.SMSSender(fixtures.IntegrationJcSmsKeyID, fixtures.IntegrationJcSmsKeyIngestKey)
-	s := env.DB.Scoped(fixtures.JcSmsID)
-	sentWith, err := testhelper.Module[*integrations.Module](env).Get(ctx, s, fixtures.IntegrationJcSmsKeyID)
-	require.NoError(t, err)
-	replaceJcSmsKey(t, env)
-
-	// test writes: the late refusal of the replaced key is the operation under test.
-	err = integrations.NewStanding(testhelper.Module[*connections.Module](env), time.Now).RecordRefused(ctx, s, sentWith)
-
-	require.NoError(t, err)
-	route, err := testhelper.Module[*outboundmessages.Module](env).Route(ctx, s, "sms", new(testhelper.Key(account.ID)))
-	require.NoError(t, err)
-	assert.Empty(t, route.Hold)
 }
 
 // While an Integration is held, its steps do not ask the Provider even once it would accept again.

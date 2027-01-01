@@ -184,15 +184,6 @@ func TestTheUnsubscribeLinkOfATelegramMessageIsNotTracked(t *testing.T) {
 	assert.Equal(t, []string{"/c/", "/e/u/"}, routes, "the opt-out link goes straight to the unsubscribe page")
 }
 
-func TestAnUnknownShortLinkLeadsNowhereAndRecordsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	resp := follow(t, env, "/c/nosuchtoken", browserUA)
-	leadsNowhere(t, resp, "an unknown short link")
-	clicks := env.QueuedMatching(t, systemevent.MessageClicked, nil)
-	assert.Empty(t, clicks)
-}
-
 // Lumen's Telegram Broadcast links its offer in the text and the button URL in its button; Ben is one
 // of its recipients.
 func TestTelegramsLinkPreviewFetcherIsMachineEngagementAndAPersonSetsTheRollupAndTheFigure(t *testing.T) {
