@@ -42,10 +42,10 @@ jobs:
   # (predicate-quantifier: every). The sdks job runs only for a change to the external contract or to
   # what its generators run with.
   #
-  # test-e2e, arch (either side changed) and the proof of an installed Provider in test (1) run after
+  # arch (either side changed) and the proof of an installed Provider in test (1) run after
   # the merge, on main, and on the release pull request: of 238 red pull request runs of four days in
   # December 2026 none was red by one of them alone, and they took 14 minutes of runners from each. A
-  # pull request that changes what they are (the suite, the boundaries, the proof) runs them itself.
+  # pull request that changes what they are (the boundaries, the proof) runs them itself.
   #
   # A push to main is filtered the same way against the head of the last successful push run on
   # main (mise/scripts/ci-push-base.sh), not the commit before the push: the concurrency group
@@ -74,7 +74,6 @@ jobs:
       backend: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.filter.outputs.backend == 'true') }}
       frontend: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.filter.outputs.frontend == 'true' || steps.parts.outputs.frontend == 'true') && (github.event_name == 'pull_request' || steps.push.outputs.direct == 'true')) }}
       arch: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.parts.outputs.arch == 'true' || (github.event_name == 'push' && (steps.filter.outputs.backend == 'true' || steps.filter.outputs.frontend == 'true')))) }}
-      e2e: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.parts.outputs.e2e == 'true' || (github.event_name == 'push' && steps.filter.outputs.backend == 'true'))) }}
       provider: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.parts.outputs.provider == 'true' || (github.event_name == 'push' && steps.filter.outputs.backend == 'true'))) }}
       sdks: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.parts.outputs.sdks == 'true') }}
       licenses: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.parts.outputs.licenses == 'true') }}
@@ -155,9 +154,6 @@ jobs:
               - 'easement.yml'
               - 'typespec/lib/**'
               - '.github/workflows/ci.yml'
-            e2e:
-              - 'e2e/**'
-              - '.github/workflows/ci.yml'
             provider:
               - 'mise/scripts/test-provider-installation.sh'
               - 'go.mod'
@@ -213,7 +209,6 @@ jobs:
               - '!go.sum'
               - '!cmd/**'
               - '!config/**'
-              - '!e2e/**'
               - '!ent/**'
               - '!gen/**'
               - '!internal/**'
@@ -643,36 +638,6 @@ jobs:
         if: matrix.shard == 1
         run: mise run check:schema:last-release
 
-  # The suite drives the API in-process and serves no page of the SPA: a Go-side job.
-  test-e2e:
-    needs: changes
-    if: needs.changes.outputs.e2e == 'true'
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write # delete the Go caches a newer one replaces
-      contents: read
-    timeout-minutes: 30
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      # The toolchain also provides the mailpit binary the suite starts.
-      - name: Setup mise
-        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
-        with:
-          cache_save: ${{ github.ref == 'refs/heads/main' }}
-
-      - name: Cache Go
-        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
-
-      # Separate from `test` so a slow or flaky run does not block the fast
-      # checks. The task starts the `db` daemon and rebuilds the e2e database.
-      - name: Run end-to-end tests
-        run: mise run test:e2e
-
   # The whole frontend suite, the logic tests (*.test.ts) with the UI ones (*.test.tsx), so a page a
   # change breaks fails its pull request rather than the next night. It is CPU-bound (a real
   # Chromium per test file), so it is split over three runners. It runs without coverage: the
@@ -761,7 +726,7 @@ jobs:
 
   ci:
     if: always()
-    needs: [changes, lint, lint-go, arch, checks, sdks, test, test-e2e, test-frontend, mutation]
+    needs: [changes, lint, lint-go, arch, checks, sdks, test, test-frontend, mutation]
     runs-on: ubuntu-latest
     timeout-minutes: 5
 

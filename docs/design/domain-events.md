@@ -223,4 +223,4 @@ one per event; `env.EventJobs(kind)` one consumer's; `env.JobsOf` also reads ano
 that wants every live event, so the queued jobs show everything a test published, an event no
 consumer wants yet included. `env.SystemMail.Messages()` works the Notices' jobs before a read. A test works a consumer's jobs with `env.PerformEnqueuedJobs(t, kinds...)`, through
 River's test executor with the application's River configuration, so the real middleware run; a
-redelivery is `env.RetryJobs` (River's `JobRetry`) and another `PerformEnqueuedJobs`. The end-to-end suite runs the application with a real River client.
+redelivery is `env.RetryJobs` (River's `JobRetry`) and another `PerformEnqueuedJobs`. The tests of the started app (`internal/app`) run a real River client.

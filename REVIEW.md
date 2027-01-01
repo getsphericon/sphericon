@@ -168,7 +168,7 @@ or `AGENTS.md`.
     test adds to, or the rows the test names), never a total over the instance or a Workspace other
     tests share.
     An expected value is not computed by the code under test, and a test does not assert against the
-    constant it protects; what the app sends out is tested as delivered (ADR 0024).
+    constant it protects; what the app sends out is tested as delivered (ADR 0430).
     A test is black-box: it sits in the package's `_test` package and goes through what the package
     exports, and no `export_test.go` opens the package's insides to it. The one exception is a lost
     race that only a hook can replay and that no production caller may reach: the Sign-up's lookup of an

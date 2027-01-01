@@ -32,8 +32,6 @@
 //
 // Generated files (moq's mocks) are not checked. The test harnesses (internal/testhelper, ee/eetest) are
 // checked like a test: a helper writes a row only when that write is what its caller checks, and names that reason.
-// The end-to-end suite sits behind the `e2e` build tag, which the lint run sets (`.golangci.yml`), so it
-// is read here.
 package testwrites
 
 import (

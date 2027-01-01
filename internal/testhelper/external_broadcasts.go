@@ -19,7 +19,7 @@ type Made[R any] struct {
 
 // CreateEmailBroadcast creates a draft email Broadcast.
 func CreateEmailBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.CreateEmailBroadcastInput) (*Made[externalapi.EmailBroadcastResource], error) {
-	// test writes: the Broadcast create call: callers assert its response or its refusal; only the e2e step that needs a draft of its own (e2e/broadcast.go) reads nothing but the id
+	// test writes: the Broadcast create call: callers assert its response or its refusal
 	res, err := c.EmailBroadcastsCreate(ctx, in, externalapi.EmailBroadcastsCreateParams{})
 	if err != nil {
 		return nil, err
@@ -29,7 +29,7 @@ func CreateEmailBroadcast(ctx context.Context, c *externalapi.Client, in *extern
 
 // CreateSMSBroadcast creates a draft SMS Broadcast.
 func CreateSMSBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.CreateSMSBroadcastInput) (*Made[externalapi.SMSBroadcastResource], error) {
-	// test writes: the Broadcast create call: callers assert its response or its refusal; only the e2e step that needs a draft of its own (e2e/broadcast.go) reads nothing but the id
+	// test writes: the Broadcast create call: callers assert its response or its refusal
 	res, err := c.SMSBroadcastsCreate(ctx, in, externalapi.SMSBroadcastsCreateParams{})
 	if err != nil {
 		return nil, err
@@ -39,7 +39,7 @@ func CreateSMSBroadcast(ctx context.Context, c *externalapi.Client, in *external
 
 // CreateTelegramBroadcast creates a draft Telegram Broadcast.
 func CreateTelegramBroadcast(ctx context.Context, c *externalapi.Client, in *externalapi.CreateTelegramBroadcastInput) (*Made[externalapi.TelegramBroadcastResource], error) {
-	// test writes: the Broadcast create call: callers assert its response or its refusal; only the e2e step that needs a draft of its own (e2e/broadcast.go) reads nothing but the id
+	// test writes: the Broadcast create call: callers assert its response or its refusal
 	res, err := c.TelegramBroadcastsCreate(ctx, in, externalapi.TelegramBroadcastsCreateParams{})
 	if err != nil {
 		return nil, err

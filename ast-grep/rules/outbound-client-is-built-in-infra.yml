@@ -24,4 +24,3 @@ ignores:
   - '**/*_test.go'
   - internal/infra/**
   - internal/testhelper/**
-  - e2e/**

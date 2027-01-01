@@ -17,14 +17,11 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
-	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -38,7 +35,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/usecase/marketingarmingupgrade"
-	"github.com/getsphericon/sphericon/internal/usecase/workspaceview"
 )
 
 type App struct {
@@ -74,7 +70,6 @@ type Option func(*options)
 
 type options struct {
 	listener net.Listener
-	clock    Clock
 	edition  Edition
 	// variables are those the Edition reads (WithEditionVariables).
 	variables []string
@@ -89,11 +84,6 @@ func WithListener(ln net.Listener) Option {
 	return func(o *options) { o.listener = ln }
 }
 
-// WithClock supplies the running application's clock to the end-to-end harness.
-func WithClock(clock Clock) Option {
-	return func(o *options) { o.clock = clock }
-}
-
 func optionsOf(opts []Option) options {
 	var o options
 	for _, opt := range opts {
@@ -102,14 +92,11 @@ func optionsOf(opts []Option) options {
 	return o
 }
 
-// container is the container of cfg with the program's Edition and clock.
+// container is the container of cfg with the program's Edition.
 func (o options) container(cfg *config.Config) *do.RootScope {
 	injector := Container(cfg)
 	if o.edition != nil {
 		o.edition(injector)
-	}
-	if o.clock != nil {
-		do.OverrideValue(injector, o.clock)
 	}
 	return injector
 }
@@ -533,12 +520,6 @@ func (a *App) Suspender() (*suspension.Suspender, error) {
 	return do.Invoke[*suspension.Suspender](a.injector)
 }
 
-// APITokens is the API tokens module from the DI container, for harnesses that mint a Workspace's
-// token.
-func (a *App) APITokens() (*apitokens.Module, error) {
-	return do.Invoke[*apitokens.Module](a.injector)
-}
-
 // SecondFactors is the Second factor module from the DI container, which resets a User's Second
 // factor.
 func (a *App) SecondFactors() (*secondfactors.Module, error) {
@@ -563,25 +544,6 @@ func (a *App) SecretReencryption() (SecretReencryption, error) {
 // EncryptionKey is the check of the Encryption key against the database from the DI container.
 func (a *App) EncryptionKey() (*instancestates.EncryptionKey, error) {
 	return do.Invoke[*instancestates.EncryptionKey](a.injector)
-}
-
-// Users is the product's Users module from the DI container, for harnesses that
-// arrange users and Workspaces through the same instance the HTTP surface runs on
-// (the end-to-end suite), so they open no second connection pool.
-func (a *App) Users() (*users.Module, error) {
-	return do.Invoke[*users.Module](a.injector)
-}
-
-// WorkspaceView is the product's Workspace view use case from the DI container, for the
-// same harnesses: they create a Workspace for a User they made through it.
-func (a *App) WorkspaceView() (*workspaceview.UseCase, error) {
-	return do.Invoke[*workspaceview.UseCase](a.injector)
-}
-
-// Memberships is the product's Memberships module from the DI container, for the same harnesses:
-// they scope to a Workspace and change its Roles through it.
-func (a *App) Memberships() (*memberships.Module, error) {
-	return do.Invoke[*memberships.Module](a.injector)
 }
 
 // Bus is the event bus from the DI container, for harnesses that must change data

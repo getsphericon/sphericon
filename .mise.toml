@@ -431,8 +431,7 @@ includes = ["mise/tasks.toml", "mise/tasks"]
 depends = ["db:up", "db:test-run"]
 env = { SPHERICON_ENV = "test", SPHERICON_DATABASE_URL = "{{env.SPHERICON_TEST_DATABASE_URL}}", SPHERICON_BLOB_URL = "mem://" }
 
-# The dedicated e2e database; each task names its SPHERICON_ENV (test:e2e test, the contract server
-# production).
+# The e2e database, which check:contract alone uses; the contract server names its SPHERICON_ENV (production).
 [task_templates.e2e-db]
 depends = ["db:up"]
 env = { SPHERICON_DATABASE_URL = "{{env.SPHERICON_E2E_DATABASE_URL}}", SPHERICON_METRICS_ADDR = "" }

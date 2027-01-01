@@ -1,7 +1,7 @@
 # A Test inbox is a provider the send path does not know
 
 A Workspace cannot see what its mail will look like and do until a real provider and its DNS exist, and the
-development stack and the end-to-end suite lean on an external Mailpit for the same need (ADR 0024). We add a
+development stack leans on an external Mailpit for the same need. We add a
 **Test inbox**: a Built-in provider of the catalog ([[0319-the-app-has-no-code-for-a-particular-provider]]) that
 sends nothing outside and keeps each message as a **Captured message** the Workspace reads in the app and
 through the API. It is chosen, set as default and rate-limited like any other Integration, and the Outbound send
@@ -54,5 +54,5 @@ the catalog says.
 
 ## Consequences
 
-- The development stack and the end-to-end suite still read their mail in Mailpit (ADR 0024). Moving them to the
+- The development stack still reads its mail in Mailpit. Moving them to the
   Test inbox needs a decision that replaces that choice.

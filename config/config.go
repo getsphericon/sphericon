@@ -716,7 +716,7 @@ const (
 	EnvProduction = "production"
 	// EnvDevelopment is a developer's checkout.
 	EnvDevelopment = "development"
-	// EnvTest is the test suites': the Go tests and the end-to-end suite.
+	// EnvTest is the Go tests'.
 	EnvTest = "test"
 )
 

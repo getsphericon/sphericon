@@ -41,9 +41,7 @@ is recorded, and only an Event with no other key is refused. An address a member
   Its other checks are not used: its MX check takes no context and knows neither the implicit nor the null MX,
   its SMTP probe would connect to the recipient's server from the Instance, and its list auto-update would fetch
   from the internet. Nothing of it touches the network.
-- The e2e suite and the test harness give their addresses' domains a mail exchanger, as those are at no
-  real domain. The suite does it in a DNS server of its own, not through an app option
-  ([[0193-the-end-to-end-suite-sets-up-its-environment-the-app-knows-no-suite]]).
+- The test harness gives its addresses' domains a mail exchanger, as those are at no real domain.
 
 ## Consequences
 

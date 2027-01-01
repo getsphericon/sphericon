@@ -21,16 +21,15 @@ import (
 // given the pool; a certificate made for other names is how a test shows a wrong name refused.
 func SelfSignedCert(tb testing.TB, hosts ...string) (tls.Certificate, *x509.CertPool) {
 	tb.Helper()
-	cert, err := NewSelfSignedCert(time.Hour, hosts...)
+	cert, err := newSelfSignedCert(hosts...)
 	require.NoError(tb, err)
 	pool := x509.NewCertPool()
 	pool.AddCert(cert.Leaf)
 	return cert, pool
 }
 
-// NewSelfSignedCert is the certificate of SelfSignedCert, valid for lifetime from now, for a caller
-// that has no test to fail: the end-to-end suite's listener, made before its first test.
-func NewSelfSignedCert(lifetime time.Duration, hosts ...string) (tls.Certificate, error) {
+// newSelfSignedCert is the certificate of SelfSignedCert, valid for an hour from now.
+func newSelfSignedCert(hosts ...string) (tls.Certificate, error) {
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
 		return tls.Certificate{}, fmt.Errorf("generate the TLS key: %w", err)
@@ -40,7 +39,7 @@ func NewSelfSignedCert(lifetime time.Duration, hosts ...string) (tls.Certificate
 		SerialNumber:          big.NewInt(1),
 		Subject:               pkix.Name{CommonName: "test"},
 		NotBefore:             now.Add(-time.Hour),
-		NotAfter:              now.Add(lifetime),
+		NotAfter:              now.Add(time.Hour),
 		KeyUsage:              x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
 		ExtKeyUsage:           []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
 		BasicConstraintsValid: true,

@@ -20,9 +20,8 @@
 //
 // Apart from those, a selector of a Workspace-owned entity on an *ent.Client or an *ent.Tx is
 // refused in every package and file, test code included (rawclient.go, ADR 0242). The rest below
-// reads product code only. Generated code (ent/) and test code are not read: test files, the test harness
-// (internal/testhelper, which only tests import) and the end-to-end suite (e2e/, behind its build
-// tag).
+// reads product code only. Generated code (ent/) and test code are not read: test files and the test
+// harness (internal/testhelper, which only tests import).
 //
 // The Workspace erase (ADR 0110) is the one writer of a Workspace-owned table besides its owner: the
 // rows of a Workspace past its deletion window have no rule of an owner left to keep, so

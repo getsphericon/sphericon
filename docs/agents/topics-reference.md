@@ -11,7 +11,7 @@ Use the CI run for the revision under review. The architecture job runs
 `mise run check:generated` on a clean checkout and `mise run test:typespec`. Frontend checks run
 strict TypeScript over the generated clients and the mocks consumed by the tests. The frontend
 test jobs run the routed browser cases in Chromium through Vite with MSW. The Go test jobs
-exercise the real HTTP actors, and the end-to-end job runs the Workspace and Mailpit harness.
+exercise the real HTTP actors.
 
 To locate the relevant browser cases, look at:
 
@@ -24,10 +24,7 @@ To locate the relevant browser cases, look at:
   recovery, including independent Staff and Site sessions.
 
 Review cross-Workspace read and write isolation with the Topic API actor tests
-(`internal/api/site/topic*_test.go`). In the end-to-end job, look for
-`TestAnOptOutOfATopicStillStopsDeliveryAfterRestoration`. The scenario uses the Site API to
-record a Contact's email opt-out, archive the Topic and restore it. It sends a Broadcast under that
-Topic and observes the delivered message and the blocked delivery in Mailpit. External API and
+(`internal/api/site/topic*_test.go`). External API and
 Staff actor tests cover their own responses and the headers their callers depend on.
 
 After generation, compare every operation tagged `Site Topics` in `openapi/site.openapi.json`

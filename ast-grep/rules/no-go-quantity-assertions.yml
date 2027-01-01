@@ -4,7 +4,6 @@ severity: error
 message: Select the expected entities and assert their identity, contents or state.
 files:
   - '**/*_test.go'
-  - 'e2e/**/*.go'
   - 'internal/testhelper/**/*.go'
 utils:
   assertion:

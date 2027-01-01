@@ -1,8 +1,5 @@
 version: '2'
 run:
-  # Lint the end-to-end suite too (e2e/ is behind this build tag, ADR 0024).
-  build-tags:
-    - e2e
   # A second run (an editor's, an agent's, check:go beside them) waits for the lock instead of
   # exiting with "parallel golangci-lint is running".
   allow-serial-runners: true
@@ -37,8 +34,7 @@ linters:
   #   paralleltest      2910: a test rides a transaction on its package's one database, holds row locks
   #                     on the fixture rows it changes until rollback, and 11 test files use t.Setenv
   #                     and 7 swap OpenTelemetry globals, so t.Parallel would serialize or deadlock;
-  #                     packages already run in parallel and the end-to-end tests, which have a
-  #                     Workspace each, call t.Parallel.
+  #                     packages already run in parallel.
   #   exhaustruct       3704: ogen DTOs and their Opt types, ent annotations and mixins, urfave/cli and
   #                     net/http structs, and our option structs whose zero values are the default.
   #   nonamedreturns    104: named results document a pair of same-typed or positional results
@@ -340,7 +336,7 @@ linters:
         - G101 # matches names ("token", "password") of constants and fields, not secrets
         - G117 # marshalling a secret field is how an Integration's config is sealed at rest
         - G122 # tests walk this repository's own tree, whose paths nobody else controls
-        - G204 # the exec'd commands are operator tooling (upgrade, e2e), never request input
+        - G204 # the exec'd commands are operator tooling (upgrade), never request input
         - G302 # the upgrade command installs an executable binary
         - G304 # paths come from the operator's flags, config and repo tooling
         - G306 # written files are repository artifacts (migrations) and test executables
@@ -352,9 +348,9 @@ linters:
         linters:
           - forbidigo
         text: no direct SQL in tests
-      # The clock rule is for the Instance: a test, the harness, the fixtures, the end-to-end
-      # driver, the dev seed and an ent schema's row default read the wall clock (#1172).
-      - path: (_test\.go|^internal/testhelper/.*|^internal/fixtures/.*|^e2e/.*|^tools/seed/.*|^ent/schema/.*)$
+      # The clock rule is for the Instance: a test, the harness, the fixtures,
+      # the dev seed and an ent schema's row default read the wall clock (#1172).
+      - path: (_test\.go|^internal/testhelper/.*|^internal/fixtures/.*|^tools/seed/.*|^ent/schema/.*)$
         linters:
           - forbidigo
         text: the Instance reads one clock
@@ -468,11 +464,7 @@ linters:
         linters:
           - gochecknoinits
       # A test is black-box (rule 12): it sits in the package's _test package and goes through what
-      # the package exports. The end-to-end suite is a package of its own that drives the app over
-      # HTTP.
-      - path: ^e2e/
-        linters:
-          - testpackage
+      # the package exports.
       # The one export_test.go of rule 11: the race of two Sign-ups of one new address replays a
       # lookup that missed the winner's User.
       - path: ^internal/domain/identity/signup/export_test\.go$

@@ -56,7 +56,7 @@ export function changedLines(patterns: string[]): string {
   ].join('\n')
 }
 
-export function changedGoFiles(): string[] {
+function changedGoFiles(): string[] {
   return changedFiles().filter((file) => file.endsWith('.go'))
 }
 
@@ -68,8 +68,8 @@ export function changedPackages(): string[] {
   if (dirs.length === 0) {
     return []
   }
-  // Packages of this module that build here: e2e/ needs -tags e2e, tools/analyzers and
-  // libs/whatsapp are modules of their own.
+  // Packages of this module that build here: tools/analyzers and libs/whatsapp are modules of
+  // their own.
   return goList(
     '{{if and (not .Error) (or .GoFiles .TestGoFiles .XTestGoFiles)}}{{.ImportPath}}{{end}}',
     dirs,
@@ -85,18 +85,4 @@ export function importers(packages: Set<string>): string[] {
     const [path, ...imports] = line.split(' ')
     return path !== undefined && imports.some((imported) => packages.has(imported)) ? [path] : []
   })
-}
-
-// The end-to-end suite (./e2e, behind the e2e build tag) does not build without the tag, so
-// changedPackages and importers never see it. It is vetted when a file of it changed or when it
-// imports a changed package.
-export function e2eNeedsVet(goFiles: string[], changed: Set<string>): boolean {
-  if (goFiles.some((file) => file.startsWith('e2e/'))) {
-    return true
-  }
-  const [line] = goList(
-    '{{join .Imports " "}} {{join .TestImports " "}} {{join .XTestImports " "}}',
-    ['-tags', 'e2e', './e2e'],
-  )
-  return (line ?? '').split(' ').some((imported) => changed.has(imported))
 }

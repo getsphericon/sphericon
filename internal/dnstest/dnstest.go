@@ -33,7 +33,7 @@ func Address(tb testing.TB, zones map[string]mockdns.Zone) string {
 // start serves zones until the test ends.
 func start(tb testing.TB, zones map[string]mockdns.Zone) *mockdns.Server {
 	tb.Helper()
-	srv, err := Serve(zones, logger{tb})
+	srv, err := serve(zones, logger{tb})
 	if err != nil {
 		tb.Fatal(err)
 	}
@@ -41,12 +41,11 @@ func start(tb testing.TB, zones map[string]mockdns.Zone) *mockdns.Server {
 	return srv
 }
 
-// Serve starts a server for zones, logging to log, for a caller that stops it itself (the
-// end-to-end suite, which runs it for the whole process). go-mockdns starts its UDP and TCP
+// serve starts a server for zones, logging to log. go-mockdns starts its UDP and TCP
 // servers in goroutines, and a Close that comes before one of them has started stops nothing:
-// that server then serves for the rest of the process, and goleak fails the package. So Serve
+// that server then serves for the rest of the process, and goleak fails the package. So serve
 // returns only once the server has answered over both.
-func Serve(zones map[string]mockdns.Zone, log mockdns.Logger) (*mockdns.Server, error) {
+func serve(zones map[string]mockdns.Zone, log mockdns.Logger) (*mockdns.Server, error) {
 	srv, err := mockdns.NewServerWithLogger(zones, log, false)
 	if err != nil {
 		return nil, fmt.Errorf("start mock DNS server: %w", err)
