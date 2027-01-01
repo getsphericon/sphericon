@@ -156,6 +156,7 @@ jobs:
               - '.github/workflows/ci.yml'
             provider:
               - 'mise/scripts/test-provider-installation.sh'
+              - 'internal/api/site/provider_installation*_test.go'
               - 'go.mod'
               - '.github/workflows/ci.yml'
             # What the frontend and its tests import from the Go side, which the filter below leaves out.
