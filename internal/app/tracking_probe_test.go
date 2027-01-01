@@ -1,4 +1,4 @@
-package app
+package app_test
 
 import (
 	"net/http"
@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 )
 
@@ -31,7 +32,7 @@ func TestTrackingProbeReachesLoopbackInADevelopmentBuildOnly(t *testing.T) {
 		"production, named":      {&config.Config{OutboundAllow: named}, false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			reached := reaches(t, trackingProbeClient(tc.cfg), srv.URL)
+			reached := reaches(t, app.TrackingProbeClient(tc.cfg), srv.URL)
 			require.Equal(t, tc.reached, reached)
 		})
 	}
