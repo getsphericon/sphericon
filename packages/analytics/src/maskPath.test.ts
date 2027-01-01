@@ -11,6 +11,7 @@ const OPENED_AT = new Date('2026-12-11T10:00:00.000Z')
 const ORIGIN = location.origin
 const PAGE_URL = location.href
 const SEARCH = 'https://search.example/invitations/theirs'
+const NO_PATH = 'maskPath must return a path that starts with "/", with no query or fragment'
 
 const maskPath = (url: URL) => url.pathname.replace(/^\/invitations\/[^/]+/, '/invitations/:token')
 
@@ -94,16 +95,20 @@ test('a masked path reaches no request and no storage, as the address or as the 
   history.pushState(history.state, '', '/welcome')
   const moved = { url: `${ORIGIN}/welcome`, referrer: `${ORIGIN}/invitations/:token` }
   await expect.poll(properties).toEqual([...visits, moved])
-  expect(JSON.stringify(localStorage)).not.toContain('t0ken')
+  const storedByFirst = JSON.stringify(localStorage)
+  expect(storedByFirst).not.toContain('t0ken')
   tabs.pop()?.setTrackerConsent('denied')
 
   await openTab('ck_mask_next', { address: '/account', from: `${ORIGIN}/invitations/t0ken` })
 
   const next = { url: `${ORIGIN}/account`, referrer: `${ORIGIN}/invitations/:token` }
   await expect.poll(properties).toEqual([...visits, moved, next])
-  expect(sent()).not.toContain('t0ken')
-  expect(JSON.stringify(localStorage)).not.toContain('t0ken')
-  expect(referrers.join()).not.toContain('t0ken')
+  const requested = sent()
+  const stored = JSON.stringify(localStorage)
+  const named = referrers.join()
+  expect(requested).not.toContain('t0ken')
+  expect(stored).not.toContain('t0ken')
+  expect(named).not.toContain('t0ken')
 })
 
 test('a page view takes the masked addresses, also one recorded before the tracker started', async () => {
@@ -143,23 +148,27 @@ test.each([
     () => {
       throw new Error('no path')
     },
+    'no path',
   ],
-  ['returns nothing', () => ''],
-  ['returns a whole address', (url: URL) => url.href],
-  ['returns a query with the path', (url: URL) => `/${url.search}`],
-])('a mask that %s leaves the path as /, and the error is reported', async (name, mask) => {
-  const { properties } = serve()
-  const report = vi.spyOn(window, 'reportError').mockImplementation(() => undefined)
-  onTestFinished(() => report.mockRestore())
+  ['returns nothing', () => '', NO_PATH],
+  ['returns a whole address', (url: URL) => url.href, NO_PATH],
+  ['returns a query with the path', (url: URL) => `/${url.search}`, NO_PATH],
+])(
+  'a mask that %s leaves the path as /, and the error is reported',
+  async (name, mask, message) => {
+    const { properties } = serve()
+    const report = vi.spyOn(window, 'reportError').mockImplementation(() => undefined)
+    onTestFinished(() => report.mockRestore())
 
-  await openTab(`ck_mask_${name.replaceAll(' ', '_')}`, {
-    address: '/invitations/t0ken?utm_source=news',
-    mask,
-  })
+    await openTab(`ck_mask_${name.replaceAll(' ', '_')}`, {
+      address: '/invitations/t0ken?utm_source=news',
+      mask,
+    })
 
-  await expect.poll(properties).toEqual([{ url: `${ORIGIN}/?utm_source=news` }])
-  expect(report).toHaveBeenCalledWith(expect.any(Error))
-})
+    await expect.poll(properties).toEqual([{ url: `${ORIGIN}/?utm_source=news` }])
+    expect(report).toHaveBeenCalledWith(expect.objectContaining({ message }))
+  },
+)
 
 test('a plain tag takes the mask from the queued init command', async () => {
   const { properties } = serve()

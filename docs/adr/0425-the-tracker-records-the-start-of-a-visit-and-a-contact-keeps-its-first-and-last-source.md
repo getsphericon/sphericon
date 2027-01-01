@@ -1,5 +1,5 @@
 ---
-build: [4389, 4390, 4391, 4392, 4393]
+build: [4389, 4390, 4391, 4392, 4393, 4532]
 ---
 
 # The tracker records the start of a visit, and a Contact keeps its first and last source
@@ -25,8 +25,7 @@ and sends no `page.view`: a site has to call it. UTM parameters are read only by
 - **A site writes the paths of its own addresses**, which may hold a token or a name, with a function it gives `init`.
   Every address of the site the tracker keeps or sends goes through it, before it is stored. It changes the path only: the
   origin, the campaign and another site's referrer are what the source is found from. When it fails the path is `/`, and
-  the visit still counts. Path patterns and leaving a page out were rejected: the first cannot say every site's rule, and
-  the second loses the campaign that brought the person.
+  the visit still counts.
 - **An Event source's `page` counts as a visit** by the same rules, read on the server from its URL and referrer.
 
 Building it settled the following:
@@ -124,6 +123,8 @@ Building it settled the following:
 
 ## Considered options
 
+- **Path patterns in place of a site's function**, which cannot say every site's rule.
+- **Leaving a page out**, which loses the campaign that brought the person.
 - **Send every `page.view` by default**, as analytics tools do. Rejected for its volume; the entry answers the question.
 - **Keep one source, the first.** It says who brought the person and not what brought the purchase.
 - **Call the unknown direct**, as most products do. It hides how many people refused tracking or were imported.

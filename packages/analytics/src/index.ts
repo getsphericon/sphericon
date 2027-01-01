@@ -1010,12 +1010,12 @@ export function track(action: string, properties?: EventProperties): void {
 
 // The addresses are masked here, before the Event is stored: the command that waits keeps them in
 // memory as the site gave them.
-function eventProperties(command: EventCommand): EventProperties | undefined {
+function eventProperties(command: EventCommand, madeOn: string): EventProperties | undefined {
   if (command[0] === 'track') {
     return snapshot(command[2] ?? null)
   }
   const view = snapshot(command[1])
-  return view && maskPageView(view, trackerConfig?.maskPath)
+  return view && maskPageView(view, trackerConfig?.maskPath, madeOn)
 }
 
 function recordEvent(command: EventCommand, moment?: CallMoment): void {
@@ -1025,7 +1025,7 @@ function recordEvent(command: EventCommand, moment?: CallMoment): void {
   }
 
   const action = command[0] === 'track' ? command[1] : 'page.view'
-  const sent = eventProperties(command)
+  const sent = eventProperties(command, moment?.url ?? window.location.href)
   if (sent === undefined) {
     return
   }

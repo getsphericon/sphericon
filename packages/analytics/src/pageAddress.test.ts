@@ -1,6 +1,6 @@
 import { expect, onTestFinished, test, vi } from 'vitest'
 
-import { isOtherSite, maskAddress } from './pageAddress.ts'
+import { isOtherSite, maskAddress, maskPageView } from './pageAddress.ts'
 
 // A browser on another host than the test page's: it refuses a cookie for a suffix many sites share.
 function refuseCookiesFor(suffix: RegExp): void {
@@ -47,4 +47,24 @@ test('a mask leaves the address of another site as it is', () => {
   const masked = maskAddress(address, () => '/', 'www.shop.co.uk')
 
   expect(masked).toBe(address)
+})
+
+test('a relative address of a page view is read against the page the call was made on', () => {
+  const view = {
+    url: '?step=2',
+    path: '/invitations/t0ken',
+    referrer: `//${location.host}/invitations/t0ken`,
+  }
+
+  const masked = maskPageView(
+    view,
+    (url) => url.pathname.replace('t0ken', ':token'),
+    `${location.origin}/invitations/t0ken`,
+  )
+
+  expect(masked).toEqual({
+    url: '/invitations/:token?step=2',
+    path: '/invitations/:token',
+    referrer: `//${location.host}/invitations/:token`,
+  })
 })

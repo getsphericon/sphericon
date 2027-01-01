@@ -65,7 +65,9 @@ test('a form shown on a masked page reports and submits the masked addresses', a
   }
   await expect.poll(() => submitted).toEqual([expect.objectContaining({ context })])
   expect(observed).toContainEqual(expect.objectContaining({ kind: 'shown', context }))
-  expect(JSON.stringify([observed, submitted])).not.toMatch(/t0ken|0ther/)
-  expect(JSON.stringify(localStorage)).not.toMatch(/t0ken|0ther/)
+  const requested = JSON.stringify([observed, submitted])
+  const stored = JSON.stringify(localStorage)
+  expect(requested).not.toMatch(/t0ken|0ther/)
+  expect(stored).not.toMatch(/t0ken|0ther/)
   setTrackerConsent('denied')
 })

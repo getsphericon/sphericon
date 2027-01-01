@@ -76,47 +76,73 @@ export function maskAddress(
     return address
   }
   const url = parse(address)
-  if (!url?.host || isOtherSite(url.href, host)) {
+  if (!url?.host) {
+    return address
+  }
+  const otherSite = isOtherSite(url.href, host)
+  if (otherSite) {
     return address
   }
   url.pathname = maskedPath(url, maskPath)
   return url.href
 }
 
-// An address the site's code gives may be relative, and is given back as it came: relative or whole.
-function maskGiven(given: string, whole: URL | undefined, maskPath: MaskPath): string {
-  if (!given || !whole) {
-    return given
+// The masked form of an address, and nothing when masking leaves it as it is.
+function changed(whole: URL | undefined, maskPath: MaskPath): URL | undefined {
+  if (!whole) {
+    return undefined
   }
   const masked = maskAddress(whole.href, maskPath)
-  if (masked === whole.href) {
-    return given
-  }
-  if (parse(given)) {
-    return masked
-  }
-  const { pathname, search, hash } = new URL(masked)
+  return masked === whole.href ? undefined : new URL(masked)
+}
+
+function fromRoot({ pathname, search, hash }: URL): string {
   return `${pathname}${search}${hash}`
 }
 
-/** What the site's code says of a `page.view`, with its three addresses masked. */
+// An address the site's code gives may be relative, and is given back as it came: whole, naming its host
+// without a scheme, or from the root of the site.
+function maskReference(given: string, base: string, maskPath: MaskPath): string {
+  const masked = given ? changed(parse(given, base), maskPath) : undefined
+  if (!masked) {
+    return given
+  }
+  if (parse(given)) {
+    return masked.href
+  }
+  return given.startsWith('//') ? `//${masked.host}${fromRoot(masked)}` : fromRoot(masked)
+}
+
+// A path is one from the root of the page's site, also when it begins with `//`, which elsewhere names a
+// host, or with no slash at all.
+function maskGivenPath(given: string, origin: string, maskPath: MaskPath): string {
+  if (!given) {
+    return given
+  }
+  const whole = parse(given)
+  const slash = given.startsWith('/') ? '' : '/'
+  const masked = changed(whole ?? parse(`${origin}${slash}${given}`), maskPath)
+  if (!masked) {
+    return given
+  }
+  return whole ? masked.href : fromRoot(masked)
+}
+
+/** What the site's code says of a `page.view`, with its three addresses masked. A relative one is read
+ * against `madeOn`, the address of the page the call was made on. */
 export function maskPageView<View extends { url: string; path: string; referrer: string }>(
   view: View,
   maskPath: MaskPath | undefined,
+  madeOn: string,
 ): View {
   if (!maskPath) {
     return view
   }
-  const { url, path, referrer } = view
-  const page = parse(url, location.href) ?? new URL(location.href)
-  // A path is one from the root of the page's site, also when it begins with `//`, which elsewhere names
-  // a host, or with no slash at all.
-  const wholePath =
-    !path || parse(path) ? path : `${page.origin}${path.startsWith('/') ? '' : '/'}${path}`
+  const page = parse(view.url, madeOn) ?? new URL(madeOn)
   return {
     ...view,
-    url: maskGiven(url, page, maskPath),
-    path: maskGiven(path, parse(wholePath), maskPath),
-    referrer: maskGiven(referrer, parse(referrer, page.href), maskPath),
+    url: maskReference(view.url, madeOn, maskPath),
+    path: maskGivenPath(view.path, page.origin, maskPath),
+    referrer: maskReference(view.referrer, page.href, maskPath),
   }
 }
