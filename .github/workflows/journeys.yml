@@ -1,0 +1,94 @@
+name: Journeys
+
+# The journeys of a person through the running app in a real browser (journeys/AGENTS.md). They run on main after a
+# change to the app, and on a pull request only for a change to themselves, as test-e2e does (ci.yml). A workflow
+# apart from CI while they are new: a red journey does not hold a merge or a release.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'e2e/**'
+      - 'sdks/**'
+      - 'charts/**'
+      - 'packaging/**'
+  pull_request:
+    paths:
+      - 'journeys/**'
+      - '.github/workflows/journeys.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # As in ci.yml: no easement here, and the job installs the dependencies in a step of its own.
+  MISE_DISABLE_TOOLS: go:github.com/scip-code/scip-go/cmd/scip-go,npm:@sourcegraph/scip-typescript
+  MISE_DEPS_AUTO: 'false'
+  MISE_SKILLS_FETCH: 'false'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # On main a run ends, and GitHub keeps only the newest of those that wait.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  journeys:
+    # Not in the Playwright image, as test-frontend is: Postgres refuses to run as its root user.
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+        with:
+          cache_save: false
+
+      # The caches the end-to-end job keeps on main hold the same server.
+      - name: Cache Go
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
+        with:
+          name: test-e2e
+          save: never
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium
+        run: pnpm exec playwright install chromium
+
+      # The only checkout is the primary one, whose Caddy listens on 443 and 80: reserved for root on Linux, and
+      # 443 was once taken on a runner. The way out is check-dev-ports.ts's: the same daemon on another port.
+      - name: Move Caddy to an unprivileged port
+        run: |
+          sed -n '/^\[daemons\.caddy\]$/,/^$/ { s/^port = .*/port = 8443/; p; }' .mise.toml > .mise.local.toml
+          cat .mise.local.toml
+
+      - name: Start the dev stack
+        run: mise run dev
+
+      - name: Run the journeys
+        run: mise run test:journeys
+
+      - name: Print the stack's logs
+        if: failure()
+        shell: bash
+        run: mise daemons logs --group stack | tail -300
+
+      - name: Upload the traces
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: journeys-traces
+          path: tmp/journeys/
+          retention-days: 7
+          if-no-files-found: ignore
