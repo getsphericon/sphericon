@@ -30,7 +30,7 @@ Postgres once the Event tests are sets.
   receives the sets and evaluates the whole Condition with each such test read from its set. The core compiler stays
   the only compiler of a Condition's tree; the store compiles only the Event and Order tests, and both are checked
   against the same cases.
-- **Postgres stays the source of truth.** Every Event stays in Postgres (ADR 0215 holds). Whether a
+- **Postgres stays the source of truth.** Every Event the app keeps (ADR 0215) is there. Whether a
   Contact may be sent to is decided there, at the send, as today.
 - **DuckDB, one file per Workspace, in a process of its own.** The store runs as its own process,
   built as its own image (DuckDB needs cgo; the main binary stays static), with one DuckDB instance

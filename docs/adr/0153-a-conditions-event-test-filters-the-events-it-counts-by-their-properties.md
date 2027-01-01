@@ -16,7 +16,7 @@ part of segmenting in marketing platforms.
 
 Events carry two kinds of data. A customer's Event has free properties with no declared type (ADR
 0054). A System event about a message also carries typed references: the Broadcast or Automation that
-sent it and, for a click, the link. No Event is deleted by age (ADR 0215), so a
+sent it and, for a click, the link. No Event of a Contact is deleted by age (ADR 0215), so a
 count with no window reads the whole history.
 
 ## Decisions

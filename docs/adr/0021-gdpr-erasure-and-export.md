@@ -8,7 +8,7 @@ Workspaces sending to the EU need Art. 17 erasure and Art. 15/20 export. Competi
 anonymizes reports, Klaviyo keeps a contact-info record, Customer.io suppresses hashed identifiers,
 Segment propagates asynchronously); we pick the smallest mechanism consistent with ADR 0001 and the
 Event model. Both are **core** (table-stakes for EU senders); data residency
-is a separate backlog item. No Event is deleted by age (ADR 0215); this ADR adds the per-person path.
+is a separate backlog item. How long facts are kept is ADR 0215; this ADR adds the per-person path.
 
 ## Decisions
 
@@ -27,7 +27,7 @@ is a separate backlog item. No Event is deleted by age (ADR 0215); this ADR adds
   held" is a valid result, so it answers with zeros rather than a 404. It counts for a number what it counts for an
   address: the Contact, the Events, the delivery records and the unsettled Business event deliveries; a Captured message
   is of email alone. It informs and decides nothing: Erase is offered whatever it found.
-- **Events: an exception to append-only, and to "facts are never deleted" (ADR 0215).** Customer-tracked Events of
+- **Events: an exception to append-only, and to "facts are kept" (ADR 0215).** Customer-tracked Events of
   the person are deleted. A System event the figures count is anonymized in place: it loses the Contact, the
   Visitor, the address, the number, the subject id, its source id and its properties, except the few non-personal
   ones the rates are computed from, such as `sendingDomain` and `bounceKind`. Deliveries, engagement, opt-outs,

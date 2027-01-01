@@ -6,7 +6,8 @@ build: [2879, 2881]
 
 ## Context
 
-Facts are never deleted by age ([[0215-facts-are-never-deleted-by-age]]), and an Erasure takes one Contact
+Facts about a Contact are never deleted by age
+([[0215-facts-are-kept-and-a-visitor-nobody-identified-is-forgotten]]), and an Erasure takes one Contact
 ([[0021-gdpr-erasure-and-export]]). A Workspace that must not keep people it lost touch with years ago needs a way
 to let them go. The law asks for a justified period and a means of deletion; it names no schedule.
 

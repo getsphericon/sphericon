@@ -4,7 +4,7 @@ build: [3368, 3369, 3370, 4001]
 
 # A Business event delivery is a receipt once it is settled
 
-Builds on [[0215-facts-are-never-deleted-by-age]] and
+Builds on [[0215-facts-are-kept-and-a-visitor-nobody-identified-is-forgotten]] and
 [[0294-direct-business-events-and-imports-share-a-connection]] (the life of a delivered order, a paused
 Connection and the recovery of a failed one).
 

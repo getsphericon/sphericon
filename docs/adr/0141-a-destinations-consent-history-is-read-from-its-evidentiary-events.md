@@ -8,7 +8,7 @@ A Workspace asked by a regulator or by a person "what consent do you hold, and d
 opt-out?" has the facts but no place that shows them together. Consent facts are keyed by
 Destination: a Confirmation with its provenance and evidence, an Unsubscribe with its scope and
 provenance, a Suppression, an Engagement tracking consent (ADR 0120). Each rests on a System
-event, and no Event is deleted by age (ADR 0215). One Contact's Data export already carries them all as
+event, and none of them is deleted by age (ADR 0215). One Contact's Data export already carries them all as
 JSON (ADR 0021). An Erasure deletes the consent proof of a person who is gone (its
 `<channel>.confirmed` Events) and keeps what refuses: Unsubscribes, active Suppressions and an Engagement tracking
 `denied`. A User's Consent record is about legal documents, not a Contact.

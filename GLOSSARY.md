@@ -133,7 +133,8 @@ _Avoid_: Label, list, group, category
 **Visitor**:
 An anonymous device/browser identity — a `visitor_id` cookie, unique per workspace, or the
 `anonymousId` a customer data platform sends through an **Event source**, unique per Event source.
-Resolves to a Contact once Identify establishes who it is; before that it may belong to no Contact.
+Resolves to a Contact once Identify establishes who it is; before that it may belong to no Contact,
+and then its **Retention** is the period the Workspace sets.
 One Contact owns many Visitors (the same person across devices). The tracker makes one only once it
 has **Tracker consent**; an Event source's Visitor rests on the consent its platform checked. The same
 text in two namespaces (`tracker`, `segment`, `rudderstack`) is two Visitors, so every surface that
@@ -406,16 +407,17 @@ its attributes, Tags, Visitors, Events, opt-outs and delivery metadata, and the 
 _Avoid_: Backup, dump, contact export (that is the **CSV export**)
 
 **Retention**:
-How long a row is kept before it is deleted by age. Facts have none: an Event, an Outbound message,
-a Skipped entry, a Firing or a Suppression is never deleted by age, so a Segment condition, a
-Trigger and every report read the whole history. An Erasure deletes or anonymises what names its
+How long a row is kept before it is deleted by age. Facts about a Contact have none: an Event, an Outbound
+message, a Skipped entry, a Firing or a Suppression is never deleted by age, so a Segment condition and a
+Trigger read a Contact's whole history. A **Visitor** with no Contact is deleted with its Events once it was
+last seen longer ago than the period the Workspace sets, 13 months by default. An Erasure deletes or anonymises what names its
 Contact, a refusal of engagement tracking deletes the Contact's past opens and clicks, and the
 deletion of a Workspace removes its rows. With the
 Enterprise feature a Workspace sets how long its **Audit log** keeps an Audit entry, which is
 otherwise never deleted. Working rows that record no fact end by age (an unverified User, a Test
 inbox's Captured messages, a receipt of a redelivered fact).
 _Avoid_: TTL, expiry (a Site message's **Expiry** ends it and deletes nothing), purge, archive,
-analytical or evidentiary Event (every Event is kept)
+analytical or evidentiary Event (the person decides how long an Event is kept, not its kind)
 
 **Condition**:
 A tree of tests (a combinator over nested groups) on a Contact's fields, custom fields, Tags, first and
@@ -1567,9 +1569,8 @@ kept, so what refers to it still shows its name and reports still count it. It i
 except a Workspace within its window. A row in **Live use** cannot be discarded. A kind nothing can
 refer to (a Brand kit, a Webhook endpoint, a Membership, an Invitation) is deleted
 outright, and so is a Tag unless it is in **Definition use**. Fact rows (Events, Outbound
-messages, Audit entries, Suppressions) are neither discarded nor deleted by age: only an erasure (of a
-Contact or a Workspace), a refusal of engagement tracking and the Audit log's **Retention** act on
-them.
+messages, Audit entries, Suppressions) are not discarded: only an erasure (of a Contact or a Workspace), a
+refusal of engagement tracking and **Retention** act on them.
 _Avoid_: Archive, soft delete, trash, tombstone (a tombstone is what a removed row leaves: the row an
 erased Workspace leaves, a **User tombstone**)
 

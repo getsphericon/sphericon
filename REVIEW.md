@@ -141,9 +141,9 @@ or `AGENTS.md`.
    2. Configuration that history or live work depends on (Segment, Integration, Sending domain,
       Automation, Broadcast) is never removed while something live uses it, and is otherwise archived or
       discarded, by its kind (ADR 0100); such a row takes no part in new work.
-   3. Facts (Event, Outbound message, Audit entry, Suppression) are never discarded and never
-      deleted by age (ADR 0215). Only an Erasure (of a Contact, or of a Workspace once its deletion
-      window ends), a refusal of Engagement tracking, whose reach-back deletes the opens and clicks
+   3. Facts (Event, Outbound message, Audit entry, Suppression) are never discarded, and those about a
+      Contact are never deleted by age (ADR 0215). Only an Erasure (of a Contact, or of a Workspace once its
+      deletion window ends), the deletion of a Visitor nobody identified after the period the Workspace sets, a refusal of Engagement tracking, whose reach-back deletes the opens and clicks
       recorded of the Destination's earlier messages (ADR 0120), and an Edition's Audit log
       retention remove them.
 
