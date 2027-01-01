@@ -27402,7 +27402,7 @@
       "delete": {
         "operationId": "SendingDomains_delete",
         "summary": "Delete a Sending domain",
-        "description": "Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it.",
+        "description": "Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it, or a live On-site form sends the confirmation email from it.",
         "parameters": [
           {
             "name": "sendingDomainId",

@@ -27181,7 +27181,7 @@
       },
       "delete": {
         "operationId": "SiteSendingDomains_delete",
-        "description": "Delete a sending domain for good: it leaves the list and is never restored; what it sent keeps its history.\nRefused with 409 while a scheduled or sending broadcast or an active automation sends from it. Owners and admins only.",
+        "description": "Delete a sending domain for good: it leaves the list and is never restored; what it sent keeps its history.\nRefused with 409 while a scheduled or sending broadcast or an active automation sends from it, or a live on-site form sends the confirmation email from it. Owners and admins only.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SendingDomainResourceKey.workspaceId"

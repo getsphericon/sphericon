@@ -2611,7 +2611,7 @@ type Invoker interface {
 	//
 	// Delete a sending domain for good: it leaves the list and is never restored; what it sent keeps its
 	// history. Refused with 409 while a scheduled or sending broadcast or an active automation sends from
-	// it. Owners and admins only.
+	// it, or a live on-site form sends the confirmation email from it. Owners and admins only.
 	//
 	// DELETE /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 	SiteSendingDomainsDelete(ctx context.Context, params SiteSendingDomainsDeleteParams, options ...RequestOption) error
@@ -66753,7 +66753,7 @@ func (c *Client) sendSiteSendingDomainsCreate(ctx context.Context, request *Crea
 //
 // Delete a sending domain for good: it leaves the list and is never restored; what it sent keeps its
 // history. Refused with 409 while a scheduled or sending broadcast or an active automation sends from
-// it. Owners and admins only.
+// it, or a live on-site form sends the confirmation email from it. Owners and admins only.
 //
 // DELETE /workspaces/{workspaceId}/sending-domains/{sendingDomainId}
 func (c *Client) SiteSendingDomainsDelete(ctx context.Context, params SiteSendingDomainsDeleteParams, options ...RequestOption) error {

@@ -1,6 +1,7 @@
 // Package sendingdomaindeletion is the use case that deletes a Sending domain (ADR 0102, ADR
 // 0049). A Sending domain is in Live use while a Broadcast or an Automation above the
-// sendingdomains module will still send email from an address on it (ADR 0099); deleting it runs
+// sendingdomains module will still send email from an address on it (ADR 0099), or a live On-site form
+// sends the confirmation email from one (ADR 0428); deleting it runs
 // the Removal check (internal/domain/orchestration/removalcheck), which refuses with a
 // *liveuse.Error naming the work if any sends from it. The rest is the module's unchecked removal,
 // sendingdomainsunchecked.Module, which only a use case may import (ADR 0110) and which keeps every
@@ -38,7 +39,8 @@ func New(bus *events.Bus, check *removalcheck.Module, now func() time.Time) *Use
 // a From address, not an id: a scheduled or sending Broadcast, the live version of an active
 // Automation or a version an unfinished Enrollment stands on uses the domain of the From its email
 // goes out with, its own or, without one, the From of the Integration it goes through (an
-// Automation step carries none). A sent or failed Broadcast is history and does not block. Deleting
+// Automation step carries none). A live On-site form that asks for an email uses the domain of the
+// confirmation email while marketing email goes only to a Verified address. A sent or failed Broadcast is history and does not block. Deleting
 // a deleted domain changes nothing; an unknown id is sendingdomains.ErrNotFound. The read, the
 // check and the discard hold the Workspace's lock (ADR 0099), so no work becomes live between them.
 func (u *UseCase) Delete(ctx context.Context, s *ent.Scoped, id int64) error {

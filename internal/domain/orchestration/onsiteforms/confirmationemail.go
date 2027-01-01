@@ -16,8 +16,9 @@ import (
 // While marketing email goes only to a Verified address, a live form that asks for an email sends the
 // confirmation email, so the Workspace has that email set up, on a Sending domain that is verified now (ADR
 // 0428): from any other the send is held. A Publish and the switch of the rule each refuse to break this, both
-// under the Workspace lock. A confirmation email once set up is changed and never cleared; its Sending domain
-// can still be deleted or lose its verification under a live form, and Needs attention shows the held sends.
+// under the Workspace lock. A confirmation email once set up is changed and never cleared, and its Sending
+// domain is not deleted under such a form (the Removal check). The domain can still lose its verification, and
+// Needs attention shows the held sends.
 var (
 	// ErrConfirmationEmailRequired refuses to publish a form that asks for an email.
 	ErrConfirmationEmailRequired = validation.Conflict("onsiteforms: a form that asks for an email needs the confirmation email",
@@ -87,26 +88,43 @@ func (*Module) CheckVerifiedAddressRule(ctx context.Context, l *ent.WorkspaceLoc
 	if err != nil || sender.verified {
 		return err
 	}
-	versions, err := liveVersions(l.Scope()).Select(onsiteformversion.FieldOnsiteFormID, onsiteformversion.FieldContent).
-		WithOnsiteForm(func(q *ent.OnsiteFormQuery) { q.Select(onsiteform.FieldName) }).
-		Order(onsiteformversion.ByOnsiteFormID()).All(ctx)
-	if err != nil {
+	forms, err := NewLiveForms().AskingForEmail(ctx, l)
+	if err != nil || len(forms) == 0 {
 		return err
 	}
+	form := forms[0].Name
+	if !sender.setUp {
+		return ErrLiveFormAsksForEmail.Args(map[string]any{"Form": form})
+	}
+	return ErrLiveFormDomainNotVerified.Args(map[string]any{"Form": form, "Domain": sender.domain})
+}
+
+// LiveForms reads the live forms for the checks of what they depend on.
+type LiveForms struct{}
+
+// NewLiveForms builds the reader.
+func NewLiveForms() *LiveForms { return &LiveForms{} }
+
+// AskingForEmail returns the Workspace's live forms that ask for an email, in id order, each with its id and
+// name.
+func (*LiveForms) AskingForEmail(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.OnsiteForm, error) {
+	versions, err := liveVersions(l.Scope()).Select(onsiteformversion.FieldOnsiteFormID, onsiteformversion.FieldContent).
+		WithOnsiteForm(func(q *ent.OnsiteFormQuery) { q.Select(onsiteform.FieldID, onsiteform.FieldName) }).
+		Order(onsiteformversion.ByOnsiteFormID()).All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var forms []*ent.OnsiteForm
 	for _, version := range versions {
 		answers, err := version.Content.Answers()
 		if err != nil {
-			return err
+			return nil, err
 		}
 		if answers.Email {
-			form := version.Edges.OnsiteForm.Name
-			if !sender.setUp {
-				return ErrLiveFormAsksForEmail.Args(map[string]any{"Form": form})
-			}
-			return ErrLiveFormDomainNotVerified.Args(map[string]any{"Form": form, "Domain": sender.domain})
+			forms = append(forms, version.Edges.OnsiteForm)
 		}
 	}
-	return nil
+	return forms, nil
 }
 
 // AfterSubmit is what follows a submit of a version that asks for an email (ADR 0428).

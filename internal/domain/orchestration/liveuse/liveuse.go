@@ -40,7 +40,8 @@ const (
 	// Enrollment stands for the active Enrollments of an Automation: one User naming the
 	// Automation, with their Count.
 	Enrollment Kind = "enrollment"
-	// OnsiteForm is an On-site form whose published version pins a Segment version that names the row.
+	// OnsiteForm is an On-site form whose published version pins a Segment version that names the row,
+	// or a live one whose confirmation email goes out from the Sending domain (ADR 0428).
 	OnsiteForm Kind = "onsiteForm"
 	// AdAudience is an Ad audience whose pinned Segment version names the row (ADR 0402).
 	AdAudience Kind = "adAudience"

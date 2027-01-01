@@ -5,7 +5,8 @@
 // (ADR 0156), so it is not cleared while that work is live. A Tag and a Custom field are held through Definition use (a Segment's Condition or the version a
 // running Contact erasure of it pinned, the live version or the draft of a kept Automation or Rule,
 // the Segment version an armed Broadcast pinned), an
-// Integration and a Sending domain through Live use (the work that will still send through them).
+// Integration and a Sending domain through Live use (the work that will still send through them, a live
+// On-site form's confirmation email included).
 //
 // It sits at the top of orchestration because the holders are the Segments below it and the
 // Broadcasts, Automations and Rules beside it, which the modules of the removed rows (tags,
@@ -191,8 +192,9 @@ func (m *Module) Integration(ctx context.Context, l *ent.WorkspaceLocked, id int
 // SendingDomain checks that no Live use sends email from an address on the domain (ADR 0099). A
 // domain is used through the domain of a From address, not an id: the From a send's email goes out
 // with, its own or, without one, the From of the Integration it goes through (an Automation step
-// carries none), by the resolution a send takes (integrations.Routes.Through, messaging.EffectiveFrom). It
-// returns nil, or a *liveuse.Error naming that work, Broadcasts first, then Automations.
+// carries none), by the resolution a send takes (integrations.Routes.Through, messaging.EffectiveFrom). A
+// live On-site form uses the domain of the confirmation email its submit sends (ADR 0428). It returns nil,
+// or a *liveuse.Error naming that work, Broadcasts first, then Automations, then On-site forms.
 func (m *Module) SendingDomain(ctx context.Context, l *ent.WorkspaceLocked, domain string) error {
 	sends, err := m.liveSends(ctx, l)
 	if err != nil {
@@ -219,7 +221,11 @@ func (m *Module) SendingDomain(ctx context.Context, l *ent.WorkspaceLocked, doma
 		case channels.SMS, channels.WhatsApp, channels.Telegram: // These sends do not use a sending domain.
 		}
 	}
-	return refusal(liveuse.SubjectSendingDomain, liveuse.SendUsers(onDomain))
+	forms, err := m.forms.ConfirmingFrom(ctx, l, domain)
+	if err != nil {
+		return err
+	}
+	return refusal(liveuse.SubjectSendingDomain, slices.Concat(liveuse.SendUsers(onDomain), liveuse.OnsiteForms(forms)))
 }
 
 // fromOf is the From the Integration sends a message that names none with: the default of the sender

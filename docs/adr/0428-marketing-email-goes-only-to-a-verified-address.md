@@ -95,7 +95,8 @@ email address before subscribing them", and Spamhaus and M3AAWG hold confirmed o
   nothing.
 - **A form that asks for an email sends the confirmation email** while the switch is on, to a known address too, so its answer says
   nothing about the address. It is not published, and the switch is not turned on over a live one, until the Workspace has set
-  that email up, on a Sending domain that is verified now: from any other it would be held. The switch itself does not need it: a customer who verifies on their own site never sends one.
+  that email up, on a Sending domain that is verified now: from any other it would be held. That Sending domain is in Live use ([[0099-live-use-is-what-will-still-send-and-upkeep-skips-a-deleted-row]]) while
+  such a form is live and the switch is on, so deleting it is refused, naming the form. The switch itself does not need it: a customer who verifies on their own site never sends one.
 - **The success step has a "check your inbox" block**, whose text the author writes. It shows only while the switch
   is on, so a published form stays true when the switch changes, and it depends on nothing about the address.
 - **A `saas` Instance always asks for the Consent statement** before marketing email is armed. Before, a required Confirmation stood for it; a

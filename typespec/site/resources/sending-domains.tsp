@@ -80,7 +80,7 @@ interface SiteSendingDomains {
 
   /**
    * Delete a sending domain for good: it leaves the list and is never restored; what it sent keeps its history.
-   * Refused with 409 while a scheduled or sending broadcast or an active automation sends from it. Owners and admins only.
+   * Refused with 409 while a scheduled or sending broadcast or an active automation sends from it, or a live on-site form sends the confirmation email from it. Owners and admins only.
    */
   @deletesResource(SendingDomainResource)
   @delete
