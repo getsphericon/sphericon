@@ -665,3 +665,84 @@
   import_started_at: '{{hoursAgo 2}}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Relay: an idle stream of each kind, a running and a paused import, a finished one and a saved manual one.
+- id: 4830000
+  workspace_id: 4830000
+  connection_id: 4830001
+  stream_id: people
+  display_name: People
+  settings: '{"Mode":"all","SyncMode":"backfill","Parameters":{"group":"members"}}'
+  import_state: idle
+  progress: '{}'
+  revision: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830001
+  workspace_id: 4830000
+  connection_id: 4830001
+  stream_id: history
+  display_name: History
+  settings: '{"Mode":"all","SyncMode":"backfill","Parameters":{}}'
+  import_state: idle
+  progress: '{}'
+  revision: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830002
+  workspace_id: 4830000
+  connection_id: 4830001
+  stream_id: orders
+  display_name: Orders
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: idle
+  progress: '{}'
+  revision: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830003
+  workspace_id: 4830000
+  connection_id: 4830003
+  stream_id: history
+  display_name: History
+  settings: '{"Mode":"all","SyncMode":"backfill","Parameters":{}}'
+  import_state: in_progress
+  progress: '{}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830004
+  workspace_id: 4830000
+  connection_id: 4830004
+  stream_id: history
+  display_name: History
+  settings: '{"Mode":"all","SyncMode":"backfill","Parameters":{}}'
+  import_state: paused
+  progress: '{}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830005
+  workspace_id: 4830000
+  connection_id: 4830005
+  stream_id: people
+  display_name: People
+  settings: '{"Mode":"all","SyncMode":"backfill","Parameters":{"group":"members"}}'
+  import_state: complete
+  progress: '{"Created":1,"Updated":2}'
+  revision: 1
+  import_started_at: '{{hoursAgo 2}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830006
+  workspace_id: 4830000
+  connection_id: 4830006
+  stream_id: people
+  display_name: People
+  settings: '{"Mode":"manual","SyncMode":"backfill","Parameters":{"group":"members"},"Fields":["email"]}'
+  import_state: idle
+  progress: '{}'
+  revision: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

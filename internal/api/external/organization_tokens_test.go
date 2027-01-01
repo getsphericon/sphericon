@@ -25,8 +25,6 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
-	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
@@ -35,37 +33,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	role "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
-	orgrole "github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
-
-const (
-	workspacesRead  = string(siteapi.OrganizationTokenScopeWorkspacesRead)
-	workspacesWrite = string(siteapi.OrganizationTokenScopeWorkspacesWrite)
-)
-
-// mintOrganizationToken makes the Organization token of the Organization Owner ownerID.
-func mintOrganizationToken(t *testing.T, env *testhelper.TestEnv, ownerID, organizationID int64, in organizationtokens.Input) organizationtokens.Minted {
-	t.Helper()
-	owner := organizations.Caller{
-		OrganizationID: organizationID, UserID: ownerID, Role: orgrole.Owner,
-		Actor: events.SessionActor(ownerID, "Owner"),
-	}
-	// test writes: a credential minted by the test itself
-	minted, err := testhelper.Module[*organizationtokens.Module](env).Mint(t.Context(), owner, in)
-	require.NoError(t, err)
-	return minted
-}
-
-// acmeToken is the secret of an Organization token of Acme's Organization made by the Owner email.
-func acmeToken(t *testing.T, env *testhelper.TestEnv, email string, scopes ...string) string {
-	t.Helper()
-	address, err := emailaddress.Parse(email)
-	require.NoError(t, err)
-	ownerID := env.Unscoped.User.Query().Where(user.EmailEqualFold(address)).OnlyIDX(t.Context())
-	return mintOrganizationToken(t, env, ownerID, fixtures.AcmeOrganizationID, organizationtokens.Input{Name: "provisioning", Scopes: scopes}).Value
-}
 
 // peopleDeskBearer is a client bearing the Organization token of PeopleDesk's Organization that has the
 // fixture prefix and secret.

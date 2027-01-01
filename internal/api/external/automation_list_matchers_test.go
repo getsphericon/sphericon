@@ -23,18 +23,16 @@ func TestExternalAutomationKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.
 	exit := testhelper.ExternalExitMatcher("order.cancelled", filter)
 	paid := testhelper.ExternalMatcher("order.paid", filter)
 
+	// The answer is the Automation read back from storage.
 	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
 		Name: "Purchase matchers", Trigger: testhelper.ExternalTrigger("order.placed"),
 		ExitEvents: []externalapi.AutomationExitMatcherInput{exit},
 		GoalEvent:  externalapi.NewOptNilEventMatcherInput(paid),
 		Steps:      externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(wait)),
 	}, externalapi.AutomationsCreateParams{})
-	require.NoError(t, err)
-
-	got, err := c.AutomationsGet(ctx, externalapi.AutomationsGetParams{AutomationID: created.Response.ID})
 
 	require.NoError(t, err)
-	draft := got.Response.Draft.Value
+	draft := created.Response.Draft.Value
 	exits := testhelper.JSONOfEach(t, draft.ExitEvents)
 	goal := testhelper.JSONOf(t, &draft.GoalEvent)
 	types := stepTypes(draft.Steps.Steps)
@@ -47,4 +45,5 @@ func TestExternalAutomationKeepsListFiltersOnExitGoalAndWaitMatchers(t *testing.
 	assert.JSONEq(t, wantExits, exits)
 	assert.JSONEq(t, wantGoal, goal)
 	assert.JSONEq(t, wantAwaited, awaited)
+	assertStoredAutomation(t, env, &created.Response, "Purchase matchers")
 }

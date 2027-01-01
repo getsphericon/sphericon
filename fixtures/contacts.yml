@@ -9685,3 +9685,39 @@
   workspace_id: 4810000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4830000 # fixture: ContactRelayVera
+  source: manual
+  revision: 1
+  email: vera@relay.test
+  workspace_id: 4830000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Relay: the two customers of testhelper.ImportStore that had opted out or bounced.
+- id: 4830001
+  source: manual
+  revision: 1
+  email: scarlett.sql@codebasics.dev
+  workspace_id: 4830000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830002
+  source: manual
+  revision: 1
+  email: ethan.data@codebasics.dev
+  workspace_id: 4830000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830003
+  source: manual
+  revision: 1
+  email: alice@example.com
+  workspace_id: 4830000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830004 # fixture: ContactRelayKept
+  source: manual
+  revision: 1
+  email: kept.contact@relay.test
+  workspace_id: 4830003
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

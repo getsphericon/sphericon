@@ -33,20 +33,35 @@ func (a storedAudit) List(_ context.Context, _ *ent.Scoped, _ events.AuditFilter
 	return pagination.NewPage([]*ent.AuditEntry{a.entry}, p, 1), nil
 }
 
-func TestTheAuditLogOfAnEditionIsReadByATokenWithTheStaffMasked(t *testing.T) {
+// editionWithAudit is the Instance of an Edition licensed for the Audit log, holding one entry of a
+// Staff member.
+func editionWithAudit(t *testing.T) *testhelper.TestEnv {
+	t.Helper()
 	entry := testhelper.Setup(t).Unscoped.AuditEntry.GetX(t.Context(), fixtures.InitechAuditStaffSuspendID)
-	env := testhelper.Setup(t, testhelper.WithEdition(func(i do.Injector) {
+	return testhelper.Setup(t, testhelper.WithEdition(func(i do.Injector) {
 		do.OverrideValue(i, app.EditionGrant{Licensed: true, Features: []instancestates.LicenseFeature{instancestates.LicenseAudit, instancestates.LicenseStaff}})
 		do.OverrideValue(i, app.EditionParts{Audit: storedAudit{entry: entry}})
 	}))
+}
 
-	_, refused := env.ExternalScoped(t, apitokens.ScopeContactsRead).AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{})
-	page, err := env.ExternalScoped(t, apitokens.ScopeAuditRead).AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{})
+func TestTheAuditLogOfAnEditionIsReadByATokenWithTheStaffMasked(t *testing.T) {
+	env := editionWithAudit(t)
+	auditor := env.ExternalScoped(t, apitokens.ScopeAuditRead)
 
-	testhelper.ExternalRefusal(t, refused, http.StatusForbidden, "a token without audit:read")
+	page, err := auditor.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{})
+
 	require.NoError(t, err)
 	got := page.Items[0]
 	assert.Equal(t, externalapi.AuditActor{Kind: externalapi.AuditActorKindStaff, ID: externalapi.NilString{Null: true}, Name: externalapi.NewNilString(events.StaffLabel)}, got.Actor)
 	assert.Equal(t, fixtures.InitechAuditStaffSuspendAction, string(got.Action))
 	assert.True(t, got.IP.Null, "no address")
+}
+
+func TestTheAuditLogOfAnEditionNeedsTheAuditReadScope(t *testing.T) {
+	env := editionWithAudit(t)
+	reader := env.ExternalScoped(t, apitokens.ScopeContactsRead)
+
+	_, err := reader.AuditEntriesList(t.Context(), externalapi.AuditEntriesListParams{})
+
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden, "a token without audit:read")
 }

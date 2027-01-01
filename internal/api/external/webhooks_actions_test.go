@@ -9,13 +9,16 @@ import (
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -37,162 +40,274 @@ func signatureOf(t *testing.T, secret string, body []byte, header http.Header) s
 	return signature
 }
 
-func TestExternalWebhookSecretRotationShowsTheNewSecretOnceAndSignsWithBothDuringTheOverlap(t *testing.T) {
-	ctx := t.Context()
-	var calls []http.Header
-	var bodies [][]byte
+// signedCall is what the receiver of signedReceiver got.
+type signedCall struct {
+	header http.Header
+	body   []byte
+}
+
+// signedReceiver is the application on a clock whose webhooks reach a receiver that keeps what it got
+// and answers status.
+func signedReceiver(t *testing.T, status int) (*testhelper.TestEnv, *testhelper.Clock, *[]signedCall) {
+	t.Helper()
+	calls := &[]signedCall{}
 	rcv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(r.Body)
 		if err != nil {
 			w.WriteHeader(http.StatusBadRequest)
 			return
 		}
-		calls = append(calls, r.Header.Clone())
-		bodies = append(bodies, body)
-		w.WriteHeader(http.StatusNoContent)
+		*calls = append(*calls, signedCall{r.Header.Clone(), body})
+		w.WriteHeader(status)
 	}))
 	t.Cleanup(rcv.Close)
 	// whole seconds: the contract carries timestamps to the second
 	clock := testhelper.NewClock(time.Now().Truncate(time.Second))
-	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(rcv.URL), testhelper.WithClock(clock.Now))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	// test writes: an endpoint whose first secret the receiver knows
-	endpoint, err := owner.SiteWebhooksCreate(ctx, &siteapi.CreateWebhookInput{URL: "https://example.com/rotation"}, siteapi.SiteWebhooksCreateParams{WorkspaceID: workspaceID})
+	return testhelper.Setup(t, testhelper.WithWebhookReceiver(rcv.URL), testhelper.WithClock(clock.Now)), clock, calls
+}
+
+// storedSecrets are the secrets an endpoint of Acme signs with, opened.
+func storedSecrets(t *testing.T, env *testhelper.TestEnv, id int64) []string {
+	t.Helper()
+	e, err := testhelper.Module[*webhookendpoints.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.AcmeID), id)
 	require.NoError(t, err)
-	params := externalapi.WebhookSecretRotationsCreateParams{WebhookID: externalapi.EntityID(endpoint.ID)}
-	test := externalapi.WebhooksCreateTestDeliveryParams{WebhookID: externalapi.EntityID(endpoint.ID)}
-	input := &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}
+	return []string{e.Secret, e.PreviousSecret}
+}
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksWrite).WebhookSecretRotationsCreate(ctx, params)
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
+func TestExternalWebhookSecretRotationShowsTheNewSecretOnceAndKeepsThePreviousForADay(t *testing.T) {
+	env, clock, _ := signedReceiver(t, http.StatusNoContent)
+	c := env.ExternalScoped(t, apitokens.ScopeWebhooksRotate)
+	params := externalapi.WebhookSecretRotationsCreateParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsID)}
+	before := storedSecrets(t, env, fixtures.WebhookCodebasicsID)
 	started := clock.Now()
-	// test writes: the rotation under test
-	rotation, err := env.ExternalScoped(t, apitokens.ScopeWebhooksRotate).WebhookSecretRotationsCreate(ctx, params)
+
+	rotation, err := c.WebhookSecretRotationsCreate(t.Context(), params)
+
 	require.NoError(t, err)
-	assert.NotEqual(t, endpoint.Secret, rotation.Secret)
+	assert.NotEqual(t, before[0], rotation.Secret)
 	assert.True(t, started.Equal(time.Time(rotation.StartedAt)))
 	assert.True(t, started.Add(24*time.Hour).Equal(time.Time(rotation.PreviousSecretExpiresAt)))
+	stored := storedSecrets(t, env, fixtures.WebhookCodebasicsID)
+	assert.Equal(t, []string{rotation.Secret, before[0]}, stored)
+}
 
-	tester := env.ExternalScoped(t, apitokens.ScopeWebhooksTest)
-	_, err = tester.WebhooksCreateTestDelivery(ctx, input, test)
-	require.NoError(t, err)
-	require.NotEmpty(t, calls)
-	overlapHeader, overlapBody := calls[len(calls)-1], bodies[len(bodies)-1]
-	overlapSignatures := strings.Fields(overlapHeader.Get(standardwebhooks.HeaderWebhookSignature))
-	wantBoth := []string{signatureOf(t, rotation.Secret, overlapBody, overlapHeader), signatureOf(t, endpoint.Secret, overlapBody, overlapHeader)}
-	assert.ElementsMatch(t, wantBoth, overlapSignatures, "both secrets sign during the overlap, in one header")
+func TestExternalWebhookSecretRotationIsRefused(t *testing.T) {
+	for name, tc := range map[string]struct {
+		scope    apitokens.Scope
+		endpoint int64
+		status   int
+	}{
+		"without the rotate scope":       {apitokens.ScopeWebhooksWrite, fixtures.WebhookAcmeFailingID, http.StatusForbidden},
+		"during the overlap of the last": {apitokens.ScopeWebhooksRotate, fixtures.WebhookAcmeFailingID, http.StatusConflict},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env, _, _ := signedReceiver(t, http.StatusNoContent)
+			c := env.ExternalScoped(t, tc.scope)
+			params := externalapi.WebhookSecretRotationsCreateParams{WebhookID: entityIDString(tc.endpoint)}
+			before := storedSecrets(t, env, tc.endpoint)
 
-	clock.Advance(time.Hour)
-	// test writes: a second rotation during the overlap is refused, which is what is under test
-	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRotate).WebhookSecretRotationsCreate(ctx, params)
-	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+			_, err := c.WebhookSecretRotationsCreate(t.Context(), params)
 
-	shown, err := owner.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams{WorkspaceID: workspaceID, WebhookID: endpoint.ID})
-	require.NoError(t, err)
-	assert.Equal(t, rotation.Secret, shown.Secret, "the frontend keeps showing the current secret")
+			testhelper.ExternalRefusal(t, err, tc.status)
+			stored := storedSecrets(t, env, tc.endpoint)
+			assert.Equal(t, before, stored)
+		})
+	}
+}
 
-	clock.Set(started.Add(24 * time.Hour))
-	_, err = tester.WebhooksCreateTestDelivery(ctx, input, test)
-	require.NoError(t, err)
-	afterHeader, afterBody := calls[len(calls)-1], bodies[len(bodies)-1]
-	afterSignatures := strings.Fields(afterHeader.Get(standardwebhooks.HeaderWebhookSignature))
-	wantNew := []string{signatureOf(t, rotation.Secret, afterBody, afterHeader)}
-	assert.Equal(t, wantNew, afterSignatures, "only the new secret signs after the overlap")
+func TestExternalWebhookSecretRotationOfAnotherWorkspacesEndpointIsNotFound(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeWebhooksRotate)
+	before := env.Unscoped.WebhookEndpoint.GetX(t.Context(), fixtures.WebhookGlobexID)
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksRotate).WebhookSecretRotationsCreate(ctx, externalapi.WebhookSecretRotationsCreateParams{WebhookID: entityIDString(fixtures.WebhookGlobexID)})
+	_, err := c.WebhookSecretRotationsCreate(t.Context(), externalapi.WebhookSecretRotationsCreateParams{WebhookID: entityIDString(fixtures.WebhookGlobexID)})
+
 	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	after := env.Unscoped.WebhookEndpoint.GetX(t.Context(), fixtures.WebhookGlobexID)
+	assert.Equal(t, before.SecretEncrypted, after.SecretEncrypted)
 }
 
+// Both secrets sign during the overlap, in one header, and only the current one after it.
+func TestExternalWebhookSignsWithThePreviousSecretDuringTheOverlapAlone(t *testing.T) {
+	for name, tc := range map[string]struct {
+		later time.Duration
+		live  int // of the current and the previous secret, in that order
+	}{
+		"during the overlap": {0, 2},
+		"after it":           {48 * time.Hour, 1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env, clock, calls := signedReceiver(t, http.StatusNoContent)
+			// WebhookAcmeFailing is in the overlap of a Key rotation (fixtures)
+			secrets := storedSecrets(t, env, fixtures.WebhookAcmeFailingID)
+			require.NotContains(t, secrets, "")
+			clock.Advance(tc.later)
+			tester := env.ExternalScoped(t, apitokens.ScopeWebhooksTest)
+			form := &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}
+
+			_, err := tester.WebhooksCreateTestDelivery(t.Context(), form, externalapi.WebhooksCreateTestDeliveryParams{WebhookID: entityIDString(fixtures.WebhookAcmeFailingID)})
+
+			require.NoError(t, err)
+			require.NotEmpty(t, *calls)
+			sent := (*calls)[len(*calls)-1]
+			signatures := strings.Fields(sent.header.Get(standardwebhooks.HeaderWebhookSignature))
+			want := lo.Map(secrets[:tc.live], func(secret string, _ int) string { return signatureOf(t, secret, sent.body, sent.header) })
+			assert.ElementsMatch(t, want, signatures)
+		})
+	}
+}
+
+func TestExternalWebhookKeepsShowingTheCurrentSecretInTheFrontend(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	secrets := storedSecrets(t, env, fixtures.WebhookAcmeFailingID)
+	params := siteapi.SiteWebhooksGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: testhelper.EID[siteapi.EntityID](fixtures.WebhookAcmeFailingID)}
+
+	shown, err := owner.SiteWebhooksGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, secrets[0], shown.Secret)
+}
+
+// A test send reports what the receiver answered and never touches the failure state. Fixtures:
+// WebhookCodebasicsFailing failed seven times in a row.
 func TestExternalWebhookTestSendReportsTheReceiversAnswer(t *testing.T) {
-	ctx := t.Context()
-	status := http.StatusAccepted
-	rcv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(status) }))
-	t.Cleanup(rcv.Close)
-	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(rcv.URL))
-	reader := env.ExternalScoped(t, apitokens.ScopeWebhooksRead)
-	read := externalapi.WebhooksGetParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsFailingID)}
-	before, err := reader.WebhooksGet(ctx, read)
+	for name, tc := range map[string]struct {
+		answer    int32
+		delivered bool
+		kind      externalapi.OptWebhookErrorKind
+	}{
+		"taken":   {http.StatusAccepted, true, externalapi.OptWebhookErrorKind{}},
+		"refused": {http.StatusServiceUnavailable, false, externalapi.NewOptWebhookErrorKind(externalapi.WebhookErrorKindHTTPStatus)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env, _, _ := signedReceiver(t, int(tc.answer))
+			c := env.ExternalScoped(t, apitokens.ScopeWebhooksTest)
+			before := env.Unscoped.WebhookEndpointHealth.GetX(t.Context(), fixtures.WebhookCodebasicsFailingID)
+			form := &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}
+
+			sent, err := c.WebhooksCreateTestDelivery(t.Context(), form, externalapi.WebhooksCreateTestDeliveryParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsFailingID)})
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.delivered, sent.Delivered)
+			assert.Equal(t, tc.answer, sent.Status.Value)
+			assert.Equal(t, tc.kind, sent.Kind)
+			after := env.Unscoped.WebhookEndpointHealth.GetX(t.Context(), fixtures.WebhookCodebasicsFailingID)
+			assert.Equal(t, before.ConsecutiveFailures, after.ConsecutiveFailures)
+			assert.Equal(t, before.LastFailureAt, after.LastFailureAt)
+			assert.Equal(t, before.LastErrorStatus, after.LastErrorStatus)
+		})
+	}
+}
+
+func TestExternalWebhookTestSendIsRefused(t *testing.T) {
+	system := testhelper.ExternalSystemWebhook(systemevent.ContactCreated)
+	for name, tc := range map[string]struct {
+		scope     apitokens.Scope
+		eventType externalapi.WebhookEventSelectionInput
+		status    int
+	}{
+		"without the test scope":  {apitokens.ScopeWebhooksWrite, system, http.StatusForbidden},
+		"of a blank customer one": {apitokens.ScopeWebhooksTest, testhelper.ExternalCustomerWebhook(" "), http.StatusBadRequest},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env, _, calls := signedReceiver(t, http.StatusNoContent)
+			c := env.ExternalScoped(t, tc.scope)
+			params := externalapi.WebhooksCreateTestDeliveryParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsFailingID)}
+
+			_, err := c.WebhooksCreateTestDelivery(t.Context(), &externalapi.TestWebhookInput{EventType: tc.eventType}, params)
+
+			testhelper.ExternalRefusal(t, err, tc.status)
+			assert.Empty(t, *calls)
+		})
+	}
+}
+
+// auditEntries are the queued audit entries of the action.
+func auditEntries(t *testing.T, env *testhelper.TestEnv, action auditaction.Action) []*events.AuditEntry {
+	t.Helper()
+	return lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool {
+		return e.Action == action
+	})
+}
+
+func TestExternalWebhookSecretRotationIsAuditedAsTheAPIToken(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeWebhooksRotate)
+
+	_, err := c.WebhookSecretRotationsCreate(t.Context(), externalapi.WebhookSecretRotationsCreateParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsID)})
+
 	require.NoError(t, err)
-	require.True(t, before.Response.Failure.Set, "the fixture endpoint is failing")
-	params := externalapi.WebhooksCreateTestDeliveryParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsFailingID)}
-	input := &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}
+	entries := auditEntries(t, env, auditaction.Action("webhook_endpoint.update"))
+	kinds := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Actor.Kind })
+	require.Equal(t, []string{"api_token"}, kinds)
+	assert.Equal(t, "changed", entries[0].Diff["secret_encrypted"])
+}
 
-	_, err = env.ExternalScoped(t, apitokens.ScopeWebhooksWrite).WebhooksCreateTestDelivery(ctx, input, params)
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-
+func TestExternalWebhookTestSendIsAuditedAsTheAPIToken(t *testing.T) {
+	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeWebhooksTest)
-	res, err := c.WebhooksCreateTestDelivery(ctx, input, params)
-	require.NoError(t, err)
-	ok := res
-	assert.True(t, ok.Delivered)
-	assert.Equal(t, int32(http.StatusAccepted), ok.Status.Value)
+	form := &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}
 
-	status = http.StatusServiceUnavailable
-	res, err = c.WebhooksCreateTestDelivery(ctx, input, params)
-	require.NoError(t, err)
-	failed := res
-	assert.False(t, failed.Delivered)
-	assert.Equal(t, externalapi.WebhookErrorKindHTTPStatus, failed.Kind.Value)
-	assert.Equal(t, int32(http.StatusServiceUnavailable), failed.Status.Value)
+	_, err := c.WebhooksCreateTestDelivery(t.Context(), form, externalapi.WebhooksCreateTestDeliveryParams{WebhookID: entityIDString(fixtures.WebhookCodebasicsID)})
 
-	after, err := reader.WebhooksGet(ctx, read)
 	require.NoError(t, err)
-	assert.Equal(t, before.Response.Failure, after.Response.Failure, "a test never touches the failure state")
-
-	_, err = c.WebhooksCreateTestDelivery(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalCustomerWebhook(" ")}, params)
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	kinds := lo.Map(auditEntries(t, env, auditaction.WebhookEndpointTest), func(e *events.AuditEntry, _ int) string { return e.Actor.Kind })
+	assert.Equal(t, []string{"api_token"}, kinds)
 }
 
-func TestExternalWebhookActionsAreAuditedAsTheAPIToken(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalScoped(t, apitokens.ScopeWebhooksRotate, apitokens.ScopeWebhooksTest)
-	id := entityIDString(fixtures.WebhookCodebasicsID)
+// A Suppression registry endpoint takes the authority over Suppressions to create, change or sample.
+func TestSuppressionWebhookSubscriptionRequiresSuppressionAuthority(t *testing.T) {
+	for name, tc := range map[string]struct {
+		scopes []apitokens.Scope
+		check  func(t *testing.T, err error, stored []string)
+	}{
+		"with the webhooks alone": {[]apitokens.Scope{apitokens.ScopeWebhooksWrite}, func(t *testing.T, err error, stored []string) {
+			t.Helper()
+			testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+			assert.Empty(t, stored)
+		}},
+		"with both authorities": {apitokens.Scopes, func(t *testing.T, err error, stored []string) {
+			t.Helper()
+			require.NoError(t, err)
+			assert.Equal(t, []string{"https://example.com/new-registry"}, stored)
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, tc.scopes...)
+			form := &externalapi.CreateWebhookInput{
+				URL: "https://example.com/new-registry", EventTypes: []externalapi.WebhookEventSelectionInput{testhelper.ExternalOperationalWebhook("suppression.added")},
+			}
 
-	_, err := c.WebhookSecretRotationsCreate(ctx, externalapi.WebhookSecretRotationsCreateParams{WebhookID: id})
-	require.NoError(t, err)
-	_, err = c.WebhooksCreateTestDelivery(ctx, &externalapi.TestWebhookInput{EventType: testhelper.ExternalSystemWebhook(systemevent.ContactCreated)}, externalapi.WebhooksCreateTestDeliveryParams{WebhookID: id})
-	require.NoError(t, err)
+			_, err := c.WebhooksCreate(t.Context(), form, externalapi.WebhooksCreateParams{})
 
-	actions := map[auditaction.Action]*events.AuditEntry{}
-	for _, e := range testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry) {
-		actions[e.Action] = e
+			stored := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.URL(form.URL)).Select(webhookendpoint.FieldURL).StringsX(t.Context())
+			tc.check(t, err, stored)
+		})
 	}
-	require.Contains(t, actions, auditaction.Action("webhook_endpoint.update"))
-	assert.Equal(t, "api_token", actions["webhook_endpoint.update"].Actor.Kind)
-	assert.Equal(t, "changed", actions["webhook_endpoint.update"].Diff["secret_encrypted"])
-	require.Contains(t, actions, auditaction.WebhookEndpointTest)
-	assert.Equal(t, "api_token", actions[auditaction.WebhookEndpointTest].Actor.Kind)
 }
 
-func TestSuppressionWebhookSubscriptionAndSampleRequireSuppressionAuthority(t *testing.T) {
+func TestSuppressionWebhookChangeRequiresSuppressionAuthority(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	selection := testhelper.ExternalOperationalWebhook("suppression.added")
-	create := &externalapi.CreateWebhookInput{
-		URL: "https://example.com/registry", EventTypes: []externalapi.WebhookEventSelectionInput{selection},
-	}
-	writer := env.ExternalScoped(t, apitokens.ScopeWebhooksWrite)
-	_, err := writer.WebhooksCreate(ctx, create, externalapi.WebhooksCreateParams{})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.RelayID, apitokens.ScopeWebhooksWrite))
+	before := env.Unscoped.WebhookEndpoint.GetX(t.Context(), fixtures.WebhookRelaySuppressionsID)
+	params := externalapi.WebhooksUpdateParams{WebhookID: entityIDString(before.ID), IfMatch: testhelper.ETag(before.Revision)}
 
-	// test writes: a caller with both authorities configures the registry endpoint.
-	authorized := env.ExternalScoped(t, apitokens.Scopes...)
-	endpoint, err := authorized.WebhooksCreate(ctx, create, externalapi.WebhooksCreateParams{})
-	require.NoError(t, err)
-	_, err = writer.WebhooksUpdate(ctx, &externalapi.UpdateWebhookInput{
-		URL: externalapi.NewOptString("https://example.com/replacement"),
-	}, externalapi.WebhooksUpdateParams{WebhookID: endpoint.Response.ID, IfMatch: endpoint.ETag})
-	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-	unchanged, err := authorized.WebhooksGet(ctx, externalapi.WebhooksGetParams{WebhookID: endpoint.Response.ID})
-	require.NoError(t, err)
-	require.Equal(t, endpoint.Response.URL, unchanged.Response.URL)
-	require.Equal(t, endpoint.ETag, unchanged.ETag)
+	_, err := c.WebhooksUpdate(t.Context(), &externalapi.UpdateWebhookInput{URL: externalapi.NewOptString("https://example.com/replacement")}, params)
 
-	tester := env.ExternalScoped(t, apitokens.ScopeWebhooksTest)
-	_, err = tester.WebhooksCreateTestDelivery(ctx, &externalapi.TestWebhookInput{EventType: selection},
-		externalapi.WebhooksCreateTestDeliveryParams{WebhookID: endpoint.Response.ID})
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	after := env.Unscoped.WebhookEndpoint.GetX(t.Context(), fixtures.WebhookRelaySuppressionsID)
+	assert.Equal(t, before.URL, after.URL)
+	assert.Equal(t, before.Revision, after.Revision)
+}
+
+func TestSuppressionWebhookSampleRequiresSuppressionAuthority(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.RelayID, apitokens.ScopeWebhooksTest))
+	form := &externalapi.TestWebhookInput{EventType: testhelper.ExternalOperationalWebhook("suppression.added")}
+
+	_, err := c.WebhooksCreateTestDelivery(t.Context(), form, externalapi.WebhooksCreateTestDeliveryParams{WebhookID: entityIDString(fixtures.WebhookRelaySuppressionsID)})
+
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
 }

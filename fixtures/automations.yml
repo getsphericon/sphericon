@@ -229,6 +229,8 @@
 - id: 5565 # fixture: AutomationJobsSystemTag
   revision: 1
   name: Jobs system tag
+  # Sends nothing and holds a Public name: internal/api/external clears it.
+  public_name: Account updates
   activity_state: active
   workspace_id: 1
   created_at: '{{daysAgo 12}}'
@@ -3947,3 +3949,53 @@
   workspace_id: 4810000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+
+# The starting states of the Publish, Public name and send-step tests of internal/api/external.
+- id: 4830000 # fixture: AutomationUnnamedForRecipients
+  revision: 1
+  name: Internal campaign label
+  activity_state: inactive
+  workspace_id: 1
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4830001 # fixture: AutomationInboxDraft
+  revision: 1
+  name: Through the inbox
+  public_name: Welcome messages
+  activity_state: inactive
+  workspace_id: 2
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4830002 # fixture: AutomationSMSDraft
+  revision: 1
+  name: Cart reminder draft
+  public_name: Account text messages
+  activity_state: inactive
+  workspace_id: 1
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4830003 # fixture: AutomationSMSLive
+  revision: 1
+  name: Cart reminder live
+  public_name: Account text messages
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 1
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4830004 # fixture: AutomationOpenWaitUntracked
+  revision: 1
+  name: Waits for an open, no unknown path
+  public_name: Messages about your account
+  activity_state: inactive
+  workspace_id: 1
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4830006 # fixture: AutomationSMSBlankDraft
+  revision: 1
+  name: Blank text reminder
+  public_name: Account text messages
+  activity_state: inactive
+  workspace_id: 1
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'

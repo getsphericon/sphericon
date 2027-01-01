@@ -176,19 +176,22 @@ func TestWhatASubscriberPublishesWithinTheRequestHasItsSource(t *testing.T) {
 // A Redelivery sends the source the first delivery had, whoever asks for it and even once the token is gone.
 func TestAWebhookRedeliverySaysTheFirstSource(t *testing.T) {
 	h := newWebhookRedeliveriesHarness(t)
-	writer := h.env.ScopedToken(t, fixtures.AcmeID, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
-	_, deliveryID := h.deliverOne("redeliver.source@example.com")
-	// test writes: the token is revoked between the delivery and its Redelivery
-	err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTokensDelete(t.Context(), siteapi.SiteTokensDeleteParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TokenID: testhelper.EID[siteapi.EntityID](writer.ID),
-	})
-	require.NoError(t, err)
+	writer := h.env.ScopedToken(t, h.workspace, apitokens.ScopeContactsWrite, apitokens.ScopeContactsErase)
+	h.createBy(writer.ID, "redeliver.source@example.com")
+	h.work()
+	deliveryID := h.rows()[0].DeliveryID
+	owner := h.env.SiteActor(t, fixtures.RelayOwnerEmail)
+	params := siteapi.SiteTokensDeleteParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](h.workspace), TokenID: testhelper.EID[siteapi.EntityID](writer.ID),
+	}
 
-	_, err = h.redeliver(deliveryID)
+	// test writes: the deletion is half the rule under test: the Redelivery after it still names the token
+	err := owner.SiteTokensDelete(t.Context(), params)
+
 	require.NoError(t, err)
+	h.askAgain(deliveryID)
 	h.env.PerformEnqueuedJobs(t, webhookendpoints.RedeliverArgs{})
-
-	toEndpoint := lo.Filter(h.requestsOf(deliveryID), func(r received, _ int) bool { return r.path == redeliveryPath })
+	toEndpoint := h.requestsOf(deliveryID)
 	sources := lo.Map(toEndpoint, func(r received, _ int) any { return testhelper.ChangeSourceOf(t, r.body) })
 	assert.Equal(t, []any{fromAPIToken(writer.ID), fromAPIToken(writer.ID)}, sources)
 }

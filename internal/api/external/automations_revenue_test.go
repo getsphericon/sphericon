@@ -32,26 +32,34 @@ func TestTheAutomationReportCarriesItsRevenuePerRecipient(t *testing.T) {
 	assert.False(t, perRecipient.CreditClosesAt.Null)
 }
 
-// The same on an Automation's whole history: Ada and Dot granted tracking, Bea did not, and Cartwheel's
-// default turned to dont_track after the Orders of Ada and Bea withdraws Bea's text (ADR 0120). The
-// report's Revenue per recipient counts neither her text nor its credit; its revenue keeps her Order.
-func TestADefaultsWithdrawalTakesACreditedTextOutOfTheAutomationReportsRevenuePerRecipient(t *testing.T) {
+// The shop reported two Orders of Cartwheel's texters for this Automation, Ada's 30.00 and Bea's
+// 20.00: with every text tracked its report counts both.
+func TestTheAutomationReportCreditsBothOrdersWhileTheTextsAreTracked(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.CartwheelID, apitokens.ScopeAutomationsRead))
 	params := externalapi.AutomationsReportParams{AutomationID: entityIDString(fixtures.AutomationCartwheelCartTwoOrdersID)}
-	before, err := c.AutomationsReport(t.Context(), params)
-	require.NoError(t, err)
-	require.EqualValues(t, 4, before.RevenuePerRecipient.TrackedMessages, "all four texts are tracked before the withdrawal")
-	require.EqualValues(t, "50.00", before.RevenuePerRecipient.Amount, "Ada's 30.00 and Bea's 20.00")
-
-	// test writes: the default turned off is the withdrawal under test: the credited text leaves the report's figure
-	env.TurnTrackingDefaultOff(t, fixtures.CartwheelOwnerCleoEmail, fixtures.CartwheelID)
 
 	report, err := c.AutomationsReport(t.Context(), params)
+
 	require.NoError(t, err)
-	assert.EqualValues(t, "50.00", report.Revenue.Amount, "the revenue keeps Bea's Order")
+	assert.Equal(t, int32(4), report.RevenuePerRecipient.TrackedMessages)
+	assert.EqualValues(t, "50.00", report.RevenuePerRecipient.Amount)
+}
+
+// The same on an Automation's whole history (ADR 0120). Fixtures: Draftery's cart Automation, where
+// Pat's text went out untracked and Omar's lost its tracking after his Order. The Revenue per recipient
+// counts neither them nor Omar's credit; the revenue keeps his Order.
+func TestAWithdrawnCreditedTextIsOutOfTheAutomationReportsRevenuePerRecipient(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.DrafteryID, apitokens.ScopeAutomationsRead))
+	params := externalapi.AutomationsReportParams{AutomationID: entityIDString(fixtures.AutomationDrafteryCartID)}
+
+	report, err := c.AutomationsReport(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.EqualValues(t, "60.00", report.Revenue.Amount, "the revenue keeps Omar's Order")
 	perRecipient := report.RevenuePerRecipient
-	assert.EqualValues(t, "30.00", perRecipient.Amount, "Ada's Order alone")
-	assert.EqualValues(t, 2, perRecipient.TrackedMessages)
-	assert.Equal(t, externalapi.NewNilFloat64(15), perRecipient.Value)
+	assert.EqualValues(t, "40.00", perRecipient.Amount)
+	assert.Equal(t, int32(2), perRecipient.TrackedMessages)
+	assert.Equal(t, externalapi.NewNilFloat64(20), perRecipient.Value)
 }

@@ -7,6 +7,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/webhookdelivery"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
+
 	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
@@ -22,43 +28,40 @@ import (
 )
 
 // publish makes a Contact, whose creation the endpoint hears of, and queues the delivery of it, which
-// no worker has reached yet.
-func (h *webhookRedeliveriesHarness) publish(email string) externalapi.EntityID {
+// no worker has reached yet. It returns the Contact's id.
+func (h *webhookRedeliveriesHarness) publish(email string) int64 {
 	h.t.Helper()
-	// test writes: the Contact whose creation the endpoint hears of
-	c, err := h.contacts.ContactsCreate(h.t.Context(), &externalapi.CreateContactInput{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email))}, externalapi.ContactsCreateParams{})
-	require.NoError(h.t, err)
+	id := h.create(email)
 	h.env.PerformEnqueuedJobs(h.t, jobs.WebhookEventArgs{})
-	return c.Response.ID
+	return id
 }
 
 // edit changes the endpoint of the id, as its owner does.
-func (h *webhookRedeliveriesHarness) edit(id externalapi.EntityID, in *externalapi.UpdateWebhookInput) {
+func (h *webhookRedeliveriesHarness) edit(id externalapi.EntityID, in webhookendpoints.UpdateInput) {
 	h.t.Helper()
-	hook, err := h.manager.WebhooksGet(h.t.Context(), externalapi.WebhooksGetParams{WebhookID: id})
-	require.NoError(h.t, err)
-	// test writes: the owner's edit under test
-	_, err = h.manager.WebhooksUpdate(h.t.Context(), in, externalapi.WebhooksUpdateParams{WebhookID: id, IfMatch: hook.ETag})
+	in.Guard = func(context.Context, *ent.WorkspaceLocked) error { return nil }
+	// test writes: the owner's edit, part of the order of events whose deliveries are under test.
+	_, err := testhelper.Module[*webhookendpoints.Module](h.env).Update(h.t.Context(), h.env.DB.Scoped(h.workspace), testhelper.Key(id), in)
 	require.NoError(h.t, err)
 }
 
 // enable turns the endpoint on or off.
 func (h *webhookRedeliveriesHarness) enable(enabled bool) {
 	h.t.Helper()
-	h.edit(h.id, &externalapi.UpdateWebhookInput{Enabled: externalapi.NewOptBool(enabled)})
+	h.edit(h.id, webhookendpoints.UpdateInput{Enabled: patch.Set(enabled)})
 }
 
 // restart disables the endpoint of the id and enables it again, which ends the pause of its receiver.
 func (h *webhookRedeliveriesHarness) restart(id externalapi.EntityID) {
 	h.t.Helper()
-	h.edit(id, &externalapi.UpdateWebhookInput{Enabled: externalapi.NewOptBool(false)})
-	h.edit(id, &externalapi.UpdateWebhookInput{Enabled: externalapi.NewOptBool(true)})
+	h.edit(id, webhookendpoints.UpdateInput{Enabled: patch.Set(false)})
+	h.edit(id, webhookendpoints.UpdateInput{Enabled: patch.Set(true)})
 }
 
 // move gives the endpoint of the id another URL, at which the same receiver answers.
 func (h *webhookRedeliveriesHarness) move(id externalapi.EntityID) {
 	h.t.Helper()
-	h.edit(id, &externalapi.UpdateWebhookInput{URL: externalapi.NewOptString("https://example.com" + redeliveryPath + "?moved")})
+	h.edit(id, webhookendpoints.UpdateInput{URL: patch.Set("https://example.com" + redeliveryPath + "?moved")})
 }
 
 // work runs the queue until nothing in it is due.
@@ -91,8 +94,11 @@ func (h *webhookRedeliveriesHarness) heardOf() []string {
 // attempts are the endpoint's attempts, newest first, as their outcome and the kind of a failure.
 func (h *webhookRedeliveriesHarness) attempts() []string {
 	h.t.Helper()
-	return lo.Map(h.list(externalapi.OptWebhookAttemptOutcome{}, 1, 25).Items, func(a externalapi.WebhookAttemptResource, _ int) string {
-		return string(a.Outcome) + " " + string(a.Kind.Value)
+	return lo.Map(h.rows(), func(a *ent.WebhookAttempt, _ int) string {
+		if a.ErrorKind == nil {
+			return "delivered "
+		}
+		return "failed " + string(*a.ErrorKind)
 	})
 }
 
@@ -102,7 +108,7 @@ func (h *webhookRedeliveriesHarness) jobsUnderWay() []*rivertype.JobRow {
 	return lo.Filter(h.env.JobRowsOf(h.t, webhookendpoints.DeliverArgs{}.Kind()), func(j *rivertype.JobRow, _ int) bool {
 		var args webhookendpoints.DeliverArgs
 		require.NoError(h.t, json.Unmarshal(j.EncodedArgs, &args))
-		return entityIDString(args.EndpointID) == h.id && j.FinalizedAt == nil
+		return args.EndpointID == testhelper.Key(h.id) && j.FinalizedAt == nil
 	})
 }
 
@@ -125,9 +131,13 @@ func TestExternalWebhookDeliveriesQueuedBeforeTheOwnerDisabledTheEndpointGoOutOn
 	assert.Empty(t, jobsWhileDisabled)
 	heard := h.heardOf()
 	assert.Equal(t, []string{"waits.first@example.com", "waits.second@example.com"}, heard, "the oldest first, each once")
-	recorded := lo.Map(h.list(externalapi.OptWebhookAttemptOutcome{}, 1, 25).Items, func(a externalapi.WebhookAttemptResource, _ int) string { return a.DeliveryID })
+	recorded := lo.Map(h.rows(), func(a *ent.WebhookAttempt, _ int) string { return a.DeliveryID })
 	carried := lo.Map(h.got(), func(r received, _ int) string { return r.header.Get(standardwebhooks.HeaderWebhookID) })
 	assert.ElementsMatch(t, recorded, carried, "each goes out under the id its attempt is found by")
+	kept := h.env.Unscoped.WebhookDelivery.Query().Where(webhookdelivery.WebhookEndpointID(testhelper.Key(h.id))).AllX(t.Context())
+	stored := lo.Map(kept, func(d *ent.WebhookDelivery, _ int) []byte { return d.Body })
+	sent := lo.Map(h.got(), func(r received, _ int) []byte { return r.body })
+	assert.ElementsMatch(t, stored, sent, "what is kept for a Redelivery is what was sent")
 }
 
 func TestExternalWebhookDeliveriesOfAnEndpointThatDisabledItselfGoOutOnceItIsEnabled(t *testing.T) {
@@ -152,41 +162,68 @@ func TestExternalWebhookDeliveriesOfAnEndpointThatDisabledItselfGoOutOnceItIsEna
 	assert.Equal(t, []string{"gone.first@example.com", "gone.second@example.com"}, heard[len(refused):])
 }
 
-func TestExternalWebhookDeliveryTooOldWhenTheEndpointIsEnabledIsNotSentAndCanBeRedelivered(t *testing.T) {
-	h := newWebhookRedeliveriesHarness(t)
-	h.publish("expired.old@example.com")
-	h.clock.Advance(time.Hour)
-	h.publish("expired.young@example.com")
-	h.enable(false)
-	h.work()
-	h.clock.Advance(71 * time.Hour)
+// expiredAttempt is the endpoint's one failed attempt: that of the delivery that was too old.
+func expiredAttempt(h *webhookRedeliveriesHarness) *ent.WebhookAttempt {
+	h.t.Helper()
+	failed := lo.Filter(h.rows(), func(a *ent.WebhookAttempt, _ int) bool { return a.ErrorKind != nil })
+	require.Equal(h.t, []webhookerror.Kind{webhookerror.Expired},
+		lo.Map(failed, func(a *ent.WebhookAttempt, _ int) webhookerror.Kind { return *a.ErrorKind }))
+	return failed[0]
+}
 
-	h.enable(true)
-	h.work()
+func TestExternalWebhookDeliveryTooOldWhenTheEndpointIsEnabledIsNotSent(t *testing.T) {
+	h := keptHarness(t, fixtures.WebhookRelayKeptDisabledID)
 
+	_, err := h.manager.WebhooksUpdate(t.Context(), &externalapi.UpdateWebhookInput{Enabled: externalapi.NewOptBool(true)},
+		externalapi.WebhooksUpdateParams{WebhookID: h.id, IfMatch: testhelper.ETag(1)})
+
+	require.NoError(t, err)
+	h.work()
 	heard := h.heardOf()
-	assert.Equal(t, []string{"expired.young@example.com"}, heard)
-	failures := h.list(externalapi.NewOptWebhookAttemptOutcome(externalapi.WebhookAttemptOutcomeFailed), 1, 25).Items
-	kinds := lo.Map(failures, func(a externalapi.WebhookAttemptResource, _ int) externalapi.WebhookErrorKind { return a.Kind.Value })
-	require.Equal(t, []externalapi.WebhookErrorKind{externalapi.WebhookErrorKindExpired}, kinds)
-	assert.False(t, failures[0].Status.Set, "no request was made")
-	onSite, err := h.env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWebhookAttemptsList(t.Context(), siteapi.SiteWebhookAttemptsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: siteapi.EntityID(h.id),
-		Outcome: siteapi.NewOptWebhookAttemptOutcome(siteapi.WebhookAttemptOutcomeFailed),
-	})
-	require.NoError(t, err)
-	siteKinds := lo.Map(onSite.Items, func(a siteapi.SiteWebhookAttempt, _ int) siteapi.WebhookErrorKind { return a.ErrorKind.Value })
-	assert.Equal(t, []siteapi.WebhookErrorKind{siteapi.WebhookErrorKindExpired}, siteKinds)
-	hook, err := h.manager.WebhooksGet(t.Context(), externalapi.WebhooksGetParams{WebhookID: h.id})
-	require.NoError(t, err)
-	assert.False(t, hook.Response.Failure.Set, "it is no failure of the endpoint")
+	assert.Equal(t, []string{"msg_kept_parked_young@relay.test"}, heard)
+	expired := expiredAttempt(h)
+	assert.Equal(t, "msg_kept_parked_old", expired.DeliveryID)
+	assert.Nil(t, expired.HTTPStatus, "no request was made")
+	failures := h.failures()
+	assert.Zero(t, failures, "it is no failure of the endpoint")
+}
 
-	_, err = h.redeliver(failures[0].DeliveryID)
+func TestExternalWebhookExpiredDeliveryIsListedAsExpired(t *testing.T) {
+	h := keptHarness(t, fixtures.WebhookRelayKeptExpiredID)
+	params := externalapi.WebhookAttemptsListParams{WebhookID: h.id, Outcome: externalapi.NewOptWebhookAttemptOutcome(externalapi.WebhookAttemptOutcomeFailed)}
+
+	failures, err := h.manager.WebhookAttemptsList(t.Context(), params)
+
+	require.NoError(t, err)
+	kinds := lo.Map(failures.Items, func(a externalapi.WebhookAttemptResource, _ int) externalapi.WebhookErrorKind { return a.Kind.Value })
+	require.Equal(t, []externalapi.WebhookErrorKind{externalapi.WebhookErrorKindExpired}, kinds)
+	assert.False(t, failures.Items[0].Status.Set)
+}
+
+func TestExternalWebhookExpiredDeliveryIsListedAsExpiredInTheFrontend(t *testing.T) {
+	h := keptHarness(t, fixtures.WebhookRelayKeptExpiredID)
+	owner := h.env.SiteActor(t, fixtures.RelayOwnerEmail)
+	params := siteapi.SiteWebhookAttemptsListParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](h.workspace), WebhookID: siteapi.EntityID(h.id),
+		Outcome: siteapi.NewOptWebhookAttemptOutcome(siteapi.WebhookAttemptOutcomeFailed),
+	}
+
+	onSite, err := owner.SiteWebhookAttemptsList(t.Context(), params)
+
+	require.NoError(t, err)
+	kinds := lo.Map(onSite.Items, func(a siteapi.SiteWebhookAttempt, _ int) siteapi.WebhookErrorKind { return a.ErrorKind.Value })
+	assert.Equal(t, []siteapi.WebhookErrorKind{siteapi.WebhookErrorKindExpired}, kinds)
+}
+
+func TestExternalWebhookExpiredDeliveryCanBeRedelivered(t *testing.T) {
+	h := keptHarness(t, fixtures.WebhookRelayKeptExpiredID)
+
+	_, err := h.redeliver("msg_kept_expired")
+
 	require.NoError(t, err)
 	h.work()
-
-	heard = h.heardOf()
-	assert.Equal(t, []string{"expired.young@example.com", "expired.old@example.com"}, heard)
+	heard := h.heardOf()
+	assert.Equal(t, []string{"msg_kept_expired@relay.test"}, heard)
 }
 
 func TestExternalWebhookDeliveryStartsItsRetriesAnewAfterAnEnableAndEndsAtTheHorizon(t *testing.T) {
@@ -235,24 +272,40 @@ func TestExternalWebhookEventsWhileTheEndpointIsDisabledAreNotSentLater(t *testi
 	assert.Equal(t, []string{"heard@example.com"}, heard)
 }
 
-func TestExternalWebhookDeliveriesThatWaitGoWithAnErasedContact(t *testing.T) {
+// erases deletes the Contact as a script does.
+func (h *webhookRedeliveriesHarness) erases(contactID int64) error {
+	eraser := h.env.ExternalWithToken(h.t, h.env.ScopedBearerFor(h.t, h.workspace, apitokens.ScopeContactsErase))
+	// test writes: the erasure is what every caller checks
+	return eraser.ContactsDelete(h.t.Context(), externalapi.ContactsDeleteParams{ContactID: entityIDString(contactID)})
+}
+
+// An erased Contact's deliveries go with it, the one still parked and the one already sent and kept for a
+// Redelivery: neither can be sent any more.
+func TestExternalWebhookKeptDeliveriesGoWithTheirErasedContact(t *testing.T) {
+	h := keptHarness(t, fixtures.WebhookRelayKeptDisabledID)
+
+	err := h.erases(fixtures.ContactRelayKeptID)
+
+	require.NoError(t, err)
+	kept := h.env.Unscoped.WebhookDelivery.Query().Where(webhookdelivery.WorkspaceID(h.workspace)).AllX(t.Context())
+	ids := lo.Map(kept, func(d *ent.WebhookDelivery, _ int) string { return d.DeliveryID })
+	assert.ElementsMatch(t, []string{
+		"msg_kept_old", "msg_kept_gone", "msg_kept_parked_old", "msg_kept_waiting", "msg_kept_late", "msg_kept_expired",
+	}, ids)
+}
+
+func TestExternalWebhookQueuedDeliveryGoesWithItsErasedContact(t *testing.T) {
 	h := newWebhookRedeliveriesHarness(t)
-	parked := h.publish("erased.parked@example.com")
-	h.publish("stays@example.com")
-	h.enable(false)
-	h.work()
-	require.NoError(t, h.contacts.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: parked}))
-	h.enable(true)
-	h.env.PerformEnqueuedJobs(t, webhookendpoints.RequeueArgs{})
 	waiting := h.publish("erased.waiting@example.com")
-	require.NoError(t, h.contacts.ContactsDelete(t.Context(), externalapi.ContactsDeleteParams{ContactID: waiting}))
 
+	err := h.erases(waiting)
+
+	require.NoError(t, err)
 	h.work()
-
 	heard := h.heardOf()
-	assert.Equal(t, []string{"stays@example.com"}, heard)
+	assert.Empty(t, heard)
 	attempts := h.attempts()
-	assert.Equal(t, []string{"delivered "}, attempts)
+	assert.Empty(t, attempts)
 }
 
 func TestExternalWebhookDeliveriesThatWaitGoWithADeletedEndpoint(t *testing.T) {
@@ -263,9 +316,10 @@ func TestExternalWebhookDeliveriesThatWaitGoWithADeletedEndpoint(t *testing.T) {
 	h.enable(true)
 	h.publish("deleted.waiting@example.com")
 
-	require.NoError(t, h.manager.WebhooksDelete(t.Context(), externalapi.WebhooksDeleteParams{WebhookID: h.id}))
-	h.work()
+	err := h.manager.WebhooksDelete(t.Context(), externalapi.WebhooksDeleteParams{WebhookID: h.id})
 
+	require.NoError(t, err)
+	h.work()
 	heard := h.heardOf()
 	assert.Empty(t, heard)
 	underWay := h.jobsUnderWay()
@@ -373,7 +427,7 @@ func pausedThenEnabled(t *testing.T) (h *webhookRedeliveriesHarness, requeue fun
 	return h, func() error {
 		// test writes: the Requeue is the operation under test, run beside another one
 		return testhelper.Module[*webhookendpoints.Module](h.env).
-			Requeue(context.WithoutCancel(t.Context()), h.env.DB.Scoped(fixtures.AcmeID), args, webhookendpoints.RequeueBatch).Err
+			Requeue(context.WithoutCancel(t.Context()), h.env.DB.Scoped(h.workspace), args, webhookendpoints.RequeueBatch).Err
 	}
 }
 

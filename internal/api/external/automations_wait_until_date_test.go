@@ -6,6 +6,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/fixtures"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -37,12 +39,9 @@ func TestExternalAutomationKeepsAWaitUntilOnADate(t *testing.T) {
 			testhelper.ExternalSplit(t, nextBirthday),
 		)),
 	}, externalapi.AutomationsCreateParams{})
-	require.NoError(t, err)
-
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.Response.ID})
 
 	require.NoError(t, err)
-	steps := got.Response.Draft.Value.Steps.Steps
+	steps := created.Response.Draft.Value.Steps.Steps
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitUntilStepAutomationStepSum, externalapi.SplitStepAutomationStepSum}, types)
 	waitUntil := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
@@ -53,6 +52,7 @@ func TestExternalAutomationKeepsAWaitUntilOnADate(t *testing.T) {
 	require.Equal(t, []externalapi.SplitPathStepSumType{externalapi.WaitUntilStepSplitPathStepSum}, nestedTypes)
 	nestedUntil := testhelper.JSONOf(t, &nested[0].OneOf.WaitUntilStep.Until)
 	assert.JSONEq(t, `{"form":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}`, nestedUntil)
+	assertStoredAutomation(t, env, &created.Response, "Trial ending")
 }
 
 // The date form is refused at save as a date Trigger is (400, naming the Step): a Custom field of
@@ -79,6 +79,7 @@ func TestExternalAutomationRefusesAWaitUntilOnADateItCannotReach(t *testing.T) {
 
 			detail := refusedNaming(t, err, waitUntilID, "wait_until")
 			assert.Contains(t, detail, tc.want)
+			assertNoAutomationNamed(t, env, fixtures.AcmeID, "Mornings")
 		})
 	}
 }
@@ -105,6 +106,7 @@ func TestExternalAutomationRefusesAWaitUntilOnADateOutsideTheContract(t *testing
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))
+			assertNoAutomationNamed(t, env, fixtures.AcmeID, "Mornings")
 		})
 	}
 }

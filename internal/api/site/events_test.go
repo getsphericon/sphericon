@@ -56,6 +56,7 @@ func TestSiteEventsList(t *testing.T) {
 		eid(fixtures.EventEventLogClickID), eid(fixtures.EventEventLogErasedClickID), eid(fixtures.EventEventLogErasedTelegramClickID),
 		eid(fixtures.EventEventLogNamelessClickID), eid(fixtures.EventEventLogBouncedID), eid(fixtures.EventEventLogCreatedID),
 		eid(fixtures.EventEventLogTrialAnonymousID), eid(fixtures.EventEventLogTrialAgainID), eid(fixtures.EventEventLogTrialID),
+		eid(fixtures.EventEventLogCoreFieldChangeID), eid(fixtures.EventEventLogCustomFieldChangeID),
 		eid(fixtures.EventEventLogVerifiedID),
 	}, eventIDs(log.Items))
 }
@@ -89,6 +90,10 @@ func TestSiteEventsListTypesTheSystemEvents(t *testing.T) {
 		facts[eid(fixtures.EventEventLogCreatedID)])
 	assert.JSONEq(t, `{"action":"email.verified","channel":"email","properties":{"via":"server"}}`,
 		facts[eid(fixtures.EventEventLogVerifiedID)])
+	assert.JSONEq(t, `{"action":"contact.field_changed","channel":null,"properties":{"fieldKind":"core","coreField":"firstName","operation":"set","newValue":"Ann"}}`,
+		facts[eid(fixtures.EventEventLogCoreFieldChangeID)])
+	assert.JSONEq(t, `{"action":"contact.field_changed","channel":null,"properties":{"fieldKind":"custom","customFieldKey":"plan","operation":"set","newValue":"team"}}`,
+		facts[eid(fixtures.EventEventLogCustomFieldChangeID)])
 }
 
 func TestSiteEventsListFilters(t *testing.T) {
@@ -140,7 +145,7 @@ func TestSiteEventsActions(t *testing.T) {
 	result, err := lea.SiteEventsActions(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"contact.created", "email.bounced", "email.verified", "message.clicked", "trial_extended"}, result.Actions)
+	assert.Equal(t, []string{"contact.created", "contact.field_changed", "email.bounced", "email.verified", "message.clicked", "trial_extended"}, result.Actions)
 }
 
 func TestSiteEventsActionsIsClosedToAnotherWorkspacesMember(t *testing.T) {
@@ -197,11 +202,15 @@ func TestSiteContactTimelinesGet(t *testing.T) {
 	}{
 		"people alone": {false, []siteapi.SiteContactTimelinePoint{
 			{Day: days[22], Action: "contact.created", Count: 1},
+			{Day: days[8], Action: "contact.field_changed", Count: 1},
+			{Day: days[9], Action: "contact.field_changed", Count: 1},
 			{Day: days[28], Action: "message.clicked", Count: 1},
 			{Day: days[21], Action: "trial_extended", Count: 2},
 		}},
 		"with software": {true, []siteapi.SiteContactTimelinePoint{
 			{Day: days[22], Action: "contact.created", Count: 1},
+			{Day: days[8], Action: "contact.field_changed", Count: 1},
+			{Day: days[9], Action: "contact.field_changed", Count: 1},
 			{Day: days[27], Action: "message.clicked", Count: 1},
 			{Day: days[28], Action: "message.clicked", Count: 1},
 			{Day: days[21], Action: "trial_extended", Count: 2},

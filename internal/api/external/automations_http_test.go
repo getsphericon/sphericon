@@ -38,17 +38,28 @@ func TestExternalHTTPStepIsMaskedOnRead(t *testing.T) {
 	read := testhelper.JSONOf(t, &res.Response.Draft.Value.Steps)
 	assert.NotContains(t, read, "SECRETPATH", "the URL is never returned")
 	assert.NotContains(t, read, "hunter2", "a header value is never returned")
+	assertStoredAutomation(t, env, &res.Response, "Notify")
 }
 
-func TestExternalHTTPStepDryRunNeedsAutomationsWriteAndContactsRead(t *testing.T) {
+// A dry run of an HTTP step renders a Contact's values, so it needs contacts:read beside
+// automations:write.
+func TestExternalHTTPStepDryRunNeedsContactsRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	in := &externalapi.DryRunHTTPStepInput{Body: `{"name":"{{ first_name }}"}`, ContactID: entityIDString(fixtures.ContactAliceID)}
+	author := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
+	form := &externalapi.DryRunHTTPStepInput{Body: `{"name":"{{ first_name }}"}`, ContactID: entityIDString(fixtures.ContactAliceID)}
 
-	_, err := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite).HTTPStepPreviewsCreate(ctx, in)
+	_, err := author.HTTPStepPreviewsCreate(t.Context(), form)
+
 	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+}
 
-	res, err := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead).HTTPStepPreviewsCreate(ctx, in)
+func TestExternalHTTPStepDryRunRendersTheContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	author := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite, apitokens.ScopeContactsRead)
+	form := &externalapi.DryRunHTTPStepInput{Body: `{"name":"{{ first_name }}"}`, ContactID: entityIDString(fixtures.ContactAliceID)}
+
+	res, err := author.HTTPStepPreviewsCreate(t.Context(), form)
+
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"name":"Alice"}`, res.Body.Or(""))
 }

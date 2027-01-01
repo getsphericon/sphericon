@@ -3210,3 +3210,34 @@
   deactivated_by: 4810000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Relay.
+- id: 4830000 # fixture: RelayOwnerMembership
+  source: creator
+  user_id: 4830000
+  workspace_id: 4830000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Relay Hooks: the Workspace of the outgoing webhook tests.
+- id: 4830001 # fixture: RelayHooksOwnerMembership
+  source: creator
+  user_id: 4830000
+  workspace_id: 4830001
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Relay Twin: the Workspace of the outgoing webhook tests.
+- id: 4830002 # fixture: RelayTwinOwnerMembership
+  source: creator
+  user_id: 4830000
+  workspace_id: 4830002
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830003 # fixture: RelayKeptOwnerMembership
+  source: creator
+  user_id: 4830000
+  workspace_id: 4830003
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

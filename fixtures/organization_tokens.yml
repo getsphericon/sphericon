@@ -226,3 +226,14 @@
   created_by_id: 3600000
   created_at: '{{daysAgo 5}}'
   updated_at: '{{daysAgo 5}}'
+# Relay: a token whose value a test can present.
+- id: 4830000 # fixture: OrganizationTokenRelay
+  organization_id: 4830000
+  name: provisioning
+  prefix: 'ot0004830000'
+  secret_hash: '{{ secretHash "organization-token-secret-00000004830000" }}'
+  scopes: '["workspaces:read","workspaces:write"]'
+  api_version: "RAW='2026-12-10'"
+  created_by_id: 4830000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

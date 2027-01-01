@@ -4,6 +4,8 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -26,98 +28,114 @@ func TestExternalPublishingAnAutomationFromAnUnverifiedFromIsRefused(t *testing.
 	assert.Equal(t, externalapi.ProblemCodeUnverifiedFrom, refused.Code)
 	assert.Contains(t, refused.Detail.Value, fixtures.IntegrationLapsedDefaultName)
 	assert.Contains(t, refused.Detail.Value, "hello@"+fixtures.SendingDomainLapsedDomain)
+	stored := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationLapsedWinBackID)
+	assert.Equal(t, definitionstate.ActivityStateInactive, stored.ActivityState)
 }
 
-// A send step through a verified Sending domain is published, and so is one through a Test inbox,
-// which keeps its messages inside, so its From is never refused, even with no verified Sending
-// domain at all: Globex has none, and keeps a Test inbox.
-func TestExternalPublishingAnAutomationIsAcceptedThroughAVerifiedDomainAndTheTestInbox(t *testing.T) {
+// A send step through a verified Sending domain is published.
+func TestExternalPublishingAnAutomationIsAcceptedThroughAVerifiedDomain(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	acme := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish)
-	globex := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish))
-	inbox := externalapi.NewOptNilEntityID(entityIDString(fixtures.IntegrationGlobexInboxID))
-	created, err := globex.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
-		Name: "Through the inbox", PublicName: externalapi.NewOptName("Welcome messages"), Trigger: testhelper.ExternalTrigger("signup"), Steps: testhelper.ExternalPathEdit(emailStepVia(inbox)),
-	}, externalapi.AutomationsCreateParams{})
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish)
+	params := externalapi.AutomationsPublishParams{AutomationID: entityIDString(fixtures.AutomationWinBackID), IfMatch: testhelper.ETag(1)}
+
+	published, err := c.AutomationsPublish(t.Context(), params)
+
 	require.NoError(t, err)
+	assert.Equal(t, externalapi.AutomationActivityStateActive, published.Response.ActivityState)
+}
 
-	verified, verifiedErr := acme.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationID: entityIDString(fixtures.AutomationWinBackID), IfMatch: testhelper.ETag(env.AutomationRevision(ctx, t, fixtures.AutomationWinBackID))})
-	kept, keptErr := globex.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationID: created.Response.ID, IfMatch: testhelper.ETag(int64(created.Response.Revision))})
+// A Test inbox keeps its messages inside, so its From is never refused, even with no verified
+// Sending domain at all: Globex has none, and keeps a Test inbox.
+func TestExternalPublishingAnAutomationIsAcceptedThroughTheTestInbox(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish))
+	params := externalapi.AutomationsPublishParams{AutomationID: entityIDString(fixtures.AutomationInboxDraftID), IfMatch: testhelper.ETag(1)}
 
-	require.NoError(t, verifiedErr)
-	require.NoError(t, keptErr)
-	assert.Equal(t, externalapi.AutomationActivityStateActive, verified.Response.ActivityState)
-	assert.Equal(t, externalapi.AutomationActivityStateActive, kept.Response.ActivityState)
+	published, err := c.AutomationsPublish(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.AutomationActivityStateActive, published.Response.ActivityState)
 }
 
 func TestExternalPublishingAnAutomationWithANameOnlyItsWorkspaceSeesIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish))
-	inbox := externalapi.NewOptNilEntityID(entityIDString(fixtures.IntegrationGlobexInboxID))
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsPublish)
+	params := externalapi.AutomationsPublishParams{AutomationID: entityIDString(fixtures.AutomationUnnamedForRecipientsID), IfMatch: testhelper.ETag(1)}
 
-	// test writes: create and publish the sending Automation whose missing Public name is under test
-	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
-		Name: "Internal campaign label", Trigger: testhelper.ExternalTrigger("signup"), Steps: testhelper.ExternalPathEdit(emailStepVia(inbox)),
-	}, externalapi.AutomationsCreateParams{})
-	require.NoError(t, err)
+	_, err := c.AutomationsPublish(t.Context(), params)
 
-	_, err = c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationID: created.Response.ID, IfMatch: created.ETag})
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/publicName")
+	stored := env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationUnnamedForRecipientsID)
+	assert.Equal(t, definitionstate.ActivityStateInactive, stored.ActivityState)
+}
 
-	params := externalapi.AutomationsUpdateParams{AutomationID: created.Response.ID, IfMatch: created.ETag}
-	updated, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
-		PublicName: externalapi.NewOptNilName("  Welcome messages  "),
-	}, params)
+func TestExternalAutomationPublicNameIsSavedTrimmed(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
+	form := &externalapi.UpdateAutomationInput{PublicName: externalapi.NewOptNilName("  Welcome messages  ")}
+	params := externalapi.AutomationsUpdateParams{AutomationID: entityIDString(fixtures.AutomationUnnamedForRecipientsID), IfMatch: testhelper.ETag(1)}
+
+	updated, err := c.AutomationsUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.NewNilName("Welcome messages"), updated.Response.PublicName)
+	assertStoredAutomation(t, env, &updated.Response, "Internal campaign label")
+}
 
-	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationID: created.Response.ID, IfMatch: updated.ETag})
-	require.NoError(t, err)
-	require.False(t, published.Response.Live.Null)
+// The Public name belongs to the Automation, not to a version: renaming a published one writes no
+// draft and keeps the live version.
+func TestExternalPublishedAutomationPublicNameChangesWithoutADraft(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
+	form := &externalapi.UpdateAutomationInput{PublicName: externalapi.NewOptNilName("Getting started")}
+	params := externalapi.AutomationsUpdateParams{AutomationID: entityIDString(fixtures.AutomationJobsGreetingID), IfMatch: testhelper.ETag(1)}
 
-	params.IfMatch = published.ETag
-	renamed, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
-		PublicName: externalapi.NewOptNilName("Getting started"),
-	}, params)
+	renamed, err := c.AutomationsUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.NewNilName("Getting started"), renamed.Response.PublicName)
-	assert.Equal(t, published.Response.Live.Value.Number, renamed.Response.Live.Value.Number)
+	assert.Equal(t, int32(1), renamed.Response.Live.Value.Number)
 	assert.True(t, renamed.Response.Draft.Null)
+	assertStoredAutomation(t, env, &renamed.Response, fixtures.AutomationJobsGreetingName)
+}
 
-	params.IfMatch = renamed.ETag
-	_, err = c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
-		PublicName: externalapi.NewOptNilNameFromPtr(nil),
-	}, params)
-	refused = testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+func TestExternalPublishedSendingAutomationKeepsAPublicName(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
+	form := &externalapi.UpdateAutomationInput{PublicName: externalapi.NewOptNilNameFromPtr(nil)}
+	params := externalapi.AutomationsUpdateParams{AutomationID: entityIDString(fixtures.AutomationJobsGreetingID), IfMatch: testhelper.ETag(1)}
+	before := env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationJobsGreetingID)
+
+	_, err := c.AutomationsUpdate(t.Context(), form, params)
+
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/publicName")
+	after := env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationJobsGreetingID)
+	assert.Equal(t, before.PublicName, after.PublicName)
 }
 
 func TestExternalPublishingAnAutomationWithoutSendStepsAllowsAnUnsetPublicName(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish))
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsPublish)
+	params := externalapi.AutomationsPublishParams{AutomationID: entityIDString(fixtures.AutomationSealedDraftID), IfMatch: testhelper.ETag(1)}
 
-	// test writes: publish a non-sending Automation without a Public name, then set and clear its name
-	created, err := c.AutomationsCreate(ctx, &externalapi.CreateAutomationInput{
-		Name: "Apply a tag later", Trigger: testhelper.ExternalTrigger("signup"),
-	}, externalapi.AutomationsCreateParams{})
-	require.NoError(t, err)
-	published, err := c.AutomationsPublish(ctx, externalapi.AutomationsPublishParams{AutomationID: created.Response.ID, IfMatch: created.ETag})
+	published, err := c.AutomationsPublish(t.Context(), params)
+
 	require.NoError(t, err)
 	assert.True(t, published.Response.PublicName.Null)
+}
 
-	params := externalapi.AutomationsUpdateParams{AutomationID: created.Response.ID, IfMatch: published.ETag}
-	named, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
-		PublicName: externalapi.NewOptNilName("Welcome messages"),
-	}, params)
-	require.NoError(t, err)
-	params.IfMatch = named.ETag
-	cleared, err := c.AutomationsUpdate(ctx, &externalapi.UpdateAutomationInput{
-		PublicName: externalapi.NewOptNilNameFromPtr(nil),
-	}, params)
+// A published Automation that sends nothing may clear its Public name, and the change writes no
+// draft. The Jobs system tag one holds a name.
+func TestExternalPublishedAutomationWithoutSendStepsClearsItsPublicName(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeAutomationsWrite)
+	form := &externalapi.UpdateAutomationInput{PublicName: externalapi.NewOptNilNameFromPtr(nil)}
+	params := externalapi.AutomationsUpdateParams{AutomationID: entityIDString(fixtures.AutomationJobsSystemTagID), IfMatch: testhelper.ETag(1)}
+
+	cleared, err := c.AutomationsUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
 	assert.True(t, cleared.Response.PublicName.Null)
 	assert.True(t, cleared.Response.Draft.Null)

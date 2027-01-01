@@ -5,6 +5,8 @@ import (
 	"testing"
 	"uuid"
 
+	"github.com/getsphericon/sphericon/internal/fixtures"
+
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -51,12 +53,11 @@ func TestExternalAutomationKeepsASplitsTree(t *testing.T) {
 	written.ID, written.Paths[0].ID, written.Paths[1].ID = stepID(splitID), stepID(variantID), stepID(holdoutID)
 	written.Paths[0].Steps[0].OneOf.ApplyTagStepInput.ID = stepID(variantStep)
 
+	// The answer is the Automation read back from storage.
 	created, err := saveSplit(t, c, written)
-	require.NoError(t, err)
-	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
-	require.NoError(t, err)
 
-	steps := got.Response.Draft.Value.Steps.Steps
+	require.NoError(t, err)
+	steps := created.Draft.Value.Steps.Steps
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.SplitStepAutomationStepSum, externalapi.WaitStepAutomationStepSum}, types)
 	s := steps[0].OneOf.SplitStep
@@ -79,6 +80,7 @@ func TestExternalAutomationKeepsASplitsTree(t *testing.T) {
 	assert.NotEmpty(t, nested.Paths[0].ID, "a nested path is given an id")
 	nestedTypes := splitPathStepTypes(nested.Paths[0].Steps)
 	assert.Equal(t, []externalapi.SplitPathStepSumType{externalapi.WaitStepSplitPathStepSum}, nestedTypes)
+	assertStoredAutomation(t, env, created, "Splits")
 }
 
 // splitPath is a path of a Split of weight, with no Steps.
@@ -100,28 +102,34 @@ func TestExternalAutomationRefusesASplitOutsideTheContractsBounds(t *testing.T) 
 
 	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 	assert.Contains(t, testhelper.FieldDetails(refused.Errors), "/steps/steps/0/paths/1/weight")
+	assertNoAutomationNamed(t, env, fixtures.AcmeID, "Splits")
 }
 
-// A Split saved without a Conversion window reads back 7 days, and a new version of the Automation
-// keeps the window it is saved with, like the weights.
-func TestExternalAutomationDefaultsAndVersionsASplitsConversionWindow(t *testing.T) {
+// A Split saved without a Conversion window reads back 7 days.
+func TestExternalAutomationDefaultsASplitsConversionWindow(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
-	two := splitOf(splitPath(50), splitPath(50))
-	windowed := two
+	split := splitOf(splitPath(50), splitPath(50))
+
+	created, err := saveSplit(t, c, split)
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.NewOptInt32(7).Value, created.Draft.Value.Steps.Steps[0].OneOf.SplitStep.ConversionWindowDays)
+	assertStoredAutomation(t, env, created, "Splits")
+}
+
+// An edit of the Automation keeps the window it is saved with, like the weights.
+func TestExternalAutomationEditKeepsASplitsConversionWindow(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, stepAuthorScopes...)
+	windowed := splitOf(splitPath(50), splitPath(50))
 	windowed.ConversionWindowDays = externalapi.NewOptInt32(14)
+	form := &externalapi.UpdateAutomationInput{Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(windowed))}
+	params := externalapi.AutomationsUpdateParams{AutomationID: entityIDString(fixtures.AutomationWinBackID), IfMatch: testhelper.ETag(1)}
 
-	created, err := saveSplit(t, c, two)
-	require.NoError(t, err)
-	omitted := created.Draft.Value.Steps.Steps[0].OneOf.SplitStep.ConversionWindowDays
-	updated, err := c.AutomationsUpdate(t.Context(), &externalapi.UpdateAutomationInput{
-		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
-			windowed,
-			externalapi.WaitStepInput{Seconds: 60},
-		)),
-	}, externalapi.AutomationsUpdateParams{AutomationID: created.ID, IfMatch: testhelper.ETag(int64(created.Revision))})
-	require.NoError(t, err)
+	updated, err := c.AutomationsUpdate(t.Context(), form, params)
 
-	assert.EqualValues(t, 7, omitted)
-	assert.EqualValues(t, 14, updated.Response.Draft.Value.Steps.Steps[0].OneOf.SplitStep.ConversionWindowDays)
+	require.NoError(t, err)
+	assert.Equal(t, int32(14), updated.Response.Draft.Value.Steps.Steps[0].OneOf.SplitStep.ConversionWindowDays)
+	assertStoredAutomation(t, env, &updated.Response, fixtures.AutomationWinBackName)
 }

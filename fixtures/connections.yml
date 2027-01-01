@@ -707,7 +707,7 @@
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAGLOBEX\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
-- id: 31000007
+- id: 31000007 # fixture: ConnectionAcmeSmtpLogin
   workspace_id: 1
   name: smtp fixture account
   managed: false
@@ -720,7 +720,7 @@
   authorization_encrypted: '{{ encrypt "{\"host\":\"smtp.example.com\",\"port\":\"587\",\"username\":\"mailer\",\"password\":\"hunter2-smtp-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
-- id: 31000008
+- id: 31000008 # fixture: ConnectionAcmePostmark
   workspace_id: 1
   name: postmark fixture account
   managed: false
@@ -733,7 +733,7 @@
   authorization_encrypted: '{{ encrypt "{\"messageType\":\"broadcast\",\"port\":\"587\",\"username\":\"fixture-user\",\"password\":\"fixture-pass\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
-- id: 31000009
+- id: 31000009 # fixture: ConnectionAcmeMailgun
   workspace_id: 1
   name: mailgun fixture account
   managed: false
@@ -1620,7 +1620,7 @@
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
-- id: 31000073
+- id: 31000073 # fixture: ConnectionMeteredSmtp
   workspace_id: 946500
   name: smtp fixture account
   managed: false
@@ -1635,7 +1635,7 @@
   authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'
-- id: 31000074
+- id: 31000074 # fixture: ConnectionMeteredSes
   workspace_id: 946500
   name: ses fixture account
   managed: false
@@ -7771,5 +7771,105 @@
   settings_version: 1
   revision: 1
   authorization_encrypted: '{{ encrypt "{}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# An SES-compatible account authorized for an endpoint of its own, which an edit cannot change
+# (internal/api/external).
+- id: 4830000 # fixture: ConnectionSesSetMissingEndpoint
+  workspace_id: 1110020
+  name: Endpoint account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: ses
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"fixture-access\",\"secretAccessKey\":\"fixture-secret\",\"endpoint\":\"https://email.example.com\"}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# Relay: accounts of testhelper.ImportStore, one per state of its import streams.
+- id: 4830001 # fixture: ConnectionRelayStore
+  workspace_id: 4830000
+  name: Store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830002 # fixture: ConnectionRelayFreshStore
+  workspace_id: 4830000
+  name: Fresh store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830003 # fixture: ConnectionRelayBusyStore
+  workspace_id: 4830000
+  name: Busy store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830004 # fixture: ConnectionRelayHeldStore
+  workspace_id: 4830000
+  name: Held store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830005 # fixture: ConnectionRelayReadStore
+  workspace_id: 4830000
+  name: Read store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4830006 # fixture: ConnectionRelayManualStore
+  workspace_id: 4830000
+  name: Manual store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-customer-feed
+  provider_account_id: team-42
+  settings_version: 1
+  revision: 3
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

@@ -1288,3 +1288,24 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Relay.
+- id: 4830000
+  organization_id: 4830000
+  user_id: 4830000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Relay Hooks: the Workspace of the outgoing webhook tests.
+- id: 4830001
+  organization_id: 4830001
+  user_id: 4830000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Relay Twin: the Workspace of the outgoing webhook tests.
+- id: 4830002
+  organization_id: 4830002
+  user_id: 4830000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
