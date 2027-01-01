@@ -23,13 +23,15 @@ func TestSiteContactsUpdate(t *testing.T) {
 	form := fakeContactForm(gofakeit.New(1))
 	form.FirstName = ""
 
-	contact, err := john.SiteContactsUpdate(t.Context(), form, params)
+	_, err := john.SiteContactsUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
+	contact, err := env.DB.Scoped(fixtures.AcmeID).Contact().Get(t.Context(), fixtures.ContactLiamID)
+	require.NoError(t, err)
 	assert.Empty(t, contact.FirstName)
-	assert.Equal(t, form.LastName, contact.LastName)
-	assert.Equal(t, form.Email, contact.Email)
-	assert.Equal(t, form.City, contact.City)
+	assert.Equal(t, form.LastName, *contact.LastName)
+	assert.Equal(t, form.Email, contact.Email.String())
+	assert.Equal(t, form.City, *contact.City)
 }
 
 func TestSiteContactsGet(t *testing.T) {

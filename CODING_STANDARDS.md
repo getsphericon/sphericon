@@ -520,14 +520,16 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
 
 ## Go tests
 
-- **An API test is one request and its response.** The model is `TestSiteContactsUpdate`
+- **An API test is one request, then checks in the database.** The model is `TestSiteContactsUpdate`
   (`internal/api/site/contacts_test.go`): the fixtures hold the starting state, an actor sends one request
-  through the generated client, and the assertions read the response. The request is the generated DTO, filled
-  by a `fake<Name>Form(faker)` function of the package (`forms_test.go`) from `gofakeit.New(1)`, the same
-  data on every run; the test sets by hand only the fields it is about and compares the others with the
-  form it sent. A variable is named for what it holds: `params` goes into the URL, `form` is the body. Read the
-  database only for an outcome the response does not show. A missing starting state gets fixture rows
-  (review rule 10), and every API test has this shape.
+  through the generated client, and the assertions follow. What a write changed is read from the database through
+  the ent client (`env.DB.Scoped(id)`), never with a second request: a `Get` or a `List` after the write tests
+  another operation too. The response is asserted for what it says itself: what a read returns, a refusal, a
+  warning. The request is the generated DTO, filled by a `fake<Name>Form(faker)` function of the package
+  (`forms_test.go`) from `gofakeit.New(1)`, the same data on every run; the test sets by hand only the fields it
+  is about and compares the others with the form it sent. A variable is named for what it holds: `params` goes
+  into the URL, `form` is the body. A missing starting state gets fixture rows (review rule 10), and every API
+  test has this shape.
 - **A test checks the product's logic**: the positive scenarios first, then the corner cases (nothing found,
   a padded address, a page boundary among equal times). A refusal is tested where it is itself a rule of the
   product: a Permission, another Workspace, a taken address. What the generated code decides (a malformed
