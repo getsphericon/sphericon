@@ -381,7 +381,7 @@ func (s *Module) setsOf(ctx context.Context, ws *scoped.Scoped, cond conditiontr
 // tables holding the sets live in it, and a count and its page read one snapshot, the store or
 // Postgres throughout. ws already in a transaction is read in it.
 func (s *Module) readingSets(ctx context.Context, ws *scoped.Scoped, fn func(ts *scoped.Scoped) error) error {
-	if _, ok := ws.Underlying(); ok {
+	if db.IsInTx(ws) {
 		return fn(ws)
 	}
 	return s.bus.WithinSnapshotTx(ctx, ws, fn)

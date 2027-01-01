@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/scoped"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -84,7 +85,7 @@ func settleTestWindow(ctx context.Context, bus *events.Bus, s *scoped.Scoped, id
 		}
 		return bus.EnqueueIn(ctx, ts, PickWinnerArgs{WorkspaceID: ts.WorkspaceID(), BroadcastID: id}, &river.InsertOpts{ScheduledAt: ends})
 	}
-	if _, ok := s.Underlying(); ok {
+	if db.IsInTx(s) {
 		return record(s)
 	}
 	return bus.WithinScopedTx(ctx, s, record)

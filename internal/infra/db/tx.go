@@ -345,6 +345,13 @@ type InTx interface {
 	Underlying() (dialect.Tx, bool)
 }
 
+// IsInTx reports whether in runs in a transaction: what a function that joins its caller's, or opens
+// one of its own, asks. It hands the transaction to nobody, as Underlying does.
+func IsInTx(in InTx) bool {
+	_, ok := in.Underlying()
+	return ok
+}
+
 // AfterCommit runs f once the transaction in is bound to has committed, for work that must count
 // only what committed (a counter): a rollback runs none of it. A client outside a transaction, or
 // in one that is not the application's, wrote its changes already, so f runs at once.

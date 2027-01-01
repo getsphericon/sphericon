@@ -274,7 +274,7 @@ func (d *Delivery) insertRecipients(ctx context.Context, s *scoped.Scoped, curre
 	// The rows are committed together. A job ending on the account or the top-up queues a row as soon
 	// as it is seen, and a Broadcast whose queued rows are all decided ends as sent: a plan that died
 	// with part of them committed would leave the rest of the audience out.
-	if _, ok := s.Underlying(); ok {
+	if db.IsInTx(s) {
 		return d.writeRecipients(ctx, s, current, planned)
 	}
 	return d.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
@@ -430,7 +430,7 @@ func newAudiences(bus *events.Bus, out *outboundmessages.Module, conditions *con
 // holding the sets that of copies live in it, and the count and the rows read one snapshot, with the
 // store or Postgres throughout. s already in a transaction is read in it.
 func (a audiences) reading(ctx context.Context, s *scoped.Scoped, fn func(ts *scoped.Scoped) error) error {
-	if _, ok := s.Underlying(); ok {
+	if db.IsInTx(s) {
 		return fn(s)
 	}
 	return a.bus.WithinSnapshotTx(ctx, s, fn)

@@ -187,11 +187,12 @@ linters:
         - pattern: ^scoped\.Scoped\.LockDestinations$
           pkg: '^github\.com/getsphericon/sphericon/ent/scoped$'
           msg: the Destination locks are taken only by events.Bus.WithinDestinationLockTx (ADR 0178), first in its transaction; run the claim there
-        # The driver of a client's transaction is unscoped: only the events bus reads it, through
-        # events.InTx, to publish and queue in that transaction.
-        - pattern: ^ent\.(Client|Scoped|WorkspaceLocked|DestinationLocked)\.TxDriver$
-          pkg: '^github\.com/getsphericon/sphericon/ent$'
-          msg: the driver of a transaction is the events bus's; publish with events.Bus.PublishIn and queue with its EnqueueIn, EnqueueNewIn, EnqueueNowIn or EnqueueManyIn
+        # The transaction a client runs in is unscoped: it runs any statement. The events bus and
+        # internal/infra/db read it, through their InTx interfaces, to publish, to queue and to run work at
+        # its commit.
+        - pattern: ^(ent\.Client|scoped\.(Scoped|Unscoped|WorkspaceLocked|DestinationLocked))\.Underlying$
+          pkg: '^github\.com/getsphericon/sphericon/ent(/scoped)?$'
+          msg: the transaction under a client is the events bus's; publish with events.Bus.PublishIn, queue with its EnqueueIn, EnqueueNewIn, EnqueueNowIn or EnqueueManyIn, and ask db.IsInTx whether there is one
         - pattern: ^print(ln)?$
           msg: the builtin writes to stderr past the logger; log through log/slog
         - pattern: ^errors\.As$
@@ -387,6 +388,12 @@ linters:
         linters:
           - forbidigo
         text: the Destination locks are taken only by events.Bus.WithinDestinationLockTx
+      # The sets a Segment is read from are temporary tables of the transaction that reads them, and the
+      # bus's own tests look at the transaction it opened.
+      - path: ^internal/(domain/contacts/condition/sets\.go|infra/events/(bus_tx|snapshot)_test\.go)$
+        linters:
+          - forbidigo
+        text: the transaction under a client is the events bus's
       # gosec's taint rules (G702-G705, G710) and the cookie rule (G124) cannot see a check that
       # is made before the sink. Each exclusion below names the files and the reason; every
       # finding was read, and the ones that were defects are fixed in code.
