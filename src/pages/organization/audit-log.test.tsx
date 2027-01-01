@@ -11,11 +11,14 @@ import {
   getSiteOrganizationAuditListUrl,
 } from '../../generated/site-orval/site-organization-audit/site-organization-audit.ts'
 import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
+import { Route as auditLogRoute } from '../../routes/organizations/$organizationId/audit-log.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { page, siteUser, testId } from '../../test/payloads.ts'
-import { appShell, renderApp } from '../../test/renderWithRouter.tsx'
+import { appShell, renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
+import { OrganizationAuditLogPage } from './audit-log.tsx'
 
 const AUDIT_LOG = '/organizations/10/audit-log'
 
@@ -70,7 +73,12 @@ test('exports the log under the filter it shows', async () => {
       },
     ),
   )
-  const { screen } = await renderApp(`${AUDIT_LOG}?action=organization.owner_appoint`)
+  const { screen } = await renderWithRouter(
+    <OrganizationAuditLogPage />,
+    withSearch(routeMount(auditLogRoute, { organizationId: '10' }), {
+      action: 'organization.owner_appoint',
+    }),
+  )
 
   const exportCsv = screen.getByRole('button', { name: 'Export CSV' })
   await expect.element(exportCsv).toBeVisible()

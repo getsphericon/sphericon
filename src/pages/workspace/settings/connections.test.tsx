@@ -206,7 +206,6 @@ async function openReviewUses(screen: Screen) {
 test('says how many deliveries deleting a connection discards', async () => {
   const workspace = workspacePayload({ permissions: ['integrations:manage'] })
   worker.use(
-    getSiteInstanceGetReleaseMockHandler({}),
     getSiteWorkspacesListMockHandler([workspace]),
     getSiteConnectionsListMockHandler([reviewedAccount]),
     getSiteConnectionsDependenciesMockHandler({
@@ -217,8 +216,9 @@ test('says how many deliveries deleting a connection discards', async () => {
       senders: [],
     }),
   )
-  const { screen } = await renderApp(
-    `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
+  const { screen } = await renderWithRouter(
+    <SendingProviderPage />,
+    routeMount(Route, { workspaceId: workspace.id, providerId: 'vonage' }),
   )
   const review = await openReviewUses(screen)
   await review.getByRole('button', { name: 'Delete connection' }).click()
@@ -240,7 +240,6 @@ test('refreshes affected uses when deletion is refused after a sender was attach
     senders: [],
   }
   worker.use(
-    getSiteInstanceGetReleaseMockHandler({}),
     getSiteWorkspacesListMockHandler([workspace]),
     getSiteConnectionsListMockHandler([reviewedAccount]),
     http.get<{ workspaceId: string; connectionId: string }>(
@@ -252,8 +251,9 @@ test('refreshes affected uses when deletion is refused after a sender was attach
       () => siteRefusal(409),
     ),
   )
-  const { screen } = await renderApp(
-    `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
+  const { screen } = await renderWithRouter(
+    <SendingProviderPage />,
+    routeMount(Route, { workspaceId: workspace.id, providerId: 'vonage' }),
   )
   const review = await openReviewUses(screen)
   await review.getByRole('button', { name: 'Delete connection' }).click()
@@ -279,7 +279,6 @@ test('refreshes affected uses when deletion is refused after a sender was attach
 test('lets a read-only Member review a clear account without offering removal', async () => {
   const workspace = workspacePayload({ permissions: [] })
   worker.use(
-    getSiteInstanceGetReleaseMockHandler({}),
     getSiteWorkspacesListMockHandler([workspace]),
     getSiteConnectionsListMockHandler([reviewedAccount]),
     getSiteConnectionsDependenciesMockHandler({
@@ -290,8 +289,9 @@ test('lets a read-only Member review a clear account without offering removal', 
       senders: [],
     }),
   )
-  const { screen } = await renderApp(
-    `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
+  const { screen } = await renderWithRouter(
+    <SendingProviderPage />,
+    routeMount(Route, { workspaceId: workspace.id, providerId: 'vonage' }),
   )
   const review = await openReviewUses(screen)
   await expect.element(review.getByText(reviewedAccount.name)).toBeVisible()

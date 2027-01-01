@@ -6,13 +6,16 @@ import { getSiteOrganizationInvitationsCreateUrl } from '../../generated/site-or
 import { getSiteOrganizationPeopleListMockHandler } from '../../generated/site-orval/site-organization-people/site-organization-people.msw.ts'
 import { getSiteOrganizationWorkspacesListUrl } from '../../generated/site-orval/site-organizations/site-organizations.ts'
 import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
+import { Route as newRoute } from '../../routes/organizations/$organizationId/people/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { siteUser } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
-import { appShell, renderApp } from '../../test/renderWithRouter.tsx'
+import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { InvitePeopleModal } from './InvitePeople.tsx'
 
-const INVITE = '/organizations/10/people/new'
+const INVITE = routeMount(newRoute, { organizationId: '10' })
 
 const workspace = (
   over: Partial<SiteOrganizationWorkspaceResource>,
@@ -28,7 +31,6 @@ const workspace = (
 
 beforeEach(() => {
   worker.use(
-    ...appShell(),
     getSiteUserGetMeMockHandler(
       siteUser({
         organizations: [
@@ -84,7 +86,7 @@ test('an organization owner invites addresses into several workspaces with a rol
       ),
     ),
   )
-  const { screen } = await renderApp(INVITE)
+  const { screen } = await renderWithRouter(<InvitePeopleModal />, INVITE)
   const dialog = screen.getByRole('dialog')
   await expect.element(dialog.getByRole('combobox', { name: 'Bakery' })).toBeVisible()
   // A suspended or deleted Workspace takes no new member, so it is not offered.

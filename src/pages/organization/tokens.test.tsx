@@ -14,12 +14,19 @@ import {
   getSiteOrganizationTokensRevokeUrl,
 } from '../../generated/site-orval/site-organizations/site-organizations.ts'
 import { getSiteUserGetMeMockHandler } from '../../generated/site-orval/site-user/site-user.msw.ts'
+import { Route as tokensRoute } from '../../routes/organizations/$organizationId/tokens.tsx'
+import { Route as newRoute } from '../../routes/organizations/$organizationId/tokens/new.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { siteUser } from '../../test/payloads.ts'
-import { appShell, renderApp } from '../../test/renderWithRouter.tsx'
+import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import { routeMount } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
+import { NewOrganizationTokenModal, OrganizationTokensPage } from './tokens.tsx'
 
-const TOKENS = '/organizations/10/tokens'
+const TOKENS = {
+  ...routeMount(tokensRoute, { organizationId: '10' }),
+  destinations: [{ route: newRoute, ui: <NewOrganizationTokenModal /> }],
+}
 
 const provisioning: SiteOrganizationTokenResource = {
   id: '7',
@@ -49,7 +56,6 @@ beforeEach(() => {
   stored = [provisioning]
   connected = []
   worker.use(
-    ...appShell(),
     getSiteUserGetMeMockHandler(
       siteUser({
         organizations: [
@@ -83,7 +89,7 @@ test('makes a token with its scopes and shows the secret once', async () => {
       },
     ),
   )
-  const { screen } = await renderApp(TOKENS)
+  const { screen } = await renderWithRouter(<OrganizationTokensPage />, TOKENS)
   await expect.element(screen.getByRole('cell', { name: 'provisioning' })).toBeVisible()
   await expect.element(screen.getByRole('textbox', { name: 'Organization ID' })).toHaveValue('10')
   await expectAccessible()
@@ -108,7 +114,7 @@ test('revokes a token once its name is typed', async () => {
       return new HttpResponse(null, { status: 204 })
     }),
   )
-  const { screen } = await renderApp(TOKENS)
+  const { screen } = await renderWithRouter(<OrganizationTokensPage />, TOKENS)
 
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Revoke' }).click()
@@ -130,7 +136,7 @@ test('disconnects a connected agent once its name is typed', async () => {
       },
     ),
   )
-  const { screen } = await renderApp(TOKENS)
+  const { screen } = await renderWithRouter(<OrganizationTokensPage />, TOKENS)
   await expect.element(screen.getByRole('cell', { name: 'Ann (ann@example.com)' })).toBeVisible()
   await expectAccessible()
 
