@@ -27,7 +27,6 @@ type Mutation struct {
 	addrevision                              *int64
 	name                                     *string
 	collect_key                              *string
-	require_confirmed_opt_in                 *bool
 	require_verified_address                 *bool
 	verified_address_rule_held_back_at       *time.Time
 	consent_stated_at                        *time.Time
@@ -606,38 +605,6 @@ func (m *Mutation) CollectKey() (r string, exists bool) {
 // ResetCollectKey resets all changes to the "collect_key" field.
 func (m *Mutation) ResetCollectKey() {
 	m.collect_key = nil
-}
-
-// SetRequireConfirmedOptIn sets the "require_confirmed_opt_in" field.
-func (m *Mutation) SetRequireConfirmedOptIn(b bool) {
-	m.require_confirmed_opt_in = &b
-}
-
-// RequireConfirmedOptIn returns the value of the "require_confirmed_opt_in" field in the mutation.
-func (m *Mutation) RequireConfirmedOptIn() (r bool, exists bool) {
-	v := m.require_confirmed_opt_in
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// ClearRequireConfirmedOptIn clears the value of the "require_confirmed_opt_in" field.
-func (m *Mutation) ClearRequireConfirmedOptIn() {
-	m.require_confirmed_opt_in = nil
-	m.clearedFields[FieldRequireConfirmedOptIn] = struct{}{}
-}
-
-// RequireConfirmedOptInCleared returns if the "require_confirmed_opt_in" field was cleared in this mutation.
-func (m *Mutation) RequireConfirmedOptInCleared() bool {
-	_, ok := m.clearedFields[FieldRequireConfirmedOptIn]
-	return ok
-}
-
-// ResetRequireConfirmedOptIn resets all changes to the "require_confirmed_opt_in" field.
-func (m *Mutation) ResetRequireConfirmedOptIn() {
-	m.require_confirmed_opt_in = nil
-	delete(m.clearedFields, FieldRequireConfirmedOptIn)
 }
 
 // SetRequireVerifiedAddress sets the "require_verified_address" field.
@@ -8662,7 +8629,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 50)
+	fields := make([]string, 0, 49)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -8680,9 +8647,6 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.collect_key != nil {
 		fields = append(fields, FieldCollectKey)
-	}
-	if m.require_confirmed_opt_in != nil {
-		fields = append(fields, FieldRequireConfirmedOptIn)
 	}
 	if m.require_verified_address != nil {
 		fields = append(fields, FieldRequireVerifiedAddress)
@@ -8833,8 +8797,6 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.Name()
 	case FieldCollectKey:
 		return m.CollectKey()
-	case FieldRequireConfirmedOptIn:
-		return m.RequireConfirmedOptIn()
 	case FieldRequireVerifiedAddress:
 		return m.RequireVerifiedAddress()
 	case FieldVerifiedAddressRuleHeldBackAt:
@@ -8978,13 +8940,6 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCollectKey(v)
-		return nil
-	case FieldRequireConfirmedOptIn:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetRequireConfirmedOptIn(v)
 		return nil
 	case FieldRequireVerifiedAddress:
 		v, ok := value.(bool)
@@ -9383,9 +9338,6 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldDiscardedAt) {
 		fields = append(fields, FieldDiscardedAt)
 	}
-	if m.FieldCleared(FieldRequireConfirmedOptIn) {
-		fields = append(fields, FieldRequireConfirmedOptIn)
-	}
 	if m.FieldCleared(FieldVerifiedAddressRuleHeldBackAt) {
 		fields = append(fields, FieldVerifiedAddressRuleHeldBackAt)
 	}
@@ -9501,9 +9453,6 @@ func (m *Mutation) ClearField(name string) error {
 	switch name {
 	case FieldDiscardedAt:
 		m.ClearDiscardedAt()
-		return nil
-	case FieldRequireConfirmedOptIn:
-		m.ClearRequireConfirmedOptIn()
 		return nil
 	case FieldVerifiedAddressRuleHeldBackAt:
 		m.ClearVerifiedAddressRuleHeldBackAt()
@@ -9629,9 +9578,6 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldCollectKey:
 		m.ResetCollectKey()
-		return nil
-	case FieldRequireConfirmedOptIn:
-		m.ResetRequireConfirmedOptIn()
 		return nil
 	case FieldRequireVerifiedAddress:
 		m.ResetRequireVerifiedAddress()

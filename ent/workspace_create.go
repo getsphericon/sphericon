@@ -215,20 +215,6 @@ func (_c *WorkspaceCreate) SetCollectKey(v string) *WorkspaceCreate {
 	return _c
 }
 
-// SetRequireConfirmedOptIn sets the "require_confirmed_opt_in" field.
-func (_c *WorkspaceCreate) SetRequireConfirmedOptIn(v bool) *WorkspaceCreate {
-	_c.mutation.SetRequireConfirmedOptIn(v)
-	return _c
-}
-
-// SetNillableRequireConfirmedOptIn sets the "require_confirmed_opt_in" field if the given value is not nil.
-func (_c *WorkspaceCreate) SetNillableRequireConfirmedOptIn(v *bool) *WorkspaceCreate {
-	if v != nil {
-		_c.SetRequireConfirmedOptIn(*v)
-	}
-	return _c
-}
-
 // SetRequireVerifiedAddress sets the "require_verified_address" field.
 func (_c *WorkspaceCreate) SetRequireVerifiedAddress(v bool) *WorkspaceCreate {
 	_c.mutation.SetRequireVerifiedAddress(v)
@@ -2948,10 +2934,6 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.CollectKey(); ok {
 		_spec.SetField(workspace.FieldCollectKey, field.TypeString, value)
 		_node.CollectKey = value
-	}
-	if value, ok := _c.mutation.RequireConfirmedOptIn(); ok {
-		_spec.SetField(workspace.FieldRequireConfirmedOptIn, field.TypeBool, value)
-		_node.RequireConfirmedOptIn = value
 	}
 	if value, ok := _c.mutation.RequireVerifiedAddress(); ok {
 		_spec.SetField(workspace.FieldRequireVerifiedAddress, field.TypeBool, value)

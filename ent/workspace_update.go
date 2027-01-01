@@ -232,26 +232,6 @@ func (_u *WorkspaceUpdate) SetNillableCollectKey(v *string) *WorkspaceUpdate {
 	return _u
 }
 
-// SetRequireConfirmedOptIn sets the "require_confirmed_opt_in" field.
-func (_u *WorkspaceUpdate) SetRequireConfirmedOptIn(v bool) *WorkspaceUpdate {
-	_u.mutation.SetRequireConfirmedOptIn(v)
-	return _u
-}
-
-// SetNillableRequireConfirmedOptIn sets the "require_confirmed_opt_in" field if the given value is not nil.
-func (_u *WorkspaceUpdate) SetNillableRequireConfirmedOptIn(v *bool) *WorkspaceUpdate {
-	if v != nil {
-		_u.SetRequireConfirmedOptIn(*v)
-	}
-	return _u
-}
-
-// ClearRequireConfirmedOptIn clears the value of the "require_confirmed_opt_in" field.
-func (_u *WorkspaceUpdate) ClearRequireConfirmedOptIn() *WorkspaceUpdate {
-	_u.mutation.ClearRequireConfirmedOptIn()
-	return _u
-}
-
 // SetRequireVerifiedAddress sets the "require_verified_address" field.
 func (_u *WorkspaceUpdate) SetRequireVerifiedAddress(v bool) *WorkspaceUpdate {
 	_u.mutation.SetRequireVerifiedAddress(v)
@@ -5670,12 +5650,6 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.CollectKey(); ok {
 		_spec.SetField(workspace.FieldCollectKey, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.RequireConfirmedOptIn(); ok {
-		_spec.SetField(workspace.FieldRequireConfirmedOptIn, field.TypeBool, value)
-	}
-	if _u.mutation.RequireConfirmedOptInCleared() {
-		_spec.ClearField(workspace.FieldRequireConfirmedOptIn, field.TypeBool)
 	}
 	if value, ok := _u.mutation.RequireVerifiedAddress(); ok {
 		_spec.SetField(workspace.FieldRequireVerifiedAddress, field.TypeBool, value)
@@ -11527,26 +11501,6 @@ func (_u *WorkspaceUpdateOne) SetNillableCollectKey(v *string) *WorkspaceUpdateO
 	return _u
 }
 
-// SetRequireConfirmedOptIn sets the "require_confirmed_opt_in" field.
-func (_u *WorkspaceUpdateOne) SetRequireConfirmedOptIn(v bool) *WorkspaceUpdateOne {
-	_u.mutation.SetRequireConfirmedOptIn(v)
-	return _u
-}
-
-// SetNillableRequireConfirmedOptIn sets the "require_confirmed_opt_in" field if the given value is not nil.
-func (_u *WorkspaceUpdateOne) SetNillableRequireConfirmedOptIn(v *bool) *WorkspaceUpdateOne {
-	if v != nil {
-		_u.SetRequireConfirmedOptIn(*v)
-	}
-	return _u
-}
-
-// ClearRequireConfirmedOptIn clears the value of the "require_confirmed_opt_in" field.
-func (_u *WorkspaceUpdateOne) ClearRequireConfirmedOptIn() *WorkspaceUpdateOne {
-	_u.mutation.ClearRequireConfirmedOptIn()
-	return _u
-}
-
 // SetRequireVerifiedAddress sets the "require_verified_address" field.
 func (_u *WorkspaceUpdateOne) SetRequireVerifiedAddress(v bool) *WorkspaceUpdateOne {
 	_u.mutation.SetRequireVerifiedAddress(v)
@@ -16995,12 +16949,6 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 	}
 	if value, ok := _u.mutation.CollectKey(); ok {
 		_spec.SetField(workspace.FieldCollectKey, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.RequireConfirmedOptIn(); ok {
-		_spec.SetField(workspace.FieldRequireConfirmedOptIn, field.TypeBool, value)
-	}
-	if _u.mutation.RequireConfirmedOptInCleared() {
-		_spec.ClearField(workspace.FieldRequireConfirmedOptIn, field.TypeBool)
 	}
 	if value, ok := _u.mutation.RequireVerifiedAddress(); ok {
 		_spec.SetField(workspace.FieldRequireVerifiedAddress, field.TypeBool, value)

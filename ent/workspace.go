@@ -38,10 +38,6 @@ type Workspace struct {
 	Name string `json:"name,omitempty"`
 	// CollectKey holds the value of the "collect_key" field.
 	CollectKey string `json:"-"`
-	// RequireConfirmedOptIn holds the value of the "require_confirmed_opt_in" field.
-	//
-	// Deprecated: the last release reads it: the next one drops the column, whose place require_verified_address took
-	RequireConfirmedOptIn bool `json:"require_confirmed_opt_in,omitempty"`
 	// RequireVerifiedAddress holds the value of the "require_verified_address" field.
 	RequireVerifiedAddress bool `json:"require_verified_address,omitempty"`
 	// VerifiedAddressRuleHeldBackAt holds the value of the "verified_address_rule_held_back_at" field.
@@ -1542,7 +1538,7 @@ func (*Workspace) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case workspace.FieldAuthoritativeOrderFeeds, workspace.FieldLinkIdentityHosts, workspace.FieldExcludedReferrers:
 			values[i] = new([]byte)
-		case workspace.FieldRequireConfirmedOptIn, workspace.FieldRequireVerifiedAddress, workspace.FieldDomainJoinEnabled, workspace.FieldDomainJoinNotify, workspace.FieldRequireTrackerConsent, workspace.FieldLinkIdentityEnabled, workspace.FieldAbuseExempt:
+		case workspace.FieldRequireVerifiedAddress, workspace.FieldDomainJoinEnabled, workspace.FieldDomainJoinNotify, workspace.FieldRequireTrackerConsent, workspace.FieldLinkIdentityEnabled, workspace.FieldAbuseExempt:
 			values[i] = new(sql.NullBool)
 		case workspace.FieldID, workspace.FieldRevision, workspace.FieldConsentStatedBy, workspace.FieldRetentionDays, workspace.FieldAttributionWindowDays, workspace.FieldAdWindowDays, workspace.FieldSendCap, workspace.FieldDomainJoinOpenerID, workspace.FieldOrganizationID:
 			values[i] = new(sql.NullInt64)
@@ -1607,12 +1603,6 @@ func (_m *Workspace) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field collect_key", values[i])
 			} else if value.Valid {
 				_m.CollectKey = value.String
-			}
-		case workspace.FieldRequireConfirmedOptIn:
-			if value, ok := values[i].(*sql.NullBool); !ok {
-				return fmt.Errorf("unexpected type %T for field require_confirmed_opt_in", values[i])
-			} else if value.Valid {
-				_m.RequireConfirmedOptIn = value.Bool
 			}
 		case workspace.FieldRequireVerifiedAddress:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -2594,9 +2584,6 @@ func (_m *Workspace) String() string {
 	builder.WriteString(_m.Name)
 	builder.WriteString(", ")
 	builder.WriteString("collect_key=<sensitive>")
-	builder.WriteString(", ")
-	builder.WriteString("require_confirmed_opt_in=")
-	builder.WriteString(fmt.Sprintf("%v", _m.RequireConfirmedOptIn))
 	builder.WriteString(", ")
 	builder.WriteString("require_verified_address=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RequireVerifiedAddress))
