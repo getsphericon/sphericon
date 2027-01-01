@@ -12,6 +12,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
@@ -60,6 +61,8 @@ func TestSiteSchedulingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
 	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastPostlessDraftID)
 	assert.Equal(t, sendstate.Draft, stored.SendState)
 	assert.Nil(t, stored.ScheduledAt)
+	queued := env.JobRowsOf(t, broadcasts.SendArgs{}.Kind())
+	assert.Empty(t, queued)
 }
 
 func TestSitePublishingAnEmailAutomationNeedsAPostalAddress(t *testing.T) {

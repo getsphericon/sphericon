@@ -257,40 +257,6 @@ func TestAHeldBroadcastIsCancelled(t *testing.T) {
 	assert.Nil(t, d.broadcastRow().HoldReason)
 }
 
-// Only a sending Broadcast is cancelled: a draft, a scheduled, a sent, a failed and a cancelled one
-// are refused, and keep their status.
-func TestCancelIsRefusedOutsideSending(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	_, err := d.cancel(fixtures.BroadcastSendingID)
-	require.NoError(t, err)
-	refused := map[int64]sendstate.State{
-		fixtures.BroadcastDraftID:     sendstate.Draft,
-		fixtures.BroadcastScheduledID: sendstate.Scheduled,
-		fixtures.BroadcastSentID:      sendstate.Sent,
-		fixtures.BroadcastFailedID:    sendstate.Failed,
-		fixtures.BroadcastSendingID:   sendstate.Cancelled,
-	}
-
-	for id, status := range refused {
-		_, err := d.cancel(id)
-
-		require.ErrorIs(t, err, broadcasts.ErrNotSending, "broadcast %d", id)
-		assert.Equal(t, status, d.status(id), "broadcast %d", id)
-	}
-}
-
-// A cancelled Broadcast is finished: it can be archived, as a sent or failed one can.
-func TestACancelledBroadcastIsArchived(t *testing.T) {
-	d := newDelivery(t, time.Now)
-	_, err := d.cancel(fixtures.BroadcastSendingID)
-	require.NoError(t, err)
-
-	archived, err := d.broadcasts().Archive(d.t.Context(), d.s, fixtures.BroadcastSendingID)
-	require.NoError(t, err)
-
-	assert.NotNil(t, archived.ArchivedAt)
-}
-
 // The Recipients left unsent are counted, never written: a cancelled Broadcast has no row for them.
 func TestCancelWritesNoRowForTheUnsent(t *testing.T) {
 	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchAID)

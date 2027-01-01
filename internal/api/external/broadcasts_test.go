@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -260,6 +261,22 @@ func TestExternalBroadcastReportOfASentBroadcast(t *testing.T) {
 	assert.Equal(t, int32(11), report.SentCount)
 	assert.Equal(t, int32(5), report.OpenedCount.Value.Value)
 	assert.Equal(t, int32(2), report.ClickedCount)
+	assert.Zero(t, report.UnsubscribedCount)
+	assert.InDelta(t, 5.0/11, report.OpenRate.Value.Value, 1e-6)
+	assert.InDelta(t, 2.0/11, report.ClickRate, 1e-6)
+}
+
+// A Broadcast that sent nothing has rates of zero.
+func TestExternalBroadcastReportOfADraftHasZeroRates(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, authorScopes...)
+
+	report, err := c.EmailBroadcastsReport(t.Context(), externalapi.EmailBroadcastsReportParams{BroadcastID: draftBroadcast})
+
+	require.NoError(t, err)
+	assert.False(t, report.OpenRate.Null)
+	assert.Zero(t, report.OpenRate.Value.Value)
+	assert.Zero(t, report.ClickRate)
 }
 
 // A cancelled Broadcast that began sending has its machine opens counted, and shows the Recipients
@@ -413,6 +430,8 @@ func TestExternalBroadcastIsScheduledWithTheSendScope(t *testing.T) {
 	assert.Equal(t, sendstate.Scheduled, stored.SendState)
 	assert.True(t, at.Equal(lo.FromPtr(stored.ScheduledAt)))
 	assert.Equal(t, testhelper.ETag(stored.Revision), scheduled.ETag)
+	starts := lo.Map(env.JobSchedules(t, broadcasts.SendArgs{}.Kind()), func(start time.Time, _ int) time.Time { return start.UTC() })
+	assert.Equal(t, []time.Time{at}, starts, "one send job, due at the schedule")
 }
 
 func TestExternalBroadcastIsUnscheduledWithTheSendScope(t *testing.T) {

@@ -95,6 +95,19 @@ func TestSiteBroadcastsListNamesTheAudience(t *testing.T) {
 	assert.True(t, audience.Value.ArchivedAt.Null)
 }
 
+func TestSiteBroadcastsListCarriesTheFigures(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteBroadcastsListParams{WorkspaceID: eid(fixtures.AcmeID), PageSize: siteapi.NewOptInt32(100)}
+
+	list, err := john.SiteBroadcastsList(t.Context(), params)
+
+	require.NoError(t, err)
+	sent, ok := lo.Find(list.Items, func(b siteapi.SiteBroadcastSummary) bool { return b.ID == eid(fixtures.BroadcastSentID) })
+	require.True(t, ok)
+	assert.Equal(t, int32(11), sent.Stats.SentCount)
+}
+
 // BroadcastArchived went to a Segment that is archived too.
 func TestSiteBroadcastsListMarksAnArchivedAudience(t *testing.T) {
 	env := testhelper.Setup(t)

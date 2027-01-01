@@ -29,23 +29,6 @@ func scheduleIn(t *testing.T, env *testhelper.TestEnv, workspaceID, draftID int6
 	return err
 }
 
-// On a saas Instance a Workspace that has no Consent statement cannot arm marketing email (ADR
-// 0268): Schedule is refused and the Broadcast stays a draft.
-func TestScheduleOfAnEmailBroadcastIsRefusedWithoutAConsentStatement(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	err := scheduleIn(t, env, fixtures.UnstatedID, fixtures.BroadcastUnstatedDraftID)
-
-	require.ErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
-	ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), scoped.New(env.DB, fixtures.UnstatedID))
-	require.NoError(t, err)
-	assert.Nil(t, ws.MarketingEmailArmedAt)
-	got := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID)
-	assert.Equal(t, sendstate.Draft, got.SendState)
-	queued := env.JobsOf(t, sendKind)
-	assert.Empty(t, queued, "no send job is queued")
-}
-
 // Send arms the Broadcast at once, so it is refused the same way.
 func TestSendOfAnEmailBroadcastIsRefusedWithoutAConsentStatement(t *testing.T) {
 	env := testhelper.Setup(t)

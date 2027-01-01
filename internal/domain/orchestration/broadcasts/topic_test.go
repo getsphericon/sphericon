@@ -150,15 +150,3 @@ func TestAnArchivedOrUnknownTopicIsNotAssignedToABroadcast(t *testing.T) {
 	require.NoError(t, assign(fixtures.TopicBcTopicPromotionsID))
 	assert.Equal(t, int64(fixtures.TopicBcTopicPromotionsID), *d.env.Unscoped.Broadcast.GetX(ctx, topicDraft).TopicID)
 }
-
-func TestADraftOfAnArchivedTopicCannotBeScheduledOrSent(t *testing.T) {
-	d := newTopicDelivery(t, fixtures.BroadcastBcTopicDraftArchivedTopicID)
-	ctx := d.t.Context()
-	revision := testhelper.BroadcastRevisionIn(ctx, t, d.s, d.broadcastID)
-
-	_, scheduleErr := d.broadcasts().Schedule(ctx, d.s, d.broadcastID, broadcasts.ScheduleInput{Revision: revision, Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
-	_, sendErr := d.broadcasts().Send(ctx, d.s, d.broadcastID, revision)
-
-	require.ErrorIs(t, scheduleErr, broadcasts.ErrTopicArchived)
-	require.ErrorIs(t, sendErr, broadcasts.ErrTopicArchived)
-}

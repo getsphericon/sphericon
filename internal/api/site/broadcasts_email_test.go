@@ -56,6 +56,19 @@ func TestSiteEmailBroadcastsGetReportsEmailFigures(t *testing.T) {
 	assert.Equal(t, int32(0), stats.CapturedCount)
 }
 
+// One of the two recipients of Leaving's Broadcast unsubscribed through it.
+func TestSiteEmailBroadcastsGetCountsTheUnsubscribed(t *testing.T) {
+	env := testhelper.Setup(t)
+	reva := env.SiteActor(t, fixtures.RelayworksOwnerEmail)
+	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: eid(fixtures.LeavingID), BroadcastID: eid(fixtures.BroadcastLeavingID)}
+
+	broadcast, err := reva.SiteEmailBroadcastsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, int32(2), broadcast.Stats.RecipientsTotal)
+	assert.Equal(t, int32(1), broadcast.Stats.UnsubscribedCount)
+}
+
 // An email create that names no content, as the frontend's does, takes email's defaults: an empty
 // subject and body, the style of the Workspace's Brand kit and the Integration's From.
 func TestSiteEmailBroadcastsCreateWithoutContentTakesTheDefaults(t *testing.T) {
