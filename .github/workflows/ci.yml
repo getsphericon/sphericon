@@ -620,7 +620,13 @@ jobs:
         with:
           name: test-${{ matrix.shard }}
 
-      # The task starts the `db` mise daemon (Postgres preset) itself.
+      # The databases of a run are thrown away with the runner, so Postgres need not wait for the disk:
+      # each test process clones one, and a test that commits clones another.
+      - name: Start Postgres without fsync
+        run: |
+          mise run db:up
+          mise exec -- sh -c 'psql "$SPHERICON_TEST_DATABASE_URL" -c "ALTER SYSTEM SET fsync = off" -c "SELECT pg_reload_conf()"'
+
       - name: Run tests
         env:
           SHARD: ${{ matrix.shard }}
