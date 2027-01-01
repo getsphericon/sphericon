@@ -21,7 +21,7 @@ enum UsedByKind {
   /** The active Enrollments of an Automation that is archived, as one entry carrying their count */
   enrollment,
 
-  /** A published On-site form whose Segment audience pins a version that names the row */
+  /** A published On-site form whose Segment audience pins a version that names the row, or a live one that sends the confirmation email from the Sending domain */
   onsiteForm,
 
   /** An Ad audience whose pinned Segment version names the row, or that uses the Segment (ADR 0402) */

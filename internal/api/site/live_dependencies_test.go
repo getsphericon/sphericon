@@ -150,6 +150,38 @@ func TestSiteSendingDomainIsDeletedOnceOnlyHistoryUsesTheConfiguredFrom(t *testi
 	require.NoError(t, err)
 }
 
+// A live form that asks for an email sends the confirmation email while the verified address rule is on, so the
+// Sending domain of that email is in use (ADR 0428): the refusal names that form, not the live ones without the
+// field nor the draft that has it.
+func TestSiteSendingDomainDeleteRefusedThroughTheConfirmationEmailOfALiveForm(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.SiteActor(t, fixtures.SqOwnerEmail)
+
+	err := deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID), fixtures.SendingDomainSqConfirmerID)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, map[siteapi.SiteErrorUsedByKind][]string{siteapi.SiteErrorUsedByKindOnsiteForm: {fixtures.OnsiteFormSqConfirmerSignupName}}, usedBy(refused))
+}
+
+func TestSiteSendingDomainOfTheConfirmationEmailIsDeletedWhileNoLiveFormSendsIt(t *testing.T) {
+	for name, tc := range map[string]struct{ workspace, domain int64 }{
+		"the rule is off":                {fixtures.FormsReadyID, fixtures.SendingDomainFormsReadyID},
+		"only a draft asks for an email": {fixtures.FormsDomainLostID, fixtures.SendingDomainFormsDomainLostID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.SiteActor(t, fixtures.SqOwnerEmail)
+
+			err := deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityID](tc.workspace), tc.domain)
+
+			require.NoError(t, err)
+			domain, err := env.DB.Scoped(tc.workspace).SendingDomain().Get(t.Context(), tc.domain)
+			require.NoError(t, err)
+			assert.NotNil(t, domain.DiscardedAt)
+		})
+	}
+}
+
 // A draft's email does not establish a dependency, nor does the live version of an inactive or
 // archived Automation no Enrollment stands on any more. Each Automation sends its email steps
 // through an Integration of its own, which nothing else uses.

@@ -1335,7 +1335,7 @@ type Handler interface {
 	//
 	// Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its
 	// history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation
-	// sends from it.
+	// sends from it, or a live On-site form sends the confirmation email from it.
 	//
 	// DELETE /sending-domains/{sendingDomainId}
 	SendingDomainsDelete(ctx context.Context, params SendingDomainsDeleteParams) error

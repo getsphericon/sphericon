@@ -842,7 +842,7 @@ export const useSiteSendingDomainsUpdate = <TError = globalThis.Error & { info?:
 
 /**
  * Delete a sending domain for good: it leaves the list and is never restored; what it sent keeps its history.
- * Refused with 409 while a scheduled or sending broadcast or an active automation sends from it. Owners and admins only.
+ * Refused with 409 while a scheduled or sending broadcast or an active automation sends from it, or a live on-site form sends the confirmation email from it. Owners and admins only.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param sendingDomainId Unique identifier
@@ -923,7 +923,7 @@ sendingDomainId: string}
 
     /**
  * Delete a sending domain for good: it leaves the list and is never restored; what it sent keeps its history.
- * Refused with 409 while a scheduled or sending broadcast or an active automation sends from it. Owners and admins only.
+ * Refused with 409 while a scheduled or sending broadcast or an active automation sends from it, or a live on-site form sends the confirmation email from it. Owners and admins only.
  */
 export const useSiteSendingDomainsDelete = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteSendingDomainsDelete>>, TError,SiteSendingDomainsDeleteMutationVariables, TContext>, fetch?: RequestInit}

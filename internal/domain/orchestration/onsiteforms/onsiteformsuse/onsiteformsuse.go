@@ -1,6 +1,7 @@
-// Package onsiteformsuse reads the Definition use the On-site forms make of a row (GLOSSARY
+// Package onsiteformsuse reads the use the On-site forms make of a row. Definition use (GLOSSARY
 // "Definition use"): the forms whose published version pins a Segment version, ADR 0316, that names
-// a Tag or tests a Custom field with a leaf a type does not take. It is a reader of the Removal
+// a Tag or tests a Custom field with a leaf a type does not take. Live use (GLOSSARY "Live use"): the
+// live forms whose confirmation email goes out from a Sending domain (ADR 0428). It is a reader of the Removal
 // check (internal/domain/orchestration/removalcheck), the one package easement lets import it, and
 // which builds its Module, so every removal that checks a row reads every holder. The onsiteforms
 // module does not import it.
@@ -16,12 +17,14 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
-// Module is the On-site forms' reader of their Definition use (docs/architecture/modules.md, the
+// Module is the On-site forms' reader of their use of a row (docs/architecture/modules.md, the
 // <module>use readers).
 type Module struct{}
 
@@ -42,6 +45,20 @@ func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name stri
 // does not take, or names the field in an event test's filter (ADR 0153), as a Segment does.
 func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.OnsiteForm, error) {
 	return m.pinning(ctx, l, func(c conditiontree.Group) bool { return condition.HoldsCustomField(c, key, t) })
+}
+
+// ConfirmingFrom returns the Workspace's live On-site forms, in id order, whose submit sends the
+// confirmation email from an address on the domain: those that ask for an email, while marketing email
+// goes only to a Verified address (ADR 0428).
+func (m *Module) ConfirmingFrom(ctx context.Context, l *ent.WorkspaceLocked, domain string) ([]*ent.OnsiteForm, error) {
+	ws, err := l.Scope().Workspace(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !ws.RequireVerifiedAddress || !workspaces.HasConfirmationEmail(ws) || ws.ConfirmationFromEmail.Domain() != domain {
+		return nil, nil
+	}
+	return onsiteforms.NewLiveForms().AskingForEmail(ctx, l)
 }
 
 // pinning returns the forms whose live version pins a Segment version whose Condition's root group

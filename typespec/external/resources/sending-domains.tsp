@@ -78,7 +78,7 @@ interface SendingDomains {
     ...MergePatchBody<UpdateSendingDomainInput>,
   ): RateLimited<SendingDomainResource> | ApiProblem;
 
-  /** Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it. */
+  /** Delete a Sending domain for good: it leaves the list and is never restored; what it sent keeps its history. Refused with 409 (`usedBy`) while a scheduled or sending Broadcast or an active Automation sends from it, or a live On-site form sends the confirmation email from it. */
   @summary("Delete a Sending domain")
   @deletesResource(SendingDomainResource)
   @delete
