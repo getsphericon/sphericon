@@ -8902,6 +8902,13 @@
   workspace_id: 4650000
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+- id: 4650855
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650855@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
 - id: 4653000 # fixture: ContactHalfheldMember
   source: manual
   revision: 1

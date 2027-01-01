@@ -588,6 +588,7 @@ func TestADroppedStreamsReconciliationWaitsWithItsWindow(t *testing.T) {
 			t.Helper()
 			env := newDeskRelease(t, execution, drops("closures", ""))
 			before := env.streamRow(t, desk, "closures")
+			env.clock.Set(*before.ReconcileAt)
 
 			outcome := env.work(t.Context(), desk, "closures")
 
@@ -600,6 +601,7 @@ func TestADroppedStreamsReconciliationWaitsWithItsWindow(t *testing.T) {
 		inBothExecutions(t, func(t *testing.T, execution string) {
 			t.Helper()
 			env := newDeskRelease(t, execution, changes)
+			env.clock.Set(*env.streamRow(t, desk, "closures").ReconcileAt)
 
 			outcome := env.work(t.Context(), desk, "closures")
 

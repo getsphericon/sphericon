@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -438,6 +439,16 @@ func TestSiteConnectionsDeleteAuthorization(t *testing.T) {
 type storeOAuthFixture struct {
 	exchanges, refreshes, revocations atomic.Int32
 	refreshStatus                     atomic.Int32
+
+	mu        sync.Mutex
+	refreshed []string
+}
+
+// refreshedWith are the refresh tokens the store renewed a grant for, in the order they came.
+func (f *storeOAuthFixture) refreshedWith() []string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return slices.Clone(f.refreshed)
 }
 
 func (f *storeOAuthFixture) reply(t *testing.T, req *http.Request) (*http.Response, error) {
@@ -458,6 +469,9 @@ func (f *storeOAuthFixture) reply(t *testing.T, req *http.Request) (*http.Respon
 				break
 			}
 			f.refreshes.Add(1)
+			f.mu.Lock()
+			f.refreshed = append(f.refreshed, req.PostForm.Get("refresh_token"))
+			f.mu.Unlock()
 			token = "fixture-renewed-access"
 		} else {
 			f.exchanges.Add(1)

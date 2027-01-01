@@ -119,10 +119,10 @@ func TestSiteStreamImportsUpdateIsAuditedWithItsSettings(t *testing.T) {
 		targets      []string
 		diffs        string
 	}{
-		"the first settings": {fixtures.ConnectionTidewaterNewDirectoryID, siteapi.CustomerImportModeAll, []string{"4600062"},
+		"the first settings": {fixtures.ConnectionTidewaterNewDirectoryID, siteapi.CustomerImportModeAll, []string{testhelper.ID(fixtures.ConnectionTidewaterNewDirectoryID)},
 			`[{"import_stream":{"to":"people"},"import_settings":{"from":null,
 				"to":{"mode":"all","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}}}}]`},
-		"another mode": {fixtures.ConnectionTidewaterDirectoryID, siteapi.CustomerImportModeManual, []string{"4600060"},
+		"another mode": {fixtures.ConnectionTidewaterDirectoryID, siteapi.CustomerImportModeManual, []string{testhelper.ID(fixtures.ConnectionTidewaterDirectoryID)},
 			`[{"import_stream":{"to":"people"},"import_settings":{
 				"from":{"mode":"all","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}},
 				"to":{"mode":"manual","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}}}}]`},

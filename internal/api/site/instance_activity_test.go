@@ -171,7 +171,7 @@ func TestInstanceActivityRecordsNoSecondStartOfASignUp(t *testing.T) {
 // The start of a Sign-up is a fact of the User's creation, not of the mail asked for after it: a
 // request for the link that never reaches the bus loses nothing.
 func TestInstanceActivityRecordsSignUpStartWithoutTheLinkRequest(t *testing.T) {
-	env := testhelper.Setup(t)
+	env, _ := activityEnv(t)
 
 	// test writes: CreateUnverified is the operation under test: the start of a Sign-up is a fact of the User's creation
 	usr, err := testhelper.Module[*users.Module](env).CreateUnverified(t.Context(), users.NewUser{Name: "Lost Link", Email: "lost-link@example.com", PasswordHash: "hash"})

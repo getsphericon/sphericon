@@ -1989,6 +1989,7 @@
   credited_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
   credited_click_at: '{{hoursAgo 191}}'
   credited_message_id: 4650849
+  credited_tracking_withdrawn_at: '{{hoursAgo 1}}'
   credited_channel: 'email'
   workspace_id: 4650000
   created_at: '{{hoursAgo 190}}'

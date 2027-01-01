@@ -114,6 +114,7 @@ func TestAnAccountWithKeysReadsItsLeadsByOneToken(t *testing.T) {
 			t.Run(name+" "+mode, func(t *testing.T) {
 				feed := newKeyedFeed(t, &integrationstest.KeyedFeed{Limit: 1})
 				env := newTideEnv(t, adapterExecution(t, keyedFeed{feed}.Provider(), mode))
+				env.clock.Set(*env.streamRow(t, tc.connectionID, integrationstest.ChangingFeedHistory).ReconcileAt)
 				feed.RecordEvent("lead-1", "first-lead@example.com", "Lead submitted", env.clock.Now().Add(-time.Hour))
 
 				outcome := env.work(t.Context(), tc.connectionID, integrationstest.ChangingFeedHistory)

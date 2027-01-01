@@ -106,8 +106,8 @@ func TestSiteStreamImportsListSyncRunsNewestFirst(t *testing.T) {
 		page int32
 		want []siteapi.EntityID
 	}{
-		"the first page":  {1, []siteapi.EntityID{eid(4600822), eid(4600821)}},
-		"the second page": {2, []siteapi.EntityID{eid(4600820)}},
+		"the first page":  {1, []siteapi.EntityID{eid(fixtures.SyncRunLedgerlineAgedRunningID), eid(fixtures.SyncRunLedgerlineAgedRecentID)}},
+		"the second page": {2, []siteapi.EntityID{eid(fixtures.SyncRunLedgerlineAgedExpiredID)}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.SetupAtFixturesNow(t, testhelper.WithEmbeddedProvider(newClosureDesk().Provider()))
@@ -623,7 +623,7 @@ func TestSyncRunsEndThirtyDaysAfterTheyFinished(t *testing.T) {
 
 	runs := env.runsOf(t, fixtures.ConnectionLedgerlineAgedID, "closures")
 	ids := runIDs(runs)
-	assert.Equal(t, []int64{4600821, 4600822}, ids)
+	assert.Equal(t, []int64{fixtures.SyncRunLedgerlineAgedRecentID, fixtures.SyncRunLedgerlineAgedRunningID}, ids)
 }
 
 // newChangingFeedEnv is the app over the changing feeds of Ledgerline and Tidewater, whose reconciliations are due in a
@@ -680,8 +680,11 @@ func TestAReconciliationOfTwoPagesIsOneSyncRun(t *testing.T) {
 			assert.Equal(t, []storedRun{
 				importedRun, quietRun, {Kind: syncrun.Reconciliation, State: syncrun.Succeeded, Counts: runCounts{Created: 2}, Ended: true},
 			}, stored)
-			reads := feed.reads.Load()
-			assert.Equal(t, int32(2), reads)
+			// Both pages are of the window since the stream's last one; the second goes on after the first record.
+			from, until := "2026-01-01T00:00:00Z", env.clock.Now().Add(-2*time.Minute).UTC().Truncate(time.Second).Format(time.RFC3339Nano)
+			after := changed.UTC().Format("2006-01-02T15:04:05.000000000") + "|person-1"
+			windows := feed.windowsRead()
+			assert.Equal(t, []windowRead{{From: from, Until: until}, {From: from, Until: until, Checkpoint: after}}, windows)
 		})
 	}
 }

@@ -4,7 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"sync/atomic"
+	"slices"
+	"sync"
 	"testing"
 	"time"
 
@@ -20,17 +21,28 @@ import (
 // The Release check has no endpoint: a job runs it daily (ADR 0032). What the frontend shows of its stored
 // result is in instance_test.go.
 
-// releaseSource is a GitHub Releases source that answers one tag, or fails when tag is "", and counts who asks.
+// releaseSource is a GitHub Releases source that answers one tag, or fails when tag is "", and keeps what it was asked.
 type releaseSource struct {
-	url   string
-	asked atomic.Int64
+	url string
+
+	mu    sync.Mutex
+	asked []string
+}
+
+// requests are the requests the source got, each its method and path.
+func (s *releaseSource) requests() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.Clone(s.asked)
 }
 
 func newReleaseSource(t *testing.T, tag string) *releaseSource {
 	t.Helper()
 	source := &releaseSource{}
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		source.asked.Add(1)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		source.mu.Lock()
+		source.asked = append(source.asked, r.Method+" "+r.URL.Path)
+		source.mu.Unlock()
 		if tag == "" {
 			http.Error(w, "down", http.StatusBadGateway)
 			return
@@ -125,8 +137,8 @@ func TestReleaseCheckKeepsTheStoredRelease(t *testing.T) {
 			err := testhelper.Module[*instancestates.Releases](env).CheckRelease(t.Context())
 
 			require.NoError(t, err)
-			asked := source.asked.Load()
-			assert.Positive(t, asked)
+			asked := source.requests()
+			assert.Equal(t, []string{"GET /repos/getsphericon/sphericon/releases/latest"}, asked)
 			after := storedRelease(t, env)
 			assert.Equal(t, new("0.2.0"), after.LatestRelease)
 			assert.Equal(t, before.LatestReleaseCheckedAt, after.LatestReleaseCheckedAt)
@@ -152,8 +164,8 @@ func TestReleaseCheckAsksNobody(t *testing.T) {
 			err := testhelper.Module[*instancestates.Releases](env).CheckRelease(t.Context())
 
 			require.NoError(t, err)
-			asked := source.asked.Load()
-			assert.Zero(t, asked)
+			asked := source.requests()
+			assert.Empty(t, asked)
 			row := storedRelease(t, env)
 			assert.Nil(t, row.LatestRelease)
 		})

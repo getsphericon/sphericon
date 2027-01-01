@@ -25133,6 +25133,12 @@ const (
 	SyncRunFeedlabShakyID = 4202003
 	// SyncRunFeedlabThirdID is from fixtures/connection_sync_runs.
 	SyncRunFeedlabThirdID = 4202002
+	// SyncRunLedgerlineAgedExpiredID is from fixtures/connection_sync_runs.
+	SyncRunLedgerlineAgedExpiredID = 4600820
+	// SyncRunLedgerlineAgedRecentID is from fixtures/connection_sync_runs.
+	SyncRunLedgerlineAgedRecentID = 4600821
+	// SyncRunLedgerlineAgedRunningID is from fixtures/connection_sync_runs.
+	SyncRunLedgerlineAgedRunningID = 4600822
 	// TagAdreachReaderID is from fixtures/tags.
 	TagAdreachReaderID = 4200500
 	// TagAdreachReaderName is from fixtures/tags.

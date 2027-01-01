@@ -174,7 +174,7 @@ func TestSiteUserEmailChangesCreateWithAWrongCurrentPasswordIsRefusedAndCounted(
 
 // Vic's failures are past the budget: while the delay runs even the right password is refused.
 func TestSiteUserUpdateMeOfThePasswordWaitsForTheLoginThrottle(t *testing.T) {
-	env := testhelper.Setup(t, loginBudget)
+	env := testhelper.SetupAtFixturesNow(t, loginBudget)
 	vic := env.SiteActor(t, fixtures.ThrottledVicEmail)
 	form := fakeProfilePasswordForm(gofakeit.New(1), fixtures.ThrottledVicPassword)
 
@@ -187,7 +187,7 @@ func TestSiteUserUpdateMeOfThePasswordWaitsForTheLoginThrottle(t *testing.T) {
 }
 
 func TestSiteUserEmailChangesCreateWaitsForTheLoginThrottle(t *testing.T) {
-	env := testhelper.Setup(t, loginBudget)
+	env := testhelper.SetupAtFixturesNow(t, loginBudget)
 	vic := env.SiteActor(t, fixtures.ThrottledVicEmail)
 	form := fakeProfileEmailForm(gofakeit.New(1), fixtures.ThrottledVicPassword)
 	form.NewEmail = "new-vic@gmail.com"

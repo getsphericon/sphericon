@@ -73,7 +73,9 @@ func TestAContentVariantBelowTheMinimumsIsCollecting(t *testing.T) {
 }
 
 // Untracked emails count in neither figure, nor do their clicks and Orders: once a Workspace's default
-// turns to dont_track its sent emails lose their tracking (ADR 0120), and no email is left to count.
+// turns to dont_track its sent emails lose their tracking and their credits are marked (ADR 0120). Of
+// each path three emails were withdrawn since, one of the control's with a click and an Order of 20.00;
+// the control holds one email still tracked, which earned nothing, and the variant none.
 func TestAContentVariantCountsNoUntrackedEmail(t *testing.T) {
 	env := forkEnv(t)
 	fern := env.SiteActor(t, fixtures.ForktonOwnerFernEmail)
@@ -86,9 +88,9 @@ func TestAContentVariantCountsNoUntrackedEmail(t *testing.T) {
 	figures := forkFigures(split)
 	require.Equal(t, []siteapi.ComparedFigure{siteapi.ComparedFigureGoalRate, siteapi.ComparedFigureClickRate, siteapi.ComparedFigureRevenuePerRecipient}, figures)
 	clicks, revenue := split.Comparisons[1], split.Comparisons[2]
-	assert.Equal(t, siteapi.ComparedPath{PathID: forkControl}, clicks.Control)
+	assert.Equal(t, siteapi.ComparedPath{PathID: forkControl, Count: 1}, clicks.Control)
 	assert.Equal(t, siteapi.ComparedPath{PathID: forkVariant}, clicks.Path)
-	assert.Equal(t, siteapi.ComparedPath{PathID: forkControl}, revenue.Control)
+	assert.Equal(t, siteapi.ComparedPath{PathID: forkControl, Count: 1}, revenue.Control)
 	assert.Equal(t, siteapi.ComparedPath{PathID: forkVariant}, revenue.Path)
 }
 

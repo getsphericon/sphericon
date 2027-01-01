@@ -35,12 +35,12 @@ func setSignUpSwitch(t *testing.T, env *testhelper.TestEnv, open bool) {
 	require.NoError(t, err)
 }
 
-// usersWithEmail counts the Users of an address.
-func usersWithEmail(t *testing.T, env *testhelper.TestEnv, email string) int {
+// userIDsWithEmail are the Users of an address.
+func userIDsWithEmail(t *testing.T, env *testhelper.TestEnv, email string) []int64 {
 	t.Helper()
-	count, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(email))).Count(t.Context())
+	ids, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(email))).IDs(t.Context())
 	require.NoError(t, err)
-	return count
+	return ids
 }
 
 func TestSiteAuthSignUpsCreateOnASaasInstanceIsOpenByDefault(t *testing.T) {
@@ -88,13 +88,13 @@ func TestSiteAuthSignUpsCreateOnAClosedInstanceRefusesEveryoneTheSameWay(t *test
 	for name, tc := range map[string]struct {
 		email    siteapi.EmailAddress
 		password siteapi.OptString
-		users    int
+		users    []int64
 	}{
-		"a new address":               {sound.Email, sound.Password, 0},
-		"the address of a User":       {fixtures.OwnerJaneEmail, sound.Password, 1},
-		"an address never verified":   {fixtures.FreshUnverifiedUserEmail, sound.Password, 1},
-		"an address on a Join domain": {"stranger@handed-over.test", sound.Password, 0},
-		"a password too short":        {sound.Email, siteapi.NewOptString("x"), 0},
+		"a new address":               {sound.Email, sound.Password, nil},
+		"the address of a User":       {fixtures.OwnerJaneEmail, sound.Password, []int64{fixtures.OwnerJaneID}},
+		"an address never verified":   {fixtures.FreshUnverifiedUserEmail, sound.Password, []int64{fixtures.FreshUnverifiedUserID}},
+		"an address on a Join domain": {"stranger@handed-over.test", sound.Password, nil},
+		"a password too short":        {sound.Email, siteapi.NewOptString("x"), nil},
 	} {
 		t.Run(name, func(t *testing.T) {
 			form := fakePeopleSignUpForm(gofakeit.New(1))
@@ -104,8 +104,8 @@ func TestSiteAuthSignUpsCreateOnAClosedInstanceRefusesEveryoneTheSameWay(t *test
 
 			refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 			assert.Equal(t, siteapi.SiteError{Fields: siteapi.SiteErrorFields{}, Form: siteapi.NewOptString("sign-up is by invitation on this instance: ask for an invitation, or sign in with a sign-in provider if your workspace allows it")}, refused)
-			users := usersWithEmail(t, env, string(tc.email))
-			assert.Equal(t, tc.users, users)
+			users := userIDsWithEmail(t, env, string(tc.email))
+			assert.ElementsMatch(t, tc.users, users)
 			mail := env.SystemMail.Messages()
 			assert.Empty(t, mail)
 		})

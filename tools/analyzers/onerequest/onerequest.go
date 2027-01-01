@@ -12,8 +12,10 @@
 //
 //   - a subtest (`t.Run`) sends its own, after those its parent sends outside of subtests;
 //   - a request in a loop outside of a subtest is sent more than once;
+//   - of the branches of an `if`, a `switch` or a `select`, the one that sends most counts;
 //   - a closure that a variable holds sends where it is called;
-//   - the functions that are values of a table are alternatives, of which a case calls one.
+//   - the functions that are values of a table, one the package declares included, are alternatives, of which a case
+//     calls one.
 //
 // A call through another function value or an interface other than the Invoker is not followed, nor is a request
 // that a test builds by hand (net/http).
@@ -56,13 +58,13 @@ const harness = tier.Module + "internal/testhelper"
 // change that gives its tests one request each.
 var packages = []string{tier.Module + "internal/api/site"}
 
-// Sends marks a function that sends a request through a generated API client.
-type Sends struct{}
+// Sends marks a function that sends Requests requests, many at most, through a generated API client.
+type Sends struct{ Requests int }
 
 // AFact marks Sends as a fact.
 func (*Sends) AFact() {}
 
-func (*Sends) String() string { return "sends a request" }
+func (s *Sends) String() string { return fmt.Sprintf("sends %d", s.Requests) }
 
 // Analyzer reports an API test that sends more than one request and gives no reason.
 var Analyzer = &analysis.Analyzer{
@@ -78,11 +80,11 @@ func run(pass *analysis.Pass) (any, error) {
 	if !isHarness && !slices.Contains(packages, strings.TrimSuffix(pass.Pkg.Path(), "_test")) {
 		return nil, nil
 	}
-	c := &counter{pass: pass, bodies: bodies(pass), closures: closures(pass), sent: map[ast.Node]requests{}}
+	c := &counter{pass: pass, bodies: bodies(pass), closures: closures(pass), tables: tables(pass), sent: map[ast.Node]requests{}}
 	if isHarness {
 		for fn, fd := range c.bodies {
-			if c.body(fd.Body).own > 0 {
-				pass.ExportObjectFact(fn, &Sends{})
+			if own := c.body(fd.Body).own; own > 0 {
+				pass.ExportObjectFact(fn, &Sends{Requests: min(own, many)})
 			}
 		}
 		return nil, nil
@@ -103,7 +105,7 @@ func run(pass *analysis.Pass) (any, error) {
 			if c.body(fd.Body).most() < many || reason.Given(pass.Fset, cur, marker) {
 				continue
 			}
-			rule.Report(pass, fd.Name.Pos(), 10, fmt.Sprintf("%s sends more than one request in one run", fd.Name.Name), fix)
+			rule.Report(pass, fd.Name.Pos(), 10, fd.Name.Name+" sends more than one request in one run", fix)
 		}
 	}
 	return nil, nil
@@ -129,6 +131,7 @@ type counter struct {
 	pass     *analysis.Pass
 	bodies   map[*types.Func]*ast.FuncDecl
 	closures map[types.Object]*ast.FuncLit
+	tables   map[types.Object]*ast.CompositeLit
 	sent     map[ast.Node]requests
 }
 
@@ -149,48 +152,95 @@ func (c *counter) body(body *ast.BlockStmt) requests {
 	return c.sent[body]
 }
 
-// in counts the requests in the code under root.
-func (c *counter) in(root ast.Node) requests {
+// in counts the requests in the code under the roots, which run one after another.
+func (c *counter) in(roots ...ast.Node) requests {
+	var r requests
+	for _, root := range roots {
+		if root != nil {
+			r = r.with(c.under(root))
+		}
+	}
+	return r
+}
+
+func (c *counter) under(root ast.Node) requests {
 	var r requests
 	ast.Inspect(root, func(n ast.Node) bool {
 		switch x := n.(type) {
 		case *ast.ForStmt:
-			r.loop(c.in(x.Body))
+			r = r.with(c.in(x.Init)).with(c.in(x.Cond, x.Post, x.Body).repeated())
 			return false
 		case *ast.RangeStmt:
-			r.add(c.in(x.X))
-			r.loop(c.in(x.Body))
+			r = r.with(c.in(x.X)).with(c.in(x.Body).repeated())
+			return false
+		case *ast.IfStmt:
+			r = r.with(c.in(x.Init, x.Cond)).with(c.in(x.Body).or(c.in(x.Else)))
+			return false
+		case *ast.SwitchStmt:
+			r = r.with(c.in(x.Init, x.Tag)).with(c.branches(x.Body))
+			return false
+		case *ast.TypeSwitchStmt:
+			r = r.with(c.in(x.Init, x.Assign)).with(c.branches(x.Body))
+			return false
+		case *ast.SelectStmt:
+			r = r.with(c.branches(x.Body))
 			return false
 		case *ast.CompositeLit:
-			r.add(c.choice(x))
+			r = r.with(c.choice(x))
 			return false
+		case *ast.Ident:
+			if table, declared := c.tables[c.pass.TypesInfo.Uses[x]]; declared {
+				r = r.with(c.choice(table))
+			}
 		case *ast.AssignStmt:
 			// A closure that a variable holds sends where it is called.
 			return len(x.Rhs) != 1 || !isFunc(x.Rhs[0])
+		case *ast.ValueSpec:
+			return len(x.Values) != 1 || !isFunc(x.Values[0])
 		case *ast.CallExpr:
 			if body, ok := c.subtest(x); ok {
 				r.subtest = max(r.subtest, c.body(body).most())
 				return false
 			}
-			r.add(c.byCall(x))
+			r = r.with(c.byCall(x))
 		}
 		return true
 	})
 	return r
 }
 
-// add adds code that runs once beside the rest.
-func (r *requests) add(other requests) {
-	r.own += other.own
-	r.alternative = max(r.alternative, other.alternative)
-	r.subtest = max(r.subtest, other.subtest)
+// branches is what the clause of a switch or a select that sends most sends.
+func (c *counter) branches(body *ast.BlockStmt) requests {
+	var r requests
+	for _, clause := range body.List {
+		r = r.or(c.in(clause))
+	}
+	return r
 }
 
-// loop adds what the body of a loop sends: its own requests are repeated, while its subtests are runs of
+// with adds code that runs beside the rest.
+func (r requests) with(other requests) requests {
+	return requests{
+		own:         r.own + other.own,
+		alternative: max(r.alternative, other.alternative),
+		subtest:     max(r.subtest, other.subtest),
+	}
+}
+
+// or is what runs when one of two branches does.
+func (r requests) or(other requests) requests {
+	return requests{
+		own:         max(r.own, other.own),
+		alternative: max(r.alternative, other.alternative),
+		subtest:     max(r.subtest, other.subtest),
+	}
+}
+
+// repeated is what the body of a loop sends: its own requests are repeated, while its subtests are runs of
 // their own.
-func (r *requests) loop(body requests) {
-	body.own *= many
-	r.add(body)
+func (r requests) repeated() requests {
+	r.own *= many
+	return r
 }
 
 // choice counts a composite literal: a function among its values is an alternative, and everything else in it
@@ -203,7 +253,7 @@ func (c *counter) choice(lit *ast.CompositeLit) requests {
 			r.alternative = max(r.alternative, c.body(x.Body).most())
 			return false
 		case *ast.CallExpr:
-			r.add(c.byCall(x))
+			r = r.with(c.byCall(x))
 		}
 		return true
 	})
@@ -242,8 +292,12 @@ func (c *counter) byCall(call *ast.CallExpr) requests {
 	if fd, own := c.bodies[fn]; own {
 		return c.body(fd.Body)
 	}
-	if isOperation(fn) || (fn.Pkg().Path() == harness && c.pass.ImportObjectFact(fn, new(Sends))) {
+	if isOperation(fn) {
 		return requests{own: 1}
+	}
+	var sends Sends
+	if fn.Pkg().Path() == harness && c.pass.ImportObjectFact(fn, &sends) {
+		return requests{own: sends.Requests}
 	}
 	return requests{}
 }
@@ -253,12 +307,19 @@ func closures(pass *analysis.Pass) map[types.Object]*ast.FuncLit {
 	held := map[types.Object]*ast.FuncLit{}
 	for _, file := range pass.Files {
 		ast.Inspect(file, func(n ast.Node) bool {
-			assign, ok := n.(*ast.AssignStmt)
-			if !ok || len(assign.Lhs) != 1 || len(assign.Rhs) != 1 {
-				return true
+			var name, value ast.Expr
+			switch x := n.(type) {
+			case *ast.AssignStmt:
+				if len(x.Lhs) == 1 && len(x.Rhs) == 1 {
+					name, value = x.Lhs[0], x.Rhs[0]
+				}
+			case *ast.ValueSpec:
+				if len(x.Names) == 1 && len(x.Values) == 1 {
+					name, value = x.Names[0], x.Values[0]
+				}
 			}
-			id, isIdent := assign.Lhs[0].(*ast.Ident)
-			lit, isLit := assign.Rhs[0].(*ast.FuncLit)
+			id, isIdent := name.(*ast.Ident)
+			lit, isLit := value.(*ast.FuncLit)
 			if isIdent && isLit {
 				held[pass.TypesInfo.ObjectOf(id)] = lit
 			}
@@ -266,6 +327,29 @@ func closures(pass *analysis.Pass) map[types.Object]*ast.FuncLit {
 		})
 	}
 	return held
+}
+
+// tables maps each variable that the package declares as one composite literal to that literal.
+func tables(pass *analysis.Pass) map[types.Object]*ast.CompositeLit {
+	declared := map[types.Object]*ast.CompositeLit{}
+	for _, file := range pass.Files {
+		for _, d := range file.Decls {
+			decl, isDecl := d.(*ast.GenDecl)
+			if !isDecl {
+				continue
+			}
+			for _, spec := range decl.Specs {
+				value, isValue := spec.(*ast.ValueSpec)
+				if !isValue || len(value.Names) != 1 || len(value.Values) != 1 {
+					continue
+				}
+				if lit, isLit := value.Values[0].(*ast.CompositeLit); isLit {
+					declared[pass.TypesInfo.Defs[value.Names[0]]] = lit
+				}
+			}
+		}
+	}
+	return declared
 }
 
 // isFunc reports whether e is a function literal.

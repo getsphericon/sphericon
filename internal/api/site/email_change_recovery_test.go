@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -73,7 +74,10 @@ func TestSiteAuthEmailChangeConfirmationsCreateMailsTheFormerMailboxALinkThatUnd
 	require.Equal(t, []noticeHeader{{fixtures.HalcyonOwnerHalEmail, "Your Sphericon login email changed"}}, headers)
 	assert.Contains(t, mail[0].Text, "f***@m***.com")
 	assert.NotContains(t, mail[0].Text, "first@middle.example.com")
-	assert.Contains(t, mail[0].Text, "/undo-email-change?token=")
+	link := testhelper.TextLinkTo(t, mail[0].Text, pagelinks.UndoEmailChange())
+	mailed, err := testhelper.Module[*users.Links](env).EmailRecovery(link.Query().Get("token"))
+	require.NoError(t, err, "the mailed link stands")
+	assert.Equal(t, int64(fixtures.HalcyonOwnerHalID), mailed.UserID)
 	recovery, err := env.DB.EmailChangeRecovery.Query().Where(emailchangerecovery.UserID(fixtures.HalcyonOwnerHalID)).Only(t.Context())
 	require.NoError(t, err)
 	require.NotNil(t, recovery.ExpiresAt, "the mail starts the lifetime of its link")

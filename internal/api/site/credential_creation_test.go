@@ -165,10 +165,12 @@ func TestSiteUserCredentialsDeleteRevokesEveryCredentialOfTheCaller(t *testing.T
 	adas := personalTokenRevoked(t, env, fixtures.VehementAdminPersonalTokenID)
 	assert.False(t, adas)
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	recorded := lo.SliceToMap(entries, func(entry *events.AuditEntry) (string, string) { return entry.TargetID, entry.Actor.ID })
-	assert.Equal(t, map[string]string{
-		testhelper.ID(fixtures.VehementMemberPersonalTokenID):   testhelper.ID(fixtures.VehementMemberMelID),
-		testhelper.ID(fixtures.VehementMemberAgentConnectionID): testhelper.ID(fixtures.VehementMemberMelID),
+	recorded := lo.Map(entries, func(entry *events.AuditEntry, _ int) lo.Tuple2[string, string] {
+		return lo.T2(entry.TargetID, entry.Actor.ID)
+	})
+	assert.ElementsMatch(t, []lo.Tuple2[string, string]{
+		lo.T2(testhelper.ID(fixtures.VehementMemberPersonalTokenID), testhelper.ID(fixtures.VehementMemberMelID)),
+		lo.T2(testhelper.ID(fixtures.VehementMemberAgentConnectionID), testhelper.ID(fixtures.VehementMemberMelID)),
 	}, recorded)
 }
 

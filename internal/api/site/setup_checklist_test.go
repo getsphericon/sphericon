@@ -294,7 +294,9 @@ func TestALostVerificationKeepsTheSetupComplete(t *testing.T) {
 // Nor a bounce of what was sent.
 func TestABounceKeepsTheSetupComplete(t *testing.T) {
 	env := testhelper.Setup(t)
-	body := `{"RecordType":"Bounce","ID":3009,"Type":"HardBounce","Email":"bea@kickoff.test","MessageID":"<kickoff-bea@mail.kickoff.test>"}`
+	body := testhelper.Document(t, map[string]any{
+		"RecordType": "Bounce", "ID": 3009, "Type": "HardBounce", "Email": "bea@kickoff.test", "MessageID": "<kickoff-bea@mail.kickoff.test>",
+	})
 	notice := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(fixtures.IntegrationKickoffPostmarkIngestKey).String(), strings.NewReader(body))
 	notice.SetBasicAuth("postmark-user", "postmark-test-token-"+"0123456789")
 
@@ -338,10 +340,10 @@ func TestAnAutomationThatMailsTheRecipientOfAnEventCompletesTheSetup(t *testing.
 	// A send step holds its Enrollment fence while the provider send uses a separate transaction.
 	at := time.Now().UTC().Truncate(time.Second)
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithMailResolver(resolver), testhelper.WithClock(func() time.Time { return at }))
-	const event = `{
-		"type":"track", "channel":"server", "userId":"new-recipient", "messageId":"first-event",
-		"event":"first_hail", "context":{"traits":{"email":"new-recipient@example.com"}}
-	}`
+	event := testhelper.Document(t, map[string]any{
+		"type": "track", "channel": "server", "userId": "new-recipient", "messageId": "first-event",
+		"event": "first_hail", "context": map[string]any{"traits": map[string]any{"email": "new-recipient@example.com"}},
+	})
 	track := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/sources/segment", strings.NewReader(event))
 	track.Header.Set("Content-Type", "application/json")
 	track.Header.Set("Authorization", "Bearer omes_firsthailseg_"+"firsthail-segment-secret-000000000000000")

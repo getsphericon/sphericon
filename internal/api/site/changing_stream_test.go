@@ -3,6 +3,8 @@ package site_test
 import (
 	"context"
 	"errors"
+	"slices"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -28,6 +30,19 @@ type changingFeed struct {
 	// down answers every account check as an outage.
 	down  atomic.Bool
 	reads atomic.Int32
+
+	mu      sync.Mutex
+	windows []windowRead
+}
+
+// windowRead is what a read asked for: the period of its window, and the position it went on from.
+type windowRead struct{ From, Until, Checkpoint string }
+
+// windowsRead are the reads of the feed, in the order they came.
+func (f *changingFeed) windowsRead() []windowRead {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return slices.Clone(f.windows)
 }
 
 func (f *changingFeed) Provider() providerexec.Provider {
@@ -45,6 +60,9 @@ func (f *changingFeed) CheckConnection(ctx context.Context, req *v1.CheckConnect
 
 func (f *changingFeed) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
 	f.reads.Add(1)
+	f.mu.Lock()
+	f.windows = append(f.windows, windowRead{req.GetWindow().GetUpdatedFrom(), req.GetWindow().GetUpdatedUntil(), string(req.GetCheckpoint())})
+	f.mu.Unlock()
 	if f.outage.Load() && req.GetWindow().GetUpdatedFrom() != "" {
 		return nil, errors.New(providerText)
 	}

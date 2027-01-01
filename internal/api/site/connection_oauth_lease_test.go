@@ -140,8 +140,10 @@ func TestSiteATokenRefreshIsNoEditOfTheConnection(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
-	refreshes := fixture.refreshes.Load()
-	assert.Equal(t, int32(1), refreshes)
+	sent := fixture.refreshedWith()
+	assert.Equal(t, []string{"fixture-refresh"}, sent)
+	grant := env.storedGrant(t, fixtures.ConnectionTradepostExpiredID)
+	assert.Equal(t, "fixture-renewed-access", grant.AccessToken)
 	after, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionTradepostExpiredID)
 	require.NoError(t, err)
 	assert.Equal(t, before.Revision, after.Revision)
@@ -200,8 +202,8 @@ func TestSiteARefreshedGrantServesOnlyTheAuthorizationItCameFrom(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
-	refreshes := fixture.refreshes.Load()
-	assert.Equal(t, int32(1), refreshes, "the token of the other authorization is in force, and is not used")
+	sent := fixture.refreshedWith()
+	assert.Equal(t, []string{"fixture-refresh"}, sent, "the token of the other authorization is in force, and is not used")
 	grant := env.storedGrant(t, fixtures.ConnectionTidewaterOvertakenStoreID)
 	assert.Equal(t, "fixture-renewed-access", grant.AccessToken)
 }
@@ -231,8 +233,10 @@ func TestSiteARefreshTakesOverALapsedOne(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
-	refreshes := fixture.refreshes.Load()
-	assert.Equal(t, int32(1), refreshes)
+	sent := fixture.refreshedWith()
+	assert.Equal(t, []string{"fixture-refresh"}, sent)
+	grant := env.storedGrant(t, fixtures.ConnectionTidewaterAbandonedStoreID)
+	assert.Equal(t, "fixture-renewed-access", grant.AccessToken)
 	lease := env.lease(t, fixtures.ConnectionTidewaterAbandonedStoreID)
 	assert.Empty(t, lease)
 }

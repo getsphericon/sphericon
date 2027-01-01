@@ -5442,3 +5442,14 @@
   ended_at: '{{hoursAgo 192}}'
   created_at: '{{hoursAgo 192}}'
   updated_at: '{{hoursAgo 192}}'
+- id: 4650855
+  automation_id: 4650011
+  version_id: 4650011
+  contact_id: 4650855
+  ordinal: 1
+  progress_state: 'completed'
+  began_at: '{{hoursAgo 192}}'
+  workspace_id: 4650000
+  ended_at: '{{hoursAgo 192}}'
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'

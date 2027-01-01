@@ -478,7 +478,7 @@
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
 # Ledgerline: the runs of the Aged desk, the last of which goes on since before the first ended.
-- id: 4600820
+- id: 4600820 # fixture: SyncRunLedgerlineAgedExpired
   workspace_id: 4600800
   connection_id: 4600802
   stream_id: closures
@@ -489,7 +489,7 @@
   finished_at: '{{daysAgo 40}}'
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 41}}'
-- id: 4600821
+- id: 4600821 # fixture: SyncRunLedgerlineAgedRecent
   workspace_id: 4600800
   connection_id: 4600802
   stream_id: closures
@@ -500,7 +500,7 @@
   finished_at: '{{daysAgo 20}}'
   created_at: '{{daysAgo 21}}'
   updated_at: '{{daysAgo 21}}'
-- id: 4600822
+- id: 4600822 # fixture: SyncRunLedgerlineAgedRunning
   workspace_id: 4600800
   connection_id: 4600802
   stream_id: closures

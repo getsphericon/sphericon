@@ -11373,7 +11373,8 @@
   delivery_state: 'sent'
   claimed_at: '{{hoursAgo 192}}'
   sent_at: '{{hoursAgo 192}}'
-  tracked: false
+  tracked: true
+  tracking_withdrawn_at: '{{hoursAgo 1}}'
   clicked_at: '{{hoursAgo 191}}'
   automation_version_number: 1
   automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
@@ -11393,7 +11394,8 @@
   delivery_state: 'sent'
   claimed_at: '{{hoursAgo 192}}'
   sent_at: '{{hoursAgo 192}}'
-  tracked: false
+  tracked: true
+  tracking_withdrawn_at: '{{hoursAgo 1}}'
   automation_version_number: 1
   automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
   automation_id: 4650011
@@ -11412,7 +11414,8 @@
   delivery_state: 'sent'
   claimed_at: '{{hoursAgo 192}}'
   sent_at: '{{hoursAgo 192}}'
-  tracked: false
+  tracked: true
+  tracking_withdrawn_at: '{{hoursAgo 1}}'
   automation_version_number: 1
   automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
   automation_id: 4650011
@@ -11431,7 +11434,8 @@
   delivery_state: 'sent'
   claimed_at: '{{hoursAgo 192}}'
   sent_at: '{{hoursAgo 192}}'
-  tracked: false
+  tracked: true
+  tracking_withdrawn_at: '{{hoursAgo 1}}'
   automation_version_number: 1
   automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
   automation_id: 4650011
@@ -11450,7 +11454,8 @@
   delivery_state: 'sent'
   claimed_at: '{{hoursAgo 192}}'
   sent_at: '{{hoursAgo 192}}'
-  tracked: false
+  tracked: true
+  tracking_withdrawn_at: '{{hoursAgo 1}}'
   automation_version_number: 1
   automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
   automation_id: 4650011
@@ -11469,13 +11474,33 @@
   delivery_state: 'sent'
   claimed_at: '{{hoursAgo 192}}'
   sent_at: '{{hoursAgo 192}}'
-  tracked: false
+  tracked: true
+  tracking_withdrawn_at: '{{hoursAgo 1}}'
   automation_version_number: 1
   automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
   automation_id: 4650011
   automation_version_id: 4650011
   automation_run_id: 4650854
   contact_id: 4650854
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650855
+  kind: 'automation'
+  idempotency_key: 'automation:4650855:7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  channel: 'email'
+  destination: 'shopper-4650855@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: true
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  automation_id: 4650011
+  automation_version_id: 4650011
+  automation_run_id: 4650855
+  contact_id: 4650855
   workspace_id: 4650000
   created_at: '{{hoursAgo 192}}'
   updated_at: '{{hoursAgo 192}}'

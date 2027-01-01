@@ -383,6 +383,8 @@
   reconcile_at: '{{daysAhead 365}}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Due in a year: the tests of other Workspaces sweep the instance without the providers of these feeds, and the
+# tests that read them stand their clock there.
 - id: 4600013
   workspace_id: 4600000
   connection_id: 4600013
@@ -394,7 +396,7 @@
   revision: 1
   import_started_at: '2026-01-01 00:00:00'
   reconciliation: '{"From":"2026-01-01T00:00:00Z","Since":"2026-01-01T00:00:00Z"}'
-  reconcile_at: '{{hoursAhead 1}}'
+  reconcile_at: '{{daysAhead 365}}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 4600030
@@ -408,7 +410,7 @@
   revision: 1
   import_started_at: '2026-01-01 00:00:00'
   reconciliation: '{"From":"2026-01-01T00:00:00Z","Since":"2026-01-01T00:00:00Z"}'
-  reconcile_at: '{{hoursAhead 1}}'
+  reconcile_at: '{{daysAhead 365}}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 4600031
@@ -422,7 +424,7 @@
   revision: 1
   import_started_at: '2026-01-01 00:00:00'
   reconciliation: '{"From":"2026-01-01T00:00:00Z","Since":"2026-01-01T00:00:00Z"}'
-  reconcile_at: '{{hoursAhead 1}}'
+  reconcile_at: '{{daysAhead 365}}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 - id: 4600050
