@@ -42,7 +42,8 @@ that what it records about its own Users meets the rules a customer meets.
   may edit any Contact. It keeps the key: the write leaves the `subject_id` out and goes on by the address, or creates
   a Contact that refers to this User.
 - **A change of the name or the address follows the User**, in every Workspace that holds their Contact,
-  the one selected now or not, and creates no Contact. A proof after the Sign-up is no fact of ADR 0225 and records
+  the one selected now or not, and creates no Contact. The User's name is one field and goes into the first name; the
+  Contact's last name is never written or cleared. A proof after the Sign-up is no fact of ADR 0225 and records
   no Event.
 - **Marketing email needs the User's own consent**: the optional Sign-up item marked as consent to the operator's
   mailings ([[0062-sign-up-items-the-operator-sets-and-every-decision-is-recorded]]). Agreeing

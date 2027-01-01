@@ -61,7 +61,7 @@ func TestASubscriberWhoSignsUpAndProvesTheAddressIsTheSameContact(t *testing.T) 
 	assert.Equal(t, int64(fixtures.ContactActivitySignerID), contact.ID)
 	assert.Equal(t, new(emailverifiedvia.Server), contact.EmailVerifiedVia)
 	assert.Equal(t, new(fixtures.ActivitySignerName), contact.FirstName)
-	assert.Nil(t, contact.LastName, "the Contact's name is the User's, which is one field")
+	assert.Equal(t, new("Signer"), contact.LastName, "the User has no last name to write, so the Contact keeps its own")
 	assert.Equal(t, createdvia.OnsiteForm, contact.CreatedVia, "a Contact that existed keeps its own")
 }
 
