@@ -53,7 +53,9 @@ is regenerated, never edited by hand: `mise run generate`. The generated files a
 the header is missing from that list or a pattern of the list matches nothing. Inside `ent/`,
 `ent/schema/`, `ent/template/`, `entc.go` and `generate.go` are hand-written. A new generator's
 output gets the header and a path `.gitattributes` covers (`*_gen.go`, `*_gen_test.go`, or a new
-pattern).
+pattern). The tracker scripts in `internal/server/assets/` are built by `mise run build:tracker`, not by
+`generate`: after a change of `packages/analytics/` or of a dependency it bundles, build and commit them
+(`mise run check:tracker`, which CI runs, compares them with their source).
 
 Pipeline diagram, goverter and what is generated: `docs/agents/codegen.md`.
 
@@ -100,8 +102,8 @@ change:
   test harness, focused tests of the affected behavior. A compile error shows sooner with
   `mise run check:vet`, which waits for neither the heavy queue nor the test database.
 - Checks: `mise run check:diff` picks the ones that cover the change against `origin/main`. It leaves
-  out `check:frontend` (`src/`), `check:generated-marks`, `check:schema` and `check:schema:last-release`: run each
-  when its inputs changed. `mise run check:go -- <packages>` lints only the Go packages given.
+  out `check:frontend` (`src/`), `check:generated-marks`, `check:schema`, `check:schema:last-release` and
+  `check:tracker` (`packages/analytics/`, `pnpm-lock.yaml`): run each when its inputs changed. `mise run check:go -- <packages>` lints only the Go packages given.
 - CI runs `check:arch` after the merge, on `main`: a pull request runs it only when it
   changes `easement.yml`. The journeys (`journeys/`, a browser on the whole running app) run the same way,
   in a workflow of their own.

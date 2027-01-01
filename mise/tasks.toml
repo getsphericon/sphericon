@@ -813,9 +813,21 @@ run = "node mise/scripts/check-generated.ts"
 description = "Spelling in code, docs and comments (_typos.toml)"
 run = "typos"
 
-["check:tracker-size"]
-description = "Tracker (t.js) gzip size budget (package.json size-limit); builds it first"
-run = ["pnpm build:tracker", "pnpm exec size-limit"]
+["check:tracker"]
+description = "The tracker, built anew: t.js stays within its gzip budget (package.json size-limit) and the committed scripts equal the build"
+# The committed scripts are only compared, never written, so a rebuild that is not committed yet passes. Not
+# check:generated: `generate` does not build the tracker, and CI builds it here for the size budget anyway.
+run = [
+  "pnpm build:tracker",
+  '''
+stale=''
+for script in t.js display.js solver.js; do
+  cmp -s "packages/analytics/dist/$script" "internal/server/assets/$script" || stale="$stale internal/server/assets/$script"
+done
+test -z "$stale" || { echo "Review rule 1, Use what can be generated (REVIEW.md): the committed tracker scripts differ from their build. Run \`mise run build:tracker\` and commit the result. Differing files:$stale"; exit 1; }
+''',
+  "pnpm exec size-limit",
+]
 
 ["check:compose"]
 description = "compose.yaml resolves with no variable set, without a warning, and with each of its profiles on (docker-compose config: no image, no container, no Docker)"

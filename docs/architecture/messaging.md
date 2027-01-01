@@ -136,7 +136,8 @@ rewrites after the new render is read in a browser.
 ## Tracker bundle
 
 The tracker snippet (`/t.js`) is the `@sphericon/analytics` IIFE bundle, built and embedded:
-`mise run build:tracker` copies `packages/analytics/dist/t.js` into `internal/server/assets/`.
+`mise run build:tracker` copies `packages/analytics/dist/t.js`, with `display.js` and `solver.js`, into
+`internal/server/assets/`. The copies are committed, and `mise run check:tracker` fails when they are stale.
 
 ## Gmail Feedback-ID
 
