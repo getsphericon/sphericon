@@ -5048,3 +5048,103 @@
   workspace_id: 3904100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Quill's Test inbox, its default.
+- id: 4400000 # fixture: IntegrationQuillInbox
+  ingest_key: omik_test_integrationquillinbox
+  revision: 1
+  name: Test inbox
+  channel: email
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Quill: a generic Integration past the revision an open editor read (internal/api/site form_revisions_test.go).
+- id: 4400001 # fixture: IntegrationQuillGeneric
+  ingest_key: omik_test_integrationquillgeneric
+  revision: 3
+  name: Relay
+  channel: email
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 4400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Quill: a disabled Integration, which one step of its draft AutomationQuillRoute names (internal/api/site send_route_test.go).
+- id: 4400002 # fixture: IntegrationQuillOff
+  ingest_key: omik_test_integrationquilloff
+  revision: 1
+  name: Off
+  channel: email
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@quill.test\"},\"address\":\"hello@quill.test\"}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 4400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Larkspur's Test inbox, its default.
+- id: 4400200 # fixture: IntegrationLarkspurInbox
+  ingest_key: omik_test_integrationlarkspurinbox
+  revision: 1
+  name: Test inbox
+  channel: email
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4400200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Thimble's Test inbox, its default.
+- id: 4400500 # fixture: IntegrationThimbleInbox
+  ingest_key: omik_test_integrationthimbleinbox
+  revision: 1
+  name: Test inbox
+  channel: email
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4400500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Marlow's Test inbox, its default.
+- id: 4400501 # fixture: IntegrationMarlowInbox
+  ingest_key: omik_test_integrationmarlowinbox
+  revision: 1
+  name: Test inbox
+  channel: email
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
+  enabled: false
+  is_default: true
+  workspace_id: 4400501
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Sable's twilio sender, which its draft AutomationSableTexts names.
+- id: 4400700 # fixture: IntegrationSableSms
+  revision: 1
+  ingest_key: omik_test_integrationsablesms
+  name: Sable twilio
+  channel: sms
+  connection_id: 4400700
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+15017254470\",\"senderKind\":\"number\"},\"address\":\"+15017254470\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Sable's telegram sender, which its draft AutomationSableTexts names.
+- id: 4400701 # fixture: IntegrationSableTelegram
+  revision: 1
+  ingest_key: omik_test_integrationsabletelegram
+  name: Sable telegram
+  channel: telegram
+  connection_id: 4400701
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"sable_fixture_bot\"},\"address\":\"sable_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-sable-webhook-secret\"}}}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -8312,3 +8312,141 @@
   workspace_id: 3905100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Quill's two Contacts, who left everything.
+- id: 4400000 # fixture: ContactQuillIvy
+  source: manual
+  revision: 1
+  email: ivy@quill.test
+  first_name: Ivy
+  workspace_id: 4400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400001 # fixture: ContactQuillLee
+  source: manual
+  revision: 1
+  email: lee@quill.test
+  first_name: Lee
+  workspace_id: 4400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Gable: one Contact more than a batch of a bulk Tag change takes (internal/api/site tags_test.go).
+# {{range $i := seq 4400300 4400400}}
+- id: '{{$i}}'
+  source: manual
+  revision: 1
+  email: 'many-{{$i}}@gable.test'
+  workspace_id: 4400100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}
+# Larkspur's one Contact (workspaces.yml).
+- id: 4400200 # fixture: ContactLarkspurTess
+  source: manual
+  revision: 1
+  phone: '+14155554420'
+  first_name: Tess
+  workspace_id: 4400200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tansy's Contacts (workspaces.yml).
+- id: 4400502 # fixture: ContactTansyMina
+  source: manual
+  revision: 1
+  email: mina@tansy.test
+  first_name: Mina
+  workspace_id: 4400502
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400503 # fixture: ContactTansyOtto
+  source: manual
+  revision: 1
+  email: otto@tansy.test
+  first_name: Otto
+  workspace_id: 4400502
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400504 # fixture: ContactTansyVera
+  source: manual
+  revision: 1
+  email: vera@tansy.test
+  first_name: Vera
+  workspace_id: 4400502
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adreach: who may be passed on to an Ad platform: Ivy and Omar on the pro plan, Nora, and Tom, who left the
+# Broadcasts alone. Sue is suppressed, and Una left everything.
+- id: 4200500 # fixture: ContactAdreachIvy
+  source: manual
+  revision: 1
+  email: 'ivy@adreach.test'
+  first_name: Ivy
+  workspace_id: 4200500
+  custom_fields: '{"plan":"pro"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200501 # fixture: ContactAdreachOmar
+  source: manual
+  revision: 1
+  email: 'omar@adreach.test'
+  first_name: Omar
+  workspace_id: 4200500
+  custom_fields: '{"plan":"pro"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200502 # fixture: ContactAdreachNora
+  source: manual
+  revision: 1
+  email: 'nora@adreach.test'
+  first_name: Nora
+  workspace_id: 4200500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200503 # fixture: ContactAdreachSue
+  source: manual
+  revision: 1
+  email: 'sue@adreach.test'
+  first_name: Sue
+  workspace_id: 4200500
+  custom_fields: '{"plan":"pro"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200504 # fixture: ContactAdreachUna
+  source: manual
+  revision: 1
+  email: 'una@adreach.test'
+  first_name: Una
+  workspace_id: 4200500
+  custom_fields: '{"plan":"pro"}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200505 # fixture: ContactAdreachTom
+  source: manual
+  revision: 1
+  email: 'tom@adreach.test'
+  first_name: Tom
+  workspace_id: 4200500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Feedlab: one that changed and one that did not. Of two others only a removal is left.
+- id: 4202001 # fixture: ContactFeedlabNora
+  source: manual
+  revision: 1
+  subject_id: user-nora
+  email: 'nora@feedlab.test'
+  phone: '+14155550421'
+  first_name: Nora
+  last_name: Newer
+  country: DE
+  custom_fields: '{"plan":"gold","account":9007199254740993}'
+  workspace_id: 4202000
+  written_xid: '200'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202002 # fixture: ContactFeedlabTheo
+  source: manual
+  revision: 1
+  email: 'theo@feedlab.test'
+  workspace_id: 4202000
+  written_xid: '100'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

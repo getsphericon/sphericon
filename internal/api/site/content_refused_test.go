@@ -4,84 +4,118 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 
+	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// Content that cannot render is refused where it is saved, with the reason (ADR 0040): a document
-// whose link holds a broken Liquid tag renders to a body that cannot (ADR 0040).
-func TestSiteRefusesContentThatCannotRender(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+// Content that cannot render is refused where it is saved, with the reason (ADR 0040), and Liquid typed
+// into a text is refused on its path wherever a document is written: what differs per recipient is a
+// variable (ADR 0391). The Brand kit's footer is held to both rules too (brand_kit_test.go).
 
-	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Purpose: siteapi.TemplatePurposeMarketing,
-		Name:    "Broken", Doc: testhelper.SiteBlocks(t, testhelper.LinkBlocks("https://example.com/{% if %}")),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceID: workspaceID})
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.SiteMessage(refused), "render body")
-
-	_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
-		Name:      "Broken",
-		Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.LinkBlocks("https://example.com/{% if %}"))}),
-		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: workspaceID})
-	refusedBroadcast := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.SiteMessage(refusedBroadcast), "render body")
-
-	_, err = c.SiteEmailBroadcastsUpdate(ctx, testhelper.SiteEmailEdit(ctx, t, c, fixtures.AcmeID, fixtures.BroadcastDraftID, func(in *siteapi.SiteUpdateEmailBroadcastInput) {
-		in.Variants[0].Subject = "{% if %}"
-	}), siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: workspaceID, BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftID)})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-
-	_, err = c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
-		Name: "Broken", Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
-		Steps: testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Doc: testhelper.SiteBlocks(t, testhelper.LinkBlocks("https://example.com/{% if %}"))}),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
-	refusedAutomation := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.SiteMessage(refusedAutomation), "render body")
+// refusedDocuments are documents no message may hold, each with a part of the refusal's words.
+func refusedDocuments(t *testing.T) map[string]struct {
+	doc  []siteapi.EmailBlock
+	says string
+} {
+	t.Helper()
+	return map[string]struct {
+		doc  []siteapi.EmailBlock
+		says string
+	}{
+		"a link with a broken Liquid tag": {testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.LinkBlocks("https://example.com/{% if %}")), "render body"},
+		"Liquid typed into a text":        {testhelper.ParagraphDocument[[]siteapi.EmailBlock]("Hi {{ first_name }}"), "insert a variable instead"},
+	}
 }
 
-// Liquid typed into a text is refused on its path wherever a document is written: what differs per
-// recipient is a variable (ADR 0391).
-func TestSiteRefusesLiquidTypedIntoAText(t *testing.T) {
+func TestSiteTemplatesCreateRefusesADocumentThatCannotBeSent(t *testing.T) {
+	for name, tc := range refusedDocuments(t) {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteTemplatesCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := fakeNewTemplateForm(gofakeit.New(1))
+			form.Doc = siteapi.NewOptNilEmailBlockArray(tc.doc)
+
+			_, err := john.SiteTemplatesCreate(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, testhelper.SiteMessage(refusal), tc.says)
+			stored := env.DB.Scoped(fixtures.AcmeID).EmailTemplate().Query().Where(emailtemplate.Name(string(form.Name))).IDsX(t.Context())
+			assert.Empty(t, stored)
+		})
+	}
+}
+
+func TestSiteEmailBroadcastsCreateRefusesADocumentThatCannotBeSent(t *testing.T) {
+	for name, tc := range refusedDocuments(t) {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := fakeNewBroadcastForm(gofakeit.New(1))
+			form.Variants[0].Doc = tc.doc
+
+			_, err := john.SiteEmailBroadcastsCreate(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, testhelper.SiteMessage(refusal), tc.says)
+			stored := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name(string(form.Name))).IDsX(t.Context())
+			assert.Empty(t, stored)
+		})
+	}
+}
+
+func TestSiteAutomationsCreateRefusesADocumentThatCannotBeSent(t *testing.T) {
+	for name, tc := range refusedDocuments(t) {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteAutomationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := fakeNewAutomationForm(gofakeit.New(1))
+			form.Steps = testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Doc: siteapi.NewOptNilEmailBlockArray(tc.doc)})
+
+			_, err := john.SiteAutomationsCreate(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, testhelper.SiteMessage(refusal), tc.says)
+			stored := env.DB.Scoped(fixtures.AcmeID).Automation().Query().Where(automation.Name(string(form.Name))).IDsX(t.Context())
+			assert.Empty(t, stored)
+		})
+	}
+}
+
+// A subject is Liquid, held to the same check.
+func TestSiteEmailBroadcastsUpdateRefusesASubjectThatCannotRender(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	typed := testhelper.ParagraphBlocks("Hi {{ first_name }}")
-	const at, reason = "doc[0].content[0].text", "insert a variable instead"
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailBroadcastsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)}
+	form := storedDraftForm(gofakeit.New(1))
+	form.Variants[0].Subject = "{% if %}"
 
-	_, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
-		Purpose: siteapi.TemplatePurposeMarketing, Name: "Typed", Doc: testhelper.SiteBlocks(t, typed),
-	}, siteapi.SiteTemplatesCreateParams{WorkspaceID: workspaceID})
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Fields[at], reason)
+	_, err := john.SiteEmailBroadcastsUpdate(t.Context(), form, params)
 
-	_, err = c.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
-		Name:      "Typed",
-		Variants:  testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, typed)}),
-		SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
-	}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: workspaceID})
-	refusedBroadcast := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.SiteMessage(refusedBroadcast), reason)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	variant := env.VariantOf(t.Context(), fixtures.BroadcastDraftID)
+	assert.Equal(t, draftSubject, *variant.Subject)
+}
 
-	_, err = c.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
-		Name: "Typed", Trigger: testhelper.SiteTrigger(systemevent.ContactCreated),
-		Steps: testhelper.SitePathEdit(siteapi.EmailStepInput{Subject: "Hi", Doc: testhelper.SiteBlocks(t, typed)}),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: workspaceID})
-	refusedAutomation := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.SiteMessage(refusedAutomation), reason)
+// The refusal of typed Liquid names the text it stands in, by its path in the document.
+func TestSiteTemplatesCreateRefusesTypedLiquidOnItsPath(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteTemplatesCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewTemplateForm(gofakeit.New(1))
+	form.Doc = siteapi.NewOptNilEmailBlockArray(testhelper.ParagraphDocument[[]siteapi.EmailBlock]("Hi {{ first_name }}"))
 
-	kit := brandKitInput()
-	kit.Footer = testhelper.Blocks[[]siteapi.EmailBlock](t, typed)
-	_, err = c.SiteBrandKitSave(ctx, kit, siteapi.SiteBrandKitSaveParams{WorkspaceID: workspaceID})
-	refusedKit := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, testhelper.SiteMessage(refusedKit), reason)
+	_, err := john.SiteTemplatesCreate(t.Context(), form, params)
+
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refusal.Fields["doc[0].content[0].text"], "insert a variable instead")
 }

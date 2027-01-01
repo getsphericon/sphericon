@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"context"
+	"encoding/json"
 	"maps"
 	"net/http"
 	"net/url"
@@ -13,20 +14,25 @@ import (
 	"github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/riverqueue/river/rivertype"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/adaudience"
-	entconnection "github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/connection"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/adaudiencestate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -55,13 +61,41 @@ type processingPlatform struct {
 
 func (p *processingPlatform) Provider() integrations.Provider {
 	provider := p.AdPlatform.Provider()
-	provider.AdAudiences, provider.AdSpend = p, p
+	provider.AdAudiences, provider.AdSpend, provider.OAuth, provider.Connection = p, p, p, p
 	return provider
+}
+
+// known is the account under the one id that the AdPlatform knows, so that each Connection of the fixtures has an
+// account of its own.
+func known(account *v1.Account) *v1.Account {
+	own := proto.CloneOf(account)
+	if own != nil {
+		own.Id = integrationstest.AdPlatformAccount
+	}
+	return own
+}
+
+func (p *processingPlatform) OAuth(ctx context.Context, req *v1.OAuthRequest) (*v1.OAuthResponse, error) {
+	own := proto.CloneOf(req)
+	own.Account = known(req.GetAccount())
+	return p.AdPlatform.OAuth(ctx, own)
+}
+
+func (p *processingPlatform) CheckConnection(ctx context.Context, req *v1.CheckConnectionRequest) (*v1.CheckConnectionResponse, error) {
+	own := proto.CloneOf(req)
+	own.Account = known(req.GetAccount())
+	response, err := p.AdPlatform.CheckConnection(ctx, own)
+	if response.GetAccountId() != "" {
+		response.AccountId = req.GetAccount().GetId()
+	}
+	return response, err
 }
 
 func (p *processingPlatform) ReadAdSpend(ctx context.Context, req *v1.ReadAdSpendRequest) (*v1.ReadAdSpendResponse, error) {
 	p.periods = append(p.periods, req.GetFirstDay()+" "+req.GetLastDay())
-	response, err := p.AdPlatform.ReadAdSpend(ctx, req)
+	own := proto.CloneOf(req)
+	own.Account = known(req.GetAccount())
+	response, err := p.AdPlatform.ReadAdSpend(ctx, own)
 	run(&p.duringRead)
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
@@ -125,70 +159,545 @@ func run(hook *func()) {
 	}
 }
 
-func TestSiteAdAudiencesOfAConnection(t *testing.T) {
-	d := newAdDriver(t)
-	ctx := t.Context()
-	connection := d.connect()
-	for _, segment := range []int64{fixtures.SegmentActiveID, fixtures.SegmentNewsletterID} {
-		_, err := d.turnOn(segment, connection)
-		require.NoError(t, err)
-	}
-	d.work()
-	globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-	jane := d.env.SiteActor(t, fixtures.OwnerJaneEmail)
-	member := d.env.SiteActor(t, fixtures.MemberMaryEmail)
-	params := siteapi.SiteAdAudiencesListOfConnectionParams{WorkspaceID: d.acme, ConnectionID: connection}
-
-	rows, err := member.SiteAdAudiencesListOfConnection(ctx, params)
-	require.NoError(t, err)
-	require.Equal(t, []string{fixtures.SegmentActiveName, fixtures.SegmentNewsletterName},
-		lo.Map(rows, func(r siteapi.SiteConnectionAdAudience, _ int) string { return r.SegmentName }))
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.SegmentNewsletterID), rows[1].SegmentID)
-	assert.Equal(t, d.only(fixtures.SegmentActiveID), rows[0].Audience, "it reads as on the Segment")
-
-	// Another Connection of the Workspace has none of them.
-	rows, err = d.owner.SiteAdAudiencesListOfConnection(ctx, siteapi.SiteAdAudiencesListOfConnectionParams{
-		WorkspaceID: d.acme, ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeShopifyID),
-	})
-	require.NoError(t, err)
-	assert.Empty(t, rows)
-
-	// Another Workspace's Connection is not found, whichever way round.
-	_, err = jane.SiteAdAudiencesListOfConnection(ctx, siteapi.SiteAdAudiencesListOfConnectionParams{WorkspaceID: globex, ConnectionID: connection})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	_, err = d.owner.SiteAdAudiencesListOfConnection(ctx, siteapi.SiteAdAudiencesListOfConnectionParams{
-		WorkspaceID: d.acme, ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionGlobexVonageID),
-	})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-}
-
 // adPlatformApps is the Instance's OAuth app of the AdPlatform.
 func adPlatformApps() config.ProviderOAuthApps {
 	return config.ProviderOAuthApps{providers.ID(integrationstest.AdPlatformID): {ClientID: "fixture-app", ClientSecret: "fixture-app-secret"}}
 }
 
-// walkAdAudience drives every audited change of an Ad audience of Acme.
-func walkAdAudience(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client) {
-	t.Helper()
-	d := &adDriver{t: t, env: env, owner: owner, acme: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	connection := d.connect()
-	segment := int64(fixtures.SegmentActiveID)
-	turned, err := d.turnOn(segment, connection)
-	require.NoError(t, err)
-	workspace, segmentID, id := key(d, segment, turned.ID)
-	// test writes: the audit test walks every audited operation
-	_, err = owner.SiteAdAudiencesTakeVersion(t.Context(), &siteapi.SiteAdAudienceStatement{SegmentVersion: turned.SegmentVersion, StatementAccepted: true},
-		siteapi.SiteAdAudiencesTakeVersionParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: id})
-	require.NoError(t, err)
-	// Nothing was sent yet, so it is gone at once.
-	// test writes: the audit test walks every audited operation
-	require.NoError(t, owner.SiteAdAudiencesTurnOff(t.Context(), siteapi.SiteAdAudiencesTurnOffParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: id}))
-	again, err := d.turnOn(segment, connection)
-	require.NoError(t, err)
-	// test writes: the audit test walks every audited operation
-	require.NoError(t, owner.SiteAdAudiencesLeave(t.Context(), siteapi.SiteAdAudiencesLeaveParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: again.ID}))
+// reachEnv is an Instance over the Ad platform of a test, whose clock is an hour and a half after the fixtures were
+// loaded: what the Ad audiences of Adreach have due is due then for half an hour.
+type reachEnv struct {
+	*testhelper.TestEnv
+
+	clock    *testhelper.Clock
+	platform *processingPlatform
 }
 
+func newReachEnv(t *testing.T) *reachEnv {
+	t.Helper()
+	platform := &processingPlatform{AdPlatform: &integrationstest.AdPlatform{}}
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithEmbeddedProvider(platform.Provider()),
+		testhelper.WithConfig(func(cfg *config.Config) { cfg.ProviderOAuthApps = adPlatformApps() }))
+	clock.Set(env.FixturesNow().Add(90 * time.Minute))
+	return &reachEnv{TestEnv: env, clock: clock, platform: platform}
+}
+
+// audience is the stored Ad audience.
+func (e *reachEnv) audience(t *testing.T, id int64) *ent.AdAudience {
+	t.Helper()
+	row, err := e.Unscoped.AdAudience.Get(t.Context(), id)
+	require.NoError(t, err)
+	return row
+}
+
+// audiencesOf are the ids of the stored Ad audiences of the Connection.
+func (e *reachEnv) audiencesOf(t *testing.T, connectionID int64) []int64 {
+	t.Helper()
+	ids, err := e.Unscoped.AdAudience.Query().Where(adaudience.ConnectionID(connectionID)).Order(ent.Asc(adaudience.FieldID)).IDs(t.Context())
+	require.NoError(t, err)
+	return ids
+}
+
+// callsQueued are the Ad audiences that a call of the platform is queued for.
+func (e *reachEnv) callsQueued(t *testing.T) []int64 {
+	t.Helper()
+	return lo.Map(e.JobRowsOf(t, adaudiences.SyncArgs{}.Kind()), func(row *rivertype.JobRow, _ int) int64 {
+		var args adaudiences.SyncArgs
+		require.NoError(t, json.Unmarshal(row.EncodedArgs, &args))
+		return args.AdAudienceID
+	})
+}
+
+func TestSiteAdAudiencesListShowsWhatThePlatformMayKeep(t *testing.T) {
+	env := newReachEnv(t)
+	member := env.SiteActor(t, fixtures.AdreachMemberMaxEmail)
+	params := siteapi.SiteAdAudiencesListParams{WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(fixtures.SegmentAdreachReadersID)}
+
+	list, err := member.SiteAdAudiencesList(t.Context(), params)
+
+	require.NoError(t, err)
+	type shown struct {
+		Connection string
+		Wanted     siteapi.SiteAdAudienceWanted
+		State      siteapi.SiteAdAudienceState
+		Hold       siteapi.SiteAdAudienceHold
+		MayStand   bool
+	}
+	items := lo.Map(list.Items, func(a siteapi.SiteAdAudienceResource, _ int) shown {
+		return shown{a.ConnectionName, a.Wanted, a.State, a.Hold.Value, a.ListMayStand}
+	})
+	const on, removed = siteapi.SiteAdAudienceWantedOn, siteapi.SiteAdAudienceWantedRemoved
+	assert.Equal(t, []shown{
+		{"Pending ads", on, siteapi.SiteAdAudienceStatePending, "", false},
+		{"Ready ads", on, siteapi.SiteAdAudienceStateReady, "", true},
+		{"Resting ads", on, siteapi.SiteAdAudienceStateReady, "", true},
+		{"Processing ads", on, siteapi.SiteAdAudienceStateProcessing, "", true},
+		{"Underway ads", on, siteapi.SiteAdAudienceStateProcessing, "", true},
+		{"Failed ads", on, siteapi.SiteAdAudienceStateFailed, "", true},
+		{"Missing ads", on, siteapi.SiteAdAudienceStateMissing, "", false},
+		{"Leftover ads", on, siteapi.SiteAdAudienceStateMissing, "", true},
+		{"Removed ads", removed, siteapi.SiteAdAudienceStateReady, "", true},
+		{"Unfound ads", removed, siteapi.SiteAdAudienceStatePending, "", true},
+		{"Expired ads", on, siteapi.SiteAdAudienceStatePending, "", false},
+		{"Paused ads", on, siteapi.SiteAdAudienceStateReady, siteapi.SiteAdAudienceHoldConnectionPaused, true},
+		{"Stopped ads", on, siteapi.SiteAdAudienceStateReady, siteapi.SiteAdAudienceHoldConnectionSettings, true},
+		{"Refused ads", on, siteapi.SiteAdAudienceStateReady, siteapi.SiteAdAudienceHoldConnectionRefused, true},
+	}, items)
+	free := lo.Filter(list.Connections, func(c siteapi.SiteAdAudienceConnection, _ int) bool {
+		return c.ConnectionID == eid(fixtures.ConnectionAdreachFreeID)
+	})
+	assert.Equal(t, []siteapi.SiteAdAudienceConnection{{
+		ConnectionID: eid(fixtures.ConnectionAdreachFreeID), Name: "Free ads", ProviderID: integrationstest.AdPlatformID,
+		ProviderName: "Example Ad Platform", MinimumMembers: 2,
+	}}, free, "one the Segment has no Ad audience in is offered too")
+}
+
+func TestSiteAdAudiencesListFindsNoSegmentOfAnotherWorkspace(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteAdAudiencesListParams{WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(fixtures.SegmentGlobexID)}
+
+	_, err := rose.SiteAdAudiencesList(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+// A Connection deleted between the reads of its audiences and of itself takes its audiences out of the answer.
+func TestSiteAdAudiencesListWithAConnectionGoneBetweenItsReads(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteAdAudiencesListParams{WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(fixtures.SegmentAdreachReadersID)}
+	env.Unscoped.Connection.Intercept(ent.InterceptFunc(func(ent.Querier) ent.Querier {
+		return ent.QuerierFunc(func(context.Context, ent.Query) (ent.Value, error) { return []*ent.Connection{}, nil })
+	}))
+
+	list, err := rose.SiteAdAudiencesList(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Empty(t, list.Items)
+}
+
+func TestSiteAdAudiencesListOfConnectionNamesTheirSegments(t *testing.T) {
+	env := newReachEnv(t)
+	member := env.SiteActor(t, fixtures.AdreachMemberMaxEmail)
+	params := siteapi.SiteAdAudiencesListOfConnectionParams{WorkspaceID: eid(fixtures.AdreachID), ConnectionID: eid(fixtures.ConnectionAdreachReadyID)}
+
+	rows, err := member.SiteAdAudiencesListOfConnection(t.Context(), params)
+
+	require.NoError(t, err)
+	names := lo.Map(rows, func(r siteapi.SiteConnectionAdAudience, _ int) string { return r.SegmentName })
+	assert.Equal(t, []string{"Readers", "Nobody"}, names)
+	assert.Equal(t, eid(fixtures.SegmentAdreachReadersID), rows[0].SegmentID)
+	base := env.FixturesNow()
+	audience := rows[0].Audience
+	assert.WithinDuration(t, base.Add(-24*time.Hour), time.Time(audience.LastListAt.Value), time.Minute)
+	assert.WithinDuration(t, base.Add(time.Hour), time.Time(audience.NextSyncAt.Value), time.Minute)
+	assert.WithinDuration(t, time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC), time.Time(audience.StatedAt), 0)
+	audience.LastListAt, audience.NextSyncAt, audience.StatedAt = siteapi.NilTimestamp{}, siteapi.NilTimestamp{}, siteapi.Timestamp{}
+	assert.Equal(t, siteapi.SiteAdAudienceResource{
+		ID: eid(fixtures.AdAudienceAdreachReadyID), ConnectionID: eid(fixtures.ConnectionAdreachReadyID), ConnectionName: "Ready ads",
+		ProviderID: integrationstest.AdPlatformID, ProviderName: "Example Ad Platform", MinimumMembers: 2,
+		Name: "Readers adreach ready", SegmentVersion: 1, Wanted: siteapi.SiteAdAudienceWantedOn, State: siteapi.SiteAdAudienceStateReady,
+		Issue: siteapi.NilSiteAdAudienceIssue{Null: true}, Hold: siteapi.NilSiteAdAudienceHold{Null: true},
+		PeopleSent: 4, ListMayStand: true,
+		StatedBy: siteapi.NewNilString(fixtures.AdreachOwnerRoseEmail),
+	}, audience)
+}
+
+func TestSiteAdAudiencesListOfConnectionFindsNoConnectionOfAnotherWorkspace(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteAdAudiencesListOfConnectionParams{WorkspaceID: eid(fixtures.AdreachID), ConnectionID: eid(fixtures.ConnectionGlobexVonageID)}
+
+	_, err := rose.SiteAdAudiencesListOfConnection(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+func TestSiteConnectionsCatalogTellsWhatAnAdPlatformTakes(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: eid(fixtures.AdreachID)}
+
+	catalog, err := rose.SiteConnectionsCatalog(t.Context(), params)
+
+	require.NoError(t, err)
+	entry, found := lo.Find(catalog, func(e siteapi.SiteProviderCatalogEntry) bool { return e.ProviderID == integrationstest.AdPlatformID })
+	require.True(t, found)
+	assert.Equal(t, int32(2), entry.AdAudiences.Value.MinimumMembers)
+	assert.Equal(t, "reports.read", entry.AdSpend.Value.Permission)
+}
+
+func TestSiteAdAudiencesTurnOnQueuesTheFirstList(t *testing.T) {
+	env := newReachEnv(t)
+	ann := env.SiteActor(t, fixtures.AdreachAdminAnnEmail)
+	params := siteapi.SiteAdAudiencesTurnOnParams{WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(fixtures.SegmentAdreachReadersID)}
+	form := fakeAdAudienceForm(eid(fixtures.ConnectionAdreachFreeID), 2)
+
+	audience, err := ann.SiteAdAudiencesTurnOn(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteAdAudienceStatePending, audience.State)
+	assert.Equal(t, siteapi.SiteAdAudienceWantedOn, audience.Wanted)
+	assert.Equal(t, siteapi.VersionNumber(2), audience.SegmentVersion)
+	assert.Contains(t, audience.Name, "Readers ")
+	assert.Equal(t, siteapi.NewNilString(fixtures.AdreachAdminAnnEmail), audience.StatedBy)
+	assert.False(t, audience.ListMayStand, "nothing was sent yet")
+	row := env.audience(t, testhelper.Key(audience.ID))
+	assert.Equal(t, int64(fixtures.AdreachID), row.WorkspaceID)
+	assert.Equal(t, int64(fixtures.SegmentAdreachReadersID), row.SegmentID)
+	assert.Equal(t, int64(fixtures.ConnectionAdreachFreeID), row.ConnectionID)
+	assert.Equal(t, int64(fixtures.SegmentVersionAdreachReadersSecondID), row.SegmentVersionID)
+	calls := env.callsQueued(t)
+	assert.Equal(t, []int64{testhelper.Key(audience.ID)}, calls)
+	audited := auditTargetIDs(env.AuditEntries(t, fixtures.AdreachID, "ad_audience.enable"))
+	assert.Equal(t, []string{string(audience.ID)}, audited)
+}
+
+// One whose list the platform lost, and one being turned off, are turned on again in their row, for the version stated.
+func TestSiteAdAudiencesTurnOnAgainKeepsTheRow(t *testing.T) {
+	for name, tc := range map[string]struct{ connection, audience int64 }{
+		"after the platform lost its list": {fixtures.ConnectionAdreachMissingID, fixtures.AdAudienceAdreachMissingID},
+		"while its list is to be deleted":  {fixtures.ConnectionAdreachRemovedID, fixtures.AdAudienceAdreachRemovedID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newReachEnv(t)
+			rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+			params := siteapi.SiteAdAudiencesTurnOnParams{WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(fixtures.SegmentAdreachReadersID)}
+			form := fakeAdAudienceForm(eid(tc.connection), 2)
+
+			audience, err := rose.SiteAdAudiencesTurnOn(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, eid(tc.audience), audience.ID)
+			assert.Equal(t, siteapi.SiteAdAudienceStatePending, audience.State)
+			assert.Equal(t, siteapi.SiteAdAudienceWantedOn, audience.Wanted)
+			assert.Equal(t, siteapi.VersionNumber(2), audience.SegmentVersion)
+			assert.WithinDuration(t, env.clock.Now(), time.Time(audience.NextSyncAt.Value), time.Second)
+			row := env.audience(t, tc.audience)
+			assert.Equal(t, adaudiencestate.WantedOn, row.WantedState)
+			assert.Equal(t, adaudiencestate.StatePending, row.PlatformState)
+			assert.Equal(t, int64(fixtures.SegmentVersionAdreachReadersSecondID), row.SegmentVersionID)
+		})
+	}
+}
+
+func TestSiteAdAudiencesTurnOnNeedsTheStatement(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteAdAudiencesTurnOnParams{WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(fixtures.SegmentAdreachReadersID)}
+	form := fakeAdAudienceForm(eid(fixtures.ConnectionAdreachFreeID), 2)
+	form.StatementAccepted = false
+
+	_, err := rose.SiteAdAudiencesTurnOn(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refused.Fields, "statementAccepted")
+	stored := env.audiencesOf(t, fixtures.ConnectionAdreachFreeID)
+	assert.Empty(t, stored)
+}
+
+func TestSiteAdAudiencesTurnOnIsRefusedToAMember(t *testing.T) {
+	env := newReachEnv(t)
+	member := env.SiteActor(t, fixtures.AdreachMemberMaxEmail)
+	params := siteapi.SiteAdAudiencesTurnOnParams{WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(fixtures.SegmentAdreachReadersID)}
+	form := fakeAdAudienceForm(eid(fixtures.ConnectionAdreachFreeID), 2)
+
+	_, err := member.SiteAdAudiencesTurnOn(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	stored := env.audiencesOf(t, fixtures.ConnectionAdreachFreeID)
+	assert.Empty(t, stored)
+}
+
+func TestSiteAdAudiencesTurnOnRefusesASecondOneOfTheConnection(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteAdAudiencesTurnOnParams{WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(fixtures.SegmentAdreachReadersID)}
+	form := fakeAdAudienceForm(eid(fixtures.ConnectionAdreachRestingID), 2)
+
+	_, err := rose.SiteAdAudiencesTurnOn(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	row := env.audience(t, fixtures.AdAudienceAdreachRestingID)
+	assert.Equal(t, int64(fixtures.SegmentVersionAdreachReadersFirstID), row.SegmentVersionID)
+	stored := env.audiencesOf(t, fixtures.ConnectionAdreachRestingID)
+	assert.Equal(t, []int64{fixtures.AdAudienceAdreachRestingID}, stored)
+}
+
+func TestSiteAdAudiencesTakeVersionMovesToTheLatest(t *testing.T) {
+	env := newReachEnv(t)
+	ann := env.SiteActor(t, fixtures.AdreachAdminAnnEmail)
+	params := siteapi.SiteAdAudiencesTakeVersionParams{
+		WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(fixtures.SegmentAdreachReadersID), AdAudienceID: eid(fixtures.AdAudienceAdreachRestingID),
+	}
+	form := &siteapi.SiteAdAudienceStatement{SegmentVersion: 2, StatementAccepted: true}
+
+	audience, err := ann.SiteAdAudiencesTakeVersion(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.VersionNumber(2), audience.SegmentVersion)
+	assert.Equal(t, siteapi.SiteAdAudienceStatePending, audience.State)
+	assert.Equal(t, siteapi.NewNilString(fixtures.AdreachAdminAnnEmail), audience.StatedBy)
+	assert.WithinDuration(t, env.clock.Now(), time.Time(audience.NextSyncAt.Value), time.Second)
+	row := env.audience(t, fixtures.AdAudienceAdreachRestingID)
+	assert.Equal(t, int64(fixtures.SegmentVersionAdreachReadersSecondID), row.SegmentVersionID)
+	calls := env.callsQueued(t)
+	assert.Equal(t, []int64{fixtures.AdAudienceAdreachRestingID}, calls)
+	audited := auditTargetIDs(env.AuditEntries(t, fixtures.AdreachID, "ad_audience.take_version"))
+	assert.Equal(t, []string{string(audience.ID)}, audited)
+}
+
+func TestSiteAdAudiencesTakeVersionIsRefused(t *testing.T) {
+	for name, tc := range map[string]struct {
+		segment, audience int64
+		form              siteapi.SiteAdAudienceStatement
+		status            int
+	}{
+		"without the statement": {
+			fixtures.SegmentAdreachReadersID, fixtures.AdAudienceAdreachRestingID, siteapi.SiteAdAudienceStatement{SegmentVersion: 2}, http.StatusBadRequest,
+		},
+		"for a version that is not the latest": {
+			fixtures.SegmentAdreachReadersID, fixtures.AdAudienceAdreachRestingID,
+			siteapi.SiteAdAudienceStatement{SegmentVersion: 1, StatementAccepted: true}, http.StatusConflict,
+		},
+		"of an archived Segment": {
+			fixtures.SegmentAdreachOldID, fixtures.AdAudienceAdreachOfArchivedID,
+			siteapi.SiteAdAudienceStatement{SegmentVersion: 1, StatementAccepted: true}, http.StatusConflict,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newReachEnv(t)
+			rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+			params := siteapi.SiteAdAudiencesTakeVersionParams{WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(tc.segment), AdAudienceID: eid(tc.audience)}
+			before := env.audience(t, tc.audience)
+
+			_, err := rose.SiteAdAudiencesTakeVersion(t.Context(), &tc.form, params)
+
+			testhelper.SiteRefusal(t, err, tc.status)
+			after := env.audience(t, tc.audience)
+			assert.Equal(t, before.SegmentVersionID, after.SegmentVersionID)
+			assert.Equal(t, before.StatedAt, after.StatedAt)
+			assert.Equal(t, before.Revision, after.Revision)
+		})
+	}
+}
+
+func TestSiteAdAudiencesSyncMakesTheNextCallDueNow(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteAdAudiencesSyncParams{
+		WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(fixtures.SegmentAdreachReadersID), AdAudienceID: eid(fixtures.AdAudienceAdreachRestingID),
+	}
+
+	audience, err := rose.SiteAdAudiencesSync(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteAdAudienceStatePending, audience.State)
+	assert.WithinDuration(t, env.clock.Now(), time.Time(audience.NextSyncAt.Value), time.Second)
+	row := env.audience(t, fixtures.AdAudienceAdreachRestingID)
+	assert.Equal(t, adaudiencestate.StatePending, row.PlatformState)
+	assert.WithinDuration(t, env.clock.Now(), *row.NextSyncAt, time.Second)
+	calls := env.callsQueued(t)
+	assert.Equal(t, []int64{fixtures.AdAudienceAdreachRestingID}, calls)
+}
+
+// An audience whose list the platform lost waits for a Member to turn it on again.
+func TestSiteAdAudiencesSyncIsRefusedOnceTheListIsMissing(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteAdAudiencesSyncParams{
+		WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(fixtures.SegmentAdreachReadersID), AdAudienceID: eid(fixtures.AdAudienceAdreachMissingID),
+	}
+
+	_, err := rose.SiteAdAudiencesSync(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	row := env.audience(t, fixtures.AdAudienceAdreachMissingID)
+	assert.Equal(t, adaudiencestate.StateMissing, row.PlatformState)
+	assert.Empty(t, row.NextSyncAt)
+}
+
+func TestSiteAdAudiencesTurnOffQueuesTheDeletionOfTheList(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteAdAudiencesTurnOffParams{
+		WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(fixtures.SegmentAdreachReadersID), AdAudienceID: eid(fixtures.AdAudienceAdreachRestingID),
+	}
+
+	err := rose.SiteAdAudiencesTurnOff(t.Context(), params)
+
+	require.NoError(t, err)
+	row := env.audience(t, fixtures.AdAudienceAdreachRestingID)
+	assert.Equal(t, adaudiencestate.WantedRemoved, row.WantedState)
+	assert.WithinDuration(t, env.clock.Now(), *row.NextSyncAt, time.Second)
+	calls := env.callsQueued(t)
+	assert.Equal(t, []int64{fixtures.AdAudienceAdreachRestingID}, calls)
+	audited := auditTargetIDs(env.AuditEntries(t, fixtures.AdreachID, "ad_audience.turn_off"))
+	assert.Equal(t, []string{string(params.AdAudienceID)}, audited)
+}
+
+// A list never handed over leaves nothing at the platform, so turning off removes the audience at once.
+func TestSiteAdAudiencesTurnOffOfAListNeverSentRemovesTheRow(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteAdAudiencesTurnOffParams{
+		WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(fixtures.SegmentAdreachReadersID), AdAudienceID: eid(fixtures.AdAudienceAdreachPendingID),
+	}
+
+	err := rose.SiteAdAudiencesTurnOff(t.Context(), params)
+
+	require.NoError(t, err)
+	stored := env.audiencesOf(t, fixtures.ConnectionAdreachPendingID)
+	assert.Empty(t, stored)
+	calls := env.callsQueued(t)
+	assert.Empty(t, calls)
+}
+
+func TestSiteAdAudiencesLeaveKeepsTheListAtThePlatform(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteAdAudiencesLeaveParams{
+		WorkspaceID: eid(fixtures.AdreachID), SegmentID: eid(fixtures.SegmentAdreachReadersID), AdAudienceID: eid(fixtures.AdAudienceAdreachRestingID),
+	}
+
+	err := rose.SiteAdAudiencesLeave(t.Context(), params)
+
+	require.NoError(t, err)
+	stored := env.audiencesOf(t, fixtures.ConnectionAdreachRestingID)
+	assert.Empty(t, stored)
+	calls := env.callsQueued(t)
+	assert.Empty(t, calls, "nothing is asked of the platform")
+	audited := auditTargetIDs(env.AuditEntries(t, fixtures.AdreachID, "ad_audience.leave"))
+	assert.Equal(t, []string{string(params.AdAudienceID)}, audited)
+}
+
+func TestSiteConnectionsDependenciesNameTheAdAudiences(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteConnectionsDependenciesParams{WorkspaceID: eid(fixtures.AdreachID), ConnectionID: eid(fixtures.ConnectionAdreachRestingID)}
+
+	uses, err := rose.SiteConnectionsDependencies(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewNilConnectionDeleteBlocker(siteapi.ConnectionDeleteBlockerAdAudiences), uses.DeleteBlockedBy)
+	assert.True(t, uses.AdAudiences)
+}
+
+// assertAdreachRestingStays fails unless the Connection with an Ad audience is there with its grant.
+func assertAdreachRestingStays(t *testing.T, env *reachEnv) {
+	t.Helper()
+	row, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionAdreachRestingID)
+	require.NoError(t, err)
+	assert.Empty(t, row.DiscardedAt)
+	assert.NotEmpty(t, row.AuthorizationEncrypted, "the grant stays")
+}
+
+func TestSiteConnectionsDeleteIsRefusedWhileAnAdAudienceIsOn(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteConnectionsDeleteParams{WorkspaceID: eid(fixtures.AdreachID), ConnectionID: eid(fixtures.ConnectionAdreachRestingID)}
+
+	err := rose.SiteConnectionsDelete(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assertAdreachRestingStays(t, env)
+}
+
+func TestSiteConnectionsDeleteAuthorizationIsRefusedWhileAnAdAudienceIsOn(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteConnectionsDeleteAuthorizationParams{WorkspaceID: eid(fixtures.AdreachID), ConnectionID: eid(fixtures.ConnectionAdreachRestingID)}
+
+	err := rose.SiteConnectionsDeleteAuthorization(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assertAdreachRestingStays(t, env)
+}
+
+func TestExternalConnectionsDependenciesNameTheAdAudiences(t *testing.T) {
+	env := newReachEnv(t)
+	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AdreachID, apitokens.ScopeIntegrationsRead))
+	params := externalapi.ConnectionsDependenciesParams{ConnectionID: testhelper.EID[externalapi.EntityID](fixtures.ConnectionAdreachRestingID)}
+
+	uses, err := api.ConnectionsDependencies(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.True(t, uses.AdAudiences)
+}
+
+func TestExternalConnectionsDeleteIsRefusedWhileAnAdAudienceIsOn(t *testing.T) {
+	env := newReachEnv(t)
+	api := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.AdreachID, apitokens.ScopeIntegrationsWrite))
+	params := externalapi.ConnectionsDeleteParams{ConnectionID: testhelper.EID[externalapi.EntityID](fixtures.ConnectionAdreachRestingID)}
+
+	// test writes: the deletion that /api refuses is the operation under test
+	err := api.ConnectionsDelete(t.Context(), params)
+
+	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	assertAdreachRestingStays(t, env)
+}
+
+// The pinned version is a use of what it names, whatever the Segment says now.
+func TestSiteTagsDeleteIsRefusedForAVersionAnAdAudiencePins(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteTagsDeleteParams{WorkspaceID: eid(fixtures.AdreachID), TagID: eid(fixtures.TagAdreachReaderID)}
+
+	err := rose.SiteTagsDelete(t.Context(), params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	kinds := lo.Map(refused.UsedBy, func(use siteapi.SiteErrorUsedBy, _ int) siteapi.SiteErrorUsedByKind { return use.Kind })
+	assert.Equal(t, []siteapi.SiteErrorUsedByKind{siteapi.SiteErrorUsedByKindAdAudience}, kinds)
+	tag, err := env.Unscoped.Tag.Get(t.Context(), fixtures.TagAdreachReaderID)
+	require.NoError(t, err)
+	assert.Equal(t, "reader", tag.Name)
+}
+
+// The platform signs no callback, so a taken account is named only to whoever the exchange proved holds it (ADR 0402).
+func TestSiteConnectionsOAuthCompletionNamesATakenAccountOnlyToItsHolder(t *testing.T) {
+	for name, tc := range map[string]struct {
+		callback string
+		message  i18n.ID
+	}{
+		"a code that proves it":      {"code=fixture-code&state=adreach-taken-state", i18n.ErrorsConnectionOauthAccountTaken},
+		"a code that proves nothing": {"state=adreach-taken-state", i18n.ErrorsConnectionReplacementRejected},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newReachEnv(t)
+			rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+			params := siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: eid(fixtures.AdreachID)}
+			form := &siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: tc.callback}
+
+			_, err := rose.SiteConnectionsCreateOAuthAttemptCompletion(t.Context(), form, params)
+
+			message := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusConflict))
+			assert.Equal(t, i18n.T(tc.message, nil), message)
+			made, err := env.Unscoped.Connection.Query().
+				Where(connection.WorkspaceID(fixtures.AdreachID), connection.Name("New ads")).IDs(t.Context())
+			require.NoError(t, err)
+			assert.Empty(t, made)
+		})
+	}
+}
+
+// A platform that takes back no grant of its own accord leaves that to the account's owner: the app forgets the
+// tokens it holds.
+func TestSiteConnectionsDeleteAuthorizationOfAPlatformThatCannotRevoke(t *testing.T) {
+	env := newReachEnv(t)
+	rose := env.SiteActor(t, fixtures.AdreachOwnerRoseEmail)
+	params := siteapi.SiteConnectionsDeleteAuthorizationParams{WorkspaceID: eid(fixtures.AdreachID), ConnectionID: eid(fixtures.ConnectionAdreachFreeID)}
+
+	err := rose.SiteConnectionsDeleteAuthorization(t.Context(), params)
+
+	require.NoError(t, err)
+	row, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionAdreachFreeID)
+	require.NoError(t, err)
+	assert.Empty(t, row.AuthorizationEncrypted)
+}
+
+// adDriver is Acme with a new Connection to the Ad platform, for the tests of other files that connect one.
 type adDriver struct {
 	t        *testing.T
 	env      *testhelper.TestEnv
@@ -212,41 +721,31 @@ func newAdDriver(t *testing.T) *adDriver {
 	return d
 }
 
-// authorize sends the platform's callback for a new authorization attempt, with code.
-func (d *adDriver) authorize(client *siteapi.Client, workspace siteapi.EntityID, code string, connectionID siteapi.OptEntityID) (*siteapi.ConnectionResource, error) {
+// connect authorizes a new Connection of Acme at the platform.
+func (d *adDriver) connect() siteapi.EntityID {
 	d.t.Helper()
-	input := &siteapi.SiteStartConnectionOAuthInput{ProviderID: integrationstest.AdPlatformID, ConnectionID: connectionID}
-	if !connectionID.Set {
-		input.Name = "Example ads"
-		input.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"login": integrationstest.AdPlatformAccount})
-	}
 	// test writes: connecting an Ad platform is what the callers check, and no fixture row authorizes one
-	start, err := client.SiteConnectionsCreateOAuthAttempt(d.t.Context(), input, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: workspace})
+	start, err := d.owner.SiteConnectionsCreateOAuthAttempt(d.t.Context(), &siteapi.SiteStartConnectionOAuthInput{
+		ProviderID: integrationstest.AdPlatformID, Name: "Example ads",
+		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"login": integrationstest.AdPlatformAccount}),
+	}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: d.acme})
 	require.NoError(d.t, err)
 	authorization, err := url.Parse(start.AuthorizationURL)
 	require.NoError(d.t, err)
-	query := url.Values{"code": {code}, "state": {authorization.Query().Get("state")}}
-	if code == "" {
-		query.Del("code")
-	}
-	// test writes: the completion is the operation under test
-	return client.SiteConnectionsCreateOAuthAttemptCompletion(d.t.Context(),
+	query := url.Values{"code": {"fixture-code"}, "state": {authorization.Query().Get("state")}}
+	// test writes: the completion makes the Connection
+	row, err := d.owner.SiteConnectionsCreateOAuthAttemptCompletion(d.t.Context(),
 		&siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: query.Encode()},
-		siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: workspace})
-}
-
-func (d *adDriver) connect() siteapi.EntityID {
-	d.t.Helper()
-	row, err := d.authorize(d.owner, d.acme, "fixture-code", siteapi.OptEntityID{})
+		siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: d.acme})
 	require.NoError(d.t, err)
 	return row.ID
 }
 
-func (d *adDriver) turnOn(segment int64, connection siteapi.EntityID) (*siteapi.SiteAdAudienceResource, error) {
+func (d *adDriver) turnOn(segment int64, connectionID siteapi.EntityID) (*siteapi.SiteAdAudienceResource, error) {
 	d.t.Helper()
 	// test writes: turning on is the operation under test, and a row needs its list at the platform
 	return d.owner.SiteAdAudiencesTurnOn(d.t.Context(), &siteapi.SiteTurnOnAdAudienceInput{
-		ConnectionID: connection, SegmentVersion: d.version(segment), StatementAccepted: true,
+		ConnectionID: connectionID, SegmentVersion: d.version(segment), StatementAccepted: true,
 	}, siteapi.SiteAdAudiencesTurnOnParams{WorkspaceID: d.acme, SegmentID: testhelper.EID[siteapi.EntityID](segment)})
 }
 
@@ -255,6 +754,32 @@ func (d *adDriver) version(segment int64) siteapi.VersionNumber {
 	row, err := d.owner.SiteSegmentsGet(d.t.Context(), siteapi.SiteSegmentsGetParams{WorkspaceID: d.acme, SegmentID: testhelper.EID[siteapi.EntityID](segment)})
 	require.NoError(d.t, err)
 	return row.Version
+}
+
+func key(d *adDriver, segment int64, id siteapi.EntityID) (workspaceID, segmentID, audienceID siteapi.EntityID) {
+	return d.acme, testhelper.EID[siteapi.EntityID](segment), id
+}
+
+// walkAdAudience drives every audited change of an Ad audience of Acme.
+func walkAdAudience(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client) {
+	t.Helper()
+	d := &adDriver{t: t, env: env, owner: owner, acme: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
+	connectionID := d.connect()
+	segment := int64(fixtures.SegmentActiveID)
+	turned, err := d.turnOn(segment, connectionID)
+	require.NoError(t, err)
+	workspace, segmentID, id := key(d, segment, turned.ID)
+	// test writes: the audit test walks every audited operation
+	_, err = owner.SiteAdAudiencesTakeVersion(t.Context(), &siteapi.SiteAdAudienceStatement{SegmentVersion: turned.SegmentVersion, StatementAccepted: true},
+		siteapi.SiteAdAudiencesTakeVersionParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: id})
+	require.NoError(t, err)
+	// Nothing was sent yet, so it is gone at once.
+	// test writes: the audit test walks every audited operation
+	require.NoError(t, owner.SiteAdAudiencesTurnOff(t.Context(), siteapi.SiteAdAudiencesTurnOffParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: id}))
+	again, err := d.turnOn(segment, connectionID)
+	require.NoError(t, err)
+	// test writes: the audit test walks every audited operation
+	require.NoError(t, owner.SiteAdAudiencesLeave(t.Context(), siteapi.SiteAdAudiencesLeaveParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: again.ID}))
 }
 
 func (d *adDriver) list(segment int64) *siteapi.SiteAdAudienceList {
@@ -272,9 +797,6 @@ func (d *adDriver) only(segment int64) siteapi.SiteAdAudienceResource {
 	return items[0]
 }
 
-// standing are the platform's ids of the lists that stand there.
-func (d *adDriver) standing() []string { return slices.Sorted(maps.Keys(d.platform.Audiences())) }
-
 // work runs the calls queued.
 func (d *adDriver) work() { d.env.PerformEnqueuedJobs(d.t, adaudiences.SyncArgs{}) }
 
@@ -285,6 +807,9 @@ func (d *adDriver) sweep(after time.Duration) {
 	d.env.EnqueueJob(d.t, jobs.SweepAdAudiencesArgs{})
 	d.env.PerformEnqueuedJobs(d.t, jobs.SweepAdAudiencesArgs{}, adaudiences.SyncArgs{})
 }
+
+// standing are the platform's ids of the lists that stand there.
+func (d *adDriver) standing() []string { return slices.Sorted(maps.Keys(d.platform.Audiences())) }
 
 // emails are those of the people of the platform's one audience.
 func (d *adDriver) emails() []string {
@@ -298,327 +823,19 @@ func (d *adDriver) emails() []string {
 	return emails
 }
 
-func key(d *adDriver, segment int64, id siteapi.EntityID) (workspaceID, segmentID, audienceID siteapi.EntityID) {
-	return d.acme, testhelper.EID[siteapi.EntityID](segment), id
+func (d *adDriver) turnOff(id siteapi.EntityID) {
+	d.t.Helper()
+	workspace, segmentID, audienceID := key(d, int64(fixtures.SegmentActiveID), id)
+	// test writes: turning off is the operation under test
+	require.NoError(d.t, d.owner.SiteAdAudiencesTurnOff(d.t.Context(),
+		siteapi.SiteAdAudiencesTurnOffParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: audienceID}))
 }
 
-func TestSiteAdAudienceHoldsTheSegmentsPeople(t *testing.T) {
-	d := newAdDriver(t)
-	ctx := t.Context()
-	connection := d.connect()
-	segment := int64(fixtures.SegmentActiveID)
-
-	catalog, err := d.owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: d.acme})
-	require.NoError(t, err)
-	entry, found := lo.Find(catalog, func(e siteapi.SiteProviderCatalogEntry) bool { return e.ProviderID == integrationstest.AdPlatformID })
-	require.True(t, found)
-	assert.EqualValues(t, integrationstest.AdPlatformMinimum, entry.AdAudiences.Value.MinimumMembers)
-	connections := d.list(segment).Connections
-	require.NotEmpty(t, connections)
-	assert.Equal(t, connection, connections[0].ConnectionID)
-
-	// Without the statement nothing is turned on.
-	_, err = d.owner.SiteAdAudiencesTurnOn(ctx, &siteapi.SiteTurnOnAdAudienceInput{ConnectionID: connection, SegmentVersion: d.version(segment)},
-		siteapi.SiteAdAudiencesTurnOnParams{WorkspaceID: d.acme, SegmentID: testhelper.EID[siteapi.EntityID](segment)})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	require.Empty(t, d.list(segment).Items)
-
-	turned, err := d.turnOn(segment, connection)
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.SiteAdAudienceStatePending, turned.State)
-	assert.Contains(t, turned.Name, fixtures.SegmentActiveName)
-	_, err = d.turnOn(segment, connection)
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-
-	d.work()
-	row := d.only(segment)
-	assert.Equal(t, siteapi.SiteAdAudienceStateReady, row.State)
-	assert.True(t, row.Issue.Null)
-	emails := d.emails()
-	assert.Positive(t, row.PeopleSent)
-	assert.NotContains(t, emails, "ethan.data@codebasics.dev", "a suppressed address is not passed on")
-	assert.NotContains(t, emails, "scarlett.sql@codebasics.dev", "nor one unsubscribed from everything")
-	assert.Contains(t, emails, "bob@example.com", "an Unsubscribe of one source says nothing of ads")
-	require.False(t, row.NextSyncAt.Null)
-	assert.WithinDuration(t, d.clock.Now().Add(22*time.Hour), time.Time(row.NextSyncAt.Value), time.Minute)
-
-	// Nothing is due before then, and the next list replaces this one.
-	d.sweep(time.Hour)
-	assert.Equal(t, row.LastListAt, d.only(segment).LastListAt)
-	d.sweep(22 * time.Hour)
-	assert.NotEqual(t, row.LastListAt, d.only(segment).LastListAt)
-	assert.Equal(t, []string{"1"}, d.standing(), "the list is replaced, not made anew")
-
-	enabled := d.env.AuditEntries(t, fixtures.AcmeID, "ad_audience.enable")
-	assert.NotEmpty(t, enabled)
-}
-
-func TestSiteAdAudienceVersionAndArchivedSegment(t *testing.T) {
-	d := newAdDriver(t)
-	ctx := t.Context()
-	connection := d.connect()
-	segment := int64(fixtures.SegmentActiveID)
-	turned, err := d.turnOn(segment, connection)
-	require.NoError(t, err)
-	d.work()
-	first := d.emails()
-	workspace, segmentID, id := key(d, segment, turned.ID)
-
-	_, err = d.owner.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(
-		testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}`),
-	)}, siteapi.SiteSegmentsUpdateParams{WorkspaceID: workspace, SegmentID: segmentID})
-	require.NoError(t, err)
-
-	// A save changes nothing at the platform: the pinned version is what is listed.
-	d.sweep(23 * time.Hour)
-	assert.Equal(t, first, d.emails())
-	assert.Equal(t, turned.SegmentVersion, d.only(segment).SegmentVersion)
-
-	take := siteapi.SiteAdAudiencesTakeVersionParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: id}
-	_, err = d.owner.SiteAdAudiencesTakeVersion(ctx, &siteapi.SiteAdAudienceStatement{SegmentVersion: d.version(segment)}, take)
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	_, err = d.owner.SiteAdAudiencesTakeVersion(ctx, &siteapi.SiteAdAudienceStatement{SegmentVersion: turned.SegmentVersion, StatementAccepted: true}, take)
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-
-	taken, err := d.owner.SiteAdAudiencesTakeVersion(ctx, &siteapi.SiteAdAudienceStatement{SegmentVersion: d.version(segment), StatementAccepted: true}, take)
-	require.NoError(t, err)
-	assert.Equal(t, d.version(segment), taken.SegmentVersion)
-	d.work()
-	after := d.emails()
-	assert.Subset(t, first, after)
-	assert.NotEqual(t, first, after)
-
-	_, err = d.owner.SiteSegmentsArchive(ctx, siteapi.SiteSegmentsArchiveParams{WorkspaceID: workspace, SegmentID: segmentID})
-	require.NoError(t, err)
-
-	// Archiving leaves the Ad audience at work, and nothing about it can be stated anew.
-	before := d.only(segment).LastListAt
-	d.sweep(23 * time.Hour)
-	assert.NotEqual(t, before, d.only(segment).LastListAt)
-	_, err = d.owner.SiteAdAudiencesTakeVersion(ctx, &siteapi.SiteAdAudienceStatement{SegmentVersion: taken.SegmentVersion, StatementAccepted: true}, take)
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-}
-
-func TestSiteAdAudienceAnswersOfThePlatform(t *testing.T) {
-	d := newAdDriver(t)
-	ctx := t.Context()
-	connection := d.connect()
-	segment := int64(fixtures.SegmentActiveID)
-
-	d.platform.Refuse(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED})
-	turned, err := d.turnOn(segment, connection)
-	require.NoError(t, err)
-	d.work()
-	row := d.only(segment)
-	assert.Equal(t, siteapi.SiteAdAudienceIssuePermissionDenied, row.Issue.Value)
-	assert.WithinDuration(t, d.clock.Now().Add(time.Hour), time.Time(row.NextSyncAt.Value), time.Minute)
-
-	d.platform.Refuse(nil)
-	d.platform.processing = true
-	d.sweep(61 * time.Minute)
-	row = d.only(segment)
-	assert.Equal(t, siteapi.SiteAdAudienceStateProcessing, row.State)
-	assert.True(t, row.Issue.Null)
-
-	// While the platform processes, its state is read again each hour.
-	for id := range d.platform.Audiences() {
-		d.platform.SetState(id, v1.AdAudienceState_AD_AUDIENCE_STATE_READY)
-	}
-	d.sweep(61 * time.Minute)
-	assert.Equal(t, siteapi.SiteAdAudienceStateReady, d.only(segment).State)
-
-	// An audience deleted at the platform stops, until a Member turns it on again.
-	d.platform.processing = false
-	for id := range d.platform.Audiences() {
-		d.platform.Drop(id)
-	}
-	d.sweep(23 * time.Hour)
-	row = d.only(segment)
-	assert.Equal(t, siteapi.SiteAdAudienceStateMissing, row.State)
-	assert.True(t, row.NextSyncAt.Null)
-	workspace, segmentID, id := key(d, segment, turned.ID)
-	_, err = d.owner.SiteAdAudiencesSync(ctx, siteapi.SiteAdAudiencesSyncParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: id})
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	_, err = d.turnOn(segment, connection)
-	require.NoError(t, err)
-	d.work()
-	assert.Equal(t, siteapi.SiteAdAudienceStateReady, d.only(segment).State)
-	assert.Equal(t, []string{"2"}, d.standing(), "turned on again, a new list is made")
-
-	// Too few people: the platform keeps no list.
-	empty, err := d.turnOn(103, connection)
-	require.NoError(t, err)
-	d.work()
-	small := d.only(103)
-	assert.Equal(t, empty.ID, small.ID)
-	assert.Equal(t, siteapi.SiteAdAudienceStateTooSmall, small.State)
-	assert.True(t, small.LastListAt.Null)
-}
-
-func TestSiteAdAudienceTurnedOffAndLeft(t *testing.T) {
-	d := newAdDriver(t)
-	ctx := t.Context()
-	connection := d.connect()
-	segment := int64(fixtures.SegmentActiveID)
-	turned, err := d.turnOn(segment, connection)
-	require.NoError(t, err)
-	d.work()
-	workspace, segmentID, id := key(d, segment, turned.ID)
-	connectionParams := siteapi.SiteConnectionsDeleteParams{WorkspaceID: workspace, ConnectionID: connection}
-
-	// It holds its Connection and its grant.
-	deps, err := d.owner.SiteConnectionsDependencies(ctx, siteapi.SiteConnectionsDependenciesParams{WorkspaceID: workspace, ConnectionID: connection})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.NewNilConnectionDeleteBlocker(siteapi.ConnectionDeleteBlockerAdAudiences), deps.DeleteBlockedBy)
-	assert.True(t, deps.AdAudiences)
-	testhelper.SiteRefusal(t, d.owner.SiteConnectionsDelete(ctx, connectionParams), http.StatusConflict)
-	testhelper.SiteRefusal(t, d.owner.SiteConnectionsDeleteAuthorization(ctx,
-		siteapi.SiteConnectionsDeleteAuthorizationParams{WorkspaceID: workspace, ConnectionID: connection}), http.StatusConflict)
-
-	// /api names the Ad audience among what keeps the Connection, and refuses the deletion too.
-	api := d.env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
-	apiConnection := testhelper.EID[externalapi.EntityID](testhelper.Key(connection))
-	uses, err := api.ConnectionsDependencies(ctx, externalapi.ConnectionsDependenciesParams{ConnectionID: apiConnection})
-	require.NoError(t, err)
-	assert.True(t, uses.AdAudiences)
-	// test writes: only /ui turns an Ad audience on, so the deletion /api must refuse is asked for here
-	err = api.ConnectionsDelete(ctx, externalapi.ConnectionsDeleteParams{ConnectionID: apiConnection})
-	testhelper.ExternalRefusal(t, err, http.StatusConflict)
-
-	// A refusal to delete keeps the row, to be tried again daily.
-	d.platform.Refuse(&v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_PERMISSION_DENIED})
-	off := siteapi.SiteAdAudiencesTurnOffParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: id}
-	require.NoError(t, d.owner.SiteAdAudiencesTurnOff(ctx, off))
-	d.work()
-	row := d.only(segment)
-	assert.Equal(t, siteapi.SiteAdAudienceWantedRemoved, row.Wanted)
-	assert.Equal(t, siteapi.SiteAdAudienceIssuePermissionDenied, row.Issue.Value)
-	assert.WithinDuration(t, d.clock.Now().Add(24*time.Hour), time.Time(row.NextSyncAt.Value), time.Minute)
-
-	d.platform.Refuse(nil)
-	d.sweep(25 * time.Hour)
-	assert.Empty(t, d.list(segment).Items)
-	assert.Empty(t, d.platform.Audiences())
-
-	// Leaving it at the platform deletes the row alone.
-	left, err := d.turnOn(segment, connection)
-	require.NoError(t, err)
-	d.work()
-	require.NoError(t, d.owner.SiteAdAudiencesLeave(ctx, siteapi.SiteAdAudiencesLeaveParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: left.ID}))
-	assert.Empty(t, d.list(segment).Items)
-	assert.Equal(t, []string{"2"}, d.standing())
-	require.NoError(t, d.owner.SiteConnectionsDelete(ctx, connectionParams))
-
-	turnedOff := d.env.AuditEntries(t, fixtures.AcmeID, "ad_audience.turn_off")
-	assert.NotEmpty(t, turnedOff)
-	leftThere := d.env.AuditEntries(t, fixtures.AcmeID, "ad_audience.leave")
-	assert.NotEmpty(t, leftThere)
-}
-
-// A list sent while the audience was being turned off is one the app knows, so it is deleted.
-func TestSiteAdAudienceTurnedOffWhileItsListIsSent(t *testing.T) {
-	d := newAdDriver(t)
-	connection := d.connect()
-	segment := int64(fixtures.SegmentActiveID)
-	turned, err := d.turnOn(segment, connection)
-	require.NoError(t, err)
-	workspace, segmentID, id := key(d, segment, turned.ID)
-	d.platform.during = func() {
-		assert.NoError(t, d.owner.SiteAdAudiencesTurnOff(t.Context(),
-			siteapi.SiteAdAudiencesTurnOffParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: id}))
-	}
-	// The call is made as the job makes it, outside the test's job transaction, which would hold the
-	// queued job's row against the turn off.
-	scoped := d.env.DB.Scoped(fixtures.AcmeID)
-	row, err := scoped.AdAudience().Query().Where(adaudience.SegmentID(fixtures.SegmentActiveID)).Only(t.Context())
-	require.NoError(t, err)
-	// test writes: the sync is the operation under test
-	require.NoError(t, testhelper.Module[*adaudiences.Module](d.env).Sync(t.Context(), scoped, row.ID))
-	assert.Equal(t, siteapi.SiteAdAudienceWantedRemoved, d.only(segment).Wanted)
-	assert.Equal(t, []string{"1"}, d.standing())
-
-	d.sweep(time.Minute)
-	assert.Empty(t, d.list(segment).Items)
-	assert.Empty(t, d.platform.Audiences())
-}
-
-// The pinned version is a use of what it names, whatever the Segment says now.
-func TestSiteAdAudiencePinnedVersionHoldsItsTag(t *testing.T) {
-	d := newAdDriver(t)
-	ctx := t.Context()
-	connection := d.connect()
-	segment := int64(fixtures.SegmentNewsletterReadersID)
-	_, err := d.turnOn(segment, connection)
-	require.NoError(t, err)
-	_, err = d.owner.SiteSegmentsUpdate(ctx, &siteapi.SiteUpdateSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(
-		testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-	)}, siteapi.SiteSegmentsUpdateParams{WorkspaceID: d.acme, SegmentID: testhelper.EID[siteapi.EntityID](segment)})
-	require.NoError(t, err)
-
-	refusal := testhelper.SiteRefusal(t, d.owner.SiteTagsDelete(ctx,
-		siteapi.SiteTagsDeleteParams{WorkspaceID: d.acme, TagID: testhelper.EID[siteapi.EntityID](fixtures.TagNewsletterID)}), http.StatusConflict)
-	kinds := lo.Map(refusal.UsedBy, func(use siteapi.SiteErrorUsedBy, _ int) siteapi.SiteErrorUsedByKind { return use.Kind })
-	assert.Contains(t, kinds, siteapi.SiteErrorUsedByKindAdAudience)
-}
-
-// The platform signs no callback, so a taken account is named only to whoever the exchange proved
-// holds it (ADR 0402).
-func TestSiteAdPlatformUnsignedCallback(t *testing.T) {
-	d := newAdDriver(t)
-	connection := d.connect()
-	jane := d.env.SiteActor(t, fixtures.OwnerJaneEmail)
-	globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-
-	// A code that proves nothing is refused as such, whoever holds the account.
-	_, err := d.authorize(jane, globex, "", siteapi.OptEntityID{})
-	unproved := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	_, err = d.authorize(jane, globex, "fixture-code", siteapi.OptEntityID{})
-	taken := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.NotEqual(t, taken.Form.Value, unproved.Form.Value)
-
-	renewed, err := d.authorize(d.owner, d.acme, "fixture-code", siteapi.NewOptEntityID(connection))
-	require.NoError(t, err)
-	assert.Equal(t, connection, renewed.ID)
-}
-
-// A platform that takes back no grant of its own accord leaves that to the account's owner: the app
-// forgets the tokens it holds, and the account can be authorized again.
-func TestSiteAdPlatformThatCannotRevoke(t *testing.T) {
-	d := newAdDriver(t)
-	account := d.connect()
-	// test writes: revoking is the operation under test
-	require.NoError(t, d.owner.SiteConnectionsDeleteAuthorization(t.Context(),
-		siteapi.SiteConnectionsDeleteAuthorizationParams{WorkspaceID: d.acme, ConnectionID: account}))
-	row, err := d.env.DB.Scoped(fixtures.AcmeID).Connection().Query().Where(entconnection.ExternalAccount(integrationstest.AdPlatformAccount)).Only(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, row.AuthorizationEncrypted)
-
-	renewed, err := d.authorize(d.owner, d.acme, "fixture-code", siteapi.NewOptEntityID(account))
-	require.NoError(t, err)
-	assert.Equal(t, account, renewed.ID)
-}
-
-func TestSiteAdAudiencePermissions(t *testing.T) {
-	d := newAdDriver(t)
-	ctx := t.Context()
-	connection := d.connect()
-	segment := int64(fixtures.SegmentActiveID)
-	version := d.version(segment)
-	member := d.env.SiteActor(t, fixtures.MemberMaryEmail)
-	params := siteapi.SiteAdAudiencesListParams{WorkspaceID: d.acme, SegmentID: testhelper.EID[siteapi.EntityID](segment)}
-
-	_, err := member.SiteAdAudiencesList(ctx, params)
-	require.NoError(t, err)
-	_, err = member.SiteAdAudiencesTurnOn(ctx, &siteapi.SiteTurnOnAdAudienceInput{ConnectionID: connection, SegmentVersion: version, StatementAccepted: true},
-		siteapi.SiteAdAudiencesTurnOnParams{WorkspaceID: d.acme, SegmentID: params.SegmentID})
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-
-	admin := d.env.SiteActor(t, fixtures.AdminAliceEmail)
-	_, err = admin.SiteAdAudiencesTurnOn(ctx, &siteapi.SiteTurnOnAdAudienceInput{ConnectionID: connection, SegmentVersion: version, StatementAccepted: true},
-		siteapi.SiteAdAudiencesTurnOnParams{WorkspaceID: d.acme, SegmentID: params.SegmentID})
-	require.NoError(t, err)
-
-	// Another Workspace's Segment is not found.
-	_, err = d.owner.SiteAdAudiencesList(ctx, siteapi.SiteAdAudiencesListParams{WorkspaceID: d.acme, SegmentID: testhelper.EID[siteapi.EntityID](fixtures.SegmentGlobexID)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+func (d *adDriver) syncNow(id siteapi.EntityID) {
+	d.t.Helper()
+	workspace, segmentID, audienceID := key(d, int64(fixtures.SegmentActiveID), id)
+	// test writes: syncing now is the operation under test
+	_, err := d.owner.SiteAdAudiencesSync(d.t.Context(),
+		siteapi.SiteAdAudiencesSyncParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: audienceID})
+	require.NoError(d.t, err)
 }

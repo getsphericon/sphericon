@@ -1,5 +1,5 @@
 # The tables of the Warehouse feeds, every one the app has: the sweep adds one that a feed lacks
-# (warehousefeeds.Module.Due). Nothing is due on any.
+# (warehousefeeds.Module.Due). Nothing is due on any before those of Feedlab.
 - id: 1 # fixture: WarehouseFeedTableAcme
   workspace_id: 1
   feed_id: 1
@@ -391,3 +391,1192 @@
   last_loaded_at: '{{daysAgo 12}}'
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+# Feedlab: what the state of each feed is made of (warehouse_feeds.yml). What is due is due for an hour.
+- id: 4202000 # fixture: WarehouseFeedTableFeedlabNewContacts
+  workspace_id: 4202000
+  feed_id: 4202001
+  table_name: contacts
+  load_state: first
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '0'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202001 # fixture: WarehouseFeedTableFeedlabNewTags
+  workspace_id: 4202000
+  feed_id: 4202001
+  table_name: tags
+  load_state: first
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '0'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202002 # fixture: WarehouseFeedTableFeedlabNewEvents
+  workspace_id: 4202000
+  feed_id: 4202001
+  table_name: events
+  load_state: first
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '0'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202003 # fixture: WarehouseFeedTableFeedlabNewOrders
+  workspace_id: 4202000
+  feed_id: 4202001
+  table_name: orders
+  load_state: first
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '0'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202004 # fixture: WarehouseFeedTableFeedlabNewOrderMovements
+  workspace_id: 4202000
+  feed_id: 4202001
+  table_name: order_movements
+  load_state: first
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '0'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202005 # fixture: WarehouseFeedTableFeedlabNewBroadcasts
+  workspace_id: 4202000
+  feed_id: 4202001
+  table_name: broadcasts
+  load_state: first
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '0'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202006 # fixture: WarehouseFeedTableFeedlabNewAutomations
+  workspace_id: 4202000
+  feed_id: 4202001
+  table_name: automations
+  load_state: first
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '0'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202007 # fixture: WarehouseFeedTableFeedlabNewAdSpend
+  workspace_id: 4202000
+  feed_id: 4202001
+  table_name: ad_spend
+  load_state: first
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '0'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202008 # fixture: WarehouseFeedTableFeedlabFollowingContacts
+  workspace_id: 4202000
+  feed_id: 4202002
+  table_name: contacts
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 1
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202009 # fixture: WarehouseFeedTableFeedlabFollowingTags
+  workspace_id: 4202000
+  feed_id: 4202002
+  table_name: tags
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 0
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202010 # fixture: WarehouseFeedTableFeedlabFollowingEvents
+  workspace_id: 4202000
+  feed_id: 4202002
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202011 # fixture: WarehouseFeedTableFeedlabFollowingOrders
+  workspace_id: 4202000
+  feed_id: 4202002
+  table_name: orders
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202012 # fixture: WarehouseFeedTableFeedlabFollowingOrderMovements
+  workspace_id: 4202000
+  feed_id: 4202002
+  table_name: order_movements
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202013 # fixture: WarehouseFeedTableFeedlabFollowingBroadcasts
+  workspace_id: 4202000
+  feed_id: 4202002
+  table_name: broadcasts
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 0
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202014 # fixture: WarehouseFeedTableFeedlabFollowingAutomations
+  workspace_id: 4202000
+  feed_id: 4202002
+  table_name: automations
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 0
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202015 # fixture: WarehouseFeedTableFeedlabFollowingAdSpend
+  workspace_id: 4202000
+  feed_id: 4202002
+  table_name: ad_spend
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202016 # fixture: WarehouseFeedTableFeedlabRestingEvents
+  workspace_id: 4202000
+  feed_id: 4750000
+  table_name: events
+  load_state: following
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '300'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202017 # fixture: WarehouseFeedTableFeedlabRestingContacts
+  workspace_id: 4202000
+  feed_id: 4750000
+  table_name: contacts
+  load_state: following
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '300'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 1
+  last_loaded_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202018 # fixture: WarehouseFeedTableFeedlabExtraEvents
+  workspace_id: 4202000
+  feed_id: 4202004
+  table_name: events
+  load_state: following
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '300'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 1}}'
+  extra_load_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202019 # fixture: WarehouseFeedTableFeedlabPutOffEvents
+  workspace_id: 4202000
+  feed_id: 4202005
+  table_name: events
+  load_state: following
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '300'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 1}}'
+  extra_load_at: '{{hoursAhead 2}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202020 # fixture: WarehouseFeedTableFeedlabPausedEvents
+  workspace_id: 4202000
+  feed_id: 4202006
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202021 # fixture: WarehouseFeedTableFeedlabHeldEvents
+  workspace_id: 4202000
+  feed_id: 4202007
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202022 # fixture: WarehouseFeedTableFeedlabRefusedEvents
+  workspace_id: 4202000
+  feed_id: 4202008
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202023 # fixture: WarehouseFeedTableFeedlabStoppedEvents
+  workspace_id: 4202000
+  feed_id: 4202009
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  stopped_at: '{{hoursAgo 1}}'
+  error_code: authorization_rejected
+  failing_since: '{{hoursAgo 1}}'
+  failures: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202024 # fixture: WarehouseFeedTableFeedlabStoppedContacts
+  workspace_id: 4202000
+  feed_id: 4202009
+  table_name: contacts
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 1
+  last_loaded_at: '{{hoursAgo 4}}'
+  stopped_at: '{{hoursAgo 1}}'
+  error_code: authorization_rejected
+  failing_since: '{{hoursAgo 1}}'
+  failures: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202025 # fixture: WarehouseFeedTableFeedlabShakyEvents
+  workspace_id: 4202000
+  feed_id: 4202010
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  error_code: service_unavailable
+  failing_since: '{{hoursAgo 1}}'
+  failures: 2
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202026 # fixture: WarehouseFeedTableFeedlabShakyContacts
+  workspace_id: 4202000
+  feed_id: 4202010
+  table_name: contacts
+  load_state: following
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '300'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 1
+  last_loaded_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202027 # fixture: WarehouseFeedTableFeedlabAwayEvents
+  workspace_id: 4202000
+  feed_id: 4202011
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  error_code: service_unavailable
+  failing_since: '{{hoursAgo 4}}'
+  failures: 6
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202028 # fixture: WarehouseFeedTableFeedlabOffEvents
+  workspace_id: 4202000
+  feed_id: 4202012
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202029 # fixture: WarehouseFeedTableFeedlabOffAnewEvents
+  workspace_id: 4202000
+  feed_id: 4202013
+  table_name: events
+  load_state: again
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  reload: lab-reload
+  start_over_reason: stood_still
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202030 # fixture: WarehouseFeedTableFeedlabOffBehindContacts
+  workspace_id: 4202000
+  feed_id: 4202014
+  table_name: contacts
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202031 # fixture: WarehouseFeedTableFeedlabBackEvents
+  workspace_id: 4202000
+  feed_id: 4202015
+  table_name: events
+  load_state: first
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '0'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202032 # fixture: WarehouseFeedTableFeedlabAskedEvents
+  workspace_id: 4202000
+  feed_id: 4202016
+  table_name: events
+  load_state: again
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  start_over_reason: by_hand
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202033 # fixture: WarehouseFeedTableFeedlabFillingEvents
+  workspace_id: 4202000
+  feed_id: 4202017
+  table_name: events
+  load_state: again
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  reload: lab-reload
+  start_over_reason: by_hand
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202034 # fixture: WarehouseFeedTableFeedlabFillingContacts
+  workspace_id: 4202000
+  feed_id: 4202017
+  table_name: contacts
+  load_state: following
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '300'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 1
+  last_loaded_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202035 # fixture: WarehouseFeedTableFeedlabClosingEvents
+  workspace_id: 4202000
+  feed_id: 4202018
+  table_name: events
+  load_state: closing
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 0
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  reload: lab-reload
+  start_over_reason: by_hand
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202036 # fixture: WarehouseFeedTableFeedlabSwappingEvents
+  workspace_id: 4202000
+  feed_id: 4202019
+  table_name: events
+  load_state: swapping
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '100'
+  loaded_last: 0
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  reload: lab-reload
+  start_over_reason: by_hand
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202037 # fixture: WarehouseFeedTableFeedlabStaleEvents
+  workspace_id: 4202000
+  feed_id: 4202020
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{daysAgo 31}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{daysAgo 31}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202038 # fixture: WarehouseFeedTableFeedlabStaleAnewEvents
+  workspace_id: 4202000
+  feed_id: 4202021
+  table_name: events
+  load_state: closing
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 0
+  history_xid: '100'
+  removals_read_at: '{{daysAgo 31}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{daysAgo 31}}'
+  reload: lab-reload
+  start_over_reason: by_hand
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202039 # fixture: WarehouseFeedTableFeedlabRecentEvents
+  workspace_id: 4202000
+  feed_id: 4202022
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{daysAgo 28}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{daysAgo 28}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202040 # fixture: WarehouseFeedTableFeedlabMovedEvents
+  workspace_id: 4202000
+  feed_id: 4202023
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 1
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202041 # fixture: WarehouseFeedTableFeedlabAheadEvents
+  workspace_id: 4202000
+  feed_id: 4202024
+  table_name: events
+  load_state: following
+  removed_xid: '9000000000000000'
+  removed_last: 0
+  loaded_xid: '9000000000000000'
+  loaded_last: 0
+  history_xid: '9000000000000000'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202042 # fixture: WarehouseFeedTableFeedlabMovedAheadEvents
+  workspace_id: 4202000
+  feed_id: 4202025
+  table_name: events
+  load_state: following
+  removed_xid: '9000000000000000'
+  removed_last: 0
+  loaded_xid: '9000000000000000'
+  loaded_last: 0
+  history_xid: '9000000000000000'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 1
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202043 # fixture: WarehouseFeedTableFeedlabLeasedEvents
+  workspace_id: 4202000
+  feed_id: 4202026
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  lease_ends_at: '{{hoursAhead 1}}'
+  operation: a-call-under-way
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202044 # fixture: WarehouseFeedTableFeedlabLostEvents
+  workspace_id: 4202000
+  feed_id: 4202027
+  table_name: events
+  load_state: first
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '0'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  lease_ends_at: '{{hoursAgo 1}}'
+  operation: a-call-that-was-lost
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202045 # fixture: WarehouseFeedTableFeedlabPartEvents
+  workspace_id: 4202000
+  feed_id: 4202028
+  table_name: events
+  load_state: first
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202046 # fixture: WarehouseFeedTableFeedlabDroppedEvents
+  workspace_id: 4202000
+  feed_id: 4202029
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 5}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202047 # fixture: WarehouseFeedTableFeedlabWaitingEvents
+  workspace_id: 4202000
+  feed_id: 4202030
+  table_name: events
+  load_state: again
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  start_over_reason: table_missing
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202048 # fixture: WarehouseFeedTableFeedlabWaitingAskedEvents
+  workspace_id: 4202000
+  feed_id: 4202031
+  table_name: events
+  load_state: again
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  start_over_reason: table_missing
+  extra_load_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202049 # fixture: WarehouseFeedTableFeedlabBehindEvents
+  workspace_id: 4202000
+  feed_id: 4202032
+  table_name: events
+  load_state: following
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '300'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202050 # fixture: WarehouseFeedTableFeedlabBehindContacts
+  workspace_id: 4202000
+  feed_id: 4202032
+  table_name: contacts
+  load_state: following
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '300'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202051 # fixture: WarehouseFeedTableFeedlabBehindPausedEvents
+  workspace_id: 4202000
+  feed_id: 4202033
+  table_name: events
+  load_state: following
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '300'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202052 # fixture: WarehouseFeedTableFeedlabBehindPausedContacts
+  workspace_id: 4202000
+  feed_id: 4202033
+  table_name: contacts
+  load_state: following
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '300'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202053 # fixture: WarehouseFeedTableFeedlabLaterEvents
+  workspace_id: 4202000
+  feed_id: 4202034
+  table_name: events
+  load_state: following
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '300'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAhead 2}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202054 # fixture: WarehouseFeedTableFeedlabLaterContacts
+  workspace_id: 4202000
+  feed_id: 4202034
+  table_name: contacts
+  load_state: again
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 2
+  last_loaded_at: '{{hoursAgo 4}}'
+  start_over_reason: reason_of_a_later_release
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202055 # fixture: WarehouseFeedTableFeedlabLaterTableOfALaterRelease
+  workspace_id: 4202000
+  feed_id: 4202034
+  table_name: table_of_a_later_release
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202056 # fixture: WarehouseFeedTableFeedlabOffLaterContacts
+  workspace_id: 4202000
+  feed_id: 4202035
+  table_name: contacts
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 2
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202057 # fixture: WarehouseFeedTableFeedlabKeyedEvents
+  workspace_id: 4202000
+  feed_id: 4202036
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202058 # fixture: WarehouseFeedTableFeedstopDueEvents
+  workspace_id: 4202010
+  feed_id: 4202037
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202059 # fixture: WarehouseFeedTableFeedgoneDueEvents
+  workspace_id: 4202011
+  feed_id: 4202038
+  table_name: events
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202060 # fixture: WarehouseFeedTableFeedtalkNewEvents
+  workspace_id: 4202020
+  feed_id: 4202039
+  table_name: events
+  load_state: first
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '0'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202061 # fixture: WarehouseFeedTableFeedspendNewAdSpend
+  workspace_id: 4202030
+  feed_id: 4202040
+  table_name: ad_spend
+  load_state: first
+  removed_xid: '300'
+  removed_last: 0
+  loaded_xid: '0'
+  loaded_last: 0
+  history_xid: '300'
+  removals_read_at: '{{hoursAgo 1}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4202120 # fixture: WarehouseFeedTableFeedundoneFollowingAdSpend
+  workspace_id: 4202120
+  feed_id: 4202120
+  table_name: ad_spend
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  last_loaded_at: '{{hoursAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# The other steps of a load anew of the feed that was turned off during one (FeedlabOffAnew).
+- id: 4750000 # fixture: WarehouseFeedTableFeedlabOffAnewOrders
+  workspace_id: 4202000
+  feed_id: 4202013
+  table_name: orders
+  load_state: closing
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  reload: lab-reload
+  start_over_reason: stood_still
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4750001 # fixture: WarehouseFeedTableFeedlabOffAnewTags
+  workspace_id: 4202000
+  feed_id: 4202013
+  table_name: tags
+  load_state: swapping
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '{{hoursAgo 1}}'
+  columns_gained: 0
+  reload: lab-reload
+  start_over_reason: stood_still
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# A table that stopped in a feed that is off, and one in a feed that is paused: nobody is told of either.
+- id: 4750002 # fixture: WarehouseFeedTableFeedlabOffOrders
+  workspace_id: 4202000
+  feed_id: 4202012
+  table_name: orders
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '2100-01-01 00:00:00'
+  columns_gained: 0
+  error_code: permission_denied
+  failing_since: '{{hoursAgo 5}}'
+  failures: 1
+  stopped_at: '{{hoursAgo 5}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4750003 # fixture: WarehouseFeedTableFeedlabBehindPausedOrders
+  workspace_id: 4202000
+  feed_id: 4202033
+  table_name: orders
+  load_state: following
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '2100-01-01 00:00:00'
+  columns_gained: 0
+  error_code: permission_denied
+  failing_since: '{{hoursAgo 5}}'
+  failures: 1
+  stopped_at: '{{hoursAgo 5}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# The feed that was turned on again was in the first load of its Contacts when the app was upgraded.
+- id: 4750004 # fixture: WarehouseFeedTableFeedlabBackContacts
+  workspace_id: 4202000
+  feed_id: 4202015
+  table_name: contacts
+  load_state: first
+  removed_xid: '100'
+  removed_last: 9999999
+  loaded_xid: '100'
+  loaded_last: 9999999
+  history_xid: '100'
+  removals_read_at: '{{hoursAgo 4}}'
+  cluster: 0
+  next_load_at: '2100-01-01 00:00:00'
+  columns_gained: 0
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

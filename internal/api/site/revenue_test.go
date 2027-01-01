@@ -29,31 +29,6 @@ import (
 // reads in. What the read sums, its currencies, first Order and periods, is the Orders module's,
 // tested in internal/domain/contacts/orders.
 
-// shop is the Workspace's shop: it sends order Events through the external API.
-type shop struct {
-	t   *testing.T
-	api *externalapi.Client
-}
-
-func newShop(t *testing.T, env *testhelper.TestEnv) shop {
-	t.Helper()
-	return shop{t: t, api: env.ExternalScoped(t, apitokens.ScopeEventsWrite, apitokens.ScopeContactsErase)}
-}
-
-// newShopfront is the shop of Shopfront, the Workspace the revenue tests read: it has no Order of
-// its own, so the figures of a test are the Orders the test sends.
-func newShopfront(t *testing.T, env *testhelper.TestEnv) shop {
-	t.Helper()
-	return newShopOf(t, env, fixtures.ShopfrontID)
-}
-
-// newShopOf is the shop of the Workspace workspaceID, one of Shopfront and its siblings, which have
-// the same Contact, Owner and Member and differ in their Reporting currency and time zone.
-func newShopOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) shop {
-	t.Helper()
-	return shop{t: t, api: env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeEventsWrite, apitokens.ScopeContactsErase))}
-}
-
 func orderInput(subject, action string, props map[string]string) externalapi.EventInput {
 	raw := make(externalapi.JSONObject, len(props))
 	for k, v := range props {
@@ -128,12 +103,6 @@ func revenueOf(t *testing.T, c *siteapi.Client, ws siteapi.EntityID, rng siteapi
 	got, err := c.SiteAnalyticsRevenue(t.Context(), siteapi.SiteAnalyticsRevenueParams{WorkspaceID: ws, Range: rng})
 	require.NoError(t, err)
 	return got
-}
-
-// revenue is the revenue overview of Shopfront.
-func revenue(t *testing.T, c *siteapi.Client, rng siteapi.OptSiteAnalyticsRange) *siteapi.SiteAnalyticsRevenue {
-	t.Helper()
-	return revenueOf(t, c, eid(fixtures.ShopfrontID), rng)
 }
 
 // Mercado's Orders are of 3 and of 10 days ago, 20.00 and 7.25. The range is 30 Report days until another is asked for.

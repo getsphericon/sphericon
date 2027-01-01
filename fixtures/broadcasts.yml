@@ -5464,3 +5464,99 @@
   segment_version: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Quill: a draft and a Broadcast its Test inbox captured.
+- id: 4400000 # fixture: BroadcastQuillDraft
+  revision: 1
+  channel: email
+  name: Quill draft
+  from_email: hello@quill.test
+  send_state: draft
+  integration_id: 4400000
+  workspace_id: 4400000
+  segment_id: 4400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400001 # fixture: BroadcastQuillCaptured
+  revision: 1
+  channel: email
+  name: Quill captured
+  from_email: hello@quill.test
+  send_state: sent
+  integration_id: 4400000
+  sending_started_at: '{{daysAgo 400}}'
+  sent_at: '{{daysAgo 400}}'
+  workspace_id: 4400000
+  segment_id: 4400000
+  segment_version: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Quill: a draft whose text hides a zero-width space (internal/api/site lint_warnings_test.go).
+- id: 4400002 # fixture: BroadcastQuillWarned
+  revision: 1
+  channel: email
+  name: Quill warned
+  from_email: hello@quill.test
+  send_state: draft
+  integration_id: 4400000
+  workspace_id: 4400000
+  segment_id: 4400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Larkspur: an email draft, and the SMS Broadcast that reached Tess.
+- id: 4400200 # fixture: BroadcastLarkspurDraft
+  revision: 1
+  channel: email
+  name: Larkspur draft
+  from_email: hello@larkspur.test
+  send_state: draft
+  integration_id: 4400200
+  workspace_id: 4400200
+  segment_id: 4400200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400201
+  revision: 1
+  channel: sms
+  name: Larkspur texts
+  send_state: sent
+  sending_started_at: '{{daysAgo 2}}'
+  sent_at: '{{daysAgo 2}}'
+  workspace_id: 4400200
+  segment_id: 4400200
+  segment_version: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Marlow: the one email Broadcast still to send, which its Postal address waits for (internal/api/site postal_address_test.go).
+- id: 4400501 # fixture: BroadcastMarlowScheduled
+  revision: 1
+  channel: email
+  name: Marlow news
+  from_email: hello@marlow.test
+  send_state: scheduled
+  scheduled_at: '{{daysAhead 30}}'
+  integration_id: 4400501
+  workspace_id: 4400501
+  segment_id: 4400501
+  segment_version: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Feedlab: the names that every load sends whole, an archived one too.
+- id: 4202001
+  channel: email
+  revision: 1
+  name: Spring newsletter
+  from_email: 'hello@feedlab.test'
+  send_state: draft
+  workspace_id: 4202000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202002
+  channel: email
+  revision: 1
+  name: Winter newsletter
+  from_email: 'hello@feedlab.test'
+  send_state: draft
+  workspace_id: 4202000
+  archived_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

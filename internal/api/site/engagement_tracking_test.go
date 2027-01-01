@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"context"
 	"net/http"
 	"testing"
 
@@ -9,172 +8,210 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func trackingParams(contactID int64) siteapi.SiteContactConsentsGetParams {
-	return siteapi.SiteContactConsentsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](contactID)}
+// Engagement tracking consent on a Contact's card (ADR 0120): what a member reads of each of the
+// Contact's Destinations, and the grant or the refusal the member records for the person. Initech's
+// Refuser refused tracking of both the address and the phone.
+
+// trackingConsents are the Engagement tracking consents a consent read lists, in its order.
+func trackingConsents(read *siteapi.ContactConsent) []siteapi.EngagementTrackingConsent {
+	return lo.FlatMap(read.Channels, func(channel siteapi.ChannelConsent, _ int) []siteapi.EngagementTrackingConsent {
+		return channel.EngagementTracking
+	})
 }
 
-// pageTracking is the Engagement tracking consent of each Destination of a Contact, in the order the
-// Contact's page lists them.
-type pageTracking struct {
-	Destinations []siteapi.EngagementTrackingConsent
+// An address nothing was recorded of follows the Workspace's default, which tracks.
+func TestTheCardReadsTheDefaultOfAnAddressWithNoTrackingConsent(t *testing.T) {
+	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteContactConsentsGetParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactAliceID)}
+
+	read, err := mary.SiteContactConsentsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	consents := trackingConsents(read)
+	assert.Equal(t, []siteapi.EngagementTrackingConsent{{
+		Channel: siteapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactAliceEmail, State: siteapi.EngagementTrackingReadingDefault,
+		Provenance: siteapi.NilEngagementTrackingProvenance{Null: true}, Effective: siteapi.EngagementTrackingDecisionTrack, UpdatedAt: siteapi.NilTimestamp{Null: true},
+	}}, consents)
 }
 
-// readTracking reads the Engagement tracking consent of a Contact's Destinations from its consent
-// read, as the Contact's page does.
-func readTracking(ctx context.Context, c *siteapi.Client, params siteapi.SiteContactConsentsGetParams) (*pageTracking, error) {
-	read, err := c.SiteContactConsentsGet(ctx, params)
-	if err != nil {
-		return nil, err
+// The card lists the Contact's phone and the Telegram user of its chat beside its email address.
+func TestTheCardListsThePhoneAndEachChat(t *testing.T) {
+	for name, tc := range map[string]struct {
+		contactID int64
+		want      map[siteapi.EngagementTrackingChannel]string
+	}{
+		"a Contact with a phone": {fixtures.ContactTexterID, map[siteapi.EngagementTrackingChannel]string{
+			siteapi.EngagementTrackingChannelEmail: fixtures.ContactTexterEmail, siteapi.EngagementTrackingChannelSMS: fixtures.ContactTexterPhone,
+			siteapi.EngagementTrackingChannelWhatsapp: fixtures.ContactTexterPhone,
+		}},
+		"a Contact with a chat": {fixtures.ContactLiamID, map[siteapi.EngagementTrackingChannel]string{
+			siteapi.EngagementTrackingChannelEmail: fixtures.ContactLiamEmail, siteapi.EngagementTrackingChannelTelegram: fixtures.BindingLiamDestination,
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+			params := siteapi.SiteContactConsentsGetParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(tc.contactID)}
+
+			read, err := mary.SiteContactConsentsGet(t.Context(), params)
+
+			require.NoError(t, err)
+			destinations := lo.SliceToMap(trackingConsents(read), func(c siteapi.EngagementTrackingConsent) (siteapi.EngagementTrackingChannel, string) {
+				return c.Channel, c.Destination
+			})
+			assert.Equal(t, tc.want, destinations)
+		})
 	}
-	return &pageTracking{Destinations: lo.FlatMap(read.Channels, func(ch siteapi.ChannelConsent, _ int) []siteapi.EngagementTrackingConsent {
-		return ch.EngagementTracking
-	})}, nil
 }
 
-// recordTracking is a member's observation of one Destination of a Contact of the Acme Workspace,
-// recorded through the grant or the refusal its state names.
-func recordTracking(ctx context.Context, c *siteapi.Client, state siteapi.EngagementTrackingState, in *siteapi.SiteRecordEngagementTrackingInput, contactID int64) (*siteapi.EngagementTrackingObservationResult, error) {
-	// test writes: the observation is the operation the callers of this file check
-	return testhelper.RecordSiteTracking(ctx, c, state, in, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](contactID))
-}
-
-// trackingOfEmail is a member's observation of an email address's Engagement tracking consent.
-func trackingOfEmail(address string) *siteapi.SiteRecordEngagementTrackingInput {
-	return &siteapi.SiteRecordEngagementTrackingInput{
-		Channel: siteapi.EngagementTrackingChannelEmail, Destination: address,
-	}
-}
-
-// A member reads on the Contact card that its email address follows the default, then records the
-// refusal the person made by phone: the address reads denied, recorded by a member, and the
-// Event is recorded (ADR 0120).
+// A member records the refusal the person made by phone: the address reads denied, recorded by a
+// member, and the Event is recorded.
 func TestAMemberRecordsARefusalOfTrackingOnTheContactCard(t *testing.T) {
 	env := testhelper.Setup(t)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	ctx := t.Context()
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteEngagementTrackingRefusalsCreateParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactAliceID)}
+	form := &siteapi.SiteRecordEngagementTrackingInput{Channel: siteapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactAliceEmail}
 
-	before, err := readTracking(ctx, member, trackingParams(fixtures.ContactAliceID))
-	require.NoError(t, err)
-	recorded, err := recordTracking(ctx, member, siteapi.EngagementTrackingStateDenied, trackingOfEmail(fixtures.ContactAliceEmail), fixtures.ContactAliceID)
-	require.NoError(t, err)
-	after, err := readTracking(ctx, member, trackingParams(fixtures.ContactAliceID))
-	require.NoError(t, err)
+	recorded, err := mary.SiteEngagementTrackingRefusalsCreate(t.Context(), form, params)
 
-	beforeDestinations := consentDestinations(before.Destinations)
-	require.Equal(t, []string{fixtures.ContactAliceEmail}, beforeDestinations)
-	assert.Equal(t, siteapi.EngagementTrackingReadingDefault, before.Destinations[0].State)
-	assert.Equal(t, siteapi.EngagementTrackingDecisionTrack, before.Destinations[0].Effective, "the default tracks")
+	require.NoError(t, err)
 	assert.Equal(t, siteapi.EngagementTrackingOutcomeApplied, recorded.Outcome)
-	afterDestinations := consentDestinations(after.Destinations)
-	require.Equal(t, []string{fixtures.ContactAliceEmail}, afterDestinations)
-	assert.Equal(t, siteapi.EngagementTrackingReadingDenied, after.Destinations[0].State)
-	assert.Equal(t, siteapi.EngagementTrackingProvenanceManual, after.Destinations[0].Provenance.Value)
-	assert.Equal(t, siteapi.EngagementTrackingDecisionDontTrack, after.Destinations[0].Effective)
+	assert.Equal(t, siteapi.EngagementTrackingReadingDenied, recorded.Consent.State)
+	assert.Equal(t, siteapi.EngagementTrackingProvenanceManual, recorded.Consent.Provenance.Value)
+	assert.Equal(t, siteapi.EngagementTrackingDecisionDontTrack, recorded.Consent.Effective)
+	stored := trackingConsentsOf(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail)
+	assert.Equal(t, []string{"email denied"}, stored)
 	env.QueuedOne(t, systemevent.EmailEngagementTrackingDenied, map[string]any{
 		"destination": fixtures.ContactAliceEmail, "contactId": fixtures.ContactAliceID, "provenance": "manual",
 	})
 }
 
-// A member's grant applies where nothing stands; over a standing refusal it is a conflict, since
-// only the person can lift a refusal (ADR 0121), and the refusal stays.
-func TestAMembersGrantAppliesWhereNothingStandsAndIsAConflictOverARefusal(t *testing.T) {
+// The refusal of a chat is recorded apart from the rest.
+func TestAMemberRecordsARefusalOfTrackingOfAChat(t *testing.T) {
 	env := testhelper.Setup(t)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	ctx := t.Context()
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteEngagementTrackingRefusalsCreateParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactLiamID)}
+	form := &siteapi.SiteRecordEngagementTrackingInput{Channel: siteapi.EngagementTrackingChannelTelegram, Destination: fixtures.BindingLiamDestination}
 
-	granted, err := recordTracking(ctx, member, siteapi.EngagementTrackingStateGranted, trackingOfEmail(fixtures.ContactBobEmail), fixtures.ContactBobID)
+	recorded, err := mary.SiteEngagementTrackingRefusalsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	_, err = recordTracking(ctx, member, siteapi.EngagementTrackingStateDenied, trackingOfEmail(fixtures.ContactAliceEmail), fixtures.ContactAliceID)
-	require.NoError(t, err)
-	_, regrant := recordTracking(ctx, member, siteapi.EngagementTrackingStateGranted, trackingOfEmail(fixtures.ContactAliceEmail), fixtures.ContactAliceID)
-	read, err := readTracking(ctx, member, trackingParams(fixtures.ContactAliceID))
-	require.NoError(t, err)
-
-	assert.Equal(t, siteapi.EngagementTrackingReadingGranted, granted.Consent.State)
-	assert.Equal(t, siteapi.EngagementTrackingProvenanceManual, granted.Consent.Provenance.Value)
-	assert.Equal(t, siteapi.EngagementTrackingDecisionTrack, granted.Consent.Effective)
-	refused := testhelper.SiteRefusal(t, regrant, http.StatusConflict)
-	assert.Contains(t, testhelper.SiteMessage(refused), "only the person can lift a refusal")
-	readDestinations := consentDestinations(read.Destinations)
-	require.Equal(t, []string{fixtures.ContactAliceEmail}, readDestinations)
-	assert.Equal(t, siteapi.EngagementTrackingReadingDenied, read.Destinations[0].State)
-}
-
-// The card records the consent of the Contact's own Destinations only, and a Contact of another
-// Workspace is not found.
-func TestTrackingConsentOnTheCardIsTheContactsOwnAndNotFoundInAnotherWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-
-	_, notHers := recordTracking(ctx, owner, siteapi.EngagementTrackingStateDenied, trackingOfEmail(fixtures.ContactBobEmail), fixtures.ContactAliceID)
-	_, foreignRead := readTracking(ctx, owner, trackingParams(fixtures.TyrellMatrixConfirmedID))
-	_, foreignWrite := recordTracking(ctx, owner, siteapi.EngagementTrackingStateDenied, trackingOfEmail(fixtures.ContactAliceEmail), fixtures.TyrellMatrixConfirmedID)
-	bob, err := readTracking(ctx, owner, trackingParams(fixtures.ContactBobID))
-	require.NoError(t, err)
-
-	testhelper.SiteRefusal(t, notHers, http.StatusBadRequest)
-	testhelper.SiteRefusal(t, foreignRead, http.StatusNotFound)
-	testhelper.SiteRefusal(t, foreignWrite, http.StatusNotFound)
-	bobDestinations := consentDestinations(bob.Destinations)
-	require.Equal(t, []string{fixtures.ContactBobEmail}, bobDestinations)
-	assert.Equal(t, siteapi.EngagementTrackingReadingDefault, bob.Destinations[0].State, "Bob's address was not touched")
-}
-
-// consentDestinations is the Destination of each consent the card lists, in its order.
-func consentDestinations(consents []siteapi.EngagementTrackingConsent) []string {
-	return lo.Map(consents, func(c siteapi.EngagementTrackingConsent, _ int) string { return c.Destination })
-}
-
-// destinationsOnCard is the Channel and Destination of each consent the card lists for a Contact.
-func destinationsOnCard(t *testing.T, member *siteapi.Client, contactID int64) map[siteapi.EngagementTrackingChannel]string {
-	t.Helper()
-	read, err := readTracking(t.Context(), member, trackingParams(contactID))
-	require.NoError(t, err)
-	out := map[siteapi.EngagementTrackingChannel]string{}
-	for i := range read.Destinations {
-		out[read.Destinations[i].Channel] = read.Destinations[i].Destination
-	}
-	return out
-}
-
-// The card lists the Contact's phone and the Telegram user of its chat beside its email address,
-// and a member records a refusal of the chat apart from the rest; a grant over it is a conflict.
-func TestTheCardListsThePhoneAndEachChatAndRecordsTheirConsent(t *testing.T) {
-	env := testhelper.Setup(t)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	ctx := t.Context()
-	onChat := func() *siteapi.SiteRecordEngagementTrackingInput {
-		return &siteapi.SiteRecordEngagementTrackingInput{Channel: siteapi.EngagementTrackingChannelTelegram, Destination: fixtures.BindingLiamDestination}
-	}
-
-	texter := destinationsOnCard(t, member, fixtures.ContactTexterID)
-	liam := destinationsOnCard(t, member, fixtures.ContactLiamID)
-	refused, err := recordTracking(ctx, member, siteapi.EngagementTrackingStateDenied, onChat(), fixtures.ContactLiamID)
-	require.NoError(t, err)
-	_, regrant := recordTracking(ctx, member, siteapi.EngagementTrackingStateGranted, onChat(), fixtures.ContactLiamID)
-	_, notHis := recordTracking(ctx, member, siteapi.EngagementTrackingStateDenied, &siteapi.SiteRecordEngagementTrackingInput{
-		Channel: siteapi.EngagementTrackingChannelSMS, Destination: fixtures.ContactTexterPhone,
-	}, fixtures.ContactLiamID)
-
-	assert.Equal(t, map[siteapi.EngagementTrackingChannel]string{
-		siteapi.EngagementTrackingChannelEmail: fixtures.ContactTexterEmail, siteapi.EngagementTrackingChannelSMS: fixtures.ContactTexterPhone,
-		siteapi.EngagementTrackingChannelWhatsapp: fixtures.ContactTexterPhone,
-	}, texter)
-	assert.Equal(t, map[siteapi.EngagementTrackingChannel]string{
-		siteapi.EngagementTrackingChannelEmail: fixtures.ContactLiamEmail, siteapi.EngagementTrackingChannelTelegram: fixtures.BindingLiamDestination,
-	}, liam)
-	assert.Equal(t, siteapi.EngagementTrackingReadingDenied, refused.Consent.State)
-	assert.Equal(t, siteapi.EngagementTrackingProvenanceManual, refused.Consent.Provenance.Value)
-	testhelper.SiteRefusal(t, regrant, http.StatusConflict)
-	testhelper.SiteRefusal(t, notHis, http.StatusBadRequest)
+	assert.Equal(t, siteapi.EngagementTrackingReadingDenied, recorded.Consent.State)
+	assert.Equal(t, siteapi.EngagementTrackingProvenanceManual, recorded.Consent.Provenance.Value)
+	stored := trackingConsentsOf(t, env, fixtures.AcmeID, fixtures.ContactLiamEmail)
+	assert.Empty(t, stored, "the address of the same Contact is not touched")
+	chat := trackingConsentsOf(t, env, fixtures.AcmeID, fixtures.BindingLiamDestination)
+	assert.Equal(t, []string{"telegram denied"}, chat)
 	env.QueuedOne(t, systemevent.TelegramEngagementTrackingDenied, map[string]any{
 		"destination": fixtures.BindingLiamDestination, "contactId": fixtures.ContactLiamID, "provenance": "manual",
 	})
+}
+
+// trackingConsentsOf are the Channel and state of each consent stored of the Destination in the Workspace.
+func trackingConsentsOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64, destination string) []string {
+	t.Helper()
+	stored, err := env.DB.Scoped(workspaceID).EngagementTrackingConsent().Query().
+		Where(engagementtrackingconsent.Destination(destination)).All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(stored, func(c *ent.EngagementTrackingConsent, _ int) string { return string(c.Channel) + " " + string(c.State) })
+}
+
+// A member's grant applies where nothing stands.
+func TestAMemberRecordsAGrantOfTracking(t *testing.T) {
+	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteEngagementTrackingGrantsCreateParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactBobID)}
+	form := &siteapi.SiteRecordEngagementTrackingInput{Channel: siteapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactBobEmail}
+
+	granted, err := mary.SiteEngagementTrackingGrantsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.EngagementTrackingReadingGranted, granted.Consent.State)
+	assert.Equal(t, siteapi.EngagementTrackingProvenanceManual, granted.Consent.Provenance.Value)
+	assert.Equal(t, siteapi.EngagementTrackingDecisionTrack, granted.Consent.Effective)
+	stored := trackingConsentsOf(t, env, fixtures.AcmeID, fixtures.ContactBobEmail)
+	assert.Equal(t, []string{"email granted"}, stored)
+}
+
+// Over a standing refusal a grant is a conflict on every channel, since only the person can lift a
+// refusal (ADR 0121), and the refusal stays.
+func TestAMembersGrantOfTrackingIsAConflictOverARefusal(t *testing.T) {
+	for name, tc := range map[string]struct {
+		channel     siteapi.EngagementTrackingChannel
+		destination string
+	}{
+		"of the address": {siteapi.EngagementTrackingChannelEmail, fixtures.ContactRefuserEmail},
+		"of the phone":   {siteapi.EngagementTrackingChannelSMS, fixtures.ContactRefuserPhone},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			maxwell := env.SiteActor(t, fixtures.InitechMemberMaxEmail)
+			params := siteapi.SiteEngagementTrackingGrantsCreateParams{WorkspaceID: eid(fixtures.InitechID), ContactID: eid(fixtures.ContactRefuserID)}
+			form := &siteapi.SiteRecordEngagementTrackingInput{Channel: tc.channel, Destination: tc.destination}
+
+			_, err := maxwell.SiteEngagementTrackingGrantsCreate(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusConflict)
+			assert.Contains(t, testhelper.SiteMessage(refusal), "only the person can lift a refusal")
+			stored := trackingConsentsOf(t, env, fixtures.InitechID, tc.destination)
+			assert.Equal(t, []string{string(tc.channel) + " denied"}, stored)
+		})
+	}
+}
+
+// The card records the consent of the Contact's own Destinations only.
+func TestTrackingConsentOfAnotherContactsDestinationIsRefused(t *testing.T) {
+	for name, tc := range map[string]struct {
+		channel     siteapi.EngagementTrackingChannel
+		destination string
+	}{
+		"an address": {siteapi.EngagementTrackingChannelEmail, fixtures.ContactBobEmail},
+		"a phone":    {siteapi.EngagementTrackingChannelSMS, fixtures.ContactTexterPhone},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+			params := siteapi.SiteEngagementTrackingRefusalsCreateParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactLiamID)}
+			form := &siteapi.SiteRecordEngagementTrackingInput{Channel: tc.channel, Destination: tc.destination}
+
+			_, err := mary.SiteEngagementTrackingRefusalsCreate(t.Context(), form, params)
+
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			stored := trackingConsentsOf(t, env, fixtures.AcmeID, tc.destination)
+			assert.Empty(t, stored)
+		})
+	}
+}
+
+// A Contact of another Workspace is not found, to read or to record.
+func TestTheCardHidesTheTrackingConsentOfAnotherWorkspacesContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteContactConsentsGetParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.TyrellMatrixConfirmedID)}
+
+	_, err := john.SiteContactConsentsGet(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+func TestTrackingConsentIsNotRecordedOfAnotherWorkspacesContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEngagementTrackingRefusalsCreateParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.TyrellMatrixConfirmedID)}
+	form := &siteapi.SiteRecordEngagementTrackingInput{Channel: siteapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactAliceEmail}
+
+	_, err := john.SiteEngagementTrackingRefusalsCreate(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	stored := trackingConsentsOf(t, env, fixtures.AcmeID, fixtures.ContactAliceEmail)
+	assert.Empty(t, stored)
 }

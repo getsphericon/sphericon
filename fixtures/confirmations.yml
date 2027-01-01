@@ -1388,3 +1388,13 @@
   workspace_id: 4411000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Quill: Ivy confirmed by the link of a Captured message.
+- id: 4400000
+  channel: email
+  destination: ivy@quill.test
+  provenance: double_opt_in
+  contact_id: 4400000
+  captured: true
+  workspace_id: 4400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

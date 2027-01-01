@@ -8,98 +8,115 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestSiteCapturedMessageIsReadInFullByAnyMember(t *testing.T) {
+// capturedMessageIDs are the ids of the Workspace's stored Captured messages, oldest first.
+func capturedMessageIDs(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []int64 {
+	t.Helper()
+	ids, err := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(workspaceID)).
+		Order(ent.Asc(capturedmessage.FieldID)).IDs(t.Context())
+	require.NoError(t, err)
+	return ids
+}
+
+// Any member reads a Captured message in full: Mary is a member of Globex.
+func TestSiteCapturedMessagesGetReadsTheMessageInFull(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteCapturedMessagesGetParams{WorkspaceID: eid(fixtures.GlobexID), CapturedMessageID: eid(fixtures.CapturedMessageGlobexWelcomeID)}
 
-	out, err := mary.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), CapturedMessageID: idStr(fixtures.CapturedMessageGlobexWelcomeID),
-	})
+	message, err := mary.SiteCapturedMessagesGet(t.Context(), params)
+
 	require.NoError(t, err)
-
-	msg := out
-	assert.Equal(t, fixtures.CapturedMessageGlobexWelcomeSubject, msg.Subject)
-	assert.Contains(t, msg.HTML, "start here")
-	assert.Equal(t, "Welcome, start here: https://globex.test/start", msg.Text)
-	assert.Equal(t, []string{"https://globex.test/start"}, msg.Links)
-	headerNames := lo.Map(msg.Headers, func(h siteapi.SiteCapturedMessageHeader, _ int) string { return h.Name })
+	assert.Equal(t, fixtures.CapturedMessageGlobexWelcomeSubject, message.Subject)
+	assert.Contains(t, message.HTML, "start here")
+	assert.Equal(t, "Welcome, start here: https://globex.test/start", message.Text)
+	assert.Equal(t, []string{"https://globex.test/start"}, message.Links)
+	headerNames := lo.Map(message.Headers, func(h siteapi.SiteCapturedMessageHeader, _ int) string { return h.Name })
 	assert.Equal(t, []string{"From", "To", "Subject"}, headerNames)
 }
 
-func TestSiteCapturedMessagesListLeavesTheContentOut(t *testing.T) {
+// The list holds the Workspace's messages alone, without their content.
+func TestSiteCapturedMessagesList(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteCapturedMessagesListParams{WorkspaceID: eid(fixtures.GlobexID)}
 
-	out, err := jane.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
+	messages, err := jane.SiteCapturedMessagesList(t.Context(), params)
+
 	require.NoError(t, err)
-
-	page := out
-	require.NotEmpty(t, page.Items)
-	assert.Equal(t, fixtures.CapturedMessageGlobexWelcomeSubject, page.Items[0].Subject)
+	subjects := lo.Map(messages.Items, func(m siteapi.SiteCapturedMessageSummary, _ int) string { return m.Subject })
+	assert.Equal(t, []string{fixtures.CapturedMessageGlobexWelcomeSubject, fixtures.CapturedMessageGlobexNewsletterSubject}, subjects)
 }
 
-func TestSiteCapturedMessageOfAnotherWorkspaceIsNotFound(t *testing.T) {
-	env := testhelper.Setup(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+// Another Workspace's message is not found from one's own, and a Workspace one is no member of shows nothing.
+func TestSiteCapturedMessagesGetHidesAnotherWorkspacesMessage(t *testing.T) {
+	for name, workspaceID := range map[string]int64{"through one's own Workspace": fixtures.AcmeID, "through the other one": fixtures.GlobexID} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteCapturedMessagesGetParams{WorkspaceID: eid(workspaceID), CapturedMessageID: eid(fixtures.CapturedMessageGlobexWelcomeID)}
 
-	_, read := john.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), CapturedMessageID: idStr(fixtures.CapturedMessageGlobexWelcomeID),
-	})
-	del := john.SiteCapturedMessagesDelete(t.Context(), siteapi.SiteCapturedMessagesDeleteParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), CapturedMessageID: idStr(fixtures.CapturedMessageGlobexWelcomeID),
-	})
-	_, foreign := john.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), CapturedMessageID: idStr(fixtures.CapturedMessageGlobexWelcomeID),
-	})
+			_, err := john.SiteCapturedMessagesGet(t.Context(), params)
 
-	testhelper.SiteRefusal(t, read, http.StatusNotFound)
-	testhelper.SiteRefusal(t, del, http.StatusNotFound)
-	testhelper.SiteRefusal(t, foreign, http.StatusNotFound, "a non-member gets nothing")
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	_, err := jane.SiteCapturedMessagesGet(t.Context(), siteapi.SiteCapturedMessagesGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), CapturedMessageID: idStr(fixtures.CapturedMessageGlobexWelcomeID),
-	})
-	assert.NoError(t, err, "the message survived")
-}
-
-func TestSiteCapturedMessageIsDeletedByAnyMember(t *testing.T) {
-	env := testhelper.Setup(t)
-	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-	params := siteapi.SiteCapturedMessagesDeleteParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), CapturedMessageID: idStr(fixtures.CapturedMessageGlobexWelcomeID),
+			testhelper.SiteRefusal(t, err, http.StatusNotFound)
+		})
 	}
-
-	out := mary.SiteCapturedMessagesDelete(t.Context(), params)
-	again := mary.SiteCapturedMessagesDelete(t.Context(), params)
-
-	require.NoError(t, out)
-	testhelper.SiteRefusal(t, again, http.StatusNotFound)
-	page, err := mary.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
-	require.NoError(t, err)
-	remaining := lo.Map(page.Items, func(m siteapi.SiteCapturedMessageSummary, _ int) int64 { return testhelper.Key(m.ID) })
-	assert.Equal(t, []int64{fixtures.CapturedMessageGlobexNewsletterID}, remaining, "the other one stays")
 }
 
-func TestSiteCapturedMessagesAreAllDeletedForTheOwnWorkspaceOnly(t *testing.T) {
+func TestSiteCapturedMessagesDeleteLeavesAnotherWorkspacesMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteCapturedMessagesDeleteParams{WorkspaceID: eid(fixtures.AcmeID), CapturedMessageID: eid(fixtures.CapturedMessageGlobexWelcomeID)}
+
+	err := john.SiteCapturedMessagesDelete(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	stored := capturedMessageIDs(t, env, fixtures.GlobexID)
+	assert.Equal(t, []int64{fixtures.CapturedMessageGlobexWelcomeID, fixtures.CapturedMessageGlobexNewsletterID}, stored)
+}
+
+// Any member deletes one, and the others stay.
+func TestSiteCapturedMessagesDelete(t *testing.T) {
 	env := testhelper.Setup(t)
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteCapturedMessagesDeleteParams{WorkspaceID: eid(fixtures.GlobexID), CapturedMessageID: eid(fixtures.CapturedMessageGlobexWelcomeID)}
+
+	err := mary.SiteCapturedMessagesDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	stored := capturedMessageIDs(t, env, fixtures.GlobexID)
+	assert.Equal(t, []int64{fixtures.CapturedMessageGlobexNewsletterID}, stored)
+}
+
+// Deleting them all empties the member's own Workspace, and touches no other's.
+func TestSiteCapturedMessagesDeleteAll(t *testing.T) {
+	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteCapturedMessagesDeleteAllParams{WorkspaceID: eid(fixtures.GlobexID)}
+
+	err := mary.SiteCapturedMessagesDeleteAll(t.Context(), params)
+
+	require.NoError(t, err)
+	globex := capturedMessageIDs(t, env, fixtures.GlobexID)
+	assert.Empty(t, globex)
+	acme := capturedMessageIDs(t, env, fixtures.AcmeID)
+	assert.Equal(t, []int64{fixtures.CapturedMessageAcmeArchivedInboxID}, acme)
+}
+
+func TestSiteCapturedMessagesDeleteAllIsRefusedToAnOutsider(t *testing.T) {
+	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteCapturedMessagesDeleteAllParams{WorkspaceID: eid(fixtures.GlobexID)}
 
-	out := mary.SiteCapturedMessagesDeleteAll(t.Context(), siteapi.SiteCapturedMessagesDeleteAllParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
-	denied := john.SiteCapturedMessagesDeleteAll(t.Context(), siteapi.SiteCapturedMessagesDeleteAllParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
+	err := john.SiteCapturedMessagesDeleteAll(t.Context(), params)
 
-	require.NoError(t, out)
-	testhelper.SiteRefusal(t, denied, http.StatusNotFound)
-	own, err := mary.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID)})
-	require.NoError(t, err)
-	assert.Empty(t, own.Items)
-	other, err := john.SiteCapturedMessagesList(t.Context(), siteapi.SiteCapturedMessagesListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	untouched := lo.Map(other.Items, func(m siteapi.SiteCapturedMessageSummary, _ int) int64 { return testhelper.Key(m.ID) })
-	assert.Equal(t, []int64{fixtures.CapturedMessageAcmeArchivedInboxID}, untouched, "Acme's message is untouched")
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	stored := capturedMessageIDs(t, env, fixtures.GlobexID)
+	assert.Equal(t, []int64{fixtures.CapturedMessageGlobexWelcomeID, fixtures.CapturedMessageGlobexNewsletterID}, stored)
 }

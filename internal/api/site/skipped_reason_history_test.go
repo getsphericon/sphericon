@@ -15,57 +15,79 @@ import (
 
 // The frontend reads a row whose Skipped reason the closed list no longer has without a reason, as
 // /api does (TestExternalReadsOfARowWithAnUnlistedSkippedReasonAnswerWithoutAReason).
-func TestSiteReadsOfARowWithAnUnlistedSkippedReasonAnswerWithoutAReason(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.HistoricOwnerEmail)
-	ws := testhelper.EID[siteapi.EntityID](fixtures.HistoricID)
-
-	messages, err := c.SiteMessagesList(ctx, siteapi.SiteMessagesListParams{WorkspaceID: ws})
-	require.NoError(t, err)
-	message, found := lo.Find(messages.Items, func(m siteapi.SiteMessageResource) bool {
-		return testhelper.Key(m.ID) == fixtures.OutboundMessageHistoricSkippedID
-	})
-	require.True(t, found)
-	assert.True(t, message.SkippedReason.Null)
-
-	res, err := c.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{
-		WorkspaceID: ws, ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactHistoricSkippedID),
-	})
-	require.NoError(t, err)
-	doc := readSiteExport(t, res)
-	exported, found := lo.Find(doc.OutboundMessages, func(m siteapi.ContactExportOutboundMessage) bool {
-		return testhelper.Key(m.ID) == fixtures.OutboundMessageHistoricSkippedID
-	})
-	require.True(t, found)
-	assert.True(t, exported.SkippedReason.Null)
-
-	stepID := siteapi.StepID(uuid.MustParse(historicEmailStepID))
-	enrollment, err := c.SiteEnrollmentsGet(ctx, siteapi.SiteEnrollmentsGetParams{
-		WorkspaceID: ws, EnrollmentID: testhelper.EID[siteapi.EntityID](fixtures.AutomationRunHistoricSkippedID),
-	})
-	require.NoError(t, err)
-	reached, found := lo.Find(enrollment.Timeline, func(s siteapi.EnrollmentTimelineStep) bool { return s.StepID == stepID })
-	require.True(t, found)
-	assert.False(t, reached.SkipReason.Set)
-
-	report, err := c.SiteAutomationReportsGet(ctx, siteapi.SiteAutomationReportsGetParams{
-		WorkspaceID: ws, AutomationID: testhelper.EID[siteapi.EntityID](fixtures.AutomationHistoricWelcomeID),
-	})
-	require.NoError(t, err)
-	figures, found := lo.Find(report.Steps, func(s siteapi.AutomationStepFigures) bool { return s.StepID == stepID })
-	require.True(t, found)
-	assert.EqualValues(t, 1, figures.Skipped)
-
-	// The server validates an Event's typed variant against the contract's closed list.
-	events, err := c.SiteEventsList(ctx, siteapi.SiteEventsListParams{WorkspaceID: ws})
-	require.NoError(t, err)
-	event, found := lo.Find(events.Items, func(e siteapi.SiteEventResource) bool {
-		return testhelper.Key(e.ID) == fixtures.EventHistoricSkippedID
-	})
-	require.True(t, found)
-	assert.True(t, event.System.Set)
-}
 
 // historicEmailStepID is the id of the email Step of AutomationHistoricWelcome's version (fixtures/automation_versions.yml).
 const historicEmailStepID = "94790000-0000-4000-8000-000000000002"
+
+func TestSiteMessagesListReadsAnUnlistedSkippedReasonAsNone(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.HistoricOwnerEmail)
+	params := siteapi.SiteMessagesListParams{WorkspaceID: eid(fixtures.HistoricID)}
+
+	messages, err := owner.SiteMessagesList(t.Context(), params)
+
+	require.NoError(t, err)
+	message, ok := lo.Find(messages.Items, func(m siteapi.SiteMessageResource) bool {
+		return m.ID == eid(fixtures.OutboundMessageHistoricSkippedID)
+	})
+	require.True(t, ok)
+	assert.True(t, message.SkippedReason.Null)
+}
+
+func TestSiteDataExportReadsAnUnlistedSkippedReasonAsNone(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.HistoricOwnerEmail)
+	params := siteapi.SiteContactDataExportsCreateParams{WorkspaceID: eid(fixtures.HistoricID), ContactID: eid(fixtures.ContactHistoricSkippedID)}
+
+	export, err := owner.SiteContactDataExportsCreate(t.Context(), params)
+
+	require.NoError(t, err)
+	document := readSiteExport(t, export)
+	message, ok := lo.Find(document.OutboundMessages, func(m siteapi.ContactExportOutboundMessage) bool {
+		return testhelper.Key(m.ID) == fixtures.OutboundMessageHistoricSkippedID
+	})
+	require.True(t, ok)
+	assert.True(t, message.SkippedReason.Null)
+}
+
+func TestSiteEnrollmentReadsAnUnlistedSkippedReasonAsNone(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.HistoricOwnerEmail)
+	params := siteapi.SiteEnrollmentsGetParams{WorkspaceID: eid(fixtures.HistoricID), EnrollmentID: eid(fixtures.AutomationRunHistoricSkippedID)}
+
+	enrollment, err := owner.SiteEnrollmentsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	stepID := siteapi.StepID(uuid.MustParse(historicEmailStepID))
+	step, ok := lo.Find(enrollment.Timeline, func(s siteapi.EnrollmentTimelineStep) bool { return s.StepID == stepID })
+	require.True(t, ok)
+	assert.False(t, step.SkipReason.Set)
+}
+
+func TestSiteAutomationReportCountsAnUnlistedSkippedReason(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.HistoricOwnerEmail)
+	params := siteapi.SiteAutomationReportsGetParams{WorkspaceID: eid(fixtures.HistoricID), AutomationID: eid(fixtures.AutomationHistoricWelcomeID)}
+
+	report, err := owner.SiteAutomationReportsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	stepID := siteapi.StepID(uuid.MustParse(historicEmailStepID))
+	figures, ok := lo.Find(report.Steps, func(s siteapi.AutomationStepFigures) bool { return s.StepID == stepID })
+	require.True(t, ok)
+	assert.Equal(t, int32(1), figures.Skipped)
+}
+
+// The server validates an Event's typed variant against the contract's closed list.
+func TestSiteEventsListReadsAnUnlistedSkippedReason(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.HistoricOwnerEmail)
+	params := siteapi.SiteEventsListParams{WorkspaceID: eid(fixtures.HistoricID)}
+
+	events, err := owner.SiteEventsList(t.Context(), params)
+
+	require.NoError(t, err)
+	event, ok := lo.Find(events.Items, func(e siteapi.SiteEventResource) bool { return e.ID == eid(fixtures.EventHistoricSkippedID) })
+	require.True(t, ok)
+	assert.True(t, event.System.Set)
+}

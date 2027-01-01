@@ -1,31 +1,63 @@
 package site_test
 
 import (
-	"fmt"
 	"net/http"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/adspendload"
+	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
-// loadSpendRows loads a file of the plain formats, its rows as "2026-03-01,17,Brand,10.5".
-func loadSpendRows(t *testing.T, c *siteapi.Client, rows ...string) {
-	t.Helper()
-	// test writes: the callers check the load and its rows
-	loadSpend(t, c, "Day,Campaign ID,Campaign,Spend,Currency\n"+strings.Join(rows, ",USD\n")+",USD\n",
-		siteapi.ContactImportDateFormatYyyyMinusMmMinusDd, siteapi.ContactImportDecimalSeparatorPoint)
+// A file of ad spend is undone by its load (ADR 0427). The loads of Adundo, which Uma owns, are named after what is
+// left of them (fixtures/ad_spend_loads.yml): the later one took a day over from the earlier.
+
+// adundoRows are the rows of Adundo as the fixtures hold them. The day that both files gave is also one of an entry
+// by hand and of the API, in this order.
+var adundoRows = []string{
+	"2026-02-01 /Brand 3 USD", "2026-03-01 /Brand 10 USD", "2026-03-02 /Brand 21 USD", "2026-03-02 /Brand 1 USD",
+	"2026-03-02 /Brand 2 USD", "2026-03-03 /Brand 30 USD", "2026-03-04 /Brand 4 USD", "2026-03-05 /Brand 5 USD",
 }
 
+// adundoLoads are the loads of Adundo, in the order they were made.
+var adundoLoads = []int64{
+	fixtures.AdSpendLoadAdundoEarlierID, fixtures.AdSpendLoadAdundoLaterID, fixtures.AdSpendLoadAdundoTakenOverID,
+	fixtures.AdSpendLoadAdundoDeactivatedID, fixtures.AdSpendLoadAdundoOrphanID,
+}
+
+// adSpendLoadsOf are the stored loads of the Workspace, the earliest first.
+func adSpendLoadsOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []*ent.AdSpendLoad {
+	t.Helper()
+	loads, err := env.Unscoped.AdSpendLoad.Query().Where(adspendload.WorkspaceID(workspaceID)).Order(adspendload.ByID()).All(t.Context())
+	require.NoError(t, err)
+	return loads
+}
+
+func adSpendLoadIDs(loads []*ent.AdSpendLoad) []int64 {
+	return lo.Map(loads, func(l *ent.AdSpendLoad, _ int) int64 { return l.ID })
+}
+
+// assertAdundoStays fails unless Adundo has every row and every load of its fixtures.
+func assertAdundoStays(t *testing.T, env *testhelper.TestEnv) {
+	t.Helper()
+	rows := adSpendLines(adSpendOf(t, env, fixtures.AdundoID))
+	assert.Equal(t, adundoRows, rows)
+	loads := adSpendLoadIDs(adSpendLoadsOf(t, env, fixtures.AdundoID))
+	assert.Equal(t, adundoLoads, loads)
+}
+
+// spendLoads and undoSpendLoad are steps of the walk of audit_explicit_test.go.
 func spendLoads(t *testing.T, c *siteapi.Client, workspaceID int64) []siteapi.SiteAdSpendLoadResource {
 	t.Helper()
 	list, err := c.SiteAdSpendLoadsList(t.Context(), siteapi.SiteAdSpendLoadsListParams{WorkspaceID: idStr(workspaceID)})
@@ -33,165 +65,272 @@ func spendLoads(t *testing.T, c *siteapi.Client, workspaceID int64) []siteapi.Si
 	return list.Items
 }
 
-// loadLines are the loads as "who: given, left, replaced", the latest first.
-func loadLines(loads []siteapi.SiteAdSpendLoadResource) []string {
-	return lo.Map(loads, func(l siteapi.SiteAdSpendLoadResource, _ int) string {
-		return fmt.Sprintf("%s: %d given, %d left, %d replaced", l.LoadedBy.Or("-"), l.RowCount, l.RowsLeft, l.ReplacedRows)
-	})
-}
-
 func undoSpendLoad(t *testing.T, c *siteapi.Client, workspaceID int64, id siteapi.EntityID, rows int32) error {
 	t.Helper()
-	// test writes: the callers check the undo or its refusal
-	return c.SiteAdSpendLoadsUndo(t.Context(), &siteapi.SiteUndoAdSpendLoadInput{ConfirmedRows: rows},
+	// test writes: the caller checks the undo
+	return c.SiteAdSpendLoadsUndo(t.Context(), fakeUndoAdSpendLoadForm(rows),
 		siteapi.SiteAdSpendLoadsUndoParams{WorkspaceID: idStr(workspaceID), AdSpendLoadID: id})
 }
 
-func TestALoadOfAdSpendIsUndoneAndLeavesTheOthers(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	_, err := enterSpend(t, owner, spendEntry(t, "Brand", "2026-03-02", "2026-03-02", "1"))
-	require.NoError(t, err)
-	// test writes: the row of the API is one that the undo has to leave
-	_, err = env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InitechID, apitokens.ScopeAdSpendRead, apitokens.ScopeAdSpendWrite)).AdSpendBatchUpsert(t.Context(), &externalapi.UpsertAdSpendInput{Rows: []externalapi.AdSpendInput{{
-		CampaignName: externalapi.NewOptNilAdCampaignName("Brand"), Day: spendDay(t, "2026-03-02"), Currency: "USD", Spend: "2",
-	}}}, externalapi.AdSpendBatchUpsertParams{})
-	require.NoError(t, err)
-	loadSpendRows(t, owner, "2026-03-01,,Brand,10", "2026-03-02,,Brand,20")
-	loadSpendRows(t, owner, "2026-03-02,,Brand,21", "2026-03-03,,Brand,30")
-
-	loads := spendLoads(t, owner, fixtures.InitechID)
-	lines := loadLines(loads)
-	assert.Equal(t, []string{
-		fixtures.InitechOwnerOlgaName + ": 2 given, 2 left, 1 replaced",
-		fixtures.InitechOwnerOlgaName + ": 2 given, 1 left, 0 replaced",
-	}, lines, "the row that both gave is of the later")
-	later, earlier := loads[0].ID, loads[1].ID
-
-	err = undoSpendLoad(t, owner, fixtures.InitechID, earlier, 1)
-	require.NoError(t, err)
-	kept := spendLines(initechSpend(t, owner))
-	assert.ElementsMatch(t, []string{"2026-03-03 Brand 30.00 USD", "2026-03-02 Brand 21.00 USD", "2026-03-02 Brand 2.00 USD", "2026-03-02 Brand 1.00 USD"}, kept)
-
-	err = undoSpendLoad(t, owner, fixtures.InitechID, later, 2)
-	require.NoError(t, err)
-	left := spendLines(initechSpend(t, owner))
-	assert.ElementsMatch(t, []string{"2026-03-02 Brand 2.00 USD", "2026-03-02 Brand 1.00 USD"}, left, "the value that was replaced does not come back")
-	none := spendLoads(t, owner, fixtures.InitechID)
-	assert.Empty(t, none)
-	err = undoSpendLoad(t, owner, fixtures.InitechID, later, 2)
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-
-	undone := env.AuditEntries(t, fixtures.InitechID, auditaction.AdSpendUndoImport)
-	diffs, targets := auditDiffs(t, undone), auditTargetIDs(undone)
-	assert.Equal(t, []string{`{"deleted":1,"replaced":0}`, `{"deleted":2,"replaced":1}`}, diffs)
-	assert.Equal(t, []string{string(earlier), string(later)}, targets)
-	imported := auditTargetIDs(env.AuditEntries(t, fixtures.InitechID, auditaction.AdSpendImport))
-	assert.Subset(t, imported, []string{string(earlier), string(later)}, "an import and its undo name the same load")
+func adundoUndoParams(load int64) siteapi.SiteAdSpendLoadsUndoParams {
+	return siteapi.SiteAdSpendLoadsUndoParams{WorkspaceID: eid(fixtures.AdundoID), AdSpendLoadID: eid(load)}
 }
 
-// A row given again is of the later load, also when nothing in it changed and when only one of the two files knew the
-// campaign's ID.
-func TestARowOfAdSpendGivenAgainIsOfTheLaterLoad(t *testing.T) {
-	for name, again := range map[string]string{
-		"with the same values": "2026-03-01,,Brand,10",
-		"with the campaign ID": "2026-03-01,17,Brand,10",
+// The rows of an entry, of the API, of other loads and of a file from before the loads stay, and no value that a load
+// replaced comes back.
+func TestSiteAdSpendLoadsUndoDeletesTheRowsThatAreStillOfTheLoad(t *testing.T) {
+	for name, tc := range map[string]struct {
+		load        int64
+		confirmed   int32
+		rows        []string
+		loads       []int64
+		auditedDiff string
+	}{
+		"one that lost a row to a later file": {
+			fixtures.AdSpendLoadAdundoEarlierID, 1,
+			[]string{
+				"2026-02-01 /Brand 3 USD", "2026-03-02 /Brand 21 USD", "2026-03-02 /Brand 1 USD", "2026-03-02 /Brand 2 USD",
+				"2026-03-03 /Brand 30 USD", "2026-03-04 /Brand 4 USD", "2026-03-05 /Brand 5 USD",
+			},
+			[]int64{
+				fixtures.AdSpendLoadAdundoLaterID, fixtures.AdSpendLoadAdundoTakenOverID,
+				fixtures.AdSpendLoadAdundoDeactivatedID, fixtures.AdSpendLoadAdundoOrphanID,
+			},
+			`{"deleted":1,"replaced":0}`,
+		},
+		"one that replaced a row": {
+			fixtures.AdSpendLoadAdundoLaterID, 2,
+			[]string{
+				"2026-02-01 /Brand 3 USD", "2026-03-01 /Brand 10 USD", "2026-03-02 /Brand 1 USD", "2026-03-02 /Brand 2 USD",
+				"2026-03-04 /Brand 4 USD", "2026-03-05 /Brand 5 USD",
+			},
+			[]int64{
+				fixtures.AdSpendLoadAdundoEarlierID, fixtures.AdSpendLoadAdundoTakenOverID,
+				fixtures.AdSpendLoadAdundoDeactivatedID, fixtures.AdSpendLoadAdundoOrphanID,
+			},
+			`{"deleted":2,"replaced":1}`,
+		},
+		"one whose Member left": {
+			fixtures.AdSpendLoadAdundoOrphanID, 1,
+			[]string{
+				"2026-02-01 /Brand 3 USD", "2026-03-01 /Brand 10 USD", "2026-03-02 /Brand 21 USD", "2026-03-02 /Brand 1 USD",
+				"2026-03-02 /Brand 2 USD", "2026-03-03 /Brand 30 USD", "2026-03-04 /Brand 4 USD",
+			},
+			[]int64{
+				fixtures.AdSpendLoadAdundoEarlierID, fixtures.AdSpendLoadAdundoLaterID, fixtures.AdSpendLoadAdundoTakenOverID,
+				fixtures.AdSpendLoadAdundoDeactivatedID,
+			},
+			`{"deleted":1,"replaced":0}`,
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-			loadSpendRows(t, owner, "2026-03-01,,Brand,10")
-			loadSpendRows(t, owner, again)
+			uma := env.SiteActor(t, fixtures.AdundoOwnerUmaEmail)
+			params := adundoUndoParams(tc.load)
+			form := fakeUndoAdSpendLoadForm(tc.confirmed)
 
-			loads := spendLoads(t, owner, fixtures.InitechID)
-			lines := loadLines(loads)
-			assert.Equal(t, []string{
-				fixtures.InitechOwnerOlgaName + ": 1 given, 1 left, 1 replaced",
-				fixtures.InitechOwnerOlgaName + ": 1 given, 0 left, 0 replaced",
-			}, lines)
-			err := undoSpendLoad(t, owner, fixtures.InitechID, loads[1].ID, 1)
-			testhelper.SiteRefusal(t, err, http.StatusConflict)
-			kept := spendLines(initechSpend(t, owner))
-			assert.Equal(t, []string{"2026-03-01 Brand 10.00 USD"}, kept)
+			err := uma.SiteAdSpendLoadsUndo(t.Context(), form, params)
+
+			require.NoError(t, err)
+			rows := adSpendLines(adSpendOf(t, env, fixtures.AdundoID))
+			assert.Equal(t, tc.rows, rows)
+			loads := adSpendLoadIDs(adSpendLoadsOf(t, env, fixtures.AdundoID))
+			assert.Equal(t, tc.loads, loads)
+			audited := env.AuditEntries(t, fixtures.AdundoID, auditaction.AdSpendUndoImport)
+			diffs, targets := auditDiffs(t, audited), auditTargetIDs(audited)
+			assert.Equal(t, []string{tc.auditedDiff}, diffs)
+			assert.Equal(t, []string{string(params.AdSpendLoadID)}, targets)
+			assert.Equal(t, "ad_spend_load", audited[0].TargetType)
 		})
 	}
 }
 
-// The Member confirmed a number of rows. One of them was deleted meanwhile, so what they confirmed is not what the undo
-// would do.
-func TestTheUndoOfALoadThatChangedIsRefused(t *testing.T) {
+// The Member confirmed a number of rows that the load has no more, so what they confirmed is not what the undo would do.
+func TestSiteAdSpendLoadsUndoRefusesANumberOfRowsThatNoLongerHolds(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	loadSpendRows(t, owner, "2026-03-01,,Brand,10", "2026-03-02,,Brand,20")
-	id := spendLoads(t, owner, fixtures.InitechID)[0].ID
-	first := spendIDsByDay(initechSpend(t, owner))["2026-03-01"]
-	require.NoError(t, owner.SiteAdSpendDeleteMany(t.Context(), &siteapi.SiteDeleteAdSpendInput{Ids: []siteapi.EntityID{first}},
-		siteapi.SiteAdSpendDeleteManyParams{WorkspaceID: idStr(fixtures.InitechID)}))
+	uma := env.SiteActor(t, fixtures.AdundoOwnerUmaEmail)
+	for name, tc := range map[string]struct {
+		load      int64
+		confirmed int32
+	}{
+		"a row is gone":      {fixtures.AdSpendLoadAdundoEarlierID, 2},
+		"every row is gone":  {fixtures.AdSpendLoadAdundoTakenOverID, 1},
+		"none was confirmed": {fixtures.AdSpendLoadAdundoTakenOverID, 0},
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := adundoUndoParams(tc.load)
+			form := fakeUndoAdSpendLoadForm(tc.confirmed)
 
-	err := undoSpendLoad(t, owner, fixtures.InitechID, id, 2)
+			err := uma.SiteAdSpendLoadsUndo(t.Context(), form, params)
 
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	kept := spendLines(initechSpend(t, owner))
-	assert.Equal(t, []string{"2026-03-02 Brand 20.00 USD"}, kept, "a refused undo deletes nothing")
-	err = undoSpendLoad(t, owner, fixtures.InitechID, id, 1)
-	require.NoError(t, err)
-	left := initechSpend(t, owner)
-	assert.Empty(t, left)
+			testhelper.SiteRefusal(t, err, http.StatusConflict)
+			assertAdundoStays(t, env)
+		})
+	}
 }
 
-// A file without a right row gives nothing to undo.
-func TestAFileWithoutARightRowIsNoLoad(t *testing.T) {
+func TestSiteAdSpendLoadsUndoIsRefusedToAMember(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	loadSpendRows(t, owner, "2026-03-01,,Brand,10", "2026-03-01,,Brand,20")
+	mira := env.SiteActor(t, fixtures.AdundoMemberMiraEmail)
+	params := adundoUndoParams(fixtures.AdSpendLoadAdundoEarlierID)
+	form := fakeUndoAdSpendLoadForm(1)
 
-	loads := spendLoads(t, owner, fixtures.InitechID)
+	err := mira.SiteAdSpendLoadsUndo(t.Context(), form, params)
 
-	assert.Empty(t, loads)
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	assertAdundoStays(t, env)
 }
 
-// The files of Adstock were loaded before the app kept its loads.
-func TestAFileOfAdSpendFromBeforeTheLoadsIsNotAmongThem(t *testing.T) {
+func TestSiteAdSpendLoadsUndoFindsNoLoadOfAnotherWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
+	uma := env.SiteActor(t, fixtures.AdundoOwnerUmaEmail)
+	params := adundoUndoParams(fixtures.AdSpendLoadGlobexID)
+	form := fakeUndoAdSpendLoadForm(1)
 
-	loads := spendLoads(t, env.SiteActor(t, fixtures.AdstockOwnerEmail), fixtures.AdstockID)
-
-	assert.Empty(t, loads)
-}
-
-func TestALoadOfAdSpendOfAnotherWorkspaceIsNotFound(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	err := undoSpendLoad(t, owner, fixtures.AcmeID, idStr(fixtures.AdSpendLoadGlobexID), 1)
+	err := uma.SiteAdSpendLoadsUndo(t.Context(), form, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	env.Unscoped.AdSpend.GetX(t.Context(), fixtures.AdSpendGlobexID)
-	loads := spendLoads(t, owner, fixtures.AcmeID)
-	ids := lo.Map(loads, func(l siteapi.SiteAdSpendLoadResource, _ int) siteapi.EntityID { return l.ID })
-	assert.Equal(t, []siteapi.EntityID{idStr(fixtures.AdSpendLoadAcmeID)}, ids)
-}
-
-func TestAMemberSeesTheLoadsOfAdSpendAndCannotUndoOne(t *testing.T) {
-	env := testhelper.Setup(t)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-
-	lines := loadLines(spendLoads(t, member, fixtures.AcmeID))
-	assert.Equal(t, []string{fixtures.AdminAliceName + ": 2 given, 1 left, 1 replaced"}, lines)
-
-	err := undoSpendLoad(t, member, fixtures.AcmeID, idStr(fixtures.AdSpendLoadAcmeID), 1)
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	env.Unscoped.AdSpend.GetX(t.Context(), fixtures.AdSpendOfAFileID)
-}
-
-func TestALoadOfAdSpendOutlivesTheMemberWhoMadeIt(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	deactivateReactivateAndDeleteAcmeAdmin(t, owner)
-
-	lines := loadLines(spendLoads(t, owner, fixtures.AcmeID))
-
-	assert.Equal(t, []string{"-: 2 given, 1 left, 1 replaced"}, lines)
-	err := undoSpendLoad(t, owner, fixtures.AcmeID, idStr(fixtures.AdSpendLoadAcmeID), 1)
+	row, err := env.Unscoped.AdSpend.Get(t.Context(), fixtures.AdSpendGlobexID)
 	require.NoError(t, err)
+	assert.Equal(t, new(int64(fixtures.AdSpendLoadGlobexID)), row.AdSpendLoadID)
+}
+
+// One statement records 1000 removals, and the file of Adwhole gave 1001 rows. A Warehouse feed takes each of them away
+// (TestWarehouseFeedLoadTakesAwayAnUndoneFileOfAdSpend).
+func TestSiteAdSpendLoadsUndoRecordsTheRemovalOfEveryRow(t *testing.T) {
+	const first, rows = 4205000, 1001
+	env := testhelper.Setup(t)
+	uma := env.SiteActor(t, fixtures.AdundoOwnerUmaEmail)
+	params := siteapi.SiteAdSpendLoadsUndoParams{WorkspaceID: eid(fixtures.AdwholeID), AdSpendLoadID: eid(fixtures.AdSpendLoadAdwholeID)}
+	form := fakeUndoAdSpendLoadForm(rows)
+
+	err := uma.SiteAdSpendLoadsUndo(t.Context(), form, params)
+
+	require.NoError(t, err)
+	left := adSpendIDs(adSpendOf(t, env, fixtures.AdwholeID))
+	assert.Empty(t, left)
+	removals, err := env.Unscoped.AnalyticsRemoval.Query().
+		Where(analyticsremoval.WorkspaceID(fixtures.AdwholeID), analyticsremoval.KindEQ(analyticsremovalkind.AdSpend)).All(t.Context())
+	require.NoError(t, err)
+	removed := lo.Map(removals, func(r *ent.AnalyticsRemoval, _ int) int64 { return lo.FromPtr(r.SubjectID) })
+	assert.ElementsMatch(t, lo.RangeFrom(int64(first), rows), removed)
+}
+
+func TestSiteAdSpendLoadsListTellsAMemberWhatIsLeftOfEach(t *testing.T) {
+	env := testhelper.Setup(t)
+	mira := env.SiteActor(t, fixtures.AdundoMemberMiraEmail)
+	params := siteapi.SiteAdSpendLoadsListParams{WorkspaceID: eid(fixtures.AdundoID)}
+	on := func(day int) siteapi.Timestamp { return siteapi.Timestamp(adDay(2026, time.March, day)) }
+	uma, noah := siteapi.NewNilString(fixtures.AdundoOwnerUmaName), siteapi.NewNilString(fixtures.AdundoAdminNoahName)
+
+	list, err := mira.SiteAdSpendLoadsList(t.Context(), params)
+
+	require.NoError(t, err)
+	for i, load := range list.Items {
+		list.Items[i].CreatedAt = signinUTC(load.CreatedAt)
+	}
+	assert.Equal(t, []siteapi.SiteAdSpendLoadResource{
+		{ID: eid(fixtures.AdSpendLoadAdundoOrphanID), CreatedAt: on(6), LoadedBy: siteapi.NilString{Null: true}, RowCount: 1, RowsLeft: 1},
+		{ID: eid(fixtures.AdSpendLoadAdundoDeactivatedID), CreatedAt: on(5), LoadedBy: noah, RowCount: 1, RowsLeft: 1},
+		{ID: eid(fixtures.AdSpendLoadAdundoTakenOverID), CreatedAt: on(4), LoadedBy: uma, RowCount: 1},
+		{ID: eid(fixtures.AdSpendLoadAdundoLaterID), CreatedAt: on(3), LoadedBy: uma, RowCount: 2, RowsLeft: 2, ReplacedRows: 1},
+		{ID: eid(fixtures.AdSpendLoadAdundoEarlierID), CreatedAt: on(2), LoadedBy: uma, RowCount: 2, RowsLeft: 1},
+	}, list.Items, "the latest first")
+}
+
+// The files of Adfiles were loaded before the app kept its loads.
+func TestSiteAdSpendLoadsListHasNoFileFromBeforeTheLoads(t *testing.T) {
+	env := testhelper.Setup(t)
+	adam := env.SiteActor(t, fixtures.AdbookOwnerAdamEmail)
+	params := siteapi.SiteAdSpendLoadsListParams{WorkspaceID: eid(fixtures.AdfilesID)}
+
+	list, err := adam.SiteAdSpendLoadsList(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Empty(t, list.Items)
+}
+
+// The file has two right rows and six wrong ones.
+func TestSiteAdSpendLoadFileKeepsALoadOfItsRightRows(t *testing.T) {
+	env := testhelper.Setup(t)
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	params := adSpendLoadParams(eid(fixtures.InitechID))
+	form := siteapi.SiteAdSpendLoadFileReq{Data: strings.NewReader(adSpendMixedFile)}
+
+	_, err := olga.SiteAdSpendLoadFile(t.Context(), form, params)
+
+	require.NoError(t, err)
+	load, err := env.Unscoped.AdSpendLoad.Query().Where(adspendload.WorkspaceID(fixtures.InitechID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, new(int64(fixtures.InitechOwnerMembershipID)), load.MembershipID)
+	assert.Equal(t, 2, load.RowCount)
+	rows := adSpendOf(t, env, fixtures.InitechID)
+	of := lo.Map(rows, func(r *ent.AdSpend, _ int) int64 { return lo.FromPtr(r.AdSpendLoadID) })
+	assert.Equal(t, []int64{load.ID, load.ID}, of)
+	replaced := lo.Map(rows, func(r *ent.AdSpend, _ int) bool { return r.ReplacedEarlier })
+	assert.Equal(t, []bool{false, false}, replaced)
+	audited := env.AuditEntries(t, fixtures.InitechID, auditaction.AdSpendImport)
+	targets := auditTargetIDs(audited)
+	assert.Equal(t, []string{string(eid(load.ID))}, targets, "an import and its undo name the same load")
+	assert.Equal(t, "ad_spend_load", audited[0].TargetType)
+}
+
+// A row given again is of the later load, also when nothing in it changed and when only one of the two files knew the
+// campaign's ID.
+func TestSiteAdSpendLoadFileTakesARowGivenAgainFromTheEarlierLoad(t *testing.T) {
+	for name, tc := range map[string]struct{ again, line string }{
+		"with the same values": {"2026-03-01,,Brand,USD,10", "2026-03-01 /Brand 10 USD"},
+		"with the campaign ID": {"2026-03-01,17,Brand,USD,10", "2026-03-01 17/Brand 10 USD"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			uma := env.SiteActor(t, fixtures.AdundoOwnerUmaEmail)
+			params := adSpendLoadParams(eid(fixtures.AdundoID))
+			form := siteapi.SiteAdSpendLoadFileReq{Data: strings.NewReader(adSpendFile("day,campaign_id,campaign,currency,spend", tc.again))}
+
+			_, err := uma.SiteAdSpendLoadFile(t.Context(), form, params)
+
+			require.NoError(t, err)
+			loads := adSpendLoadsOf(t, env, fixtures.AdundoID)
+			later := loads[len(loads)-1]
+			assert.NotContains(t, adundoLoads, later.ID)
+			assert.Equal(t, 1, later.RowCount)
+			row, err := env.Unscoped.AdSpend.Get(t.Context(), fixtures.AdSpendAdundoEarlierID)
+			require.NoError(t, err)
+			lines := adSpendLines([]*ent.AdSpend{row})
+			assert.Equal(t, []string{tc.line}, lines)
+			assert.Equal(t, &later.ID, row.AdSpendLoadID)
+			assert.True(t, row.ReplacedEarlier)
+		})
+	}
+}
+
+// Neither of two rows of one campaign and day is right, so the file gives nothing to undo.
+func TestSiteAdSpendLoadFileWithoutARightRowIsNoLoad(t *testing.T) {
+	env := testhelper.Setup(t)
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	params := adSpendLoadParams(eid(fixtures.InitechID))
+	file := adSpendFile("day,campaign,currency,spend", "2026-03-01,Brand,USD,10", "2026-03-01,Brand,USD,20")
+	form := siteapi.SiteAdSpendLoadFileReq{Data: strings.NewReader(file)}
+
+	_, err := olga.SiteAdSpendLoadFile(t.Context(), form, params)
+
+	require.NoError(t, err)
+	loads := adSpendLoadsOf(t, env, fixtures.InitechID)
+	assert.Empty(t, loads)
+}
+
+// Noah is Deactivated, as a deletion asks.
+func TestSiteMembershipsDeleteLeavesTheLoadsOfAdSpend(t *testing.T) {
+	env := testhelper.Setup(t)
+	uma := env.SiteActor(t, fixtures.AdundoOwnerUmaEmail)
+	params := siteapi.SiteMembershipsDeleteParams{WorkspaceID: eid(fixtures.AdundoID), MembershipID: eid(fixtures.AdundoDeactivatedMembershipID)}
+
+	err := uma.SiteMembershipsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	assertAdundoStays(t, env)
+	load, err := env.Unscoped.AdSpendLoad.Get(t.Context(), fixtures.AdSpendLoadAdundoDeactivatedID)
+	require.NoError(t, err)
+	assert.Empty(t, load.MembershipID)
 }

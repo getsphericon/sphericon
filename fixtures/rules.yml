@@ -535,3 +535,20 @@
   workspace_id: 4500000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Sable: each has a live version and a draft over it.
+- id: 4400700 # fixture: RuleSableAuthored
+  revision: 3
+  name: Sable authored
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400701 # fixture: RuleSableHttp
+  revision: 1
+  name: Sable http
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

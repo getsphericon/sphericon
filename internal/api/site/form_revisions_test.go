@@ -3,15 +3,13 @@ package site_test
 import (
 	"net/http"
 	"testing"
-	"time"
-
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
-
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -19,94 +17,94 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
-// A delivery that fails while the Webhook's editor is open writes its failure beside the endpoint
-// (ADR 0168): the endpoint's row is left as it was, the Webhook shows the failure, and the save goes
-// through. One that turns the endpoint off changes what the editor sends (enabled): the save, made on
-// the revision read before and not compared (ADR 0205), is written and turns it back on.
-func TestSiteWebhookSaveSurvivesAFailureRecordAndATurnOff(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteWebhooksUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)}
-	read, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams(params))
-	require.NoError(t, err)
-	before := env.Unscoped.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID)
+// What changes a row beside an open editor (ADR 0168), and the save the editor then makes on the revision it
+// read, which is not compared (ADR 0205): Quill's endpoint and Integration stand at revision 3, and the
+// editors read revision 1.
 
+// A delivery that fails writes its failure beside the endpoint: the endpoint's row is left as it was, its
+// revision included.
+func TestAFailedDeliveryLeavesTheWebhookEndpointsRow(t *testing.T) {
+	env := testhelper.Setup(t)
+	before := env.Unscoped.WebhookEndpoint.GetX(t.Context(), fixtures.WebhookCodebasicsID)
 	failure := &webhook.DeliveryError{Kind: webhookerror.HTTPStatus, Status: http.StatusServiceUnavailable}
-	// test writes: the recorded delivery failure is the write the Webhook's revision must survive
-	require.NoError(t, testhelper.Module[*webhookendpoints.Module](env).RecordDelivery(ctx, env.DB.Scoped(fixtures.AcmeID), before, failure))
-	failed, err := c.SiteWebhooksGet(ctx, siteapi.SiteWebhooksGetParams(params))
-	require.NoError(t, err)
-	assert.Equal(t, int32(1), failed.Failure.Value.ConsecutiveFailures, "the Webhook shows the failure")
-	assert.Equal(t, read.Revision, failed.Revision)
-	afterFailure := env.Unscoped.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID)
-	assert.Equal(t, before.UpdatedAt, afterFailure.UpdatedAt, "the failure leaves the endpoint's row")
-	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: asRead(read.Revision), URL: siteapi.NewOptString("https://hooks.example.com/kept")}, params)
-	require.NoError(t, err)
 
-	// test writes: a delivery that turns the endpoint off while the editor is open is the concurrent writer the save is tested against.
-	env.Unscoped.WebhookEndpoint.UpdateOneID(fixtures.WebhookCodebasicsID).
-		SetDisabledAt(time.Now()).SetDisabledReason(webhookdisabled.ReasonPersistentFailure).ExecX(ctx)
-	_, err = c.SiteWebhooksUpdate(ctx, &siteapi.SiteUpdateWebhookInput{Revision: asRead(read.Revision), Enabled: siteapi.NewOptBool(true)}, params)
+	// test writes: the recorded delivery failure is the operation under test: the Webhook's row must survive it
+	err := testhelper.Module[*webhookendpoints.Module](env).RecordDelivery(t.Context(), env.DB.Scoped(fixtures.AcmeID), before, failure)
 
 	require.NoError(t, err)
-	assert.Nil(t, env.Unscoped.WebhookEndpoint.GetX(ctx, fixtures.WebhookCodebasicsID).DisabledAt, "the save turned the endpoint back on")
+	health := env.DB.Scoped(fixtures.AcmeID).WebhookEndpointHealth().Query().
+		Where(webhookendpointhealth.WebhookEndpointID(fixtures.WebhookCodebasicsID)).OnlyX(t.Context())
+	assert.Equal(t, new(1), health.ConsecutiveFailures)
+	after := env.Unscoped.WebhookEndpoint.GetX(t.Context(), fixtures.WebhookCodebasicsID)
+	rows := asText(t, []*ent.WebhookEndpoint{before, after})
+	assert.Equal(t, rows[0], rows[1])
 }
 
-// Two renames of an Integration made on one revision: the revision is not compared, so the second
-// is written over the first (ADR 0205). The quota read every credentials save schedules writes the
-// provider's reading beside the Integration (ADR 0168): run between the load and a save, it leaves
-// the Integration's row and its revision as they were.
-func TestSiteIntegrationRenamesOnOneRevisionAreWrittenOverAQuotaRead(t *testing.T) {
+// Sphericon turned the endpoint off while its editor was open: the save sends it enabled, and turns it on.
+func TestSiteWebhooksUpdateOnAnOlderRevisionTurnsTheEndpointBackOn(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
-	created, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("SES"), Config: sesInput(t, c, ""),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: created.ID}
-	before := env.Unscoped.Integration.GetX(ctx, testhelper.Key(created.ID))
+	quinn := env.SiteActor(t, fixtures.QuillOwnerQuinnEmail)
+	params := siteapi.SiteWebhooksUpdateParams{WorkspaceID: eid(fixtures.QuillID), WebhookID: eid(fixtures.WebhookQuillStoppedID)}
+	form := &siteapi.SiteUpdateWebhookInput{Revision: asRead(1), Enabled: siteapi.NewOptBool(true)}
 
-	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
-	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: created.ID})
-	require.NoError(t, err)
-	assert.Equal(t, created.Revision, read.Revision)
-	afterRead := env.Unscoped.Integration.GetX(ctx, testhelper.Key(created.ID))
-	assert.Equal(t, before.UpdatedAt, afterRead.UpdatedAt, "the quota read leaves the Integration's row")
-	first, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: asRead(read.Revision), Name: siteapi.NewOptName("First")}, params)
-	require.NoError(t, err)
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: asRead(read.Revision), Name: siteapi.NewOptName("Second")}, params)
+	updated, err := quinn.SiteWebhooksUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	stored := env.Unscoped.Integration.GetX(ctx, testhelper.Key(created.ID))
-	assert.Equal(t, "Second", stored.Name)
-	assert.EqualValues(t, first.Revision+1, stored.Revision)
+	assert.True(t, updated.Enabled)
+	assert.Equal(t, siteapi.Revision(4), updated.Revision)
+	stored := env.Unscoped.WebhookEndpoint.GetX(t.Context(), fixtures.WebhookQuillStoppedID)
+	assert.Nil(t, stored.DisabledAt)
 }
 
-// A new ingest key is a write of the Integration (its own POST, no revision named) and moves its
-// revision. An edit made on the revision read before it is not compared (ADR 0205): it is written,
-// and the new key stays, since the edit does not write the key.
-func TestSiteIntegrationRegeneratedKeyMovesTheRevisionAndOutlivesAnOlderEdit(t *testing.T) {
+// A rename made on an older revision is written over the newer row, and leaves what the edit does not
+// write: the ingest key, which another Member may have replaced meanwhile.
+func TestSiteIntegrationsUpdateOnAnOlderRevisionIsWritten(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	id := idStr(fixtures.IntegrationAcmeGenericAID)
-	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})
-	require.NoError(t, err)
+	quinn := env.SiteActor(t, fixtures.QuillOwnerQuinnEmail)
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: eid(fixtures.QuillID), IntegrationID: eid(fixtures.IntegrationQuillGenericID)}
+	form := &siteapi.SiteUpdateIntegrationInput{Revision: asRead(1), Name: siteapi.NewOptName("Renamed")}
 
-	regenerated, err := rotateIntegrationKey(ctx, t, c, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})
-	require.NoError(t, err)
-	assert.Equal(t, read.Revision+1, regenerated.Revision)
-	key := env.Unscoped.Integration.GetX(ctx, testhelper.Key(id)).IngestKey
-	_, err = c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Revision: asRead(read.Revision), Name: siteapi.NewOptName("Renamed")},
-		siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: id})
+	_, err := quinn.SiteIntegrationsUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	stored := env.Unscoped.Integration.GetX(ctx, testhelper.Key(id))
+	stored := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationQuillGenericID)
 	assert.Equal(t, "Renamed", stored.Name)
-	assert.Equal(t, key, stored.IngestKey)
+	assert.Equal(t, int64(4), stored.Revision)
+	assert.Equal(t, fixtures.IntegrationQuillGenericIngestKey, stored.IngestKey)
+}
+
+// The quota read writes the provider's reading beside the Integration: its row and its revision stay as
+// they were.
+func TestAQuotaReadLeavesTheIntegrationsRow(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
+	before := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeSesID)
+
+	env.EnqueueJob(t, integrations.RefreshQuotaArgs{WorkspaceID: fixtures.AcmeID, ConnectionID: *before.ConnectionID})
+	env.PerformEnqueuedJobs(t, integrations.RefreshQuotaArgs{})
+
+	after := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationAcmeSesID)
+	rows := asText(t, []*ent.Integration{before, after})
+	assert.Equal(t, rows[0], rows[1])
+	read := env.Unscoped.ConnectionProviderState.Query().Where(connectionproviderstate.ConnectionID(*before.ConnectionID)).OnlyX(t.Context())
+	assert.Equal(t, new(14), read.ProviderMaxPerSecond, "the reading was written, beside the Integration")
+	assert.Equal(t, new(50000), read.ProviderMaxPerDay)
+}
+
+// A new ingest key is a write of the Integration (its own POST, no revision named) and moves its revision.
+func TestSiteIntegrationsCreateKeyRotationMovesTheRevision(t *testing.T) {
+	env := testhelper.Setup(t)
+	quinn := env.SiteActor(t, fixtures.QuillOwnerQuinnEmail)
+	params := siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: eid(fixtures.QuillID), IntegrationID: eid(fixtures.IntegrationQuillGenericID)}
+
+	rotation, err := quinn.SiteIntegrationsCreateKeyRotation(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.Revision(4), rotation.Integration.Revision)
+	stored := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationQuillGenericID)
+	assert.NotEqual(t, fixtures.IntegrationQuillGenericIngestKey, stored.IngestKey)
+	assert.Equal(t, int64(4), stored.Revision)
 }

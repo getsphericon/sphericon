@@ -1567,3 +1567,91 @@
   workspace_id: 3905100
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4400000 # fixture: SegmentAllContactsQuill
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 4400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400200 # fixture: SegmentAllContactsLarkspur
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 4400200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400501 # fixture: SegmentAllContactsMarlow
+  revision: 1
+  version: 1
+  name: All contacts
+  workspace_id: 4400501
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adreach: Readers, whose first version is everyone and the second the pro plan; one that matches nobody; an archived
+# one; and one whose first version alone names the Tag reader.
+- id: 4200500 # fixture: SegmentAdreachReaders
+  revision: 1
+  version: 2
+  name: Readers
+  workspace_id: 4200500
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200501 # fixture: SegmentAdreachNobody
+  revision: 1
+  version: 1
+  name: Nobody
+  workspace_id: 4200500
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"customField","key":"plan","test":{"kind":"text","operator":"eq","value":"none"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200502 # fixture: SegmentAdreachOld
+  revision: 1
+  version: 1
+  name: Old readers
+  workspace_id: 4200500
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}'
+  archived_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200503 # fixture: SegmentAdreachTagged
+  revision: 1
+  version: 2
+  name: Tagged readers
+  workspace_id: 4200500
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200600 # fixture: SegmentAdbarredReaders
+  revision: 1
+  version: 1
+  name: Readers
+  workspace_id: 4200600
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200601 # fixture: SegmentAdbarredOthers
+  revision: 1
+  version: 1
+  name: Others
+  workspace_id: 4200600
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200700 # fixture: SegmentAdgoneReaders
+  revision: 1
+  version: 1
+  name: Readers
+  workspace_id: 4200700
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200701 # fixture: SegmentAdgoneOthers
+  revision: 1
+  version: 1
+  name: Others
+  workspace_id: 4200700
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"presence","operator":"set"}}]}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -30,3 +30,138 @@
   finished_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Adspend: the reads of the Resting ads, and those under way of the Halfway and the Waiting ones.
+- id: 4201000
+  workspace_id: 4201000
+  connection_id: 4201004
+  stream_id: ad_spend
+  kind: ad_spend
+  run_state: succeeded
+  processed: 5
+  started_at: '{{daysAgo 3}}'
+  finished_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4201001
+  workspace_id: 4201000
+  connection_id: 4201004
+  stream_id: ad_spend
+  kind: ad_spend
+  run_state: failed
+  processed: 0
+  started_at: '{{daysAgo 2}}'
+  finished_at: '{{daysAgo 2}}'
+  error_code: permission_denied
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 4201002
+  workspace_id: 4201000
+  connection_id: 4201004
+  stream_id: ad_spend
+  kind: ad_spend
+  run_state: succeeded
+  processed: 2
+  started_at: '{{daysAgo 1}}'
+  finished_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201003
+  workspace_id: 4201000
+  connection_id: 4201003
+  stream_id: ad_spend
+  kind: ad_spend
+  run_state: running
+  processed: 3
+  started_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4201004
+  workspace_id: 4201000
+  connection_id: 4201009
+  stream_id: ad_spend
+  kind: ad_spend
+  run_state: running
+  processed: 3
+  started_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# Feedlab: the loads of the Resting feed, the failed one of the Shaky feed, and the one under way of the Filling feed after one that ended.
+- id: 4202000 # fixture: SyncRunFeedlabFirst
+  workspace_id: 4202000
+  connection_id: 4202003
+  stream_id: events
+  kind: warehouse_feed
+  run_state: succeeded
+  processed: 5
+  started_at: '{{daysAgo 3}}'
+  finished_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4202001 # fixture: SyncRunFeedlabSecond
+  workspace_id: 4202000
+  connection_id: 4202003
+  stream_id: events
+  kind: warehouse_feed
+  run_state: failed
+  processed: 0
+  started_at: '{{daysAgo 2}}'
+  finished_at: '{{daysAgo 1}}'
+  error_code: authorization_rejected
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 4202002 # fixture: SyncRunFeedlabThird
+  workspace_id: 4202000
+  connection_id: 4202003
+  stream_id: events
+  kind: warehouse_feed
+  run_state: succeeded
+  processed: 1
+  started_at: '{{hoursAgo 1}}'
+  finished_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4202003 # fixture: SyncRunFeedlabShaky
+  workspace_id: 4202000
+  connection_id: 4202010
+  stream_id: events
+  kind: warehouse_feed
+  run_state: failed
+  processed: 0
+  started_at: '{{hoursAgo 1}}'
+  finished_at: '{{hoursAgo 1}}'
+  error_code: service_unavailable
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4202004 # fixture: SyncRunFeedlabFillingBefore
+  workspace_id: 4202000
+  connection_id: 4202017
+  stream_id: events
+  kind: warehouse_feed
+  run_state: succeeded
+  processed: 5
+  started_at: '{{daysAgo 3}}'
+  finished_at: '{{daysAgo 3}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4202005 # fixture: SyncRunFeedlabFillingFailed
+  workspace_id: 4202000
+  connection_id: 4202017
+  stream_id: events
+  kind: warehouse_feed
+  run_state: failed
+  processed: 2
+  started_at: '{{hoursAgo 4}}'
+  finished_at: '{{hoursAgo 4}}'
+  error_code: service_unavailable
+  created_at: '{{hoursAgo 4}}'
+  updated_at: '{{hoursAgo 4}}'
+- id: 4202006 # fixture: SyncRunFeedlabFillingNow
+  workspace_id: 4202000
+  connection_id: 4202017
+  stream_id: events
+  kind: warehouse_feed
+  run_state: running
+  processed: 1
+  started_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'

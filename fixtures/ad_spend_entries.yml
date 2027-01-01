@@ -34,16 +34,75 @@
   workspace_id: 985000
   created_at: '{{daysAgo 45}}'
   updated_at: '{{daysAgo 45}}'
-# Initech's entry of the Warehouse feed's dataset (ad_spend.yml).
-# {{if dataset . "warehouse-feed-campaigns"}}
-- id: 4398001 # fixture: AdSpendEntryFeed
+# Adbook: what a Member entered by hand (ad_spend_test.go). Their days are rows of ad_spend.yml.
+- id: 4200100 # fixture: AdSpendEntryAdbookSpring
   campaign_name: Spring sale
   campaign_id: ''
   first_day: '2026-03-01'
   last_day: '2026-03-03'
   currency: USD
-  spend: '33.33'
-  workspace_id: 3
-  created_at: '2026-03-04 00:00:00'
-  updated_at: '2026-03-04 00:00:00'
-# {{end}}
+  spend: '100'
+  workspace_id: 4200100
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+- id: 4200101 # fixture: AdSpendEntryAdbookSpringLater
+  campaign_name: Spring sale
+  campaign_id: ''
+  first_day: '2026-03-04'
+  last_day: '2026-03-05'
+  currency: USD
+  spend: '20'
+  workspace_id: 4200100
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+- id: 4200102 # fixture: AdSpendEntryAdbookBrand
+  campaign_name: Brand
+  campaign_id: ''
+  first_day: '2026-03-03'
+  last_day: '2026-03-03'
+  currency: USD
+  spend: '7'
+  workspace_id: 4200100
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+# Adplaces: an entry of the campaign that its files have too.
+- id: 4200400 # fixture: AdSpendEntryAdplacesBrand
+  campaign_name: Brand
+  campaign_id: ''
+  first_day: '2026-03-01'
+  last_day: '2026-03-02'
+  currency: USD
+  spend: '10'
+  workspace_id: 4200400
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+- id: 4201000 # fixture: AdSpendEntryAdspendAutumn
+  workspace_id: 4201000
+  campaign_name: Autumn
+  campaign_id: ''
+  first_day: '{{dateOffset -5}}'
+  last_day: '{{dateOffset -3}}'
+  currency: USD
+  spend: '15'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201001 # fixture: AdSpendEntryAdspendOwn
+  workspace_id: 4201000
+  campaign_name: Own
+  campaign_id: ''
+  first_day: '{{dateOffset -5}}'
+  last_day: '{{dateOffset -5}}'
+  currency: USD
+  spend: '5'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4202100 # fixture: AdSpendEntryAdundoBrand
+  workspace_id: 4202100
+  campaign_name: Brand
+  campaign_id: ''
+  first_day: '2026-03-02'
+  last_day: '2026-03-02'
+  currency: USD
+  spend: '1'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

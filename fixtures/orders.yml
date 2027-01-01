@@ -1231,3 +1231,23 @@
   workspace_id: 4100003
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# Feedlab: an Order that changed, whose buyer was erased, and one that did not.
+- id: 4202001 # fixture: OrderFeedlabChanged
+  order_id: A-1
+  currency: USD
+  lines: '[{"product_id":"sku-1","price":1234567890.123456789,"quantity":2}]'
+  workspace_id: 4202000
+  written_xid: '200'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202002 # fixture: OrderFeedlabOld
+  order_id: B-1
+  currency: USD
+  contact_id: 4202002
+  broadcast_id: 4202001
+  credited_channel: email
+  credited_click_at: '2026-02-01 00:00:00'
+  workspace_id: 4202000
+  written_xid: '100'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

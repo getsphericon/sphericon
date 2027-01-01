@@ -3627,3 +3627,92 @@
   workspace_id: 3600002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Quill: a draft and a live Automation whose first and nested emails hide a zero-width character (internal/api/site
+# lint_warnings_test.go).
+- id: 4400000 # fixture: AutomationQuillWarnedDraft
+  revision: 1
+  name: Warned draft
+  public_name: Welcome messages
+  activity_state: inactive
+  workspace_id: 4400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400001 # fixture: AutomationQuillWarnedLive
+  revision: 1
+  name: Warned live
+  public_name: Welcome messages
+  activity_state: active
+  workspace_id: 4400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Quill: a draft whose second email goes through a disabled Integration (internal/api/site send_route_test.go).
+- id: 4400002 # fixture: AutomationQuillRoute
+  revision: 1
+  name: Route
+  public_name: Welcome messages
+  activity_state: inactive
+  workspace_id: 4400000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Sable: each has a live version and a draft over it, but AutomationSableTexts, which was never published.
+- id: 4400700 # fixture: AutomationSableAuthored
+  revision: 3
+  name: Sable authored
+  public_name: Messages from Sable
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400701 # fixture: AutomationSableHttp
+  revision: 1
+  name: Sable http
+  public_name: Messages from Sable
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400702 # fixture: AutomationSableMoved
+  revision: 1
+  name: Sable moved
+  public_name: Messages from Sable
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4400703 # fixture: AutomationSableTexts
+  revision: 1
+  name: Sable texts
+  public_name: Messages from Sable
+  activity_state: inactive
+  workspace_id: 4400700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Marlow: its one active Automation, of an email (internal/api/site postal_address_test.go).
+- id: 4400501 # fixture: AutomationMarlowWelcome
+  revision: 1
+  name: Marlow welcome
+  public_name: Welcome messages
+  activity_state: active
+  activated_at: '{{daysAgo 3}}'
+  workspace_id: 4400501
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Feedlab: the same of the Automations.
+- id: 4202001
+  revision: 1
+  name: Welcome
+  activity_state: inactive
+  workspace_id: 4202000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202002
+  revision: 1
+  name: Retired drip
+  activity_state: inactive
+  workspace_id: 4202000
+  archived_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

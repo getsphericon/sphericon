@@ -3,15 +3,12 @@ package site_test
 import (
 	"net/http"
 	"path"
-	"strings"
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -20,126 +17,166 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 )
 
-func TestTrackingGrantFromSMSRequiresAMessageSentInTheLastSevenDays(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	ctx := t.Context()
+// The link of an SMS lifts a refusal of Engagement tracking for seven days after the send (ADR 0121): it
+// carries no proof of who holds the number beyond that. Tess of Larkspur refuses it, and was texted two days ago.
 
-	sentAt := clock.Now()
-	// test writes: the delivered SMS carries the link whose age determines whether the grant applies.
-	sendErr := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastLacunaSmsStopID)
-	require.NoError(t, sendErr)
-	sms, found := lo.Find(env.SMS.Texts(), func(message testhelper.Text) bool {
-		return message.To == fixtures.ContactLacunaBeaPhone
-	})
-	require.True(t, found, "the recipient received a text")
-	_, link, found := strings.Cut(sms.Body, "/e/u/")
-	require.True(t, found, "the text carries an unsubscribe link")
-	token, _, _ := strings.Cut(link, " ")
-	visitor := env.SiteAnonymous(t)
+// readTessPreferences opens the Preference page by the link of the SMS Tess got, at the moment given from the link's deadline.
+func readTessPreferences(t *testing.T, late time.Duration) *siteapi.SitePreferencePage {
+	t.Helper()
+	link := linkOf(t, fixtures.OutboundLarkspurSmsTessID)
+	visitor := link.env.SiteAnonymous(t)
+	params := siteapi.SitePublicPreferencesReadParams{Token: link.env.UnsubscribeToken(t, link.target)}
+	link.clock.Set(link.deadline.Add(late))
 
-	clock.Set(sentAt.Add(7*24*time.Hour - time.Minute))
-	// test writes: this refusal is the consent the recent link can lift and the older one cannot.
-	_, refuseErr := visitor.SitePublicPreferencesCreateEngagementTrackingRefusal(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingRefusalParams{Token: token})
-	require.NoError(t, refuseErr)
-	clock.Set(sentAt.Add(7 * 24 * time.Hour))
-	page, err := visitor.SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: token})
+	page, err := visitor.SitePublicPreferencesRead(t.Context(), params)
+
 	require.NoError(t, err)
 	require.True(t, page.Tracking.IsSet())
+	return page
+}
+
+func TestThePreferencePageOfARecentSMSOffersTheTrackingGrant(t *testing.T) {
+	page := readTessPreferences(t, 0)
+
 	assert.Equal(t, siteapi.EngagementTrackingReadingDenied, page.Tracking.Value.State)
 	assert.Equal(t, siteapi.SitePreferenceGrantDirect, page.Tracking.Value.Grant)
 	assert.Equal(t, siteapi.SitePreferenceGrantUnavailable, page.Widening, "a recent link can change tracking without enabling a marketing return")
+}
 
-	clock.Advance(time.Second)
-	page, err = visitor.SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: token})
-	require.NoError(t, err)
-	require.True(t, page.Tracking.IsSet())
+func TestThePreferencePageOfAnSMSOlderThanSevenDaysOffersNoTrackingGrant(t *testing.T) {
+	page := readTessPreferences(t, time.Second)
+
+	assert.Equal(t, siteapi.EngagementTrackingReadingDenied, page.Tracking.Value.State)
 	assert.Equal(t, siteapi.SitePreferenceGrantUnavailable, page.Tracking.Value.Grant)
-	grant := siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: token}
-	_, grantErr := visitor.SitePublicPreferencesCreateEngagementTrackingGrant(ctx, grant)
-	testhelper.SiteRefusal(t, grantErr, http.StatusForbidden)
+}
 
-	clock.Set(sentAt.Add(7 * 24 * time.Hour))
-	// test writes: only the grant at the seven-day boundary should replace the refusal.
-	_, grantErr2 := visitor.SitePublicPreferencesCreateEngagementTrackingGrant(ctx, grant)
-	require.NoError(t, grantErr2)
-	page, err = visitor.SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: token})
+func TestTheLinkOfARecentSMSGrantsTracking(t *testing.T) {
+	link := linkOf(t, fixtures.OutboundLarkspurSmsTessID)
+	visitor := link.env.SiteAnonymous(t)
+	params := siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: link.env.UnsubscribeToken(t, link.target)}
+	link.clock.Set(link.deadline)
+
+	_, err := visitor.SitePublicPreferencesCreateEngagementTrackingGrant(t.Context(), params)
+
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.EngagementTrackingReadingGranted, page.Tracking.Value.State)
-	env.QueuedOne(t, systemevent.SmsEngagementTrackingGranted, map[string]any{
-		"destination": fixtures.ContactLacunaBeaPhone, "contactId": fixtures.ContactLacunaBeaID, "provenance": "page",
+	stored := link.env.Unscoped.EngagementTrackingConsent.GetX(t.Context(), fixtures.TrackingRefuserLarkspurTessID)
+	assert.Equal(t, trackingconsent.Granted, stored.State)
+	link.env.QueuedOne(t, systemevent.SmsEngagementTrackingGranted, map[string]any{
+		"destination": fixtures.ContactLarkspurTessPhone, "contactId": fixtures.ContactLarkspurTessID, "provenance": "page",
 	})
 }
 
-// The page of someone who refused tracking offers the grant on the spot from a recent email link, and
-// through a fresh link from an older one.
-func TestHowTheTrackingGrantIsOfferedDependsOnTheAgeOfTheEmailLink(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	msg := env.Unscoped.OutboundMessage.GetX(t.Context(), fixtures.OutboundMessageSqConfirmerRefusedTrackingID)
-	token := env.UnsubscribeToken(t, linktarget.Unsubscribe{
-		WorkspaceID: msg.WorkspaceID, Channel: msg.Channel, Destination: msg.Destination,
-		Source: sendingsource.Broadcasts(), OutboundMessageID: msg.ID,
-	})
-	visitor := env.SiteAnonymous(t)
+func TestTheLinkOfAnSMSOlderThanSevenDaysGrantsNoTracking(t *testing.T) {
+	link := linkOf(t, fixtures.OutboundLarkspurSmsTessID)
+	visitor := link.env.SiteAnonymous(t)
+	params := siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: link.env.UnsubscribeToken(t, link.target)}
+	link.clock.Set(link.deadline.Add(time.Second))
 
-	clock.Set(msg.SentAt.Add(7 * 24 * time.Hour))
-	recent, err := visitor.SitePublicPreferencesRead(t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
-	require.NoError(t, err)
-	clock.Advance(time.Second)
-	older, err := visitor.SitePublicPreferencesRead(t.Context(), siteapi.SitePublicPreferencesReadParams{Token: token})
-	require.NoError(t, err)
+	_, err := visitor.SitePublicPreferencesCreateEngagementTrackingGrant(t.Context(), params)
 
-	assert.Equal(t, siteapi.SitePreferenceGrantDirect, recent.Tracking.Value.Grant)
-	assert.Equal(t, siteapi.SitePreferenceGrantFreshLink, older.Tracking.Value.Grant)
-}
-
-// An older email link still refuses tracking, and grants it only through the fresh link mailed to the
-// address.
-func TestTrackingGrantFromAnOlderEmailGoesThroughAFreshLink(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	ctx := t.Context()
-	msg := env.Unscoped.OutboundMessage.GetX(ctx, fixtures.OutboundMessageWelcomeID)
-	clock.Set(msg.SentAt.Add(7*24*time.Hour + time.Second))
-	older := env.UnsubscribeToken(t, linktarget.Unsubscribe{
-		WorkspaceID: msg.WorkspaceID, Channel: msg.Channel, Destination: msg.Destination,
-		Source: sendingsource.Broadcasts(), OutboundMessageID: msg.ID,
-	})
-	visitor := env.SiteAnonymous(t)
-
-	// test writes: an older link must still refuse tracking.
-	_, err := visitor.SitePublicPreferencesCreateEngagementTrackingRefusal(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingRefusalParams{Token: older})
-	require.NoError(t, err)
-	refused := trackingConsentOf(t, env, msg)
-	assert.Equal(t, trackingconsent.Denied, refused)
-	_, err = visitor.SitePublicPreferencesCreateEngagementTrackingGrant(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: older})
 	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-
-	// test writes: the fresh link is the proof the grant below needs.
-	_, err = visitor.SitePublicPreferencesCreateFreshLink(ctx, siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: older})
-	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})
-	mail := env.CustomerMail.Messages()
-	require.Equal(t, []string{msg.Destination}, testhelper.MailRecipients(mail))
-	fresh := path.Base(testhelper.LinkTo(t, mail[0].HTML, paths.UnsubscribeEndpoint.Link("")).Path)
-	clock.Advance(time.Minute)
-	// test writes: the grant through the fresh link is the operation under test.
-	_, err = visitor.SitePublicPreferencesCreateEngagementTrackingGrant(ctx, siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: fresh})
-	require.NoError(t, err)
-
-	granted := trackingConsentOf(t, env, msg)
-	assert.Equal(t, trackingconsent.Granted, granted)
+	stored := link.env.Unscoped.EngagementTrackingConsent.GetX(t.Context(), fixtures.TrackingRefuserLarkspurTessID)
+	assert.Equal(t, trackingconsent.Denied, stored.State)
 }
 
-// trackingConsentOf is the Engagement tracking consent recorded for the destination of msg.
-func trackingConsentOf(t *testing.T, env *testhelper.TestEnv, msg *ent.OutboundMessage) trackingconsent.State {
+// Rita of SqConfirmer refused tracking and was emailed two days ago. Her Workspace mails confirmations, so past the seven
+// days the page sends a fresh link instead of none.
+func TestThePreferencePageOffersTheTrackingGrantByTheAgeOfTheEmailLink(t *testing.T) {
+	for name, tc := range map[string]struct {
+		late time.Duration
+		want siteapi.SitePreferenceGrant
+	}{
+		"on the spot until seven days after the send": {want: siteapi.SitePreferenceGrantDirect},
+		"through a fresh link after them":             {late: time.Second, want: siteapi.SitePreferenceGrantFreshLink},
+	} {
+		t.Run(name, func(t *testing.T) {
+			link := linkOf(t, fixtures.OutboundMessageSqConfirmerRefusedTrackingID)
+			visitor := link.env.SiteAnonymous(t)
+			params := siteapi.SitePublicPreferencesReadParams{Token: link.env.UnsubscribeToken(t, link.target)}
+			link.clock.Set(link.deadline.Add(tc.late))
+
+			page, err := visitor.SitePublicPreferencesRead(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.EngagementTrackingReadingDenied, page.Tracking.Value.State)
+			assert.Equal(t, tc.want, page.Tracking.Value.Grant)
+		})
+	}
+}
+
+// A refusal needs no proof of a recent message: the link of an old one records it.
+func TestTheLinkOfAnOldEmailRefusesTracking(t *testing.T) {
+	link := linkOf(t, fixtures.OutboundMessageWelcomeID)
+	visitor := link.env.SiteAnonymous(t)
+	params := siteapi.SitePublicPreferencesCreateEngagementTrackingRefusalParams{Token: link.env.UnsubscribeToken(t, link.target)}
+	link.clock.Set(link.deadline.Add(time.Second))
+
+	_, err := visitor.SitePublicPreferencesCreateEngagementTrackingRefusal(t.Context(), params)
+
+	require.NoError(t, err)
+	stored := trackingConsentOf(t, link)
+	assert.Equal(t, trackingconsent.Denied, stored)
+}
+
+func TestTheLinkOfAnOldEmailGrantsNoTracking(t *testing.T) {
+	link := linkOf(t, fixtures.OutboundMessageSqConfirmerRefusedTrackingID)
+	visitor := link.env.SiteAnonymous(t)
+	params := siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: link.env.UnsubscribeToken(t, link.target)}
+	link.clock.Set(link.deadline.Add(time.Second))
+
+	_, err := visitor.SitePublicPreferencesCreateEngagementTrackingGrant(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	stored := trackingConsentOf(t, link)
+	assert.Equal(t, trackingconsent.Denied, stored)
+}
+
+// The link that is mailed proves who holds the address.
+func TestTheLinkOfAnOldEmailMailsAFreshLinkToItsAddress(t *testing.T) {
+	link := linkOf(t, fixtures.OutboundMessageSqConfirmerRefusedTrackingID)
+	visitor := link.env.SiteAnonymous(t)
+	params := siteapi.SitePublicPreferencesCreateFreshLinkParams{Token: link.env.UnsubscribeToken(t, link.target)}
+	link.clock.Set(link.deadline.Add(time.Second))
+
+	_, err := visitor.SitePublicPreferencesCreateFreshLink(t.Context(), params)
+
+	require.NoError(t, err)
+	link.env.PerformEnqueuedJobs(t, preferencerequests.SendArgs{})
+	mail := link.env.CustomerMail.Messages()
+	require.Equal(t, []string{link.target.Destination}, testhelper.MailRecipients(mail))
+	mailed := path.Base(testhelper.LinkTo(t, mail[0].HTML, paths.UnsubscribeEndpoint.Link("")).Path)
+	read, err := link.env.Tracker.ReadPreference(mailed)
+	require.NoError(t, err)
+	proof, err := testhelper.Module[*outboundmessages.Module](link.env).PreferenceProof(t.Context(), link.env.DB.Scoped(link.target.WorkspaceID), read, link.target.Destination)
+	require.NoError(t, err)
+	proves := proof.Matches(link.target.WorkspaceID, link.target.Channel, link.target.Destination)
+	assert.True(t, proves)
+}
+
+func TestAFreshLinkGrantsTracking(t *testing.T) {
+	link := linkOf(t, fixtures.OutboundMessageSqConfirmerRefusedTrackingID)
+	visitor := link.env.SiteAnonymous(t)
+	link.clock.Set(link.deadline.Add(time.Second))
+	fresh, err := link.env.Tracker.PreferenceURL(linktarget.Preference{
+		WorkspaceID: link.target.WorkspaceID, Channel: link.target.Channel, Destination: link.target.Destination,
+	})
+	require.NoError(t, err)
+	params := siteapi.SitePublicPreferencesCreateEngagementTrackingGrantParams{Token: path.Base(fresh)}
+
+	_, err = visitor.SitePublicPreferencesCreateEngagementTrackingGrant(t.Context(), params)
+
+	require.NoError(t, err)
+	stored := trackingConsentOf(t, link)
+	assert.Equal(t, trackingconsent.Granted, stored)
+}
+
+// trackingConsentOf is the Engagement tracking consent recorded for the address of the link.
+func trackingConsentOf(t *testing.T, link recentLink) trackingconsent.State {
 	t.Helper()
-	return env.DB.Scoped(msg.WorkspaceID).EngagementTrackingConsent().Query().
-		Where(engagementtrackingconsent.Destination(msg.Destination)).OnlyX(t.Context()).State
+	return link.env.DB.Scoped(link.target.WorkspaceID).EngagementTrackingConsent().Query().
+		Where(engagementtrackingconsent.Destination(link.target.Destination)).OnlyX(t.Context()).State
 }

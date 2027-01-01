@@ -66,15 +66,6 @@ func unscheduleAs(t *testing.T, env *testhelper.TestEnv, actor events.Actor, id 
 	require.NoError(t, err)
 }
 
-// reviewOf reads the review of the Acme Broadcast id through /ui, as its Owner.
-func reviewOf(t *testing.T, env *testhelper.TestEnv, id int64) *siteapi.SiteBroadcastReview {
-	t.Helper()
-	r, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteBroadcastsReview(t.Context(),
-		siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(id)})
-	require.NoError(t, err)
-	return r
-}
-
 // shown is an author as a review shows it, without its moments and token id.
 type shown struct {
 	Kind       siteapi.AuthorKind

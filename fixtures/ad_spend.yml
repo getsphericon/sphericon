@@ -335,69 +335,6 @@
   written_xid: '10'
 # {{end}}
 # {{end}}
-# What a Warehouse feed carries of the campaigns (ADR 0417): a file's row and an entry by hand of Initech (3), and
-# spend of Adstock's "Brand" by its name alone, which two campaigns have.
-# {{if dataset . "warehouse-feed-campaigns"}}
-- id: 4398001 # fixture: AdSpendFeedFile
-  origin: file
-  account_id: ''
-  campaign_id: '17'
-  campaign_name: 'Brand'
-  day: '2026-03-01'
-  currency: USD
-  spend: '10.55'
-  clicks: 5
-  workspace_id: 3
-  created_at: '2026-03-04 00:00:00'
-  updated_at: '2026-03-04 00:00:00'
-- id: 4398002
-  origin: manual
-  account_id: ''
-  campaign_id: ''
-  campaign_name: 'Spring sale'
-  day: '2026-03-01'
-  currency: USD
-  spend: '11.11'
-  ad_spend_entry_id: 4398001
-  workspace_id: 3
-  created_at: '2026-03-04 00:00:00'
-  updated_at: '2026-03-04 00:00:00'
-- id: 4398003
-  origin: manual
-  account_id: ''
-  campaign_id: ''
-  campaign_name: 'Spring sale'
-  day: '2026-03-02'
-  currency: USD
-  spend: '11.11'
-  ad_spend_entry_id: 4398001
-  workspace_id: 3
-  created_at: '2026-03-04 00:00:00'
-  updated_at: '2026-03-04 00:00:00'
-- id: 4398004
-  origin: manual
-  account_id: ''
-  campaign_id: ''
-  campaign_name: 'Spring sale'
-  day: '2026-03-03'
-  currency: USD
-  spend: '11.11'
-  ad_spend_entry_id: 4398001
-  workspace_id: 3
-  created_at: '2026-03-04 00:00:00'
-  updated_at: '2026-03-04 00:00:00'
-- id: 4398005
-  origin: file
-  account_id: ''
-  campaign_id: ''
-  campaign_name: 'Brand'
-  day: '2026-06-04'
-  currency: USD
-  spend: '7'
-  workspace_id: 439700
-  created_at: '2026-03-04 00:00:00'
-  updated_at: '2026-03-04 00:00:00'
-# {{end}}
 # Takings Ad Week.
 - id: 4100000
   origin: file
@@ -410,3 +347,632 @@
   workspace_id: 4100000
   created_at: '2026-06-05 12:00:00'
   updated_at: '2026-06-05 12:00:00'
+# Adbook: the days of its entries (ad_spend_entries.yml).
+- id: 4200100 # fixture: AdSpendAdbookSpringFirst
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Spring sale
+  day: '2026-03-01'
+  currency: USD
+  spend: '33.34'
+  ad_spend_entry_id: 4200100
+  workspace_id: 4200100
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+- id: 4200101 # fixture: AdSpendAdbookSpringSecond
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Spring sale
+  day: '2026-03-02'
+  currency: USD
+  spend: '33.33'
+  ad_spend_entry_id: 4200100
+  workspace_id: 4200100
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+- id: 4200102 # fixture: AdSpendAdbookSpringThird
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Spring sale
+  day: '2026-03-03'
+  currency: USD
+  spend: '33.33'
+  ad_spend_entry_id: 4200100
+  workspace_id: 4200100
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+- id: 4200103 # fixture: AdSpendAdbookLaterFirst
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Spring sale
+  day: '2026-03-04'
+  currency: USD
+  spend: '10'
+  ad_spend_entry_id: 4200101
+  workspace_id: 4200100
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+- id: 4200104 # fixture: AdSpendAdbookLaterSecond
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Spring sale
+  day: '2026-03-05'
+  currency: USD
+  spend: '10'
+  ad_spend_entry_id: 4200101
+  workspace_id: 4200100
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+- id: 4200105 # fixture: AdSpendAdbookBrand
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-03-03'
+  currency: USD
+  spend: '7'
+  ad_spend_entry_id: 4200102
+  workspace_id: 4200100
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+# Adfiles: two days of a campaign with its id.
+- id: 4200200 # fixture: AdSpendAdfilesFirst
+  origin: file
+  account_id: ''
+  campaign_id: '17'
+  campaign_name: Brand
+  day: '2026-03-01'
+  currency: USD
+  spend: '10'
+  clicks: 5
+  workspace_id: 4200200
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+- id: 4200201 # fixture: AdSpendAdfilesSecond
+  origin: file
+  account_id: ''
+  campaign_id: '17'
+  campaign_name: Brand
+  day: '2026-03-02'
+  currency: USD
+  spend: '11'
+  clicks: 6
+  workspace_id: 4200200
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+# Adnames: two days of a campaign by its name alone.
+- id: 4200300 # fixture: AdSpendAdnamesFirst
+  origin: file
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-03-01'
+  currency: USD
+  spend: '10'
+  workspace_id: 4200300
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+- id: 4200301 # fixture: AdSpendAdnamesSecond
+  origin: file
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-03-02'
+  currency: USD
+  spend: '11'
+  workspace_id: 4200300
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+# Adplaces: a day of one campaign in each place, and another campaign of the account.
+- id: 4200400
+  origin: file
+  account_id: ''
+  campaign_id: '17'
+  campaign_name: Brand
+  day: '2026-03-01'
+  currency: USD
+  spend: '1'
+  workspace_id: 4200400
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+- id: 4200401
+  origin: file
+  account_id: 'act_1'
+  campaign_id: '17'
+  campaign_name: Brand
+  day: '2026-03-01'
+  currency: USD
+  spend: '1'
+  workspace_id: 4200400
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+- id: 4200402
+  origin: file
+  account_id: 'act_1'
+  campaign_id: '18'
+  campaign_name: Search
+  day: '2026-03-01'
+  currency: USD
+  spend: '1'
+  workspace_id: 4200400
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+- id: 4200403
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-03-01'
+  currency: USD
+  spend: '5'
+  ad_spend_entry_id: 4200400
+  workspace_id: 4200400
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+- id: 4200404
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-03-02'
+  currency: USD
+  spend: '5'
+  ad_spend_entry_id: 4200400
+  workspace_id: 4200400
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+# Adspend: what the readings brought, and what people gave for the campaigns Spring, Summer, Autumn and Abroad.
+- id: 4201000
+  origin: connection
+  account_id: adspend-following
+  campaign_id: '101'
+  campaign_name: Campaign 101
+  day: '{{dateOffset -80}}'
+  currency: USD
+  spend: '5'
+  clicks: 3
+  connection_id: 4201002
+  read_at: '{{daysAgo 1}}'
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201001
+  origin: connection
+  account_id: adspend-following
+  campaign_id: '101'
+  campaign_name: Campaign 101
+  day: '{{dateOffset -10}}'
+  currency: USD
+  spend: '7.25'
+  clicks: 3
+  connection_id: 4201002
+  read_at: '{{daysAgo 1}}'
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201002
+  origin: connection
+  account_id: adspend-halfway
+  campaign_id: '400'
+  campaign_name: Campaign 400
+  day: '{{dateOffset -80}}'
+  currency: USD
+  spend: '9'
+  clicks: 3
+  connection_id: 4201003
+  read_at: '{{daysAgo 1}}'
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201003
+  origin: connection
+  account_id: adspend-halfway
+  campaign_id: '401'
+  campaign_name: Campaign 401
+  day: '{{dateOffset -5}}'
+  currency: USD
+  spend: '1'
+  clicks: 3
+  connection_id: 4201003
+  read_at: '{{daysAgo 1}}'
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201004
+  origin: connection
+  account_id: adspend-halfway
+  campaign_id: '404'
+  campaign_name: Campaign 404
+  day: '{{dateOffset -5}}'
+  currency: USD
+  spend: '4'
+  clicks: 3
+  connection_id: 4201003
+  read_at: '{{daysAgo 1}}'
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201005
+  origin: connection
+  account_id: adspend-halfway
+  campaign_id: '402'
+  campaign_name: Campaign 402
+  day: '{{dateOffset -5}}'
+  currency: USD
+  spend: '2'
+  clicks: 3
+  connection_id: 4201003
+  read_at: '{{hoursAgo 1}}'
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201006
+  origin: connection
+  account_id: adspend-halfway
+  campaign_id: '403'
+  campaign_name: Campaign 403
+  day: '{{dateOffset -5}}'
+  currency: USD
+  spend: '3'
+  clicks: 3
+  connection_id: 4201003
+  read_at: '{{hoursAgo 1}}'
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201007
+  origin: connection
+  account_id: adspend-again
+  campaign_id: '501'
+  campaign_name: Campaign 501
+  day: '{{dateOffset -3}}'
+  currency: USD
+  spend: '1'
+  clicks: 3
+  connection_id: 4201014
+  read_at: '{{daysAgo 1}}'
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201008
+  origin: api
+  account_id: ''
+  campaign_id: '301'
+  campaign_name: Spring
+  day: '{{dateOffset -2}}'
+  currency: USD
+  spend: '7'
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201009
+  origin: file
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Summer
+  day: '{{dateOffset -2}}'
+  currency: USD
+  spend: '6'
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201010
+  origin: file
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Winter
+  day: '{{dateOffset -2}}'
+  currency: USD
+  spend: '6'
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201011
+  origin: file
+  account_id: act-2
+  campaign_id: ''
+  campaign_name: Abroad
+  day: '{{dateOffset -2}}'
+  currency: USD
+  spend: '6'
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201012
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Autumn
+  day: '{{dateOffset -5}}'
+  currency: USD
+  spend: '5'
+  ad_spend_entry_id: 4201000
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201013
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Autumn
+  day: '{{dateOffset -4}}'
+  currency: USD
+  spend: '5'
+  ad_spend_entry_id: 4201000
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201014
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Autumn
+  day: '{{dateOffset -3}}'
+  currency: USD
+  spend: '5'
+  ad_spend_entry_id: 4201000
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4201015
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Own
+  day: '{{dateOffset -5}}'
+  currency: USD
+  spend: '5'
+  ad_spend_entry_id: 4201001
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# Feedlab: a day whose figure was corrected and one that did not change.
+- id: 4202001 # fixture: AdSpendFeedlabCorrected
+  origin: file
+  account_id: ''
+  campaign_id: '17'
+  campaign_name: Brand
+  day: '2026-03-01'
+  currency: USD
+  spend: '20.25'
+  clicks: 5
+  workspace_id: 4202000
+  written_xid: '200'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202002 # fixture: AdSpendFeedlabOld
+  origin: file
+  account_id: ''
+  campaign_id: '17'
+  campaign_name: Brand
+  day: '2026-03-02'
+  currency: USD
+  spend: '7.5'
+  clicks: 5
+  workspace_id: 4202000
+  written_xid: '100'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Feedspend: the name of "Spring sale" is that of one campaign, and "Brand" that of two.
+- id: 4202030
+  origin: file
+  account_id: ''
+  campaign_id: '1001'
+  campaign_name: Spring sale
+  day: '2026-06-01'
+  currency: USD
+  spend: '300'
+  workspace_id: 4202030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202031
+  origin: api
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Spring sale
+  day: '2026-06-02'
+  currency: USD
+  spend: '100'
+  workspace_id: 4202030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202032
+  origin: file
+  account_id: ''
+  campaign_id: '2001'
+  campaign_name: Brand
+  day: '2026-06-03'
+  currency: USD
+  spend: '10'
+  workspace_id: 4202030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202033
+  origin: file
+  account_id: ''
+  campaign_id: '2002'
+  campaign_name: Brand
+  day: '2026-06-04'
+  currency: USD
+  spend: '20'
+  workspace_id: 4202030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202034
+  origin: api
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-06-05'
+  currency: USD
+  spend: '7'
+  workspace_id: 4202030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202035
+  origin: api
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Newsletter ads
+  day: '2026-06-06'
+  currency: EUR
+  spend: '20'
+  workspace_id: 4202030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202036
+  origin: api
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Newsletter ads
+  day: '2026-06-07'
+  currency: USD
+  spend: '30'
+  workspace_id: 4202030
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adundo: rows of each load, and on the day that both files gave also one of an entry and one of the API; the row of
+# February is of a file from before the loads were kept.
+- id: 4202100 # fixture: AdSpendAdundoEarlier
+  origin: file
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-03-01'
+  currency: USD
+  spend: '10'
+  ad_spend_load_id: 4202100
+  workspace_id: 4202100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202101
+  origin: file
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-03-02'
+  currency: USD
+  spend: '21'
+  ad_spend_load_id: 4202101
+  replaced_earlier: true
+  workspace_id: 4202100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202102
+  origin: file
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-03-03'
+  currency: USD
+  spend: '30'
+  ad_spend_load_id: 4202101
+  workspace_id: 4202100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202103
+  origin: manual
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-03-02'
+  currency: USD
+  spend: '1'
+  ad_spend_entry_id: 4202100
+  workspace_id: 4202100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202104
+  origin: api
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-03-02'
+  currency: USD
+  spend: '2'
+  workspace_id: 4202100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202105
+  origin: file
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-02-01'
+  currency: USD
+  spend: '3'
+  workspace_id: 4202100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202106
+  origin: file
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-03-04'
+  currency: USD
+  spend: '4'
+  ad_spend_load_id: 4202103
+  workspace_id: 4202100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202107
+  origin: file
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-03-05'
+  currency: USD
+  spend: '5'
+  ad_spend_load_id: 4202104
+  workspace_id: 4202100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Adwhole: 1001 campaigns of one file.
+# {{range $i := seq 4205000 4206000}}
+- id: '{{$i}}'
+  origin: file
+  account_id: ''
+  campaign_id: '{{$i}}'
+  campaign_name: 'Campaign {{$i}}'
+  day: '2026-03-01'
+  currency: USD
+  spend: '1'
+  ad_spend_load_id: 4202110
+  workspace_id: 4202110
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}
+# Feedundone: a day that another file gave.
+- id: 4202120 # fixture: AdSpendFeedundoneKept
+  origin: file
+  account_id: ''
+  campaign_id: ''
+  campaign_name: Brand
+  day: '2026-03-02'
+  currency: USD
+  spend: '7.5'
+  workspace_id: 4202120
+  written_xid: '100'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Read from the ad account that the Moved reading had before.
+- id: 4750000 # fixture: AdSpendAdspendOfTheAccountBefore
+  origin: connection
+  account_id: another-advertiser
+  campaign_id: '900'
+  campaign_name: Campaign 900
+  day: '{{dateOffset -80}}'
+  currency: USD
+  spend: '9'
+  clicks: 3
+  connection_id: 4201013
+  read_at: '{{daysAgo 1}}'
+  workspace_id: 4201000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

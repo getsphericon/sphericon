@@ -182,45 +182,17 @@
   campaign_name: 'Newsletter ads'
   created_at: '2026-06-10 15:00:00'
   updated_at: '2026-06-10 15:00:00'
-# The Sources of the visits of the Warehouse feed's dataset (events.yml).
-# {{if dataset . "warehouse-feed-campaigns"}}
-- id: 4398001
-  workspace_id: 3
-  contact_id: 300
+- id: 4202001
+  workspace_id: 4202000
+  contact_id: 4202001
   position: first
-  kind: email
+  kind: direct
   occurred_at: '2026-02-01 00:00:00'
-  utm_source: crm
-  utm_medium: email
-  utm_content: 'erin@initech.test'
-  created_at: '2026-02-01 00:00:00'
-  updated_at: '2026-02-01 00:00:00'
-- id: 4398002
-  workspace_id: 3
-  contact_id: 300
-  position: last
-  kind: email
-  occurred_at: '2026-02-01 00:00:00'
-  utm_source: crm
-  utm_medium: email
-  utm_content: 'erin@initech.test'
-  created_at: '2026-02-01 00:00:00'
-  updated_at: '2026-02-01 00:00:00'
-- id: 4398003
-  workspace_id: 3
-  contact_id: 301
-  position: first
-  kind: paid_search
-  occurred_at: '2026-02-02 00:00:00'
-  campaign_id: '120'
-  campaign_name: Spring
-  utm_source: google
-  utm_medium: cpc
-  created_at: '2026-02-02 00:00:00'
-  updated_at: '2026-02-02 00:00:00'
-- id: 4398004
-  workspace_id: 3
-  contact_id: 301
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202002
+  workspace_id: 4202000
+  contact_id: 4202001
   position: last
   kind: paid_search
   occurred_at: '2026-02-02 00:00:00'
@@ -228,31 +200,8 @@
   campaign_name: Spring
   utm_source: google
   utm_medium: cpc
-  created_at: '2026-02-02 00:00:00'
-  updated_at: '2026-02-02 00:00:00'
-- id: 4398005
-  workspace_id: 3
-  contact_id: 302
-  position: first
-  kind: email
-  occurred_at: '2026-02-03 00:00:00'
-  utm_source: crm
-  utm_medium: email
-  utm_content: 'rita.before@initech.test'
-  created_at: '2026-02-03 00:00:00'
-  updated_at: '2026-02-03 00:00:00'
-- id: 4398006
-  workspace_id: 3
-  contact_id: 302
-  position: last
-  kind: email
-  occurred_at: '2026-02-03 00:00:00'
-  utm_source: crm
-  utm_medium: email
-  utm_content: 'rita.before@initech.test'
-  created_at: '2026-02-03 00:00:00'
-  updated_at: '2026-02-03 00:00:00'
-# {{end}}
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # Takings Ad Week: the first Sources of its buyers.
 - id: 4100000
   workspace_id: 4100000

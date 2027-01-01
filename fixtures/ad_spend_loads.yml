@@ -20,3 +20,40 @@
   workspace_id: 985000
   created_at: '{{daysAgo 45}}'
   updated_at: '{{daysAgo 45}}'
+# Adundo: a load by what is left of it.
+- id: 4202100 # fixture: AdSpendLoadAdundoEarlier
+  membership_id: 4202100
+  row_count: 2
+  workspace_id: 4202100
+  created_at: '2026-03-02 00:00:00'
+  updated_at: '2026-03-02 00:00:00'
+- id: 4202101 # fixture: AdSpendLoadAdundoLater
+  membership_id: 4202100
+  row_count: 2
+  workspace_id: 4202100
+  created_at: '2026-03-03 00:00:00'
+  updated_at: '2026-03-03 00:00:00'
+- id: 4202102 # fixture: AdSpendLoadAdundoTakenOver
+  membership_id: 4202100
+  row_count: 1
+  workspace_id: 4202100
+  created_at: '2026-03-04 00:00:00'
+  updated_at: '2026-03-04 00:00:00'
+- id: 4202103 # fixture: AdSpendLoadAdundoDeactivated
+  membership_id: 4202102
+  row_count: 1
+  workspace_id: 4202100
+  created_at: '2026-03-05 00:00:00'
+  updated_at: '2026-03-05 00:00:00'
+- id: 4202104 # fixture: AdSpendLoadAdundoOrphan
+  row_count: 1
+  workspace_id: 4202100
+  created_at: '2026-03-06 00:00:00'
+  updated_at: '2026-03-06 00:00:00'
+# Adwhole: all 1001 rows are still of the load.
+- id: 4202110 # fixture: AdSpendLoadAdwhole
+  membership_id: 4202110
+  row_count: 1001
+  workspace_id: 4202110
+  created_at: '2026-03-02 00:00:00'
+  updated_at: '2026-03-02 00:00:00'

@@ -4046,3 +4046,70 @@
   api_version: "RAW='2026-12-10'"
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TrackOff: the token of its API client (contacts:read), which reads that the Workspace does not track by default.
+- id: 944040 # key: [995000, "", 0, "", ["contacts:read"]]
+  name: 'scoped contacts:read'
+  prefix: sc0000944040
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000944040"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 995000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 944041 # key: [4400500, "", 0, "", ["emails:send"]]
+  name: 'scoped emails:send'
+  prefix: sc0000944041
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000944041"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 4400500
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 944042 # key: [4400501, "", 0, "", ["emails:send"]]
+  name: 'scoped emails:send'
+  prefix: sc0000944042
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000944042"}}'
+  scopes: '["emails:send"]'
+  workspace_id: 4400501
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 944043 # key: [4400200, "", 0, "", ["contacts:read"]]
+  name: 'scoped contacts:read'
+  prefix: sc0000944043
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000944043"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 4400200
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# key: [4200500, "", 0, "", ["integrations:read"]]
+- id: 942000
+  name: 'scoped integrations:read'
+  prefix: 'sc0000942000'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000942000"}}'
+  scopes: '["integrations:read"]'
+  workspace_id: 4200500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [4200500, "", 0, "", ["integrations:write"]]
+- id: 942001
+  name: 'scoped integrations:write'
+  prefix: 'sc0000942001'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000942001"}}'
+  scopes: '["integrations:write"]'
+  workspace_id: 4200500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"
+# key: [61, "", 0, "", ["events:write"]]
+- id: 942002
+  name: 'scoped events:write'
+  prefix: 'sc0000942002'
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000942002"}}'
+  scopes: '["events:write"]'
+  workspace_id: 61
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  api_version: "RAW='2026-12-10'"

@@ -1431,3 +1431,23 @@
   workspace_id: 4100003
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+- id: 4202001
+  order_id: 4202001
+  currency: USD
+  kind: completed
+  change: '1234567890123.45'
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 4202000
+  written_xid: '100'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4202002
+  order_id: 4202001
+  currency: USD
+  kind: refunded
+  change: '-10.05'
+  occurred_at: '{{daysAgo 3}}'
+  workspace_id: 4202000
+  written_xid: '200'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

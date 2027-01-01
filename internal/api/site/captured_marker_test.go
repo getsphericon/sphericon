@@ -1,16 +1,16 @@
 package site_test
 
 import (
-	"net/http"
 	"testing"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -18,69 +18,76 @@ import (
 // A send through a Test inbox says "captured, not delivered" wherever it is read, and a send through
 // any other Integration does not.
 
-func TestATransactionalSendThroughTheTestInboxIsMarkedCapturedAndAnotherIsNot(t *testing.T) {
+// Globex's Automation email was captured, and its other messages were sent any other way.
+func TestSiteMessagesListMarksTheCapturedOnes(t *testing.T) {
 	env := testhelper.Setup(t)
-	jane := env.SiteActor(t, fixtures.InboxFirstOwnerEmail)
-	kept, err := sendInboxFirstTransactional(t, env, "ada@example.com")
-	require.NoError(t, err)
-	// test writes: with the Test inbox no longer the default the second message has no route.
-	_, err = jane.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{IsDefault: siteapi.NewOptBool(false)},
-		siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InboxFirstID), IntegrationID: idStr(fixtures.IntegrationInboxFirstInboxID)})
-	require.NoError(t, err)
-	_, err = sendInboxFirstTransactional(t, env, "held@example.com")
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteMessagesListParams{WorkspaceID: eid(fixtures.GlobexID), Search: siteapi.NewOptString("@globex.test")}
 
-	page, err := jane.SiteMessagesList(t.Context(), siteapi.SiteMessagesListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InboxFirstID)})
-	require.NoError(t, err)
+	messages, err := jane.SiteMessagesList(t.Context(), params)
 
-	captured := lo.SliceToMap(page.Items, func(item siteapi.SiteMessageResource) (int64, bool) {
-		return testhelper.Key(item.ID), item.Captured
-	})
-	assert.True(t, captured[testhelper.Key(kept.ID)])
-	capturedIDs := lo.FilterMap(page.Items, func(item siteapi.SiteMessageResource, _ int) (int64, bool) {
-		return testhelper.Key(item.ID), item.Captured
-	})
-	assert.Equal(t, []int64{testhelper.Key(kept.ID)}, capturedIDs, "a message sent any other way is not captured")
-	sent := env.QueuedOne(t, systemevent.MessageSent, map[string]any{"outboundMessageId": kept.ID})
-	assert.Equal(t, true, sent.Data["captured"], "Activity says so too")
-	delivered := env.QueuedOne(t, systemevent.MessageDelivered, map[string]any{"outboundMessageId": kept.ID})
+	require.NoError(t, err)
+	captured := lo.SliceToMap(messages.Items, func(item siteapi.SiteMessageResource) (siteapi.EntityID, bool) { return item.ID, item.Captured })
+	assert.Equal(t, map[siteapi.EntityID]bool{
+		eid(fixtures.OutboundMessageGlobexID):                   false,
+		eid(fixtures.OutboundMessageGlobexUsageID):              false,
+		eid(fixtures.OutboundMessageGlobexAutomationCapturedID): true,
+	}, captured)
+}
+
+// Activity says so too, of the send and of the delivery a Test inbox reports at once.
+func TestATransactionalSendThroughTheTestInboxIsMarkedCapturedInActivity(t *testing.T) {
+	env := testhelper.Setup(t)
+	server := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.InboxFirstID, apitokens.ScopeEmailsSend))
+	form := &externalapi.SendTransactionalEmailInput{
+		TemplateID: testhelper.EID[externalapi.EntityID](fixtures.TemplateInboxFirstID), Destination: "ada@example.com",
+	}
+
+	// test writes: the Transactional send is the operation under test
+	message, err := server.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
+
+	require.NoError(t, err)
+	sent := env.QueuedOne(t, systemevent.MessageSent, map[string]any{"outboundMessageId": message.ID})
+	assert.Equal(t, true, sent.Data["captured"])
+	delivered := env.QueuedOne(t, systemevent.MessageDelivered, map[string]any{"outboundMessageId": message.ID})
 	assert.Equal(t, true, delivered.Data["captured"])
 }
 
+// Captured messages are stamped delivered, so the report tells them apart.
 func TestTheBroadcastReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {
 	env := testhelper.Setup(t)
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	_, err := jane.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, testhelper.Key(idStr(fixtures.BroadcastGlobexPinnedInboxID))))}, siteapi.SiteBroadcastsSendParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BroadcastID: idStr(fixtures.BroadcastGlobexPinnedInboxID),
-	})
+	quinn := env.SiteActor(t, fixtures.QuillOwnerQuinnEmail)
+	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: eid(fixtures.QuillID), BroadcastID: eid(fixtures.BroadcastQuillCapturedID)}
+
+	broadcast, err := quinn.SiteEmailBroadcastsGet(t.Context(), params)
+
 	require.NoError(t, err)
+	assert.Equal(t, int32(1), broadcast.Stats.SentCount)
+	assert.Equal(t, int32(1), broadcast.Stats.CapturedCount)
+	assert.Equal(t, int32(1), broadcast.Stats.DeliveredCount)
+}
 
-	env.DeliverQueuedBroadcasts(t)
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
+// A captured Broadcast is no first send: it completes no setup checklist.
+func TestTheSetupChecklistDoesNotCountACapturedBroadcast(t *testing.T) {
+	env := testhelper.Setup(t)
+	quinn := env.SiteActor(t, fixtures.QuillOwnerQuinnEmail)
+	params := siteapi.SiteSetupChecklistGetParams{WorkspaceID: eid(fixtures.QuillID)}
 
-	got, err := jane.SiteEmailBroadcastsGet(t.Context(), siteapi.SiteEmailBroadcastsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BroadcastID: idStr(fixtures.BroadcastGlobexPinnedInboxID),
-	})
+	checklist, err := quinn.SiteSetupChecklistGet(t.Context(), params)
+
 	require.NoError(t, err)
-
-	stats := got.Stats
-	assert.Equal(t, int32(1), stats.SentCount)
-	assert.Equal(t, int32(1), stats.CapturedCount)
-	assert.Equal(t, int32(1), stats.DeliveredCount, "captured messages are stamped delivered, so the report tells them apart")
-	checklist := readSetupChecklist(t, jane, idStr(fixtures.GlobexID))
 	assert.True(t, checklist.CompletedAt.Null)
 }
 
 func TestTheAutomationReportCountsTheMessagesCapturedInATestInbox(t *testing.T) {
 	env := testhelper.Setup(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteAutomationReportsGetParams{WorkspaceID: eid(fixtures.GlobexID), AutomationID: eid(fixtures.AutomationGlobexID)}
 
-	out, err := jane.SiteAutomationReportsGet(t.Context(), siteapi.SiteAutomationReportsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), AutomationID: testhelper.EID[siteapi.EntityID](fixtures.AutomationGlobexID),
-	})
+	report, err := jane.SiteAutomationReportsGet(t.Context(), params)
+
 	require.NoError(t, err)
-
-	email := channelReportFigures(t, out, siteapi.AutomationEmailFiguresAutomationChannelFiguresSum).AutomationEmailFigures
+	email := channelReportFigures(t, report, siteapi.AutomationEmailFiguresAutomationChannelFiguresSum).AutomationEmailFigures
 	assert.Equal(t, int32(1), email.Captured)
-	assert.Zero(t, email.Delivered)
+	assert.Equal(t, int32(0), email.Delivered)
 }

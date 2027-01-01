@@ -19,3 +19,158 @@
   next_read_at: '2099-01-01 00:00:00'
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+# Adspend: a reading in each state, each turned on ten days ago but the new ones (ad_spend_readings_test.go).
+- id: 4201001 # fixture: AdSpendReadingAdspendNew
+  workspace_id: 4201000
+  connection_id: 4201001
+  next_read_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4201002 # fixture: AdSpendReadingAdspendFollowing
+  workspace_id: 4201000
+  connection_id: 4201002
+  account_id: adspend-following
+  next_read_at: '{{hoursAgo 1}}'
+  read_until: '{{dateOffset 0}}'
+  last_read_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4201003 # fixture: AdSpendReadingAdspendHalfway
+  workspace_id: 4201000
+  connection_id: 4201003
+  account_id: adspend-halfway
+  next_read_at: '{{hoursAgo 1}}'
+  read_until: '{{dateOffset 0}}'
+  last_read_at: '{{daysAgo 1}}'
+  checkpoint: '{{dateOffset -5}} 403'
+  read_started_at: '{{hoursAgo 1}}'
+  first_day: '{{dateOffset -30}}'
+  last_day: '{{dateOffset 0}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4201004 # fixture: AdSpendReadingAdspendResting
+  workspace_id: 4201000
+  connection_id: 4201004
+  account_id: adspend-resting
+  next_read_at: '{{hoursAhead 20}}'
+  read_until: '{{dateOffset 0}}'
+  last_read_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4201005 # fixture: AdSpendReadingAdspendDenied
+  workspace_id: 4201000
+  connection_id: 4201005
+  account_id: adspend-denied
+  next_read_at: '{{hoursAhead 20}}'
+  read_until: '{{dateOffset 0}}'
+  last_read_at: '{{daysAgo 1}}'
+  error_code: permission_denied
+  failing_since: '{{hoursAgo 1}}'
+  failures: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4201006 # fixture: AdSpendReadingAdspendShaky
+  workspace_id: 4201000
+  connection_id: 4201006
+  account_id: adspend-shaky
+  next_read_at: '{{hoursAgo 1}}'
+  read_until: '{{dateOffset 0}}'
+  last_read_at: '{{daysAgo 1}}'
+  error_code: service_unavailable
+  failing_since: '{{hoursAgo 1}}'
+  failures: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4201007 # fixture: AdSpendReadingAdspendAway
+  workspace_id: 4201000
+  connection_id: 4201007
+  account_id: adspend-away
+  next_read_at: '{{hoursAgo 1}}'
+  read_until: '{{dateOffset 0}}'
+  last_read_at: '{{daysAgo 1}}'
+  error_code: service_unavailable
+  failing_since: '{{hoursAgo 4}}'
+  failures: 6
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4201008 # fixture: AdSpendReadingAdspendPutOff
+  workspace_id: 4201000
+  connection_id: 4201008
+  account_id: adspend-putoff
+  next_read_at: '{{hoursAgo 1}}'
+  read_until: '{{dateOffset -4}}'
+  last_read_at: '{{daysAgo 4}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4201009 # fixture: AdSpendReadingAdspendWaiting
+  workspace_id: 4201000
+  connection_id: 4201009
+  account_id: adspend-waiting
+  next_read_at: '{{hoursAgo 1}}'
+  checkpoint: '{{dateOffset -5}} 603'
+  read_started_at: '{{hoursAgo 1}}'
+  first_day: '{{dateOffset -89}}'
+  last_day: '{{dateOffset 0}}'
+  overlap_choices: '[{"origin":"api","account_id":"","choice":"add"}]'
+  overlap: '[{"origin":"file","account_id":"act-2","campaigns":["Abroad"],"more_campaigns":0},{"origin":"manual","account_id":"","campaigns":["Autumn"],"more_campaigns":0}]'
+  overlap_found_at: '{{hoursAgo 1}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4201010 # fixture: AdSpendReadingAdspendPaused
+  workspace_id: 4201000
+  connection_id: 4201010
+  account_id: adspend-paused
+  next_read_at: '{{hoursAgo 1}}'
+  read_until: '{{dateOffset 0}}'
+  last_read_at: '{{daysAgo 1}}'
+  error_code: permission_denied
+  failing_since: '{{hoursAgo 4}}'
+  failures: 1
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4201011 # fixture: AdSpendReadingAdspendReplaces
+  workspace_id: 4201000
+  connection_id: 4201011
+  account_id: adspend-replaces
+  next_read_at: '{{hoursAgo 1}}'
+  read_until: '{{dateOffset 0}}'
+  last_read_at: '{{daysAgo 1}}'
+  overlap_choices: '[{"origin":"api","account_id":"","choice":"replace"},{"origin":"file","account_id":"","choice":"replace"},{"origin":"manual","account_id":"","choice":"replace"}]'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4201012 # fixture: AdSpendReadingAdspendAdds
+  workspace_id: 4201000
+  connection_id: 4201012
+  account_id: adspend-adds
+  next_read_at: '{{hoursAgo 1}}'
+  read_until: '{{dateOffset 0}}'
+  last_read_at: '{{daysAgo 1}}'
+  overlap_choices: '[{"origin":"api","account_id":"","choice":"add"},{"origin":"file","account_id":"","choice":"add"},{"origin":"manual","account_id":"","choice":"add"}]'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4201013 # fixture: AdSpendReadingAdspendMoved
+  workspace_id: 4201000
+  connection_id: 4201013
+  account_id: another-advertiser
+  next_read_at: '{{hoursAgo 1}}'
+  read_until: '{{dateOffset 0}}'
+  last_read_at: '{{daysAgo 1}}'
+  overlap_choices: '[{"origin":"api","account_id":"","choice":"replace"},{"origin":"file","account_id":"","choice":"replace"},{"origin":"manual","account_id":"","choice":"replace"}]'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4201015 # fixture: AdSpendReadingAdspendAgain
+  workspace_id: 4201000
+  connection_id: 4201015
+  next_read_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4750000 # fixture: AdSpendReadingAdspendMixed
+  workspace_id: 4201000
+  connection_id: 4750000
+  account_id: adspend-mixed
+  next_read_at: '{{hoursAgo 1}}'
+  read_until: '{{dateOffset 0}}'
+  last_read_at: '{{daysAgo 1}}'
+  overlap_choices: '[{"origin":"api","account_id":"","choice":"replace"},{"origin":"file","account_id":"","choice":"add"},{"origin":"manual","account_id":"","choice":"replace"}]'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'

@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -17,11 +18,13 @@ import (
 // Telegram's HTML.
 func TestSiteTelegramPreviewRendersTheTextForASampleContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-
-	preview, err := c.SiteTelegramPreviewCreate(t.Context(), &siteapi.SitePreviewTelegramInput{
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteTelegramPreviewCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePreviewTelegramInput{
 		Text: `<b>Hi {{ first_name | upcase }}</b>{% if country == "Germany" %} in Berlin{% else %} abroad{% endif %}{{ nope }}! {{ "a<b" }}`,
-	}, siteapi.SiteTelegramPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	}
+
+	preview, err := mary.SiteTelegramPreviewCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Equal(t, `<b>Hi ALEX</b> in Berlin! a&lt;b`, preview.Text)
@@ -30,22 +33,24 @@ func TestSiteTelegramPreviewRendersTheTextForASampleContact(t *testing.T) {
 // A text that does not render is refused under `/text`, as a save refuses it.
 func TestSiteTelegramPreviewRefusesATextThatDoesNotRender(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteTelegramPreviewCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePreviewTelegramInput{Text: `Hi {% if %}`}
 
-	_, err := c.SiteTelegramPreviewCreate(t.Context(), &siteapi.SitePreviewTelegramInput{Text: `Hi {% if %}`},
-		siteapi.SiteTelegramPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	_, err := mary.SiteTelegramPreviewCreate(t.Context(), form, params)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "text")
+	assert.Equal(t, []string{"text"}, lo.Keys(refused.Fields))
 }
 
 // Only a Member of the Workspace may preview in it: anyone else finds no such Workspace.
 func TestSiteTelegramPreviewIsForMembersOfTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	outsider := env.SiteActor(t, fixtures.OutsiderOscarEmail)
+	oscar := env.SiteActor(t, fixtures.OutsiderOscarEmail)
+	params := siteapi.SiteTelegramPreviewCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePreviewTelegramInput{Text: "Hello"}
 
-	_, err := outsider.SiteTelegramPreviewCreate(t.Context(), &siteapi.SitePreviewTelegramInput{Text: "Hello"},
-		siteapi.SiteTelegramPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	_, err := oscar.SiteTelegramPreviewCreate(t.Context(), form, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

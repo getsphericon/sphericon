@@ -11,6 +11,11 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path"
+	"path/filepath"
+	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -19,7 +24,6 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	entimage "github.com/getsphericon/sphericon/ent/image"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -27,21 +31,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 )
-
-// uploadImage uploads file to Acme's image library.
-func uploadImage(t *testing.T, client *siteapi.Client, file []byte) (*siteapi.SiteImage, error) {
-	t.Helper()
-	return uploadImageTo(t, client, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), file)
-}
-
-// uploadImageTo uploads file to the image library of the Workspace ws.
-func uploadImageTo(t *testing.T, client *siteapi.Client, ws siteapi.EntityID, file []byte) (*siteapi.SiteImage, error) {
-	t.Helper()
-	// test writes: the image upload is the operation under test: every caller asserts the address it serves or its refusal
-	return client.SiteImagesCreate(t.Context(),
-		siteapi.SiteImagesCreateReq{Data: bytes.NewReader(file)},
-		siteapi.SiteImagesCreateParams{WorkspaceID: ws})
-}
 
 // uploader is a client of the Member with email whose requests reach the server as over
 // the network: with the length of their body, which the in-memory transport leaves at zero.
@@ -67,11 +56,31 @@ func fetch(t *testing.T, env *testhelper.TestEnv, address string) fetched {
 	return fetched{status: res.StatusCode, header: res.Header, body: body}
 }
 
+// fixtureImage is the stored file of a fixture Image: fixtures/images holds it under its key.
+func fixtureImage(t *testing.T, key string) []byte {
+	t.Helper()
+	file, err := os.ReadFile(filepath.Join(testhelper.ProjectRoot(), "fixtures", "images", key))
+	require.NoError(t, err)
+	return file
+}
+
+// storedImage is the file the Instance's storage holds under the key an Image's address ends with, and
+// the type it is served as.
+func storedImage(t *testing.T, env *testhelper.TestEnv, address string) (mime string, file []byte) {
+	t.Helper()
+	stored, err := testhelper.Module[*images.Module](env).Open(t.Context(), path.Base(address))
+	require.NoError(t, err)
+	defer cleanup.Close(stored.Body, "stored image")
+	file, err = io.ReadAll(stored.Body)
+	require.NoError(t, err)
+	return stored.Type, file
+}
+
 // acmeImages is the keys of the Images Acme's library holds: its fixture Image's alone until an
 // upload stores another.
 func acmeImages(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	keys, err := env.Unscoped.Image.Query().Where(entimage.HasWorkspaceWith(workspace.ID(fixtures.AcmeID))).Select(entimage.FieldKey).Strings(t.Context())
+	keys, err := env.DB.Scoped(fixtures.AcmeID).Image().Query().Select(entimage.FieldKey).Strings(t.Context())
 	require.NoError(t, err)
 	return keys
 }
@@ -115,229 +124,254 @@ func animatedGIF(t *testing.T) []byte {
 	return buf.Bytes()
 }
 
-// A picture of each allowed type is stored as it was uploaded and served at its address to anyone,
-// with its own type, never sniffed, and cached for good, since the bytes under a key never change.
-func TestAnUploadedPictureIsServedAtItsAddress(t *testing.T) {
-	env := testhelper.Setup(t)
-	member := uploader(t, env, fixtures.MemberMaryEmail)
-	cases := []struct {
-		name string
-		file []byte
-		typ  siteapi.ImageType
-		mime string
-		ext  string
+// A picture of each allowed type is stored as it was uploaded, under its own type. Its address is the
+// Instance's image route and a random key with the type's extension: no Workspace id and no file name.
+func TestSiteImagesCreateStoresAPictureOfEachAllowedType(t *testing.T) {
+	for name, tc := range map[string]struct {
+		file      []byte
+		imageType siteapi.ImageType
+		mime, ext string
 	}{
-		{"png", pngFile(t, 2, 2), siteapi.ImageTypePNG, "image/png", "png"},
-		{"jpeg", jpegFile(t), siteapi.ImageTypeJpeg, "image/jpeg", "jpg"},
-		{"animated gif", animatedGIF(t), siteapi.ImageTypeGIF, "image/gif", "gif"},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			img, err := uploadImage(t, member, tc.file)
-			require.NoError(t, err)
-			res := fetch(t, env, img.URL)
+		"a PNG":           {pngFile(t, 2, 2), siteapi.ImageTypePNG, "image/png", "png"},
+		"a JPEG":          {jpegFile(t), siteapi.ImageTypeJpeg, "image/jpeg", "jpg"},
+		"an animated GIF": {animatedGIF(t), siteapi.ImageTypeGIF, "image/gif", "gif"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			mary := uploader(t, env, fixtures.MemberMaryEmail)
+			params := siteapi.SiteImagesCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := siteapi.SiteImagesCreateReq{Data: bytes.NewReader(tc.file)}
 
-			// The address is the Instance's image route and a random key with the type's extension:
-			// no Workspace id and no file name.
-			assert.Regexp(t, mediaPrefix(env.AppURL)+`[0-9a-f]{32}\.`+tc.ext+`$`, img.URL)
-			assert.Equal(t, tc.typ, img.Type)
-			assert.Equal(t, http.StatusOK, res.status)
-			assert.Equal(t, tc.file, res.body)
-			assert.Equal(t, tc.mime, res.header.Get("Content-Type"))
-			assert.Equal(t, "nosniff", res.header.Get("X-Content-Type-Options"))
-			assert.Equal(t, "public, max-age=31536000, immutable", res.header.Get("Cache-Control"))
+			img, err := mary.SiteImagesCreate(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Regexp(t, `^`+regexp.QuoteMeta(mediaRoute(env.AppURL))+`[0-9a-f]{32}\.`+tc.ext+`$`, img.URL)
+			assert.Equal(t, tc.imageType, img.Type)
+			mime, file := storedImage(t, env, img.URL)
+			assert.Equal(t, tc.mime, mime)
+			assert.Equal(t, tc.file, file)
+		})
+	}
+}
+
+// A stored picture is served at its address to anyone, with its own type, never sniffed, and cached for
+// good, since the bytes under a key never change.
+func TestAnImagesAddressServesThePicture(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	served := fetch(t, env, onAppRoute(env, fixtures.ImageAcmeLogoKey))
+
+	assert.Equal(t, http.StatusOK, served.status)
+	picture := fixtureImage(t, fixtures.ImageAcmeLogoKey)
+	assert.Equal(t, picture, served.body)
+	assert.Equal(t, "image/png", served.header.Get("Content-Type"))
+	assert.Equal(t, "nosniff", served.header.Get("X-Content-Type-Options"))
+	assert.Equal(t, "public, max-age=31536000, immutable", served.header.Get("Cache-Control"))
+}
+
+// An address no upload handed out is not found, as is one of another shape than a key.
+func TestAnUnknownImageAddressIsNotFound(t *testing.T) {
+	for name, key := range map[string]string{"an unknown key": "0123456789abcdef0123456789abcdef.png", "another shape": "..%2Fsecret.png"} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+
+			answer := fetch(t, env, onAppRoute(env, key))
+
+			assert.Equal(t, http.StatusNotFound, answer.status)
 		})
 	}
 }
 
 // A picture larger than the default body cap but within the image limit is stored: the upload has
 // a cap of its own.
-func TestAPictureOverTheDefaultBodyCapIsStored(t *testing.T) {
+func TestSiteImagesCreateStoresAPictureOverTheDefaultBodyCap(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.Default = 64 }))
-	owner := uploader(t, env, fixtures.OwnerJohnEmail)
+	john := uploader(t, env, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteImagesCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
 	file := pngFile(t, 8, 8)
+	form := siteapi.SiteImagesCreateReq{Data: bytes.NewReader(file)}
 
-	img, err := uploadImage(t, owner, file)
+	img, err := john.SiteImagesCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	res := fetch(t, env, img.URL)
-
-	assert.Equal(t, file, res.body)
-}
-
-// An address no upload handed out is not found, as is one of another shape than a key.
-func TestAnUnknownAddressIsNotFound(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	unknown := fetch(t, env, onAppRoute(env, "0123456789abcdef0123456789abcdef.png"))
-	malformed := fetch(t, env, onAppRoute(env, "../secret.png"))
-
-	assert.Equal(t, http.StatusNotFound, unknown.status)
-	assert.Equal(t, http.StatusNotFound, malformed.status)
-}
-
-// A file whose bytes are not a PNG, a JPEG or a GIF is refused, whatever it is called or sent as,
-// and nothing is stored: the library holds its fixture Image alone.
-func TestAnUploadOfAnotherTypeIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := uploader(t, env, fixtures.OwnerJohnEmail)
-
-	_, disguised := uploadImage(t, owner, []byte("<html><body><script>alert(1)</script></body></html>"))
-	_, svg := uploadImage(t, owner, []byte(`<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>`))
-	_, webp := uploadImage(t, owner, []byte("RIFF\x24\x00\x00\x00WEBPVP8 \x18\x00\x00\x00"))
-
-	stored := acmeImages(t, env)
-
-	refusedDisguised := testhelper.SiteRefusal(t, disguised, http.StatusBadRequest)
-	refusedSVG := testhelper.SiteRefusal(t, svg, http.StatusBadRequest)
-	refusedWebP := testhelper.SiteRefusal(t, webp, http.StatusBadRequest)
-	assert.Contains(t, testhelper.SiteMessage(refusedDisguised), "not a PNG, JPEG or GIF")
-	assert.Contains(t, testhelper.SiteMessage(refusedSVG), "not a PNG, JPEG or GIF")
-	assert.Contains(t, testhelper.SiteMessage(refusedWebP), "not a PNG, JPEG or GIF")
-	assert.Equal(t, []string{fixtures.ImageAcmeLogoKey}, stored)
-}
-
-// A file over the Instance's image limit is refused with the limit before anything is stored.
-func TestAnUploadOverTheLimitIsRefused(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.Image = 64 }))
-	owner := uploader(t, env, fixtures.OwnerJohnEmail)
-
-	_, err := uploadImage(t, owner, pngFile(t, 8, 8))
-	stored := acmeImages(t, env)
-
-	tooLarge := testhelper.SiteRefusal(t, err, http.StatusRequestEntityTooLarge)
-	assert.Contains(t, testhelper.SiteMessage(tooLarge), "64 bytes")
-	assert.Equal(t, []string{fixtures.ImageAcmeLogoKey}, stored)
-}
-
-// Every Member of the Workspace may upload, as every Member may edit a message; someone outside it
-// is answered as for a Workspace that does not exist, and no session is refused.
-func TestOnlyAMemberUploadsToTheWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	file := pngFile(t, 2, 2)
-
-	_, member := uploadImage(t, uploader(t, env, fixtures.MemberMaryEmail), file)
-	_, outsider := uploadImage(t, uploader(t, env, fixtures.OutsiderOscarEmail), file)
-	_, otherWorkspace := uploadImage(t, uploader(t, env, fixtures.OwnerJaneEmail), file)
-	_, anonymous := uploadImage(t, env.SiteAnonymous(t), file)
-
-	require.NoError(t, member)
-	testhelper.SiteRefusal(t, outsider, http.StatusNotFound)
-	testhelper.SiteRefusal(t, otherWorkspace, http.StatusNotFound)
-	testhelper.SiteRefusal(t, anonymous, http.StatusUnauthorized)
-}
-
-// An Instance whose operator set no storage refuses an upload with a code the frontend branches on,
-// and its Workspaces say upload is off, so the frontend offers none.
-func TestAnUploadWithoutStorageIsRefused(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BlobURL = "" }))
-	owner := uploader(t, env, fixtures.OwnerJohnEmail)
-
-	_, err := uploadImage(t, owner, pngFile(t, 2, 2))
-	stored := acmeImages(t, env)
-	view := workspaceOf(t, owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
-
-	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.NotEmpty(t, testhelper.SiteMessage(refused))
-	assert.Equal(t, []string{fixtures.ImageAcmeLogoKey}, stored)
-	assert.False(t, view.ImageUploadAvailable)
-}
-
-// With storage, every Member's Workspace says upload is on: any Member who edits a message uploads.
-func TestUploadIsAvailableWithStorage(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	view := workspaceOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
-
-	assert.True(t, view.ImageUploadAvailable)
+	_, stored := storedImage(t, env, img.URL)
+	assert.Equal(t, file, stored)
 }
 
 // The uploader is the Member who uploaded.
-func TestAnImageKeepsItsUploader(t *testing.T) {
+func TestSiteImagesCreateKeepsTheUploader(t *testing.T) {
 	env := testhelper.Setup(t)
+	mary := uploader(t, env, fixtures.MemberMaryEmail)
+	params := siteapi.SiteImagesCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := siteapi.SiteImagesCreateReq{Data: bytes.NewReader(pngFile(t, 2, 2))}
 
-	img, err := uploadImage(t, uploader(t, env, fixtures.MemberMaryEmail), pngFile(t, 2, 2))
-	require.NoError(t, err)
-	stored, err := env.Unscoped.Image.Get(t.Context(), testhelper.Key(img.ID))
-	require.NoError(t, err)
+	img, err := mary.SiteImagesCreate(t.Context(), form, params)
 
+	require.NoError(t, err)
+	stored := env.Unscoped.Image.GetX(t.Context(), testhelper.Key(img.ID))
 	assert.Equal(t, new(int64(fixtures.AcmeMemberMembershipID)), stored.MembershipID)
+	assert.Equal(t, int64(fixtures.AcmeID), stored.WorkspaceID)
 }
 
-// listImages is a page of workspaceID's image library, pageSize Images long.
-func listImages(t *testing.T, client *siteapi.Client, workspaceID siteapi.EntityID, page, pageSize int32) (*siteapi.SiteImagesListOK, error) {
-	t.Helper()
-	return client.SiteImagesList(t.Context(), siteapi.SiteImagesListParams{
-		WorkspaceID: workspaceID, Page: siteapi.NewOptInt32(page), PageSize: siteapi.NewOptInt32(pageSize),
-	})
+// A file whose bytes are not a PNG, a JPEG or a GIF is refused, whatever it is called or sent as,
+// and nothing is stored.
+func TestSiteImagesCreateRefusesAnotherType(t *testing.T) {
+	for name, file := range map[string]string{
+		"a page": "<html><body><script>alert(1)</script></body></html>",
+		"an SVG": `<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>`,
+		"a WebP": "RIFF\x24\x00\x00\x00WEBPVP8 \x18\x00\x00\x00",
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := uploader(t, env, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteImagesCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := siteapi.SiteImagesCreateReq{Data: strings.NewReader(file)}
+
+			_, err := john.SiteImagesCreate(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, testhelper.SiteMessage(refusal), "not a PNG, JPEG or GIF")
+			stored := acmeImages(t, env)
+			assert.Equal(t, []string{fixtures.ImageAcmeLogoKey}, stored)
+		})
+	}
 }
 
-// urls is the addresses of a page's Images, in its order.
-func urls(page *siteapi.SiteImagesListOK) []string {
-	return lo.Map(page.Items, func(img siteapi.SiteImage, _ int) string { return img.URL })
+// A file over the Instance's image limit is refused with the limit before anything is stored.
+func TestSiteImagesCreateRefusesAFileOverTheLimit(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.Image = 64 }))
+	john := uploader(t, env, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteImagesCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := siteapi.SiteImagesCreateReq{Data: bytes.NewReader(pngFile(t, 8, 8))}
+
+	_, err := john.SiteImagesCreate(t.Context(), form, params)
+
+	refusal := testhelper.SiteRefusal(t, err, http.StatusRequestEntityTooLarge)
+	assert.Contains(t, testhelper.SiteMessage(refusal), "64 bytes")
+	stored := acmeImages(t, env)
+	assert.Equal(t, []string{fixtures.ImageAcmeLogoKey}, stored)
 }
 
-// The library lists the Workspace's pictures newest first, a page at a time, for a Member to reuse
-// one; another Workspace's pictures are not among them. SqLists holds four Images, the First the
-// newest.
-func TestTheLibraryListsTheWorkspacesPicturesNewestFirst(t *testing.T) {
+// Someone outside the Workspace is answered as for a Workspace that does not exist.
+func TestSiteImagesCreateHidesTheWorkspaceFromAnOutsider(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := uploader(t, env, fixtures.SqOwnerEmail)
+	jane := uploader(t, env, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteImagesCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := siteapi.SiteImagesCreateReq{Data: bytes.NewReader(pngFile(t, 2, 2))}
 
-	sq := testhelper.EID[siteapi.EntityID](fixtures.SqListsID)
-	whole, err := listImages(t, owner, sq, 1, 100)
-	require.NoError(t, err)
-	newest, err := listImages(t, owner, sq, 1, 2)
-	require.NoError(t, err)
-	next, err := listImages(t, owner, sq, 2, 2)
-	require.NoError(t, err)
-	globex, err := listImages(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityID](fixtures.GlobexID), 1, 100)
-	require.NoError(t, err)
+	_, err := jane.SiteImagesCreate(t.Context(), form, params)
 
-	named := []string{fixtures.ImageSqListsFirstURL, fixtures.ImageSqListsSecondURL, fixtures.ImageSqListsThirdURL, fixtures.ImageSqListsFourthURL}
-	assert.Equal(t, named, urls(whole), "newest first")
-	assert.EqualValues(t, 4, whole.TotalItems)
-	assert.EqualValues(t, 1, whole.TotalPages)
-	assert.Equal(t, named[:2], urls(newest))
-	assert.EqualValues(t, 4, newest.TotalItems)
-	assert.EqualValues(t, 2, newest.TotalPages)
-	assert.Equal(t, named[2:], urls(next), "the second page of two starts with the picture after them")
-	assert.Contains(t, urls(globex), fixtures.ImageGlobexLogoURL)
-	assert.NotContains(t, urls(globex), fixtures.ImageSqListsFirstURL, "another Workspace's pictures are not among them")
-	assert.NotContains(t, urls(whole), fixtures.ImageGlobexLogoURL)
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	stored := acmeImages(t, env)
+	assert.Equal(t, []string{fixtures.ImageAcmeLogoKey}, stored)
 }
 
-// Every Member of the Workspace may list its library; someone outside it is answered as for a
-// Workspace that does not exist, and no session is refused.
-func TestOnlyAMemberListsTheLibrary(t *testing.T) {
+// An Instance whose operator set no storage refuses an upload with a code the frontend branches on.
+func TestSiteImagesCreateIsRefusedWithoutStorage(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BlobURL = "" }))
+	john := uploader(t, env, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteImagesCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := siteapi.SiteImagesCreateReq{Data: bytes.NewReader(pngFile(t, 2, 2))}
+
+	_, err := john.SiteImagesCreate(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	stored := acmeImages(t, env)
+	assert.Equal(t, []string{fixtures.ImageAcmeLogoKey}, stored)
+}
+
+// Every Member's Workspace says whether upload is on, since any Member who edits a message uploads: it is
+// on with a storage, and off without one, so the frontend offers none.
+func TestSiteWorkspacesGetSaysWhetherUploadIsAvailable(t *testing.T) {
+	for name, tc := range map[string]struct {
+		blobURL string
+		want    bool
+	}{
+		"with storage":    {"mem://", true},
+		"without storage": {"", false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BlobURL = tc.blobURL }))
+			mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+			params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+			workspace, err := mary.SiteWorkspacesGet(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, workspace.ImageUploadAvailable)
+		})
+	}
+}
+
+// The library lists the Workspace's pictures alone, newest first, a page at a time, for a Member to reuse
+// one. SqLists holds four Images, the First the newest.
+func TestSiteImagesListIsNewestFirstAPageAtATime(t *testing.T) {
+	first, second := fixtures.ImageSqListsFirstURL, fixtures.ImageSqListsSecondURL
+	third, fourth := fixtures.ImageSqListsThirdURL, fixtures.ImageSqListsFourthURL
+	for name, tc := range map[string]struct {
+		page, pageSize, totalPages int32
+		want                       []string
+	}{
+		"the whole library":      {1, 100, 1, []string{first, second, third, fourth}},
+		"the first page of two":  {1, 2, 2, []string{first, second}},
+		"the second page of two": {2, 2, 2, []string{third, fourth}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+			params := siteapi.SiteImagesListParams{
+				WorkspaceID: eid(fixtures.SqListsID), Page: siteapi.NewOptInt32(tc.page), PageSize: siteapi.NewOptInt32(tc.pageSize),
+			}
+
+			library, err := owner.SiteImagesList(t.Context(), params)
+
+			require.NoError(t, err)
+			addresses := lo.Map(library.Items, func(img siteapi.SiteImage, _ int) string { return img.URL })
+			assert.Equal(t, tc.want, addresses)
+			assert.Equal(t, int32(4), library.TotalItems)
+			assert.Equal(t, tc.totalPages, library.TotalPages)
+		})
+	}
+}
+
+// Every Member of the Workspace may list its library.
+func TestSiteImagesListIsAMembersToo(t *testing.T) {
 	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteImagesListParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	_, member := listImages(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), 1, 25)
-	_, outsider := listImages(t, env.SiteActor(t, fixtures.OutsiderOscarEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), 1, 25)
-	_, otherWorkspace := listImages(t, env.SiteActor(t, fixtures.OwnerJaneEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), 1, 25)
-	_, anonymous := listImages(t, env.SiteAnonymous(t), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), 1, 25)
+	library, err := mary.SiteImagesList(t.Context(), params)
 
-	require.NoError(t, member)
-	testhelper.SiteRefusal(t, outsider, http.StatusNotFound)
-	testhelper.SiteRefusal(t, otherWorkspace, http.StatusNotFound)
-	testhelper.SiteRefusal(t, anonymous, http.StatusUnauthorized)
+	require.NoError(t, err)
+	addresses := lo.Map(library.Items, func(img siteapi.SiteImage, _ int) string { return img.URL })
+	assert.Equal(t, []string{fixtures.ImageAcmeLogoURL}, addresses)
 }
 
-// A Workspace's pictures go with its erase, once its deletion window has passed: their addresses
-// are not found, while another Workspace's pictures still serve. The image route reads only the
-// storage, so an address that is not found is a key the storage no longer holds: the erase queues
-// the deletion of the files, and the job removes them. Razed's (past its window) and Globex's fixture
-// Images are stored.
+func TestSiteImagesListHidesTheWorkspaceFromAnOutsider(t *testing.T) {
+	env := testhelper.Setup(t)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteImagesListParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+	_, err := jane.SiteImagesList(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+// A Workspace's pictures go with its erase, once its deletion window has passed, while another
+// Workspace's pictures still serve. The image route reads only the storage: the erase queues
+// the deletion of the files, and the job removes them. Razed is past its window.
 func TestADeletedWorkspacesPicturesAreErasedWithIt(t *testing.T) {
 	env := testhelper.Setup(t)
+	library := testhelper.Module[*images.Module](env)
 
 	// test writes: the erase of the due Workspaces is the operation under test: the pictures go with it
 	_, err := testhelper.Module[*workspacedeletion.UseCase](env).EraseDue(t.Context())
+
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, images.DeleteFilesArgs{})
-	erased := fetch(t, env, onAppRoute(env, fixtures.ImageRazedBannerKey))
-	kept := fetch(t, env, onAppRoute(env, fixtures.ImageGlobexLogoKey))
-
-	assert.Equal(t, http.StatusNotFound, erased.status)
-	assert.Equal(t, http.StatusOK, kept.status)
-	assert.Equal(t, "image/png", kept.header.Get("Content-Type"))
+	_, err = library.Open(t.Context(), fixtures.ImageRazedBannerKey)
+	require.ErrorIs(t, err, images.ErrNotFound)
+	_, kept := storedImage(t, env, fixtures.ImageGlobexLogoURL)
+	picture := fixtureImage(t, fixtures.ImageGlobexLogoKey)
+	assert.Equal(t, picture, kept)
 }

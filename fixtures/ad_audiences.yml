@@ -49,3 +49,398 @@
   last_list_at: '{{daysAgo 12}}'
   created_at: '{{daysAgo 12}}'
   updated_at: '{{daysAgo 12}}'
+# Adreach: an audience in each state, each in a Connection of its own (ad_audiences_test.go, ad_audiences_sync_test.go).
+# What is due is due in an hour, and the list 1 is one that the platform of a test holds.
+- id: 4200500 # fixture: AdAudienceAdreachPending
+  workspace_id: 4200500
+  connection_id: 4200501
+  segment_id: 4200500
+  segment_version_id: 4200500
+  name: Readers adreach pending
+  wanted_state: 'on'
+  platform_state: pending
+  people_sent: 0
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  next_sync_at: '{{hoursAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200501 # fixture: AdAudienceAdreachReady
+  workspace_id: 4200500
+  connection_id: 4200502
+  segment_id: 4200500
+  segment_version_id: 4200500
+  name: Readers adreach ready
+  wanted_state: 'on'
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200502 # fixture: AdAudienceAdreachSmall
+  workspace_id: 4200500
+  connection_id: 4200502
+  segment_id: 4200501
+  segment_version_id: 4200502
+  name: Readers adreach small
+  wanted_state: 'on'
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 20}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200503 # fixture: AdAudienceAdreachResting
+  workspace_id: 4200500
+  connection_id: 4200503
+  segment_id: 4200500
+  segment_version_id: 4200500
+  name: Readers adreach resting
+  wanted_state: 'on'
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 20}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200504 # fixture: AdAudienceAdreachProcessing
+  workspace_id: 4200500
+  connection_id: 4200504
+  segment_id: 4200500
+  segment_version_id: 4200500
+  name: Readers adreach processing
+  wanted_state: 'on'
+  platform_state: processing
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{now}}'
+  sent_people: 2
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200505 # fixture: AdAudienceAdreachUnderway
+  workspace_id: 4200500
+  connection_id: 4200505
+  segment_id: 4200500
+  segment_version_id: 4200500
+  name: Readers adreach underway
+  wanted_state: 'on'
+  platform_state: processing
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 2}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 2
+  progress: taking in
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200506 # fixture: AdAudienceAdreachFailed
+  workspace_id: 4200500
+  connection_id: 4200506
+  segment_id: 4200500
+  segment_version_id: 4200500
+  name: Readers adreach failed
+  wanted_state: 'on'
+  platform_state: failed
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{now}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200507 # fixture: AdAudienceAdreachMissing
+  workspace_id: 4200500
+  connection_id: 4200507
+  segment_id: 4200500
+  segment_version_id: 4200500
+  name: Readers adreach missing
+  wanted_state: 'on'
+  platform_state: missing
+  people_sent: 0
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200508 # fixture: AdAudienceAdreachLeftover
+  workspace_id: 4200500
+  connection_id: 4200508
+  segment_id: 4200500
+  segment_version_id: 4200500
+  name: Readers adreach leftover
+  wanted_state: 'on'
+  platform_state: missing
+  people_sent: 0
+  revision: 0
+  call_state: unanswered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  next_sync_at: '{{hoursAhead 1}}'
+  issue: setupRequired
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200509 # fixture: AdAudienceAdreachRemoved
+  workspace_id: 4200500
+  connection_id: 4200509
+  segment_id: 4200500
+  segment_version_id: 4200500
+  name: Readers adreach removed
+  wanted_state: removed
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200510 # fixture: AdAudienceAdreachUnfound
+  workspace_id: 4200500
+  connection_id: 4200510
+  segment_id: 4200500
+  segment_version_id: 4200500
+  name: Readers adreach unfound
+  wanted_state: removed
+  platform_state: pending
+  people_sent: 0
+  revision: 0
+  call_state: unanswered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  next_sync_at: '{{hoursAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200511 # fixture: AdAudienceAdreachExpired
+  workspace_id: 4200500
+  connection_id: 4200511
+  segment_id: 4200500
+  segment_version_id: 4200500
+  name: Readers adreach expired
+  wanted_state: 'on'
+  platform_state: pending
+  people_sent: 0
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  next_sync_at: '{{hoursAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200512 # fixture: AdAudienceAdreachPaused
+  workspace_id: 4200500
+  connection_id: 4200512
+  segment_id: 4200500
+  segment_version_id: 4200500
+  name: Readers adreach paused
+  wanted_state: 'on'
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200513 # fixture: AdAudienceAdreachStopped
+  workspace_id: 4200500
+  connection_id: 4200513
+  segment_id: 4200500
+  segment_version_id: 4200500
+  name: Readers adreach stopped
+  wanted_state: 'on'
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200514 # fixture: AdAudienceAdreachRefused
+  workspace_id: 4200500
+  connection_id: 4200514
+  segment_id: 4200500
+  segment_version_id: 4200500
+  name: Readers adreach refused
+  wanted_state: 'on'
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200515 # fixture: AdAudienceAdreachOfArchived
+  workspace_id: 4200500
+  connection_id: 4200515
+  segment_id: 4200502
+  segment_version_id: 4200503
+  name: Readers adreach ofarchived
+  wanted_state: 'on'
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200516 # fixture: AdAudienceAdreachTagged
+  workspace_id: 4200500
+  connection_id: 4200516
+  segment_id: 4200503
+  segment_version_id: 4200504
+  name: Readers adreach tagged
+  wanted_state: 'on'
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200517 # fixture: AdAudienceAdbarredWanted
+  workspace_id: 4200600
+  connection_id: 4200518
+  segment_id: 4200600
+  segment_version_id: 4200506
+  name: Readers adbarred wanted
+  wanted_state: 'on'
+  platform_state: pending
+  people_sent: 0
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  next_sync_at: '{{hoursAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200518 # fixture: AdAudienceAdbarredRemoved
+  workspace_id: 4200600
+  connection_id: 4200518
+  segment_id: 4200601
+  segment_version_id: 4200507
+  name: Readers adbarred removed
+  wanted_state: removed
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200519 # fixture: AdAudienceAdgoneWanted
+  workspace_id: 4200700
+  connection_id: 4200519
+  segment_id: 4200700
+  segment_version_id: 4200508
+  name: Readers adgone wanted
+  wanted_state: 'on'
+  platform_state: pending
+  people_sent: 0
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  next_sync_at: '{{hoursAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4200520 # fixture: AdAudienceAdgoneRemoved
+  workspace_id: 4200700
+  connection_id: 4200519
+  segment_id: 4200701
+  segment_version_id: 4200509
+  name: Readers adgone removed
+  wanted_state: removed
+  platform_state: ready
+  people_sent: 4
+  revision: 0
+  call_state: answered
+  stated_by: 4200500
+  stated_at: '2026-01-01 00:00:00'
+  external_id: '1'
+  next_sync_at: '{{hoursAhead 1}}'
+  last_list_at: '{{daysAgo 1}}'
+  sent_at: '{{daysAgo 1}}'
+  sent_people: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

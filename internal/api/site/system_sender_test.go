@@ -6,12 +6,10 @@ import (
 	"path/filepath"
 	"testing"
 
+	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
-	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -20,8 +18,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func assertSystemSenderMail(t *testing.T, messages []*integrationv1.SendEmailRequest, to, subject string) {
+// assertSystemSenderMail asserts that the System sender sent one message through the fixture's provider,
+// from the configured sender, to the address, and that its subject holds the text.
+func assertSystemSenderMail(t *testing.T, fixture *testhelper.SystemMailFixture, to, subject string) {
 	t.Helper()
+	messages := fixture.Messages()
 	recipients := lo.Map(messages, func(message *integrationv1.SendEmailRequest, _ int) []string {
 		return message.GetEnvelopeTo()
 	})
@@ -40,67 +41,68 @@ func assertSystemSenderMail(t *testing.T, messages []*integrationv1.SendEmailReq
 	assert.Empty(t, message.Header.Get("DKIM-Signature"))
 }
 
+// The System sender needs no Workspace: the first sign-up of an Instance is mailed through it.
 func TestSystemSenderDeliversVerificationBeforeAWorkspaceExists(t *testing.T) {
+	const recipient = "first-account@example.test"
 	fixture := new(testhelper.SystemMailFixture)
 	env := testhelper.Setup(t, testhelper.WithFirstRun(),
 		testhelper.WithConfig(testhelper.ConfigureSystemMailFixture), testhelper.WithSystemMailProvider(fixture.Provider()))
 
-	const recipient = "first-account@example.test"
-	// test writes: signing up queues the bootstrap notice this test observes.
 	err := trySignUpAnswering(t, env, "First Account", recipient, formPassword, nil)
+
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
-
-	messages := fixture.Messages()
-	assertSystemSenderMail(t, messages, recipient, "Verify your Sphericon email")
+	assertSystemSenderMail(t, fixture, recipient, "Verify your Sphericon email")
 }
 
 func TestSystemSenderDeliversPasswordResetThroughCatalogProvider(t *testing.T) {
 	fixture := new(testhelper.SystemMailFixture)
 	env := testhelper.Setup(t, testhelper.WithConfig(testhelper.ConfigureSystemMailFixture), testhelper.WithSystemMailProvider(fixture.Provider()))
+	visitor := env.SiteAnonymous(t)
+	form := &siteapi.SiteForgotPasswordInput{Email: fixtures.OwnerJohnEmail}
 
-	client := env.SiteAnonymous(t)
-	// test writes: the password reset request queues the notice this test observes.
-	err := client.SiteAuthPasswordResetsCreate(t.Context(), &siteapi.SiteForgotPasswordInput{Email: fixtures.OwnerJohnEmail})
+	err := visitor.SiteAuthPasswordResetsCreate(t.Context(), form)
+
 	require.NoError(t, err)
 	env.PerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNoticeArgs{})
-
-	messages := fixture.Messages()
-	assertSystemSenderMail(t, messages, fixtures.OwnerJohnEmail, "Reset")
+	assertSystemSenderMail(t, fixture, fixtures.OwnerJohnEmail, "Reset")
 }
 
+// A Test send falls back to the System sender in a Workspace with no verified Sending domain (ADR 0041).
 func TestSystemSenderDeliversTestSendThroughCatalogProvider(t *testing.T) {
-	t.Run("embedded", func(t *testing.T) {
-		fixture := new(testhelper.SystemMailFixture)
-		env := testhelper.Setup(t, testhelper.WithConfig(testhelper.ConfigureSystemMailFixture), testhelper.WithSystemMailProvider(fixture.Provider()))
-		// test writes: the Test send delivers the message this test observes.
-		assertSystemTestSend(t, env, fixture)
-	})
-	t.Run("remote", func(t *testing.T) {
-		fixture := new(testhelper.SystemMailFixture)
-		embedded := new(testhelper.SystemMailFixture)
-		service, _ := testhelper.ProviderExecutorServer(t, fixture.Provider())
-		execution := config.ProviderExecution{Services: map[string]config.RemoteExecutor{"notices": service}}
-		env := testhelper.Setup(t, testhelper.WithConfig(func(cfg *config.Config) {
-			testhelper.ConfigureSystemMailFixture(cfg)
-			cfg.ProviderExecution = execution
-			cfg.ProviderCatalogCache = filepath.Join(t.TempDir(), "providers.json")
-			cfg.SystemEmailExecutor = "notices"
-		}), testhelper.WithSystemMailProvider(embedded.Provider()))
-		// test writes: the Test send delivers the message this test observes.
-		assertSystemTestSend(t, env, fixture)
-		assert.Empty(t, embedded.Messages())
-	})
+	fixture := new(testhelper.SystemMailFixture)
+	env := testhelper.Setup(t, testhelper.WithConfig(testhelper.ConfigureSystemMailFixture), testhelper.WithSystemMailProvider(fixture.Provider()))
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	form := &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJaneEmail}
+
+	sent, err := jane.SiteEmailBroadcastsTestSend(t.Context(), form, globexTestSend)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.TestSendSenderSystem, sent.Sender)
+	assert.Equal(t, siteapi.EmailAddress(testhelper.SystemFixtureFrom), sent.From)
+	assertSystemSenderMail(t, fixture, fixtures.OwnerJaneEmail, "[Test]")
 }
 
-// test writes: the Test send delivers the message this test observes.
-func assertSystemTestSend(t *testing.T, env *testhelper.TestEnv, fixture *testhelper.SystemMailFixture) {
-	t.Helper()
-	got, err := testSendAsJane(env, env.SiteActor(t, fixtures.OwnerJaneEmail), fixtures.OwnerJaneEmail)
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.TestSendSenderSystem, got.Sender)
-	assert.Equal(t, siteapi.EmailAddress(testhelper.SystemFixtureFrom), got.From)
+// An Instance may name a remote executor for the System sender: the message goes through it, and the
+// embedded provider of the same id sends nothing.
+func TestSystemSenderDeliversTestSendThroughARemoteExecutor(t *testing.T) {
+	remote, embedded := new(testhelper.SystemMailFixture), new(testhelper.SystemMailFixture)
+	service, _ := testhelper.ProviderExecutorServer(t, remote.Provider())
+	env := testhelper.Setup(t, testhelper.WithConfig(func(cfg *config.Config) {
+		testhelper.ConfigureSystemMailFixture(cfg)
+		cfg.ProviderExecution = config.ProviderExecution{Services: map[string]config.RemoteExecutor{"notices": service}}
+		cfg.ProviderCatalogCache = filepath.Join(t.TempDir(), "providers.json")
+		cfg.SystemEmailExecutor = "notices"
+	}), testhelper.WithSystemMailProvider(embedded.Provider()))
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	form := &siteapi.SiteTestSendEmailBroadcastInput{Email: fixtures.OwnerJaneEmail}
 
-	messages := fixture.Messages()
-	assertSystemSenderMail(t, messages, fixtures.OwnerJaneEmail, "[Test]")
+	sent, err := jane.SiteEmailBroadcastsTestSend(t.Context(), form, globexTestSend)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.TestSendSenderSystem, sent.Sender)
+	assert.Equal(t, siteapi.EmailAddress(testhelper.SystemFixtureFrom), sent.From)
+	assertSystemSenderMail(t, remote, fixtures.OwnerJaneEmail, "[Test]")
+	throughEmbedded := embedded.Messages()
+	assert.Empty(t, throughEmbedded)
 }

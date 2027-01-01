@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	entgo "entgo.io/ent"
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -19,9 +20,6 @@ import (
 // kit and the Templates already made with it.
 func TestSiteBrandKitFirstSaveIsAtomicWithItsStarterTemplates(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.VandelayID)
-	before := s.EmailTemplate().Query().IDsX(ctx)
 	made := 0
 	env.DB.Use(func(next entgo.Mutator) entgo.Mutator {
 		return entgo.MutateFunc(func(ctx context.Context, m entgo.Mutation) (entgo.Value, error) {
@@ -34,13 +32,15 @@ func TestSiteBrandKitFirstSaveIsAtomicWithItsStarterTemplates(t *testing.T) {
 			return next.Mutate(ctx, m)
 		})
 	})
-	c := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
+	art := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
+	params := siteapi.SiteBrandKitSaveParams{WorkspaceID: eid(fixtures.VandelayID)}
+	form := fakeBrandKitForm(gofakeit.New(1))
 
-	_, err := c.SiteBrandKitSave(ctx, brandKitInput(), siteapi.SiteBrandKitSaveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.VandelayID)})
+	_, err := art.SiteBrandKitSave(t.Context(), form, params)
+
 	require.ErrorContains(t, err, "code 500")
-
-	kit := getBrandKit(t, c, testhelper.EID[siteapi.EntityID](fixtures.VandelayID))
-	assert.False(t, kit.Saved, "no Brand kit without its starters")
-	after := s.EmailTemplate().Query().IDsX(ctx)
-	assert.ElementsMatch(t, before, after, "no starter Template without the Brand kit")
+	kits := env.DB.Scoped(fixtures.VandelayID).BrandKit().Query().IDsX(t.Context())
+	assert.Empty(t, kits, "no Brand kit without its starters")
+	templates := env.DB.Scoped(fixtures.VandelayID).EmailTemplate().Query().IDsX(t.Context())
+	assert.Equal(t, []int64{fixtures.TemplateVandelayID}, templates, "no starter Template without the Brand kit")
 }

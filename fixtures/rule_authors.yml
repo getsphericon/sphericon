@@ -28,3 +28,23 @@
   rule_id: 985000
   user_id: 1
   workspace_id: 985000
+# Sable: RuleSableAuthored's live version was approved. An Agent connection of its Owner and then the Owner wrote its draft.
+- id: 4400700
+  workspace_id: 4400700
+  rule_id: 4400700
+  kind: agent_connection
+  user_id: 4400700
+  user_name: Sofia
+  token_name: Example Agent
+  client_name: Example Agent
+  client_host: agent.example
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 4400701
+  workspace_id: 4400700
+  rule_id: 4400700
+  kind: user
+  user_id: 4400700
+  user_name: Sofia
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

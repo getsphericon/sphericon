@@ -8,10 +8,13 @@ import (
 	"github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -39,68 +42,74 @@ func (w *importingWarehouse) CheckConnection(ctx context.Context, req *v1.CheckC
 	return report, err
 }
 
-// checked is what the check of the Connection says it can be used for.
-func (d *feedDriver) checked(connection siteapi.EntityID) []siteapi.ConnectionFeatureCheck {
-	d.t.Helper()
-	// test writes: what the check answers is what every caller asserts, and one that finds a fault records it
-	report, err := d.owner.SiteConnectionsCheck(d.t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceID: d.initech, ConnectionID: connection})
-	require.NoError(d.t, err)
-	require.Equal(d.t, siteapi.ConnectionCheckStateAvailable, report.Access)
-	return report.Features
-}
-
 // feedAvailable is the answer of a check that asked about a feed the database takes.
 var feedAvailable = []siteapi.ConnectionFeatureCheck{{
 	Capability: siteapi.ProviderCapabilityWarehouseFeed, Availability: siteapi.ConnectionCheckStateAvailable,
 }}
 
-func TestSiteConnectionCheckAsksAboutAFeedOnlyWhereThereIsOne(t *testing.T) {
-	for name, connect := range map[string]func(t *testing.T) (*feedDriver, siteapi.EntityID){
-		"settings of its own": func(t *testing.T) (*feedDriver, siteapi.EntityID) {
-			t.Helper()
-			d := feedDriverOver(t, func(w *warehouse) integrations.Provider { return (&importingWarehouse{warehouse: w}).Provider() })
-			return d, connectDatabase(t, d.owner, d.initech, feedDatabase)
-		},
-		"keys that bring a token": func(t *testing.T) (*feedDriver, siteapi.EntityID) {
-			t.Helper()
-			d, _, connection := connectedByKeys(t)
-			return d, connection
-		},
+func TestSiteConnectionsCheckAsksAboutAFeedOnlyWhereThereIsOne(t *testing.T) {
+	importing := func(w *warehouse) integrations.Provider { return (&importingWarehouse{warehouse: w}).Provider() }
+	byKeys := func(w *warehouse) integrations.Provider {
+		return (&keyedWarehouse{keyedFeed: keyedFeed{&integrationstest.KeyedFeed{}}, warehouse: w}).Provider()
+	}
+	for name, tc := range map[string]struct {
+		provider   func(*warehouse) integrations.Provider
+		connection int64
+		want       []siteapi.ConnectionFeatureCheck
+	}{
+		"no feed yet":                 {importing, fixtures.ConnectionFeedlabBareID, []siteapi.ConnectionFeatureCheck{}},
+		"a feed that runs":            {importing, fixtures.ConnectionFeedlabRestingID, feedAvailable},
+		"a paused feed":               {importing, fixtures.ConnectionFeedlabPausedID, feedAvailable},
+		"a feed that was turned off":  {importing, fixtures.ConnectionFeedlabOffID, []siteapi.ConnectionFeatureCheck{}},
+		"keys without a feed":         {byKeys, fixtures.ConnectionFeedlabKeyedBareID, []siteapi.ConnectionFeatureCheck{}},
+		"keys with a feed that runs":  {byKeys, fixtures.ConnectionFeedlabKeyedID, feedAvailable},
+		"a database for nothing else": {(*warehouse).Provider, fixtures.ConnectionFeedlabBareID, feedAvailable},
 	} {
 		t.Run(name, func(t *testing.T) {
-			d, connection := connect(t)
-			assert.Empty(t, d.checked(connection), "nobody asked for a feed")
+			env := newFeedEnvOver(t, tc.provider)
+			faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+			params := siteapi.SiteConnectionsCheckParams(feedParams(tc.connection))
 
-			_, err := turnOnFeed(t, d.owner, d.initech, connection)
+			// test writes: the check is the operation under test
+			report, err := faye.SiteConnectionsCheck(t.Context(), params)
+
 			require.NoError(t, err)
-			assert.Equal(t, feedAvailable, d.checked(connection))
-			d.do("pause", connection)
-			assert.Equal(t, feedAvailable, d.checked(connection), "a paused feed is still one")
-			d.do("turn off", connection)
-			assert.Empty(t, d.checked(connection))
+			assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+			assert.Equal(t, tc.want, report.Features)
 		})
 	}
 }
 
-func TestSiteWarehouseFeedIsCheckedBeforeItIsTurnedOnBesideAnotherUse(t *testing.T) {
-	var database *importingWarehouse
-	d := feedDriverOver(t, func(w *warehouse) integrations.Provider {
-		database = &importingWarehouse{warehouse: w}
-		return database.Provider()
-	})
-	connection := connectDatabase(t, d.owner, d.initech, feedDatabase)
-	database.lacking = &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, Setting: "database"}
-	assert.Empty(t, d.checked(connection), "what a feed lacks is nothing to an import")
+func TestSiteConnectionsCheckNamesTheTablesOfSomebodyElse(t *testing.T) {
+	env := newFeedEnv(t)
+	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+	env.database(t, fixtures.ConnectionFeedlabBareID).MakeTable("events")
+	params := siteapi.SiteConnectionsCheckParams(feedParams(fixtures.ConnectionFeedlabBareID))
 
-	_, err := turnOnFeed(t, d.owner, d.initech, connection)
-	refusal := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusBadRequest))
-	assert.Contains(t, refusal, "cannot use what “Database” names")
-	assert.Empty(t, d.checked(connection), "a feed that was refused is not one")
+	// test writes: the check is the operation under test
+	report, err := faye.SiteConnectionsCheck(t.Context(), params)
+
+	require.NoError(t, err)
+	foreign := lo.FlatMap(report.Features, func(f siteapi.ConnectionFeatureCheck, _ int) []siteapi.SiteWarehouseFeedTableName {
+		return f.ForeignTables
+	})
+	assert.Equal(t, []siteapi.SiteWarehouseFeedTableName{siteapi.SiteWarehouseFeedTableNameEvents}, foreign)
 }
 
-func TestSiteConnectionCheckAsksAboutTheFeedOfADatabaseThatIsForNothingElse(t *testing.T) {
-	d := newFeedDriver(t)
-	connection := connectDatabase(t, d.owner, d.initech, feedDatabase)
+// What a feed lacks is nothing to an import, and says why the feed is not turned on.
+func TestSiteWarehouseFeedsTurnOnRefusesADatabaseThatLacksWhatAFeedNeeds(t *testing.T) {
+	env := newFeedEnvOver(t, func(w *warehouse) integrations.Provider {
+		return (&importingWarehouse{warehouse: w, lacking: &v1.Issue{Kind: v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, Setting: "database"}}).Provider()
+	})
+	faye := env.SiteActor(t, fixtures.FeedlabOwnerFayeEmail)
+	form := fakeTurnOnWarehouseFeedForm()
+	params := siteapi.SiteWarehouseFeedsTurnOnParams(feedParams(fixtures.ConnectionFeedlabBareID))
 
-	assert.Equal(t, feedAvailable, d.checked(connection))
+	_, err := faye.SiteWarehouseFeedsTurnOn(t.Context(), form, params)
+
+	refusal := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusBadRequest))
+	assert.Contains(t, refusal, "cannot use what “Database” names")
+	feeds, err := env.Unscoped.WarehouseFeed.Query().Where(warehousefeed.ConnectionID(fixtures.ConnectionFeedlabBareID)).IDs(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, feeds)
 }

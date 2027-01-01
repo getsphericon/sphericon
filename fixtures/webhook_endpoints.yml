@@ -572,3 +572,37 @@
   created_at: '{{daysAgo 70}}'
   updated_at: '{{daysAgo 70}}'
   api_version: "RAW='2026-12-10'"
+# Quill: an endpoint Sphericon turned off after its failures, past the revision an open editor read (internal/api/site
+# form_revisions_test.go).
+- id: 4400000 # fixture: WebhookQuillStopped
+  revision: 3
+  url: 'https://hooks.quill.test/stopped'
+  secret_encrypted: '{{ encrypt "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }}'
+  event_types: '["contact.created"]'
+  disabled_at: '{{daysAgo 1}}'
+  disabled_reason: persistent_failure
+  workspace_id: 4400000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Quill: an endpoint of complaints alone, with a delivered attempt and a failed test (internal/api/site
+# webhooks_actions_test.go).
+- id: 4400001 # fixture: WebhookQuillComplaints
+  revision: 1
+  url: 'https://hooks.quill.test/complaints'
+  secret_encrypted: '{{ encrypt "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }}'
+  event_types: '["email.complained"]'
+  workspace_id: 4400000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ActivityDestination: an endpoint that selects the sign-ups of the Instance (internal/api/site webhooks_actions_test.go).
+- id: 4400002 # fixture: WebhookActivityDestinationSignups
+  revision: 1
+  url: 'https://hooks.activitydestination.test/signups'
+  secret_encrypted: '{{ encrypt "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw" }}'
+  event_types: '["instance_activity.signup_started"]'
+  workspace_id: 922300
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

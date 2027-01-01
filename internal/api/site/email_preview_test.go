@@ -1,8 +1,9 @@
 package site_test
 
 import (
-	"context"
+	"maps"
 	"net/http"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -13,118 +14,94 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// listTemplates is the first page of the Workspace's Templates, as the frontend lists them.
-func listTemplates(ctx context.Context, t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID) []siteapi.SiteEmailTemplateResource {
-	t.Helper()
-	page, err := c.SiteTemplatesList(ctx, siteapi.SiteTemplatesListParams{WorkspaceID: workspaceID})
-	require.NoError(t, err)
-	return page.Items
-}
-
 // The Preview of a message being edited is its document, style and preview text through the render a
 // save runs, the Brand kit's style when it names none, shown with the sample data of a Test send
-// (ADR 0218, ADR 0256). The preview itself stores nothing.
+// (ADR 0218, ADR 0256). The preview itself stores nothing. Initech's Brand kit is #0a7d5a.
 func TestSiteEmailPreviewRendersTheContentInItsStyleWithSampleData(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	doc := `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},
+	const document = `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},
 		{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/?ref={{ email }}"}}]`
-
-	brandAccent := env.Unscoped.BrandKit.GetX(ctx, fixtures.BrandKitInitechID).AccentColor
-
-	for _, tc := range []struct {
-		name, email, accent string
-		workspaceID         siteapi.EntityID
-		style               siteapi.OptMessageStyleInput
+	for name, tc := range map[string]struct {
+		style  siteapi.OptMessageStyleInput
+		accent string
 	}{
-		{"with its own style", fixtures.MemberMaryEmail, string(springStyle.AccentColor), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle))},
-		{"in the Brand kit's style", fixtures.InitechCoOwnerOwenEmail, brandAccent, testhelper.EID[siteapi.EntityID](fixtures.InitechID), siteapi.OptMessageStyleInput{}},
+		"with its own style":       {siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(springStyle)), string(springStyle.AccentColor)},
+		"in the Brand kit's style": {siteapi.OptMessageStyleInput{}, "#0a7d5a"},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
-			c := env.SiteActor(t, tc.email)
-			before := listTemplates(ctx, t, c, tc.workspaceID)
-
-			preview, err := c.SiteEmailPreviewCreate(ctx, &siteapi.SitePreviewEmailInput{
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+			params := siteapi.SiteEmailPreviewCreateParams{WorkspaceID: eid(fixtures.InitechID)}
+			form := &siteapi.SitePreviewEmailInput{
 				PreviewText: siteapi.NewOptPreviewText("Our spring sale starts today"),
 				Style:       tc.style,
-				Doc:         testhelper.Blocks[[]siteapi.EmailBlock](t, doc),
-			}, siteapi.SiteEmailPreviewCreateParams{WorkspaceID: tc.workspaceID})
-			require.NoError(t, err)
+				Doc:         testhelper.Blocks[[]siteapi.EmailBlock](t, document),
+			}
 
-			after := listTemplates(ctx, t, c, tc.workspaceID)
-			assert.Equal(t, before, after, "a preview stores nothing")
+			preview, err := olga.SiteEmailPreviewCreate(t.Context(), form, params)
+
+			require.NoError(t, err)
 			assert.Contains(t, preview.Body, "Hello Alex</h2>", "with the sample data of a Test send")
 			assert.Contains(t, preview.Body, tc.accent, "in the style it applies")
 			assert.Contains(t, preview.Body, "Shop the sale", "the document's button")
 			assert.Contains(t, preview.Body, "Our spring sale starts today", "the preview text")
+			templates := templateIDsOf(t, env, fixtures.InitechID)
+			assert.Empty(t, templates, "a preview stores nothing")
 		})
 	}
-}
-
-// An invalid document is refused as a save refuses it, with every reason under its path in the
-// write, and so is a style outside the contract's rules; nothing is stored.
-func TestSiteEmailPreviewRefusesAnInvalidDocumentWithEveryReason(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	before := listTemplates(ctx, t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
-	teal := springStyle
-	teal.AccentColor = "teal"
-
-	_, err := c.SiteEmailPreviewCreate(ctx, &siteapi.SitePreviewEmailInput{
-		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t,
-			`[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
-	}, siteapi.SiteEmailPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(refused.Fields), "doc[0].props.level")
-	assert.Contains(t, map[string]string(refused.Fields), "doc[1].props.url")
-
-	_, err = c.SiteEmailPreviewCreate(ctx, &siteapi.SitePreviewEmailInput{
-		Style: siteapi.NewOptMessageStyleInput(siteapi.MessageStyleInput(teal)),
-		Doc:   testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("Hello")),
-	}, siteapi.SiteEmailPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	styleRefused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(styleRefused.Fields), "style.accentColor")
-	after := listTemplates(ctx, t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
-	assert.Equal(t, before, after, "nothing is stored")
-}
-
-// Only a Member of the Workspace may preview in it: anyone else finds no such Workspace.
-func TestSiteEmailPreviewIsForMembersOfTheWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	outsider := env.SiteActor(t, fixtures.OutsiderOscarEmail)
-
-	_, err := outsider.SiteEmailPreviewCreate(t.Context(), &siteapi.SitePreviewEmailInput{
-		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, testhelper.ParagraphBlocks("Hello")),
-	}, siteapi.SiteEmailPreviewCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
 // The Preview shows what the send renders (ADR 0256): the footer with the Postal address a send
 // would add, the wrapped links and the pixel, and it records nothing.
 func TestSiteEmailPreviewShowsTheFooterAndTheTokensASendRenders(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	messagesBefore := env.Unscoped.OutboundMessage.Query().IDsX(ctx)
-	eventsBefore := env.Unscoped.Event.Query().IDsX(ctx)
-	templatesBefore := listTemplates(ctx, t, c, workspaceID)
-
-	preview, err := c.SiteEmailPreviewCreate(ctx, &siteapi.SitePreviewEmailInput{
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailPreviewCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePreviewEmailInput{
 		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t, `[{"type":"button","props":{"text":"Shop","url":"https://shop.example/sale"}}]`),
-	}, siteapi.SiteEmailPreviewCreateParams{WorkspaceID: workspaceID})
+	}
+	acme := env.DB.Scoped(fixtures.AcmeID)
+	messagesBefore := acme.OutboundMessage().Query().IDsX(t.Context())
+	eventsBefore := acme.Event().Query().IDsX(t.Context())
+
+	preview, err := john.SiteEmailPreviewCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Contains(t, preview.Body, "nsubscribe", "the footer's unsubscribe line")
 	assert.Contains(t, preview.Body, "100 Market Street", "the Postal address")
 	assert.Regexp(t, `/e/o/[A-Za-z0-9_.-]+`, preview.Body, "the pixel")
 	assert.Regexp(t, `/e/c/[A-Za-z0-9_.-]+`, preview.Body, "the wrapped link")
-	templatesAfter := listTemplates(ctx, t, c, workspaceID)
-	messagesAfter := env.Unscoped.OutboundMessage.Query().IDsX(ctx)
-	eventsAfter := env.Unscoped.Event.Query().IDsX(ctx)
-	assert.Equal(t, templatesBefore, templatesAfter)
+	messagesAfter := acme.OutboundMessage().Query().IDsX(t.Context())
+	eventsAfter := acme.Event().Query().IDsX(t.Context())
 	assert.ElementsMatch(t, messagesBefore, messagesAfter)
 	assert.ElementsMatch(t, eventsBefore, eventsAfter)
+}
+
+// An invalid document is refused as a save refuses it, with every reason under its path in the write. A
+// style outside the rules is held by the contract's own patterns.
+func TestSiteEmailPreviewRefusesAnInvalidDocumentWithEveryReason(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteEmailPreviewCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePreviewEmailInput{
+		Doc: testhelper.Blocks[[]siteapi.EmailBlock](t,
+			`[{"type":"heading","props":{"level":4}},{"type":"button","props":{"text":"Go","url":"javascript:alert(1)"}}]`),
+	}
+
+	_, err := john.SiteEmailPreviewCreate(t.Context(), form, params)
+
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	fields := slices.Collect(maps.Keys(refusal.Fields))
+	assert.ElementsMatch(t, []string{"doc[0].props.level", "doc[1].props.url"}, fields)
+}
+
+// Only a Member of the Workspace may preview in it: anyone else finds no such Workspace.
+func TestSiteEmailPreviewIsForMembersOfTheWorkspace(t *testing.T) {
+	env := testhelper.Setup(t)
+	oscar := env.SiteActor(t, fixtures.OutsiderOscarEmail)
+	params := siteapi.SiteEmailPreviewCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SitePreviewEmailInput{Doc: testhelper.ParagraphDocument[[]siteapi.EmailBlock]("Hello")}
+
+	_, err := oscar.SiteEmailPreviewCreate(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

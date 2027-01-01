@@ -12,28 +12,35 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The review's number and the list its link opens, the Segment's Contacts whose email is Not
-// verified, are the same people (ADR 0428).
-func TestTheReviewsUnverifiedAreTheSegmentsContactsInThatChannelState(t *testing.T) {
+// The review's number of the unverified and the list its link opens (the test below) are the same
+// people: the Segment's Contacts whose email is Not verified (ADR 0428).
+func TestSiteBroadcastsReviewCountsTheUnverifiedOfTheSegment(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.ConfirmingOwnerEmail)
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.ConfirmingID)
+	owner := env.SiteActor(t, fixtures.ConfirmingOwnerEmail)
+	params := siteapi.SiteBroadcastsReviewParams{WorkspaceID: eid(fixtures.ConfirmingID), BroadcastID: eid(fixtures.BroadcastConfirmingDraftID)}
 
-	review, err := c.SiteBroadcastsReview(t.Context(), siteapi.SiteBroadcastsReviewParams{
-		WorkspaceID: workspaceID, BroadcastID: idStr(fixtures.BroadcastConfirmingDraftID),
-	})
+	review, err := owner.SiteBroadcastsReview(t.Context(), params)
+
 	require.NoError(t, err)
-	listed, err := c.SiteSegmentContactsList(t.Context(), siteapi.SiteSegmentContactsListParams{
-		WorkspaceID: workspaceID, SegmentID: idStr(fixtures.SegmentConfirmingAllID),
+	assert.Equal(t, siteapi.NewOptInt32(3), review.LeftOutUnverified)
+	// The Segment the number is of, which the frontend's link opens.
+	assert.Equal(t, siteapi.NewOptEntityID(eid(fixtures.SegmentConfirmingAllID)), review.SegmentID)
+}
+
+func TestSiteSegmentContactsListTheUnverifiedTheReviewCounts(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.ConfirmingOwnerEmail)
+	params := siteapi.SiteSegmentContactsListParams{
+		WorkspaceID: eid(fixtures.ConfirmingID), SegmentID: eid(fixtures.SegmentConfirmingAllID),
 		Channel:      siteapi.NewOptChannelStateChannel(siteapi.ChannelStateChannelEmail),
 		ChannelState: []siteapi.ChannelState{siteapi.ChannelStateNotVerified},
-	})
-	require.NoError(t, err)
+	}
 
-	assert.Equal(t, siteapi.NewOptInt32(3), review.LeftOutUnverified)
-	// The Segment the number is of, which the console's link opens.
-	assert.Equal(t, siteapi.NewOptEntityID(idStr(fixtures.SegmentConfirmingAllID)), review.SegmentID)
+	contacts, err := owner.SiteSegmentContactsList(t.Context(), params)
+
+	require.NoError(t, err)
+	ids := lo.Map(contacts.Items, func(contact siteapi.SiteContactResource, _ int) siteapi.EntityID { return contact.ID })
 	assert.ElementsMatch(t, []siteapi.EntityID{
-		idStr(fixtures.ConfirmingVerifiedCapturedID), idStr(fixtures.ConfirmingUnverifiedID), idStr(fixtures.ConfirmingServiceConfirmedID),
-	}, lo.Map(listed.Items, func(r siteapi.SiteContactResource, _ int) siteapi.EntityID { return r.ID }))
+		eid(fixtures.ConfirmingVerifiedCapturedID), eid(fixtures.ConfirmingUnverifiedID), eid(fixtures.ConfirmingServiceConfirmedID),
+	}, ids)
 }
