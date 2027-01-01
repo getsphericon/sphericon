@@ -45,7 +45,8 @@ type UserContact struct {
 // Workspace has none. The write goes to the Contact that refers to the User, else to the one with
 // the subject_id `user:<id>`, else to the one that holds the address and no identity of its own, and never
 // to one that refers to another User. A key another Contact holds is left out, and for the address the
-// Result carries WarningKeysNameTwoContacts. The Contact's name becomes the User's, which is one field.
+// Result carries WarningKeysNameTwoContacts. The User's name, which is one field, goes into
+// the first name, and the last name stays as the Contact has it.
 // It fails with ErrUserTargetChanged when the Contact stopped being that one before it was locked.
 func (m *Module) UpsertUserIn(ctx context.Context, s *ent.Scoped, user UserContact) (Result, error) {
 	subjectID := userSubjectID(user.UserID)
@@ -53,7 +54,7 @@ func (m *Module) UpsertUserIn(ctx context.Context, s *ent.Scoped, user UserConta
 	if user.ProvenEmail != nil {
 		in.EmailVerified = EmailVerifiedByServer(new(true))
 	}
-	in.FirstName, in.LastName = patch.Set(user.Name), patch.Clear[string]()
+	in.FirstName = patch.Set(user.Name)
 	return m.UpsertIn(ctx, s, createdvia.DataSource, in)
 }
 
