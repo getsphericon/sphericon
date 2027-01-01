@@ -23,11 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
-func archiveAutomation(c *siteapi.Client, id int64) (*siteapi.SiteAutomationResource, error) {
-	// test writes: archiving through the site API is the operation under test: every caller asserts its result, its refusal, its audit entry or the state it leaves
-	return c.SiteAutomationsArchive(context.Background(), siteapi.SiteAutomationsArchiveParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: testhelper.EID[siteapi.EntityID](id)})
-}
-
 // An Automation with active Enrollments is refused with 409 and their count. The Welcome series holds
 // three active Enrollments in the fixtures: the two waiting runs and Alice's on its first step.
 func TestSiteAutomationsArchiveRefusedWithActiveEnrollments(t *testing.T) {

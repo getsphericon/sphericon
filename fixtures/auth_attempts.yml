@@ -56,3 +56,18 @@
   last_attempt_at: '{{now}}'
   created_at: '{{now}}'
   updated_at: '{{now}}'
+# Deep into the delay, as GhostLoginAttempt is, of the Users Vic and Zoe.
+- id: 3600030 # fixture: ThrottledVicLoginAttempt
+  email: vic@lodge.test
+  kind: login
+  failures: 12
+  last_attempt_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 3600031 # fixture: ThrottledZoeLoginAttempt
+  email: zoe@lodge.test
+  kind: login
+  failures: 12
+  last_attempt_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'

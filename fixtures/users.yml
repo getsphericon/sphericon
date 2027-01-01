@@ -486,6 +486,70 @@
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
   email_proven_at: '2026-01-01 00:00:00'
+- id: 3700000 # fixture: TopicStatesOwner
+  name: Tess
+  email: tess@topicstates.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700100 # fixture: EventLogOwner
+  name: Lea
+  email: lea@eventlog.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700200 # fixture: EventInputsOwner
+  name: Ivy
+  email: ivy@eventinputs.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700201 # fixture: EventInputsAdmin
+  name: Ada
+  email: ada@eventinputs.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700202 # fixture: EventInputsMember
+  name: Max
+  email: max@eventinputs.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700400 # fixture: RuleBookOwner
+  name: Rose
+  email: rose@rulebook.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700300 # fixture: TopicDeskOwner
+  name: Ivy
+  email: ivy@topicdesk.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700301 # fixture: TopicDeskMember
+  name: Max
+  email: max@topicdesk.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # PostalGap's owner.
 - id: 900000 # fixture: PostalGapOwnerPat
   name: Pat
@@ -2032,3 +2096,284 @@
   email_proven_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3200000 # fixture: HarborOwner
+  name: Harbor owner
+  email: 'owner@harbor.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201000 # fixture: GazetteOwner
+  name: Gazette owner
+  email: 'owner@gazette.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201100 # fixture: WeeklyOwner
+  name: Weekly owner
+  email: 'owner@weekly.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201200 # fixture: OutgrownOwner
+  name: Outgrown owner
+  email: 'owner@outgrown.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201300 # fixture: FootedOwner
+  name: Footed owner
+  email: 'owner@footed.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201400 # fixture: SwitchedOwner
+  name: Switched owner
+  email: 'owner@switched.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201500 # fixture: HaltedOwner
+  name: Halted owner
+  email: 'owner@halted.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201600 # fixture: TradingOwner
+  name: Trading owner
+  email: 'owner@trading.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201900 # fixture: BystanderOwner
+  name: Bystander owner
+  email: 'owner@bystander.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201700 # fixture: GarbledOwner
+  name: Garbled owner
+  email: 'owner@garbled.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201800 # fixture: UnnumberedOwner
+  name: Unnumbered owner
+  email: 'owner@unnumbered.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3203000 # fixture: TradepostOwner
+  name: Tradepost owner
+  email: 'owner@tradepost.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202000 # fixture: StorefrontOwner
+  name: Storefront owner
+  email: 'owner@storefront.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202100 # fixture: ForwarderOwner
+  name: Forwarder owner
+  email: 'owner@forwarder.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202200 # fixture: SettledOwner
+  name: Settled owner
+  email: 'owner@settled.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202300 # fixture: DealerOwner
+  name: Dealer owner
+  email: 'owner@dealer.test'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# The people of Tidewater, Marsh, Reed and Cinder (organizations.yml), then the Owners of the Workspaces
+# that have no Organization yet (workspaces.yml).
+- id: 3600000 # fixture: TidewaterOwnerIvy
+  name: Ivy Calloway
+  email: ivy@tidewater.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600001 # fixture: TidewaterCoOwnerRuth
+  name: Ruth Amador
+  email: ruth@tidewater.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600002 # fixture: TidewaterManagerAbe
+  name: Abe Linden
+  email: abe@tidewater.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600003 # fixture: TidewaterBillingCal
+  name: Cal Winters
+  email: cal@tidewater.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600004 # fixture: TidewaterFormerLiv
+  name: Liv Soto
+  email: liv@tidewater.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600005 # fixture: TidewaterAdminGus
+  name: Gus Harlow
+  email: gus@tidewater.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600006 # fixture: TidewaterInviteeNell
+  name: Nell Frost
+  email: nell@bookkeeping.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600007 # fixture: TidewaterMemberJoy
+  name: Joy Barnes
+  email: joy@tidewater.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600010 # fixture: MarshOwnerEda
+  name: Eda Marsh
+  email: eda@marsh.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600011 # fixture: MarshBillingOto
+  name: Oto Banks
+  email: oto@marsh.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600012 # fixture: ReedFormerOwnerUma
+  name: Uma Reed
+  email: uma@reed.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600013 # fixture: CinderOwnerCleo
+  name: Cleo Ash
+  email: cleo@cinder.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600020 # fixture: FjordOwnerFinn
+  name: Finn Dahl
+  email: finn@fjord.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600021 # fixture: HeronOwnerHana
+  name: Hana Ito
+  email: hana@heronlake.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600022 # fixture: EgretOwnerEzra
+  name: Ezra Stone
+  email: ezra@egret.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600023 # fixture: PloverOwnerGil
+  name: Gil Plover
+  email: gil.plover@gmail.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600024 # fixture: CurlewOwnerIlse
+  name: Ilse Brandt
+  email: ilse@curlew.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600025 # fixture: CurlewCoOwnerJuno
+  name: Juno Reyes
+  email: juno.curlew@gmail.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+# Kit signed up yesterday from Mill's Join link, and Wes from the one it replaced (join_links.yml): neither has
+# verified the address.
+- id: 3600008 # fixture: TidewaterPendingKit
+  name: Kit Lowe
+  email: kit@lodge.test
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  password_hash: '{{argonHash "password"}}'
+  pending_join_link_id: 3600000
+- id: 3600009 # fixture: TidewaterPendingWes
+  name: Wes Pike
+  email: wes@lodge.test
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  password_hash: '{{argonHash "password"}}'
+  pending_join_link_id: 3600001
+# Their Login throttle runs (auth_attempts.yml): Vic has a password, and Zoe signs in through a provider only.
+- id: 3600030 # fixture: ThrottledVic
+  name: Vic Nolan
+  email: vic@lodge.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600031 # fixture: ThrottledProviderOnlyZoe
+  name: Zoe Hart
+  email: zoe@lodge.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+# Pip owned Reed too, and Odo was its Billing member: neither has a role left.
+- id: 3600040 # fixture: ReedFormerOwnerPip
+  name: Pip Reed
+  email: pip@reedorchard.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+- id: 3600041 # fixture: ReedFormerBillingOdo
+  name: Odo Rush
+  email: odo@reed.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'

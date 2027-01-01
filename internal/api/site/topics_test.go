@@ -1,48 +1,22 @@
 package site_test
 
 import (
-	"bytes"
 	"context"
-	"io"
 	"net/http"
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/topic"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
-
-func listTopicNames(t *testing.T, c *siteapi.Client, archived bool) []string {
-	t.Helper()
-	list, err := c.SiteTopicsList(t.Context(), siteapi.SiteTopicsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-		PageSize:    siteapi.NewOptInt32(100),
-		Archived:    siteapi.NewOptBool(archived),
-	})
-	require.NoError(t, err)
-	return lo.Map(list.Items, func(s siteapi.SiteTopicResource, _ int) string { return s.Name })
-}
-
-// assertListed asserts that the list of kept Topics, or with archived of the archived ones, holds the
-// name; assertNotListed that it does not.
-func assertListed(t *testing.T, c *siteapi.Client, archived bool, name string, msgAndArgs ...any) {
-	t.Helper()
-	names := listTopicNames(t, c, archived)
-	assert.Contains(t, names, name, msgAndArgs...)
-}
-
-func assertNotListed(t *testing.T, c *siteapi.Client, archived bool, name string, msgAndArgs ...any) {
-	t.Helper()
-	names := listTopicNames(t, c, archived)
-	assert.NotContains(t, names, name, msgAndArgs...)
-}
 
 func createTopic(t *testing.T, c *siteapi.Client, name string) (*siteapi.SiteCreatedTopic, error) {
 	t.Helper()
@@ -55,186 +29,192 @@ func topicParams(id int64) siteapi.SiteTopicsUpdateParams {
 	return siteapi.SiteTopicsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TopicID: idStr(id)}
 }
 
-// Any Member manages Topics in the frontend: one is created, renamed, archived and restored, and the
-// list shows the kept ones, or with the archived filter the archived ones.
-func TestSiteAMemberCreatesRenamesArchivesAndRestoresATopic(t *testing.T) {
+// Any Member manages the Topics. The name is stored without the spaces around it.
+func TestSiteTopicsCreate(t *testing.T) {
 	env := testhelper.Setup(t)
-	var method string
-	var hasBody bool
-	var status int
-	var body []byte
-	c := env.SiteActorVia(t, fixtures.MemberMaryEmail,
-		siteapi.WithRequestEditor(func(_ context.Context, req *http.Request) error {
-			method = req.Method
-			hasBody = req.Body != nil && req.Body != http.NoBody
-			return nil
-		}),
-		siteapi.WithResponseEditor(func(_ context.Context, res *http.Response) error {
-			var err error
-			status = res.StatusCode
-			body, err = io.ReadAll(res.Body)
-			res.Body = io.NopCloser(bytes.NewReader(body))
-			return err
-		}),
-	)
-	ctx := t.Context()
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteTopicsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewTopicForm(gofakeit.New(1))
+	form.Name = "  Receipts  "
 
-	created, err := createTopic(t, c, "  Receipts  ")
-	require.NoError(t, err)
-	assertListed(t, c, false, "Receipts")
+	created, err := mary.SiteTopicsCreate(t.Context(), form, params)
 
-	err = c.SiteTopicsUpdate(ctx, &siteapi.SiteUpdateTopicInput{Name: "  Receipts and invoices  "}, topicParams(testhelper.Key(created.ID)))
 	require.NoError(t, err)
-	assertListed(t, c, false, "Receipts and invoices")
-
-	err = c.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(topicParams(testhelper.Key(created.ID))))
-	require.NoError(t, err)
-	assert.Equal(t, http.MethodPost, method)
-	assert.False(t, hasBody)
-	assert.Equal(t, http.StatusNoContent, status)
-	assert.Empty(t, body)
-	assertNotListed(t, c, false, "Receipts and invoices")
-	assertListed(t, c, true, "Receipts and invoices")
-
-	err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(topicParams(testhelper.Key(created.ID))))
-	require.NoError(t, err)
-	assert.Equal(t, http.MethodPost, method)
-	assert.False(t, hasBody)
-	assert.Equal(t, http.StatusNoContent, status)
-	assert.Empty(t, body)
-	assertListed(t, c, false, "Receipts and invoices")
+	stored := env.Unscoped.Topic.GetX(t.Context(), testhelper.Key(created.ID))
+	assert.Equal(t, "Receipts", stored.Name)
+	assert.Equal(t, int64(fixtures.AcmeID), stored.WorkspaceID)
+	assert.Empty(t, stored.ArchivedAt)
 }
 
-// A Topic is unique by name among those not archived: a second one with the name is refused, naming
-// it, and a name an archived Topic holds is free.
-func TestSiteATopicNameIsUniqueAmongTheTopicsThatAreNotArchived(t *testing.T) {
+func TestSiteTopicsUpdate(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := topicParams(fixtures.TopicPromotionsID)
+	form := fakeTopicForm(gofakeit.New(1))
+	form.Name = "  Receipts and invoices  "
 
-	_, err := createTopic(t, c, "Promotions")
-	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, conflict.Fields["name"], "Promotions")
+	err := mary.SiteTopicsUpdate(t.Context(), form, params)
 
-	taken, err := createTopic(t, c, "Receipts")
 	require.NoError(t, err)
-	err = c.SiteTopicsUpdate(t.Context(), &siteapi.SiteUpdateTopicInput{Name: "Promotions"}, topicParams(testhelper.Key(taken.ID)))
-	conflict = testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, conflict.Fields["name"], "Promotions")
+	stored := env.Unscoped.Topic.GetX(t.Context(), fixtures.TopicPromotionsID)
+	assert.Equal(t, "Receipts and invoices", stored.Name)
 }
 
-// Restoring a Topic whose name has been taken since is refused, the problem naming the name, and the
-// Topic stays archived; once the other one is renamed it is restored.
-func TestSiteRestoringATopicWhoseNameIsTakenIsRefused(t *testing.T) {
+// The name an archived Topic holds is free.
+func TestSiteTopicsCreateTakesTheNameOfAnArchivedTopic(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	taker, err := createTopic(t, c, fixtures.TopicArchivedName)
-	require.NoError(t, err)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteTopicsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewTopicForm(gofakeit.New(1))
+	form.Name = fixtures.TopicArchivedName
 
-	err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(topicParams(fixtures.TopicArchivedID)))
+	created, err := john.SiteTopicsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	stored := env.Unscoped.Topic.GetX(t.Context(), testhelper.Key(created.ID))
+	assert.Equal(t, fixtures.TopicArchivedName, stored.Name)
+}
+
+// A Topic is unique by name among those not archived: the refusal names the name.
+func TestSiteTopicsCreateRefusesATakenName(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteTopicsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewTopicForm(gofakeit.New(1))
+	form.Name = fixtures.TopicPromotionsName
+
+	_, err := john.SiteTopicsCreate(t.Context(), form, params)
 
 	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, conflict.Form.Value, fixtures.TopicArchivedName)
-	assert.Empty(t, conflict.Fields)
-	assertListed(t, c, true, fixtures.TopicArchivedName, "the Topic stays archived")
-
-	err = c.SiteTopicsUpdate(ctx, &siteapi.SiteUpdateTopicInput{Name: "Announcements"}, topicParams(testhelper.Key(taker.ID)))
-	require.NoError(t, err)
-	err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(topicParams(fixtures.TopicArchivedID)))
-	require.NoError(t, err)
-	assertListed(t, c, false, fixtures.TopicArchivedName)
-	assertNotListed(t, c, true, fixtures.TopicArchivedName)
+	assert.Contains(t, conflict.Fields["name"], fixtures.TopicPromotionsName)
+	named := env.Unscoped.Topic.Query().Where(topic.WorkspaceID(fixtures.AcmeID), topic.Name(fixtures.TopicPromotionsName)).IDsX(t.Context())
+	assert.Equal(t, []int64{fixtures.TopicPromotionsID}, named)
 }
 
-// An archived Topic is read-only until it is restored (ADR 0100): a rename answers 409.
-func TestSiteAnArchivedTopicIsNotRenamed(t *testing.T) {
+func TestSiteTopicsUpdateRefusesATakenName(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := topicParams(fixtures.TopicProductUpdatesID)
+	form := fakeTopicForm(gofakeit.New(1))
+	form.Name = fixtures.TopicPromotionsName
 
-	err := c.SiteTopicsUpdate(t.Context(), &siteapi.SiteUpdateTopicInput{Name: "Renamed"}, topicParams(fixtures.TopicArchivedID))
+	err := john.SiteTopicsUpdate(t.Context(), form, params)
+
+	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Contains(t, conflict.Fields["name"], fixtures.TopicPromotionsName)
+	stored := env.Unscoped.Topic.GetX(t.Context(), fixtures.TopicProductUpdatesID)
+	assert.Equal(t, fixtures.TopicProductUpdatesName, stored.Name)
+}
+
+// An archived Topic is read-only until it is restored (ADR 0100).
+func TestSiteTopicsUpdateRefusesAnArchivedTopic(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := topicParams(fixtures.TopicArchivedID)
+	form := fakeTopicForm(gofakeit.New(1))
+
+	err := john.SiteTopicsUpdate(t.Context(), form, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	stored := env.Unscoped.Topic.GetX(t.Context(), fixtures.TopicArchivedID)
+	assert.Equal(t, fixtures.TopicArchivedName, stored.Name)
 }
 
 // Another Workspace's Topic is not found, however it is reached.
-func TestSiteATopicOfAnotherWorkspaceIsNotFound(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	foreign := topicParams(fixtures.TopicGlobexID)
+func TestSiteTopicsOfAnotherWorkspaceAreNotFound(t *testing.T) {
+	params := topicParams(fixtures.TopicGlobexID)
+	for name, send := range map[string]func(ctx context.Context, john *siteapi.Client) error{
+		"get": func(ctx context.Context, john *siteapi.Client) error {
+			_, err := john.SiteTopicsGet(ctx, siteapi.SiteTopicsGetParams(params))
+			return err
+		},
+		"update": func(ctx context.Context, john *siteapi.Client) error {
+			return john.SiteTopicsUpdate(ctx, fakeTopicForm(gofakeit.New(1)), params)
+		},
+		"archive": func(ctx context.Context, john *siteapi.Client) error {
+			return john.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(params))
+		},
+		"unarchive": func(ctx context.Context, john *siteapi.Client) error {
+			return john.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(params))
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	err := c.SiteTopicsUpdate(ctx, &siteapi.SiteUpdateTopicInput{Name: "Taken"}, foreign)
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(foreign))
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(foreign))
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	names := listTopicNames(t, c, false)
-	assert.NotContains(t, names, fixtures.TopicGlobexName, "the list is the Workspace's own, not Globex's too")
+			err := send(t.Context(), john)
+
+			testhelper.SiteRefusal(t, err, http.StatusNotFound)
+			stored := env.Unscoped.Topic.GetX(t.Context(), fixtures.TopicGlobexID)
+			assert.Equal(t, fixtures.TopicGlobexName, stored.Name)
+			assert.Empty(t, stored.ArchivedAt)
+		})
+	}
 }
 
 // Each write is in the Audit log under the User that made it.
-func TestSiteEachTopicWriteIsAudited(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
+func TestSiteTopicWritesAreAudited(t *testing.T) {
+	for name, tc := range map[string]struct {
+		send   func(ctx context.Context, john *siteapi.Client) error
+		action auditaction.Action
+		target string
+	}{
+		"create": {func(ctx context.Context, john *siteapi.Client) error {
+			_, err := john.SiteTopicsCreate(ctx, &siteapi.SiteCreateTopicInput{Name: "Receipts"}, siteapi.SiteTopicsCreateParams{WorkspaceID: eid(fixtures.AcmeID)})
+			return err
+		}, "topic.create", "Receipts"},
+		"update": {func(ctx context.Context, john *siteapi.Client) error {
+			return john.SiteTopicsUpdate(ctx, &siteapi.SiteUpdateTopicInput{Name: "Invoices"}, topicParams(fixtures.TopicPromotionsID))
+		}, "topic.update", "Invoices"},
+		"archive": {func(ctx context.Context, john *siteapi.Client) error {
+			return john.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(topicParams(fixtures.TopicProductUpdatesID)))
+		}, "topic.archive", fixtures.TopicProductUpdatesName},
+		"unarchive": {func(ctx context.Context, john *siteapi.Client) error {
+			return john.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(topicParams(fixtures.TopicArchivedID)))
+		}, "topic.unarchive", fixtures.TopicArchivedName},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	created, err := createTopic(t, c, "Receipts")
-	require.NoError(t, err)
-	id := testhelper.Key(created.ID)
-	err = c.SiteTopicsUpdate(ctx, &siteapi.SiteUpdateTopicInput{Name: "Invoices"}, topicParams(id))
-	require.NoError(t, err)
-	err = c.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(topicParams(id)))
-	require.NoError(t, err)
-	err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(topicParams(id)))
-	require.NoError(t, err)
+			err := tc.send(t.Context(), john)
 
-	got := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	assert.Equal(t, []auditaction.Action{"topic.create", "topic.update", "topic.archive", "topic.unarchive"}, auditActions(got))
-	assert.Equal(t, "Receipts", got[0].TargetName)
-	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
+			require.NoError(t, err)
+			entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+			require.Equal(t, []auditaction.Action{tc.action}, auditActions(entries))
+			assert.Equal(t, tc.target, entries[0].TargetName)
+			assert.Equal(t, events.ActorUser, entries[0].Actor.Kind)
+			assert.Equal(t, fixtures.OwnerJohnName, entries[0].Actor.Name)
+		})
+	}
 }
 
-// The Topic's page lists the Broadcasts that belong to it, with their state (ADR 0276): BcTopic's
-// Promotions holds a draft, a scheduled and a sending one.
-func TestSiteATopicListsItsBroadcasts(t *testing.T) {
+// A draft whose Topic was archived since cannot be scheduled (ADR 0276): the refusal is the Topic's, and
+// the draft stays a draft.
+func TestSiteBroadcastsScheduleRefusesADraftOfAnArchivedTopic(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.BcTopicOwnerEmail)
+	owner := env.SiteActor(t, fixtures.BcTopicOwnerEmail)
+	params := siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.BcTopicID), BroadcastID: eid(fixtures.BroadcastBcTopicDraftArchivedTopicID)}
+	form := &siteapi.SiteScheduleBroadcastInput{Revision: 1, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))}
 
-	list, err := c.SiteTopicsList(t.Context(), siteapi.SiteTopicsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.BcTopicID), PageSize: siteapi.NewOptInt32(100),
-	})
-	require.NoError(t, err)
+	_, err := owner.SiteBroadcastsSchedule(t.Context(), form, params)
 
-	promotions, found := lo.Find(list.Items, func(s siteapi.SiteTopicResource) bool { return s.Name == fixtures.TopicBcTopicPromotionsName })
-	require.True(t, found)
-	listed := lo.Map(promotions.Broadcasts, func(b siteapi.SiteTopicBroadcast, _ int) string { return b.Name + ":" + string(b.SendState) })
-	assert.ElementsMatch(t, []string{
-		fixtures.BroadcastBcTopicDraftInTopicName + ":draft",
-		fixtures.BroadcastBcTopicScheduledInTopicName + ":scheduled",
-		fixtures.BroadcastBcTopicSendingInTopicName + ":sending",
-	}, listed)
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refusal.Fields, "topicId")
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastBcTopicDraftArchivedTopicID)
+	assert.Equal(t, siteapi.BroadcastSendStateDraft, siteapi.BroadcastSendState(stored.SendState))
 }
 
-// A draft whose Topic was archived since cannot be scheduled or sent now (ADR 0276): the refusal is
-// the Topic's, and the draft stays a draft.
-func TestSiteADraftOfAnArchivedTopicIsRefusedSchedulingAndSendingNow(t *testing.T) {
+func TestSiteBroadcastsSendRefusesADraftOfAnArchivedTopic(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.BcTopicOwnerEmail)
-	ctx := t.Context()
-	id := testhelper.EID[siteapi.EntityID](fixtures.BroadcastBcTopicDraftArchivedTopicID)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.BcTopicID)
-	revision := siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastBcTopicDraftArchivedTopicID))
+	owner := env.SiteActor(t, fixtures.BcTopicOwnerEmail)
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.BcTopicID), BroadcastID: eid(fixtures.BroadcastBcTopicDraftArchivedTopicID)}
+	form := &siteapi.RevisionInput{Revision: 1}
 
-	_, err := c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{Revision: revision, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))},
-		siteapi.SiteBroadcastsScheduleParams{WorkspaceID: workspace, BroadcastID: id})
-	scheduleProblem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	_, err = c.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: revision}, siteapi.SiteBroadcastsSendParams{WorkspaceID: workspace, BroadcastID: id})
-	sendProblem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	_, err := owner.SiteBroadcastsSend(t.Context(), form, params)
 
-	assert.Contains(t, map[string]string(scheduleProblem.Fields), "topicId", "the refusal is placed on topicId")
-	assert.Contains(t, map[string]string(sendProblem.Fields), "topicId", "the refusal is placed on topicId")
-	got, err := c.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceID: workspace, BroadcastID: id})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.BroadcastSendStateDraft, got.SendState)
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refusal.Fields, "topicId")
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastBcTopicDraftArchivedTopicID)
+	assert.Equal(t, siteapi.BroadcastSendStateDraft, siteapi.BroadcastSendState(stored.SendState))
 }

@@ -4,9 +4,10 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"sync/atomic"
+	"strings"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/integrationstest"
@@ -15,22 +16,16 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestSiteConnectionCheckReportsAFeatureRequiringSetupUntilItsSecretIsSaved(t *testing.T) {
-	for _, mode := range []string{"embedded", "grpc"} {
-		t.Run(mode, func(t *testing.T) { checkCredentialAccount(t, mode) })
-	}
-}
-
-func checkCredentialAccount(t *testing.T, mode string) {
+// vonageBalance answers Vonage's check of the account fixture-key.
+func vonageBalance(t *testing.T) connectionCheckTransport {
 	t.Helper()
-	var checks atomic.Int32
-	registry := integrationexecutor.NewRegistry()
-	require.NoError(t, registry.Register(vonage.New(&http.Client{Transport: connectionCheckTransport(func(r *http.Request) (*http.Response, error) {
-		checks.Add(1)
+	return func(r *http.Request) (*http.Response, error) {
 		assert.Equal(t, http.MethodGet, r.Method)
 		assert.Equal(t, "/account/get-balance", r.URL.Path)
 		key, secret, ok := r.BasicAuth()
@@ -39,73 +34,68 @@ func checkCredentialAccount(t *testing.T, mode string) {
 		assert.Equal(t, "fixture-secret", secret)
 		w := httptest.NewRecorder()
 		_, err := w.WriteString(`{"value":12.34,"autoReload":false}`)
-		assert.NoError(t, err)
-		return w.Result(), nil
+		return w.Result(), err
+	}
+}
+
+// The callback secret is what sets up an x-callback account's delivery callbacks.
+func TestSiteConnectionsCheckReportsAFeatureRequiringSetupUntilItsSecretIsSaved(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		for name, tc := range map[string]struct {
+			account, sender int64
+			callbacks       siteapi.ConnectionFeatureCheck
+		}{
+			"no secret": {fixtures.ConnectionHarborVonageID, fixtures.IntegrationHarborTextsID, siteapi.ConnectionFeatureCheck{
+				Capability: siteapi.ProviderCapabilityDeliveryCallbacks, Availability: siteapi.ConnectionCheckStateUnavailable,
+				Issue:     siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueSetupRequired),
+				HookState: siteapi.NewOptConnectionHookState(siteapi.ConnectionHookStateSetupRequired),
+			}},
+			"a secret": {fixtures.ConnectionHarborSignedID, fixtures.IntegrationHarborSignedTextsID, siteapi.ConnectionFeatureCheck{
+				Capability: siteapi.ProviderCapabilityDeliveryCallbacks, Availability: siteapi.ConnectionCheckStateUnknown,
+				HookState: siteapi.NewOptConnectionHookState(siteapi.ConnectionHookStateConfigured),
+			}},
+		} {
+			t.Run(mode+" "+name, func(t *testing.T) {
+				registry := integrationexecutor.NewRegistry()
+				client := &http.Client{Transport: vonageBalance(t)}
+				require.NoError(t, registry.Register(vonage.New(client, "")))
+				env := testhelper.Setup(t, testhelper.WithProviderExecutor(connectionCheckExecutor(t, registry, mode)))
+				owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+				params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(tc.account)}
+
+				report, err := owner.SiteConnectionsCheck(t.Context(), params)
+
+				require.NoError(t, err)
+				assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+				assert.Contains(t, report.Features, tc.callbacks)
+				assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{
+					Permission: "accountBalanceRead", Availability: siteapi.ConnectionCheckStateAvailable,
+				})
+				encoded, err := json.Marshal(report)
+				require.NoError(t, err)
+				assert.NotContains(t, string(encoded), "fixture-key")
+				assert.NotContains(t, string(encoded), "fixture-secret")
+				sender := env.Unscoped.Integration.GetX(t.Context(), tc.sender)
+				assert.True(t, sender.Enabled, "a check leaves the sender active")
+			})
+		}
+	}
+}
+
+// Another Workspace's account is not probed.
+func TestSiteConnectionsCheckRefusesAnotherWorkspacesAccount(t *testing.T) {
+	registry := integrationexecutor.NewRegistry()
+	require.NoError(t, registry.Register(vonage.New(&http.Client{Transport: connectionCheckTransport(func(*http.Request) (*http.Response, error) {
+		assert.Fail(t, "the provider was asked")
+		return nil, http.ErrServerClosed
 	})}, "")))
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.GlobexID), ConnectionID: eid(fixtures.ConnectionAcmeVonageID)}
 
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(connectionCheckExecutor(t, registry, mode)))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	ctx := t.Context()
-	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-	// test writes: check the saved authorization and confirm its active SMS sender stays enabled.
-	created, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderID:    "vonage",
-		Name:          "Health check account",
-		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
-		Sender:        smsFirstSender("vonage"),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme})
-	require.NoError(t, err)
+	_, err := jane.SiteConnectionsCheck(t.Context(), params)
 
-	// test writes: activate another sender and verify that the probe leaves it active.
-	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-			smsSender("vonage", created.ID, siteapi.SiteSenderValues{"from": "Example"}),
-		)},
-		Enabled: siteapi.NewOptBool(true),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: acme})
-	require.NoError(t, err)
-	require.True(t, sender.Enabled)
-
-	before := checks.Load()
-	// test writes: another Workspace cannot probe this account.
-	_, err = other.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: globex, ConnectionID: created.ID})
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	// test writes: inspect the authorized account and its callback state.
-	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: acme, ConnectionID: created.ID})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
-	assert.Contains(t, report.Features, siteapi.ConnectionFeatureCheck{
-		Capability: siteapi.ProviderCapabilityDeliveryCallbacks, Availability: siteapi.ConnectionCheckStateUnavailable,
-		Issue:     siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueSetupRequired),
-		HookState: siteapi.NewOptConnectionHookState(siteapi.ConnectionHookStateSetupRequired),
-	})
-	assert.Contains(t, report.Permissions, siteapi.ConnectionPermissionCheck{
-		Permission: "accountBalanceRead", Availability: siteapi.ConnectionCheckStateAvailable,
-	})
-	reread, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: acme, IntegrationID: sender.ID})
-	require.NoError(t, err)
-	assert.True(t, reread.Enabled)
-	assert.Equal(t, before+1, checks.Load(), "only the authorized check reaches the provider")
-	encoded, err := json.Marshal(report)
-	require.NoError(t, err)
-	assert.NotContains(t, string(encoded), "fixture-key")
-	assert.NotContains(t, string(encoded), "fixture-secret")
-
-	// test writes: the callback secret is what sets up an x-callback account's delivery callbacks.
-	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
-		Name:          created.Name,
-		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"signatureSecret": "fixture-signature"}),
-	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme, ConnectionID: created.ID})
-	require.NoError(t, err)
-	// test writes: the check is the operation under test.
-	configured, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: acme, ConnectionID: created.ID})
-	require.NoError(t, err)
-	assert.Contains(t, configured.Features, siteapi.ConnectionFeatureCheck{
-		Capability: siteapi.ProviderCapabilityDeliveryCallbacks, Availability: siteapi.ConnectionCheckStateUnknown,
-		HookState: siteapi.NewOptConnectionHookState(siteapi.ConnectionHookStateConfigured),
-	})
 }
 
 func connectionCheckExecutor(t *testing.T, registry *integrationexecutor.Registry, mode string) providerexec.Executor {
@@ -122,14 +112,9 @@ func (f connectionCheckTransport) RoundTrip(req *http.Request) (*http.Response, 
 	return f(req)
 }
 
+// checkRotationRegistry is Vonage having revoked the secret of the fixtures' accounts: it takes
+// rotated-fixture-secret alone.
 func checkRotationRegistry(t *testing.T) *integrationexecutor.Registry {
-	t.Helper()
-	var revoked atomic.Bool
-	revoked.Store(true)
-	return rotationRegistry(t, &revoked)
-}
-
-func rotationRegistry(t *testing.T, revoked *atomic.Bool) *integrationexecutor.Registry {
 	t.Helper()
 	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(vonage.New(&http.Client{Transport: connectionCheckTransport(func(r *http.Request) (*http.Response, error) {
@@ -137,14 +122,13 @@ func rotationRegistry(t *testing.T, revoked *atomic.Bool) *integrationexecutor.R
 		assert.Equal(t, "/account/get-balance", r.URL.Path)
 		key, secret, ok := r.BasicAuth()
 		assert.True(t, ok)
-		assert.Equal(t, "fixture-account-acme", key)
 		w := httptest.NewRecorder()
 		switch {
-		case secret == "fixture-secret-acme" && revoked.Load():
+		case key == "fixture-account-acme" && secret == "fixture-secret-acme":
 			w.WriteHeader(http.StatusUnauthorized)
 			_, err := w.WriteString("person@example.com private-message")
 			assert.NoError(t, err)
-		case secret == "rotated-fixture-secret" || secret == "fixture-secret-acme":
+		case strings.HasPrefix(key, "fixture-account-") && secret == "rotated-fixture-secret":
 			_, err := w.WriteString(`{"value":25}`)
 			assert.NoError(t, err)
 		default:
@@ -157,116 +141,109 @@ func rotationRegistry(t *testing.T, revoked *atomic.Bool) *integrationexecutor.R
 	return registry
 }
 
-func TestSiteConnectionAuditShowsSafeSetupFailureAndPause(t *testing.T) {
+// A failed check is in the Audit log, with nothing of the Provider's own words or of the credentials.
+func TestSiteConnectionsCheckRecordsAFailure(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(checkRotationRegistry(t)))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	id := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)
-	ctx := t.Context()
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.AcmeID), ConnectionID: eid(fixtures.ConnectionAcmeVonageID)}
 
-	report, err := owner.SiteConnectionsCheck(ctx, siteapi.SiteConnectionsCheckParams{WorkspaceID: workspace, ConnectionID: id})
-	require.NoError(t, err)
-	require.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), report.Issue)
+	report, err := john.SiteConnectionsCheck(t.Context(), params)
 
-	// test writes: pause is a configuration change the audit log records.
-	_, err = owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: workspace, ConnectionID: id})
 	require.NoError(t, err)
-
-	failures := env.AuditEntries(t, testhelper.Key(workspace), "connection.setup_failed")
-	require.Equal(t, []string{string(id)}, auditTargetIDs(failures))
-	failureDiff, err := json.Marshal(failures[0].Diff)
+	assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), report.Issue)
+	failures := env.AuditEntries(t, fixtures.AcmeID, "connection.setup_failed")
+	require.Equal(t, []string{string(params.ConnectionID)}, auditTargetIDs(failures))
+	diff, err := json.Marshal(failures[0].Diff)
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"operation":{"to":"check"},"issue":{"to":"invalidCredentials"}}`, string(failureDiff))
-	changes := env.AuditEntries(t, testhelper.Key(workspace), "connection.update")
-	require.Equal(t, []string{string(id)}, auditTargetIDs(changes))
-	changeDiff, err := json.Marshal(changes[0].Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"paused":{"from":false,"to":true}}`, string(changeDiff))
-
-	encoded, err := json.Marshal(append(failures, changes...))
+	assert.JSONEq(t, `{"operation":{"to":"check"},"issue":{"to":"invalidCredentials"}}`, string(diff))
+	encoded, err := json.Marshal(failures)
 	require.NoError(t, err)
 	for _, sensitive := range []string{"fixture-account-acme", "fixture-secret-acme", "person@example.com", "private-message"} {
 		assert.NotContains(t, string(encoded), sensitive)
 	}
 }
 
-func TestSiteConnectionRecoversRevokedAuthorization(t *testing.T) {
-	var revoked atomic.Bool
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(rotationRegistry(t, &revoked)))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	id := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)
-	update := siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspace, ConnectionID: id}
-	check := siteapi.SiteConnectionsCheckParams{WorkspaceID: workspace, ConnectionID: id}
-	account, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: id})
-	require.NoError(t, err)
-	// test writes: the credential update must preserve the Connection and the sender that depends on it.
-	sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-			smsSender("vonage", id, siteapi.SiteSenderValues{"from": "Example"}),
-		)},
-		Enabled: siteapi.NewOptBool(true),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
-	require.NoError(t, err)
+func TestSiteConnectionsPauseIsAudited(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsPauseParams{WorkspaceID: eid(fixtures.AcmeID), ConnectionID: eid(fixtures.ConnectionAcmeVonageID)}
 
-	second, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-			smsSender("vonage", id, siteapi.SiteSenderValues{"from": "Updates"}),
-		)},
-		Enabled: siteapi.NewOptBool(false),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
-	require.NoError(t, err)
+	paused, err := john.SiteConnectionsPause(t.Context(), params)
 
-	revoked.Store(true)
-	before, err := owner.SiteConnectionsCheck(ctx, check)
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), before.Issue)
-
-	other := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	foreign := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-	_, err = other.SiteConnectionsDependencies(ctx, siteapi.SiteConnectionsDependenciesParams{WorkspaceID: foreign, ConnectionID: id})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-
-	const replacement = "rotated-fixture-secret"
-	rotated, err := owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
-		Name:          account.Name,
-		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": replacement}),
-	}, update)
+	assert.True(t, paused.Paused)
+	changes := env.AuditEntries(t, fixtures.AcmeID, "connection.update")
+	require.Equal(t, []string{string(params.ConnectionID)}, auditTargetIDs(changes))
+	diff, err := json.Marshal(changes[0].Diff)
 	require.NoError(t, err)
-	assert.Equal(t, account.ID, rotated.ID)
-	assert.Equal(t, account.Name, rotated.Name)
-	assert.Equal(t, account.ProviderID, rotated.ProviderID)
-	assert.Equal(t, account.SettingsVersion, rotated.SettingsVersion)
+	assert.JSONEq(t, `{"paused":{"from":false,"to":true}}`, string(diff))
+	encoded, err := json.Marshal(changes)
+	require.NoError(t, err)
+	assert.NotContains(t, string(encoded), "fixture-account-acme")
+	assert.NotContains(t, string(encoded), "fixture-secret-acme")
+}
+
+// A new authorization replaces a revoked one in place: the account and the senders on it stay as they were.
+func TestSiteConnectionsUpdateReplacesARevokedAuthorization(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(checkRotationRegistry(t)))
+	before := accountSenders(t, env, fixtures.HarborID, fixtures.ConnectionHarborRevokedID)
+	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborRevokedID)}
+	form := fakeConnectionForm(gofakeit.New(1))
+	form.Name = fixtures.ConnectionHarborRevokedName
+	form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "rotated-fixture-secret"})
+
+	rotated, err := owner.SiteConnectionsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, params.ConnectionID, rotated.ID)
+	assert.Equal(t, form.Name, rotated.Name)
+	assert.Equal(t, "vonage", rotated.ProviderID)
+	assert.Equal(t, int32(1), rotated.SettingsVersion)
 	encoded, err := json.Marshal(rotated)
 	require.NoError(t, err)
-	assert.NotContains(t, string(encoded), replacement)
-
-	const rejected = "rejected-fixture-secret"
-	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
-		Name:          "Rejected update",
-		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": rejected}),
-	}, update)
-	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.NotContains(t, testhelper.SiteMessage(problem), rejected)
-
-	after, err := owner.SiteConnectionsCheck(ctx, check)
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, after.Access)
-	reread, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: sender.ID})
-	require.NoError(t, err)
-	assert.Equal(t, sender, reread)
-	rereadSecond, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: second.ID})
-	require.NoError(t, err)
-	assert.Equal(t, second, rereadSecond)
-	uses, err := owner.SiteConnectionsDependencies(ctx, siteapi.SiteConnectionsDependenciesParams{WorkspaceID: workspace, ConnectionID: id})
-	require.NoError(t, err)
-	assert.Contains(t, uses.Senders, siteapi.ConnectionSender{ID: sender.ID, Name: siteapi.Name(sender.Name)})
-	assert.Contains(t, uses.Senders, siteapi.ConnectionSender{ID: second.ID, Name: siteapi.Name(second.Name)})
-
-	entries := env.AuditEntries(t, testhelper.Key(workspace), "connection.update")
-	require.Equal(t, []string{string(id)}, auditTargetIDs(entries))
+	assert.NotContains(t, string(encoded), "rotated-fixture-secret")
+	after := accountSenders(t, env, fixtures.HarborID, fixtures.ConnectionHarborRevokedID)
+	require.Equal(t, []string{"Example"}, senderAddresses(after))
+	assert.True(t, after[0].Row.Enabled)
+	assert.Equal(t, before[0].Config, after[0].Config)
+	entries := env.AuditEntries(t, fixtures.HarborID, "connection.update")
+	require.Equal(t, []string{string(params.ConnectionID)}, auditTargetIDs(entries))
 	diff, err := json.Marshal(entries[0].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"authorization_encrypted":"changed"}`, string(diff))
+	stored := storedAccountOf(t, env, fixtures.ConnectionHarborRevokedID)
+	assert.Equal(t, "rotated-fixture-secret", stored.Authorization["apiSecret"])
+}
+
+func TestSiteConnectionsCheckReadsTheNewAuthorization(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(checkRotationRegistry(t)))
+	// test writes: a sequence under test, the check after the revoked secret was replaced.
+	_, err := testhelper.Module[*integrations.Module](env).UpdateConnection(t.Context(), env.DB.Scoped(fixtures.HarborID), fixtures.ConnectionHarborRevokedID,
+		connections.UpdateInput{Name: fixtures.ConnectionHarborRevokedName, Authorization: map[string]string{"apiSecret": "rotated-fixture-secret"}})
+	require.NoError(t, err)
+	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborRevokedID)}
+
+	report, err := owner.SiteConnectionsCheck(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+	assert.Empty(t, report.Issue)
+}
+
+// The Provider answers a rejected secret with the secret itself, which the refusal does not repeat.
+func TestSiteConnectionsUpdateRefusalDoesNotTellTheSecret(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(checkRotationRegistry(t)))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), ConnectionID: eid(fixtures.ConnectionAcmeVonageID)}
+	form := fakeConnectionForm(gofakeit.New(1))
+	form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "rejected-fixture-secret"})
+
+	_, err := john.SiteConnectionsUpdate(t.Context(), form, params)
+
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	encoded, err := json.Marshal(refusal)
+	require.NoError(t, err)
+	assert.NotContains(t, string(encoded), "rejected-fixture-secret")
 }

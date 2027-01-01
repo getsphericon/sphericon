@@ -241,6 +241,99 @@
   workspace_id: 944100
   created_at: '{{daysAgo 39}}'
   updated_at: '{{daysAgo 39}}'
+# RuleBook: the Trigger events of its Rules.
+- id: 3700400
+  version_id: 3700400
+  action: book_joined
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700401
+  version_id: 3700401
+  action: book_read
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700402
+  version_id: 3700401
+  action: book_opened
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700403
+  version_id: 3700402
+  action: book_bought
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700404
+  version_id: 3700403
+  action: book_bought
+  workspace_id: 3700400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 3700405
+  version_id: 3700404
+  action: book_read
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700406
+  version_id: 3700405
+  action: book_lost
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700407
+  version_id: 3700406
+  action: book_lost
+  workspace_id: 3700400
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 3700408
+  version_id: 3700407
+  action: book_read
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700409
+  version_id: 3700407
+  action: book_bought
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700410
+  version_id: 3700408
+  action: book_read
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700411
+  version_id: 3700409
+  action: book_read
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700412
+  version_id: 3700410
+  action: email.resubscribed
+  filter: '{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"source","test":{"kind":"text","operator":"eq","value":"everything"}},{"kind":"property","key":"via","test":{"kind":"text","operator":"eq","value":"confirmation"}}]}'
+  workspace_id: 3700450
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700413
+  version_id: 3700411
+  action: email.resubscribed
+  filter: '{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"source","test":{"kind":"text","operator":"eq","value":"broadcasts"}}]}'
+  workspace_id: 3700450
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700414
+  version_id: 3700412
+  action: email.resubscribed
+  workspace_id: 3700450
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
 # InRazedAll: its rule version triggers rows, with the rows they depend on (workspacedeletion erase_test, one row of every entity).
 - id: 985000
   created_at: '{{daysAgo 40}}'
@@ -309,7 +402,7 @@
 - id: 1070003
   version_id: 1070003
   action: outdoor_list_checkout
-  workspace_id: 1
+  workspace_id: 3700450
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
 - id: 3374000

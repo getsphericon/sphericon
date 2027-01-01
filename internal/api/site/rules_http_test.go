@@ -3,193 +3,214 @@ package site_test
 import (
 	"fmt"
 	"net/http"
-	"strings"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/rule"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 )
 
 // hookAction is an http Action as a new Rule's form sends it: its URL, a header and its signing
 // secret, none of which a read gives back.
 var hookAction = siteapi.SiteRuleActionInput{
 	Type: siteapi.RuleActionTypeHTTP, Body: siteapi.NewOptString(`{"text":"{{ first_name }}"}`),
-	URL:     siteapi.NewOptString("https://hooks.slack.com/services/T0/SECRETPATH"),
+	URL:     siteapi.NewOptString("https://hooks.example.com/services/T0/SECRETPATH"),
 	Headers: []siteapi.SiteRuleHTTPHeaderInput{{Name: "Authorization", Value: "Bearer hunter2"}},
 	Secret:  siteapi.NewOptString(httpSecret),
 }
 
-// storedHook is what the Rule's draft holds of its http Action at index i, opened as its call is.
-func storedHook(t *testing.T, env *testhelper.TestEnv, id siteapi.EntityID, i int) httpcall.Opened {
+// ruleBookHookID is the id of the http Action of RuleBookEverything.
+const ruleBookHookID = "01J00000000000000000000001"
+
+// ruleBookHookAsRead is the http Action of RuleBookEverything as an editor that read it sends it back: its
+// URL, its header's value and its secret blank.
+func ruleBookHookAsRead() siteapi.SiteRuleActionEdit {
+	action := actionEdit(siteapi.SiteRuleActionInput{
+		Type: siteapi.RuleActionTypeHTTP, ID: siteapi.NewOptString(ruleBookHookID), Body: siteapi.NewOptString("{}"),
+		Headers: []siteapi.SiteRuleHTTPHeaderInput{{Name: "Authorization"}}, HasSecret: siteapi.NewOptBool(true),
+	})
+	return action
+}
+
+// draftHook is what the draft of the Rule id holds of its first Action, an http one, opened as its call is.
+func draftHook(t *testing.T, env *testhelper.TestEnv, id int64) httpcall.Opened {
 	t.Helper()
-	m := testhelper.Module[*rules.Module](env)
-	r, err := m.Get(t.Context(), env.DB.Scoped(fixtures.AcmeID), testhelper.Key(id))
+	stored, err := env.Unscoped.Rule.Query().Where(rule.ID(id)).WithLiveAndDraftVersions().Only(t.Context())
 	require.NoError(t, err)
-	_, draft := versioneddefinition.LiveAndDraft(r)
-	require.NotNil(t, draft)
-	opened, err := m.OpenHTTP(draft.Actions[i])
+	opened, err := testhelper.Module[*rules.Module](env).OpenHTTP(stored.DraftVersion().Actions[0])
 	require.NoError(t, err)
 	return opened
 }
 
-// A read http Action has its URL, its header values and its secret blank; sent back as read, it
-// keeps the stored ones.
-func TestSiteRuleHTTPActionIsMaskedOnReadAndKeptOnEdit(t *testing.T) {
+func TestSiteRuleHTTPActionIsMaskedOnRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesCreateParams{WorkspaceID: eid(fixtures.RuleBookID)}
+	form := fakeNewRuleForm(gofakeit.New(1))
+	form.Actions = []siteapi.SiteRuleActionInput{hookAction}
 
-	created, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("Call Slack"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "signup"),
-		Actions: []siteapi.SiteRuleActionInput{hookAction},
-	}, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
+	created, err := rose.SiteRulesCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-
 	action := created.Actions[0]
 	assert.NotEmpty(t, action.ID)
 	assert.True(t, action.HasSecret)
 	assert.Empty(t, action.URL, "the url is never returned")
 	assert.Empty(t, action.Secret)
-	headerNames := lo.Map(action.Headers, func(h siteapi.SiteRuleHTTPHeader, _ int) string { return h.Name })
-	require.Equal(t, []string{"Authorization"}, headerNames)
-	assert.Empty(t, action.Headers[0].Value, "header values are never returned")
-
-	edit := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, created)
-	edit.Actions[0].Body = `{"text":"edited"}`
-	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceID: workspaceID, RuleID: created.ID})
-
-	require.NoError(t, err)
-	assert.True(t, updated.Actions[0].HasSecret)
-	assert.Equal(t, action.ID, updated.Actions[0].ID)
-	opened := storedHook(t, env, created.ID, 0)
-	assert.Equal(t, "https://hooks.slack.com/services/T0/SECRETPATH", opened.URL)
-	assert.Equal(t, "Bearer hunter2", opened.Headers["Authorization"])
-	assert.Equal(t, httpSecret, opened.Secret)
+	assert.Equal(t, []siteapi.SiteRuleHTTPHeader{{Name: "Authorization"}}, action.Headers, "header values are never returned")
+	stored := draftHook(t, env, testhelper.Key(created.ID))
+	assert.Equal(t, "https://hooks.example.com/services/T0/SECRETPATH", stored.URL)
+	assert.Equal(t, map[string]string{"Authorization": "Bearer hunter2"}, stored.Headers)
+	assert.Equal(t, httpSecret, stored.Secret)
 }
 
-// A Rule read is its edit: sent back as it was read, it saves the same Trigger events, Condition
-// and Actions, every kind of Action among them, and the http Action keeps its stored values.
+// Sent back with its URL, header value and secret blank, as it was read, an http Action keeps the stored ones.
+func TestSiteRuleHTTPActionKeepsWhatAnEditLeavesBlank(t *testing.T) {
+	env := testhelper.Setup(t)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesUpdateParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookEverythingID)}
+	hook := ruleBookHookAsRead()
+	hook.Body = `{"text":"edited"}`
+	form := fakeRuleForm(gofakeit.New(1))
+	form.Actions = []siteapi.SiteRuleActionEdit{hook}
+
+	updated, err := rose.SiteRulesUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, ruleBookHookID, updated.Actions[0].ID)
+	assert.JSONEq(t, `{"text":"edited"}`, updated.Actions[0].Body)
+	assert.True(t, updated.Actions[0].HasSecret)
+	stored := draftHook(t, env, fixtures.RuleBookEverythingID)
+	assert.Equal(t, "https://hooks.example.com/services/T0/SECRETPATH", stored.URL)
+	assert.Equal(t, map[string]string{"Authorization": "Bearer hunter2"}, stored.Headers)
+	assert.Equal(t, "dGVzdC1zZWNyZXQ=", stored.Secret)
+}
+
+// A Rule read is its edit: sent back as it was read, it saves the same Trigger events, Condition and Actions,
+// every kind of Action among them, and the http Action keeps its stored values.
 func TestSiteRuleSentBackAsReadChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	vip := ruleEdit(t, c, testhelper.EID[siteapi.EntityID](fixtures.RuleVipOnlyID))
-	greeting := ruleEdit(t, c, testhelper.EID[siteapi.EntityID](fixtures.RuleEnrollGreetingID))
-	created, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("Every kind"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "signup", "purchase"),
-		Condition: siteapi.NewOptRuleConditionInput(vip.Condition),
-		Actions: []siteapi.SiteRuleActionInput{
-			{Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString("seen")},
-			{Type: siteapi.RuleActionTypeRemoveTag, Tag: siteapi.NewOptString("trial")},
-			{Type: siteapi.RuleActionTypeEnroll, AutomationID: siteapi.NewOptNilEntityID(greeting.Actions[0].AutomationID.Value)},
-			hookAction,
-		},
-	}, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
-	require.NoError(t, err)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesUpdateParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookEverythingID)}
+	before := env.Unscoped.RuleVersion.GetX(t.Context(), fixtures.RuleBookEverythingVersionID)
+	form := fakeRuleForm(gofakeit.New(1))
+	form.Name = fixtures.RuleBookEverythingName
+	form.TriggerEvents = []siteapi.RuleTriggerEventInput{ruleTrigger("book_read"), ruleTrigger("book_bought")}
+	form.Condition = testhelper.ConditionInput[siteapi.RuleConditionInput](t, vipCondition)
+	form.Actions = []siteapi.SiteRuleActionEdit{
+		ruleBookHookAsRead(),
+		actionEdit(tagAction(siteapi.RuleActionTypeApplyTag, "seen")),
+		actionEdit(tagAction(siteapi.RuleActionTypeRemoveTag, "trial")),
+		actionEdit(siteapi.SiteRuleActionInput{
+			Type: siteapi.RuleActionTypeEnroll, AutomationID: siteapi.NewOptNilEntityID(eid(fixtures.AutomationRuleBookGreetingID)),
+		}),
+		actionEdit(setFieldInput("courses_completed", siteapi.SetFieldValueKindLiteral, `3`, "")),
+		actionEdit(setFieldInput("plan", siteapi.SetFieldValueKindProperty, "", "plan")),
+		actionEdit(setFieldInput("is_trial", siteapi.SetFieldValueKindClear, "", "")),
+	}
 
-	edit := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, created)
-	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceID: workspaceID, RuleID: created.ID})
+	updated, err := rose.SiteRulesUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	read := testhelper.JSONOf(t, &created.Draft.Value)
-	saved := testhelper.JSONOf(t, &updated.Draft.Value)
-	assert.JSONEq(t, read, saved)
-	opened := storedHook(t, env, created.ID, 3)
-	assert.Equal(t, "https://hooks.slack.com/services/T0/SECRETPATH", opened.URL)
-	assert.Equal(t, httpSecret, opened.Secret)
+	assert.Equal(t, int32(1), updated.Draft.Value.Number)
+	triggers := testhelper.RuleTriggerActions(t, updated.Draft.Value.TriggerEvents)
+	assert.Equal(t, []string{"book_read", "book_bought"}, triggers)
+	after := env.Unscoped.RuleVersion.GetX(t.Context(), fixtures.RuleBookEverythingVersionID)
+	assert.Equal(t, before.Condition, after.Condition)
+	assert.Equal(t, before.Actions, after.Actions)
 }
 
 // An Action carries the fields of every kind, as the frontend's form holds them; a write reads its
 // own kind's and ignores the others, a secret no call could sign with among them.
 func TestSiteRuleActionIgnoresTheFieldsOfOtherKinds(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesCreateParams{WorkspaceID: eid(fixtures.RuleBookID)}
+	form := fakeNewRuleForm(gofakeit.New(1))
+	form.Actions = []siteapi.SiteRuleActionInput{{
+		Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString("vip"),
+		AutomationID: siteapi.NewOptNilEntityID(eid(fixtures.AutomationRuleBookGreetingID)),
+		URL:          siteapi.NewOptString("not a url"), Body: siteapi.NewOptString("{{"),
+		Headers: []siteapi.SiteRuleHTTPHeaderInput{{Name: "Host"}},
+		Secret:  siteapi.NewOptString("not a secret!"),
+	}}
 
-	created, err := c.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("Tag them"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "signup"),
-		Actions: []siteapi.SiteRuleActionInput{{
-			Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString("vip"),
-			AutomationID: siteapi.NewOptNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.AutomationWelcomeSeriesID)),
-			URL:          siteapi.NewOptString("not a url"), Body: siteapi.NewOptString("{{"),
-			Headers: []siteapi.SiteRuleHTTPHeaderInput{{Name: "Host"}},
-			Secret:  siteapi.NewOptString("not a secret!"),
-		}},
-	}, siteapi.SiteRulesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	created, err := rose.SiteRulesCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	got := created.Actions[0]
-	assert.Equal(t, "vip", got.Tag)
-	assert.True(t, got.AutomationID.Null)
-	assert.Empty(t, got.ID)
-	assert.Empty(t, got.Headers)
-	assert.False(t, got.HasSecret)
+	action := created.Actions[0]
+	assert.Equal(t, "vip", action.Tag)
+	assert.True(t, action.AutomationID.Null)
+	assert.Empty(t, action.ID)
+	assert.Empty(t, action.Headers)
+	assert.False(t, action.HasSecret)
+	stored := definedRuleOf(t, env, testhelper.Key(created.ID))
+	assert.Equal(t, []ruleaction.Action{applyTag("vip")}, stored.Versions[0].Actions)
 }
 
 // An http Action switched to a tag Action in the frontend's form keeps its id, its header names and
 // whether a secret is stored: the update reads a tag Action's tag and ignores them.
 func TestSiteRuleUpdateReadsAnActionSwitchedToAnotherKindByItsKind(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	created, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("Call Slack"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "signup"),
-		Actions: []siteapi.SiteRuleActionInput{hookAction},
-	}, siteapi.SiteRulesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	edit := testhelper.Resend[siteapi.SiteUpdateRuleInput](t, created)
-	edit.Actions[0].Type, edit.Actions[0].Tag = siteapi.RuleActionTypeApplyTag, "slack"
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesUpdateParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookEverythingID)}
+	switched := ruleBookHookAsRead()
+	switched.Type, switched.Tag = siteapi.RuleActionTypeApplyTag, "slack"
+	form := fakeRuleForm(gofakeit.New(1))
+	form.Actions = []siteapi.SiteRuleActionEdit{switched}
 
-	updated, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: created.ID})
+	updated, err := rose.SiteRulesUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	got := updated.Actions[0]
-	assert.Equal(t, siteapi.RuleActionTypeApplyTag, got.Type)
-	assert.Equal(t, "slack", got.Tag)
-	assert.Empty(t, got.ID)
-	assert.Empty(t, got.Headers)
-	assert.False(t, got.HasSecret)
+	action := updated.Actions[0]
+	assert.Equal(t, siteapi.RuleActionTypeApplyTag, action.Type)
+	assert.Equal(t, "slack", action.Tag)
+	assert.Empty(t, action.ID)
+	assert.Empty(t, action.Headers)
+	assert.False(t, action.HasSecret)
+	stored := definedRuleOf(t, env, fixtures.RuleBookEverythingID)
+	assert.Equal(t, []ruleaction.Action{applyTag("slack")}, stored.Versions[0].Actions)
 }
 
 // A refused field of an Action is named by its place in the Rule, as the frontend's form names it.
 func TestSiteRuleRefusesAnActionFieldByItsPlace(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	badSecret := hookAction
-	badSecret.Secret = siteapi.NewOptString("not a secret!")
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesCreateParams{WorkspaceID: eid(fixtures.RuleBookID)}
+	unsigned := hookAction
+	unsigned.Secret = siteapi.NewOptString("not a secret!")
+	form := fakeNewRuleForm(gofakeit.New(1))
+	form.Actions = append(form.Actions, unsigned)
 
-	_, err := c.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{
-		Name: siteapi.NewOptName("Call"), TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "signup"),
-		Actions: []siteapi.SiteRuleActionInput{{Type: siteapi.RuleActionTypeApplyTag, Tag: siteapi.NewOptString("seen")}, badSecret},
-	}, siteapi.SiteRulesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	_, err := rose.SiteRulesCreate(t.Context(), form, params)
 
-	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"actions[1].secret"}, lo.Keys(map[string]string(problem.Fields)))
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"actions[1].secret"}, lo.Keys(refused.Fields))
 }
 
-// The contract holds an http Action to five request headers, so a sixth is refused before the
-// Rule is read.
+// The contract holds an http Action to five request headers.
 func TestSiteRuleHTTPActionRefusesASixthHeader(t *testing.T) {
 	env := testhelper.Setup(t)
-	headers := make([]string, 6)
-	for i := range headers {
-		headers[i] = fmt.Sprintf(`{"name":"X-H%d","value":"v"}`, i)
-	}
-	body := `{"name":"Call","triggerEvents":[{"selection":{"kind":"customer","action":"signup"}}],"actions":[{"type":"http","url":"https://hooks.example.com/x",` +
-		`"body":"{}","headers":[` + strings.Join(headers, ",") + `]}]}`
-	raw := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.RawBody(body)))
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesCreateParams{WorkspaceID: eid(fixtures.RuleBookID)}
+	crowded := hookAction
+	crowded.Headers = lo.Times(6, func(i int) siteapi.SiteRuleHTTPHeaderInput {
+		return siteapi.SiteRuleHTTPHeaderInput{Name: fmt.Sprintf("X-H%d", i), Value: "v"}
+	})
+	form := fakeNewRuleForm(gofakeit.New(1))
+	form.Actions = []siteapi.SiteRuleActionInput{crowded}
 
-	_, err := raw.SiteRulesCreate(t.Context(), &siteapi.SiteCreateRuleInput{},
-		siteapi.SiteRulesCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	bad := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.NotEmpty(t, testhelper.SiteMessage(bad))
+	_, err := rose.SiteRulesCreate(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"actions[0].headers"}, lo.Keys(refused.Fields))
 }

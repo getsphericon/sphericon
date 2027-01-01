@@ -275,3 +275,99 @@
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Tidewater's Invitations. Ivy sent these from the Organization: into three Workspaces, into Kiln alone, into
+# three of which one is suspended, into three of which one is deleted, to a person of the Organization, and two to
+# be a Billing member, one of them to a User of another. Abe sent the last from Mill's team.
+# Marsh's two are of an Organization with no live Workspace.
+- id: 3600000 # fixture: InvitationTidewaterThree
+  organization_id: 3600000
+  source: organization
+  email: ada@guild.test
+  token_hash: '{{ secretHash "inv_fixture_token_tidewaterthree" }}'
+  invited_by: 3600000
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3600001 # fixture: InvitationTidewaterKilnOnly
+  organization_id: 3600000
+  source: organization
+  email: potter@guild.test
+  token_hash: '{{ secretHash "inv_fixture_token_tidewaterkilnonly" }}'
+  invited_by: 3600000
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3600002 # fixture: InvitationTidewaterWithSuspended
+  organization_id: 3600000
+  source: organization
+  email: mason@guild.test
+  token_hash: '{{ secretHash "inv_fixture_token_tidewaterwithsuspended" }}'
+  invited_by: 3600000
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3600003 # fixture: InvitationTidewaterWithDeleted
+  organization_id: 3600000
+  source: organization
+  email: docker@guild.test
+  token_hash: '{{ secretHash "inv_fixture_token_tidewaterwithdeleted" }}'
+  invited_by: 3600000
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3600004 # fixture: InvitationTidewaterCal
+  organization_id: 3600000
+  source: organization
+  email: cal@tidewater.test
+  token_hash: '{{ secretHash "inv_fixture_token_tidewatercal" }}'
+  invited_by: 3600000
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3600005 # fixture: InvitationTidewaterBilling
+  organization_id: 3600000
+  source: organization
+  organization_role: billing_member
+  email: accounts@guild.test
+  token_hash: '{{ secretHash "inv_fixture_token_tidewaterbilling" }}'
+  invited_by: 3600000
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3600006 # fixture: InvitationTidewaterBillingNell
+  organization_id: 3600000
+  source: organization
+  organization_role: billing_member
+  email: nell@bookkeeping.test
+  token_hash: '{{ secretHash "inv_fixture_token_tidewaterbillingnell" }}'
+  invited_by: 3600000
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3600007 # fixture: InvitationTidewaterMillTeam
+  organization_id: 3600000
+  email: friend@guild.test
+  token_hash: '{{ secretHash "inv_fixture_token_tidewatermillteam" }}'
+  invited_by: 3600002
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3600100 # fixture: InvitationMarshPress
+  organization_id: 3600100
+  source: organization
+  email: editor@guild.test
+  token_hash: '{{ secretHash "inv_fixture_token_marshpress" }}'
+  invited_by: 3600010
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3600101 # fixture: InvitationMarshBilling
+  organization_id: 3600100
+  source: organization
+  organization_role: billing_member
+  email: accounts@marsh-ledger.test
+  token_hash: '{{ secretHash "inv_fixture_token_marshbilling" }}'
+  invited_by: 3600010
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

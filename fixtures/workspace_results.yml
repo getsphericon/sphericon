@@ -53,3 +53,205 @@
   workspace_id: 985000
   created_at: '{{daysAgo 45}}'
   updated_at: '{{daysAgo 12}}'
+# Tidewater: Mill lists two Results, Forge the twenty a list holds, and Kiln one that names a Tag, one that
+# names a Custom field and one that is the goal of its Automation.
+- id: 3600000 # fixture: WorkspaceResultMillTrial
+  revision: 1
+  name: Trial
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 0
+  workspace_id: 3600000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600001 # fixture: WorkspaceResultMillCall
+  revision: 1
+  name: Call
+  matcher: '{"kind":"customer","action":"Call Booked"}'
+  position: 1
+  workspace_id: 3600000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600020
+  revision: 1
+  name: Result 1
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 0
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600021
+  revision: 1
+  name: Result 2
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 1
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600022
+  revision: 1
+  name: Result 3
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 2
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600023
+  revision: 1
+  name: Result 4
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 3
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600024
+  revision: 1
+  name: Result 5
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 4
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600025
+  revision: 1
+  name: Result 6
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 5
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600026
+  revision: 1
+  name: Result 7
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 6
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600027
+  revision: 1
+  name: Result 8
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 7
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600028
+  revision: 1
+  name: Result 9
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 8
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600029
+  revision: 1
+  name: Result 10
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 9
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600030
+  revision: 1
+  name: Result 11
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 10
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600031
+  revision: 1
+  name: Result 12
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 11
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600032
+  revision: 1
+  name: Result 13
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 12
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600033
+  revision: 1
+  name: Result 14
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 13
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600034
+  revision: 1
+  name: Result 15
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 14
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600035
+  revision: 1
+  name: Result 16
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 15
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600036
+  revision: 1
+  name: Result 17
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 16
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600037
+  revision: 1
+  name: Result 18
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 17
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600038
+  revision: 1
+  name: Result 19
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 18
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600039
+  revision: 1
+  name: Result 20
+  matcher: '{"kind":"customer","action":"Trial Started"}'
+  position: 19
+  workspace_id: 3600001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600010 # fixture: WorkspaceResultKilnTagged
+  revision: 1
+  name: Tagged
+  matcher: '{"action":"contact.tagged","filter":{"kind":"group","combinator":"and","entries":[{"key":"tag","kind":"property","test":{"kind":"text","value":"wholesale","operator":"eq"}}]}}'
+  position: 0
+  workspace_id: 3600002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600011 # fixture: WorkspaceResultKilnPlan
+  revision: 1
+  name: Plan
+  matcher: '{"action":"contact.field_changed","filter":{"kind":"group","combinator":"and","entries":[{"key":"customFieldKey","kind":"property","test":{"kind":"text","value":"plan","operator":"eq"}}]}}'
+  position: 1
+  workspace_id: 3600002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600012 # fixture: WorkspaceResultKilnPaid
+  revision: 1
+  name: Paid
+  matcher: '{"kind":"customer","action":"kiln_paid"}'
+  position: 2
+  workspace_id: 3600002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

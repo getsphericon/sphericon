@@ -32,3 +32,16 @@
   subject: google-subject-of-pru
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Nell, a member of nothing, and Liv, Deactivated in Tidewater Mill, sign in with Google.
+- id: 3600004 # fixture: LivGoogleIdentity
+  user_id: 3600004
+  provider: google
+  subject: google-subject-of-liv
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600006 # fixture: NellGoogleIdentity
+  user_id: 3600006
+  provider: google
+  subject: google-subject-of-nell
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

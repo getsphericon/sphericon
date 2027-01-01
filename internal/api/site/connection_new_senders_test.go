@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -13,141 +14,166 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// offeredSenders is where the Connection says a sender can be added now, read from its page and
-// from the list, which answer alike: the Channels, or why on none.
-func offeredSenders(t *testing.T, c *siteapi.Client, id siteapi.EntityID) ([]siteapi.IntegrationChannel, siteapi.ConnectionSenderBlocker) {
-	t.Helper()
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	got, err := c.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: id})
-	require.NoError(t, err)
-	all, err := c.SiteConnectionsList(t.Context(), siteapi.SiteConnectionsListParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	listed, ok := lo.Find(all, func(row siteapi.ConnectionResource) bool { return row.ID == id })
-	require.True(t, ok)
-	assert.Equal(t, got.SenderChannels, listed.SenderChannels)
-	assert.Equal(t, got.SenderBlockedBy, listed.SenderBlockedBy)
-	return got.SenderChannels, got.SenderBlockedBy.Or("")
-}
+// The Connection says where it takes a new sender (ADR 0305), and the creation of one refuses where it says
+// none, as the tests of SiteIntegrationsCreate below hold.
+func TestSiteConnectionsGetSaysWhereAnAccountTakesASender(t *testing.T) {
+	for name, tc := range map[string]struct {
+		account   int64
+		channels  []siteapi.IntegrationChannel
+		blockedBy siteapi.NilConnectionSenderBlocker
+	}{
+		"an account that sends": {
+			fixtures.ConnectionAcmeSmtpID, []siteapi.IntegrationChannel{siteapi.IntegrationChannelEmail}, siteapi.NilConnectionSenderBlocker{Null: true},
+		},
+		"a Provider that is not available for senders": {
+			fixtures.ConnectionAcmeShopifyID, []siteapi.IntegrationChannel{},
+			siteapi.NewNilConnectionSenderBlocker(siteapi.ConnectionSenderBlockerProviderUnavailable),
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteConnectionsGetParams{WorkspaceID: eid(fixtures.AcmeID), ConnectionID: eid(tc.account)}
 
-// refusedSender asserts that the creation of the sender is refused with the status, in words that
-// hold reason.
-func refusedSender(t *testing.T, c *siteapi.Client, config siteapi.SiteCreateIntegrationConfigInput, status int, reason string) {
-	t.Helper()
-	// test writes: the refused sender is the operation under test.
-	_, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Config: config},
-		siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	problem := testhelper.SiteRefusal(t, err, status)
-	said := testhelper.SiteMessage(problem)
-	assert.Contains(t, said, reason)
-}
+			account, err := john.SiteConnectionsGet(t.Context(), params)
 
-// The Connection says where it takes a new sender, and the creation of one refuses where it says
-// none (ADR 0305).
-func TestSiteConnectionSaysWhereItTakesASender(t *testing.T) {
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-
-	t.Run("an account takes one on its Provider's Channels until it is paused", func(t *testing.T) {
-		env := testhelper.Setup(t)
-		owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-		smtp := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeSmtpID)
-
-		channels, blockedBy := offeredSenders(t, owner, smtp)
-		assert.Equal(t, []siteapi.IntegrationChannel{siteapi.IntegrationChannelEmail}, channels)
-		assert.Empty(t, blockedBy)
-
-		// test writes: the pause is what the answer and the refusal are about.
-		paused, err := owner.SiteConnectionsPause(t.Context(), siteapi.SiteConnectionsPauseParams{WorkspaceID: workspace, ConnectionID: smtp})
-		require.NoError(t, err)
-		assert.Empty(t, paused.SenderChannels)
-		channels, blockedBy = offeredSenders(t, owner, smtp)
-		assert.Empty(t, channels)
-		assert.Equal(t, siteapi.ConnectionSenderBlockerPaused, blockedBy)
-		refusedSender(t, owner, smtpSenderInput(smtp, "news@codebasics.dev"), http.StatusConflict, "paused")
-	})
-
-	t.Run("a paused account takes no moved sender and keeps the ones it has", func(t *testing.T) {
-		env := testhelper.Setup(t)
-		owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-		ctx := t.Context()
-		relay := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeSmtpID)
-		other := siteEmailAccount(t, owner, workspace, "smtp", smtpAccountSettings("smtp", "smtp.example.com", "s3cret-pass"))
-		// test writes: a sender on the relay is what the saves below edit.
-		sender, err := owner.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{Config: smtpSenderInput(relay, "news@codebasics.dev")},
-			siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
-		require.NoError(t, err)
-		pause := func(id siteapi.EntityID) {
-			// test writes: the pause is what the saves are answered by.
-			_, err := owner.SiteConnectionsPause(ctx, siteapi.SiteConnectionsPauseParams{WorkspaceID: workspace, ConnectionID: id})
 			require.NoError(t, err)
-		}
-		save := func(connection siteapi.EntityID, from string) (*siteapi.SiteIntegrationResource, error) {
-			return owner.SiteIntegrationsSaveCredentials(ctx,
-				&siteapi.SiteSaveIntegrationCredentialsInput{Config: saveSMTPSettings(connection, from)},
-				siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: workspace, IntegrationID: sender.ID})
-		}
-		connectionOf := func(row *siteapi.SiteIntegrationResource) siteapi.EntityID {
-			config, ok := row.Config.OneOf.GetSiteGenericConfig()
-			require.True(t, ok)
-			return config.ConnectionID.Or("")
-		}
+			assert.Equal(t, tc.channels, account.SenderChannels)
+			assert.Equal(t, tc.blockedBy, account.SenderBlockedBy)
+		})
+	}
+}
 
-		pause(other)
-		_, err = save(other, "news@codebasics.dev")
-		problem := testhelper.SiteRefusal(t, err, http.StatusConflict)
-		assert.Contains(t, testhelper.SiteMessage(problem), "paused")
-		kept, err := owner.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: sender.ID})
-		require.NoError(t, err)
-		keptOn := connectionOf(kept)
-		assert.Equal(t, relay, keptOn)
+// The list answers as the page of each account does, for a paused account too.
+func TestSiteConnectionsListSaysWhereAnAccountTakesASender(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteConnectionsListParams{WorkspaceID: eid(fixtures.HarborID)}
 
-		pause(relay)
-		renamed, err := owner.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName("Renamed")},
-			siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: sender.ID})
-		require.NoError(t, err)
-		assert.Equal(t, "Renamed", renamed.Name)
-		saved, err := save(relay, "letters@codebasics.dev")
-		require.NoError(t, err)
-		savedOn := connectionOf(saved)
-		assert.Equal(t, relay, savedOn)
+	accounts, err := owner.SiteConnectionsList(t.Context(), params)
 
-		// test writes: the move off the paused relay needs an account that takes it.
-		_, err = owner.SiteConnectionsResume(ctx, siteapi.SiteConnectionsResumeParams{WorkspaceID: workspace, ConnectionID: other})
-		require.NoError(t, err)
-		moved, err := save(other, "letters@codebasics.dev")
-		require.NoError(t, err)
-		movedOn := connectionOf(moved)
-		assert.Equal(t, other, movedOn)
-	})
+	require.NoError(t, err)
+	listed := lo.KeyBy(accounts, func(row siteapi.ConnectionResource) siteapi.EntityID { return row.ID })
+	open, paused := listed[eid(fixtures.ConnectionHarborRelayID)], listed[eid(fixtures.ConnectionHarborPausedRelayID)]
+	unavailable := listed[eid(fixtures.ConnectionHarborMailID)]
+	assert.Equal(t, []siteapi.IntegrationChannel{siteapi.IntegrationChannelEmail}, open.SenderChannels)
+	assert.True(t, open.SenderBlockedBy.Null)
+	assert.Empty(t, paused.SenderChannels)
+	assert.Equal(t, siteapi.NewNilConnectionSenderBlocker(siteapi.ConnectionSenderBlockerPaused), paused.SenderBlockedBy)
+	assert.Empty(t, unavailable.SenderChannels)
+	assert.Equal(t, siteapi.NewNilConnectionSenderBlocker(siteapi.ConnectionSenderBlockerProviderUnavailable), unavailable.SenderBlockedBy)
+}
 
-	t.Run("an account of a one-sender Provider that has its sender takes no other", func(t *testing.T) {
-		env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
-		owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-		// test writes: an account with its first sender is the precondition of the answer.
-		account, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-			Name: "One sender", ProviderID: testhelper.FixtureSendingProviderID,
-			Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key"}, Sender: firstSender(siteapi.SiteSenderValues{"from": "first@example.com"}),
-		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-		require.NoError(t, err)
-		assert.Empty(t, account.SenderChannels)
+func TestSiteConnectionsPauseTakesNoMoreSenders(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsPauseParams{WorkspaceID: eid(fixtures.AcmeID), ConnectionID: eid(fixtures.ConnectionAcmeSmtpID)}
 
-		channels, blockedBy := offeredSenders(t, owner, account.ID)
-		assert.Empty(t, channels)
-		assert.Equal(t, siteapi.ConnectionSenderBlockerHasSender, blockedBy)
-		refusedSender(t, owner, siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-			genericSender(account.ID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "second@example.com"}),
-		)}, http.StatusBadRequest, "already has its sender")
-	})
+	paused, err := john.SiteConnectionsPause(t.Context(), params)
 
-	t.Run("an account of a Provider that is not available for senders takes none", func(t *testing.T) {
-		env := testhelper.Setup(t)
-		owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-		store := testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeShopifyID)
+	require.NoError(t, err)
+	assert.Empty(t, paused.SenderChannels)
+	assert.Equal(t, siteapi.NewNilConnectionSenderBlocker(siteapi.ConnectionSenderBlockerPaused), paused.SenderBlockedBy)
+	stored := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionAcmeSmtpID)
+	assert.True(t, stored.Paused)
+}
 
-		channels, blockedBy := offeredSenders(t, owner, store)
-		assert.Empty(t, channels)
-		assert.Equal(t, siteapi.ConnectionSenderBlockerProviderUnavailable, blockedBy)
-		_, err := owner.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{Config: emailSenderInput("shopify", store, "news@codebasics.dev")},
-			siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	})
+func TestSiteIntegrationsCreateRefusesASenderOnAPausedAccount(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.HarborID)}
+	form := fakeNewSenderForm(gofakeit.New(1), genericEmailSender("smtp", eid(fixtures.ConnectionHarborPausedRelayID), "letters@codebasics.dev"))
+
+	_, err := owner.SiteIntegrationsCreate(t.Context(), form, params)
+
+	message := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusConflict))
+	assert.Contains(t, message, "paused")
+}
+
+func TestSiteIntegrationsCreateRefusesASenderOfAProviderThatSendsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewSenderForm(gofakeit.New(1), genericEmailSender("shopify", eid(fixtures.ConnectionAcmeShopifyID), "news@codebasics.dev"))
+
+	_, err := john.SiteIntegrationsCreate(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+}
+
+// A Provider whose manifest says one sender per account takes its sender with the account (ADR 0319).
+func TestSiteConnectionsGetOfAOneSenderProviderTakesNoSecondSender(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
+	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteConnectionsGetParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborMailID)}
+
+	read, err := owner.SiteConnectionsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Empty(t, read.SenderChannels)
+	assert.Equal(t, siteapi.NewNilConnectionSenderBlocker(siteapi.ConnectionSenderBlockerHasSender), read.SenderBlockedBy)
+}
+
+func TestSiteIntegrationsCreateRefusesASecondSenderOfAOneSenderProvider(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
+	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.HarborID)}
+	form := fakeNewSenderForm(gofakeit.New(1), genericSender(eid(fixtures.ConnectionHarborMailID), siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "second@example.com"}))
+
+	_, err := owner.SiteIntegrationsCreate(t.Context(), form, params)
+
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Contains(t, refusal.Fields["config.connectionId"], "already has its sender")
+	addresses := senderAddresses(accountSenders(t, env, fixtures.HarborID, fixtures.ConnectionHarborMailID))
+	assert.Equal(t, []string{"hello@example.com"}, addresses, "the refusal saves nothing")
+}
+
+// A paused account takes no moved sender: it stays where it is, as it was.
+func TestSiteIntegrationsSaveCredentialsRefusesAMoveToAPausedAccount(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: eid(fixtures.HarborID), IntegrationID: eid(fixtures.IntegrationHarborNewsID)}
+	form := &siteapi.SiteSaveIntegrationCredentialsInput{Config: saveSMTPSettings(eid(fixtures.ConnectionHarborPausedRelayID), "letters@codebasics.dev")}
+
+	_, err := owner.SiteIntegrationsSaveCredentials(t.Context(), form, params)
+
+	message := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusConflict))
+	assert.Contains(t, message, "paused")
+	kept := accountSenders(t, env, fixtures.HarborID, fixtures.ConnectionHarborRelayID)
+	assert.Equal(t, []string{"news@codebasics.dev"}, senderAddresses(kept))
+}
+
+// A sender on a paused account is edited there, and moves off it to an account that is not paused.
+func TestSiteIntegrationsSaveCredentialsOfASenderOnAPausedAccount(t *testing.T) {
+	for name, account := range map[string]int64{"stays": fixtures.ConnectionHarborPausedRelayID, "moves off": fixtures.ConnectionHarborRelayID} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+			params := siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: eid(fixtures.HarborID), IntegrationID: eid(fixtures.IntegrationHarborPausedNewsID)}
+			form := &siteapi.SiteSaveIntegrationCredentialsInput{Config: saveSMTPSettings(eid(account), "letters@codebasics.dev")}
+
+			saved, err := owner.SiteIntegrationsSaveCredentials(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.NewOptEntityID(eid(account)), saved.Config.OneOf.SiteGenericConfig.ConnectionID)
+			assert.Equal(t, "letters@codebasics.dev", saved.Config.OneOf.SiteGenericConfig.Address)
+			stored := storedSenderOf(t, env, fixtures.IntegrationHarborPausedNewsID)
+			assert.Equal(t, account, stored.Connection)
+			assert.Equal(t, "letters@codebasics.dev", stored.Values["from"])
+		})
+	}
+}
+
+func TestSiteIntegrationsUpdateRenamesASenderOnAPausedAccount(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: eid(fixtures.HarborID), IntegrationID: eid(fixtures.IntegrationHarborPausedNewsID)}
+	form := &siteapi.SiteUpdateIntegrationInput{Name: siteapi.NewOptName("Renamed")}
+
+	renamed, err := owner.SiteIntegrationsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, "Renamed", renamed.Name)
+	stored := env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationHarborPausedNewsID)
+	assert.Equal(t, "Renamed", stored.Name)
 }

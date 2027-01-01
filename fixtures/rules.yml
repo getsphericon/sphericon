@@ -116,6 +116,96 @@
   workspace_id: 1
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 30}}'
+# RuleBook (see workspaces.yml): the last change of each is a day later than that of the one before it, in the reverse order of their ids.
+- id: 3700400 # fixture: RuleBookDraft
+  revision: 1
+  name: Greet newcomers
+  activity_state: inactive
+  workspace_id: 3700400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3700401 # fixture: RuleBookActive
+  revision: 1
+  name: Tag the readers
+  activity_state: active
+  activated_at: '{{daysAgo 9}}'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 3700402 # fixture: RuleBookEdited
+  revision: 1
+  name: Tag the buyers
+  activity_state: active
+  activated_at: '{{daysAgo 9}}'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 3700403 # fixture: RuleBookPaused
+  revision: 1
+  name: Clean the cold
+  activity_state: inactive
+  activated_at: '{{daysAgo 9}}'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 3700404 # fixture: RuleBookPausedEdited
+  revision: 2
+  name: Archive the lost
+  activity_state: inactive
+  activated_at: '{{daysAgo 9}}'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 5}}'
+# A draft with an Action of every kind that a form resends. The http Action is the first, so a test edits it by its place.
+- id: 3700405 # fixture: RuleBookEverything
+  revision: 1
+  name: Do everything
+  activity_state: inactive
+  workspace_id: 3700400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 6}}'
+# Deleted: one that has fired and one that never did.
+- id: 3700406 # fixture: RuleBookDeleted
+  revision: 1
+  name: Deleted after firing
+  activity_state: inactive
+  activated_at: '{{daysAgo 9}}'
+  discarded_at: '{{daysAgo 2}}'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 3700407 # fixture: RuleBookDeletedUnfired
+  revision: 1
+  name: Deleted before firing
+  activity_state: inactive
+  discarded_at: '{{daysAgo 2}}'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 2}}'
+# RuleReturns (see workspaces.yml).
+- id: 3700450 # fixture: RuleReturnsEverything
+  revision: 1
+  name: Welcome back
+  activity_state: active
+  activated_at: '{{daysAgo 9}}'
+  workspace_id: 3700450
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700451 # fixture: RuleReturnsBroadcasts
+  revision: 1
+  name: Back to broadcasts
+  activity_state: active
+  activated_at: '{{daysAgo 9}}'
+  workspace_id: 3700450
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700452 # fixture: RuleReturnsUnpublished
+  revision: 1
+  name: Not yet welcomed back
+  activity_state: inactive
+  workspace_id: 3700450
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
 # Enrolls in Payment recovery (#751): the Enrollment begins when the Event the Rule fired on
 # occurred (events.yml, recorded for ContactPaidBeforeEnrolled before its payment_succeeded).
 - id: 112 # fixture: RuleEnrollRecovery
@@ -402,13 +492,13 @@
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
 
-# Acme: the published Rule that checks the current purchase's categories and products.
+# RuleReturns: the published Rule that checks the current purchase's categories and products.
 - id: 1070003 # fixture: RuleOutdoorPurchases
   revision: 1
   name: Outdoor purchases
   activity_state: active
   activated_at: '{{daysAgo 3}}'
-  workspace_id: 1
+  workspace_id: 3700450
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
 # Unheld: the Rule that fired on a click of Mona's.

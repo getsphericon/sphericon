@@ -1,97 +1,73 @@
 package site_test
 
 import (
-	"bytes"
+	"encoding/json"
 	"net/http"
-	"net/http/httptest"
-	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/connectioncallback"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 )
 
-const dealPerson = fixtures.ContactCappedDanEmail
+const dealPerson = fixtures.ContactDealerDanEmail
 
-// crm is a Workspace connected to one account of a CRM that reports won deals.
+// crm is the Workspace Dealer and one of its Connections to an account of a CRM that reports won deals.
 type crm struct {
 	env        *testhelper.TestEnv
 	source     *testhelper.DealCRM
 	clock      *testhelper.Clock
-	owner      *siteapi.Client
-	workspace  siteapi.EntityID
-	connection siteapi.EntityID
-	address    string
+	connection int64
 	deliveries int
-	// before are the Workspace's revenue and Orders of before the test, by its fixtures.
-	before *siteapi.SiteAnalyticsRevenue
 }
 
-func setupCRM(t *testing.T, mode string) *crm {
-	t.Helper()
-	return setupCRMOf(t, mode, fixtures.CappedID, fixtures.CappedOwnerEmail)
-}
-
-func setupCRMOf(t *testing.T, mode string, workspaceID int64, owner string) *crm {
+func setupCRM(t *testing.T, mode string, connection int64) *crm {
 	t.Helper()
 	source := &testhelper.DealCRM{}
 	execution := testhelper.WithEmbeddedProvider(source.Provider())
 	if mode == "grpc" {
 		execution = testhelper.ConfiguredProviderExecution(t, source.Provider())
 	}
+	return setupCRMOf(t, source, connection, execution)
+}
+
+func setupCRMOf(t *testing.T, source *testhelper.DealCRM, connection int64, options ...testhelper.Option) *crm {
+	t.Helper()
 	clock := testhelper.NewClock(time.Now().Truncate(time.Second))
-	env := testhelper.Setup(t, execution, testhelper.WithClock(clock.Now))
-	c := &crm{
-		env: env, source: source, clock: clock, owner: env.SiteActor(t, owner),
-		workspace: testhelper.EID[siteapi.EntityID](workspaceID),
-	}
-	c.connection, c.address = c.connect(t, "CRM")
-	c.before = c.revenue(t)
-	return c
+	return &crm{env: testhelper.Setup(t, append(options, testhelper.WithClock(clock.Now))...), source: source, clock: clock, connection: connection}
 }
 
-// connect connects the CRM's account once more and gives the address of its callbacks.
-func (c *crm) connect(t *testing.T, name string) (id siteapi.EntityID, path string) {
+// count turns the setting of the Connection on or off.
+func (c *crm) count(t *testing.T, on bool) {
 	t.Helper()
-	// test writes: authorize the account whose deals the test reports.
-	account, err := c.owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-		ProviderID: testhelper.DealCRMID, Name: siteapi.Name(name), Authorization: siteapi.ConnectionSettings{"team": "example-team", "apiKey": "fixture-key"},
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: c.workspace})
-	require.NoError(t, err)
-	reception, err := c.owner.SiteConnectionsGetReception(t.Context(), siteapi.SiteConnectionsGetReceptionParams{WorkspaceID: c.workspace, ConnectionID: account.ID})
-	require.NoError(t, err)
-	address, err := url.Parse(reception.Address.Value)
-	require.NoError(t, err)
-	return account.ID, address.Path
-}
-
-func (c *crm) count(t *testing.T, connection siteapi.EntityID, on bool) {
-	t.Helper()
-	// test writes: the setting under test.
-	_, err := c.owner.SiteConnectionsUpdate(t.Context(), &siteapi.SiteUpdateConnectionInput{Name: "CRM", CountWonDeals: siteapi.NewOptBool(on)},
-		siteapi.SiteConnectionsUpdateParams{WorkspaceID: c.workspace, ConnectionID: connection})
+	// test writes: a sequence under test, when the setting is turned on and off among the deals.
+	_, err := testhelper.Module[*integrations.Module](c.env).UpdateConnection(t.Context(), c.env.DB.Scoped(fixtures.DealerID), c.connection, connections.UpdateInput{Name: "CRM", CountWonDeals: &on})
 	require.NoError(t, err)
 }
 
-func (c *crm) details(t *testing.T) *siteapi.ConnectionDetails {
-	t.Helper()
-	got, err := c.owner.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: c.workspace, ConnectionID: c.connection})
-	require.NoError(t, err)
-	return got
+func (c *crm) at() siteapi.SiteConnectionsGetParams {
+	return siteapi.SiteConnectionsGetParams{WorkspaceID: eid(fixtures.DealerID), ConnectionID: eid(c.connection)}
 }
 
 func (c *crm) work(t *testing.T) {
@@ -99,23 +75,29 @@ func (c *crm) work(t *testing.T) {
 	c.env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{})
 }
 
-// calls sends each event to the address in a callback of its own and works it.
-func (c *crm) calls(t *testing.T, address string, events ...*v1.EventSourceResult) {
+// calls has the CRM tell of each event in a callback of its own.
+func (c *crm) calls(t *testing.T, events ...*v1.EventSourceResult) {
+	t.Helper()
+	c.callsAt(t, c.connection, events...)
+}
+
+func (c *crm) callsAt(t *testing.T, connection int64, events ...*v1.EventSourceResult) {
 	t.Helper()
 	for _, event := range events {
-		c.callsAtOnce(t, address, event)
+		c.callsAtOnce(t, connection, event)
 	}
 }
 
-// callsAtOnce sends the events to the address in one callback and works it.
-func (c *crm) callsAtOnce(t *testing.T, address string, events ...*v1.EventSourceResult) {
+// callsAtOnce has the CRM tell of the events in one callback of the Connection, and works it.
+func (c *crm) callsAtOnce(t *testing.T, connection int64, events ...*v1.EventSourceResult) {
 	t.Helper()
 	c.deliveries++
 	body, err := testhelper.DealCallback("delivery-"+strconv.Itoa(c.deliveries), events...)
 	require.NoError(t, err)
-	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, address, bytes.NewReader(body))
-	// test writes: the CRM tells of its deal.
-	require.Equal(t, http.StatusOK, c.env.Serve(request).Code)
+	key := c.env.Unscoped.Connection.GetX(t.Context(), connection).ReceptionKey
+	// test writes: a sequence under test, what the CRM tells of its deals.
+	_, err = testhelper.Module[*connectioncallback.UseCase](c.env).Receive(t.Context(), inboundfacts.Callback{Key: key, Method: http.MethodPost, Header: http.Header{}, Body: body})
+	require.NoError(t, err)
 	c.work(t)
 }
 
@@ -123,10 +105,17 @@ func (c *crm) callsAtOnce(t *testing.T, address string, events ...*v1.EventSourc
 func (c *crm) reads(t *testing.T, events ...*v1.EventSourceResult) {
 	t.Helper()
 	c.source.Hold(events...)
-	at := streamImportAt{WorkspaceID: c.workspace, ConnectionID: c.connection, StreamID: testhelper.DealCRMDeals}
-	saveStreamImport(t, c.owner, at, &siteapi.SetStreamImportInput{SyncMode: "all", Parameters: siteapi.ImportStreamParameters{}})
-	done := runStreamImport(t, c.env, c.owner, at)
-	require.Equal(t, siteapi.StreamImportStateComplete, done.State)
+	accounts, s, deals := testhelper.Module[*connections.Module](c.env), c.env.DB.Scoped(fixtures.DealerID), streamOf(c.connection, testhelper.DealCRMDeals)
+	// test writes: a sequence under test, the read of the CRM's deals.
+	_, err := accounts.SaveStreamImport(t.Context(), s, deals, importstream.Settings{SyncMode: "all", Parameters: map[string]string{}})
+	require.NoError(t, err)
+	// test writes: a sequence under test, the read of the CRM's deals.
+	_, err = accounts.StartStreamImport(t.Context(), s, deals)
+	require.NoError(t, err)
+	c.env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
+	done, err := accounts.ReadStreamImport(t.Context(), s, deals)
+	require.NoError(t, err)
+	require.Equal(t, importstream.Complete, done.State)
 	c.work(t)
 }
 
@@ -136,26 +125,6 @@ func (c *crm) reconciles(t *testing.T, events ...*v1.EventSourceResult) {
 	c.source.Hold(events...)
 	c.clock.Advance(10 * time.Minute)
 	c.env.ReconcileStreams(t, jobs.OrderEventArgs{})
-}
-
-// lastSkipped is the record the latest run of the deals skipped last.
-func (c *crm) lastSkipped(t *testing.T) siteapi.SyncRunSkippedRecord {
-	t.Helper()
-	runs := syncRuns(t, c.owner, streamImportAt{WorkspaceID: c.workspace, ConnectionID: c.connection, StreamID: testhelper.DealCRMDeals})
-	require.NotEmpty(t, runs)
-	return runs[0].LastSkipped.Value
-}
-
-func (c *crm) outcomes(t *testing.T) []siteapi.BusinessEventDeliveryOutcome {
-	t.Helper()
-	page, err := c.owner.SiteConnectionsListBusinessEventDeliveries(t.Context(), siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: c.workspace, ConnectionID: c.connection})
-	require.NoError(t, err)
-	return deliveryOutcomes(page)
-}
-
-func (c *crm) revenue(t *testing.T) *siteapi.SiteAnalyticsRevenue {
-	t.Helper()
-	return revenueOf(t, c.owner, c.workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
 }
 
 // dealOrder is an Order of a deal, by its Events: how many cancel and correct it.
@@ -171,202 +140,345 @@ func cancelledOnce(order dealOrder) dealOrder {
 	return order
 }
 
-// orders are the Orders the CRM's deals made, one for each Order Completed.
-func (c *crm) orders(t *testing.T) []dealOrder {
+// eventProperty is a property of the Event, as its JSON text without quotes.
+func eventProperty(t *testing.T, event *ent.Event, name string) string {
 	t.Helper()
-	property := func(event siteapi.SiteEventResource, name string) string {
-		return strings.Trim(string(event.Properties.Value[name]), `"`)
-	}
-	about := func(action string) map[string]int {
-		return lo.CountValuesBy(c.events(t, action), func(event siteapi.SiteEventResource) string { return property(event, "order_id") })
-	}
-	cancelled, corrected := about(orders.ActionCancelled), about(orders.ActionUpdated)
-	return lo.Map(c.events(t, orders.ActionCompleted), func(event siteapi.SiteEventResource, _ int) dealOrder {
-		id := property(event, "order_id")
-		deal, _, _ := strings.Cut(id, ":")
-		return dealOrder{deal: deal, total: property(event, "total"), currency: property(event, "currency"), cancelled: cancelled[id], corrected: corrected[id]}
-	})
-}
-
-// assertOrders holds the deals to the Orders they made, and the Workspace's revenue to what these add to it.
-func (c *crm) assertOrders(t *testing.T, revenue float64, want ...dealOrder) {
-	t.Helper()
-	made := c.orders(t)
-	assert.ElementsMatch(t, want, made)
-	now := c.revenue(t).Current
-	added := amountOf(t, now.Total) - amountOf(t, c.before.Current.Total)
-	assert.InDelta(t, revenue, added, 0.001, "revenue")
-}
-
-func amountOf(t *testing.T, amount siteapi.MoneyAmount) float64 {
-	t.Helper()
-	value, err := strconv.ParseFloat(string(amount), 64)
+	text, err := json.Marshal(event.Properties[name])
 	require.NoError(t, err)
-	return value
+	return strings.Trim(string(text), `"`)
 }
 
 // events are the order Events of the CRM's deals.
-func (c *crm) events(t *testing.T, action string) []siteapi.SiteEventResource {
+func (c *crm) events(t *testing.T, action string) []*ent.Event {
 	t.Helper()
-	page, err := c.owner.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{WorkspaceID: c.workspace, Action: siteapi.NewOptString(action)})
-	require.NoError(t, err)
-	return lo.Filter(page.Items, func(event siteapi.SiteEventResource, _ int) bool {
-		return string(event.Properties.Value["order_system"]) == `"`+testhelper.DealCRMID+`"`
+	return lo.Filter(c.env.StoredEvents(t, action), func(event *ent.Event, _ int) bool { return event.Properties["order_system"] == testhelper.DealCRMID })
+}
+
+// orders are the Orders the CRM's deals made, one for each Order Completed. The report of the revenue has their sum.
+func (c *crm) orders(t *testing.T) []dealOrder {
+	t.Helper()
+	about := func(action string) map[string]int {
+		return lo.CountValuesBy(c.events(t, action), func(event *ent.Event) string { return eventProperty(t, event, "order_id") })
+	}
+	cancelled, corrected := about(orders.ActionCancelled), about(orders.ActionUpdated)
+	return lo.Map(c.events(t, orders.ActionCompleted), func(event *ent.Event, _ int) dealOrder {
+		id := eventProperty(t, event, "order_id")
+		deal, _, _ := strings.Cut(id, ":")
+		return dealOrder{deal: deal, total: eventProperty(t, event, "total"), currency: eventProperty(t, event, "currency"), cancelled: cancelled[id], corrected: corrected[id]}
 	})
 }
 
 // endings are when the Orders of the CRM's deals were cancelled.
 func (c *crm) endings(t *testing.T) []time.Time {
 	t.Helper()
-	return lo.Map(c.events(t, orders.ActionCancelled), func(event siteapi.SiteEventResource, _ int) time.Time { return time.Time(event.OccurredAt).UTC() })
+	return lo.Map(c.events(t, orders.ActionCancelled), func(event *ent.Event, _ int) time.Time { return event.OccurredAt.UTC() })
 }
 
-// eachWay runs test with the events told by callbacks and by a read of the Import stream.
-func eachWay(t *testing.T, test func(t *testing.T, c *crm, tell func(t *testing.T, events ...*v1.EventSourceResult))) {
+// tell reports deals: by callbacks, or by an import that reads them.
+type tell func(t *testing.T, events ...*v1.EventSourceResult)
+
+// dealStories are what a CRM told of its deals, and the Orders and the revenue they make.
+var dealStories = map[string]struct {
+	connection int64
+	tell       func(t *testing.T, c *crm, tell tell)
+	revenue    siteapi.MoneyAmount
+	orders     []dealOrder
+}{
+	"won while the setting is off": {connection: fixtures.ConnectionDealerID, tell: func(t *testing.T, c *crm, tell tell) {
+		t.Helper()
+		tell(t, testhelper.DealWon("early", dealPerson, c.clock.Now(), "10", "USD"))
+	},
+		revenue: "0",
+	},
+	"won after the setting was turned on": {connection: fixtures.ConnectionDealerID, tell: func(t *testing.T, c *crm, tell tell) {
+		t.Helper()
+		countedDeal(t, c, tell)
+	},
+		revenue: "19.50", orders: []dealOrder{usd("deal", "19.5")},
+	},
+	"won and left after the setting was turned off again": {connection: fixtures.ConnectionDealerID, tell: func(t *testing.T, c *crm, tell tell) {
+		t.Helper()
+		countedDeal(t, c, tell)
+		c.count(t, false)
+		c.clock.Advance(time.Hour)
+		tell(t, testhelper.DealWon("late", dealPerson, c.clock.Now(), "7", "USD"), testhelper.DealLeftWon("deal", dealPerson, c.clock.Now()))
+	},
+		revenue: "19.50", orders: []dealOrder{usd("deal", "19.5")},
+	},
+	// Turned on again, it counts from then on, and not what was won or left Won while it was off.
+	"told late of what happened while the setting was off": {connection: fixtures.ConnectionDealerID, tell: func(t *testing.T, c *crm, tell tell) {
+		t.Helper()
+		countedAgain(t, c, tell)
+	},
+		revenue: "24.50", orders: []dealOrder{usd("deal", "19.5"), usd("next", "5")},
+	},
+	// Its new Order takes the place of the one it kept while the setting was off.
+	"won again after the setting was off": {connection: fixtures.ConnectionDealerID, tell: func(t *testing.T, c *crm, tell tell) {
+		t.Helper()
+		countedAgain(t, c, tell)
+		c.clock.Advance(time.Hour)
+		tell(t, testhelper.DealWon("deal", dealPerson, c.clock.Now(), "30", "USD"))
+	},
+		revenue: "35.00", orders: []dealOrder{cancelledOnce(usd("deal", "19.5")), usd("deal", "30"), usd("next", "5")},
+	},
+	// The first read of a CRM brings years of deals, and one won before the setting makes no Order however late it is
+	// told. Saving the setting again does not move the moment.
+	"won before the setting and told after it": {connection: fixtures.ConnectionDealerID, tell: toldOfYears, revenue: "3.00", orders: []dealOrder{usd("at-once", "3")}},
+	// The leaving names no person, and the Order is cancelled all the same.
+	"left Won": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
+		t.Helper()
+		leftDeal(t, c, tell)
+	},
+		revenue: "0.00", orders: []dealOrder{cancelledOnce(usd("deal", "10"))},
+	},
+	"left Won and told of again": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
+		t.Helper()
+		won := leftDeal(t, c, tell)
+		tell(t, testhelper.DealWon("deal", dealPerson, won, "10", "USD"), testhelper.DealLeftWon("deal", "", won.Add(time.Hour)))
+	},
+		revenue: "0.00", orders: []dealOrder{cancelledOnce(usd("deal", "10"))},
+	},
+	"won again after it left Won": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
+		t.Helper()
+		won := leftDeal(t, c, tell)
+		tell(t, testhelper.DealWon("deal", dealPerson, won.Add(2*time.Hour), "12", "USD"))
+	},
+		revenue: "12.00", orders: []dealOrder{cancelledOnce(usd("deal", "10")), usd("deal", "12")},
+	},
+	// The reports of one deal may be processed in any order.
+	"left Won and never told as won": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
+		t.Helper()
+		won := c.passes(4 * time.Hour)
+		tell(t, testhelper.DealLeftWon("deal", "", won.Add(time.Hour)))
+	},
+		revenue: "0",
+	},
+	"told as won a second time and as left before the first": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
+		t.Helper()
+		won := c.passes(4 * time.Hour)
+		tell(t, testhelper.DealLeftWon("deal", "", won.Add(time.Hour)))
+		tell(t, testhelper.DealWon("deal", dealPerson, won.Add(2*time.Hour), "12", "USD"))
+		tell(t, testhelper.DealWon("deal", dealPerson, won, "10", "USD"))
+	},
+		revenue: "12.00", orders: []dealOrder{cancelledOnce(usd("deal", "10")), usd("deal", "12")},
+	},
+	// The older of two winnings is over by the later one, also when it is told after it and no leaving is.
+	"told as won a second time before the first": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
+		t.Helper()
+		won := c.passes(3 * time.Hour)
+		tell(t, testhelper.DealWon("deal", dealPerson, won.Add(time.Hour), "12", "USD"))
+		tell(t, testhelper.DealWon("deal", dealPerson, won, "10", "USD"))
+	},
+		revenue: "12.00", orders: []dealOrder{cancelledOnce(usd("deal", "10")), usd("deal", "12")},
+	},
+	// A deal won and left within one second of the CRM's clock is not won, whichever is told first.
+	"won and left at once": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
+		t.Helper()
+		at := c.passes(time.Hour)
+		tell(t, testhelper.DealWon("won-first", dealPerson, at, "10", "USD"))
+		tell(t, testhelper.DealLeftWon("won-first", "", at))
+		tell(t, testhelper.DealLeftWon("left-first", "", at))
+		tell(t, testhelper.DealWon("left-first", dealPerson, at, "7", "USD"))
+	},
+		revenue: "0.00", orders: []dealOrder{cancelledOnce(usd("won-first", "10")), cancelledOnce(usd("left-first", "7"))},
+	},
+	"won without a usable amount": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) { t.Helper(); unusableAmounts(t, c, tell) }, revenue: "0"},
+	"given its amount later": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
+		t.Helper()
+		at := unusableAmounts(t, c, tell)
+		tell(t, testhelper.DealWon("no-amount", dealPerson, at, "10", "USD"))
+	},
+		revenue: "10.00", orders: []dealOrder{usd("no-amount", "10")},
+	},
+}
+
+// counting turns the setting on, lets the time pass, and returns the moment it counts from.
+func (c *crm) counting(t *testing.T, passed time.Duration) time.Time {
 	t.Helper()
-	for _, mode := range []string{"embedded", "grpc"} {
-		t.Run("callback/"+mode, func(t *testing.T) {
-			c := setupCRM(t, mode)
-			test(t, c, func(t *testing.T, events ...*v1.EventSourceResult) { t.Helper(); c.calls(t, c.address, events...) })
-		})
-		t.Run("import/"+mode, func(t *testing.T) {
-			c := setupCRM(t, mode)
-			test(t, c, c.reads)
+	c.count(t, true)
+	return c.passes(passed)
+}
+
+// passes lets the time pass, and returns the moment it was before.
+func (c *crm) passes(passed time.Duration) time.Time {
+	before := c.clock.Now()
+	c.clock.Advance(passed)
+	return before
+}
+
+// countedDeal is one deal won after the setting was turned on.
+func countedDeal(t *testing.T, c *crm, tell tell) {
+	t.Helper()
+	c.counting(t, time.Hour)
+	tell(t, testhelper.DealWon("deal", dealPerson, c.clock.Now(), "19.50", "USD"))
+}
+
+// countedAgain is a counted deal, the setting off for an hour and on again, and what the CRM then tells of that hour.
+func countedAgain(t *testing.T, c *crm, tell tell) {
+	t.Helper()
+	countedDeal(t, c, tell)
+	c.count(t, false)
+	c.clock.Advance(2 * time.Hour)
+	c.count(t, true)
+	tell(t, testhelper.DealLeftWon("deal", dealPerson, c.clock.Now().Add(-time.Minute)))
+	tell(t, testhelper.DealWon("late", dealPerson, c.clock.Now().Add(-time.Hour), "8", "USD"), testhelper.DealWon("next", dealPerson, c.clock.Now(), "5", "USD"))
+}
+
+// leftDeal is a deal won and an hour later left, told one by one. It returns when it was won.
+func leftDeal(t *testing.T, c *crm, tell tell) time.Time {
+	t.Helper()
+	won := c.passes(3 * time.Hour)
+	tell(t, testhelper.DealWon("deal", dealPerson, won, "10", "USD"))
+	tell(t, testhelper.DealLeftWon("deal", "", won.Add(time.Hour)))
+	return won
+}
+
+// toldOfYears is what a CRM holds from before the setting, and one deal won the moment it was turned on.
+func toldOfYears(t *testing.T, c *crm, tell tell) {
+	t.Helper()
+	on := c.counting(t, 2*time.Hour)
+	c.count(t, true)
+	tell(t,
+		testhelper.DealWon("years", dealPerson, on.AddDate(-3, 0, 0), "100", "USD"),
+		testhelper.DealLeftWon("years", dealPerson, on.AddDate(-2, 0, 0)),
+		// A CRM may tell a leaving of a deal that was never won.
+		testhelper.DealLeftWon("never", dealPerson, on.Add(time.Hour)),
+		testhelper.DealWon("just-before", dealPerson, on.Add(-time.Second), "50", "USD"),
+		testhelper.DealWon("unpriced", dealPerson, on.Add(-time.Second), "", "USD"),
+		testhelper.DealWon("at-once", dealPerson, on, "3", "USD"),
+	)
+}
+
+// unusableAmounts are four won deals with an amount or a currency no Order takes, one of them told twice.
+func unusableAmounts(t *testing.T, c *crm, tell tell) time.Time {
+	t.Helper()
+	at := c.passes(time.Hour)
+	unpriced := testhelper.DealWon("no-amount", dealPerson, at, "", "USD")
+	tell(t,
+		unpriced, testhelper.DealWon("no-currency", dealPerson, at, "10", ""),
+		// The yen has no decimals and the Kuwaiti dinar has three.
+		testhelper.DealWon("yen-fraction", dealPerson, at, "100.5", "JPY"),
+		testhelper.DealWon("dinar-fraction", dealPerson, at, "1.2345", "KWD"),
+	)
+	tell(t, unpriced)
+	return at
+}
+
+func TestWonDealsAreRevenueByCallback(t *testing.T) {
+	for name, story := range dealStories {
+		t.Run(name, func(t *testing.T) {
+			c := setupCRM(t, "embedded", story.connection)
+			story.tell(t, c, c.calls)
+			owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+			params := siteapi.SiteAnalyticsRevenueParams{WorkspaceID: eid(fixtures.DealerID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)}
+
+			revenue, err := owner.SiteAnalyticsRevenue(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, story.revenue, revenue.Current.Total)
+			made := c.orders(t)
+			assert.ElementsMatch(t, story.orders, made)
 		})
 	}
 }
 
-func TestWonDealsAreOrdersOnlyWhenAConnectionSaysSo(t *testing.T) {
-	eachWay(t, func(t *testing.T, c *crm, tell func(*testing.T, ...*v1.EventSourceResult)) {
-		t.Helper()
-		now := c.clock.Now()
-		off := c.details(t)
-		assert.True(t, off.WonDealsCountedSince.Null, "off by default")
-		tell(t, testhelper.DealWon("early", dealPerson, now, "10", "USD"))
-		c.assertOrders(t, 0)
+func TestWonDealsAreRevenueByImport(t *testing.T) {
+	for name, story := range dealStories {
+		t.Run(name, func(t *testing.T) {
+			c := setupCRM(t, "embedded", story.connection)
+			story.tell(t, c, c.reads)
+			owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+			params := siteapi.SiteAnalyticsRevenueParams{WorkspaceID: eid(fixtures.DealerID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)}
 
-		c.clock.Advance(time.Hour)
-		c.count(t, c.connection, true)
-		on := c.details(t)
-		assert.Equal(t, c.clock.Now().UTC(), time.Time(on.WonDealsCountedSince.Value).UTC())
-		c.clock.Advance(time.Hour)
-		tell(t, testhelper.DealWon("deal", dealPerson, c.clock.Now(), "19.50", "USD"))
-		c.assertOrders(t, 19.5, usd("deal", "19.5"))
+			revenue, err := owner.SiteAnalyticsRevenue(t.Context(), params)
 
-		c.count(t, c.connection, false)
-		c.clock.Advance(time.Hour)
-		tell(t, testhelper.DealWon("late", dealPerson, c.clock.Now(), "7", "USD"), testhelper.DealLeftWon("deal", dealPerson, c.clock.Now()))
-		c.assertOrders(t, 19.5, usd("deal", "19.5"))
-
-		// Turned on again, it counts from then on, and not what was won or left Won while it was off.
-		c.clock.Advance(time.Hour)
-		c.count(t, c.connection, true)
-		tell(t, testhelper.DealLeftWon("deal", dealPerson, c.clock.Now().Add(-time.Minute)))
-		c.assertOrders(t, 19.5, usd("deal", "19.5"))
-		tell(t, testhelper.DealWon("late", dealPerson, c.clock.Now().Add(-time.Hour), "8", "USD"), testhelper.DealWon("next", dealPerson, c.clock.Now(), "5", "USD"))
-		c.assertOrders(t, 24.5, usd("deal", "19.5"), usd("next", "5"))
-
-		// The deal is won again: its new Order takes the place of the one it kept while the setting was off.
-		c.clock.Advance(time.Hour)
-		tell(t, testhelper.DealWon("deal", dealPerson, c.clock.Now(), "30", "USD"))
-		c.assertOrders(t, 35, cancelledOnce(usd("deal", "19.5")), usd("deal", "30"), usd("next", "5"))
-	})
+			require.NoError(t, err)
+			assert.Equal(t, story.revenue, revenue.Current.Total)
+			made := c.orders(t)
+			assert.ElementsMatch(t, story.orders, made)
+		})
+	}
 }
 
-// The first read of a CRM brings years of deals, and one won before the setting makes no Order however
-// late it is told. Saving the setting again does not move the moment.
-func TestADealWonBeforeTheSettingMakesNoOrder(t *testing.T) {
-	eachWay(t, func(t *testing.T, c *crm, tell func(*testing.T, ...*v1.EventSourceResult)) {
-		t.Helper()
-		on := c.clock.Now()
-		c.count(t, c.connection, true)
-		c.clock.Advance(2 * time.Hour)
-		c.count(t, c.connection, true)
-		tell(t,
-			testhelper.DealWon("years", dealPerson, on.AddDate(-3, 0, 0), "100", "USD"),
-			testhelper.DealLeftWon("years", dealPerson, on.AddDate(-2, 0, 0)),
-			// A CRM may tell a leaving of a deal that was never won.
-			testhelper.DealLeftWon("never", dealPerson, on.Add(time.Hour)),
-			testhelper.DealWon("just-before", dealPerson, on.Add(-time.Second), "50", "USD"),
-			testhelper.DealWon("unpriced", dealPerson, on.Add(-time.Second), "", "USD"),
-			testhelper.DealWon("at-once", dealPerson, on, "3", "USD"),
-		)
-		c.assertOrders(t, 3, usd("at-once", "3"))
-		told := c.details(t)
-		assert.Zero(t, told.WonDeals.Value.WithoutOrder)
-	})
+// A CRM on the other side of the executor's connection tells of its deals as an embedded one does.
+func TestWonDealsAreRevenueThroughTheRemoteExecutor(t *testing.T) {
+	for name, by := range map[string]func(c *crm) tell{
+		"callback": func(c *crm) tell { return c.calls }, "import": func(c *crm) tell { return c.reads },
+	} {
+		t.Run(name, func(t *testing.T) {
+			story := dealStories["won again after it left Won"]
+			c := setupCRM(t, "grpc", story.connection)
+			story.tell(t, c, by(c))
+			owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+			params := siteapi.SiteAnalyticsRevenueParams{WorkspaceID: eid(fixtures.DealerID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)}
+
+			revenue, err := owner.SiteAnalyticsRevenue(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, story.revenue, revenue.Current.Total)
+			made := c.orders(t)
+			assert.ElementsMatch(t, story.orders, made)
+		})
+	}
 }
 
+// One winning makes one Order, whoever tells it and how often, and an amount corrected in the CRM corrects it.
 func TestAWinningMakesOneOrderHoweverItIsTold(t *testing.T) {
-	c := setupCRM(t, "embedded")
-	c.count(t, c.connection, true)
-	second, secondAddress := c.connect(t, "The same account")
-	c.count(t, second, true)
-	c.clock.Advance(time.Hour)
-	won := testhelper.DealWon("deal", dealPerson, c.clock.Now(), "19.50", "USD")
-
-	c.calls(t, c.address, won, won)
-	c.assertOrders(t, 19.5, usd("deal", "19.5"))
-	c.calls(t, secondAddress, won)
-	c.assertOrders(t, 19.5, usd("deal", "19.5"))
-
-	// The amount was corrected in the CRM a minute later: the Order follows it.
-	wonAt := c.clock.Now()
-	c.clock.Advance(time.Minute)
-	won = testhelper.DealWon("deal", dealPerson, wonAt, "21", "USD")
-	corrected := dealOrder{deal: "deal", total: "19.5", currency: "USD", corrected: 1}
-	c.calls(t, c.address, won)
-	c.assertOrders(t, 21, corrected)
-	c.reads(t, won)
-	c.assertOrders(t, 21, corrected)
-	c.clock.Advance(10 * time.Minute)
-	c.env.ReconcileStreams(t, jobs.OrderEventArgs{})
-	c.assertOrders(t, 21, corrected)
-}
-
-func TestADealThatLeavesWonCancelsItsOrder(t *testing.T) {
-	eachWay(t, func(t *testing.T, c *crm, tell func(*testing.T, ...*v1.EventSourceResult)) {
+	corrected := []dealOrder{{deal: "deal", total: "19.5", currency: "USD", corrected: 1}}
+	correct := func(t *testing.T, c *crm, won *v1.EventSourceResult) *v1.EventSourceResult {
 		t.Helper()
-		c.count(t, c.connection, true)
-		won := c.clock.Now()
-		c.clock.Advance(3 * time.Hour)
-		tell(t, testhelper.DealWon("deal", dealPerson, won, "10", "USD"))
-		c.assertOrders(t, 10, usd("deal", "10"))
-		// It names no person, and the Order is cancelled all the same.
-		tell(t, testhelper.DealLeftWon("deal", "", won.Add(time.Hour)))
-		c.assertOrders(t, 0, cancelledOnce(usd("deal", "10")))
-		// Read again: nothing more.
-		tell(t, testhelper.DealWon("deal", dealPerson, won, "10", "USD"), testhelper.DealLeftWon("deal", "", won.Add(time.Hour)))
-		c.assertOrders(t, 0, cancelledOnce(usd("deal", "10")))
+		at := c.clock.Now()
+		c.calls(t, won)
+		c.clock.Advance(time.Minute)
+		again := testhelper.DealWon("deal", dealPerson, at, "21", "USD")
+		c.calls(t, again)
+		return again
+	}
+	for name, tc := range map[string]struct {
+		tell    func(t *testing.T, c *crm, won *v1.EventSourceResult)
+		revenue siteapi.MoneyAmount
+		orders  []dealOrder
+	}{
+		"twice": {
+			func(t *testing.T, c *crm, won *v1.EventSourceResult) { t.Helper(); c.calls(t, won, won) }, "19.50", []dealOrder{usd("deal", "19.5")},
+		},
+		"by two Connections of one account": {
+			func(t *testing.T, c *crm, won *v1.EventSourceResult) {
+				t.Helper()
+				c.calls(t, won)
+				c.callsAt(t, fixtures.ConnectionDealerCountingTooID, won)
+			}, "19.50", []dealOrder{usd("deal", "19.5")},
+		},
+		"with its amount corrected": {
+			func(t *testing.T, c *crm, won *v1.EventSourceResult) { t.Helper(); correct(t, c, won) }, "21.00", corrected,
+		},
+		"corrected, imported and reconciled": {
+			func(t *testing.T, c *crm, won *v1.EventSourceResult) {
+				t.Helper()
+				c.reads(t, correct(t, c, won))
+				c.reconciles(t)
+			}, "21.00", corrected,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := setupCRM(t, "embedded", fixtures.ConnectionDealerCountingID)
+			tc.tell(t, c, testhelper.DealWon("deal", dealPerson, c.clock.Now(), "19.50", "USD"))
+			owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+			params := siteapi.SiteAnalyticsRevenueParams{WorkspaceID: eid(fixtures.DealerID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)}
 
-		// Won again, it makes a new Order.
-		tell(t, testhelper.DealWon("deal", dealPerson, won.Add(2*time.Hour), "12", "USD"))
-		c.assertOrders(t, 12, cancelledOnce(usd("deal", "10")), usd("deal", "12"))
-	})
-}
+			revenue, err := owner.SiteAnalyticsRevenue(t.Context(), params)
 
-// The reports of one deal may be processed in any order.
-func TestALeavingProcessedBeforeItsWinningCancelsTheOrder(t *testing.T) {
-	eachWay(t, func(t *testing.T, c *crm, tell func(*testing.T, ...*v1.EventSourceResult)) {
-		t.Helper()
-		c.count(t, c.connection, true)
-		won := c.clock.Now()
-		c.clock.Advance(4 * time.Hour)
-		tell(t, testhelper.DealLeftWon("deal", "", won.Add(time.Hour)))
-		c.assertOrders(t, 0)
-		tell(t, testhelper.DealWon("deal", dealPerson, won.Add(2*time.Hour), "12", "USD"))
-		c.assertOrders(t, 12, usd("deal", "12"))
-		tell(t, testhelper.DealWon("deal", dealPerson, won, "10", "USD"))
-		c.assertOrders(t, 12, cancelledOnce(usd("deal", "10")), usd("deal", "12"))
-		ended := c.endings(t)
-		assert.Equal(t, []time.Time{won.Add(time.Hour).UTC()}, ended, "as of when it left Won")
-	})
+			require.NoError(t, err)
+			assert.Equal(t, tc.revenue, revenue.Current.Total)
+			made := c.orders(t)
+			assert.Equal(t, tc.orders, made)
+		})
+	}
 }
 
 // Of the turns known when a winning is told, the earliest ends it, whichever was reported first. The end of
-// one that is over does not move.
+// one that is over does not move. A later winning is such a turn too, also when no report told of a leaving.
 func TestAWinningEndsOnceAtTheEarliestTurnKnown(t *testing.T) {
-	type turn func(start time.Time) *v1.EventSourceResult
 	first := func(start time.Time) *v1.EventSourceResult {
 		return testhelper.DealWon("deal", dealPerson, start, "10", "USD")
 	}
@@ -376,377 +488,480 @@ func TestAWinningEndsOnceAtTheEarliestTurnKnown(t *testing.T) {
 	again := func(start time.Time) *v1.EventSourceResult {
 		return testhelper.DealWon("deal", dealPerson, start.Add(2*time.Hour), "12", "USD")
 	}
+	unpriced := func(start time.Time) *v1.EventSourceResult {
+		return testhelper.DealWon("deal", dealPerson, start.Add(time.Hour), "", "")
+	}
+	both := []dealOrder{cancelledOnce(usd("deal", "10")), usd("deal", "12")}
 	for name, tc := range map[string]struct {
-		told  []turn
-		ended time.Duration
+		told    []func(start time.Time) *v1.EventSourceResult
+		ended   time.Duration
+		revenue siteapi.MoneyAmount
+		orders  []dealOrder
 	}{
-		"told last":                      {told: []turn{again, left, first}, ended: time.Hour},
-		"told before an earlier leaving": {told: []turn{first, again, left}, ended: 2 * time.Hour},
+		"told last":                      {[]func(time.Time) *v1.EventSourceResult{again, left, first}, time.Hour, "12.00", both},
+		"told before an earlier leaving": {[]func(time.Time) *v1.EventSourceResult{first, again, left}, 2 * time.Hour, "12.00", both},
+		"told before a later winning":    {[]func(time.Time) *v1.EventSourceResult{first, unpriced}, time.Hour, "0.00", both[:1]},
 	} {
 		t.Run(name, func(t *testing.T) {
-			c := setupCRM(t, "embedded")
-			c.count(t, c.connection, true)
-			start := c.clock.Now()
-			c.clock.Advance(3 * time.Hour)
-			c.calls(t, c.address, lo.Map(tc.told, func(told turn, _ int) *v1.EventSourceResult { return told(start) })...)
-			c.assertOrders(t, 12, cancelledOnce(usd("deal", "10")), usd("deal", "12"))
-			ended := c.endings(t)
+			c := setupCRM(t, "embedded", fixtures.ConnectionDealerCountingID)
+			start := c.passes(3 * time.Hour)
+			c.calls(t, lo.Map(tc.told, func(told func(time.Time) *v1.EventSourceResult, _ int) *v1.EventSourceResult { return told(start) })...)
+			owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+			params := siteapi.SiteAnalyticsRevenueParams{WorkspaceID: eid(fixtures.DealerID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)}
+
+			revenue, err := owner.SiteAnalyticsRevenue(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.revenue, revenue.Current.Total)
+			made, ended := c.orders(t), c.endings(t)
+			assert.ElementsMatch(t, tc.orders, made)
 			assert.Equal(t, []time.Time{start.Add(tc.ended).UTC()}, ended)
 		})
 	}
 }
 
-// A later winning says that the deal had left Won before it, also when no report told of that.
-func TestALaterWinningEndsTheOneBefore(t *testing.T) {
-	c := setupCRM(t, "embedded")
-	c.count(t, c.connection, true)
-	won := c.clock.Now()
-	c.clock.Advance(3 * time.Hour)
-	c.calls(t, c.address, testhelper.DealWon("deal", dealPerson, won, "10", "USD"), testhelper.DealWon("deal", dealPerson, won.Add(time.Hour), "", ""))
-	c.assertOrders(t, 0, cancelledOnce(usd("deal", "10")))
-}
-
-// The older of two winnings is over by the later one, also when it is told after it and no leaving is.
-func TestAnOlderWinningToldLaterIsCancelled(t *testing.T) {
-	eachWay(t, func(t *testing.T, c *crm, tell func(*testing.T, ...*v1.EventSourceResult)) {
-		t.Helper()
-		c.count(t, c.connection, true)
-		won := c.clock.Now()
-		c.clock.Advance(3 * time.Hour)
-		tell(t, testhelper.DealWon("deal", dealPerson, won.Add(time.Hour), "12", "USD"))
-		tell(t, testhelper.DealWon("deal", dealPerson, won, "10", "USD"))
-		c.assertOrders(t, 12, cancelledOnce(usd("deal", "10")), usd("deal", "12"))
-	})
-}
-
-// A deal won and left within one second of the CRM's clock is not won, whichever is told first.
-func TestADealWonAndLeftAtOnceIsNotWon(t *testing.T) {
-	eachWay(t, func(t *testing.T, c *crm, tell func(*testing.T, ...*v1.EventSourceResult)) {
-		t.Helper()
-		c.count(t, c.connection, true)
-		at := c.clock.Now()
-		c.clock.Advance(time.Hour)
-		tell(t, testhelper.DealWon("won-first", dealPerson, at, "10", "USD"))
-		tell(t, testhelper.DealLeftWon("won-first", "", at))
-		tell(t, testhelper.DealLeftWon("left-first", "", at))
-		tell(t, testhelper.DealWon("left-first", dealPerson, at, "7", "USD"))
-		c.assertOrders(t, 0, cancelledOnce(usd("won-first", "10")), cancelledOnce(usd("left-first", "7")))
-	})
-}
-
-// The person of a report is refused, and what it says of the deal is not lost.
-func TestARefusedPersonKeepsTheTurnOfTheDeal(t *testing.T) {
-	told := func(at time.Time) []*v1.EventSourceResult {
-		return []*v1.EventSourceResult{
-			testhelper.DealWon("left", dealPerson, at, "10", "USD"),
-			testhelper.DealLeftWon("left", "not an address", at.Add(time.Minute)),
-			testhelper.DealWon("won", "not an address", at, "7", "USD"),
-		}
+// refusedPeople are reports whose person is refused, and what they say of the deals is not lost.
+func refusedPeople(at time.Time) []*v1.EventSourceResult {
+	return []*v1.EventSourceResult{
+		testhelper.DealWon("left", dealPerson, at, "10", "USD"),
+		testhelper.DealLeftWon("left", "not an address", at.Add(time.Minute)),
+		testhelper.DealWon("won", "not an address", at, "7", "USD"),
 	}
-	want := []dealOrder{cancelledOnce(usd("left", "10")), usd("won", "7")}
-	t.Run("callback", func(t *testing.T) {
-		c := setupCRM(t, "embedded")
-		c.count(t, c.connection, true)
-		at := c.clock.Now()
-		c.clock.Advance(time.Hour)
-		c.calls(t, c.address, told(at)...)
-		c.assertOrders(t, 7, want...)
-		outcomes := c.outcomes(t)
-		assert.Equal(t, map[siteapi.BusinessEventDeliveryOutcome]int{
-			siteapi.BusinessEventDeliveryOutcomeApplied: 1, siteapi.BusinessEventDeliveryOutcomeInvalid: 2,
-		}, lo.CountValues(outcomes))
-	})
-	t.Run("import", func(t *testing.T) {
-		c := setupCRM(t, "embedded")
-		c.count(t, c.connection, true)
-		c.reads(t)
-		c.clock.Advance(time.Minute)
-		c.reconciles(t, told(c.clock.Now())...)
-		c.assertOrders(t, 7, want...)
-		skipped := c.lastSkipped(t)
-		assert.Equal(t, siteapi.SyncRunSkipReasonEmailInvalid, skipped.Reason)
-	})
+}
+
+func TestADeliveryWhosePersonIsRefusedKeepsTheTurnOfTheDeal(t *testing.T) {
+	c := setupCRM(t, "embedded", fixtures.ConnectionDealerCountingID)
+	c.calls(t, refusedPeople(c.passes(time.Hour))...)
+	owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+	params := siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: eid(fixtures.DealerID), ConnectionID: eid(c.connection)}
+
+	history, err := owner.SiteConnectionsListBusinessEventDeliveries(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []siteapi.BusinessEventDeliveryOutcome{
+		siteapi.BusinessEventDeliveryOutcomeApplied, siteapi.BusinessEventDeliveryOutcomeInvalid, siteapi.BusinessEventDeliveryOutcomeInvalid,
+	}, deliveryOutcomes(history))
+	made := c.orders(t)
+	assert.ElementsMatch(t, []dealOrder{cancelledOnce(usd("left", "10")), usd("won", "7")}, made)
+}
+
+func TestAReconciliationWhosePersonIsRefusedKeepsTheTurnOfTheDeal(t *testing.T) {
+	c := setupCRM(t, "embedded", fixtures.ConnectionDealerCountingID)
+	c.reads(t)
+	c.clock.Advance(time.Minute)
+	c.reconciles(t, refusedPeople(c.clock.Now())...)
+	owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+	params := siteapi.SiteStreamImportsListSyncRunsParams{WorkspaceID: eid(fixtures.DealerID), ConnectionID: eid(c.connection), StreamID: testhelper.DealCRMDeals}
+
+	runs, err := owner.SiteStreamImportsListSyncRuns(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SyncRunSkipReasonEmailInvalid, runs.Items[0].LastSkipped.Value.Reason)
+	made := c.orders(t)
+	assert.ElementsMatch(t, []dealOrder{cancelledOnce(usd("left", "10")), usd("won", "7")}, made)
 }
 
 // A callback names its person in an Identify before the Track of the deal. A name that is too long is left
 // out, a word on whether the address is verified is not heard (ADR 0428), and the Order is theirs; an email
 // that is none refuses the person, and the Order is of nobody.
 func TestTheOrderOfADealIsOfWhomItsCallbackIdentifies(t *testing.T) {
-	c := setupCRM(t, "embedded")
-	c.count(t, c.connection, true)
-	at := c.clock.Now()
-	dan := siteapi.NewNilEntityID(testhelper.EID[siteapi.EntityID](fixtures.ContactCappedDanID))
-	for _, tc := range []struct {
-		name, traits string
-		outcome      siteapi.BusinessEventDeliveryOutcome
-		of           siteapi.NilEntityID
+	for name, tc := range map[string]struct {
+		traits  string
+		outcome siteapi.BusinessEventDeliveryOutcome
+		of      *int64
 	}{
-		{"known", `{"email":"` + dealPerson + `","firstName":"` + strings.Repeat("a", 300) + `"}`, siteapi.BusinessEventDeliveryOutcomeApplied, dan},
-		{"verified", `{"email":"` + dealPerson + `","emailVerified":true}`, siteapi.BusinessEventDeliveryOutcomeApplied, dan},
-		{"refused", `{"email":"not an address","firstName":"Dan"}`, siteapi.BusinessEventDeliveryOutcomeInvalid, siteapi.NilEntityID{Null: true}},
+		"known": {
+			`{"email":"` + dealPerson + `","firstName":"` + strings.Repeat("a", 300) + `"}`,
+			siteapi.BusinessEventDeliveryOutcomeApplied, new(int64(fixtures.ContactDealerDanID)),
+		},
+		"verified": {
+			`{"email":"` + dealPerson + `","emailVerified":true}`, siteapi.BusinessEventDeliveryOutcomeApplied, new(int64(fixtures.ContactDealerDanID)),
+		},
+		"refused": {`{"email":"not an address","firstName":"Dan"}`, siteapi.BusinessEventDeliveryOutcomeInvalid, nil},
 	} {
-		won := testhelper.DealWon(tc.name, "", at, "10", "USD")
-		c.callsAtOnce(t, c.address, &v1.EventSourceResult{
-			MessageId: won.GetMessageId(), Call: v1.EventSourceCall_EVENT_SOURCE_CALL_IDENTIFY, OccurredAt: won.GetOccurredAt(),
-			Operation: &v1.EventSourceResult_Identify{Identify: &v1.EventSourceIdentify{TraitsJson: []byte(tc.traits)}},
-		}, won)
-		outcomes := c.outcomes(t)
-		assert.Contains(t, outcomes, tc.outcome, tc.name)
-		made, _ := lo.Find(c.events(t, orders.ActionCompleted), func(event siteapi.SiteEventResource) bool {
-			return strings.HasPrefix(string(event.Properties.Value["order_id"]), `"`+tc.name+":")
+		t.Run(name, func(t *testing.T) {
+			c := setupCRM(t, "embedded", fixtures.ConnectionDealerCountingID)
+			won := testhelper.DealWon("deal", "", c.clock.Now(), "10", "USD")
+			c.callsAtOnce(t, c.connection, &v1.EventSourceResult{
+				MessageId: won.GetMessageId(), Call: v1.EventSourceCall_EVENT_SOURCE_CALL_IDENTIFY, OccurredAt: won.GetOccurredAt(),
+				Operation: &v1.EventSourceResult_Identify{Identify: &v1.EventSourceIdentify{TraitsJson: []byte(tc.traits)}},
+			}, won)
+			owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+			params := siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: eid(fixtures.DealerID), ConnectionID: eid(c.connection)}
+
+			history, err := owner.SiteConnectionsListBusinessEventDeliveries(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, []siteapi.BusinessEventDeliveryOutcome{tc.outcome}, deliveryOutcomes(history))
+			made := c.orders(t)
+			assert.Equal(t, []dealOrder{usd("deal", "10")}, made)
+			buyers := lo.Map(c.events(t, orders.ActionCompleted), func(event *ent.Event, _ int) *int64 { return event.ContactID })
+			assert.Equal(t, []*int64{tc.of}, buyers)
 		})
-		assert.Equal(t, tc.of, made.ContactID, tc.name)
 	}
-	c.assertOrders(t, 30, usd("known", "10"), usd("verified", "10"), usd("refused", "10"))
 }
 
 // An import shows a deal in another currency than its Order among the records it skipped.
 func TestAnImportShowsAWonDealInAnotherCurrency(t *testing.T) {
-	c := setupCRM(t, "embedded")
-	c.count(t, c.connection, true)
-	at := c.clock.Now()
-	c.calls(t, c.address, testhelper.DealWon("deal", dealPerson, at, "10", "USD"))
-	other := testhelper.DealWon("deal", dealPerson, at, "10", "EUR")
+	c := setupCRM(t, "embedded", fixtures.ConnectionDealerCountingID)
+	c.calls(t, testhelper.DealWon("deal", dealPerson, c.clock.Now(), "10", "USD"))
+	other := testhelper.DealWon("deal", dealPerson, c.clock.Now(), "10", "EUR")
 	c.reads(t, other)
-	c.assertOrders(t, 10, usd("deal", "10"))
-	skipped := c.lastSkipped(t)
-	assert.Equal(t, siteapi.SyncRunSkippedRecord{ID: other.GetMessageId(), Reason: siteapi.SyncRunSkipReasonOrderConflict}, skipped)
-}
+	owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+	params := siteapi.SiteStreamImportsListSyncRunsParams{WorkspaceID: eid(fixtures.DealerID), ConnectionID: eid(c.connection), StreamID: testhelper.DealCRMDeals}
 
-func TestAConnectionSaysWhetherDealsArrive(t *testing.T) {
-	setup := func(t *testing.T, source *testhelper.DealCRM, options ...testhelper.Option) *crm {
-		t.Helper()
-		env := testhelper.Setup(t, append(options, testhelper.WithEmbeddedProvider(source.Provider()))...)
-		c := &crm{env: env, source: source, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: acme()}
-		// test writes: authorize the account whose deals the test reports.
-		account, err := c.owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-			ProviderID: testhelper.DealCRMID, Name: "CRM", Authorization: siteapi.ConnectionSettings{"team": "example-team", "apiKey": "fixture-key"},
-		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: c.workspace})
-		require.NoError(t, err)
-		c.connection = account.ID
-		c.count(t, c.connection, true)
-		return c
-	}
-	arriving := func(t *testing.T, c *crm) bool {
-		t.Helper()
-		return c.details(t).WonDeals.Value.Arriving
-	}
-	t.Run("by a stream", func(t *testing.T) {
-		c := setup(t, &testhelper.DealCRM{ReadOnly: true})
-		before := arriving(t, c)
-		assert.False(t, before, "its stream was never read")
-		c.reads(t)
-		after := arriving(t, c)
-		assert.True(t, after)
-	})
-	t.Run("by a subscription", func(t *testing.T) {
-		c := setup(t, &testhelper.DealCRM{Subscribed: true})
-		topic := func(active bool) bool {
-			t.Helper()
-			// test writes: the subscription that tells of deals.
-			_, err := c.owner.SiteConnectionsPutTopicSubscription(t.Context(), &siteapi.SiteTopicSubscriptionChange{Active: active, Parameters: siteapi.ConnectionSettings{}},
-				siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: c.workspace, ConnectionID: c.connection, TopicID: testhelper.DealCRMDeals})
-			require.NoError(t, err)
-			return arriving(t, c)
-		}
-		before := arriving(t, c)
-		assert.False(t, before)
-		on := topic(true)
-		assert.True(t, on)
-		off := topic(false)
-		assert.False(t, off)
-	})
-	t.Run("by an address given by hand", func(t *testing.T) {
-		told := arriving(t, setup(t, &testhelper.DealCRM{}))
-		assert.True(t, told)
-	})
-	t.Run("by an address whose callbacks are checked by a token", func(t *testing.T) {
-		c := setup(t, &testhelper.DealCRM{Token: true})
-		save := func(settings siteapi.ConnectionSettings) bool {
-			t.Helper()
-			// test writes: the settings of the event reception.
-			_, err := c.owner.SiteConnectionsPutReception(t.Context(), &siteapi.SiteReceptionInput{Settings: settings, ConsentQuestions: siteapi.ConnectionSettings{}},
-				siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: c.workspace, ConnectionID: c.connection})
-			require.NoError(t, err)
-			return arriving(t, c)
-		}
-		without := save(siteapi.ConnectionSettings{})
-		assert.False(t, without, "the token is not saved")
-		with := save(siteapi.ConnectionSettings{"token": "the-token-of-the-crm"})
-		assert.True(t, with)
-	})
-	t.Run("unknown while the executor offers nothing", func(t *testing.T) {
-		database := testhelper.RealDBURL(t)
-		c := setup(t, &testhelper.DealCRM{ReadOnly: true}, testhelper.CommittedOn(database))
-		c.env = testhelper.Setup(t, testhelper.CommittedOn(database))
-		c.owner = c.env.SiteActor(t, fixtures.OwnerJohnEmail)
-		told := arriving(t, c)
-		assert.True(t, told)
-	})
-}
+	runs, err := owner.SiteStreamImportsListSyncRuns(t.Context(), params)
 
-func TestAWonDealWithoutAUsableAmountIsCounted(t *testing.T) {
-	eachWay(t, func(t *testing.T, c *crm, tell func(*testing.T, ...*v1.EventSourceResult)) {
-		t.Helper()
-		c.count(t, c.connection, true)
-		at := c.clock.Now()
-		c.clock.Advance(time.Hour)
-		unpriced := testhelper.DealWon("no-amount", dealPerson, at, "", "USD")
-		tell(t,
-			unpriced, testhelper.DealWon("no-currency", dealPerson, at, "10", ""),
-			// The yen has no decimals and the Kuwaiti dinar has three.
-			testhelper.DealWon("yen-fraction", dealPerson, at, "100.5", "JPY"),
-			testhelper.DealWon("dinar-fraction", dealPerson, at, "1.2345", "KWD"),
-		)
-		tell(t, unpriced)
-		c.assertOrders(t, 0)
-		told := c.details(t)
-		assert.EqualValues(t, 4, told.WonDeals.Value.WithoutOrder)
-
-		// Somebody gives the deal its amount.
-		tell(t, testhelper.DealWon("no-amount", dealPerson, at, "10", "USD"))
-		c.assertOrders(t, 10, usd("no-amount", "10"))
-		told = c.details(t)
-		assert.EqualValues(t, 3, told.WonDeals.Value.WithoutOrder)
-	})
-}
-
-func TestAWonDealKeepsItsExactAmount(t *testing.T) {
-	c := setupCRM(t, "embedded")
-	c.count(t, c.connection, true)
-	c.calls(t, c.address,
-		testhelper.DealWon("yen", dealPerson, c.clock.Now(), "1200", "JPY"),
-		testhelper.DealWon("dinar", dealPerson, c.clock.Now(), "1.234", "KWD"),
-		testhelper.DealWon("large", dealPerson, c.clock.Now(), "1234567890123.45", "USD"),
-	)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SyncRunSkippedRecord{ID: other.GetMessageId(), Reason: siteapi.SyncRunSkipReasonOrderConflict}, runs.Items[0].LastSkipped.Value)
 	made := c.orders(t)
-	assert.ElementsMatch(t, []dealOrder{
-		{deal: "yen", total: "1200", currency: "JPY"}, {deal: "dinar", total: "1.234", currency: "KWD"}, usd("large", "1234567890123.45"),
-	}, made)
-	told := c.details(t)
-	assert.Zero(t, told.WonDeals.Value.WithoutOrder)
+	assert.Equal(t, []dealOrder{usd("deal", "10")}, made)
 }
 
-// A report in another currency does not change the Order, and says so where deliveries are listed.
+// A report in another currency does not change the Order, and says so where deliveries are listed. It is a
+// conflict too when the Order was cancelled meanwhile, which stays cancelled.
 func TestAWonDealToldInAnotherCurrencyIsAConflict(t *testing.T) {
-	c := setupCRM(t, "embedded")
-	c.count(t, c.connection, true)
-	at := c.clock.Now()
-	c.calls(t, c.address, testhelper.DealWon("deal", dealPerson, at, "10", "USD"), testhelper.DealWon("deal", dealPerson, at, "10", "EUR"))
-	c.assertOrders(t, 10, usd("deal", "10"))
-	outcomes := c.outcomes(t)
-	assert.ElementsMatch(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomeApplied, siteapi.BusinessEventDeliveryOutcomeConflict}, outcomes)
-
-	// It is one too when the Order was cancelled meanwhile, which stays cancelled.
-	c.calls(t, c.address, testhelper.DealLeftWon("deal", "", at), testhelper.DealWon("deal", dealPerson, at, "10", "EUR"))
-	c.assertOrders(t, 0, cancelledOnce(usd("deal", "10")))
-	outcomes = c.outcomes(t)
-	assert.Equal(t, 2, lo.Count(outcomes, siteapi.BusinessEventDeliveryOutcomeConflict))
-}
-
-// The Order of a deal can be refunded or cancelled through the API too: the deal that leaves Won then
-// takes back only what is left of it, once.
-func TestAnOrderOfADealCancelledAnotherWayIsCancelledOnce(t *testing.T) {
-	for action, taken := range map[string]map[string]string{
-		orders.ActionCancelled: {},
-		orders.ActionRefunded:  {"total": "4", "refund_id": `"refund-1"`},
+	applied, conflict := siteapi.BusinessEventDeliveryOutcomeApplied, siteapi.BusinessEventDeliveryOutcomeConflict
+	for name, tc := range map[string]struct {
+		left     bool
+		outcomes []siteapi.BusinessEventDeliveryOutcome
+		orders   []dealOrder
+	}{
+		"of a deal still won":     {false, []siteapi.BusinessEventDeliveryOutcome{applied, conflict}, []dealOrder{usd("deal", "10")}},
+		"of a deal that left Won": {true, []siteapi.BusinessEventDeliveryOutcome{applied, applied, conflict}, []dealOrder{cancelledOnce(usd("deal", "10"))}},
 	} {
-		t.Run(action, func(t *testing.T) {
-			c := setupCRMOf(t, "embedded", fixtures.SoukID, fixtures.RevenueOwnerRitaEmail)
-			c.count(t, c.connection, true)
-			c.calls(t, c.address, testhelper.DealWon("deal", dealPerson, c.clock.Now(), "10", "USD"))
-			completed := c.events(t, orders.ActionCompleted)
-			require.NotEmpty(t, completed)
-			same := lo.MapValues(lo.PickByKeys(completed[0].Properties.Value, []string{"order_system", "order_store", "order_id", "currency"}),
-				func(value jx.Raw, _ string) string { return string(value) })
-			// test writes: the same Order is taken back through the API.
-			c.env.ShopEmailOrder(t, fixtures.SoukID, dealPerson, action, lo.Assign(same, taken))
-			c.clock.Advance(time.Hour)
-			c.calls(t, c.address, testhelper.DealLeftWon("deal", dealPerson, c.clock.Now()))
-			c.assertOrders(t, 0, cancelledOnce(usd("deal", "10")))
+		t.Run(name, func(t *testing.T) {
+			c := setupCRM(t, "embedded", fixtures.ConnectionDealerCountingID)
+			at := c.clock.Now()
+			told := []*v1.EventSourceResult{testhelper.DealWon("deal", dealPerson, at, "10", "USD")}
+			c.calls(t, slices.Concat(told, lo.Ternary(tc.left, []*v1.EventSourceResult{testhelper.DealLeftWon("deal", "", at)}, nil),
+				[]*v1.EventSourceResult{testhelper.DealWon("deal", dealPerson, at, "10", "EUR")})...)
+			owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+			params := siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: eid(fixtures.DealerID), ConnectionID: eid(c.connection)}
+
+			history, err := owner.SiteConnectionsListBusinessEventDeliveries(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.ElementsMatch(t, tc.outcomes, deliveryOutcomes(history))
+			made := c.orders(t)
+			assert.Equal(t, tc.orders, made)
 		})
 	}
 }
 
-// A page of a read and its reconciliation both reach the Orders, and an unknown person of the past
-// becomes no Contact by it.
+// The Order of a deal can be refunded or cancelled by another report too: the deal that leaves Won then
+// takes back only what is left of it, once.
+func TestAnOrderOfADealCancelledAnotherWayIsCancelledOnce(t *testing.T) {
+	for action, taken := range map[string]map[string]any{
+		orders.ActionCancelled: {},
+		orders.ActionRefunded:  {"total": 4.0, "refund_id": "refund-1"},
+	} {
+		t.Run(action, func(t *testing.T) {
+			c := setupCRM(t, "embedded", fixtures.ConnectionDealerCountingID)
+			c.calls(t, testhelper.DealWon("deal", dealPerson, c.clock.Now(), "10", "USD"))
+			same := lo.PickByKeys(c.events(t, orders.ActionCompleted)[0].Properties, []string{"order_system", "order_store", "order_id", "currency"})
+			c.shops(t, action, lo.Assign(same, taken))
+			c.clock.Advance(time.Hour)
+			c.calls(t, testhelper.DealLeftWon("deal", dealPerson, c.clock.Now()))
+			owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+			params := siteapi.SiteAnalyticsRevenueParams{WorkspaceID: eid(fixtures.DealerID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)}
+
+			revenue, err := owner.SiteAnalyticsRevenue(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.MoneyAmount("0.00"), revenue.Current.Total)
+			made := c.orders(t)
+			assert.Equal(t, []dealOrder{cancelledOnce(usd("deal", "10"))}, made)
+		})
+	}
+}
+
+// shops records an order Event a shop of the Workspace reports by itself.
+func (c *crm) shops(t *testing.T, action string, properties map[string]any) {
+	t.Helper()
+	// test writes: a sequence under test, an Order another origin reports among the deals.
+	err := testhelper.Module[*eventrecording.Module](c.env).Record(t.Context(), c.env.DB.Scoped(fixtures.DealerID), []eventrecording.Input{{
+		Email: new(dealPerson), Action: action, Properties: properties,
+	}})
+	require.NoError(t, err)
+	c.env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
+}
+
+// A page of a read and its reconciliation both reach the Orders.
 func TestAReconciliationGivesAndCancelsTheOrdersOfDeals(t *testing.T) {
-	c := setupCRM(t, "embedded")
-	c.count(t, c.connection, true)
-	c.clock.Advance(time.Hour)
-	c.reads(t, testhelper.DealWon("stranger", "stranger@example.com", c.clock.Now().Add(-time.Minute), "6", "USD"))
-	c.assertOrders(t, 6, usd("stranger", "6"))
-	strangers, err := c.owner.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{WorkspaceID: c.workspace, Search: siteapi.NewOptString("stranger@example.com")})
+	c := setupCRM(t, "embedded", fixtures.ConnectionDealerCountingID)
+	c.readStranger(t)
+	c.reconciles(t, testhelper.DealWon("deal", dealPerson, c.clock.Now(), "10", "USD"), testhelper.DealLeftWon("stranger", "", c.clock.Now().Add(time.Minute)))
+	owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+	params := siteapi.SiteAnalyticsRevenueParams{WorkspaceID: eid(fixtures.DealerID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)}
+
+	revenue, err := owner.SiteAnalyticsRevenue(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.MoneyAmount("10.00"), revenue.Current.Total)
+	made := c.orders(t)
+	assert.ElementsMatch(t, []dealOrder{usd("deal", "10"), cancelledOnce(usd("stranger", "6"))}, made)
+}
+
+// An unknown person of the past becomes no Contact by an import, which gives their Order all the same.
+func TestAnImportedDealMakesNoContactOfAStranger(t *testing.T) {
+	c := setupCRM(t, "embedded", fixtures.ConnectionDealerCountingID)
+	c.readStranger(t)
+	owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+	params := siteapi.SiteContactsListParams{WorkspaceID: eid(fixtures.DealerID), Search: siteapi.NewOptString("stranger@example.com")}
+
+	strangers, err := owner.SiteContactsList(t.Context(), params)
+
 	require.NoError(t, err)
 	assert.Empty(t, strangers.Items)
-
-	c.source.Hold(testhelper.DealWon("deal", dealPerson, c.clock.Now(), "10", "USD"), testhelper.DealLeftWon("stranger", "", c.clock.Now().Add(time.Minute)))
-	c.clock.Advance(10 * time.Minute)
-	c.env.ReconcileStreams(t, jobs.OrderEventArgs{})
-	c.assertOrders(t, 10, usd("deal", "10"), cancelledOnce(usd("stranger", "6")))
-}
-
-func TestAConnectionWarnsOfOrdersOfAnotherOrigin(t *testing.T) {
-	c := setupCRMOf(t, "embedded", fixtures.SoukID, fixtures.RevenueOwnerRitaEmail)
-	before := c.details(t)
-	assert.False(t, before.WonDeals.Value.OtherOrders)
-	c.count(t, c.connection, true)
-	c.calls(t, c.address, testhelper.DealWon("deal", "buyer@example.com", c.clock.Now(), "10", "USD"))
 	made := c.orders(t)
-	require.Equal(t, []dealOrder{usd("deal", "10")}, made)
-	own := c.details(t)
-	assert.False(t, own.WonDeals.Value.OtherOrders, "its own Orders are not another's")
-	// test writes: a shop reports an Order of its own.
-	c.env.ShopEmailOrder(t, fixtures.SoukID, "buyer@example.com", orders.ActionCompleted, map[string]string{"order_id": `"shop-1"`, "total": "10", "currency": `"USD"`})
-	both := c.details(t)
-	assert.True(t, both.WonDeals.Value.OtherOrders)
+	assert.Equal(t, []dealOrder{usd("stranger", "6")}, made)
 }
 
-func TestCountingWonDealsIsForWhoManagesIntegrationsAndForACRM(t *testing.T) {
-	source := &testhelper.DealCRM{Forbidden: true}
-	env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(source.Provider()))
-	c := &crm{env: env, source: source, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: acme()}
-	c.connection, c.address = c.connect(t, "CRM")
-	on := &siteapi.SiteUpdateConnectionInput{Name: "CRM", CountWonDeals: siteapi.NewOptBool(true)}
+// readStranger imports a deal of a person the Workspace does not know.
+func (c *crm) readStranger(t *testing.T) {
+	t.Helper()
+	c.reads(t, testhelper.DealWon("stranger", "stranger@example.com", c.clock.Now().Add(-time.Minute), "6", "USD"))
+}
 
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	// test writes: a Member who may not manage integrations is refused.
-	_, err := member.SiteConnectionsUpdate(t.Context(), on, siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme(), ConnectionID: c.connection})
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	unchanged := c.details(t)
-	assert.True(t, unchanged.WonDealsCountedSince.Null)
+func TestAConnectionSaysSinceWhenItCountsWonDeals(t *testing.T) {
+	for name, tc := range map[string]struct {
+		connection int64
+		off        bool
+	}{
+		"off by default": {fixtures.ConnectionDealerID, true}, "on": {fixtures.ConnectionDealerCountingID, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := setupCRM(t, "embedded", tc.connection)
+			row := c.env.Unscoped.Connection.GetX(t.Context(), tc.connection)
+			owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
 
-	sender := siteapi.SiteConnectionsGetParams{WorkspaceID: acme(), ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)}
-	vonage, err := c.owner.SiteConnectionsGet(t.Context(), sender)
+			account, err := owner.SiteConnectionsGet(t.Context(), c.at())
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.off, account.WonDealsCountedSince.Null)
+			assert.Equal(t, lo.FromPtr(row.WonDealsCountedSince).UTC(), time.Time(account.WonDealsCountedSince.Value).UTC())
+		})
+	}
+}
+
+// Turned on, it counts from now on; saved again, from the moment it counted from.
+func TestSiteConnectionsUpdateCountsWonDeals(t *testing.T) {
+	for name, tc := range map[string]struct {
+		connection int64
+		on         bool
+		since      func(c *crm, row *ent.Connection) time.Time
+	}{
+		"turned on":       {fixtures.ConnectionDealerID, true, func(c *crm, _ *ent.Connection) time.Time { return c.clock.Now() }},
+		"on, saved again": {fixtures.ConnectionDealerCountingID, true, func(_ *crm, row *ent.Connection) time.Time { return *row.WonDealsCountedSince }},
+		"turned off":      {fixtures.ConnectionDealerCountingID, false, func(*crm, *ent.Connection) time.Time { return time.Time{} }},
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := setupCRM(t, "embedded", tc.connection)
+			since := tc.since(c, c.env.Unscoped.Connection.GetX(t.Context(), tc.connection))
+			owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+			params := siteapi.SiteConnectionsUpdateParams(c.at())
+			form := fakeConnectionForm(gofakeit.New(1))
+			form.CountWonDeals = siteapi.NewOptBool(tc.on)
+
+			account, err := owner.SiteConnectionsUpdate(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, !tc.on, account.WonDealsCountedSince.Null)
+			assert.Equal(t, since.UTC(), time.Time(account.WonDealsCountedSince.Value).UTC())
+			stored := c.env.Unscoped.Connection.GetX(t.Context(), tc.connection)
+			assert.Equal(t, since.UTC(), lo.FromPtr(stored.WonDealsCountedSince).UTC())
+		})
+	}
+}
+
+// An Order takes the exact amount of a deal in a currency with no decimals, with three, and past a million millions.
+func TestAWonDealKeepsItsExactAmount(t *testing.T) {
+	c := setupCRM(t, "embedded", fixtures.ConnectionDealerCountingID)
+	c.calls(t,
+		testhelper.DealWon("yen", dealPerson, c.clock.Now(), "1200", "JPY"),
+		testhelper.DealWon("dinar", dealPerson, c.clock.Now(), "1.234", "KWD"),
+		testhelper.DealWon("large", dealPerson, c.clock.Now(), "1234567890123.45", "USD"),
+	)
+	owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+
+	account, err := owner.SiteConnectionsGet(t.Context(), c.at())
+
+	require.NoError(t, err)
+	assert.Equal(t, int64(0), account.WonDeals.Value.WithoutOrder)
+	made := c.orders(t)
+	assert.ElementsMatch(t, []dealOrder{
+		{deal: "yen", total: "1200", currency: "JPY"}, {deal: "dinar", total: "1.234", currency: "KWD"}, usd("large", "1234567890123.45"),
+	}, made)
+}
+
+func TestAConnectionCountsTheWonDealsWithoutAnOrder(t *testing.T) {
+	for name, tc := range map[string]struct {
+		story   string
+		without int64
+	}{
+		"won before the setting": {"won before the setting and told after it", 0},
+		"no usable amount":       {"won without a usable amount", 4},
+		"one given its amount":   {"given its amount later", 3},
+	} {
+		for way, by := range map[string]func(c *crm) tell{
+			"callback": func(c *crm) tell { return c.calls }, "import": func(c *crm) tell { return c.reads },
+		} {
+			t.Run(name+" by "+way, func(t *testing.T) {
+				story := dealStories[tc.story]
+				c := setupCRM(t, "embedded", story.connection)
+				story.tell(t, c, by(c))
+				owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+
+				account, err := owner.SiteConnectionsGet(t.Context(), c.at())
+
+				require.NoError(t, err)
+				assert.Equal(t, tc.without, account.WonDeals.Value.WithoutOrder)
+			})
+		}
+	}
+}
+
+// A purchase that a shop and the CRM both report is counted twice, so the Connection warns of the Orders of others.
+func TestAConnectionWarnsOfOrdersOfAnotherOrigin(t *testing.T) {
+	for name, tc := range map[string]struct {
+		prepare func(t *testing.T, c *crm)
+		others  bool
+	}{
+		"no Order": {func(*testing.T, *crm) {}, false},
+		"its own": {func(t *testing.T, c *crm) {
+			t.Helper()
+			c.calls(t, testhelper.DealWon("deal", dealPerson, c.clock.Now(), "10", "USD"))
+		}, false},
+		"a shop's": {func(t *testing.T, c *crm) {
+			t.Helper()
+			c.shops(t, orders.ActionCompleted, map[string]any{"order_id": "shop-1", "total": 10.0, "currency": "USD"})
+		}, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := setupCRM(t, "embedded", fixtures.ConnectionDealerCountingID)
+			tc.prepare(t, c)
+			owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+
+			account, err := owner.SiteConnectionsGet(t.Context(), c.at())
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.others, account.WonDeals.Value.OtherOrders)
+		})
+	}
+}
+
+func TestAConnectionSaysWhetherDealsArrive(t *testing.T) {
+	never := func(*testing.T, *crm) {}
+	for name, tc := range map[string]struct {
+		source     *testhelper.DealCRM
+		connection int64
+		prepare    func(t *testing.T, c *crm)
+		arriving   bool
+	}{
+		"a stream never read":             {&testhelper.DealCRM{ReadOnly: true}, fixtures.ConnectionDealerCountingID, never, false},
+		"a stream":                        {&testhelper.DealCRM{ReadOnly: true}, fixtures.ConnectionDealerCountingID, func(t *testing.T, c *crm) { t.Helper(); c.reads(t) }, true},
+		"a topic nobody subscribed to":    {&testhelper.DealCRM{Subscribed: true}, fixtures.ConnectionDealerCountingID, never, false},
+		"a subscription":                  {&testhelper.DealCRM{Subscribed: true}, fixtures.ConnectionDealerSubscribedID, never, true},
+		"an address given by hand":        {&testhelper.DealCRM{}, fixtures.ConnectionDealerCountingID, never, true},
+		"an address without its token":    {&testhelper.DealCRM{Token: true}, fixtures.ConnectionDealerCountingID, never, false},
+		"an address checked by its token": {&testhelper.DealCRM{Token: true}, fixtures.ConnectionDealerTokenID, never, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := setupCRMOf(t, tc.source, tc.connection, testhelper.WithEmbeddedProvider(tc.source.Provider()))
+			tc.prepare(t, c)
+			owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+
+			account, err := owner.SiteConnectionsGet(t.Context(), c.at())
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.arriving, account.WonDeals.Value.Arriving)
+		})
+	}
+}
+
+// While the executor offers nothing, a Connection does not say that its deals have stopped.
+func TestAConnectionSaysDealsArriveWhileTheExecutorOffersNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.DealerOwnerEmail)
+	params := siteapi.SiteConnectionsGetParams{WorkspaceID: eid(fixtures.DealerID), ConnectionID: eid(fixtures.ConnectionDealerCountingID)}
+
+	account, err := owner.SiteConnectionsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.True(t, account.WonDeals.Value.Arriving)
+}
+
+func TestSiteConnectionsUpdateRefusesToCountWonDeals(t *testing.T) {
+	for name, tc := range map[string]struct {
+		actor  string
+		status int
+	}{
+		"to a Member who manages no integrations": {fixtures.MemberMaryEmail, http.StatusForbidden},
+		"of a Provider that reports none":         {fixtures.OwnerJohnEmail, http.StatusBadRequest},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			before := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionAcmeVonageID)
+			actor := env.SiteActor(t, tc.actor)
+			params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme(), ConnectionID: eid(fixtures.ConnectionAcmeVonageID)}
+			form := fakeConnectionForm(gofakeit.New(1))
+			form.CountWonDeals = siteapi.NewOptBool(true)
+
+			_, err := actor.SiteConnectionsUpdate(t.Context(), form, params)
+
+			testhelper.SiteRefusal(t, err, tc.status)
+			after := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionAcmeVonageID)
+			assert.Empty(t, after.WonDealsCountedSince)
+			assert.Equal(t, before.Name, after.Name)
+		})
+	}
+}
+
+func TestAConnectionOfNoCRMSaysNothingOfWonDeals(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsGetParams{WorkspaceID: acme(), ConnectionID: eid(fixtures.ConnectionAcmeVonageID)}
+
+	vonage, err := john.SiteConnectionsGet(t.Context(), params)
+
 	require.NoError(t, err)
 	assert.False(t, vonage.WonDeals.Set)
-	// test writes: a Provider that reports no won deals has nothing to count.
-	_, err = c.owner.SiteConnectionsUpdate(t.Context(), &siteapi.SiteUpdateConnectionInput{Name: vonage.Name, CountWonDeals: siteapi.NewOptBool(true)}, siteapi.SiteConnectionsUpdateParams(sender))
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+}
 
-	report, err := c.owner.SiteConnectionsCheck(t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceID: acme(), ConnectionID: c.connection})
+func TestSiteConnectionsCheckSaysThatTheAccountMayNotReadDeals(t *testing.T) {
+	source := &testhelper.DealCRM{Forbidden: true}
+	c := setupCRMOf(t, source, fixtures.ConnectionDealerID, testhelper.WithEmbeddedProvider(source.Provider()))
+	owner := c.env.SiteActor(t, fixtures.DealerOwnerEmail)
+	params := siteapi.SiteConnectionsCheckParams(c.at())
+
+	report, err := owner.SiteConnectionsCheck(t.Context(), params)
+
 	require.NoError(t, err)
 	assert.Equal(t, []siteapi.ConnectionPermissionCheck{{Permission: "wonDealsRead", Availability: siteapi.ConnectionCheckStateUnavailable}}, report.Permissions)
 }
 
 func TestTheExternalAPICountsWonDeals(t *testing.T) {
-	c := setupCRMOf(t, "embedded", fixtures.AcmeID, fixtures.OwnerJohnEmail)
-	reader, writer := c.env.ExternalScoped(t, apitokens.ScopeIntegrationsRead), c.env.ExternalScoped(t, apitokens.ScopeIntegrationsWrite)
-	id := testhelper.Key(c.connection)
-	at := testhelper.EID[externalapi.EntityID](id)
-	update := func(on bool) *externalapi.ConnectionResource {
-		t.Helper()
-		// test writes: the setting, as an API client changes it.
-		_, err := writer.ConnectionsUpdate(t.Context(), &externalapi.UpdateConnectionInput{Name: "CRM", CountWonDeals: externalapi.NewOptBool(on)}, externalapi.ConnectionsUpdateParams{ConnectionID: at, IfMatch: testhelper.ETag(c.env.ConnectionRevision(t.Context(), t, id))})
-		require.NoError(t, err)
-		got, err := reader.ConnectionsGet(t.Context(), externalapi.ConnectionsGetParams{ConnectionID: at})
-		require.NoError(t, err)
-		return &got.Response
+	for name, tc := range map[string]struct {
+		connection int64
+		on         bool
+	}{
+		"turned on": {fixtures.ConnectionDealerID, true}, "turned off": {fixtures.ConnectionDealerCountingID, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := setupCRM(t, "embedded", tc.connection)
+			api := c.env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.DealerIntegrationsTokenPrefix, fixtures.DealerIntegrationsTokenSecret))
+			params := externalapi.ConnectionsUpdateParams{ConnectionID: testhelper.EID[externalapi.EntityID](tc.connection), IfMatch: testhelper.ETag(1)}
+			form := &externalapi.UpdateConnectionInput{Name: "CRM", CountWonDeals: externalapi.NewOptBool(tc.on)}
+
+			// test writes: the edit through /api is the operation under test.
+			account, err := api.ConnectionsUpdate(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, !tc.on, account.Response.WonDealsCountedSince.Null)
+			assert.Equal(t, lo.Ternary(tc.on, c.clock.Now().UTC(), time.Time{}), time.Time(account.Response.WonDealsCountedSince.Value).UTC())
+			stored := c.env.Unscoped.Connection.GetX(t.Context(), tc.connection)
+			assert.Equal(t, lo.Ternary(tc.on, c.clock.Now().UTC(), time.Time{}), lo.FromPtr(stored.WonDealsCountedSince).UTC())
+		})
 	}
-	on := update(true)
-	assert.Equal(t, c.clock.Now().UTC(), time.Time(on.WonDealsCountedSince.Value).UTC())
-	c.calls(t, c.address, testhelper.DealWon("deal", dealPerson, c.clock.Now(), "10", "USD"))
-	c.assertOrders(t, 10, usd("deal", "10"))
-	off := update(false)
-	assert.True(t, off.WonDealsCountedSince.Null)
 }

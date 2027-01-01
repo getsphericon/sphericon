@@ -1,88 +1,64 @@
 package site_test
 
 import (
+	"context"
+	"encoding/json"
 	"net/http"
 	"path"
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/invitation"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/invitationsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
-var (
-	harborBakery  = testhelper.EID[siteapi.EntityID](fixtures.HarborBakeryID)
-	harborCycles  = testhelper.EID[siteapi.EntityID](fixtures.HarborCyclesID)
-	harborDental  = testhelper.EID[siteapi.EntityID](fixtures.HarborDentalID)
-	harborFlorist = testhelper.EID[siteapi.EntityID](fixtures.HarborFloristID)
-)
-
-func into(workspace siteapi.EntityID, role siteapi.SiteInvitableRole) siteapi.SiteOrganizationInvitationWorkspace {
-	return siteapi.SiteOrganizationInvitationWorkspace{WorkspaceID: workspace, Role: role}
-}
-
-// threeOfHarbor is Bakery as a member, Cycles as an admin and Dental as a member.
-func threeOfHarbor() []siteapi.SiteOrganizationInvitationWorkspace {
-	return []siteapi.SiteOrganizationInvitationWorkspace{
-		into(harborBakery, siteapi.SiteInvitableRoleMember),
-		into(harborCycles, siteapi.SiteInvitableRoleAdmin),
-		into(harborDental, siteapi.SiteInvitableRoleMember),
-	}
-}
-
-func inviteFromHarbor(t *testing.T, c *siteapi.Client, places []siteapi.SiteOrganizationInvitationWorkspace, emails ...siteapi.SiteInvitationAddress) (*siteapi.SiteCreateOrganizationInvitationsResponse, error) {
+// storedInvitation is the Invitation id with the Workspaces it admits to.
+func storedInvitation(t *testing.T, env *testhelper.TestEnv, id int64) *ent.Invitation {
 	t.Helper()
-	// test writes: inviting from the Organization is the operation under test
-	return c.SiteOrganizationInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateOrganizationInvitationInput{Emails: emails, Workspaces: places},
-		siteapi.SiteOrganizationInvitationsCreateParams{OrganizationID: harborOrganization})
-}
-
-// invitedByNadia is the accept token of one Invitation Nadia sends email into workspaces.
-func invitedByNadia(t *testing.T, env *testhelper.TestEnv, email siteapi.SiteInvitationAddress, places []siteapi.SiteOrganizationInvitationWorkspace) (id siteapi.EntityID, token string) {
-	t.Helper()
-	res, err := inviteFromHarbor(t, env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail), places, email)
+	stored, err := env.Unscoped.Invitation.Query().Where(invitation.ID(id)).WithPlaces().Only(t.Context())
 	require.NoError(t, err)
-	issued := res.Invitations[0]
-	return issued.ID, path.Base(res.Invitations[0].InviteURL)
+	return stored
 }
 
-func setUpFrom(t *testing.T, env *testhelper.TestEnv, token string) {
+// invitedPlaces are the Workspaces the Invitation id admits to, with the Role in each.
+func invitedPlaces(t *testing.T, env *testhelper.TestEnv, id int64) map[int64]memberrole.Invited {
 	t.Helper()
-	err := acceptInvitation(t, env.SiteAnonymous(t), token, &siteapi.SiteAcceptInvitationInput{
-		Name: siteapi.NewOptUserName("Ada Lovelace"), Password: siteapi.NewOptString(formPassword),
-		SignupItems: testhelper.RequiredSignupAnswers(),
+	return lo.SliceToMap(invitations.PlacesOf(storedInvitation(t, env, id)), func(p *ent.InvitationWorkspace) (int64, memberrole.Invited) {
+		return p.WorkspaceID, p.Role
 	})
-	require.NoError(t, err)
 }
 
-// offeredBy is what the accept page of token shows.
-func offeredBy(t *testing.T, env *testhelper.TestEnv, token string) []siteapi.SiteInvitationLookupWorkspace {
+// pendingInvitationsOf are the ids of the Organization's Invitations nobody has accepted.
+func pendingInvitationsOf(t *testing.T, env *testhelper.TestEnv, organizationID int64) []int64 {
 	t.Helper()
-	found, err := env.SiteAnonymous(t).SitePublicInvitationsLookup(t.Context(), siteapi.SitePublicInvitationsLookupParams{Token: token})
+	ids, err := env.Unscoped.Invitation.Query().
+		Where(invitation.OrganizationID(organizationID), invitation.AcceptedAtIsNil()).
+		Order(ent.Asc(invitation.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
-	return found.Workspaces
+	return ids
 }
 
-// rolesOf is the Workspaces and Roles the signed-in person has, in the order of their list.
-func rolesOf(t *testing.T, env *testhelper.TestEnv, email string) []string {
-	t.Helper()
-	list, err := env.SiteActor(t, email).SiteWorkspacesList(t.Context())
-	require.NoError(t, err)
-	return lo.Map(list, func(w siteapi.SiteWorkspaceResource, _ int) string { return w.Name + ": " + string(w.Role) })
-}
-
-// issuedTo is the addresses the invite gave a link for.
-func issuedTo(res *siteapi.SiteCreateOrganizationInvitationsResponse) []string {
-	return lo.Map(res.Invitations, func(i siteapi.SiteIssuedOrganizationInvitation, _ int) string { return string(i.Email) })
+// tidewaterInvitations are Tidewater's pending Invitations as the fixtures have them.
+var tidewaterInvitations = []int64{
+	fixtures.InvitationTidewaterThreeID, fixtures.InvitationTidewaterKilnOnlyID, fixtures.InvitationTidewaterWithSuspendedID,
+	fixtures.InvitationTidewaterWithDeletedID, fixtures.InvitationTidewaterCalID, fixtures.InvitationTidewaterBillingID,
+	fixtures.InvitationTidewaterBillingNellID, fixtures.InvitationTidewaterMillTeamID,
 }
 
 // auditedOn is the targets of the Workspace's Audit entries of action.
@@ -92,311 +68,457 @@ func auditedOn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, action 
 	return auditTargetIDs(entries)
 }
 
-func harborTeam(t *testing.T, env *testhelper.TestEnv, workspace siteapi.EntityID, as string) []siteapi.SiteInvitationResource {
-	t.Helper()
-	list, err := env.SiteActor(t, as).SiteInvitationsList(t.Context(), siteapi.SiteInvitationsListParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	return list
-}
-
-func invitationTo(t *testing.T, env *testhelper.TestEnv, workspace siteapi.EntityID, email string) (siteapi.SiteInvitationResource, bool) {
-	t.Helper()
-	return lo.Find(harborTeam(t, env, workspace, fixtures.HarborWorkspaceOwnerWesEmail),
-		func(i siteapi.SiteInvitationResource) bool { return string(i.Email) == email })
-}
-
-func TestOneInvitationAdmitsToThreeWorkspacesByOneEmail(t *testing.T) {
+func TestSiteOrganizationInvitationsCreateInvitesIntoThreeWorkspacesByOneEmail(t *testing.T) {
 	env := testhelper.Setup(t)
+	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	params := siteapi.SiteOrganizationInvitationsCreateParams{OrganizationID: eid(fixtures.HarborOrganizationID)}
+	form := fakeOrganizationInvitationForm(gofakeit.New(1), fixtures.HarborBakeryID)
+	form.Emails = []siteapi.SiteInvitationAddress{"ada@example.com"}
+	form.Workspaces = []siteapi.SiteOrganizationInvitationWorkspace{
+		{WorkspaceID: eid(fixtures.HarborBakeryID), Role: siteapi.SiteInvitableRoleMember},
+		{WorkspaceID: eid(fixtures.HarborCyclesID), Role: siteapi.SiteInvitableRoleAdmin},
+		{WorkspaceID: eid(fixtures.HarborDentalID), Role: siteapi.SiteInvitableRoleMember},
+	}
 
-	id, token := invitedByNadia(t, env, "ada@example.com", threeOfHarbor())
+	res, err := nadia.SiteOrganizationInvitationsCreate(t.Context(), form, params)
 
+	require.NoError(t, err)
+	addresses := lo.Map(res.Invitations, func(i siteapi.SiteIssuedOrganizationInvitation, _ int) string { return string(i.Email) })
+	require.Equal(t, []string{"ada@example.com"}, addresses)
+	assert.Empty(t, res.Skipped)
+	id := res.Invitations[0].ID
+	places := invitedPlaces(t, env, convert.Key(id))
+	assert.Equal(t, map[int64]memberrole.Invited{
+		fixtures.HarborBakeryID: memberrole.InvitedMember, fixtures.HarborCyclesID: memberrole.InvitedAdmin, fixtures.HarborDentalID: memberrole.InvitedMember,
+	}, places)
+	inBakery := auditedOn(t, env, fixtures.HarborBakeryID, auditaction.InvitationCreate)
+	inCycles := auditedOn(t, env, fixtures.HarborCyclesID, auditaction.InvitationCreate)
+	inDental := auditedOn(t, env, fixtures.HarborDentalID, auditaction.InvitationCreate)
+	assert.Equal(t, [][]string{{string(id)}, {string(id)}, {string(id)}}, [][]string{inBakery, inCycles, inDental})
 	mail := env.SystemMail.Messages()
 	recipients := lo.Map(mail, func(m messaging.EmailMessage, _ int) string { return m.To })
 	require.Equal(t, []string{"ada@example.com"}, recipients)
-	for _, part := range []string{"Harbor Bakery, as member", "Harbor Cycles, as admin", "Harbor Dental, as member"} {
-		assert.Contains(t, mail[0].Text, part)
-	}
-	offered := offeredBy(t, env, token)
-	assert.Equal(t, []siteapi.SiteInvitationLookupWorkspace{
-		{Name: "Harbor Bakery", Role: siteapi.SiteInvitableRoleMember},
-		{Name: "Harbor Cycles", Role: siteapi.SiteInvitableRoleAdmin},
-		{Name: "Harbor Dental", Role: siteapi.SiteInvitableRoleMember},
-	}, offered)
-
-	setUpFrom(t, env, token)
-
-	roles := rolesOf(t, env, "ada@example.com")
-	assert.Equal(t, []string{"Harbor Bakery: member", "Harbor Cycles: admin", "Harbor Dental: member"}, roles)
-	// They land in one of them and are asked for no Organization.
-	askedNothing(t, env.SiteActor(t, "ada@example.com"))
-	for _, ws := range []int64{fixtures.HarborBakeryID, fixtures.HarborCyclesID, fixtures.HarborDentalID} {
-		created := auditedOn(t, env, ws, auditaction.InvitationCreate)
-		assert.Equal(t, []string{string(id)}, created)
-		accepted := auditedOn(t, env, ws, auditaction.InvitationAccept)
-		assert.Equal(t, []string{string(id)}, accepted)
-		verified := env.AuditEntries(t, ws, auditaction.UserEmailVerify)
-		assert.NotEmpty(t, verified)
-	}
+	assert.Contains(t, mail[0].Text, "Harbor Bakery, as member")
+	assert.Contains(t, mail[0].Text, "Harbor Cycles, as admin")
+	assert.Contains(t, mail[0].Text, "Harbor Dental, as member")
+	assert.Contains(t, mail[0].Text, res.Invitations[0].InviteURL)
 }
 
-func TestAWorkspaceTheAddressIsAMemberOfIsSkippedAndNamed(t *testing.T) {
+// Joy is a member of Mill and Liv is Deactivated there: each is invited to the rest.
+func TestSiteOrganizationInvitationsCreateSkipsAWorkspaceTheAddressIsAMemberOf(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, token := invitedByNadia(t, env, "ada@example.com", []siteapi.SiteOrganizationInvitationWorkspace{into(harborBakery, siteapi.SiteInvitableRoleMember)})
-	setUpFrom(t, env, token)
+	ivy := env.SiteActor(t, fixtures.TidewaterOwnerIvyEmail)
+	params := siteapi.SiteOrganizationInvitationsCreateParams{OrganizationID: eid(fixtures.TidewaterOrganizationID)}
 
-	res, err := inviteFromHarbor(t, env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail), threeOfHarbor(), "ada@example.com")
-
-	require.NoError(t, err)
-	assert.Equal(t, []siteapi.SiteSkippedOrganizationInvitation{{
-		Email: "ada@example.com", WorkspaceID: harborBakery, WorkspaceName: "Harbor Bakery", Reason: siteapi.SiteInvitationSkipReasonAlreadyMember,
-	}}, res.Skipped)
-	addresses := issuedTo(res)
-	require.Equal(t, []string{"ada@example.com"}, addresses)
-	offered := offeredBy(t, env, path.Base(res.Invitations[0].InviteURL))
-	assert.Equal(t, []siteapi.SiteInvitationLookupWorkspace{
-		{Name: "Harbor Cycles", Role: siteapi.SiteInvitableRoleAdmin},
-		{Name: "Harbor Dental", Role: siteapi.SiteInvitableRoleMember},
-	}, offered)
-}
-
-func TestAWorkspaceSuspendedSinceIsLeftOutAndTheRestAreGiven(t *testing.T) {
-	env := testhelper.Setup(t)
-	_, token := invitedByNadia(t, env, "ada@example.com", threeOfHarbor())
-	suspend(t, env, fixtures.HarborCyclesID)
-
-	offered := offeredBy(t, env, token)
-	assert.Equal(t, []siteapi.SiteInvitationLookupWorkspace{
-		{Name: "Harbor Bakery", Role: siteapi.SiteInvitableRoleMember},
-		{Name: "Harbor Dental", Role: siteapi.SiteInvitableRoleMember},
-	}, offered)
-	setUpFrom(t, env, token)
-
-	roles := rolesOf(t, env, "ada@example.com")
-	assert.Equal(t, []string{"Harbor Bakery: member", "Harbor Dental: member"}, roles)
-	accepted := env.AuditEntries(t, fixtures.HarborCyclesID, auditaction.InvitationAccept)
-	assert.Empty(t, accepted)
-}
-
-// Tess owns Harbor Dental and is no Organization Owner.
-func TestAWorkspacesOwnerSeesTheirOwnWorkspaceAloneAndWithdrawsIt(t *testing.T) {
-	env := testhelper.Setup(t)
-	id, token := invitedByNadia(t, env, "ada@example.com", threeOfHarbor())
-	tess := env.SiteActor(t, fixtures.HarborTessEmail)
-	seen, ok := lo.Find(harborTeam(t, env, harborDental, fixtures.HarborTessEmail), func(i siteapi.SiteInvitationResource) bool { return i.ID == id })
-	require.True(t, ok)
-	assert.Equal(t, siteapi.SiteInvitableRoleMember, seen.Role)
-	assert.True(t, seen.ByOrganization)
-
-	// The link would admit to the other Workspaces, so a team does not renew it.
-	_, err := tess.SiteInvitationsResend(t.Context(), siteapi.SiteInvitationsResendParams{WorkspaceID: harborDental, InvitationID: id})
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-
-	require.NoError(t, tess.SiteInvitationsDelete(t.Context(), siteapi.SiteInvitationsDeleteParams{WorkspaceID: harborDental, InvitationID: id}))
-
-	withdrawn := auditedOn(t, env, fixtures.HarborDentalID, auditaction.InvitationRevoke)
-	assert.Equal(t, []string{string(id)}, withdrawn)
-	elsewhere := env.AuditEntries(t, fixtures.HarborBakeryID, auditaction.InvitationRevoke)
-	assert.Empty(t, elsewhere)
-	setUpFrom(t, env, token)
-	roles := rolesOf(t, env, "ada@example.com")
-	assert.Equal(t, []string{"Harbor Bakery: member", "Harbor Cycles: admin"}, roles)
-}
-
-func TestTheLastWorkspaceWithdrawnEndsTheInvitation(t *testing.T) {
-	env := testhelper.Setup(t)
-	id, token := invitedByNadia(t, env, "ada@example.com", []siteapi.SiteOrganizationInvitationWorkspace{into(harborDental, siteapi.SiteInvitableRoleMember)})
-
-	err := env.SiteActor(t, fixtures.HarborTessEmail).SiteInvitationsDelete(t.Context(), siteapi.SiteInvitationsDeleteParams{WorkspaceID: harborDental, InvitationID: id})
-	require.NoError(t, err)
-
-	_, err = env.SiteAnonymous(t).SitePublicInvitationsLookup(t.Context(), siteapi.SitePublicInvitationsLookupParams{Token: token})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-}
-
-func TestTheInvitationEndsWhenItsAuthorStopsBeingAnOrganizationOwner(t *testing.T) {
-	for name, lose := range map[string]func(t *testing.T, env *testhelper.TestEnv) error{
-		"by handing the Organization over": func(t *testing.T, env *testhelper.TestEnv) error {
-			t.Helper()
-			return handOver(t, env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail), fixtures.HarborTessID)
-		},
-		"by deleting their account": func(t *testing.T, env *testhelper.TestEnv) error {
-			t.Helper()
-			// test writes: a second Organization Owner, without whom the deletion is refused
-			env.AddOrganizationOwner(t, fixtures.HarborBakeryID, fixtures.HarborTessID)
-			// test writes: the deletion is the operation under test
-			_, err := env.SiteActorProven(t, fixtures.HarborOrgOwnerNadiaEmail).SiteUserDeleteMe(t.Context())
-			return err
-		},
-		"by being removed as an Organization Owner": func(t *testing.T, env *testhelper.TestEnv) error {
-			t.Helper()
-			// test writes: a second Organization Owner, without whom the removal is refused
-			env.AddOrganizationOwner(t, fixtures.HarborBakeryID, fixtures.HarborTessID)
-			return removeOwner(t, env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail), fixtures.HarborOrgOwnerNadiaID)
-		},
+	for name, tc := range map[string]struct {
+		email  string
+		reason siteapi.SiteInvitationSkipReason
+	}{
+		"with access": {fixtures.TidewaterMemberJoyEmail, siteapi.SiteInvitationSkipReasonAlreadyMember},
+		"Deactivated": {fixtures.TidewaterFormerLivEmail, siteapi.SiteInvitationSkipReasonDeactivatedMember},
 	} {
 		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			id, token := invitedByNadia(t, env, "ada@example.com", threeOfHarbor())
+			form := fakeOrganizationInvitationForm(gofakeit.New(1), fixtures.TidewaterMillID)
+			form.Emails = []siteapi.SiteInvitationAddress{siteapi.SiteInvitationAddress(tc.email)}
+			form.Workspaces = append(form.Workspaces,
+				siteapi.SiteOrganizationInvitationWorkspace{WorkspaceID: eid(fixtures.TidewaterForgeID), Role: siteapi.SiteInvitableRoleAdmin},
+				siteapi.SiteOrganizationInvitationWorkspace{WorkspaceID: eid(fixtures.TidewaterKilnID), Role: siteapi.SiteInvitableRoleMember})
 
-			err := lose(t, env)
+			res, err := ivy.SiteOrganizationInvitationsCreate(t.Context(), form, params)
+
 			require.NoError(t, err)
-
-			_, lookupErr := env.SiteAnonymous(t).SitePublicInvitationsLookup(t.Context(), siteapi.SitePublicInvitationsLookupParams{Token: token})
-			testhelper.SiteRefusal(t, lookupErr, http.StatusNotFound)
-			_, listed := invitationTo(t, env, harborBakery, "ada@example.com")
-			assert.False(t, listed)
-			revoked := auditedOn(t, env, fixtures.HarborCyclesID, auditaction.InvitationRevoke)
-			assert.Equal(t, []string{string(id)}, revoked)
+			assert.Equal(t, []siteapi.SiteSkippedOrganizationInvitation{{
+				Email: siteapi.EmailAddress(tc.email), WorkspaceID: eid(fixtures.TidewaterMillID), WorkspaceName: "Tidewater Mill", Reason: tc.reason,
+			}}, res.Skipped)
+			addresses := lo.Map(res.Invitations, func(i siteapi.SiteIssuedOrganizationInvitation, _ int) string { return string(i.Email) })
+			require.Equal(t, []string{tc.email}, addresses)
+			places := invitedPlaces(t, env, convert.Key(res.Invitations[0].ID))
+			assert.Equal(t, map[int64]memberrole.Invited{
+				fixtures.TidewaterForgeID: memberrole.InvitedAdmin, fixtures.TidewaterKilnID: memberrole.InvitedMember,
+			}, places)
 		})
 	}
 }
 
-func TestAnAddressCountsOnceAgainstTheDailyLimitHoweverManyWorkspacesItNames(t *testing.T) {
+// Tidewater invited one address in the last 24 hours, which leaves room for one more.
+func TestSiteOrganizationInvitationsCreateCountsAnAddressOnceHoweverManyWorkspacesItNames(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.InvitationsPerOrganizationPerDay = 2 }))
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	ivy := env.SiteActor(t, fixtures.TidewaterOwnerIvyEmail)
+	params := siteapi.SiteOrganizationInvitationsCreateParams{OrganizationID: eid(fixtures.TidewaterOrganizationID)}
+	form := fakeOrganizationInvitationForm(gofakeit.New(1), fixtures.TidewaterMillID)
+	form.Emails = []siteapi.SiteInvitationAddress{"one@example.com"}
+	form.Workspaces = append(form.Workspaces,
+		siteapi.SiteOrganizationInvitationWorkspace{WorkspaceID: eid(fixtures.TidewaterForgeID), Role: siteapi.SiteInvitableRoleMember},
+		siteapi.SiteOrganizationInvitationWorkspace{WorkspaceID: eid(fixtures.TidewaterKilnID), Role: siteapi.SiteInvitableRoleMember})
 
-	_, err := inviteFromHarbor(t, nadia, threeOfHarbor(), "one@example.com", "two@example.com")
+	res, err := ivy.SiteOrganizationInvitationsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	_, err = inviteFromHarbor(t, nadia, threeOfHarbor(), "three@example.com")
-
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	addresses := lo.Map(res.Invitations, func(i siteapi.SiteIssuedOrganizationInvitation, _ int) string { return string(i.Email) })
+	assert.Equal(t, []string{"one@example.com"}, addresses)
+	counted := countedAgainst(t, env, fixtures.TidewaterOrganizationID)
+	seeded := lo.Map(counted, func(id int64, _ int) bool { return id == fixtures.InvitedAddressTidewaterTodayID })
+	assert.Equal(t, []bool{true, false}, seeded, "one new charge beside the one of the fixtures")
 }
 
-func TestAnOrganizationOwnerResendsAndRevokesAnInvitationAsAWhole(t *testing.T) {
+func TestSiteOrganizationInvitationsCreatePastTheDailyLimitInvitesNobody(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.InvitationsPerOrganizationPerDay = 2 }))
+	ivy := env.SiteActor(t, fixtures.TidewaterOwnerIvyEmail)
+	params := siteapi.SiteOrganizationInvitationsCreateParams{OrganizationID: eid(fixtures.TidewaterOrganizationID)}
+	form := fakeOrganizationInvitationForm(gofakeit.New(1), fixtures.TidewaterMillID)
+	form.Emails = []siteapi.SiteInvitationAddress{"one@example.com", "two@example.com"}
+
+	_, err := ivy.SiteOrganizationInvitationsCreate(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	pending := pendingInvitationsOf(t, env, fixtures.TidewaterOrganizationID)
+	assert.Equal(t, tidewaterInvitations, pending)
+	mail := env.SystemMail.Messages()
+	assert.Empty(t, mail)
+}
+
+// Ivy owns the Organization; Abe owns its Workspaces and has no role in it.
+func TestSiteOrganizationInvitationsCreateIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	id, first := invitedByNadia(t, env, "ada@example.com", threeOfHarbor())
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	params := siteapi.SiteOrganizationInvitationsCreateParams{OrganizationID: eid(fixtures.TidewaterOrganizationID)}
 
-	resent, err := nadia.SiteOrganizationInvitationsResend(t.Context(), siteapi.SiteOrganizationInvitationsResendParams{OrganizationID: harborOrganization, InvitationID: id})
+	for name, tc := range map[string]struct {
+		email       string
+		workspaceID int64
+		status      int
+	}{
+		"into a Workspace of another Organization": {fixtures.TidewaterOwnerIvyEmail, fixtures.AcmeID, http.StatusNotFound},
+		"into a deleted Workspace":                 {fixtures.TidewaterOwnerIvyEmail, fixtures.TidewaterWharfID, http.StatusConflict},
+		"into a suspended Workspace":               {fixtures.TidewaterOwnerIvyEmail, fixtures.TidewaterQuarryID, http.StatusConflict},
+		"to a Workspace's Owner":                   {fixtures.TidewaterManagerAbeEmail, fixtures.TidewaterMillID, http.StatusNotFound},
+		"to a Billing member":                      {fixtures.TidewaterBillingCalEmail, fixtures.TidewaterMillID, http.StatusForbidden},
+	} {
+		t.Run(name, func(t *testing.T) {
+			actor := env.SiteActor(t, tc.email)
+			form := fakeOrganizationInvitationForm(gofakeit.New(1), tc.workspaceID)
 
-	require.NoError(t, err)
-	assert.Equal(t, id, resent.ID)
-	link := path.Base(resent.InviteURL)
-	offered := offeredBy(t, env, link)
-	assert.Equal(t, []siteapi.SiteInvitationLookupWorkspace{
-		{Name: "Harbor Bakery", Role: siteapi.SiteInvitableRoleMember},
-		{Name: "Harbor Cycles", Role: siteapi.SiteInvitableRoleAdmin},
-		{Name: "Harbor Dental", Role: siteapi.SiteInvitableRoleMember},
-	}, offered)
-	_, err = env.SiteAnonymous(t).SitePublicInvitationsLookup(t.Context(), siteapi.SitePublicInvitationsLookupParams{Token: first})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+			_, err := actor.SiteOrganizationInvitationsCreate(t.Context(), form, params)
 
-	err = nadia.SiteOrganizationInvitationsDelete(t.Context(), siteapi.SiteOrganizationInvitationsDeleteParams{OrganizationID: harborOrganization, InvitationID: id})
-	require.NoError(t, err)
-
-	_, err = env.SiteAnonymous(t).SitePublicInvitationsLookup(t.Context(), siteapi.SitePublicInvitationsLookupParams{Token: link})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	for _, ws := range []int64{fixtures.HarborBakeryID, fixtures.HarborCyclesID, fixtures.HarborDentalID} {
-		revoked := auditedOn(t, env, ws, auditaction.InvitationRevoke)
-		assert.Equal(t, []string{string(id)}, revoked)
+			testhelper.SiteRefusal(t, err, tc.status)
+			pending := pendingInvitationsOf(t, env, fixtures.TidewaterOrganizationID)
+			assert.Equal(t, tidewaterInvitations, pending)
+			mail := env.SystemMail.Messages()
+			assert.Empty(t, mail)
+		})
 	}
+}
+
+// The accept page shows every Workspace of the Invitation that takes a member now: a suspended one is
+// left out. The release before this one wrote its Invitations with one Workspace and Role on the row, and
+// its links work after the Upgrade.
+func TestSitePublicInvitationsLookupShowsTheWorkspacesThatAdmit(t *testing.T) {
+	env := testhelper.Setup(t)
+	visitor := env.SiteAnonymous(t)
+
+	for name, tc := range map[string]struct {
+		token string
+		want  []siteapi.SiteInvitationLookupWorkspace
+	}{
+		"three Workspaces": {fixtures.InvitationTidewaterThreeToken, []siteapi.SiteInvitationLookupWorkspace{
+			{Name: "Tidewater Mill", Role: siteapi.SiteInvitableRoleMember},
+			{Name: "Tidewater Forge", Role: siteapi.SiteInvitableRoleAdmin},
+			{Name: "Tidewater Kiln", Role: siteapi.SiteInvitableRoleMember},
+		}},
+		"one of three suspended": {fixtures.InvitationTidewaterWithSuspendedToken, []siteapi.SiteInvitationLookupWorkspace{
+			{Name: "Tidewater Mill", Role: siteapi.SiteInvitableRoleMember},
+			{Name: "Tidewater Kiln", Role: siteapi.SiteInvitableRoleMember},
+		}},
+		"of the previous release": {fixtures.InvitationAcmePreviousReleaseToken, []siteapi.SiteInvitationLookupWorkspace{
+			{Name: "Acme", Role: siteapi.SiteInvitableRoleAdmin},
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SitePublicInvitationsLookupParams{Token: tc.token}
+
+			offer, err := visitor.SitePublicInvitationsLookup(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, offer.Workspaces)
+		})
+	}
+}
+
+func TestSitePublicInvitationsAcceptAdmitsToEachWorkspaceThatTakesAMember(t *testing.T) {
+	for name, tc := range map[string]struct {
+		token, email string
+		want         map[int64]memberrole.Role
+	}{
+		"three Workspaces": {fixtures.InvitationTidewaterThreeToken, fixtures.InvitationTidewaterThreeEmail, map[int64]memberrole.Role{
+			fixtures.TidewaterMillID: memberrole.Member, fixtures.TidewaterForgeID: memberrole.Admin, fixtures.TidewaterKilnID: memberrole.Member,
+		}},
+		"one of three suspended": {fixtures.InvitationTidewaterWithSuspendedToken, fixtures.InvitationTidewaterWithSuspendedEmail, map[int64]memberrole.Role{
+			fixtures.TidewaterMillID: memberrole.Member, fixtures.TidewaterKilnID: memberrole.Member,
+		}},
+		"of the previous release": {fixtures.InvitationAcmePreviousReleaseToken, fixtures.InvitationAcmePreviousReleaseEmail, map[int64]memberrole.Role{
+			fixtures.AcmeID: memberrole.Admin,
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			visitor := env.SiteAnonymous(t)
+			params := siteapi.SitePublicInvitationsAcceptParams{Token: tc.token}
+			form := fakeAcceptInvitationForm(gofakeit.New(1))
+
+			err := visitor.SitePublicInvitationsAccept(t.Context(), form, params)
+
+			require.NoError(t, err)
+			invitee := userByEmail(t, env, tc.email)
+			roles := activeRolesOf(t, env, invitee.ID)
+			assert.Equal(t, tc.want, roles)
+		})
+	}
+}
+
+// Each Workspace the person joined records the acceptance and the address it proved, and the suspended one
+// neither.
+func TestSitePublicInvitationsAcceptIsRecordedInEachWorkspaceJoined(t *testing.T) {
+	env := testhelper.Setup(t)
+	visitor := env.SiteAnonymous(t)
+	params := siteapi.SitePublicInvitationsAcceptParams{Token: fixtures.InvitationTidewaterWithSuspendedToken}
+	form := fakeAcceptInvitationForm(gofakeit.New(1))
+
+	err := visitor.SitePublicInvitationsAccept(t.Context(), form, params)
+
+	require.NoError(t, err)
+	invitee := testhelper.ID(userByEmail(t, env, fixtures.InvitationTidewaterWithSuspendedEmail).ID)
+	id := testhelper.ID(fixtures.InvitationTidewaterWithSuspendedID)
+	for workspaceID, want := range map[int64][2][]string{
+		fixtures.TidewaterMillID:   {{id}, {invitee}},
+		fixtures.TidewaterKilnID:   {{id}, {invitee}},
+		fixtures.TidewaterQuarryID: {{}, {}},
+	} {
+		accepted := auditedOn(t, env, workspaceID, auditaction.InvitationAccept)
+		verified := auditedOn(t, env, workspaceID, auditaction.UserEmailVerify)
+		assert.Equal(t, want, [2][]string{accepted, verified}, "workspace %d", workspaceID)
+	}
+}
+
+// Abe owns Kiln and is no Organization Owner: he sees the Role each Invitation gives there.
+func TestSiteInvitationsListShowsAWorkspacesOwnerTheOrganizationsInvitations(t *testing.T) {
+	env := testhelper.Setup(t)
+	abe := env.SiteActor(t, fixtures.TidewaterManagerAbeEmail)
+	params := siteapi.SiteInvitationsListParams{WorkspaceID: eid(fixtures.TidewaterForgeID)}
+
+	listed, err := abe.SiteInvitationsList(t.Context(), params)
+
+	require.NoError(t, err)
+	byID := lo.SliceToMap(listed, func(i siteapi.SiteInvitationResource) (siteapi.EntityID, siteapi.SiteInvitableRole) {
+		return i.ID, i.Role
+	})
+	assert.Equal(t, map[siteapi.EntityID]siteapi.SiteInvitableRole{
+		eid(fixtures.InvitationTidewaterThreeID): siteapi.SiteInvitableRoleAdmin,
+		eid(fixtures.InvitationTidewaterCalID):   siteapi.SiteInvitableRoleMember,
+	}, byID)
+	byOrganization := lo.Map(listed, func(i siteapi.SiteInvitationResource, _ int) bool { return i.ByOrganization })
+	assert.Equal(t, []bool{true, true}, byOrganization)
+}
+
+func TestSiteInvitationsListShowsAnInvitationOfThePreviousRelease(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteInvitationsListParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+	listed, err := john.SiteInvitationsList(t.Context(), params)
+
+	require.NoError(t, err)
+	roles := lo.SliceToMap(listed, func(i siteapi.SiteInvitationResource) (string, siteapi.SiteInvitableRole) {
+		return string(i.Email), i.Role
+	})
+	assert.Equal(t, siteapi.SiteInvitableRoleAdmin, roles[fixtures.InvitationAcmePreviousReleaseEmail])
+}
+
+// The link would admit to the other Workspaces, so a team does not renew it.
+func TestSiteInvitationsResendRefusesTheOrganizationsInvitation(t *testing.T) {
+	env := testhelper.Setup(t)
+	abe := env.SiteActor(t, fixtures.TidewaterManagerAbeEmail)
+	params := siteapi.SiteInvitationsResendParams{WorkspaceID: eid(fixtures.TidewaterKilnID), InvitationID: eid(fixtures.InvitationTidewaterThreeID)}
+
+	_, err := abe.SiteInvitationsResend(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	kept := storedInvitation(t, env, fixtures.InvitationTidewaterThreeID)
+	assert.Equal(t, credentials.HashSecret(fixtures.InvitationTidewaterThreeToken), kept.TokenHash)
+}
+
+func TestSiteInvitationsDeleteWithdrawsOneWorkspaceOfTheOrganizationsInvitation(t *testing.T) {
+	env := testhelper.Setup(t)
+	abe := env.SiteActor(t, fixtures.TidewaterManagerAbeEmail)
+	params := siteapi.SiteInvitationsDeleteParams{WorkspaceID: eid(fixtures.TidewaterKilnID), InvitationID: eid(fixtures.InvitationTidewaterThreeID)}
+
+	err := abe.SiteInvitationsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	places := invitedPlaces(t, env, fixtures.InvitationTidewaterThreeID)
+	assert.Equal(t, map[int64]memberrole.Invited{fixtures.TidewaterMillID: memberrole.InvitedMember, fixtures.TidewaterForgeID: memberrole.InvitedAdmin}, places)
+	withdrawn := auditedOn(t, env, fixtures.TidewaterKilnID, auditaction.InvitationRevoke)
+	assert.Equal(t, []string{testhelper.ID(fixtures.InvitationTidewaterThreeID)}, withdrawn)
+	elsewhere := auditedOn(t, env, fixtures.TidewaterMillID, auditaction.InvitationRevoke)
+	assert.Empty(t, elsewhere)
+}
+
+func TestSiteInvitationsDeleteOfTheLastWorkspaceEndsTheInvitation(t *testing.T) {
+	env := testhelper.Setup(t)
+	abe := env.SiteActor(t, fixtures.TidewaterManagerAbeEmail)
+	params := siteapi.SiteInvitationsDeleteParams{WorkspaceID: eid(fixtures.TidewaterKilnID), InvitationID: eid(fixtures.InvitationTidewaterKilnOnlyID)}
+
+	err := abe.SiteInvitationsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	pending := pendingInvitationsOf(t, env, fixtures.TidewaterOrganizationID)
+	assert.Equal(t, lo.Without(tidewaterInvitations, fixtures.InvitationTidewaterKilnOnlyID), pending)
+}
+
+// Ivy sent every Invitation of Tidewater but the one Abe sent from Mill's team, which stays.
+func TestTheInvitationsEndWhenTheirAuthorStopsBeingAnOrganizationOwner(t *testing.T) {
+	tidewater := eid(fixtures.TidewaterOrganizationID)
+	for name, stop := range map[string]func(ctx context.Context, ivy *siteapi.Client) error{
+		"by handing the Organization over": func(ctx context.Context, ivy *siteapi.Client) error {
+			return ivy.SiteOrganizationOwnersHandOver(ctx, siteapi.SiteOrganizationOwnersHandOverParams{OrganizationID: tidewater, UserID: eid(fixtures.TidewaterManagerAbeID)})
+		},
+		"by deleting their account": func(ctx context.Context, ivy *siteapi.Client) error {
+			_, err := ivy.SiteUserDeleteMe(ctx)
+			return err
+		},
+		"by being removed as an Organization Owner": func(ctx context.Context, ivy *siteapi.Client) error {
+			return ivy.SiteOrganizationOwnersRemove(ctx, siteapi.SiteOrganizationOwnersRemoveParams{OrganizationID: tidewater, UserID: eid(fixtures.TidewaterOwnerIvyID)})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			ivy := env.SiteActorProven(t, fixtures.TidewaterOwnerIvyEmail)
+
+			err := stop(t.Context(), ivy)
+
+			require.NoError(t, err)
+			pending := pendingInvitationsOf(t, env, fixtures.TidewaterOrganizationID)
+			assert.Equal(t, []int64{fixtures.InvitationTidewaterMillTeamID}, pending)
+			revoked := auditedOn(t, env, fixtures.TidewaterForgeID, auditaction.InvitationRevoke)
+			assert.ElementsMatch(t, []string{testhelper.ID(fixtures.InvitationTidewaterThreeID), testhelper.ID(fixtures.InvitationTidewaterCalID)}, revoked)
+			ofBilling := env.OrganizationAuditEntries(t, fixtures.TidewaterOrganizationID, "organization.billing_member_invite_revoke")
+			named := lo.Map(ofBilling, func(e *ent.OrganizationAuditEntry, _ int) string {
+				diff, err := json.Marshal(e.Diff)
+				require.NoError(t, err)
+				return string(diff)
+			})
+			assert.ElementsMatch(t, []string{
+				`{"invitationId":{"from":` + testhelper.ID(fixtures.InvitationTidewaterBillingID) + `}}`,
+				`{"invitationId":{"from":` + testhelper.ID(fixtures.InvitationTidewaterBillingNellID) + `}}`,
+			}, named)
+		})
+	}
+}
+
+// The new link admits to what the old one did, which stops working.
+func TestSiteOrganizationInvitationsResendRenewsTheInvitationAsAWhole(t *testing.T) {
+	env := testhelper.Setup(t)
+	ivy := env.SiteActor(t, fixtures.TidewaterOwnerIvyEmail)
+	params := siteapi.SiteOrganizationInvitationsResendParams{OrganizationID: eid(fixtures.TidewaterOrganizationID), InvitationID: eid(fixtures.InvitationTidewaterThreeID)}
+
+	resent, err := ivy.SiteOrganizationInvitationsResend(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, eid(fixtures.InvitationTidewaterThreeID), resent.ID)
+	link := path.Base(resent.InviteURL)
+	renewed := storedInvitation(t, env, fixtures.InvitationTidewaterThreeID)
+	assert.Equal(t, credentials.HashSecret(link), renewed.TokenHash)
+	assert.NotEqual(t, fixtures.InvitationTidewaterThreeToken, link)
+	places := invitedPlaces(t, env, fixtures.InvitationTidewaterThreeID)
+	assert.Equal(t, map[int64]memberrole.Invited{
+		fixtures.TidewaterMillID: memberrole.InvitedMember, fixtures.TidewaterForgeID: memberrole.InvitedAdmin, fixtures.TidewaterKilnID: memberrole.InvitedMember,
+	}, places)
 }
 
 // An Invitation a Workspace's team sent becomes the Organization's when an Owner of it resends it:
 // they hold the new link.
-func TestAnOrganizationOwnerResendsATeamsInvitation(t *testing.T) {
+func TestSiteOrganizationInvitationsResendTakesOverATeamsInvitation(t *testing.T) {
 	env := testhelper.Setup(t)
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	ivy := env.SiteActor(t, fixtures.TidewaterOwnerIvyEmail)
+	params := siteapi.SiteOrganizationInvitationsResendParams{OrganizationID: eid(fixtures.TidewaterOrganizationID), InvitationID: eid(fixtures.InvitationTidewaterMillTeamID)}
 
-	_, err := nadia.SiteOrganizationInvitationsResend(t.Context(), siteapi.SiteOrganizationInvitationsResendParams{
-		OrganizationID: harborOrganization, InvitationID: testhelper.EID[siteapi.EntityID](fixtures.InvitationHarborNewhireID),
-	})
+	_, err := ivy.SiteOrganizationInvitationsResend(t.Context(), params)
 
 	require.NoError(t, err)
-	seen, ok := invitationTo(t, env, harborBakery, fixtures.InvitationHarborNewhireEmail)
-	require.True(t, ok)
-	assert.True(t, seen.ByOrganization)
+	renewed := storedInvitation(t, env, fixtures.InvitationTidewaterMillTeamID)
+	assert.Equal(t, invitationsource.Organization, renewed.Source)
+	assert.Equal(t, new(int64(fixtures.TidewaterOwnerIvyID)), renewed.InvitedBy)
+}
+
+func TestSiteOrganizationInvitationsDeleteRevokesTheInvitationInEveryWorkspace(t *testing.T) {
+	env := testhelper.Setup(t)
+	ivy := env.SiteActor(t, fixtures.TidewaterOwnerIvyEmail)
+	params := siteapi.SiteOrganizationInvitationsDeleteParams{OrganizationID: eid(fixtures.TidewaterOrganizationID), InvitationID: eid(fixtures.InvitationTidewaterThreeID)}
+
+	err := ivy.SiteOrganizationInvitationsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	pending := pendingInvitationsOf(t, env, fixtures.TidewaterOrganizationID)
+	assert.Equal(t, lo.Without(tidewaterInvitations, fixtures.InvitationTidewaterThreeID), pending)
+	id := testhelper.ID(fixtures.InvitationTidewaterThreeID)
+	inMill := auditedOn(t, env, fixtures.TidewaterMillID, auditaction.InvitationRevoke)
+	inForge := auditedOn(t, env, fixtures.TidewaterForgeID, auditaction.InvitationRevoke)
+	inKiln := auditedOn(t, env, fixtures.TidewaterKilnID, auditaction.InvitationRevoke)
+	assert.Equal(t, [][]string{{id}, {id}, {id}}, [][]string{inMill, inForge, inKiln})
 }
 
 // A second invite from one Workspace's team takes that Workspace out of the Organization's, so the
 // link the team is given admits there alone.
-func TestATeamsInviteTakesItsWorkspaceOutOfTheOrganizationsInvitation(t *testing.T) {
+func TestSiteInvitationsCreateTakesItsWorkspaceOutOfTheOrganizationsInvitation(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, token := invitedByNadia(t, env, "ada@example.com", threeOfHarbor())
+	abe := env.SiteActor(t, fixtures.TidewaterManagerAbeEmail)
+	params := siteapi.SiteInvitationsCreateParams{WorkspaceID: eid(fixtures.TidewaterKilnID)}
+	form := fakeInvitationForm(gofakeit.New(1))
+	form.Emails = []siteapi.SiteInvitationAddress{fixtures.InvitationTidewaterThreeEmail}
+	form.Role = siteapi.SiteInvitableRoleAdmin
 
-	res, err := env.SiteActor(t, fixtures.HarborTessEmail).SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"ada@example.com"}, Role: siteapi.SiteInvitableRoleAdmin},
-		siteapi.SiteInvitationsCreateParams{WorkspaceID: harborDental})
+	res, err := abe.SiteInvitationsCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	issued := lo.Map(res.Invitations, func(i siteapi.SiteIssuedInvitation, _ int) string { return string(i.Resource.Email) })
-	require.Equal(t, []string{"ada@example.com"}, issued)
-	ofTheTeam := offeredBy(t, env, path.Base(res.Invitations[0].InviteURL))
-	assert.Equal(t, []siteapi.SiteInvitationLookupWorkspace{{Name: "Harbor Dental", Role: siteapi.SiteInvitableRoleAdmin}}, ofTheTeam)
-	ofTheOrganization := offeredBy(t, env, token)
-	assert.Equal(t, []siteapi.SiteInvitationLookupWorkspace{
-		{Name: "Harbor Bakery", Role: siteapi.SiteInvitableRoleMember},
-		{Name: "Harbor Cycles", Role: siteapi.SiteInvitableRoleAdmin},
+	addresses := lo.Map(res.Invitations, func(i siteapi.SiteIssuedInvitation, _ int) string { return string(i.Resource.Email) })
+	require.Equal(t, []string{fixtures.InvitationTidewaterThreeEmail}, addresses)
+	ofTheTeam := invitedPlaces(t, env, convert.Key(res.Invitations[0].Resource.ID))
+	assert.Equal(t, map[int64]memberrole.Invited{fixtures.TidewaterKilnID: memberrole.InvitedAdmin}, ofTheTeam)
+	ofTheOrganization := invitedPlaces(t, env, fixtures.InvitationTidewaterThreeID)
+	assert.Equal(t, map[int64]memberrole.Invited{
+		fixtures.TidewaterMillID: memberrole.InvitedMember, fixtures.TidewaterForgeID: memberrole.InvitedAdmin,
 	}, ofTheOrganization)
 }
 
-func TestAnInviteFromTheOrganizationNamesItsLiveWorkspacesAlone(t *testing.T) {
+func TestSiteInvitationsResendRenewsAnInvitationOfThePreviousRelease(t *testing.T) {
 	env := testhelper.Setup(t)
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-	suspend(t, env, fixtures.HarborCyclesID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteInvitationsResendParams{WorkspaceID: eid(fixtures.AcmeID), InvitationID: eid(fixtures.InvitationAcmePreviousReleaseID)}
 
-	for name, c := range map[string]struct {
-		workspace siteapi.EntityID
-		status    int
-	}{
-		"of another Organization": {testhelper.EID[siteapi.EntityID](fixtures.AcmeID), http.StatusNotFound},
-		"deleted":                 {harborFlorist, http.StatusConflict},
-		"suspended":               {harborCycles, http.StatusConflict},
-	} {
-		_, err := inviteFromHarbor(t, nadia, []siteapi.SiteOrganizationInvitationWorkspace{into(c.workspace, siteapi.SiteInvitableRoleMember)}, "ada@example.com")
-		assert.NotPanics(t, func() { testhelper.SiteRefusal(t, err, c.status) }, name)
-	}
-	// The suspension mails the Workspace's Owner; nothing is sent to the address.
-	for _, message := range env.SystemMail.Messages() {
-		assert.NotEqual(t, "ada@example.com", message.To)
-	}
-
-	_, err := inviteFromHarbor(t, env.SiteActor(t, fixtures.HarborTessEmail), threeOfHarbor(), "ada@example.com")
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-}
-
-// The release before this one wrote its Invitations with one Workspace and Role on the row, and its
-// links work after the Upgrade.
-func TestAnInvitationOfThePreviousReleaseIsStillListedAndAccepted(t *testing.T) {
-	env := testhelper.Setup(t)
-	email := fixtures.InvitationAcmePreviousReleaseEmail
-	listed, ok := lo.Find(harborTeam(t, env, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.OwnerJohnEmail),
-		func(i siteapi.SiteInvitationResource) bool { return string(i.Email) == email })
-	require.True(t, ok)
-	assert.Equal(t, siteapi.SiteInvitableRoleAdmin, listed.Role)
-
-	setUpFrom(t, env, fixtures.InvitationAcmePreviousReleaseToken)
-
-	roles := rolesOf(t, env, email)
-	assert.Equal(t, []string{"Acme: admin"}, roles)
-}
-
-func TestAnInvitationOfThePreviousReleaseIsRenewedAndRevoked(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteInvitationsResendParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), InvitationID: testhelper.EID[siteapi.EntityID](fixtures.InvitationAcmePreviousReleaseID),
-	}
-
-	resent, err := owner.SiteInvitationsResend(t.Context(), params)
+	resent, err := john.SiteInvitationsResend(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.Equal(t, params.InvitationID, resent.Resource.ID)
-	assert.Contains(t, resent.InviteURL, "/invitations/")
-	token := path.Base(resent.InviteURL)
-	offered := offeredBy(t, env, token)
-	assert.Equal(t, []siteapi.SiteInvitationLookupWorkspace{{Name: "Acme", Role: siteapi.SiteInvitableRoleAdmin}}, offered)
-	err = owner.SiteInvitationsDelete(t.Context(), siteapi.SiteInvitationsDeleteParams(params))
+	assert.Equal(t, eid(fixtures.InvitationAcmePreviousReleaseID), resent.Resource.ID)
+	renewed := storedInvitation(t, env, fixtures.InvitationAcmePreviousReleaseID)
+	assert.Equal(t, credentials.HashSecret(path.Base(resent.InviteURL)), renewed.TokenHash)
+	places := invitedPlaces(t, env, fixtures.InvitationAcmePreviousReleaseID)
+	assert.Equal(t, map[int64]memberrole.Invited{fixtures.AcmeID: memberrole.InvitedAdmin}, places)
+}
+
+func TestSiteInvitationsDeleteRevokesAnInvitationOfThePreviousRelease(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteInvitationsDeleteParams{WorkspaceID: eid(fixtures.AcmeID), InvitationID: eid(fixtures.InvitationAcmePreviousReleaseID)}
+
+	err := john.SiteInvitationsDelete(t.Context(), params)
+
 	require.NoError(t, err)
-	_, err = env.SiteAnonymous(t).SitePublicInvitationsLookup(t.Context(), siteapi.SitePublicInvitationsLookupParams{Token: token})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	exists, err := env.Unscoped.Invitation.Query().Where(invitation.ID(fixtures.InvitationAcmePreviousReleaseID)).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, exists)
 }
 
 // Erasing one of the Workspaces takes its part of the Invitation alone.
 func TestAnInvitationOutlivesTheErasureOfOneOfItsWorkspaces(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, token := invitedByNadia(t, env, "ada@example.com", threeOfHarbor())
-	deleteWorkspace(t, env.SiteActor(t, fixtures.HarborWorkspaceOwnerWesEmail), fixtures.HarborCyclesID)
 	later := func() time.Time { return time.Now().Add(testhelper.DeletionWindow + time.Hour) }
 	erase := newErase(env, later)
 
@@ -404,11 +526,8 @@ func TestAnInvitationOutlivesTheErasureOfOneOfItsWorkspaces(t *testing.T) {
 	_, err := erase.EraseDue(t.Context())
 
 	require.NoError(t, err)
-	cycles := env.DB.Workspace.GetX(t.Context(), fixtures.HarborCyclesID)
-	require.NotNil(t, cycles.ErasedAt)
-	offered := offeredBy(t, env, token)
-	assert.Equal(t, []siteapi.SiteInvitationLookupWorkspace{
-		{Name: "Harbor Bakery", Role: siteapi.SiteInvitableRoleMember},
-		{Name: "Harbor Dental", Role: siteapi.SiteInvitableRoleMember},
-	}, offered)
+	wharf := env.DB.Workspace.GetX(t.Context(), fixtures.TidewaterWharfID)
+	assert.NotNil(t, wharf.ErasedAt)
+	places := invitedPlaces(t, env, fixtures.InvitationTidewaterWithDeletedID)
+	assert.Equal(t, map[int64]memberrole.Invited{fixtures.TidewaterMillID: memberrole.InvitedMember, fixtures.TidewaterKilnID: memberrole.InvitedMember}, places)
 }

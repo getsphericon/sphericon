@@ -11,71 +11,50 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/tag"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
+// The preview tries the draft the frontend shows and says what each of its Actions would do.
 func TestSiteRulesPreviewFiringShowsTheActionsAndWritesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	firings := env.Unscoped.RuleFiring.Query().Order(ent.Asc(rulefiring.FieldID)).IDsX(ctx)
-	tags := contactTagPairs(t, env)
-	params := siteapi.SiteRulesCreateFiringPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleTagClickedID)}
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteRulesCreateFiringPreviewParams{WorkspaceID: eid(fixtures.AcmeID), RuleID: eid(fixtures.RuleTagClickedID)}
 
-	out, err := c.SiteRulesCreateFiringPreview(ctx, &siteapi.DryRunRuleInput{EventID: testhelper.EID[siteapi.EntityID](fixtures.EventRuleClickLiamID)}, params)
+	preview, err := john.SiteRulesCreateFiringPreview(t.Context(), &siteapi.DryRunRuleInput{EventID: eid(fixtures.EventRuleClickLiamID)}, params)
 
 	require.NoError(t, err)
-	res := out
-	assert.Equal(t, siteapi.RuleDryRunOutcomeWouldFire, res.Outcome)
-	types := lo.Map(res.Actions, func(a siteapi.RuleDryRunAction, _ int) string { return a.Type })
+	assert.Equal(t, siteapi.RuleDryRunOutcomeWouldFire, preview.Outcome)
+	types := lo.Map(preview.Actions, func(a siteapi.RuleDryRunAction, _ int) string { return a.Type })
 	require.Equal(t, []string{"apply_tag"}, types)
-	assert.Contains(t, res.Actions[0].Summary, "rule-clicked")
-	firingsAfter := env.Unscoped.RuleFiring.Query().Order(ent.Asc(rulefiring.FieldID)).IDsX(ctx)
-	assert.Equal(t, firings, firingsAfter, "no Firing")
-	tagsAfter := contactTagPairs(t, env)
-	assert.Equal(t, tags, tagsAfter, "no Tag change")
-}
-
-// contactTagPair is a Tag a Contact holds.
-type contactTagPair struct {
-	ContactID int64 `json:"contact_id"`
-	TagID     int64 `json:"tag_id"`
-}
-
-// contactTagPairs are the Tags every Contact holds, by Contact and then Tag.
-func contactTagPairs(t *testing.T, env *testhelper.TestEnv) []contactTagPair {
-	t.Helper()
-	var pairs []contactTagPair
-	err := env.Unscoped.ContactTag.Query().
-		Order(ent.Asc(contacttag.FieldContactID), ent.Asc(contacttag.FieldTagID)).
-		Select(contacttag.FieldContactID, contacttag.FieldTagID).
-		Scan(t.Context(), &pairs)
-	require.NoError(t, err)
-	return pairs
+	assert.Contains(t, preview.Actions[0].Summary, "rule-clicked")
+	firings := env.Unscoped.RuleFiring.Query().Where(rulefiring.RuleID(fixtures.RuleTagClickedID)).Order(ent.Asc(rulefiring.FieldID)).IDsX(t.Context())
+	assert.Equal(t, []int64{fixtures.RuleFiringDoneID, fixtures.RuleFiringPendingID}, firings)
+	applied := env.Unscoped.ContactTag.Query().
+		Where(contacttag.ContactID(fixtures.ContactLiamID), contacttag.HasTagWith(tag.NameHasPrefix("rule-clicked"))).AllX(t.Context())
+	assert.Empty(t, applied)
 }
 
 func TestSiteRulesPreviewFiringSaysWhyItWouldNotFire(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	params := siteapi.SiteRulesCreateFiringPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleVipOnlyID)}
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteRulesCreateFiringPreviewParams{WorkspaceID: eid(fixtures.AcmeID), RuleID: eid(fixtures.RuleVipOnlyID)}
 
-	out, err := c.SiteRulesCreateFiringPreview(ctx, &siteapi.DryRunRuleInput{EventID: testhelper.EID[siteapi.EntityID](fixtures.EventRuleVipLiamID)}, params)
+	preview, err := john.SiteRulesCreateFiringPreview(t.Context(), &siteapi.DryRunRuleInput{EventID: eid(fixtures.EventRuleVipLiamID)}, params)
 
 	require.NoError(t, err)
-	res := out
-	assert.Equal(t, siteapi.RuleDryRunOutcomeConditionNotMet, res.Outcome)
-	assert.Empty(t, res.Actions)
+	assert.Equal(t, siteapi.RuleDryRunOutcomeConditionNotMet, preview.Outcome)
+	assert.Empty(t, preview.Actions)
 }
 
 func TestSiteRulesPreviewFiringRefusesAnotherWorkspacesEvent(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteRulesCreateFiringPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleTagClickedID)}
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteRulesCreateFiringPreviewParams{WorkspaceID: eid(fixtures.AcmeID), RuleID: eid(fixtures.RuleTagClickedID)}
 
-	_, err := c.SiteRulesCreateFiringPreview(t.Context(), &siteapi.DryRunRuleInput{EventID: testhelper.EID[siteapi.EntityID](fixtures.EventGlobexID)}, params)
+	_, err := john.SiteRulesCreateFiringPreview(t.Context(), &siteapi.DryRunRuleInput{EventID: eid(fixtures.EventGlobexID)}, params)
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }

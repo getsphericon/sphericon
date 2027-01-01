@@ -5227,3 +5227,33 @@
   workspace_id: 4500000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3201500 # fixture: BroadcastHaltedDraft
+  channel: email
+  revision: 1
+  name: Halted draft
+  from_email: 'news@mail.acme.com'
+  send_state: draft
+  workspace_id: 3201500
+  segment_id: 3201500
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 3201700 # fixture: BroadcastGarbledDraft
+  channel: email
+  revision: 1
+  name: Garbled draft
+  from_email: 'news@mail.acme.com'
+  send_state: draft
+  workspace_id: 3201700
+  segment_id: 3201700
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 3201800 # fixture: BroadcastUnnumberedDraft
+  channel: email
+  revision: 1
+  name: Unnumbered draft
+  from_email: 'news@mail.acme.com'
+  send_state: draft
+  workspace_id: 3201800
+  segment_id: 3201800
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 2}}'

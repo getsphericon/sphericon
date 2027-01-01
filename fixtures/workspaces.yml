@@ -2246,6 +2246,115 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# EventLog: a Workspace whose whole Event log is known: clicks a Contact made, clicks an Erasure anonymized,
+# a click that never named anyone, a new Contact, a bounce of no known message, and customer Events of a
+# known and of an unknown person (internal/api/site events_test).
+- id: 3700100 # fixture: EventLog
+  revision: 1
+  name: EventLog
+  organization_id: 6
+  collect_key: omck_test_eventlog_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# RuleBook: a Rule in every state of its lifecycle, and no other Rule (internal/api/site rules*_test).
+- id: 3700400 # fixture: RuleBook
+  revision: 1
+  name: RuleBook
+  organization_id: 6
+  collect_key: omck_test_rulebook_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TopicDesk: accounts of a support desk with a topic subscription in every state (topic_subscription*_test.go). Their
+# Provider, fixture-topic-desk, is one only those tests register, so no other test reviews or sweeps them.
+- id: 3700300 # fixture: TopicDesk
+  revision: 1
+  name: TopicDesk
+  organization_id: 6
+  collect_key: omck_test_topicdesk_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# RuleReturns: Lia unsubscribed from everything and from broadcasts, Ron from nothing, and two live Rules wait for a Contact
+# to return, a third still a draft. Rose of RuleBook owns it.
+- id: 3700450 # fixture: RuleReturns
+  revision: 1
+  name: RuleReturns
+  organization_id: 6
+  collect_key: omck_test_rulereturns_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# EventInputs: a Segment Event source with an input in every state (internal/api/site event_source*_test). A Key's value is
+# omes_<prefix>_event-inputs-<prefix>-secret, filled with zeros to 40 characters.
+- id: 3700200 # fixture: EventInputs
+  revision: 1
+  name: EventInputs
+  organization_id: 6
+  collect_key: omck_test_eventinputs_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  authoritative_order_feeds: '[{"system":"storefront","store":"event-inputs","feed":"direct"}]'
+# TopicStates: Offers is kept and Digest archived, and Ann opted out of both; News is archived, and another Topic took its
+# name since (internal/api/site topic_transitions_test).
+- id: 3700000 # fixture: TopicStates
+  revision: 1
+  name: TopicStates
+  organization_id: 6
+  collect_key: omck_test_topicstates_collect_key
+  reporting_currency: USD
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # BrokenStamp: a consent stamp whose kind and Automation disagree, which no write of the module makes (states_test.go in
 # eligibility). A read of this Workspace's Channel states fails on it.
 - id: 950014 # fixture: DomBrokenStamp
@@ -6693,3 +6802,576 @@
   attribution_window_days: 5
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Harbor: one Provider account of each kind and state, with its senders, that the tests of the accounts read or change.
+- id: 3200000 # fixture: Harbor
+  revision: 1
+  name: Harbor
+  organization_id: 3200000
+  collect_key: omck_test_harbor_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Gazette: accounts whose settings the release that writes version 1 saved, that newer releases read, rewrite or stop.
+- id: 3201000 # fixture: Gazette
+  revision: 1
+  name: Gazette
+  organization_id: 3201000
+  collect_key: omck_test_gazette_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Weekly: an account the release that writes settings version 2 saved, with a second sender.
+- id: 3201100 # fixture: Weekly
+  revision: 1
+  name: Weekly
+  organization_id: 3201100
+  collect_key: omck_test_weekly_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Outgrown: an account authorized again in settings version 2, whose sender is still of version 1.
+- id: 3201200 # fixture: Outgrown
+  revision: 1
+  name: Outgrown
+  organization_id: 3201200
+  collect_key: omck_test_outgrown_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Footed: an account saved by a release that knows two optional fields more, region and footer.
+- id: 3201300 # fixture: Footed
+  revision: 1
+  name: Footed
+  organization_id: 3201300
+  collect_key: omck_test_footed_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Switched: an email account whose Provider the operator moves between two executors.
+- id: 3201400 # fixture: Switched
+  revision: 1
+  name: Switched
+  organization_id: 3201400
+  collect_key: omck_test_switched_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Halted: an account whose key a new release refuses, stopped, with two senders and a Broadcast to send.
+- id: 3201500 # fixture: Halted
+  revision: 1
+  name: Halted
+  organization_id: 3201500
+  collect_key: omck_test_halted_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Trading: an account that a new release goes on with, beside one whose key it refuses and has not judged yet.
+- id: 3201600 # fixture: Trading
+  revision: 1
+  name: Trading
+  organization_id: 3201600
+  collect_key: omck_test_trading_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Bystander: an account that a new release goes on with, whose Provider stops accounts of other Workspaces.
+- id: 3201900 # fixture: Bystander
+  revision: 1
+  name: Bystander
+  organization_id: 3201900
+  collect_key: omck_test_bystander_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Garbled: an account whose sealed settings are no settings, not judged yet, with a Broadcast to send.
+- id: 3201700 # fixture: Garbled
+  revision: 1
+  name: Garbled
+  organization_id: 3201700
+  collect_key: omck_test_garbled_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Unnumbered: an account of settings version 1, not judged yet by a release that reads version 2 alone, with a Broadcast to send.
+- id: 3201800 # fixture: Unnumbered
+  revision: 1
+  name: Unnumbered
+  organization_id: 3201800
+  collect_key: omck_test_unnumbered_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tradepost: a store authorized, one whose tokens ended and one that was given back, with the authorizations under way.
+- id: 3203000 # fixture: Tradepost
+  revision: 1
+  name: Tradepost
+  organization_id: 3203000
+  collect_key: omck_test_tradepost_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Storefront: stores that report their paid orders, one in each state of its subscription, and the Automation a purchase starts.
+- id: 3202000 # fixture: Storefront
+  revision: 1
+  name: Storefront
+  organization_id: 3202000
+  collect_key: omck_test_storefront_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Forwarder: a store whose purchases another feed reports, so its own reports are no revenue.
+- id: 3202100 # fixture: Forwarder
+  revision: 1
+  name: Forwarder
+  organization_id: 3202100
+  collect_key: omck_test_forwarder_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  authoritative_order_feeds: '[{"system":"shopify","store":"forwarder.myshopify.com","feed":"forwarded"}]'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Settled: a store with a delivery of every end, some of them older than the thirty days a settled one is kept.
+- id: 3202200 # fixture: Settled
+  revision: 1
+  name: Settled
+  organization_id: 3202200
+  collect_key: omck_test_settled_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Dealer: Connections to one account of a CRM that reports won deals, whose deals are Orders or are not.
+- id: 3202300 # fixture: Dealer
+  revision: 1
+  name: Dealer
+  organization_id: 3202300
+  collect_key: omck_test_dealer_collect_key
+  postal_country: US
+  postal_line1: '100 Market Street'
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater (organizations.yml): Mill has moved past the revision a form may still hold, Quarry is suspended
+# and Wharf deleted. Marsh Press is suspended and deleted.
+- id: 3600000 # fixture: TidewaterMill
+  revision: 5
+  name: Tidewater Mill
+  organization_id: 3600000
+  collect_key: omck_test_tidewatermill_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600001 # fixture: TidewaterForge
+  revision: 1
+  name: Tidewater Forge
+  organization_id: 3600000
+  collect_key: omck_test_tidewaterforge_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600002 # fixture: TidewaterKiln
+  revision: 1
+  name: Tidewater Kiln
+  organization_id: 3600000
+  collect_key: omck_test_tidewaterkiln_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  timezone: Asia/Tokyo
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600003 # fixture: TidewaterQuarry
+  revision: 1
+  name: Tidewater Quarry
+  organization_id: 3600000
+  collect_key: omck_test_tidewaterquarry_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: system
+  suspension_reason: complaint rate
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600004 # fixture: TidewaterWharf
+  revision: 1
+  name: Tidewater Wharf
+  organization_id: 3600000
+  collect_key: omck_test_tidewaterwharf_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  discarded_at: '{{daysAgo 3}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600100 # fixture: MarshPress
+  revision: 1
+  name: Marsh Press
+  organization_id: 3600100
+  collect_key: omck_test_marshpress_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: system
+  suspension_reason: complaint rate
+  discarded_at: '{{daysAgo 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# The release before Organizations made these Workspaces (ADR 0368): but for Fjord Nets, none is in an
+# Organization, and PlaceWorkspaces gives each one. Hana, Finn and Gil own two, Egret is deleted and
+# requires a Second factor its Owner lacks, and Juno is the second Owner of Curlew Office and the only one of her
+# newer shop. Gil and Juno have a free mailbox.
+- id: 3600500 # fixture: FjordNets
+  revision: 1
+  name: Fjord Nets
+  organization_id: 3600500
+  collect_key: omck_test_fjordnets_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600501 # fixture: FjordRopes
+  revision: 1
+  name: Fjord Ropes
+  collect_key: omck_test_fjordropes_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600510 # fixture: HeronLake
+  revision: 1
+  name: Heron Lake
+  collect_key: omck_test_heronlake_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600511 # fixture: HeronBay
+  revision: 1
+  name: Heron Bay
+  collect_key: omck_test_heronbay_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600512 # fixture: Egret
+  revision: 1
+  name: Egret
+  collect_key: omck_test_egret_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  second_factor_required_at: '2026-01-15 00:00:00'
+  discarded_at: '{{daysAgo 3}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600520 # fixture: PloverNorth
+  revision: 1
+  name: Plover North
+  collect_key: omck_test_plovernorth_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600521 # fixture: PloverSouth
+  revision: 1
+  name: Plover South
+  collect_key: omck_test_ploversouth_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600530 # fixture: CurlewOffice
+  revision: 1
+  name: Curlew Office
+  collect_key: omck_test_curlewoffice_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600531 # fixture: CurlewShop
+  revision: 1
+  name: Juno Shop
+  collect_key: omck_test_curlewshop_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-02-01 00:00:00'
+  updated_at: '2026-02-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Fjord Floats was made while its Organization was on hold (organization_holds.yml) and can send but for that.
+- id: 3600502 # fixture: FjordFloats
+  revision: 1
+  name: Fjord Floats
+  organization_id: 3600500
+  collect_key: omck_test_fjordfloats_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Reed Press went with its Organization, which ended its deletion window, and is not erased yet. The release before
+# Organizations made Reed Orchard, in none, for Pip, once an Owner of Reed.
+- id: 3600200 # fixture: ReedPress
+  revision: 1
+  name: Reed Press
+  organization_id: 3600200
+  collect_key: omck_test_reedpress_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  discarded_at: '{{daysAgo 60}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600201 # fixture: ReedOrchard
+  revision: 1
+  name: Reed Orchard
+  collect_key: omck_test_reedorchard_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Slate Desk sends, and Slate Yard beside it is suspended.
+- id: 3600600 # fixture: SlateDesk
+  revision: 1
+  name: Slate Desk
+  organization_id: 3600600
+  collect_key: omck_test_slatedesk_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3600601 # fixture: SlateYard
+  revision: 1
+  name: Slate Yard
+  organization_id: 3600600
+  collect_key: omck_test_slateyard_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  suspended_at: '{{daysAgo 3}}'
+  suspended_by_kind: system
+  suspension_reason: complaint rate
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

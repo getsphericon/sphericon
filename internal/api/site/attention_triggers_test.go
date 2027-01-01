@@ -19,7 +19,7 @@ import (
 )
 
 func TestQuietTriggerNeedsAttentionUntilTheNextMatchEvenWhenSkipped(t *testing.T) {
-	env, _, _ := setupQuiet(t)
+	env, _ := setupQuiet(t)
 	c := env.SiteActor(t, fixtures.HushedOwnerEmail)
 	const quietKind = siteapi.AttentionKindAutomationTriggerQuiet
 
@@ -37,7 +37,7 @@ func TestQuietTriggerNeedsAttentionUntilTheNextMatchEvenWhenSkipped(t *testing.T
 }
 
 func TestQuietTriggerHistoryFollowsThePublishedMatcher(t *testing.T) {
-	env, _, _ := setupQuiet(t)
+	env, _ := setupQuiet(t)
 	c := env.SiteActor(t, fixtures.HushedOwnerEmail)
 	ctx := t.Context()
 	const kind = siteapi.AttentionKindAutomationTriggerQuiet
@@ -69,7 +69,7 @@ func TestQuietTriggerHistoryFollowsThePublishedMatcher(t *testing.T) {
 }
 
 func TestQuietInputsReportOnlyTheAutomationsTheyExplain(t *testing.T) {
-	env, clock, _ := setupQuiet(t)
+	env, clock := setupQuiet(t)
 	clock.Advance(-48 * time.Hour)
 	c := env.SiteActor(t, fixtures.HushedOwnerEmail)
 	bearer := env.ScopedBearerFor(t, fixtures.HushedID, apitokens.ScopeAttentionRead)

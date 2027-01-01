@@ -73,3 +73,13 @@
   notify_creator: false
   expires_at: '{{daysAhead 29}}'
   workspace_id: 902100
+# Mill's Join link, made by Abe, who asked to be told when someone joins. It replaced the link with id 3600001.
+- id: 3600000 # fixture: JoinLinkTidewaterMill
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  token_encrypted: '{{ encrypt "join_fixture_token_tidewater_mill" }}'
+  token_hash: '{{ secretHash "join_fixture_token_tidewater_mill" }}'
+  created_by: 3600002
+  notify_creator: true
+  expires_at: '{{daysAhead 29}}'
+  workspace_id: 3600000

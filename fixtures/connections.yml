@@ -2942,6 +2942,191 @@
   authorization_encrypted: '{{ encrypt "{\"token\":\"1050001:AAfixturetokengrantingbot0000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TopicDesk: one account of the support desk for each state of its subscriptions, which are in
+# connection_topic_subscriptions.yml.
+- id: 3700300 # fixture: ConnectionTopicDeskFresh
+  workspace_id: 3700300
+  name: Desk fresh
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-fresh
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700301 # fixture: ConnectionTopicDeskSigned
+  workspace_id: 3700300
+  name: Desk signed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-signed
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"entered-secret\"}}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700302 # fixture: ConnectionTopicDeskConfirmed
+  workspace_id: 3700300
+  name: Desk confirmed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-confirmed
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700303 # fixture: ConnectionTopicDeskDue
+  workspace_id: 3700300
+  name: Desk due
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-due
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700304 # fixture: ConnectionTopicDeskFailed
+  workspace_id: 3700300
+  name: Desk failed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-failed
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700305 # fixture: ConnectionTopicDeskChanging
+  workspace_id: 3700300
+  name: Desk changing
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-changing
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700306 # fixture: ConnectionTopicDeskStopped
+  workspace_id: 3700300
+  name: Desk stopped
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-stopped
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700307 # fixture: ConnectionTopicDeskReapplied
+  workspace_id: 3700300
+  name: Desk reapplied
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-reapplied
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700308 # fixture: ConnectionTopicDeskPaused
+  workspace_id: 3700300
+  name: Desk paused
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  paused: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-paused
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700309 # fixture: ConnectionTopicDeskLeaving
+  workspace_id: 3700300
+  name: Desk leaving
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-leaving
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700310 # fixture: ConnectionTopicDeskEntered
+  workspace_id: 3700300
+  name: Desk entered
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  provider_account_id: desk-42
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  reception_key: topic-desk-entered
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"entered-secret\"}}" }}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 3700311 # fixture: ConnectionTopicDeskAuthorized
+  workspace_id: 3700300
+  name: Desk authorized
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-topic-desk
+  external_account: example-advertiser
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt (printf "{\"AccessToken\":\"fixture-desk-access\",\"Settings\":{\"login\":\"example-advertiser\"},\"RefreshToken\":\"fixture-desk-refresh\",\"ExpiresAt\":\"%s\",\"RefreshExpiresAt\":\"%s\"}" (isoDaysAgo 1) (isoDaysAhead 30)) }}'
+  reception_key: topic-desk-authorized
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
 # Connections of their own for the Integrations whose Provider limit differs from their siblings' (ADR 0327).
 - id: 3372920002
   workspace_id: 920000
@@ -3925,5 +4110,752 @@
   settings_version: 1
   revision: 2
   authorization_encrypted: '{{ encrypt "{\"region\":\"eu-west-1\",\"accessKeyId\":\"AKIAEXAMPLE\",\"secretAccessKey\":\"fixture-secret\"}" }}'
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'
+- id: 3200001 # fixture: ConnectionHarborVonage
+  workspace_id: 3200000
+  name: Harbor texts
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: vonage
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-key\",\"apiSecret\":\"fixture-secret\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200002 # fixture: ConnectionHarborSigned
+  workspace_id: 3200000
+  name: Harbor signed texts
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: vonage
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-key\",\"apiSecret\":\"fixture-secret\",\"signatureSecret\":\"fixture-signature\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200003 # fixture: ConnectionHarborRevoked
+  workspace_id: 3200000
+  name: Harbor revoked texts
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: vonage
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-account-harbor\",\"apiSecret\":\"fixture-secret-harbor\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Its one sender is deleted.
+- id: 3200004 # fixture: ConnectionHarborRetired
+  workspace_id: 3200000
+  name: Harbor retired texts
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: vonage
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-account-retired\",\"apiSecret\":\"fixture-secret-retired\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200005 # fixture: ConnectionHarborManaged
+  workspace_id: 3200000
+  name: Harbor managed texts
+  managed: true
+  can_change_authorization: false
+  can_set_pause: false
+  can_delete: false
+  provider_id: vonage
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-account-managed\",\"apiSecret\":\"fixture-secret-managed\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200006 # fixture: ConnectionHarborRelay
+  workspace_id: 3200000
+  name: Harbor relay
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200007 # fixture: ConnectionHarborPausedRelay
+  workspace_id: 3200000
+  name: Harbor paused relay
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
+  paused: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200008 # fixture: ConnectionHarborMail
+  workspace_id: 3200000
+  name: Harbor mail
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-sender
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200009 # fixture: ConnectionHarborChat
+  workspace_id: 3200000
+  name: Harbor chat
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-sender
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200010 # fixture: ConnectionHarborAdapter
+  workspace_id: 3200000
+  name: Harbor adapter mail
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-sender
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200011 # fixture: ConnectionHarborWarned
+  workspace_id: 3200000
+  name: Harbor warned mail
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-sender
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"key-with-warning\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# The key limited-account is the one whose texts the tests turn off.
+- id: 3200012 # fixture: ConnectionHarborLimited
+  workspace_id: 3200000
+  name: Harbor limited mail
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-sender
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"limited-account\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200013 # fixture: ConnectionHarborDirectory
+  workspace_id: 3200000
+  name: Harbor directory
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-directory
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"passphrase\":\"directory-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200014 # fixture: ConnectionHarborWarehouse
+  workspace_id: 3200000
+  name: Harbor reports
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-warehouse
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"database\":\"reports\",\"password\":\"fixture-warehouse-password\"}" }}'
+  provider_account_id: reports
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200015 # fixture: ConnectionHarborFeed
+  workspace_id: 3200000
+  name: Harbor feed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-account-feed
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  provider_account_id: team-42
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200016 # fixture: ConnectionHarborDatabase
+  workspace_id: 3200000
+  name: Harbor database
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-database
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  provider_account_id: team-42
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200017 # fixture: ConnectionHarborSendingFeed
+  workspace_id: 3200000
+  name: Harbor sending feed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-sending-feed
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  provider_account_id: team-42
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200018 # fixture: ConnectionHarborManualFeed
+  workspace_id: 3200000
+  name: Harbor manual feed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-manual-feed
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: ''
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200019 # fixture: ConnectionHarborAds
+  workspace_id: 3200000
+  name: Harbor ads
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-connected-ads
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: example-advertiser
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200020 # fixture: ConnectionHarborAuthorizedDatabase
+  workspace_id: 3200000
+  name: Harbor authorized database
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-connected-database
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-ad-access\",\"RefreshToken\":\"fixture-ad-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":null}" }}'
+  external_account: example-advertiser
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200021 # fixture: ConnectionHarborTwoTexts
+  workspace_id: 3200000
+  name: Harbor two texts
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: vonage
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"fixture-account-two\",\"apiSecret\":\"fixture-secret-two\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200022 # fixture: ConnectionHarborDesk
+  workspace_id: 3200000
+  name: Harbor desk
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-support-desk
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"apiKey\":\"desk-key\"}" }}'
+  provider_account_id: desk-42
+  reception_key: omik_test_harbordesk
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"secret\":\"desk-secret\"}}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201001 # fixture: ConnectionGazette
+  workspace_id: 3201000
+  name: Gazette account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-versioned-mail
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"server\":\"eu\",\"key\":\"first-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201002 # fixture: ConnectionGazetteOffers
+  workspace_id: 3201000
+  name: Gazette offers account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-versioned-mail
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"server\":\"eu\",\"key\":\"other-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Stopped by a release that no longer read version 1.
+- id: 3201003 # fixture: ConnectionGazetteStopped
+  workspace_id: 3201000
+  name: Gazette stopped account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-versioned-mail
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"server\":\"eu\",\"key\":\"stopped-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201101 # fixture: ConnectionWeekly
+  workspace_id: 3201100
+  name: Weekly account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-versioned-mail
+  settings_version: 2
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"server\":\"eu\",\"apiKey\":\"second-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201201 # fixture: ConnectionOutgrown
+  workspace_id: 3201200
+  name: Outgrown account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-versioned-mail
+  settings_version: 2
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"server\":\"eu\",\"apiKey\":\"second-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201301 # fixture: ConnectionFooted
+  workspace_id: 3201300
+  name: Footed account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-versioned-mail
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"server\":\"eu\",\"key\":\"first-key\",\"region\":\"north\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201401 # fixture: ConnectionSwitched
+  workspace_id: 3201400
+  name: Switched account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-switching-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"fixture\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201501 # fixture: ConnectionHalted
+  workspace_id: 3201500
+  name: Halted account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-stopping-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"old-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201601 # fixture: ConnectionTradingOld
+  workspace_id: 3201600
+  name: Trading old account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-stopping-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"old-key\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201602 # fixture: ConnectionTradingGood
+  workspace_id: 3201600
+  name: Trading good account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-stopping-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"good-trading\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201901 # fixture: ConnectionBystander
+  workspace_id: 3201900
+  name: Bystander account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-stopping-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"good-bystander\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201701 # fixture: ConnectionGarbled
+  workspace_id: 3201700
+  name: Garbled account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-unjudged-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "no settings" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201801 # fixture: ConnectionUnnumbered
+  workspace_id: 3201800
+  name: Unnumbered account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-unjudged-email
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"key\":\"first\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3203001 # fixture: ConnectionTradepost
+  workspace_id: 3203000
+  name: Tradepost store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: example-commerce
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_customers\"],\"Settings\":{\"zone\":\"example-zone\",\"accessKey\":\"example-access-key\"}}" }}'
+  external_account: tradepost.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Its access token ended, and its refresh token did not.
+- id: 3203002 # fixture: ConnectionTradepostExpired
+  workspace_id: 3203000
+  name: Tradepost expired store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: example-commerce
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2026-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_customers\"],\"Settings\":{\"zone\":\"example-zone\",\"accessKey\":\"example-access-key\"}}" }}'
+  external_account: tradepost-expired.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3203003 # fixture: ConnectionTradepostRevoked
+  workspace_id: 3203000
+  name: Tradepost revoked store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: example-commerce
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: ''
+  external_account: tradepost-revoked.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202001 # fixture: ConnectionStorefrontNew
+  workspace_id: 3202000
+  name: Storefront new store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: shopify
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_orders\",\"read_customers\"]}" }}'
+  external_account: storefront-new.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Its store made the subscription, and the answer was lost.
+- id: 3202002 # fixture: ConnectionStorefrontHalf
+  workspace_id: 3202000
+  name: Storefront half store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: shopify
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_orders\",\"read_customers\"]}" }}'
+  external_account: storefront-half.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202003 # fixture: ConnectionStorefront
+  workspace_id: 3202000
+  name: Storefront store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: shopify
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_orders\",\"read_customers\"]}" }}'
+  external_account: storefront.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202004 # fixture: ConnectionStorefrontPaused
+  workspace_id: 3202000
+  name: Storefront paused store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: shopify
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_orders\",\"read_customers\"]}" }}'
+  external_account: storefront-paused.myshopify.com
+  paused: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Its customers and its past orders are to be imported.
+- id: 3202006 # fixture: ConnectionStorefrontImporting
+  workspace_id: 3202000
+  name: Storefront importing store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: shopify
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_orders\",\"read_customers\"]}" }}'
+  external_account: storefront-importing.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202007 # fixture: ConnectionStorefrontRelay
+  workspace_id: 3202000
+  name: Storefront relay
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202101 # fixture: ConnectionForwarder
+  workspace_id: 3202100
+  name: Forwarder store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: shopify
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_orders\",\"read_customers\"]}" }}'
+  external_account: forwarder.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202201 # fixture: ConnectionSettled
+  workspace_id: 3202200
+  name: Settled store
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: shopify
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"AccessToken\":\"fixture-access\",\"RefreshToken\":\"fixture-refresh\",\"ExpiresAt\":\"2100-01-01T00:00:00Z\",\"RefreshExpiresAt\":\"2100-01-01T00:00:00Z\",\"GrantedScopes\":[\"read_orders\",\"read_customers\"]}" }}'
+  external_account: settled.myshopify.com
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202301 # fixture: ConnectionDealer
+  workspace_id: 3202300
+  name: CRM
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-crm
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  provider_account_id: team-42
+  reception_key: omik_test_connection3202301
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202302 # fixture: ConnectionDealerCounting
+  workspace_id: 3202300
+  name: CRM counting
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-crm
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  provider_account_id: team-42
+  won_deals_counted_since: '{{daysAgo 30}}'
+  reception_key: omik_test_connection3202302
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Another Connection to the same account.
+- id: 3202303 # fixture: ConnectionDealerCountingToo
+  workspace_id: 3202300
+  name: CRM counting too
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-crm
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  provider_account_id: team-42
+  won_deals_counted_since: '{{daysAgo 30}}'
+  reception_key: omik_test_connection3202303
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202304 # fixture: ConnectionDealerSubscribed
+  workspace_id: 3202300
+  name: CRM subscribed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-crm
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  provider_account_id: team-42
+  won_deals_counted_since: '{{daysAgo 30}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202306 # fixture: ConnectionDealerToken
+  workspace_id: 3202300
+  name: CRM with a token
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-crm
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  provider_account_id: team-42
+  won_deals_counted_since: '{{daysAgo 30}}'
+  reception_key: omik_test_connection3202306
+  reception_verification_encrypted: '{{ encrypt "{\"verification\":{\"token\":\"the-token-of-the-crm\"}}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Deleted.
+- id: 3202307 # fixture: ConnectionDealerClosed
+  workspace_id: 3202300
+  name: CRM closed
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: fixture-crm
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"team\":\"example-team\",\"apiKey\":\"fixture-key\"}" }}'
+  provider_account_id: team-42
+  discarded_at: '{{daysAgo 5}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600502
+  workspace_id: 3600502
+  name: smtp fixture account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
+  created_at: '{{daysAgo 180}}'
+  updated_at: '{{daysAgo 180}}'
+- id: 3600600
+  workspace_id: 3600600
+  name: smtp fixture account
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: smtp
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"host\":\"mailpit\",\"port\":\"1025\"}" }}'
   created_at: '{{daysAgo 180}}'
   updated_at: '{{daysAgo 180}}'

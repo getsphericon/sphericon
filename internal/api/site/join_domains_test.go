@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"testing"
@@ -13,12 +12,21 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
-	"github.com/getsphericon/sphericon/ent/membership"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+)
+
+// The records that prove the fixture Join domains (fixtures/join_domains.yml).
+const (
+	pendingDomainHost  = "_sphericon-join.eu.acme.com"
+	pendingDomainValue = "sphericon-join=acme-pending-token"
+	heldDomainHost     = "_sphericon-join.held.test"
+	acmeHeldValue      = "sphericon-join=acme-held-token"
+	globexHeldValue    = "sphericon-join=globex-held-token"
 )
 
 // joinDomainsEnv is a test environment whose TXT lookups are answered by a zone of the
@@ -29,245 +37,257 @@ func joinDomainsEnv(t *testing.T) (*testhelper.TestEnv, *dnstest.Zone) {
 	return testhelper.Setup(t, testhelper.WithTXTLookup(zone.LookupTXT)), zone
 }
 
-func listJoinDomains(t *testing.T, c *siteapi.Client, ws siteapi.EntityID) []siteapi.SiteJoinDomainResource {
-	t.Helper()
-	list, err := c.SiteJoinDomainsList(t.Context(), siteapi.SiteJoinDomainsListParams{WorkspaceID: ws})
-	require.NoError(t, err)
-	return list
-}
-
-func addJoinDomain(c *siteapi.Client, ws siteapi.EntityID, domain string) (*siteapi.SiteJoinDomainResource, error) {
-	// test writes: adding the join domain is the operation under test: every caller asserts the canonical form it stores or the refusal
-	return c.SiteJoinDomainsCreate(context.Background(), &siteapi.SiteAddJoinDomainInput{Domain: domain},
-		siteapi.SiteJoinDomainsCreateParams{WorkspaceID: ws})
-}
-
-func mustAddJoinDomain(t *testing.T, c *siteapi.Client, ws siteapi.EntityID, domain string) *siteapi.SiteJoinDomainResource {
-	t.Helper()
-	res, err := addJoinDomain(c, ws, domain)
-	require.NoErrorf(t, err, "adding %s", domain)
-	return res
-}
-
-// joinDomain is the Join domain id of Workspace ws as its list shows it, with the record to publish.
-func joinDomain(t *testing.T, c *siteapi.Client, ws siteapi.EntityID, id int64) siteapi.SiteJoinDomainResource {
-	t.Helper()
-	found, ok := lo.Find(listJoinDomains(t, c, ws), func(d siteapi.SiteJoinDomainResource) bool { return d.ID == testhelper.EID[siteapi.EntityID](id) })
-	require.Truef(t, ok, "Join domain %d is listed", id)
-	return found
-}
-
 func verifyJoinDomain(c *siteapi.Client, ws, id siteapi.EntityID) (*siteapi.SiteJoinDomainResource, error) {
 	// test writes: verifying the join domain is the operation under test: every caller asserts the claim it verifies, moves or refuses
 	return c.SiteJoinDomainsVerify(context.Background(), siteapi.SiteJoinDomainsVerifyParams{WorkspaceID: ws, JoinDomainID: id})
 }
 
-func TestJoinDomainsListShowsVerifiedAndPendingWithTheRecordToPublish(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	got := listJoinDomains(t, owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
-
-	verified, found := lo.Find(got, func(d siteapi.SiteJoinDomainResource) bool { return d.Domain == fixtures.JoinDomainVerifiedDomain })
-	require.True(t, found)
-	assert.True(t, verified.Verified)
-	assert.False(t, verified.VerifiedAt.Null)
-	pending, found := lo.Find(got, func(d siteapi.SiteJoinDomainResource) bool { return d.Domain == fixtures.JoinDomainPendingDomain })
-	require.True(t, found)
-	assert.False(t, pending.Verified)
-	assert.Equal(t, "_sphericon-join.eu.acme.com", pending.Record.Host)
-	assert.NotEmpty(t, pending.Record.Value)
-	_, foreign := lo.Find(got, func(d siteapi.SiteJoinDomainResource) bool { return d.Domain == fixtures.JoinDomainGlobexDomain })
-	assert.False(t, foreign, "another Workspace's claim is never listed")
+// storedJoinDomain is the claim with id, nil once it is removed.
+func storedJoinDomain(t *testing.T, env *testhelper.TestEnv, id int64) *ent.JoinDomain {
+	t.Helper()
+	found, err := env.Unscoped.JoinDomain.Query().Where(joindomain.ID(id)).Only(t.Context())
+	require.NoError(t, ent.MaskNotFound(err))
+	return found
 }
 
-func TestAMemberCannotManageJoinDomains(t *testing.T) {
+// Another Workspace's claim is never listed. The pending one carries the record to publish.
+func TestSiteJoinDomainsListAnswersVerifiedAndPending(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	id := testhelper.EID[siteapi.EntityID](fixtures.JoinDomainPendingID)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteJoinDomainsListParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	_, err := c.SiteJoinDomainsList(ctx, siteapi.SiteJoinDomainsListParams{WorkspaceID: ws})
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	_, err = addJoinDomain(c, ws, "forbidden.test")
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	_, err = verifyJoinDomain(c, ws, id)
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	err = c.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceID: ws, JoinDomainID: id})
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	list, err := john.SiteJoinDomainsList(t.Context(), params)
 
-	stillThere := env.DB.Scoped(fixtures.AcmeID).JoinDomain().Query().Where(joindomain.ID(int64(fixtures.JoinDomainPendingID))).ExistX(ctx)
-	assert.True(t, stillThere)
+	require.NoError(t, err)
+	verified := lo.SliceToMap(list, func(d siteapi.SiteJoinDomainResource) (string, bool) { return d.Domain, d.Verified })
+	assert.Equal(t, map[string]bool{
+		fixtures.JoinDomainVerifiedDomain:       true,
+		fixtures.JoinDomainAcmeHeldDomain:       true,
+		fixtures.JoinDomainPendingDomain:        false,
+		fixtures.JoinDomainAcmeHandedOverDomain: false,
+	}, verified)
+	records := lo.SliceToMap(list, func(d siteapi.SiteJoinDomainResource) (string, siteapi.DNSRecord) { return d.Domain, d.Record })
+	pending := records[fixtures.JoinDomainPendingDomain]
+	assert.Equal(t, pendingDomainHost, pending.Host)
+	assert.Equal(t, pendingDomainValue, pending.Value)
 }
 
-func TestJoinDomainsAddStoresTheCanonicalFormAndRefusesBadAndDuplicateDomains(t *testing.T) {
+// The canonical form is what is stored. The Audit entry names the domain, and the token stays out of the log.
+func TestSiteJoinDomainsCreateStoresTheCanonicalForm(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteJoinDomainsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SiteAddJoinDomainInput{Domain: "  Bücher-Canon.TEST. "}
 
-	added := mustAddJoinDomain(t, owner, ws, "  Bücher-Canon.TEST. ")
+	added, err := john.SiteJoinDomainsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
 	assert.Equal(t, "xn--bcher-canon-thb.test", added.Domain)
 	assert.False(t, added.Verified)
 	assert.Equal(t, "_sphericon-join.xn--bcher-canon-thb.test", added.Record.Host)
-
-	_, err := addJoinDomain(owner, ws, "BÜCHER-canon.test")
-	testhelper.SiteRefusal(t, err, http.StatusConflict, "the same domain in another spelling is a duplicate")
-	_, err = addJoinDomain(owner, ws, "not a domain")
-	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, "not a valid domain name", testhelper.SiteMessage(problem), "the detail is worded, not the message id")
-	assert.Equal(t, "not a valid domain name", map[string]string(problem.Fields)["domain"])
-	_, err = addJoinDomain(owner, ws, "192.0.2.1")
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	_, err = addJoinDomain(owner, ws, "localhost")
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	created := env.AuditEntries(t, fixtures.AcmeID, auditaction.JoinDomainCreate)
+	named := lo.Map(created, func(e *events.AuditEntry, _ int) string { return e.TargetName })
+	require.Equal(t, []string{"xn--bcher-canon-thb.test"}, named)
+	diff := diffOf(t, created[0])
+	assert.NotContains(t, diff, added.Record.Value)
+	stored := storedJoinDomain(t, env, testhelper.Key(added.ID))
+	assert.Equal(t, "xn--bcher-canon-thb.test", stored.Domain)
 }
 
-func TestJoinDomainsPendingClaimOfAnotherWorkspaceNeverBlocks(t *testing.T) {
+// A pending claim of another Workspace never blocks: each claim has a token of its own.
+func TestSiteJoinDomainsCreateOfADomainAnotherWorkspaceClaims(t *testing.T) {
 	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteJoinDomainsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SiteAddJoinDomainInput{Domain: fixtures.JoinDomainGlobexDomain}
 
-	first := mustAddJoinDomain(t, john, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "both-claim.test")
-	second := mustAddJoinDomain(t, jane, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), "both-claim.test")
+	added, err := john.SiteJoinDomainsCreate(t.Context(), form, params)
 
-	assert.NotEqual(t, first.ID, second.ID)
-	assert.NotEqual(t, first.Record.Value, second.Record.Value, "each claim has its own token")
+	require.NoError(t, err)
+	assert.Equal(t, fixtures.JoinDomainGlobexDomain, added.Domain)
+	assert.NotEqual(t, "sphericon-join=globex-pending-token", added.Record.Value)
+	stored := storedJoinDomain(t, env, testhelper.Key(added.ID))
+	assert.Equal(t, int64(fixtures.AcmeID), stored.WorkspaceID)
 }
 
-func TestJoinDomainsVerifyNeedsTheRecordToBePublished(t *testing.T) {
+func TestSiteJoinDomainsCreateIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteJoinDomainsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+	for name, tc := range map[string]struct {
+		domain, message string
+		status          int
+	}{
+		"for one it has, in another spelling": {"ACME.com.", "this domain is already added", http.StatusConflict},
+		"for what names no domain":            {"not a domain", "not a valid domain name", http.StatusBadRequest},
+		"for an address":                      {"192.0.2.1", "not a valid domain name", http.StatusBadRequest},
+		"for a name with no zone":             {"localhost", "not a valid domain name", http.StatusBadRequest},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := john.SiteJoinDomainsCreate(t.Context(), &siteapi.SiteAddJoinDomainInput{Domain: tc.domain}, params)
+
+			problem := testhelper.SiteRefusal(t, err, tc.status)
+			message := testhelper.SiteMessage(problem)
+			assert.Equal(t, tc.message, message)
+			created := env.AuditEntries(t, fixtures.AcmeID, auditaction.JoinDomainCreate)
+			assert.Empty(t, created)
+		})
+	}
+}
+
+func TestSiteJoinDomainsVerifyFindsThePublishedRecord(t *testing.T) {
 	env, zone := joinDomainsEnv(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	claim := joinDomain(t, owner, ws, fixtures.JoinDomainPendingID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	zone.PublishTXT(t, pendingDomainHost, pendingDomainValue)
 
-	_, err := verifyJoinDomain(owner, ws, claim.ID)
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	verified, err := verifyJoinDomain(john, eid(fixtures.AcmeID), eid(fixtures.JoinDomainPendingID))
 
-	zone.PublishTXT(t, claim.Record.Host, "another value")
-	_, err = verifyJoinDomain(owner, ws, claim.ID)
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a record with another value proves nothing")
-
-	zone.PublishTXT(t, claim.Record.Host, claim.Record.Value)
-	verified, err := verifyJoinDomain(owner, ws, claim.ID)
 	require.NoError(t, err)
 	assert.True(t, verified.Verified)
 	assert.False(t, verified.VerifiedAt.Null)
 	assert.False(t, verified.LastCheckedAt.Null)
-
-	listed := listJoinDomains(t, owner, ws)
-	found, ok := lo.Find(listed, func(d siteapi.SiteJoinDomainResource) bool { return d.ID == claim.ID })
-	require.True(t, ok)
-	assert.True(t, found.Verified)
 }
 
-func TestJoinDomainsVerifyOfAnUnknownDomainIsNotFound(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+func TestSiteJoinDomainsVerifyIsRefused(t *testing.T) {
+	for name, tc := range map[string]struct {
+		published map[string]string
+		domainID  int64
+		status    int
+	}{
+		"with no record":                     {nil, fixtures.JoinDomainPendingID, http.StatusBadRequest},
+		"with a record of another value":     {map[string]string{pendingDomainHost: "another value"}, fixtures.JoinDomainPendingID, http.StatusBadRequest},
+		"for the claim of another Workspace": {nil, fixtures.JoinDomainGlobexID, http.StatusNotFound},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env, zone := joinDomainsEnv(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			for host, value := range tc.published {
+				zone.PublishTXT(t, host, value)
+			}
 
-	_, err := verifyJoinDomain(owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), testhelper.EID[siteapi.EntityID](fixtures.JoinDomainGlobexID))
+			_, err := verifyJoinDomain(john, eid(fixtures.AcmeID), eid(tc.domainID))
 
-	testhelper.SiteRefusal(t, err, http.StatusNotFound, "another Workspace's claim is not reachable")
+			testhelper.SiteRefusal(t, err, tc.status)
+			claim := storedJoinDomain(t, env, tc.domainID)
+			assert.Nil(t, claim.VerifiedAt)
+		})
+	}
 }
 
-func TestJoinDomainsAnotherWorkspacesVerifiedDomainIsRefusedWhileItsRecordIsPublished(t *testing.T) {
+// The holder keeps the domain and the claimant stays pending.
+func TestSiteJoinDomainsVerifyOfADomainAnotherWorkspaceStillProvesIsRefused(t *testing.T) {
 	env, zone := joinDomainsEnv(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	acme := joinDomain(t, john, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.JoinDomainAcmeHeldID)
-	zone.PublishTXT(t, acme.Record.Host, acme.Record.Value)
-	globex := joinDomain(t, jane, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), fixtures.JoinDomainGlobexHeldClaimID)
-	zone.PublishTXT(t, globex.Record.Host, globex.Record.Value)
+	zone.PublishTXT(t, heldDomainHost, acmeHeldValue)
+	zone.PublishTXT(t, heldDomainHost, globexHeldValue)
 
-	_, err := verifyJoinDomain(jane, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), globex.ID)
+	_, err := verifyJoinDomain(jane, eid(fixtures.GlobexID), eid(fixtures.JoinDomainGlobexHeldClaimID))
 
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	acmeRows := listJoinDomains(t, john, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
-	held, _ := lo.Find(acmeRows, func(d siteapi.SiteJoinDomainResource) bool { return d.ID == acme.ID })
-	assert.True(t, held.Verified, "the holder keeps the domain")
-	globexRows := listJoinDomains(t, jane, testhelper.EID[siteapi.EntityID](fixtures.GlobexID))
-	claim, _ := lo.Find(globexRows, func(d siteapi.SiteJoinDomainResource) bool { return d.ID == globex.ID })
-	assert.False(t, claim.Verified, "the claimant stays pending")
+	holder := storedJoinDomain(t, env, fixtures.JoinDomainAcmeHeldID)
+	assert.NotNil(t, holder.VerifiedAt)
+	claimant := storedJoinDomain(t, env, fixtures.JoinDomainGlobexHeldClaimID)
+	assert.Nil(t, claimant.VerifiedAt)
 }
 
-func TestJoinDomainsDomainMovesWhenTheHoldersRecordIsGone(t *testing.T) {
+// Acme holds held.test, but its record is gone: it keeps a pending claim, and its Owners are told, and only
+// they. The move is recorded under the system there, and under Jane in the Workspace that gained the domain.
+func TestSiteJoinDomainsVerifyMovesTheDomainWhenTheHoldersRecordIsGone(t *testing.T) {
 	env, zone := joinDomainsEnv(t)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	// Acme holds held.test, but its record is not published.
-	acme := joinDomain(t, john, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), fixtures.JoinDomainAcmeHeldID)
-	globex := joinDomain(t, jane, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), fixtures.JoinDomainGlobexHeldClaimID)
-	zone.PublishTXT(t, globex.Record.Host, globex.Record.Value)
+	zone.PublishTXT(t, heldDomainHost, globexHeldValue)
 
-	moved, err := verifyJoinDomain(jane, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), globex.ID)
+	moved, err := verifyJoinDomain(jane, eid(fixtures.GlobexID), eid(fixtures.JoinDomainGlobexHeldClaimID))
 
 	require.NoError(t, err)
 	assert.True(t, moved.Verified)
-	acmeRows := listJoinDomains(t, john, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
-	former, _ := lo.Find(acmeRows, func(d siteapi.SiteJoinDomainResource) bool { return d.ID == acme.ID })
-	assert.False(t, former.Verified, "the previous holder keeps a pending claim")
-	assert.True(t, former.VerifiedAt.Null)
-
-	handedOver := env.AuditEntries(t, fixtures.AcmeID, "join_domain.update")
-	require.NotEmpty(t, handedOver)
-	assert.Equal(t, events.ActorSystem, handedOver[0].Actor.Kind, "the move is recorded under the system actor")
-	gained := env.AuditEntries(t, fixtures.GlobexID, "join_domain.update")
-	require.NotEmpty(t, gained)
-	assert.Equal(t, events.ActorUser, gained[0].Actor.Kind)
-
-	msgs := env.SystemMail.Messages()
-	recipients := testhelper.MailRecipients(msgs)
-	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients, "the previous Owners are told, and only they")
-	assert.Equal(t, fixtures.OwnerJohnEmail, msgs[0].To)
-	assert.Contains(t, msgs[0].Subject, fixtures.JoinDomainAcmeHeldDomain)
+	former := storedJoinDomain(t, env, fixtures.JoinDomainAcmeHeldID)
+	assert.Nil(t, former.VerifiedAt)
+	handedOver := env.AuditEntries(t, fixtures.AcmeID, auditaction.JoinDomainUpdate)
+	handedOverBy := actorKindsOf(handedOver)
+	assert.Equal(t, []string{events.ActorSystem}, handedOverBy)
+	gained := env.AuditEntries(t, fixtures.GlobexID, auditaction.JoinDomainUpdate)
+	gainedBy := actorKindsOf(gained)
+	assert.Equal(t, []string{events.ActorUser}, gainedBy)
+	mail := env.SystemMail.Messages()
+	recipients := testhelper.MailRecipients(mail)
+	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
+	assert.Contains(t, mail[0].Subject, fixtures.JoinDomainAcmeHeldDomain)
 }
 
-func TestJoinDomainsAMailFailureDoesNotUndoTheMove(t *testing.T) {
+func TestSiteJoinDomainsVerifyMovesTheDomainThoughTheMailFails(t *testing.T) {
 	env, zone := joinDomainsEnv(t)
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	// Acme holds held.test, but its record is not published.
-	globex := joinDomain(t, jane, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), fixtures.JoinDomainGlobexHeldClaimID)
-	zone.PublishTXT(t, globex.Record.Host, globex.Record.Value)
+	zone.PublishTXT(t, heldDomainHost, globexHeldValue)
 	env.SystemMail.SetErr(errors.New("smtp down"))
 
-	moved, err := verifyJoinDomain(jane, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), globex.ID)
+	moved, err := verifyJoinDomain(jane, eid(fixtures.GlobexID), eid(fixtures.JoinDomainGlobexHeldClaimID))
 
 	require.NoError(t, err)
 	assert.True(t, moved.Verified)
 }
 
-func TestJoinDomainsRemoveDeletesOnlyTheClaim(t *testing.T) {
+// It touches no Membership: Dana, who joined by the domain, keeps hers.
+func TestSiteJoinDomainsRemoveDeletesOnlyTheClaim(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	claim := joinDomain(t, owner, ws, fixtures.JoinDomainPendingID)
-	members := env.DB.Scoped(fixtures.AcmeID).Membership().Query().Order(ent.Asc(membership.FieldID)).IDsX(ctx)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteJoinDomainsRemoveParams{WorkspaceID: eid(fixtures.AcmeID), JoinDomainID: eid(fixtures.JoinDomainVerifiedID)}
 
-	err := owner.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceID: ws, JoinDomainID: claim.ID})
+	err := john.SiteJoinDomainsRemove(t.Context(), params)
 
 	require.NoError(t, err)
-	left := listJoinDomains(t, owner, ws)
-	_, still := lo.Find(left, func(d siteapi.SiteJoinDomainResource) bool { return d.ID == claim.ID })
-	assert.False(t, still)
-	after := env.DB.Scoped(fixtures.AcmeID).Membership().Query().Order(ent.Asc(membership.FieldID)).IDsX(ctx)
-	assert.Equal(t, members, after, "removing a Join domain touches no Membership")
-	err = owner.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceID: ws, JoinDomainID: claim.ID})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	err = owner.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceID: ws, JoinDomainID: testhelper.EID[siteapi.EntityID](fixtures.JoinDomainGlobexID)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound, "another Workspace's claim cannot be removed")
+	claim := storedJoinDomain(t, env, fixtures.JoinDomainVerifiedID)
+	assert.Nil(t, claim)
+	members := env.DB.Scoped(fixtures.AcmeID).Membership().Query().IDsX(t.Context())
+	assert.ElementsMatch(t, []int64{
+		fixtures.AcmeOwnerMembershipID, fixtures.AcmeAdminMembershipID, fixtures.AcmeMemberMembershipID, fixtures.AcmeDomainJoinerDeactivatedMembershipID,
+	}, members)
 }
 
-func TestJoinDomainsChangesAreAuditedWithoutTheToken(t *testing.T) {
+func TestSiteJoinDomainsRemoveOfAnotherWorkspacesClaimIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	claim := mustAddJoinDomain(t, owner, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), "audited.test")
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteJoinDomainsRemoveParams{WorkspaceID: eid(fixtures.AcmeID), JoinDomainID: eid(fixtures.JoinDomainGlobexID)}
 
-	created := env.AuditEntries(t, fixtures.AcmeID, "join_domain.create")
+	err := john.SiteJoinDomainsRemove(t.Context(), params)
 
-	require.NotEmpty(t, created)
-	assert.Equal(t, "audited.test", created[0].TargetName)
-	diff, err := json.Marshal(created[0].Diff)
-	require.NoError(t, err)
-	assert.NotContains(t, string(diff), claim.Record.Value, "the token stays out of the log")
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	claim := storedJoinDomain(t, env, fixtures.JoinDomainGlobexID)
+	assert.NotNil(t, claim)
+}
+
+func TestAMemberDoesNotManageTheJoinDomains(t *testing.T) {
+	env := testhelper.Setup(t)
+	acme, pending := eid(fixtures.AcmeID), eid(fixtures.JoinDomainPendingID)
+
+	for name, call := range map[string]func(ctx context.Context, mary *siteapi.Client) error{
+		"by listing them": func(ctx context.Context, mary *siteapi.Client) error {
+			_, err := mary.SiteJoinDomainsList(ctx, siteapi.SiteJoinDomainsListParams{WorkspaceID: acme})
+			return err
+		},
+		"by adding one": func(ctx context.Context, mary *siteapi.Client) error {
+			_, err := mary.SiteJoinDomainsCreate(ctx, &siteapi.SiteAddJoinDomainInput{Domain: "forbidden.test"}, siteapi.SiteJoinDomainsCreateParams{WorkspaceID: acme})
+			return err
+		},
+		"by verifying one": func(ctx context.Context, mary *siteapi.Client) error {
+			_, err := mary.SiteJoinDomainsVerify(ctx, siteapi.SiteJoinDomainsVerifyParams{WorkspaceID: acme, JoinDomainID: pending})
+			return err
+		},
+		"by removing one": func(ctx context.Context, mary *siteapi.Client) error {
+			return mary.SiteJoinDomainsRemove(ctx, siteapi.SiteJoinDomainsRemoveParams{WorkspaceID: acme, JoinDomainID: pending})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+
+			err := call(t.Context(), mary)
+
+			testhelper.SiteRefusal(t, err, http.StatusForbidden)
+			claims := env.DB.Scoped(fixtures.AcmeID).JoinDomain().Query().IDsX(t.Context())
+			assert.ElementsMatch(t, []int64{
+				fixtures.JoinDomainVerifiedID, fixtures.JoinDomainPendingID, fixtures.JoinDomainAcmeHeldID, fixtures.JoinDomainAcmeHandedOverID,
+			}, claims)
+		})
+	}
 }

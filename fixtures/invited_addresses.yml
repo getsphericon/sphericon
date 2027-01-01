@@ -8,3 +8,8 @@
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
   organization_id: 1
+# Tidewater invited an address an hour ago, which counts against today's limit.
+- id: 3600000 # fixture: InvitedAddressTidewaterToday
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  organization_id: 3600000

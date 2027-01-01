@@ -369,7 +369,7 @@ func TestSiteSyncRunsSkipARecordTheAdapterCannotReturnAndGoOn(t *testing.T) {
 
 // The support desk's paid orders hold one in points, which the contract cannot carry.
 func TestSiteSyncRunsCountAnOrderTheAdapterCannotReturn(t *testing.T) {
-	env := testhelper.Setup(t, managedSupportDeskExecution(t, &integrationstest.ManagedSupportDesk{}, "embedded"))
+	env := testhelper.Setup(t, managedSupportDeskExecution(t, &integrationstest.ManagedSupportDesk{}))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	// test writes: authorize the desk the test imports from.
 	account, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{

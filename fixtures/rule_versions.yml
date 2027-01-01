@@ -311,6 +311,113 @@
   workspace_id: 20
   created_at: '{{daysAgo 106}}'
   updated_at: '{{daysAgo 106}}'
+# RuleBook: the versions of its Rules.
+- id: 3700400
+  rule_id: 3700400
+  version: 1
+  publication_state: draft
+  actions: '[{"type":"apply_tag","tag":"newcomer"}]'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700401 # fixture: RuleBookActiveVersion
+  rule_id: 3700401
+  version: 1
+  publication_state: live
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}'
+  actions: '[{"type":"apply_tag","tag":"reader"},{"type":"remove_tag","tag":"cold"}]'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700402
+  rule_id: 3700402
+  version: 1
+  publication_state: live
+  actions: '[{"type":"apply_tag","tag":"buyer"}]'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700403
+  rule_id: 3700402
+  version: 2
+  publication_state: draft
+  actions: '[{"type":"apply_tag","tag":"buyer-v2"}]'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 3700404
+  rule_id: 3700403
+  version: 1
+  publication_state: live
+  actions: '[{"type":"remove_tag","tag":"cold"}]'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700405
+  rule_id: 3700404
+  version: 1
+  publication_state: live
+  actions: '[{"type":"apply_tag","tag":"lost"}]'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700406
+  rule_id: 3700404
+  version: 2
+  publication_state: draft
+  actions: '[{"type":"apply_tag","tag":"lost-v2"}]'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
+- id: 3700407 # fixture: RuleBookEverythingVersion
+  rule_id: 3700405
+  version: 1
+  publication_state: draft
+  condition: '{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}'
+  actions: '[{"type":"http","id":"01J00000000000000000000001","url":"{{ encrypt "https://hooks.example.com/services/T0/SECRETPATH" }}","headers":[{"name":"Authorization","value":"{{ encrypt "Bearer hunter2" }}"}],"body":"{}","secret":"{{ encrypt "dGVzdC1zZWNyZXQ=" }}"},{"type":"apply_tag","tag":"seen"},{"type":"remove_tag","tag":"trial"},{"type":"enroll","automationId":3700400},{"type":"set_field","field":"courses_completed","value":{"kind":"literal","literal":3}},{"type":"set_field","field":"plan","value":{"kind":"property","source":"trigger","key":"plan"}},{"type":"set_field","field":"is_trial","value":{"kind":"clear"}}]'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700408
+  rule_id: 3700406
+  version: 1
+  publication_state: live
+  actions: '[{"type":"apply_tag","tag":"gone"}]'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700409
+  rule_id: 3700407
+  version: 1
+  publication_state: draft
+  actions: '[{"type":"apply_tag","tag":"gone"}]'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700410
+  rule_id: 3700450
+  version: 1
+  publication_state: live
+  actions: '[{"type":"apply_tag","tag":"returned"}]'
+  workspace_id: 3700450
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700411
+  rule_id: 3700451
+  version: 1
+  publication_state: live
+  actions: '[{"type":"apply_tag","tag":"returned"}]'
+  workspace_id: 3700450
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 3700412
+  rule_id: 3700452
+  version: 1
+  publication_state: draft
+  actions: '[{"type":"apply_tag","tag":"returned"}]'
+  workspace_id: 3700450
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
 # OrScenarios: the version of the HTTP rule with an invalid body.
 - id: 930091 # fixture: RuleHTTPInvalidBodyVersion
   rule_id: 930091
@@ -464,7 +571,7 @@
   publication_state: live
   condition: >-
     {"kind":"group","combinator":"and","entries":[
-      {"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"alice@example.com"}},
+      {"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"lia@rulereturns.test"}},
       {"kind":"property","of":{"kind":"trigger"},"key":"status","test":{"kind":"text","operator":"eq","value":"paid"}},
       {"kind":"property","of":{"kind":"trigger"},"key":"categories","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[
         {"kind":"property","test":{"kind":"text","operator":"eq","value":"outdoors"}}
@@ -475,7 +582,7 @@
       ]}}}
     ]}
   actions: '[{"type":"apply_tag","tag":"outdoors"}]'
-  workspace_id: 1
+  workspace_id: 3700450
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
 - id: 3374000

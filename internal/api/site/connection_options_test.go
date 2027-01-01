@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -13,8 +14,10 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 type senderOptionProvider struct{}
@@ -46,109 +49,116 @@ func (senderOptionProvider) ListOptions(_ context.Context, req *integrationv1.Li
 	return &integrationv1.ListOptionsResponse{Options: []*integrationv1.ResourceOption{{Value: "EastShop", Label: "East shop"}}}, nil
 }
 
-func TestSiteSenderOptionsRejectsSelectionAfterDependencyChange(t *testing.T) {
+// optionsEnv is an Instance with a Vonage whose senders are chosen from a list that depends on a region.
+func optionsEnv(t *testing.T) *testhelper.TestEnv {
+	t.Helper()
 	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(senderOptionProvider{}.Provider()))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	catalog, err := actor.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspace})
+	return testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+}
+
+func TestSiteConnectionsCatalogShowsWhatAFieldDependsOn(t *testing.T) {
+	env := optionsEnv(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+	catalog, err := john.SiteConnectionsCatalog(t.Context(), params)
+
 	require.NoError(t, err)
 	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
 	assert.Contains(t, catalog[0].UseSchemas["smsSend"], `"dependsOn": ["region"]`)
-	// test writes: configure an account for the dependent sender setup.
-	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderID:    "vonage",
-		Name:          "Options fixture",
-		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
-		Sender:        firstSenderOf("vonage", siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"region": "east", "from": "EastShop"}),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceID: workspace, ConnectionID: account.ID}
-	east := siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"region": "east"})
-	west := siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"region": "west"})
-	page, err := actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{Channel: siteapi.IntegrationChannelSMS, Field: "from", Dependencies: east}, params)
-	require.NoError(t, err)
-	require.Equal(t, []siteapi.ConnectionOption{{Value: "EastShop", Label: "East shop"}}, page.Options)
-	page, err = actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{Channel: siteapi.IntegrationChannelSMS, Field: "from", Dependencies: west}, params)
-	require.NoError(t, err)
-	require.Empty(t, page.Options)
-
-	create := func(settings siteapi.SiteSenderValues) (*siteapi.SiteIntegrationResource, error) {
-		return actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-				smsSender("vonage", account.ID, settings),
-			)},
-		}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
-	}
-	_, err = create(siteapi.SiteSenderValues{"region": "west", "from": "EastShop"})
-	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"config.values.from"}, webhookRefusalFields(problem.Fields))
-	// The account was saved with the sender its dependency authorizes.
-	sender := senderOfAccount(t.Context(), t, actor, workspace, account.ID)
-	require.Equal(t, siteapi.SiteSenderValues{"region": "east", "from": "EastShop"}, sender.Config.OneOf.SiteGenericConfig.Values)
 }
 
-func TestSiteSenderOptionsLookupChecksItsDependencies(t *testing.T) {
-	registry := integrationexecutor.NewRegistry()
-	require.NoError(t, registry.Register(senderOptionProvider{}.Provider()))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	// test writes: configure an account for the dependent sender setup.
-	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderID: "vonage", Name: "Options fixture",
-		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
-		Sender:        firstSenderOf("vonage", siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"region": "east", "from": "EastShop"}),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceID: workspace, ConnectionID: account.ID}
-	lookup := func(dependencies siteapi.IntegrationOptionDependencies) error {
-		_, err := actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{
-			Channel: siteapi.IntegrationChannelSMS, Field: "from",
-			Dependencies: siteapi.NewOptIntegrationOptionDependencies(dependencies),
-		}, params)
-		return err
+func TestSiteConnectionsSenderOptionsFollowTheDependency(t *testing.T) {
+	for region, want := range map[string][]siteapi.ConnectionOption{
+		"east": {{Value: "EastShop", Label: "East shop"}},
+		"west": {},
+	} {
+		t.Run(region, func(t *testing.T) {
+			env := optionsEnv(t)
+			owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+			params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborVonageID)}
+			form := senderLookup(siteapi.IntegrationChannelSMS, "from", siteapi.IntegrationOptionDependencies{"region": region})
+
+			page, err := owner.SiteConnectionsSenderOptions(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, want, page.Options)
+		})
 	}
-	// A dependency outside its list, one missing, and the looked-up field itself are refused.
-	testhelper.SiteRefusal(t, lookup(siteapi.IntegrationOptionDependencies{"region": "north"}), http.StatusBadRequest)
-	testhelper.SiteRefusal(t, lookup(siteapi.IntegrationOptionDependencies{}), http.StatusBadRequest)
-	looked := testhelper.SiteRefusal(t, lookup(siteapi.IntegrationOptionDependencies{"region": "east", "from": "EastShop"}), http.StatusBadRequest)
-	assert.Equal(t, []string{"dependencies.from"}, webhookRefusalFields(looked.Fields))
-	require.NoError(t, lookup(siteapi.IntegrationOptionDependencies{"region": "east"}))
 }
 
-func TestSiteSenderIsRefusedByItsUseSchemaNamingTheField(t *testing.T) {
+// senderLookup asks for the options of a field of a sender on the Channel.
+func senderLookup(channel siteapi.IntegrationChannel, field string, dependencies siteapi.IntegrationOptionDependencies) *siteapi.ConnectionOptionsInput {
+	return &siteapi.ConnectionOptionsInput{
+		Channel: channel, Field: field, Dependencies: siteapi.NewOptIntegrationOptionDependencies(dependencies),
+	}
+}
+
+// A dependency outside its list, one missing, and the looked-up field itself are refused.
+func TestSiteConnectionsSenderOptionsChecksItsDependencies(t *testing.T) {
+	for name, tc := range map[string]struct {
+		dependencies siteapi.IntegrationOptionDependencies
+		field        string
+	}{
+		"outside its list":    {siteapi.IntegrationOptionDependencies{"region": "north"}, "dependencies.region"},
+		"missing":             {siteapi.IntegrationOptionDependencies{}, "dependencies.region"},
+		"the looked-up field": {siteapi.IntegrationOptionDependencies{"region": "east", "from": "EastShop"}, "dependencies.from"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := optionsEnv(t)
+			owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+			params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborVonageID)}
+			form := senderLookup(siteapi.IntegrationChannelSMS, "from", tc.dependencies)
+
+			_, err := owner.SiteConnectionsSenderOptions(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, []string{tc.field}, webhookRefusalFields(refusal.Fields))
+		})
+	}
+}
+
+func TestSiteIntegrationsCreateRefusesASelectionItsDependencyDoesNotOffer(t *testing.T) {
+	env := optionsEnv(t)
+	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.HarborID)}
+	form := fakeNewSenderForm(gofakeit.New(1), smsSender("vonage", eid(fixtures.ConnectionHarborVonageID), siteapi.SiteSenderValues{"region": "west", "from": "EastShop"}))
+
+	_, err := owner.SiteIntegrationsCreate(t.Context(), form, params)
+
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"config.values.from"}, webhookRefusalFields(refusal.Fields))
+}
+
+func TestSiteIntegrationsCreateSavesTheValuesOfTheUseSchema(t *testing.T) {
 	env := testhelper.Setup(t)
-	actor := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	// test writes: configure a Vonage account for its sender.
-	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderID: "vonage", Name: "Sender fixture",
-		Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
-		Sender:        smsFirstSender("vonage"),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	create := func(settings siteapi.SiteSenderValues) (*siteapi.SiteIntegrationResource, error) {
-		return actor.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-				smsSender("vonage", account.ID, settings),
-			)},
-		}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace})
-	}
-	// test writes: a sender the schema refuses, then one it takes.
-	_, err = create(siteapi.SiteSenderValues{"from": "has!"})
-	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(problem.Fields), "config.values.from")
-	_, err = create(siteapi.SiteSenderValues{})
-	problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(problem.Fields), "config.values.from")
-	sender, err := create(siteapi.SiteSenderValues{"from": "Globex"})
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewSenderForm(gofakeit.New(1), smsSender("vonage", eid(fixtures.ConnectionAcmeVonageID), siteapi.SiteSenderValues{"from": "Globex"}))
+
+	sender, err := john.SiteIntegrationsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SiteSenderValues{"from": "Globex"}, sender.Config.OneOf.SiteGenericConfig.Values)
+	stored := storedSenderOf(t, env, testhelper.Key(sender.ID))
+	assert.Equal(t, storedSender{fixtures.ConnectionAcmeVonageID, channels.SMS, true, map[string]string{"from": "Globex"}}, stored)
+}
+
+func TestSiteIntegrationsCreateIsRefusedByTheUseSchemaNamingTheField(t *testing.T) {
+	for name, values := range map[string]siteapi.SiteSenderValues{"a value it does not take": {"from": "has!"}, "no value": {}} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := fakeNewSenderForm(gofakeit.New(1), smsSender("vonage", eid(fixtures.ConnectionAcmeVonageID), values))
+
+			_, err := john.SiteIntegrationsCreate(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, refusal.Fields, "config.values.from")
+		})
+	}
 }
 
 const directoryProviderID = "fixture-directory"
@@ -226,59 +236,104 @@ func (directoryProvider) CheckConnection(_ context.Context, req *integrationv1.C
 	return report, nil
 }
 
-func TestSiteDirectorySenderUsesSchemaAndExactAccountOptions(t *testing.T) {
+func directoryEnv(t *testing.T) *testhelper.TestEnv {
+	t.Helper()
 	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(directoryProvider{}.Provider()))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
-	actor := env.SiteActor(t, fixtures.AdminAliceEmail)
-	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	create := func(values siteapi.SiteSenderValues) (*siteapi.ConnectionResource, error) {
-		return actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-			ProviderID: directoryProviderID, Name: "Directory account",
-			Authorization: siteapi.ConnectionSettings{"passphrase": "directory-key"},
-			Sender:        firstSenderOf(directoryProviderID, siteapi.IntegrationChannelEmail, values),
-		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
+	return testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+}
+
+// directoryForm is the form of a new account of the directory with its first sender.
+func directoryForm(values siteapi.SiteSenderValues) *siteapi.SiteCreateConnectionInput {
+	form := fakeNewSourceForm(gofakeit.New(1), directoryProviderID, siteapi.ConnectionSettings{"passphrase": "directory-key"})
+	form.Sender = firstSenderOf(directoryProviderID, siteapi.IntegrationChannelEmail, values)
+	return form
+}
+
+// The sender takes a mailbox the account offers, and keeps what the check warns of its settings.
+func TestSiteConnectionsCreateTakesASenderTheDirectoryOffers(t *testing.T) {
+	env := directoryEnv(t)
+	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
+	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := directoryForm(siteapi.SiteSenderValues{"territory": "north", "mailbox": "updates@example.com", "desk": "Visitor desk"})
+
+	account, err := alice.SiteConnectionsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	senders := accountSenders(t, env, fixtures.AcmeID, testhelper.Key(account.ID))
+	addresses := senderAddresses(senders)
+	require.Equal(t, []string{"updates@example.com"}, addresses)
+	assert.Equal(t, []connections.CheckWarning{{Code: connections.WarningSettingNotFound, Property: "desk"}}, senders[0].Warnings)
+}
+
+// A mailbox the territory does not offer, a field the schema asks of the territory, and a directory that does
+// not answer.
+func TestSiteConnectionsCreateRefusesASenderTheDirectoryDoesNotOffer(t *testing.T) {
+	for name, tc := range map[string]struct {
+		values siteapi.SiteSenderValues
+		field  string
+	}{
+		"a stale mailbox": {siteapi.SiteSenderValues{"territory": "south", "mailbox": "news@example.com"}, "sender.config.values.mailbox"},
+		"no desk":         {siteapi.SiteSenderValues{"territory": "north", "mailbox": "news@example.com"}, "sender.config.values.desk"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := directoryEnv(t)
+			alice := env.SiteActor(t, fixtures.AdminAliceEmail)
+			params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := directoryForm(tc.values)
+
+			_, err := alice.SiteConnectionsCreate(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, refusal.Fields, tc.field)
+		})
 	}
-	// test writes: try a stale mailbox and configure a Connection with an offered identity.
-	_, err := create(siteapi.SiteSenderValues{"territory": "south", "mailbox": "news@example.com"})
-	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(problem.Fields), "sender.config.values.mailbox")
+}
 
-	_, err = create(siteapi.SiteSenderValues{"territory": "north", "mailbox": "news@example.com"})
-	problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(problem.Fields), "sender.config.values.desk")
+func TestSiteConnectionsCreateSaysThatTheDirectoryDidNotAnswer(t *testing.T) {
+	env := directoryEnv(t)
+	alice := env.SiteActor(t, fixtures.AdminAliceEmail)
+	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := directoryForm(siteapi.SiteSenderValues{"territory": "offline", "mailbox": "news@example.com"})
 
-	account, err := create(siteapi.SiteSenderValues{"territory": "north", "mailbox": "updates@example.com", "desk": "Visitor desk"})
-	require.NoError(t, err)
-	sender := senderOfAccount(ctx, t, actor, workspace, account.ID)
-	assert.Equal(t, "updates@example.com", sender.Config.OneOf.SiteGenericConfig.Address)
-	assert.Equal(t, []siteapi.SenderWarning{{Code: siteapi.SenderWarningCodeSettingNotFound, Property: "desk"}}, sender.Warnings)
+	_, err := alice.SiteConnectionsCreate(t.Context(), form, params)
 
-	lookup := func(territory, search, cursor string) (*siteapi.ConnectionOptionsPage, error) {
-		return actor.SiteConnectionsSenderOptions(ctx, &siteapi.ConnectionOptionsInput{
-			Channel: siteapi.IntegrationChannelEmail, Field: "mailbox",
-			Dependencies: siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"territory": territory}),
-			Search:       siteapi.NewOptString(search), PageToken: siteapi.NewOptString(cursor),
-		}, siteapi.SiteConnectionsSenderOptionsParams{WorkspaceID: workspace, ConnectionID: account.ID})
+	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
+}
+
+func TestSiteConnectionsSenderOptionsSearchesPageByPage(t *testing.T) {
+	for name, tc := range map[string]struct {
+		territory, search, page string
+		want                    []siteapi.ConnectionOption
+		next                    string
+	}{
+		"the first page":      {"north", "letters", "", []siteapi.ConnectionOption{{Value: "news@example.com", Label: "News"}}, "next"},
+		"the last page":       {"north", "letters", "next", []siteapi.ConnectionOption{{Value: "updates@example.com", Label: "Updates"}}, ""},
+		"an empty dependency": {"south", "", "", []siteapi.ConnectionOption{}, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := directoryEnv(t)
+			owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+			params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborDirectoryID)}
+			form := senderLookup(siteapi.IntegrationChannelEmail, "mailbox", siteapi.IntegrationOptionDependencies{"territory": tc.territory})
+			form.Search, form.PageToken = siteapi.NewOptString(tc.search), siteapi.NewOptString(tc.page)
+
+			page, err := owner.SiteConnectionsSenderOptions(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, page.Options)
+			assert.Equal(t, tc.next, page.NextPageToken)
+		})
 	}
-	page, err := lookup("north", "letters", "")
-	require.NoError(t, err)
-	assert.Equal(t, []siteapi.ConnectionOption{{Value: "news@example.com", Label: "News"}}, page.Options)
-	require.Equal(t, "next", page.NextPageToken)
-	page, err = lookup("north", "letters", page.NextPageToken)
-	require.NoError(t, err)
-	assert.Equal(t, []siteapi.ConnectionOption{{Value: "updates@example.com", Label: "Updates"}}, page.Options)
-	assert.Empty(t, page.NextPageToken)
+}
 
-	page, err = lookup("south", "", "")
-	require.NoError(t, err)
-	assert.Empty(t, page.Options)
-	_, err = lookup("offline", "", "")
-	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
+func TestSiteConnectionsSenderOptionsSaysThatTheDirectoryDidNotAnswer(t *testing.T) {
+	env := directoryEnv(t)
+	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteConnectionsSenderOptionsParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborDirectoryID)}
+	form := senderLookup(siteapi.IntegrationChannelEmail, "mailbox", siteapi.IntegrationOptionDependencies{"territory": "offline"})
 
-	_, err = create(siteapi.SiteSenderValues{"territory": "offline", "mailbox": "news@example.com"})
+	_, err := owner.SiteConnectionsSenderOptions(t.Context(), form, params)
+
 	testhelper.SiteRefusal(t, err, http.StatusServiceUnavailable)
-	saved := senderOfAccount(ctx, t, actor, workspace, account.ID)
-	assert.Equal(t, "updates@example.com", saved.Config.OneOf.SiteGenericConfig.Address)
 }

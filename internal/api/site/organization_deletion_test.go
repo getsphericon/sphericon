@@ -11,319 +11,294 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/invitation"
-	"github.com/getsphericon/sphericon/ent/organization"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
-	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/ent/organizationtoken"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/workspacedeletion"
 )
-
-// Bluth Group has no live Workspace: Bluth, deleted five days ago, is its only one, and Dan is its
-// only Organization Owner.
-const (
-	bluthOrganizationID = 12
-
-	blockMessage = "Settle the account first."
-	blockURL     = "https://account.example.test/settle"
-)
-
-func deleteOrganization(t *testing.T, c *siteapi.Client, id int64) error {
-	t.Helper()
-	// test writes: the deletion is the operation under test: every caller asserts its outcome
-	return c.SiteOrganizationsDelete(t.Context(), siteapi.SiteOrganizationsDeleteParams{OrganizationID: organizationID(id)})
-}
-
-func previewOrganizationDeletion(t *testing.T, c *siteapi.Client, id int64) *siteapi.SiteOrganizationDeletion {
-	t.Helper()
-	preview, err := c.SiteOrganizationsPreviewDeletion(t.Context(), siteapi.SiteOrganizationsPreviewDeletionParams{OrganizationID: organizationID(id)})
-	require.NoError(t, err)
-	return preview
-}
 
 func deletionNames(list []siteapi.SiteOrganizationDeletionWorkspace) []string {
 	return lo.Map(list, func(w siteapi.SiteOrganizationDeletionWorkspace, _ int) string { return w.Name })
 }
 
-func setBlock(t *testing.T, env *testhelper.TestEnv, id int64) error {
+// deletionBlocksOf are the deletion blocks of the Organization id, each as its key, message and link.
+func deletionBlocksOf(t *testing.T, env *testhelper.TestEnv, id int64) []string {
 	t.Helper()
-	// test writes: an Edition sets the block, core has no endpoint for it, and what it holds back is under test
-	return testhelper.Module[*organizations.Module](env).SetDeletionBlock(t.Context(), organizations.SetDeletionBlockInput{
-		OrganizationID: id, Key: "account",
-		Message: blockMessage, ActionURL: new(blockURL),
+	blocks, err := testhelper.Module[*organizations.Module](env).DeletionBlocks(t.Context(), id)
+	require.NoError(t, err)
+	return lo.Map(blocks, func(b *ent.OrganizationDeletionBlock, _ int) string {
+		return b.Key + ": " + b.Message + " " + lo.FromPtr(b.ActionURL)
 	})
 }
 
-func erase(t *testing.T, env *testhelper.TestEnv) {
-	t.Helper()
-	// test writes: the erasure job is what takes the deleted Workspaces away
-	_, err := testhelper.Module[*workspacedeletion.UseCase](env).EraseDue(t.Context())
-	require.NoError(t, err)
-}
-
-func restoreWorkspace(t *testing.T, c *siteapi.Client, id int64) error {
-	t.Helper()
-	// test writes: the restore is the operation under test: every caller asserts its outcome
-	_, err := c.SiteWorkspaceDeletionsRestore(t.Context(), siteapi.SiteWorkspaceDeletionsRestoreParams{WorkspaceID: testhelper.EID[siteapi.EntityID](id)})
-	return err
-}
-
-func TestAnOrganizationWithNoWorkspaceIsDeletedAndItsPagesAreGone(t *testing.T) {
-	env := testhelper.Setup(t)
-	dan := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail)
-	done := deleteOrganization(t, dan, bluthOrganizationID)
-	require.NoError(t, done)
-	erase(t, env)
-
-	_, readErr := dan.SiteOrganizationsGet(t.Context(), siteapi.SiteOrganizationsGetParams{OrganizationID: organizationID(bluthOrganizationID)})
-	listed := organizationsOfMe(t, dan)
-	offer := namingOffer(t, dan)
-
-	testhelper.SiteRefusal(t, readErr, http.StatusNotFound)
-	assert.Empty(t, listed)
-	assert.True(t, offer.Due, "a person left with no Membership and no role names an Organization")
-	entries := env.OrganizationAuditEntries(t, bluthOrganizationID, "organization.delete")
-	actors := lo.Map(entries, func(e *ent.OrganizationAuditEntry, _ int) string { return lo.FromPtr(e.ActorName) })
-	assert.Equal(t, []string{fixtures.DeletedWorkspaceOwnerDanName}, actors)
-	tombstone, err := env.DB.Organization.Query().Where(organization.ID(bluthOrganizationID)).Only(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, tombstone.Name)
-}
-
-func TestAnOrganizationWithALiveWorkspaceIsNotDeletedAndTheWorkspaceIsNamed(t *testing.T) {
-	env := testhelper.Setup(t)
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-
-	preview := previewOrganizationDeletion(t, nadia, fixtures.HarborOrganizationID)
-	err := deleteOrganization(t, nadia, fixtures.HarborOrganizationID)
-
-	assert.Equal(t, []string{"Harbor Bakery", "Harbor Cycles", "Harbor Dental"}, deletionNames(preview.LiveWorkspaces))
-	assert.Equal(t, []string{"Harbor Florist"}, deletionNames(preview.DeletedWorkspaces))
-	problem := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, testhelper.SiteMessage(problem), "Harbor Bakery, Harbor Cycles, Harbor Dental")
-	still := organizationsOfMe(t, nadia)
-	assert.Equal(t, []string{"Harbor Agency owner"}, still)
-}
-
-func TestADeletionBlockHoldsTheDeletionBackUntilItIsCleared(t *testing.T) {
-	env := testhelper.Setup(t)
-	dan := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail)
-	done := setBlock(t, env, bluthOrganizationID)
-	require.NoError(t, done)
-
-	preview := previewOrganizationDeletion(t, dan, bluthOrganizationID)
-	refused := deleteOrganization(t, dan, bluthOrganizationID)
-
-	shown := lo.Map(preview.Blocks, func(b siteapi.SiteOrganizationDeletionBlock, _ int) string {
-		url, _ := b.ActionURL.Get()
-		return b.Message + " " + string(url)
-	})
-	assert.Equal(t, []string{blockMessage + " " + blockURL}, shown)
-	problem := testhelper.SiteRefusal(t, refused, http.StatusConflict)
-	assert.Contains(t, testhelper.SiteMessage(problem), blockMessage)
-	assert.Contains(t, testhelper.SiteMessage(problem), blockURL)
-
-	// test writes: the setter clears its block
-	require.NoError(t, testhelper.Module[*organizations.Module](env).ClearDeletionBlock(t.Context(),
-		organizations.DeletionBlockKey{OrganizationID: bluthOrganizationID, Key: "account"}))
-
-	done2 := deleteOrganization(t, dan, bluthOrganizationID)
-	require.NoError(t, done2)
-}
-
-func TestAWorkspaceDeletedYesterdayIsNamedErasedAndNotRestored(t *testing.T) {
-	env := testhelper.Setup(t)
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	deleteWorkspace(t, jane, fixtures.GlobexID)
-
-	preview := previewOrganizationDeletion(t, jane, fixtures.GlobexOrganizationID)
-	done := deleteOrganization(t, jane, fixtures.GlobexOrganizationID)
-	require.NoError(t, done)
-	restoreErr := restoreWorkspace(t, jane, fixtures.GlobexID)
-	restorable, err := jane.SiteWorkspaceDeletionsList(t.Context())
-	require.NoError(t, err)
-	erase(t, env)
-
-	assert.Equal(t, []string{"Globex"}, deletionNames(preview.DeletedWorkspaces))
-	testhelper.SiteRefusal(t, restoreErr, http.StatusConflict)
-	assert.Empty(t, restorable)
-	ws, err := env.DB.Workspace.Get(t.Context(), fixtures.GlobexID)
-	require.NoError(t, err)
-	assert.NotNil(t, ws.ErasedAt)
-}
-
-func TestRolesInvitationsAndHoldsEndWithTheOrganization(t *testing.T) {
-	env := testhelper.Setup(t)
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-	bo := env.SiteActor(t, fixtures.HarborBillingBoEmail)
-	wes := env.SiteActor(t, fixtures.HarborWorkspaceOwnerWesEmail)
-	holdOrganization(t, env, fixtures.HarborOrganizationID, "review")
-	for _, id := range []int64{fixtures.HarborBakeryID, fixtures.HarborCyclesID, fixtures.HarborDentalID} {
-		deleteWorkspace(t, wes, id)
-	}
-
-	done := deleteOrganization(t, nadia, fixtures.HarborOrganizationID)
-	require.NoError(t, done)
-
-	ofNadia, ofBo := organizationsOfMe(t, nadia), organizationsOfMe(t, bo)
-	assert.Empty(t, ofNadia)
-	assert.Empty(t, ofBo)
-	_, linkErr := bo.SiteOrganizationsCreateAccountLinkToken(t.Context(),
-		siteapi.SiteOrganizationsCreateAccountLinkTokenParams{OrganizationID: organizationID(fixtures.HarborOrganizationID)})
-	testhelper.SiteRefusal(t, linkErr, http.StatusNotFound)
-	pending, err := env.DB.Invitation.Query().
-		Where(invitation.OrganizationID(fixtures.HarborOrganizationID), invitation.AcceptedAtIsNil()).IDs(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, pending)
-	held, err := env.DB.OrganizationHold.Query().Where(organizationhold.OrganizationID(fixtures.HarborOrganizationID)).IDs(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, held)
-
-	// An outside service can put neither a hold nor a block on what is deleted.
-	done2 := setBlock(t, env, fixtures.HarborOrganizationID)
-	require.ErrorIs(t, done2, organizations.ErrNotFound)
-	// test writes: the hold's refusal is under test
-	_, err = testhelper.Module[*holds.Holds](env).SetOnOrganization(t.Context(), holds.SetOnOrganizationInput{
-		OrganizationID: fixtures.HarborOrganizationID, Actor: staffActor,
-		Hold: holds.SetInput{Key: "late", SetBy: "service-a", Hold: holds.Input{
-			ReasonCode: "review", Message: organizationHoldMessage, ExpiresAt: time.Now().Add(time.Hour),
-		}},
-	})
-	require.ErrorIs(t, err, organizations.ErrNotFound)
-}
-
-func TestAfterTheDeletionANewWorkspaceGoesToANewOrganization(t *testing.T) {
-	env := testhelper.Setup(t)
-	dan := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail)
-	done := deleteOrganization(t, dan, bluthOrganizationID)
-	require.NoError(t, done)
-
-	offer := newWorkspaceOffer(t, dan)
-	_, intoDeleted := createIn(t, dan, siteapi.SiteCreateWorkspaceInput{Name: "Back", OrganizationID: siteapi.NewOptEntityID(organizationID(bluthOrganizationID))})
-
-	assert.True(t, offer.OrganizationNameRequired)
-	assert.Empty(t, offer.Organizations)
-	testhelper.SiteRefusal(t, intoDeleted, http.StatusNotFound)
-}
-
-func TestThePlacingStepPutsNoWorkspaceInADeletedOrganization(t *testing.T) {
-	env := testhelper.Setup(t)
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	deleteWorkspace(t, jane, fixtures.GlobexID)
-	done := deleteOrganization(t, jane, fixtures.GlobexOrganizationID)
-	require.NoError(t, done)
-	inTx(t, env, func(tx *ent.Client) error {
-		// test writes: a Workspace the release before this one makes has no Organization (ADR 0368)
-		return tx.Workspace.UpdateOneID(fixtures.GlobexID).ClearOrganizationID().Exec(t.Context())
-	})
-
-	placeWorkspaces(t, env)
-
-	placed := organizationOf(t, env, fixtures.GlobexID)
-	assert.NotEqual(t, int64(fixtures.GlobexOrganizationID), placed.ID)
-}
-
-func TestTheLastOrganizationOwnerDeletesThemselfAfterTheOrganization(t *testing.T) {
-	env := testhelper.Setup(t)
-	dan := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail)
-	in := &deleteUserInput{Email: fixtures.DeletedWorkspaceOwnerDanEmail, CurrentPassword: siteapi.NewOptString(fixtures.DeletedWorkspaceOwnerDanPassword)}
-	before := deleteUser(t, env, dan, in)
-	testhelper.SiteRefusal(t, before, http.StatusBadRequest)
-	done := deleteOrganization(t, dan, bluthOrganizationID)
-	require.NoError(t, done)
-
-	after := deleteUser(t, env, dan, in)
-
-	require.NoError(t, after)
-}
-
-func TestOnlyAnOrganizationOwnerDeletesAnOrganization(t *testing.T) {
+func TestSiteOrganizationsPreviewDeletionNamesTheWorkspacesAndTheBlocks(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	for name, want := range map[string]struct {
-		email  string
-		status int
+	for name, tc := range map[string]struct {
+		owner         string
+		organization  int64
+		live, deleted []string
+		blocks        []siteapi.SiteOrganizationDeletionBlock
 	}{
-		"a member of a Workspace": {fixtures.MemberMaryEmail, http.StatusNotFound},
-		"a Billing member of it":  {fixtures.HarborBillingBoEmail, http.StatusForbidden},
+		"live and deleted Workspaces": {
+			fixtures.HarborOrgOwnerNadiaEmail, fixtures.HarborOrganizationID,
+			[]string{"Harbor Bakery", "Harbor Cycles", "Harbor Dental"}, []string{"Harbor Florist"}, []siteapi.SiteOrganizationDeletionBlock{},
+		},
+		"a deletion block": {
+			fixtures.CinderOwnerCleoEmail, fixtures.CinderOrganizationID, []string{}, []string{},
+			[]siteapi.SiteOrganizationDeletionBlock{{
+				Message: "Settle the account first.", ActionURL: siteapi.NewNilSiteHoldActionURL("https://account.example.test/settle"),
+			}},
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			err := deleteOrganization(t, env.SiteActor(t, want.email), fixtures.HarborOrganizationID)
+			owner := env.SiteActor(t, tc.owner)
+			params := siteapi.SiteOrganizationsPreviewDeletionParams{OrganizationID: eid(tc.organization)}
 
-			testhelper.SiteRefusal(t, err, want.status)
+			preview, err := owner.SiteOrganizationsPreviewDeletion(t.Context(), params)
+
+			require.NoError(t, err)
+			live, deleted := deletionNames(preview.LiveWorkspaces), deletionNames(preview.DeletedWorkspaces)
+			assert.Equal(t, tc.live, live)
+			assert.Equal(t, tc.deleted, deleted)
+			assert.Equal(t, tc.blocks, preview.Blocks)
 		})
 	}
 }
 
-func TestOnSelfHostedTheOrganizationIsNotDeleted(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
-	dan := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail)
-
-	_, previewErr := dan.SiteOrganizationsPreviewDeletion(t.Context(), siteapi.SiteOrganizationsPreviewDeletionParams{OrganizationID: organizationID(bluthOrganizationID)})
-	err := deleteOrganization(t, dan, bluthOrganizationID)
-	me, meErr := dan.SiteUserGetMe(t.Context())
-
-	testhelper.SiteRefusal(t, previewErr, http.StatusConflict)
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	require.NoError(t, meErr)
-	deletable := lo.Map(me.Organizations, func(o siteapi.SiteUserOrganization, _ int) bool { return o.DeletionAvailable })
-	assert.Equal(t, []bool{false}, deletable)
-}
-
-// bluthToken is the secret of an Organization token of Bluth's Organization, made by dan.
-func bluthToken(t *testing.T, dan *siteapi.Client) string {
-	t.Helper()
-	// test writes: the token is made as a person makes it
-	made, err := dan.SiteOrganizationTokensCreate(t.Context(), &bluthTokenInput,
-		siteapi.SiteOrganizationTokensCreateParams{OrganizationID: organizationID(bluthOrganizationID)})
-	require.NoError(t, err)
-	return made.Token
-}
-
-// bluthTokenInput is an Organization token of Bluth's Organization that lists and creates Workspaces.
-var bluthTokenInput = siteapi.SiteCreateOrganizationTokenInput{
-	Name: "provisioning", Scopes: []siteapi.OrganizationTokenScope{siteapi.OrganizationTokenScopeWorkspacesRead, siteapi.OrganizationTokenScopeWorkspacesWrite},
-}
-
-func listByToken(t *testing.T, env *testhelper.TestEnv, secret string) error {
-	t.Helper()
-	_, err := env.ExternalWithToken(t, secret).OrganizationWorkspacesList(t.Context(), externalapi.OrganizationWorkspacesListParams{
-		OrganizationID: testhelper.EID[externalapi.EntityID](bluthOrganizationID),
-	})
-	return err
-}
-
-func TestTheTokensOfADeletedOrganizationAuthenticateNothing(t *testing.T) {
+// Marsh has one Workspace, deleted a day ago. The deletion ends its window at once, so it is due for erasure
+// and no longer restored, and ends everything the Organization gave: roles, Invitations, holds and tokens.
+func TestSiteOrganizationsDeleteEndsWhatTheOrganizationGave(t *testing.T) {
 	env := testhelper.Setup(t)
-	dan := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail)
-	secret := bluthToken(t, dan)
-	before := listByToken(t, env, secret)
-	require.NoError(t, before)
+	eda := env.SiteActor(t, fixtures.MarshOwnerEdaEmail)
+	params := siteapi.SiteOrganizationsDeleteParams{OrganizationID: eid(fixtures.MarshOrganizationID)}
 
-	done := deleteOrganization(t, dan, bluthOrganizationID)
-	require.NoError(t, done)
+	err := eda.SiteOrganizationsDelete(t.Context(), params)
 
-	after := listByToken(t, env, secret)
-	testhelper.ExternalRefusal(t, after, http.StatusUnauthorized)
-}
-
-func TestAPendingBillingInvitationEndsWithTheOrganization(t *testing.T) {
-	env := testhelper.Setup(t)
-	dan := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail)
-	// test writes: the invitation is made as a person makes it, and its end is under test
-	_, err := dan.SiteOrganizationBillingMembersCreate(t.Context(), &siteapi.SiteCreateOrganizationBillingMemberInput{Email: "accounts@example.com"},
-		siteapi.SiteOrganizationBillingMembersCreateParams{OrganizationID: organizationID(bluthOrganizationID)})
 	require.NoError(t, err)
-
-	done := deleteOrganization(t, dan, bluthOrganizationID)
-	require.NoError(t, done)
-
-	pending, err := env.DB.Invitation.Query().
-		Where(invitation.OrganizationID(bluthOrganizationID), invitation.AcceptedAtIsNil()).IDs(t.Context())
-	require.NoError(t, err)
+	tombstone := env.DB.Organization.GetX(t.Context(), fixtures.MarshOrganizationID)
+	assert.NotNil(t, tombstone.DeletedAt)
+	assert.Empty(t, tombstone.Name)
+	press := env.DB.Workspace.GetX(t.Context(), fixtures.MarshPressID)
+	erasedFrom := press.DiscardedAt.Add(testhelper.DeletionWindow)
+	due := !erasedFrom.After(time.Now())
+	assert.True(t, due)
+	holders := organizationRoleHolders(t, env, fixtures.MarshOrganizationID)
+	assert.Empty(t, holders)
+	pending := pendingInvitationsOf(t, env, fixtures.MarshOrganizationID)
 	assert.Empty(t, pending)
+	held, err := env.DB.OrganizationHold.Query().Where(organizationhold.OrganizationID(fixtures.MarshOrganizationID)).IDs(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, held)
+	tokens, err := env.Unscoped.OrganizationToken.Query().Where(organizationtoken.OrganizationID(fixtures.MarshOrganizationID)).IDs(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, tokens)
+	entries := env.OrganizationAuditEntries(t, fixtures.MarshOrganizationID, "organization.delete")
+	actors := lo.Map(entries, func(e *ent.OrganizationAuditEntry, _ int) string { return lo.FromPtr(e.ActorName) })
+	assert.Equal(t, []string{fixtures.MarshOwnerEdaName}, actors)
+}
+
+// The refusal names what is in the way.
+func TestSiteOrganizationsDeleteIsHeldBack(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	for name, tc := range map[string]struct {
+		owner        string
+		organization int64
+		says         string
+	}{
+		"by live Workspaces": {
+			fixtures.HarborOrgOwnerNadiaEmail, fixtures.HarborOrganizationID, "Harbor Bakery, Harbor Cycles, Harbor Dental",
+		},
+		"by a deletion block": {
+			fixtures.CinderOwnerCleoEmail, fixtures.CinderOrganizationID, "Settle the account first. https://account.example.test/settle",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			owner := env.SiteActor(t, tc.owner)
+			params := siteapi.SiteOrganizationsDeleteParams{OrganizationID: eid(tc.organization)}
+
+			err := owner.SiteOrganizationsDelete(t.Context(), params)
+
+			refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+			message := testhelper.SiteMessage(refused)
+			assert.Contains(t, message, tc.says)
+			kept := env.DB.Organization.GetX(t.Context(), tc.organization)
+			assert.Nil(t, kept.DeletedAt)
+		})
+	}
+}
+
+func TestSiteOrganizationsDeleteRefusesWhoIsNoOwner(t *testing.T) {
+	env := testhelper.Setup(t)
+	params := siteapi.SiteOrganizationsDeleteParams{OrganizationID: eid(fixtures.MarshOrganizationID)}
+
+	for name, tc := range map[string]struct {
+		email  string
+		status int
+	}{
+		"an Owner of another":    {fixtures.TidewaterOwnerIvyEmail, http.StatusNotFound},
+		"a Billing member of it": {fixtures.MarshBillingOtoEmail, http.StatusForbidden},
+	} {
+		t.Run(name, func(t *testing.T) {
+			actor := env.SiteActor(t, tc.email)
+
+			err := actor.SiteOrganizationsDelete(t.Context(), params)
+
+			testhelper.SiteRefusal(t, err, tc.status)
+			kept := env.DB.Organization.GetX(t.Context(), fixtures.MarshOrganizationID)
+			assert.Nil(t, kept.DeletedAt)
+		})
+	}
+}
+
+func TestOnSelfHostedSiteOrganizationsDeleteIsRefused(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
+	eda := env.SiteActor(t, fixtures.MarshOwnerEdaEmail)
+	params := siteapi.SiteOrganizationsDeleteParams{OrganizationID: eid(fixtures.MarshOrganizationID)}
+
+	err := eda.SiteOrganizationsDelete(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	kept := env.DB.Organization.GetX(t.Context(), fixtures.MarshOrganizationID)
+	assert.Nil(t, kept.DeletedAt)
+}
+
+func TestOnSelfHostedSiteOrganizationsPreviewDeletionIsRefused(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
+	eda := env.SiteActor(t, fixtures.MarshOwnerEdaEmail)
+	params := siteapi.SiteOrganizationsPreviewDeletionParams{OrganizationID: eid(fixtures.MarshOrganizationID)}
+
+	_, err := eda.SiteOrganizationsPreviewDeletion(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+}
+
+func TestSiteUserGetMeOffersTheDeletionOnSaaSAlone(t *testing.T) {
+	for mode, want := range map[config.Mode][]bool{
+		config.ModeSaaS:       {true},
+		config.ModeSelfHosted: {false},
+	} {
+		t.Run(string(mode), func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithMode(mode))
+			eda := env.SiteActor(t, fixtures.MarshOwnerEdaEmail)
+
+			me, err := eda.SiteUserGetMe(t.Context())
+
+			require.NoError(t, err)
+			deletable := lo.Map(me.Organizations, func(o siteapi.SiteUserOrganization, _ int) bool { return o.DeletionAvailable })
+			assert.Equal(t, want, deletable)
+		})
+	}
+}
+
+// The deletion of Reed ended the window of Reed Press (TestSiteOrganizationsDeleteEndsWhatTheOrganizationGave),
+// and the erase takes it as any other past its window.
+func TestEraseDueErasesTheWorkspaceOfADeletedOrganization(t *testing.T) {
+	env := testhelper.Setup(t)
+	erase := newErase(env, time.Now)
+
+	// test writes: the erase is the operation under test
+	_, err := erase.EraseDue(t.Context())
+
+	require.NoError(t, err)
+	press := env.DB.Workspace.GetX(t.Context(), fixtures.ReedPressID)
+	assert.NotNil(t, press.ErasedAt)
+	assert.Empty(t, press.Name)
+}
+
+// Uma owned Reed, which is deleted: she is left with no Membership and no role, as a new User is.
+func TestSiteFirstOrganizationGetAsksTheOwnerOfADeletedOrganizationForANewOne(t *testing.T) {
+	env := testhelper.Setup(t)
+	uma := env.SiteActor(t, fixtures.ReedFormerOwnerUmaEmail)
+
+	offer, err := uma.SiteFirstOrganizationGet(t.Context())
+
+	require.NoError(t, err)
+	assert.Equal(t, &siteapi.SiteFirstOrganizationResource{Due: true, Name: "Reed"}, offer)
+}
+
+func TestSiteNewWorkspaceGetOffersNoDeletedOrganization(t *testing.T) {
+	env := testhelper.Setup(t)
+	uma := env.SiteActor(t, fixtures.ReedFormerOwnerUmaEmail)
+
+	offer, err := uma.SiteNewWorkspaceGet(t.Context())
+
+	require.NoError(t, err)
+	assert.True(t, offer.OrganizationNameRequired)
+	assert.Empty(t, offer.Organizations)
+}
+
+func TestSiteUserDeleteMeIsOpenToTheOwnerOfADeletedOrganization(t *testing.T) {
+	env := testhelper.Setup(t)
+	uma := env.SiteActorProven(t, fixtures.ReedFormerOwnerUmaEmail)
+
+	_, err := uma.SiteUserDeleteMe(t.Context())
+
+	require.NoError(t, err)
+	exists := userExists(t, env, fixtures.ReedFormerOwnerUmaEmail)
+	assert.False(t, exists)
+}
+
+// An Edition sets the block; core has no endpoint for it.
+func TestSetDeletionBlockKeepsOneBlockOfEachKey(t *testing.T) {
+	for name, tc := range map[string]struct {
+		key  string
+		want []string
+	}{
+		"a new key": {"review", []string{
+			"account: Settle the account first. https://account.example.test/settle",
+			"review: Wait for the review. https://account.example.test/review",
+		}},
+		"the key of a block": {fixtures.OrganizationDeletionBlockCinderKey, []string{
+			"account: Wait for the review. https://account.example.test/review",
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			module := testhelper.Module[*organizations.Module](env)
+			in := organizations.SetDeletionBlockInput{
+				OrganizationID: fixtures.CinderOrganizationID, Key: tc.key,
+				Message: "Wait for the review.", ActionURL: new("https://account.example.test/review"),
+			}
+
+			// test writes: the block is the operation under test
+			err := module.SetDeletionBlock(t.Context(), in)
+
+			require.NoError(t, err)
+			blocks := deletionBlocksOf(t, env, fixtures.CinderOrganizationID)
+			assert.Equal(t, tc.want, blocks)
+		})
+	}
+}
+
+func TestSetDeletionBlockFindsNoDeletedOrganization(t *testing.T) {
+	env := testhelper.Setup(t)
+	module := testhelper.Module[*organizations.Module](env)
+	in := organizations.SetDeletionBlockInput{
+		OrganizationID: fixtures.ReedOrganizationID, Key: "account",
+		Message: "Settle the account first.",
+	}
+
+	// test writes: the block's refusal is under test
+	err := module.SetDeletionBlock(t.Context(), in)
+
+	require.ErrorIs(t, err, organizations.ErrNotFound)
+	blocks := deletionBlocksOf(t, env, fixtures.ReedOrganizationID)
+	assert.Empty(t, blocks)
+}
+
+func TestClearDeletionBlockLeavesNothingInTheWay(t *testing.T) {
+	env := testhelper.Setup(t)
+	module := testhelper.Module[*organizations.Module](env)
+	in := organizations.DeletionBlockKey{OrganizationID: fixtures.CinderOrganizationID, Key: fixtures.OrganizationDeletionBlockCinderKey}
+
+	// test writes: clearing the block is the operation under test
+	err := module.ClearDeletionBlock(t.Context(), in)
+
+	require.NoError(t, err)
+	blocks := deletionBlocksOf(t, env, fixtures.CinderOrganizationID)
+	assert.Empty(t, blocks)
 }

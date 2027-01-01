@@ -4,102 +4,143 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 func TestSiteRuleReadsItsLiveVersionAndItsDraft(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesGetParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookEditedID)}
 
-	got, err := c.SiteRulesGet(t.Context(), siteapi.SiteRulesGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleTagClickedID),
-	})
+	rule, err := rose.SiteRulesGet(t.Context(), params)
 
 	require.NoError(t, err)
-	res := got
-	assert.Equal(t, siteapi.SitePublicationDecisionPublish, res.PublicationDecision)
-	live, isLive := res.Live.Get()
-	draft, drafted := res.Draft.Get()
-	require.True(t, isLive)
-	require.True(t, drafted)
-	assert.EqualValues(t, 1, live.Number)
-	assert.Equal(t, "rule-clicked", live.Actions[0].Tag)
-	assert.EqualValues(t, 2, draft.Number)
-	assert.Equal(t, "rule-clicked-v2", draft.Actions[0].Tag)
-	draftActions := testhelper.RuleTriggerActions(t, draft.TriggerEvents)
-	assert.Equal(t, []string{"rule_click"}, draftActions)
+	require.False(t, rule.Live.Null)
+	require.False(t, rule.Draft.Null)
+	assert.Equal(t, int32(1), rule.Live.Value.Number)
+	assert.Equal(t, "buyer", rule.Live.Value.Actions[0].Tag)
+	assert.Equal(t, int32(2), rule.Draft.Value.Number)
+	assert.Equal(t, "buyer-v2", rule.Draft.Value.Actions[0].Tag)
+	drafted := testhelper.RuleTriggerActions(t, rule.Draft.Value.TriggerEvents)
+	assert.Equal(t, []string{"book_bought"}, drafted)
 }
 
-// The editor sends every field on save, the empty group for no Condition: saving a live Rule
-// unchanged makes no draft.
+// A Rule says what its Publish would do, from whether it acts and whether it has a draft.
+func TestSiteRuleReadsWhatItsPublishWouldDo(t *testing.T) {
+	for name, tc := range map[string]struct {
+		rule     int64
+		decision siteapi.SitePublicationDecision
+	}{
+		"never published":       {fixtures.RuleBookDraftID, siteapi.SitePublicationDecisionPublish},
+		"acting as published":   {fixtures.RuleBookActiveID, siteapi.SitePublicationDecisionNothingToPublish},
+		"acting, with a draft":  {fixtures.RuleBookEditedID, siteapi.SitePublicationDecisionPublish},
+		"stopped":               {fixtures.RuleBookPausedID, siteapi.SitePublicationDecisionResume},
+		"stopped, with a draft": {fixtures.RuleBookPausedEditedID, siteapi.SitePublicationDecisionPublish},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+			params := siteapi.SiteRulesGetParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(tc.rule)}
+
+			rule, err := rose.SiteRulesGet(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.decision, rule.PublicationDecision)
+		})
+	}
+}
+
+// The review the Publish is confirmed on says the same and names the revision it was made on.
+func TestSiteRulesReviewOfAStoppedRuleOffersToResumeIt(t *testing.T) {
+	env := testhelper.Setup(t)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesReviewParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookPausedID)}
+
+	review, err := rose.SiteRulesReview(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SitePublicationDecisionResume, review.PublicationDecision)
+	assert.Equal(t, siteapi.Revision(1), review.Revision)
+}
+
+func TestSiteRulesPublishResumesAStoppedRule(t *testing.T) {
+	env := testhelper.Setup(t)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesPublishParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookPausedID)}
+
+	resumed, err := rose.SiteRulesPublish(t.Context(), &siteapi.RevisionInput{Revision: 1}, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.RuleActivityStateActive, resumed.ActivityState)
+	assert.Equal(t, int32(1), resumed.Live.Value.Number)
+	assert.True(t, resumed.Draft.Null)
+	stored := storedRuleOf(t, env, fixtures.RuleBookPausedID)
+	assert.Equal(t, storedRule{fixtures.RuleBookPausedName, definitionstate.ActivityStateActive, []definitionstate.PublicationState{definitionstate.PublicationStateLive}}, stored)
+}
+
+// A Publish names the revision its review was made on: a draft saved since is not published unseen.
+func TestSiteRulesPublishRefusesARevisionTheRuleHasMovedPast(t *testing.T) {
+	env := testhelper.Setup(t)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesPublishParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookPausedEditedID)}
+
+	_, err := rose.SiteRulesPublish(t.Context(), &siteapi.RevisionInput{Revision: 1}, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	stored := storedRuleOf(t, env, fixtures.RuleBookPausedEditedID)
+	assert.Equal(t, storedRule{fixtures.RuleBookPausedEditedName, definitionstate.ActivityStateInactive, []definitionstate.PublicationState{definitionstate.PublicationStateLive, definitionstate.PublicationStateDraft}}, stored)
+}
+
+// The editor sends every field on save: saving a live Rule unchanged makes no draft.
 func TestSiteSavingALiveRuleUnchangedMakesNoDraft(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesUpdateParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookPausedID)}
+	form := fakeRuleForm(gofakeit.New(1))
+	form.Name = fixtures.RuleBookPausedName
+	form.TriggerEvents = []siteapi.RuleTriggerEventInput{ruleTrigger("book_read")}
+	form.Actions = []siteapi.SiteRuleActionEdit{actionEdit(tagAction(siteapi.RuleActionTypeRemoveTag, "cold"))}
 
-	updated, err := c.SiteRulesUpdate(t.Context(), &siteapi.SiteUpdateRuleInput{
-		Name:          "Either of two events",
-		TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "rule_multi_a", "rule_multi_b"),
-		Condition:     testhelper.ConditionInput[siteapi.RuleConditionInput](t, `{"kind":"group","combinator":"and","entries":[]}`),
-		Actions: []siteapi.SiteRuleActionEdit{
-			actionEdit(tagAction(siteapi.RuleActionTypeApplyTag, "rule-multi")),
-			actionEdit(tagAction(siteapi.RuleActionTypeRemoveTag, "vip")),
-		},
-	}, siteapi.SiteRulesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleMultiTriggerID)})
+	saved, err := rose.SiteRulesUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	res := updated
-	assert.True(t, res.Draft.Null)
+	assert.True(t, saved.Draft.Null)
+	assert.Equal(t, int32(1), saved.Live.Value.Number)
+	stored := storedRuleOf(t, env, fixtures.RuleBookPausedID)
+	assert.Equal(t, storedRule{fixtures.RuleBookPausedName, definitionstate.ActivityStateInactive, []definitionstate.PublicationState{definitionstate.PublicationStateLive}}, stored)
 }
 
-func TestSiteRevertRefusesARuleNeverPublished(t *testing.T) {
+func TestSiteRulesRevertDropsTheDraft(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesRevertParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookEditedID)}
 
-	_, err := c.SiteRulesRevert(t.Context(), siteapi.SiteRulesRevertParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), RuleID: testhelper.EID[siteapi.EntityID](fixtures.RuleInactiveID),
-	})
+	reverted, err := rose.SiteRulesRevert(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.True(t, reverted.Draft.Null)
+	assert.Equal(t, "buyer", reverted.Live.Value.Actions[0].Tag)
+	assert.Equal(t, siteapi.RuleActivityStateActive, reverted.ActivityState)
+	stored := storedRuleOf(t, env, fixtures.RuleBookEditedID)
+	assert.Equal(t, storedRule{fixtures.RuleBookEditedName, definitionstate.ActivityStateActive, []definitionstate.PublicationState{definitionstate.PublicationStateLive}}, stored)
+}
+
+func TestSiteRulesRevertRefusesARuleNeverPublished(t *testing.T) {
+	env := testhelper.Setup(t)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesRevertParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookDraftID)}
+
+	_, err := rose.SiteRulesRevert(t.Context(), params)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, "no unpublished changes to revert", testhelper.SiteMessage(refused))
-}
-
-func TestSiteRulePublicationDecisionAndReviewedRevision(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	draftID := testhelper.EID[siteapi.EntityID](fixtures.RuleInactiveID)
-	draft, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceID: workspace, RuleID: draftID})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.SitePublicationDecisionPublish, draft.PublicationDecision)
-
-	id := testhelper.EID[siteapi.EntityID](fixtures.RuleMultiTriggerID)
-	active, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceID: workspace, RuleID: id})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.SitePublicationDecisionNothingToPublish, active.PublicationDecision)
-
-	paused, err := c.SiteRulesDeactivate(ctx, siteapi.SiteRulesDeactivateParams{WorkspaceID: workspace, RuleID: id})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.SitePublicationDecisionResume, paused.PublicationDecision)
-	resumeReview := ruleReview(t, env, fixtures.RuleMultiTriggerID)
-	assert.Equal(t, siteapi.SitePublicationDecisionResume, resumeReview.PublicationDecision)
-
-	edit := ruleEdit(t, c, id)
-	edit.TriggerEvents = testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "rule_review_changed")
-	// test writes: the saved draft changes the action and makes the Resume review stale
-	changed, err := c.SiteRulesUpdate(ctx, &edit, siteapi.SiteRulesUpdateParams{WorkspaceID: workspace, RuleID: id})
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.SitePublicationDecisionPublish, changed.PublicationDecision)
-	_, err = c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: resumeReview.Revision}, siteapi.SiteRulesPublishParams{WorkspaceID: workspace, RuleID: id})
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	after, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceID: workspace, RuleID: id})
-	require.NoError(t, err)
-	assert.Equal(t, paused.ActivityState, after.ActivityState)
-	assert.Equal(t, paused.Live, after.Live)
-	assert.Equal(t, changed.Draft, after.Draft)
+	stored := storedRuleOf(t, env, fixtures.RuleBookDraftID)
+	assert.Equal(t, storedRule{fixtures.RuleBookDraftName, definitionstate.ActivityStateInactive, []definitionstate.PublicationState{definitionstate.PublicationStateDraft}}, stored)
 }

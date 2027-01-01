@@ -35,12 +35,6 @@ func optOutParams(workspaceID, contactID int64) siteapi.SiteContactOptOutsCreate
 	return siteapi.SiteContactOptOutsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), ContactID: testhelper.EID[siteapi.EntityID](contactID)}
 }
 
-// acmeChannelOf is one Channel's entry in an Acme Contact's consent read.
-func acmeChannelOf(t *testing.T, c *siteapi.Client, contactID int64, ch siteapi.ChannelStateChannel) siteapi.ChannelConsent {
-	t.Helper()
-	return siteChannelOf(t, c, siteapi.SiteContactConsentsGetParams{WorkspaceID: acme(), ContactID: testhelper.EID[siteapi.EntityID](contactID)}, ch)
-}
-
 // nextSend is the Send eligibility of the next marketing send of src to the Destination on the
 // Channel: the decision a Broadcast or an Automation step takes before it sends.
 func nextSend(t *testing.T, env *testhelper.TestEnv, ch channels.Channel, destination string, src sendingsource.Source) eligibility.Decision {

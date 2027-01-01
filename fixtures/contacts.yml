@@ -3499,6 +3499,48 @@
   workspace_id: 950015
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3700400 # fixture: ContactRuleBookAbe
+  source: manual
+  revision: 1
+  email: abe@rulebook.test
+  first_name: Abe
+  workspace_id: 3700400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700450 # fixture: ContactRuleReturnsLia
+  source: manual
+  revision: 1
+  email: lia@rulereturns.test
+  first_name: Lia
+  workspace_id: 3700450
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700451 # fixture: ContactRuleReturnsRon
+  source: manual
+  revision: 1
+  email: ron@rulereturns.test
+  first_name: Ron
+  workspace_id: 3700450
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3700300 # fixture: ContactTopicDeskNia
+  source: manual
+  revision: 1
+  email: nia@topicdesk.test
+  first_name: Nia
+  workspace_id: 3700300
+  subject_id: user:desk-nia
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# EventLog: Ann is the one known person of its log.
+- id: 3700100 # fixture: ContactEventLogAnn
+  source: manual
+  revision: 1
+  email: ann@eventlog.test
+  first_name: Ann
+  workspace_id: 3700100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
 # DomOptIn and DomDeferred: a Contact with an address and no Confirmation.
 - id: 950060 # fixture: ContactDomOptIn
   source: manual
@@ -3578,6 +3620,15 @@
   email: reader@domroute.test
   first_name: Reader
   workspace_id: 950069
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# TopicStates: Ann left two Topics.
+- id: 3700000 # fixture: ContactTopicStatesAnn
+  source: manual
+  revision: 1
+  email: ann@topicstates.test
+  first_name: Ann
+  workspace_id: 3700000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 # DomCap1: a Contact whose phone holds an SMS Confirmation.
@@ -8075,5 +8126,65 @@
   email: ann@reread.test
   first_name: Ann
   workspace_id: 4500000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201500 # fixture: ContactHaltedReader
+  source: manual
+  revision: 1
+  email: 'reader@halted.example.com'
+  workspace_id: 3201500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201700 # fixture: ContactGarbledReader
+  source: manual
+  revision: 1
+  email: 'reader@garbled.example.com'
+  workspace_id: 3201700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201800 # fixture: ContactUnnumberedReader
+  source: manual
+  revision: 1
+  email: 'reader@unnumbered.example.com'
+  workspace_id: 3201800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202001 # fixture: ContactStorefrontDan
+  source: manual
+  revision: 1
+  email: 'dan@storefront.example.com'
+  first_name: Dan
+  workspace_id: 3202000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202002 # fixture: ContactStorefrontEli
+  source: manual
+  revision: 1
+  email: 'eli@storefront.example.com'
+  first_name: Eli
+  workspace_id: 3202000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202101 # fixture: ContactForwarderDan
+  source: manual
+  revision: 1
+  email: 'dan@forwarder.example.com'
+  first_name: Dan
+  workspace_id: 3202100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202301 # fixture: ContactDealerDan
+  source: manual
+  revision: 1
+  email: 'dan@dealer.example.com'
+  first_name: Dan
+  workspace_id: 3202300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201400 # fixture: ContactSwitchedBounced
+  source: manual
+  revision: 1
+  email: 'bounced@switched.example.com'
+  workspace_id: 3201400
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

@@ -212,6 +212,40 @@
   workspace_id: 92
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# RuleBook: two of RuleBookActive, the newest of which failed for a reason the app words, and one of a deleted Rule.
+- id: 3700400 # fixture: RuleFiringRuleBookRead
+  rule_id: 3700401
+  version_id: 3700401
+  contact_id: 3700400
+  action: book_read
+  source_id: 'fixture:rule-book-firing-0'
+  results: '[{"type":"apply_tag","status":"succeeded"}]'
+  completed_at: '{{daysAgo 4}}'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 3700401 # fixture: RuleFiringRuleBookRefused
+  rule_id: 3700401
+  version_id: 3700401
+  contact_id: 3700400
+  action: book_opened
+  source_id: 'fixture:rule-book-firing-1'
+  results: '[{"type":"record_opt_out","status":"failed","detail":"sendingSource names no automation of this workspace","words":{"key":"errors.sending_source_automation_unknown"}}]'
+  completed_at: '{{daysAgo 3}}'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 3700402 # fixture: RuleFiringRuleBookDeleted
+  rule_id: 3700406
+  version_id: 3700408
+  contact_id: 3700400
+  action: book_read
+  source_id: 'fixture:rule-book-firing-2'
+  results: '[{"type":"apply_tag","status":"succeeded"}]'
+  completed_at: '{{daysAgo 5}}'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'
 # The Actions job ran: the call is Pending on its own job, the tag applied.
 - id: 7651 # fixture: RuleFiringQuahogHookPending
   rule_id: 7650

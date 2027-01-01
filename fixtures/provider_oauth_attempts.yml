@@ -6,6 +6,15 @@
   expires_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# TopicDesk: Ivy authorizes the account of ConnectionTopicDeskAuthorized again.
+- id: 3700300
+  workspace_id: 3700300
+  state_hash: '{{secretHash "topic-desk-state"}}'
+  actor_id: '3700300'
+  payload_encrypted: '{{ encrypt "{\"ProviderID\":\"fixture-topic-desk\",\"Account\":\"example-advertiser\",\"Settings\":{\"login\":\"example-advertiser\"},\"Name\":\"\",\"ConnectionID\":3700311,\"Version\":1,\"Verifier\":\"fixture-verifier\"}" }}'
+  expires_at: '{{hoursAhead 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
 - id: 900 # fixture: ProviderOAuthAttemptGlobex
   workspace_id: 2
   state_hash: expired-Globex
@@ -22,3 +31,60 @@
   expires_at: '{{daysAgo 1}}'
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+- id: 3200001 # fixture: ProviderOAuthAttemptHarborAds
+  workspace_id: 3200000
+  state_hash: '{{secretHash "harbor-ads-state"}}'
+  actor_id: '3200000'
+  payload_encrypted: '{{ encrypt "{\"ProviderID\":\"fixture-ad-platform\",\"Account\":\"example-advertiser\",\"Name\":\"New ads\",\"ConnectionID\":0,\"Version\":1,\"Verifier\":\"fixture-verifier-of-an-authorization-under-way-00000000\"}" }}'
+  expires_at: '{{daysAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200002 # fixture: ProviderOAuthAttemptHarborDatabase
+  workspace_id: 3200000
+  state_hash: '{{secretHash "harbor-database-state"}}'
+  actor_id: '3200000'
+  payload_encrypted: '{{ encrypt "{\"ProviderID\":\"fixture-oauth-database\",\"Account\":\"example-advertiser\",\"Name\":\"New database\",\"ConnectionID\":0,\"Version\":1,\"Verifier\":\"fixture-verifier-of-an-authorization-under-way-00000000\"}" }}'
+  expires_at: '{{daysAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3203001 # fixture: ProviderOAuthAttemptTradepostNew
+  workspace_id: 3203000
+  state_hash: '{{secretHash "tradepost-new-state"}}'
+  actor_id: '3203000'
+  payload_encrypted: '{{ encrypt "{\"ProviderID\":\"example-commerce\",\"Account\":\"tradepost-new.myshopify.com\",\"Settings\":{\"zone\":\"example-zone\",\"accessKey\":\"example-access-key\"},\"Name\":\"Store account\",\"ConnectionID\":0,\"Version\":1,\"Verifier\":\"\"}" }}'
+  expires_at: '{{daysAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3203002 # fixture: ProviderOAuthAttemptTradepostAgain
+  workspace_id: 3203000
+  state_hash: '{{secretHash "tradepost-again-state"}}'
+  actor_id: '3203000'
+  payload_encrypted: '{{ encrypt "{\"ProviderID\":\"example-commerce\",\"Account\":\"tradepost.myshopify.com\",\"Settings\":{\"zone\":\"example-zone\",\"accessKey\":\"example-access-key\"},\"Name\":\"Store account\",\"ConnectionID\":3203001,\"Version\":1,\"Verifier\":\"\"}" }}'
+  expires_at: '{{daysAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3203003 # fixture: ProviderOAuthAttemptTradepostRevoked
+  workspace_id: 3203000
+  state_hash: '{{secretHash "tradepost-revoked-state"}}'
+  actor_id: '3203000'
+  payload_encrypted: '{{ encrypt "{\"ProviderID\":\"example-commerce\",\"Account\":\"tradepost-revoked.myshopify.com\",\"Settings\":{\"zone\":\"example-zone\",\"accessKey\":\"example-access-key\"},\"Name\":\"Store account\",\"ConnectionID\":3203003,\"Version\":1,\"Verifier\":\"\"}" }}'
+  expires_at: '{{daysAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Harbor authorizes Tradepost's store, and one that nobody has.
+- id: 3203004 # fixture: ProviderOAuthAttemptHarborTaken
+  workspace_id: 3200000
+  state_hash: '{{secretHash "harbor-taken-state"}}'
+  actor_id: '3200000'
+  payload_encrypted: '{{ encrypt "{\"ProviderID\":\"example-commerce\",\"Account\":\"tradepost.myshopify.com\",\"Settings\":{\"zone\":\"example-zone\",\"accessKey\":\"example-access-key\"},\"Name\":\"Store account\",\"ConnectionID\":0,\"Version\":1,\"Verifier\":\"\"}" }}'
+  expires_at: '{{daysAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3203005 # fixture: ProviderOAuthAttemptHarborFree
+  workspace_id: 3200000
+  state_hash: '{{secretHash "harbor-free-state"}}'
+  actor_id: '3200000'
+  payload_encrypted: '{{ encrypt "{\"ProviderID\":\"example-commerce\",\"Account\":\"free-store.myshopify.com\",\"Settings\":{\"zone\":\"example-zone\",\"accessKey\":\"example-access-key\"},\"Name\":\"Store account\",\"ConnectionID\":0,\"Version\":1,\"Verifier\":\"\"}" }}'
+  expires_at: '{{daysAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

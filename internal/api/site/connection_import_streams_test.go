@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/providers/shopify"
 	"github.com/stretchr/testify/assert"
@@ -13,56 +14,58 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
-func TestSiteConnectionEditDuringAnImportLeavesTheStreamsAlone(t *testing.T) {
+// A Member renames the Connection and limits it while a page of its orders is being read: the run goes on to
+// its end, and the customers stream keeps the fields it was given.
+func TestSiteConnectionsUpdateDuringAnImportLeavesTheStreamsAlone(t *testing.T) {
 	clock := testhelper.NewClock(time.Now())
 	upstream := &orderImportFixture{importedAt: clock.Now().Add(-24 * time.Hour)}
 	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
-		return upstream.reply(t, req)
+		// The store's script gives a second page to one shop alone.
+		scripted := req.Clone(req.Context())
+		scripted.URL.Host = shopifyFixtureShop
+		return upstream.reply(t, scripted)
 	})})))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(accountCapabilityExecutor(t, registry, false)), testhelper.WithClock(clock.Now),
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry), testhelper.WithClock(clock.Now),
 		testhelper.WithConfig(func(cfg *config.Config) {
 			cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(shopify.ID): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
 		}))
-	ctx := t.Context()
-	owner := env.SiteActor(t, fixtures.CappedOwnerEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.CappedID)
-	// test writes: the two streams of one store account are configured and imported independently.
-	account := connectShopifyImport(t, owner, workspace, shopify.ID, shopifyFixtureShop, siteapi.OptEntityID{})
-
-	customers := streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "customers"}
-	// test writes: the customers stream takes chosen fields, which the orders stream has no notion of.
-	saved := saveStreamImport(t, owner, customers, &siteapi.SetStreamImportInput{
-		Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeManual), SyncMode: "manual",
-		Parameters: siteapi.ImportStreamParameters{}, Fields: []string{"email"},
-	})
-
-	orders := streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "orders"}
-	saveStreamImport(t, owner, orders, &siteapi.SetStreamImportInput{SyncMode: "backfill", Parameters: siteapi.ImportStreamParameters{}})
-	// The orders stream waits after its first page.
-	interrupted := runStreamImport(t, env, owner, orders)
-	require.Equal(t, siteapi.StreamImportStateRunning, interrupted.State)
-
-	// test writes: a Member renames the Connection and limits it while the next page is being read.
-	upstream.onResume = func() {
-		_, err := owner.SiteConnectionsUpdate(context.WithoutCancel(ctx), &siteapi.SiteUpdateConnectionInput{
-			Name: "Renamed store", MaxPerDay: siteapi.NewOptNilMaxPerDay(500),
-		}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: workspace, ConnectionID: account.ID})
-		assert.NoError(t, err)
-	}
-	resumed := retryStreamImport(t, env, owner, orders)
-	assert.Equal(t, siteapi.StreamImportStateComplete, resumed.State)
-	assert.EqualValues(t, 2, resumed.Progress.Processed)
-
-	edited, err := owner.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: account.ID})
+	module, storefront := testhelper.Module[*connections.Module](env), env.DB.Scoped(fixtures.StorefrontID)
+	customers, orders := streamOf(fixtures.ConnectionStorefrontImportingID, "customers"), streamOf(fixtures.ConnectionStorefrontImportingID, "orders")
+	saved, err := module.ReadStreamImport(t.Context(), storefront, customers)
 	require.NoError(t, err)
-	assert.EqualValues(t, "Renamed store", edited.Name)
-	assert.EqualValues(t, 500, edited.MaxPerDay.Value)
-	now1 := readStreamImport(t, owner, customers)
-	assert.Equal(t, saved, now1)
+	// test writes: a sequence under test, the import whose reading the edit falls into.
+	_, err = module.StartStreamImport(t.Context(), storefront, orders)
+	require.NoError(t, err)
+	env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
+	owner := env.SiteActor(t, fixtures.StorefrontOwnerEmail)
+	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.StorefrontID), ConnectionID: eid(fixtures.ConnectionStorefrontImportingID)}
+	form := fakeConnectionForm(gofakeit.New(1))
+	form.MaxPerDay = siteapi.NewOptNilMaxPerDay(500)
+
+	var edited *siteapi.ConnectionResource
+	var editErr error
+	upstream.onResume = func() {
+		edited, editErr = owner.SiteConnectionsUpdate(context.WithoutCancel(t.Context()), form, params)
+	}
+	env.RunScheduledJobs(t, connections.StreamReadArgs{})
+	env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
+
+	require.NoError(t, editErr)
+	assert.Equal(t, form.Name, edited.Name)
+	assert.Equal(t, siteapi.NewNilInt32(500), edited.MaxPerDay)
+	run, err := module.ReadStreamImport(t.Context(), storefront, orders)
+	require.NoError(t, err)
+	assert.Equal(t, importstream.Complete, run.State)
+	assert.Equal(t, int64(2), run.Progress.Processed)
+	kept, err := module.ReadStreamImport(t.Context(), storefront, customers)
+	require.NoError(t, err)
+	assert.Equal(t, saved, kept)
 }

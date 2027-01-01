@@ -5,14 +5,17 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"path"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	entsql "entgo.io/ent/dialect/sql"
 	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/integrationstest"
@@ -27,15 +30,22 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
+	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/connectioncallback"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
+	"github.com/getsphericon/sphericon/internal/vocabulary/topicstate"
 )
 
 type failStoreOrderEffects struct{ events.JobQueue }
@@ -48,64 +58,792 @@ func (q failStoreOrderEffects) InsertManyTx(ctx context.Context, tx *sql.Tx, par
 	return nil, errors.New("fixture failure after inserting the order's effects")
 }
 
-func TestShopifyOrderSubscriptionAcceptsOnePurchaseAndReportsConflict(t *testing.T) {
-	for _, mode := range []string{"embedded", "grpc"} {
-		t.Run(mode, func(t *testing.T) { exerciseStoreOrderRecoveryMode(t, mode) })
-	}
+// storeRow is a store of the fixtures.
+type storeRow struct {
+	workspace, account int64
+	owner, shop        string
+	// callback is where the store of an active subscription posts to.
+	callback string
 }
 
-func TestLiveOrderCreatesAContactWhoReceivesTransactionalEmail(t *testing.T) {
-	fixture := &orderImportFixture{}
+// callbackOf is where the fixtures have the store of the account post to.
+func callbackOf(account int64) string {
+	return "https://app.example.com/hooks/connections/omik_test_connection" + testhelper.ID(account)
+}
+
+func storefront(account int64, shop, callback string) storeRow {
+	return storeRow{fixtures.StorefrontID, account, fixtures.StorefrontOwnerEmail, shop + ".myshopify.com", callback}
+}
+
+var (
+	unsubscribedStore = storefront(fixtures.ConnectionStorefrontNewID, "storefront-new", "")
+	halfStore         = storefront(fixtures.ConnectionStorefrontHalfID, "storefront-half", callbackOf(fixtures.ConnectionStorefrontHalfID))
+	listeningStore    = storefront(fixtures.ConnectionStorefrontID, "storefront", callbackOf(fixtures.ConnectionStorefrontID))
+	pausedStore       = storefront(fixtures.ConnectionStorefrontPausedID, "storefront-paused", callbackOf(fixtures.ConnectionStorefrontPausedID))
+	forwardedStore    = storeRow{fixtures.ForwarderID, fixtures.ConnectionForwarderID, fixtures.ForwarderOwnerEmail, "forwarder.myshopify.com", callbackOf(fixtures.ConnectionForwarderID)}
+	settledStore      = storeRow{fixtures.SettledID, fixtures.ConnectionSettledID, fixtures.SettledOwnerEmail, "settled.myshopify.com", callbackOf(fixtures.ConnectionSettledID)}
+)
+
+// liveStore is a connected store whose paid orders come by its webhooks.
+type liveStore struct {
+	storeRow
+
+	env      *testhelper.TestEnv
+	clock    *testhelper.Clock
+	webhooks *testhelper.ShopifyWebhooks
+	orders   *shopifyOrders
+	// soldAt is when the orders of the store were paid.
+	soldAt time.Time
+	// changed are the orders the store lists as changed.
+	changed []string
+	// loseAnswer loses the answer to the next subscription the store creates.
+	loseAnswer bool
+}
+
+// newLiveStore runs the app and the service of the store.
+func newLiveStore(t *testing.T, mode string, row storeRow) *liveStore {
+	t.Helper()
+	s := &liveStore{
+		webhooks: &testhelper.ShopifyWebhooks{}, orders: &shopifyOrders{}, storeRow: row,
+		// Sold and listed at whole seconds, as the store writes its times.
+		clock: testhelper.NewClock(time.Now().Truncate(time.Second)),
+	}
+	s.soldAt = s.clock.Now()
 	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
-		return fixture.reply(t, req)
+		return s.reply(t, req)
 	})})))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry),
+	var executor providerexec.Executor = registry
+	if mode == "grpc" {
+		executor = integrationstest.Remote(t, registry)
+	}
+	s.env = testhelper.Setup(t, testhelper.WithProviderExecutor(executor), testhelper.WithClock(s.clock.Now),
 		testhelper.WithConfig(func(cfg *config.Config) {
 			cfg.AppURL = origin.HTTPS("app.example.com")
 			cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
 		}))
-	ctx := t.Context()
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := acme()
-	account := authorizeOrderSubscription(t, owner, workspace)
-	// test writes: subscribe to the delivery that will introduce the new purchaser.
-	subscription, err := owner.SiteConnectionsPutTopicSubscription(ctx,
-		&siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}},
-		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: account.ID, TopicID: "orders"})
-	require.NoError(t, err)
-	require.Equal(t, siteapi.TopicSubscriptionStateActive, subscription.State)
-	callback, err := url.Parse(fixture.webhooks.URI)
-	require.NoError(t, err)
-	require.NotEmpty(t, callback.Path)
-
-	const email = "new-purchaser@example.com"
-	occurredAt := time.Now().UTC().Format(time.RFC3339)
-	// test writes: replay the live purchase for a new Contact through the signed callback.
-	for range 2 {
-		status := fixture.orders.post(t, env, callback.Path, "48", shopifyFixtureShop, "19.00", occurredAt, email, true)
-		require.Equal(t, http.StatusOK, status)
-		env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{})
+	for _, topic := range lo.Ternary(row.callback == "", nil, []string{"ORDERS_PAID", "ORDERS_UPDATED"}) {
+		handled, err := s.webhooks.Reply(httptest.NewRecorder(), "webhookSubscriptionCreate",
+			map[string]any{"topic": topic, "subscription": map[string]any{"uri": row.callback}})
+		require.NoError(t, err)
+		require.True(t, handled)
 	}
-	preview, err := owner.SiteSegmentsPreview(ctx, &siteapi.SitePreviewSegmentInput{
+	return s
+}
+
+func (s *liveStore) reply(t *testing.T, req *http.Request) (*http.Response, error) {
+	t.Helper()
+	response := httptest.NewRecorder()
+	if req.URL.Path == "/admin/oauth/access_token" {
+		_, err := response.WriteString(`{"access_token":"fixture-access","refresh_token":"fixture-refresh","expires_in":3600,"refresh_token_expires_in":7200,"scope":"read_orders,read_customers"}`)
+		return response.Result(), err
+	}
+	var operation struct {
+		Query     string         `json:"query"`
+		Variables map[string]any `json:"variables"`
+	}
+	if err := json.NewDecoder(req.Body).Decode(&operation); err != nil {
+		return nil, err
+	}
+	assert.Equal(t, "fixture-access", req.Header.Get("X-Shopify-Access-Token"))
+	switch {
+	case strings.Contains(operation.Query, "query Order("):
+		id, _ := operation.Variables["id"].(string)
+		err := s.orders.reply(response, id)
+		return response.Result(), err
+	case strings.Contains(operation.Query, "currentAppInstallation"):
+		return storeAccessScopeResponse(response)
+	case strings.Contains(operation.Query, "query Orders"):
+		// The reconciliation reads every subscribed store of the Instance.
+		assert.Contains(t, operation.Variables["filter"], "updated_at:>='")
+		assert.Contains(t, operation.Variables["filter"], "updated_at:<'")
+		listed := lo.Ternary(req.URL.Host == s.shop, strings.Join(s.changed, ","), "")
+		_, err := response.WriteString(`{"data":{"orders":{"nodes":[` + listed + `],"pageInfo":{"hasNextPage":false}}}}`)
+		return response.Result(), err
+	}
+	handled, err := s.webhooks.Reply(response, operation.Query, operation.Variables)
+	assert.True(t, handled, "unexpected call %s", operation.Query)
+	if s.loseAnswer && strings.Contains(operation.Query, "webhookSubscriptionCreate") {
+		s.loseAnswer = false
+		return nil, errors.New("provider response lost after creating the subscription")
+	}
+	return response.Result(), err
+}
+
+func (s *liveStore) scope() *ent.Scoped { return s.env.DB.Scoped(s.workspace) }
+
+// byOwner is the Workspace as its owner acts in it.
+func (s *liveStore) byOwner() *ent.Scoped {
+	owner := s.workspace // the owner of a Workspace of these tests has its key
+	return s.env.Bus.Act(s.scope(), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(owner)})
+}
+
+func (s *liveStore) deliveries() *businesseventdeliveries.Module {
+	return testhelper.Module[*businesseventdeliveries.Module](s.env)
+}
+
+// release ends the store's subscription.
+func (s *liveStore) release(t *testing.T) {
+	t.Helper()
+	// test writes: a sequence under test, the subscription that ends after its store was heard.
+	_, err := testhelper.Module[*connections.Module](s.env).SetTopicSubscription(t.Context(), s.scope(), s.account,
+		connections.TopicSubscriptionChange{TopicID: "orders", Active: false, Parameters: map[string]string{}, Origin: origin.HTTPS("app.example.com")})
+	require.NoError(t, err)
+}
+
+// path is where the store posts to.
+func (s *liveStore) path(t *testing.T) string {
+	t.Helper()
+	address, err := url.Parse(s.callback)
+	require.NoError(t, err)
+	return address.Path
+}
+
+// listed is a paid order as the store lists it among the changed ones.
+func (s *liveStore) listed(id, total, email string) string {
+	at := s.soldAt.UTC().Format(time.RFC3339)
+	return shopifyOrderNode(id, at, at, email, total)
+}
+
+// sells has the store sell the order in the currency and tell of it, which leaves a delivery to process. Another
+// total is another change of the order, and another delivery.
+func (s *liveStore) sells(t *testing.T, id, total, currency, email string) {
+	t.Helper()
+	amount, err := time.ParseDuration(strings.TrimSuffix(total, ".00") + "s")
+	require.NoError(t, err)
+	at, updatedAt := s.soldAt.UTC().Format(time.RFC3339), s.soldAt.UTC().Add(amount).Format(time.RFC3339)
+	s.orders.mu.Lock()
+	s.orders.nodes = lo.Assign(s.orders.nodes, map[string]string{
+		"gid://shopify/Order/" + id: strings.ReplaceAll(shopifyOrderNode(id, at, updatedAt, email, total), "USD", currency),
+	})
+	s.orders.mu.Unlock()
+	request := integrationstest.ShopifyPaidOrder(t.Context(), s.path(t), shopifyFixtureSecret, s.shop, id, updatedAt)
+	body, err := io.ReadAll(request.Body)
+	require.NoError(t, err)
+	// test writes: a sequence under test, what the store tells of its orders.
+	_, err = testhelper.Module[*connectioncallback.UseCase](s.env).Receive(t.Context(), inboundfacts.Callback{
+		Key: path.Base(s.path(t)), URL: s.callback, Method: request.Method, Header: request.Header, Body: body,
+	})
+	require.NoError(t, err)
+}
+
+func (s *liveStore) work(t *testing.T) {
+	t.Helper()
+	s.env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+}
+
+// applied is a purchase the store told of and the app recorded.
+func (s *liveStore) applied(t *testing.T, id string) {
+	t.Helper()
+	s.sells(t, id, "19.00", "USD", fixtures.ContactStorefrontDanEmail)
+	s.work(t)
+}
+
+// conflicting is a report of an applied order in another currency: an order keeps the currency it was paid in,
+// so a Member settles it. An order is read when its delivery is processed, so the first is processed before.
+func (s *liveStore) conflicting(t *testing.T, id string) {
+	t.Helper()
+	s.applied(t, id)
+	s.sells(t, id, "50.00", "EUR", fixtures.ContactStorefrontDanEmail)
+	s.work(t)
+}
+
+// failed is a purchase whose processing failed every time. It returns the delivery's key.
+func (s *liveStore) failed(t *testing.T, id string) int64 {
+	t.Helper()
+	s.sells(t, id, "10.00", "USD", fixtures.ContactStorefrontDanEmail)
+	exhaustDeliveryProcessing(t, s.env)
+	return s.kept(t)[0].ID
+}
+
+// kept are the store's deliveries, newest first.
+func (s *liveStore) kept(t *testing.T) []*ent.BusinessEventDelivery {
+	t.Helper()
+	rows, err := s.scope().BusinessEventDelivery().Query().Where(businesseventdelivery.ConnectionID(s.account)).
+		Order(businesseventdelivery.ByID(entsql.OrderDesc())).All(t.Context())
+	require.NoError(t, err)
+	return rows
+}
+
+// states are the processing states of the store's deliveries, newest first.
+func (s *liveStore) states(t *testing.T) []businesseventprocessing.State {
+	t.Helper()
+	return lo.Map(s.kept(t), func(row *ent.BusinessEventDelivery, _ int) businesseventprocessing.State { return row.ProcessingState })
+}
+
+func (s *liveStore) weekParams() siteapi.SiteAnalyticsRevenueParams {
+	return siteapi.SiteAnalyticsRevenueParams{WorkspaceID: eid(s.workspace), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)}
+}
+
+func (s *liveStore) enrollmentParams() siteapi.SiteEnrollmentsListParams {
+	return siteapi.SiteEnrollmentsListParams{WorkspaceID: eid(s.workspace), AutomationID: eid(fixtures.AutomationStorefrontPurchasesID)}
+}
+
+func enrolledContacts(page *siteapi.SiteEnrollmentsListOK) []siteapi.EntityID {
+	return lo.Map(page.Items, func(item siteapi.EnrollmentResource, _ int) siteapi.EntityID { return item.ContactID })
+}
+
+func TestSiteConnectionsPutTopicSubscriptionOfAStore(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			s := newLiveStore(t, mode, unsubscribedStore)
+			owner := s.env.SiteActor(t, s.owner)
+			params := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: eid(s.workspace), ConnectionID: eid(s.account), TopicID: "orders"}
+			form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}}
+
+			subscription, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.TopicSubscriptionStateActive, subscription.State)
+			assert.NotEmpty(t, s.webhooks.URI)
+			stored := storedTopic(t, s.env, s.account, "orders")
+			assert.Equal(t, topicstate.Active, stored.SubscriptionState)
+			assert.True(t, stored.Active)
+			assert.True(t, stored.DesiredActive)
+		})
+	}
+}
+
+// The store creates the subscription, but the answer is lost before the Connection can confirm it.
+func TestSiteConnectionsPutTopicSubscriptionWhoseAnswerIsLost(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			s := newLiveStore(t, mode, unsubscribedStore)
+			s.loseAnswer = true
+			owner := s.env.SiteActor(t, s.owner)
+			params := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: eid(s.workspace), ConnectionID: eid(s.account), TopicID: "orders"}
+			form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}}
+
+			subscription, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.TopicSubscriptionStateFailed, subscription.State)
+			assert.True(t, subscription.DesiredActive)
+			assert.False(t, subscription.Active)
+			stored := storedTopic(t, s.env, s.account, "orders")
+			assert.Equal(t, topicstate.Failed, stored.SubscriptionState)
+			assert.False(t, stored.Active)
+			assert.True(t, stored.DesiredActive)
+		})
+	}
+}
+
+func TestSiteConnectionsPutTopicSubscriptionCompletesALostOne(t *testing.T) {
+	s := newLiveStore(t, "embedded", halfStore)
+	owner := s.env.SiteActor(t, s.owner)
+	params := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: eid(s.workspace), ConnectionID: eid(s.account), TopicID: "orders"}
+	form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}}
+
+	subscription, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.TopicSubscriptionStateActive, subscription.State)
+	stored := storedTopic(t, s.env, s.account, "orders")
+	assert.Equal(t, topicstate.Active, stored.SubscriptionState)
+	assert.True(t, stored.Active)
+	assert.True(t, stored.DesiredActive)
+}
+
+// Releasing removes the store's subscription.
+func TestSiteConnectionsPutTopicSubscriptionReleasesTheStore(t *testing.T) {
+	s := newLiveStore(t, "embedded", listeningStore)
+	owner := s.env.SiteActor(t, s.owner)
+	params := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: eid(s.workspace), ConnectionID: eid(s.account), TopicID: "orders"}
+	form := &siteapi.SiteTopicSubscriptionChange{Parameters: siteapi.ConnectionSettings{}}
+
+	subscription, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.TopicSubscriptionStateInactive, subscription.State)
+	assert.Empty(t, s.webhooks.URI)
+	kept := s.env.Unscoped.ConnectionTopicSubscription.Query().Where(connectiontopicsubscription.ConnectionID(s.account)).AllX(t.Context())
+	assert.Empty(t, kept)
+}
+
+func TestSiteConnectionsPutTopicSubscriptionRefusesAnotherWorkspacesStore(t *testing.T) {
+	s := newLiveStore(t, "embedded", unsubscribedStore)
+	jane := s.env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: eid(fixtures.GlobexID), ConnectionID: eid(s.account), TopicID: "orders"}
+	form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}}
+
+	_, err := jane.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	assert.Empty(t, s.webhooks.URI)
+}
+
+// A subscription blocks the deletion of its Connection until it is released, also one that was not confirmed.
+func TestSiteConnectionsDependenciesNameTheSubscription(t *testing.T) {
+	for name, tc := range map[string]struct {
+		store   storeRow
+		held    bool
+		blocked siteapi.NilConnectionDeleteBlocker
+	}{
+		"not confirmed": {halfStore, true, siteapi.NewNilConnectionDeleteBlocker(siteapi.ConnectionDeleteBlockerTopicSubscriptions)},
+		"none":          {unsubscribedStore, false, siteapi.NilConnectionDeleteBlocker{Null: true}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newLiveStore(t, "embedded", tc.store)
+			owner := s.env.SiteActor(t, s.owner)
+			params := siteapi.SiteConnectionsDependenciesParams{WorkspaceID: eid(s.workspace), ConnectionID: eid(s.account)}
+
+			dependencies, err := owner.SiteConnectionsDependencies(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.held, dependencies.TopicSubscriptions)
+			assert.Equal(t, tc.blocked, dependencies.DeleteBlockedBy)
+			assert.Empty(t, dependencies.Senders)
+		})
+	}
+}
+
+func TestSiteConnectionsDeleteRefusesAStoreWithAnUnconfirmedSubscription(t *testing.T) {
+	s := newLiveStore(t, "embedded", halfStore)
+	owner := s.env.SiteActor(t, s.owner)
+	params := siteapi.SiteConnectionsDeleteParams{WorkspaceID: eid(s.workspace), ConnectionID: eid(s.account)}
+
+	err := owner.SiteConnectionsDelete(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	kept := s.env.Unscoped.Connection.GetX(t.Context(), s.account)
+	assert.Empty(t, kept.DiscardedAt)
+}
+
+// The store's webhook is taken when it is signed and names the store, and kept once however often it comes.
+func TestAStoresWebhook(t *testing.T) {
+	pending := []businesseventprocessing.State{businesseventprocessing.Pending}
+	for name, tc := range map[string]struct {
+		told      int
+		shop      string
+		authentic bool
+		status    int
+		kept      []businesseventprocessing.State
+	}{
+		"signed":            {0, listeningStore.shop, true, http.StatusOK, pending},
+		"a redelivery":      {1, listeningStore.shop, true, http.StatusOK, pending},
+		"signed by another": {0, listeningStore.shop, false, http.StatusForbidden, []businesseventprocessing.State{}},
+		"of another store":  {0, "other.myshopify.com", true, http.StatusForbidden, []businesseventprocessing.State{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newLiveStore(t, "embedded", listeningStore)
+			for range tc.told {
+				s.sells(t, "42", "19.00", "USD", fixtures.ContactStorefrontDanEmail)
+			}
+
+			status := s.orders.post(t, s.env, s.path(t), "42", tc.shop, "19.00", s.soldAt.UTC().Format(time.RFC3339), fixtures.ContactStorefrontDanEmail, tc.authentic)
+
+			assert.Equal(t, tc.status, status)
+			kept := s.states(t)
+			assert.Equal(t, tc.kept, kept)
+		})
+	}
+}
+
+// Releasing the subscription closes its callback.
+func TestAStoresWebhookIsRefusedAfterTheRelease(t *testing.T) {
+	s := newLiveStore(t, "embedded", listeningStore)
+	s.release(t)
+
+	status := s.orders.post(t, s.env, s.path(t), "42", s.shop, "19.00", s.soldAt.UTC().Format(time.RFC3339), fixtures.ContactStorefrontDanEmail, true)
+
+	assert.Equal(t, http.StatusNotFound, status)
+}
+
+// conflictedPurchase is a purchase told twice and then once more in another currency.
+func conflictedPurchase(t *testing.T, s *liveStore) {
+	t.Helper()
+	s.sells(t, "42", "19.00", "USD", fixtures.ContactStorefrontDanEmail)
+	s.conflicting(t, "42")
+}
+
+func TestAStoresPurchaseIsOneOrder(t *testing.T) {
+	for name, tc := range map[string]struct {
+		mode    string
+		store   storeRow
+		prepare func(t *testing.T, s *liveStore)
+		total   siteapi.MoneyAmount
+		orders  int32
+	}{
+		"told twice and in conflict": {"embedded", listeningStore, conflictedPurchase, "19.00", 1},
+		"from the remote executor":   {"grpc", listeningStore, conflictedPurchase, "19.00", 1},
+		// An interruption after the effect jobs were inserted rolls the fact and the jobs back.
+		"not of a delivery that failed": {"embedded", listeningStore, func(t *testing.T, s *liveStore) { t.Helper(); s.failed(t, "45"); s.work(t) }, "0", 0},
+		"of a delivery retried": {"embedded", listeningStore, func(t *testing.T, s *liveStore) {
+			t.Helper()
+			failed := s.failed(t, "45")
+			// test writes: a sequence under test, the retry of a purchase whose processing failed.
+			_, err := s.deliveries().RetryDelivery(t.Context(), s.byOwner(), failed)
+			require.NoError(t, err)
+			s.work(t)
+			s.env.RetryJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
+			s.work(t)
+		}, "10.00", 1},
+		"not of a delivery discarded": {"embedded", listeningStore, func(t *testing.T, s *liveStore) {
+			t.Helper()
+			failed := s.failed(t, "46")
+			// test writes: a sequence under test, a purchase whose processing failed is dropped.
+			err := s.deliveries().DiscardEvent(t.Context(), s.byOwner(), failed)
+			require.NoError(t, err)
+			s.work(t)
+		}, "0", 0},
+		// An authoritative forwarded feed leaves the store's direct purchases out.
+		"not beside an authoritative forwarded feed":  {"embedded", forwardedStore, func(t *testing.T, s *liveStore) { t.Helper(); s.applied(t, "43") }, "0", 0},
+		"of a purchase reconciled before its webhook": {"embedded", listeningStore, reconciledPurchase, "27.00", 2},
+		"reconciled by the remote executor":           {"grpc", listeningStore, reconciledPurchase, "27.00", 2},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newLiveStore(t, tc.mode, tc.store)
+			tc.prepare(t, s)
+			owner := s.env.SiteActor(t, s.owner)
+
+			revenue, err := owner.SiteAnalyticsRevenue(t.Context(), s.weekParams())
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.total, revenue.Current.Total)
+			assert.Equal(t, tc.orders, revenue.Current.Orders)
+		})
+	}
+}
+
+// reconciledPurchase is a recorded purchase, and a recent one that the reconciliation finds before its webhook.
+func reconciledPurchase(t *testing.T, s *liveStore) {
+	t.Helper()
+	s.applied(t, "42")
+	first := s.listed("42", "19.00", fixtures.ContactStorefrontDanEmail)
+	s.clock.Advance(time.Hour + time.Minute)
+	s.soldAt = s.clock.Now()
+	s.changed = []string{first, s.listed("44", "8.00", fixtures.ContactStorefrontDanEmail)}
+	s.clock.Advance(5 * time.Minute)
+	s.env.ReconcileStreams(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
+	s.sells(t, "44", "8.00", "USD", fixtures.ContactStorefrontDanEmail)
+	s.work(t)
+}
+
+func TestAStoresPurchaseEnrollsItsBuyerOnce(t *testing.T) {
+	dan := eid(fixtures.ContactStorefrontDanID)
+	for name, tc := range map[string]struct {
+		prepare  func(t *testing.T, s *liveStore)
+		enrolled []siteapi.EntityID
+	}{
+		"told twice and in conflict":                 {conflictedPurchase, []siteapi.EntityID{dan}},
+		"each purchase, reconciled and by a webhook": {reconciledPurchase, []siteapi.EntityID{dan, dan}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newLiveStore(t, "embedded", listeningStore)
+			tc.prepare(t, s)
+			owner := s.env.SiteActor(t, s.owner)
+
+			enrollments, err := owner.SiteEnrollmentsList(t.Context(), s.enrollmentParams())
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.enrolled, enrolledContacts(enrollments))
+		})
+	}
+}
+
+// The history names no person and no secret.
+func TestSiteConnectionsListBusinessEventDeliveriesOfAStore(t *testing.T) {
+	s := newLiveStore(t, "embedded", listeningStore)
+	s.conflicting(t, "42")
+	capture := &bodyCapture{}
+	owner := s.env.SiteActorVia(t, s.owner, capture.options()...)
+	params := siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: eid(s.workspace), ConnectionID: eid(s.account)}
+
+	history, err := owner.SiteConnectionsListBusinessEventDeliveries(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomeConflict, siteapi.BusinessEventDeliveryOutcomeApplied}, deliveryOutcomes(history))
+	assert.Equal(t, "notification_reference", history.Items[0].Kind)
+	assert.False(t, history.Items[0].AcknowledgedAt.IsSet())
+	assert.Equal(t, int32(2), history.TotalItems, "the total is counted for this Connection")
+	assert.NotContains(t, capture.bodies[0], fixtures.ContactStorefrontDanEmail)
+	assert.NotContains(t, capture.bodies[0], shopifyFixtureSecret)
+}
+
+func TestSiteConnectionsListBusinessEventDeliveriesRefusesAnotherWorkspacesStore(t *testing.T) {
+	env := testhelper.Setup(t)
+	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: eid(fixtures.GlobexID), ConnectionID: eid(fixtures.ConnectionAcmeShopifyID)}
+
+	_, err := jane.SiteConnectionsListBusinessEventDeliveries(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+// settlement is an operation of a Member that settles a delivery.
+type settlement func(ctx context.Context, c *siteapi.Client, workspace, delivery siteapi.EntityID) error
+
+func acknowledgeDelivery(ctx context.Context, c *siteapi.Client, workspace, delivery siteapi.EntityID) error {
+	// test writes: the settlement every caller checks is the operation under test.
+	return c.SiteConnectionsAcknowledgeBusinessEventDelivery(ctx, siteapi.SiteConnectionsAcknowledgeBusinessEventDeliveryParams{WorkspaceID: workspace, BusinessEventDeliveryID: delivery})
+}
+
+func discardDelivery(ctx context.Context, c *siteapi.Client, workspace, delivery siteapi.EntityID) error {
+	// test writes: the settlement every caller checks is the operation under test.
+	return c.SiteConnectionsDiscardBusinessEventDelivery(ctx, siteapi.SiteConnectionsDiscardBusinessEventDeliveryParams{WorkspaceID: workspace, BusinessEventDeliveryID: delivery})
+}
+
+func TestSettlingADeliveryIsForWhoManagesTheIntegrationsOfItsWorkspace(t *testing.T) {
+	for name, settle := range map[string]settlement{"acknowledge": acknowledgeDelivery, "discard": discardDelivery} {
+		for who, tc := range map[string]struct {
+			actor     string
+			workspace int64
+			status    int
+		}{
+			"another Workspace":               {fixtures.OwnerJaneEmail, fixtures.GlobexID, http.StatusNotFound},
+			"a Member without the Permission": {fixtures.MemberMaryEmail, fixtures.AcmeID, http.StatusForbidden},
+		} {
+			t.Run(name+" by "+who, func(t *testing.T) {
+				env := testhelper.Setup(t)
+				actor := env.SiteActor(t, tc.actor)
+
+				err := settle(t.Context(), actor, eid(tc.workspace), eid(fixtures.BusinessEventDeliveryAcmeFailedID))
+
+				testhelper.SiteRefusal(t, err, tc.status)
+			})
+		}
+	}
+}
+
+func TestSiteConnectionsAcknowledgeBusinessEventDelivery(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.SettledOwnerEmail)
+	params := siteapi.SiteConnectionsAcknowledgeBusinessEventDeliveryParams{WorkspaceID: eid(fixtures.SettledID), BusinessEventDeliveryID: eid(fixtures.BusinessEventDeliverySettledConflictID)}
+
+	err := owner.SiteConnectionsAcknowledgeBusinessEventDelivery(t.Context(), params)
+
+	require.NoError(t, err)
+	row := env.Unscoped.BusinessEventDelivery.GetX(t.Context(), fixtures.BusinessEventDeliverySettledConflictID)
+	assert.NotEmpty(t, row.ConflictAcknowledgedAt)
+	assert.NotEmpty(t, row.SettledAt)
+	assert.Equal(t, new(int64(fixtures.SettledOwnerID)), row.ConflictAcknowledgedBy)
+	audited := auditedDeliveries(t, env)
+	assert.Equal(t, []auditaction.Action{auditaction.ConnectionBusinessEventDeliveryAcknowledge}, audited)
+}
+
+func TestSiteConnectionsDiscardBusinessEventDelivery(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.SettledOwnerEmail)
+	params := siteapi.SiteConnectionsDiscardBusinessEventDeliveryParams{WorkspaceID: eid(fixtures.SettledID), BusinessEventDeliveryID: eid(fixtures.BusinessEventDeliverySettledFailedID)}
+
+	err := owner.SiteConnectionsDiscardBusinessEventDelivery(t.Context(), params)
+
+	require.NoError(t, err)
+	row := env.Unscoped.BusinessEventDelivery.GetX(t.Context(), fixtures.BusinessEventDeliverySettledFailedID)
+	assert.Equal(t, businesseventprocessing.Discarded, row.ProcessingState)
+	assert.NotEmpty(t, row.SettledAt)
+	audited := auditedDeliveries(t, env)
+	assert.Equal(t, []auditaction.Action{auditaction.ConnectionBusinessEventDeliveryDiscard}, audited)
+}
+
+// A settled delivery is settled once: a second request changes nothing of it, neither when nor by whom.
+func TestSettlingADeliveryAgainChangesNothing(t *testing.T) {
+	for name, tc := range map[string]struct {
+		settle   settlement
+		delivery int64
+	}{
+		"acknowledge": {acknowledgeDelivery, fixtures.BusinessEventDeliverySettledOldAcknowledgedID},
+		"discard":     {discardDelivery, fixtures.BusinessEventDeliverySettledOldDiscardedID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			before := env.Unscoped.BusinessEventDelivery.GetX(t.Context(), tc.delivery)
+			owner := env.SiteActor(t, fixtures.SettledOwnerEmail)
+
+			err := tc.settle(t.Context(), owner, eid(fixtures.SettledID), eid(tc.delivery))
+
+			require.NoError(t, err)
+			after := env.Unscoped.BusinessEventDelivery.GetX(t.Context(), tc.delivery)
+			assert.Equal(t, before.String(), after.String())
+			audited := auditedDeliveries(t, env)
+			assert.Empty(t, audited)
+		})
+	}
+}
+
+// auditedDeliveries are what the Audit log says of the settlements of the settled store's deliveries.
+func auditedDeliveries(t *testing.T, env *testhelper.TestEnv) []auditaction.Action {
+	t.Helper()
+	entries := env.AuditEntries(t, fixtures.SettledID, auditaction.ConnectionBusinessEventDeliveryAcknowledge,
+		auditaction.ConnectionBusinessEventDeliveryRetry, auditaction.ConnectionBusinessEventDeliveryDiscard)
+	return lo.Map(entries, func(entry *events.AuditEntry, _ int) auditaction.Action { return entry.Action })
+}
+
+func TestSiteConnectionsRetryBusinessEventDelivery(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.SettledOwnerEmail)
+	params := siteapi.SiteConnectionsRetryBusinessEventDeliveryParams{WorkspaceID: eid(fixtures.SettledID), BusinessEventDeliveryID: eid(fixtures.BusinessEventDeliverySettledFailedID)}
+
+	err := owner.SiteConnectionsRetryBusinessEventDelivery(t.Context(), params)
+
+	require.NoError(t, err)
+	row := env.Unscoped.BusinessEventDelivery.GetX(t.Context(), fixtures.BusinessEventDeliverySettledFailedID)
+	assert.Equal(t, businesseventprocessing.Pending, row.ProcessingState)
+	assert.Equal(t, []businesseventprocessing.Operation{{Kind: businesseventprocessing.Order, Outcome: businesseventprocessing.OperationPending}}, row.Operations)
+	audited := auditedDeliveries(t, env)
+	assert.Equal(t, []auditaction.Action{auditaction.ConnectionBusinessEventDeliveryRetry}, audited)
+}
+
+// Only a failed delivery is retried: one that waits has its retry, and a settled one is never recorded anew.
+func TestSiteConnectionsRetryBusinessEventDeliveryRefusesOneThatIsNotFailed(t *testing.T) {
+	for name, delivery := range map[string]int64{
+		"waiting for its retry": fixtures.BusinessEventDeliverySettledWaitingID,
+		"already recorded":      fixtures.BusinessEventDeliverySettledAppliedID,
+		"dropped by a Member":   fixtures.BusinessEventDeliverySettledOldDiscardedID,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			before := env.Unscoped.BusinessEventDelivery.GetX(t.Context(), delivery)
+			owner := env.SiteActor(t, fixtures.SettledOwnerEmail)
+			params := siteapi.SiteConnectionsRetryBusinessEventDeliveryParams{WorkspaceID: eid(fixtures.SettledID), BusinessEventDeliveryID: eid(delivery)}
+
+			err := owner.SiteConnectionsRetryBusinessEventDelivery(t.Context(), params)
+
+			testhelper.SiteRefusal(t, err, http.StatusConflict)
+			after := env.Unscoped.BusinessEventDelivery.GetX(t.Context(), delivery)
+			assert.Equal(t, before.String(), after.String())
+			assert.Equal(t, before.Operations, after.Operations)
+		})
+	}
+}
+
+// after runs the daily sweep once the time has passed.
+func (s *liveStore) after(t *testing.T, passed time.Duration) {
+	t.Helper()
+	s.clock.Advance(passed)
+	s.env.EnqueueJob(t, jobs.PruneBusinessEventDeliveriesArgs{})
+	s.env.PerformEnqueuedJobs(t, jobs.PruneBusinessEventDeliveriesArgs{})
+}
+
+// A store with a Conflict nobody acknowledged and a failed delivery needs attention, before and after the sweep
+// ends what is settled, and its last activity stays that of its last delivery.
+func TestSiteDataSourcesListSaysThatAStoreNeedsAttention(t *testing.T) {
+	for name, sweeps := range map[string]int{"with every delivery": 0, "after the sweep": 1} {
+		t.Run(name, func(t *testing.T) {
+			s := newLiveStore(t, "embedded", settledStore)
+			for range sweeps {
+				s.after(t, 0)
+			}
+			last := s.env.Unscoped.BusinessEventDelivery.GetX(t.Context(), fixtures.BusinessEventDeliverySettledWaitingID).CreatedAt
+			owner := s.env.SiteActor(t, s.owner)
+			params := siteapi.SiteDataSourcesListParams{WorkspaceID: eid(s.workspace)}
+
+			sources, err := owner.SiteDataSourcesList(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, int32(1), shopifySource(sources).AttentionCount)
+			assert.WithinDuration(t, last, time.Time(shopifySource(sources).LastActivityAt.Value), time.Millisecond)
+		})
+	}
+}
+
+// shopifySource is the row of the Shopify stores.
+func shopifySource(sources []siteapi.SiteDataSourceSummary) siteapi.SiteDataSourceSummary {
+	row, _ := lo.Find(sources, func(row siteapi.SiteDataSourceSummary) bool { return row.ProviderID == "shopify" })
+	return row
+}
+
+// Settled deliveries go 30 days after they settled, however late they were written again. A failed one, one that
+// waits and a Conflict nobody acknowledged stay for as long as it takes (ADR 0324).
+func TestSettledDeliveriesEndAfterThirtyDays(t *testing.T) {
+	kept := []siteapi.EntityID{
+		eid(fixtures.BusinessEventDeliverySettledWaitingID), eid(fixtures.BusinessEventDeliverySettledFailedID), eid(fixtures.BusinessEventDeliverySettledConflictID),
+	}
+	settled := []siteapi.EntityID{
+		eid(fixtures.BusinessEventDeliverySettledOldDiscardedID), eid(fixtures.BusinessEventDeliverySettledOldAcknowledgedID),
+		eid(fixtures.BusinessEventDeliverySettledOldAppliedID),
+	}
+	recent := eid(fixtures.BusinessEventDeliverySettledAppliedID)
+	for name, tc := range map[string]struct {
+		sweeps int
+		passed time.Duration
+		want   []siteapi.EntityID
+	}{
+		"before the sweep":            {0, 0, slices.Concat(kept, settled, []siteapi.EntityID{recent})},
+		"after it":                    {1, 0, slices.Concat(kept, []siteapi.EntityID{recent})},
+		"after the sweep in two days": {1, 48 * time.Hour, kept},
+	} {
+		t.Run(name, func(t *testing.T) {
+			s := newLiveStore(t, "embedded", settledStore)
+			for range tc.sweeps {
+				s.after(t, tc.passed)
+			}
+			owner := s.env.SiteActor(t, s.owner)
+			params := siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: eid(s.workspace), ConnectionID: eid(s.account)}
+
+			history, err := owner.SiteConnectionsListBusinessEventDeliveries(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, lo.Map(history.Items, func(item siteapi.BusinessEventDelivery, _ int) siteapi.EntityID { return item.ID }))
+		})
+	}
+}
+
+func TestSiteConnectionsListBusinessEventDeliveriesShowsWhoAcknowledged(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.SettledOwnerEmail)
+	params := siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: eid(fixtures.SettledID), ConnectionID: eid(fixtures.ConnectionSettledID)}
+
+	history, err := owner.SiteConnectionsListBusinessEventDeliveries(t.Context(), params)
+
+	require.NoError(t, err)
+	acknowledged := lo.FilterSliceToMap(history.Items, func(item siteapi.BusinessEventDelivery) (siteapi.EntityID, siteapi.OptEntityID, bool) {
+		return item.ID, item.AcknowledgedBy, item.AcknowledgedAt.IsSet()
+	})
+	assert.Equal(t, map[siteapi.EntityID]siteapi.OptEntityID{
+		eid(fixtures.BusinessEventDeliverySettledOldAcknowledgedID): siteapi.NewOptEntityID(eid(fixtures.SettledOwnerID)),
+	}, acknowledged)
+}
+
+// newPurchaser is an address no Contact of the Workspace has until the store reports its purchase.
+const newPurchaser = "new-purchaser@example.com"
+
+// newPurchase is a purchase of a person the Workspace does not know, told twice.
+func newPurchase(t *testing.T) *liveStore {
+	t.Helper()
+	s := newLiveStore(t, "embedded", listeningStore)
+	for range 2 {
+		s.sells(t, "48", "19.00", "USD", newPurchaser)
+		s.env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{})
+	}
+	return s
+}
+
+// The purchase makes one Contact, whom no marketing email reaches.
+func TestLiveOrderCreatesAContactWithoutMarketingEmail(t *testing.T) {
+	s := newPurchase(t)
+	owner := s.env.SiteActor(t, s.owner)
+	params := siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(s.workspace)}
+	form := &siteapi.SitePreviewSegmentInput{
 		Condition: siteapi.NewOptSegmentConditionInput(testhelper.ConditionInput[siteapi.SegmentConditionInput](t,
 			`{"kind":"group","combinator":"and","entries":[{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"new-purchaser@example.com"}}]}`)),
 		Channel: siteapi.NewOptBroadcastChannel(siteapi.BroadcastChannelEmail),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	assert.EqualValues(t, 1, preview.Count)
-	require.True(t, preview.Recipients.Set)
-	assert.Zero(t, preview.Recipients.Value)
-	assert.Empty(t, env.CustomerMail.Messages())
+	}
 
-	// test writes: a receipt to the purchaser is eligible in Transactional mode.
-	_, err = env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(ctx, &externalapi.SendTransactionalEmailInput{
-		TemplateID:  testhelper.EID[externalapi.EntityID](fixtures.TemplateReviewHostsID),
-		Destination: email,
-		Variables:   externalapi.NewOptJSONObject(externalapi.JSONObject{"name": jx.Raw(`"Ada"`), "code": jx.Raw(`1`)}),
-	}, externalapi.EmailsSendParams{})
+	preview, err := owner.SiteSegmentsPreview(t.Context(), form, params)
+
 	require.NoError(t, err)
-	assert.Equal(t, []string{email}, testhelper.MailRecipients(env.CustomerMail.Messages()))
+	assert.Equal(t, int32(1), preview.Count)
+	assert.True(t, preview.Recipients.Set)
+	assert.Equal(t, int32(0), preview.Recipients.Value)
+	customerMail := s.env.CustomerMail.Messages()
+	assert.Empty(t, customerMail)
+}
+
+func TestLiveOrderCreatesAContactWhoReceivesTransactionalEmail(t *testing.T) {
+	s := newPurchase(t)
+	api := s.env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.StorefrontSendTokenPrefix, fixtures.StorefrontSendTokenSecret))
+	form := &externalapi.SendTransactionalEmailInput{
+		TemplateID: testhelper.EID[externalapi.EntityID](fixtures.TemplateStorefrontReceiptID), Destination: newPurchaser,
+		Variables: externalapi.NewOptJSONObject(externalapi.JSONObject{"name": jx.Raw(`"Ada"`)}),
+	}
+
+	// test writes: the send is the operation under test.
+	_, err := api.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
+
+	require.NoError(t, err)
+	recipients := testhelper.MailRecipients(s.env.CustomerMail.Messages())
+	assert.Equal(t, []string{newPurchaser}, recipients)
 }
 
 func authorizeOrderSubscription(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) *siteapi.ConnectionResource {
@@ -126,246 +864,30 @@ func authorizeOrderSubscription(t *testing.T, owner *siteapi.Client, workspace s
 	return row
 }
 
+// exerciseStoreOrderRecovery settles a delivery in each way a Member can, and returns the actions the Audit log has
+// of it for the test that lists every explicit Audit action.
 func exerciseStoreOrderRecovery(t *testing.T) []auditaction.Action {
 	t.Helper()
-	return exerciseStoreOrderRecoveryMode(t, "embedded")
-}
-
-func exerciseStoreOrderRecoveryMode(t *testing.T, mode string) []auditaction.Action {
-	t.Helper()
-	webhooks := &testhelper.ShopifyWebhooks{}
-	interruptRegistration := true
-	clock := testhelper.NewClock(time.Now())
-	var occurredAt, reconciliationPurchaseAt string
-	orders := &shopifyOrders{}
-	registry := integrationexecutor.NewRegistry()
-	require.NoError(t, registry.Register(shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
-		response := httptest.NewRecorder()
-		if req.URL.Path == "/admin/oauth/access_token" {
-			_, writeErr := response.WriteString(`{"access_token":"fixture-access","refresh_token":"fixture-refresh","expires_in":3600,"refresh_token_expires_in":7200,"scope":"read_orders,read_customers"}`)
-			assert.NoError(t, writeErr)
-			return response.Result(), nil
-		}
-		var operation struct {
-			Query     string         `json:"query"`
-			Variables map[string]any `json:"variables"`
-		}
-		assert.NoError(t, json.NewDecoder(req.Body).Decode(&operation))
-		assert.Equal(t, "fixture-access", req.Header.Get("X-Shopify-Access-Token"))
-		switch {
-		case strings.Contains(operation.Query, "query Order("):
-			id, _ := operation.Variables["id"].(string)
-			assert.NoError(t, orders.reply(response, id))
-		case strings.Contains(operation.Query, "currentAppInstallation"):
-			return storeAccessScopeResponse(response)
-		case strings.Contains(operation.Query, "query Orders"):
-			assert.Contains(t, operation.Variables["filter"], "updated_at:>=")
-			_, _ = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[%s,%s],"pageInfo":{"hasNextPage":false}}}}`,
-				shopifyOrderNode("42", occurredAt, occurredAt, fixtures.ContactCappedDanEmail, "19.00"),
-				shopifyOrderNode("44", reconciliationPurchaseAt, reconciliationPurchaseAt, fixtures.ContactCappedDanEmail, "8.00"))
-		default:
-			handled, replyErr := webhooks.Reply(response, operation.Query, operation.Variables)
-			assert.True(t, handled, "unexpected call %s", operation.Query)
-			assert.NoError(t, replyErr)
-			if interruptRegistration && strings.Contains(operation.Query, "webhookSubscriptionCreate") {
-				interruptRegistration = false
-				return nil, errors.New("provider response lost after creating the subscription")
-			}
-		}
-		return response.Result(), nil
-	})})))
-	var executor providerexec.Executor = registry
-	if mode == "grpc" {
-		executor = integrationstest.Remote(t, registry)
-	}
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor), testhelper.WithClock(clock.Now),
-		testhelper.WithConfig(func(cfg *config.Config) {
-			cfg.AppURL = origin.HTTPS("app.example.com")
-			cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
-		}))
-	owner := env.SiteActor(t, fixtures.CappedOwnerEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.CappedID)
-	ctx := t.Context()
-
-	row := authorizeOrderSubscription(t, owner, workspace)
-	params := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: row.ID, TopicID: "orders"}
-	activate := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}}
-	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	// test writes: a Connection in another Workspace cannot subscribe to order deliveries.
-	_, err := jane.SiteConnectionsPutTopicSubscription(ctx, activate,
-		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: row.ID, TopicID: "orders"})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	// test writes: Shopify creates the subscription but the response is lost before the Connection can confirm it.
-	failed, err := owner.SiteConnectionsPutTopicSubscription(ctx, activate, params)
+	s := newLiveStore(t, "embedded", settledStore)
+	// test writes: a sequence under test, every settlement whose Audit entry the caller lists.
+	require.NoError(t, s.deliveries().AcknowledgeConflict(t.Context(), s.byOwner(), fixtures.BusinessEventDeliverySettledConflictID))
+	// test writes: as above.
+	_, err := s.deliveries().RetryDelivery(t.Context(), s.byOwner(), fixtures.BusinessEventDeliverySettledFailedID)
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.TopicSubscriptionStateFailed, failed.State)
-	assert.True(t, failed.DesiredActive)
-	assert.False(t, failed.Active)
-	dependencyParams := siteapi.SiteConnectionsDependenciesParams{WorkspaceID: workspace, ConnectionID: row.ID}
-	require.NotEmpty(t, webhooks.URI)
-	assertPendingSubscription(t, owner, dependencyParams)
-	// test writes: retry the activation and all test requests below drive its financial acceptance.
-	subscription, err := owner.SiteConnectionsPutTopicSubscription(ctx, activate, params)
-	require.NoError(t, err)
-	require.Equal(t, siteapi.TopicSubscriptionStateActive, subscription.State)
-	callback, err := url.Parse(webhooks.URI)
-	require.NoError(t, err)
-	require.NotEmpty(t, callback.Path)
-
-	occurredAt = clock.Now().UTC().Format(time.RFC3339)
-	post := func(orderID, shop, total string, authentic bool) int {
-		t.Helper()
-		at := occurredAt
-		if orderID == "44" {
-			at = reconciliationPurchaseAt
-		}
-		// test writes: attempt delivery of the signed purchase.
-		return orders.post(t, env, callback.Path, orderID, shop, total, at, fixtures.ContactCappedDanEmail, authentic)
-	}
-	assert.Equal(t, http.StatusForbidden, post("42", shopifyFixtureShop, "19.00", false))
-	assert.Equal(t, http.StatusForbidden, post("42", "other.myshopify.com", "19.00", true))
-	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "19.00", true))
-	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "19.00", true))
-	// An order is read when its delivery is processed, so the first is processed before the order changes.
-	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
-	// An order keeps the currency it was paid in: a report in another one is a Conflict a Member settles.
-	orders.currency = "EUR"
-	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "50.00", true))
-	orders.currency = ""
-	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	enrolled := shopifyEnrollments(t, owner, workspace)
-	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.ContactCappedDanID)}, enrolled)
-	got := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.EqualValues(t, "19.00", got.Current.Total)
-	assert.EqualValues(t, 1, got.Current.Orders)
-
-	historyParams := siteapi.SiteConnectionsListBusinessEventDeliveriesParams{WorkspaceID: workspace, ConnectionID: row.ID}
-	assertStoreOrderHistory(t, owner, jane, historyParams)
-	acknowledgeStoreOrderConflict(t, owner, jane, member, historyParams)
-
-	// test writes: an interruption after inserting effect jobs must roll the fact and jobs back.
-	assert.Equal(t, http.StatusOK, post("45", shopifyFixtureShop, "10.00", true))
-	exerciseStoreOrderReplay(t, env, owner, historyParams)
-
-	// test writes: a delivery that fails again is discarded, and the order it carried is never applied.
-	assert.Equal(t, http.StatusOK, post("46", shopifyFixtureShop, "7.00", true))
-	assertFailedStoreOrderDiscarded(t, env, owner, jane, member, historyParams)
-
-	// test writes: reconciliation records a recent purchase before its webhook can be processed.
-	clock.Advance(time.Hour + time.Minute)
-	reconciliationPurchaseAt = clock.Now().UTC().Format(time.RFC3339)
-	clock.Advance(5 * time.Minute)
-	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "19.00", true))
-	env.ReconcileStreams(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	assert.Equal(t, http.StatusOK, post("44", shopifyFixtureShop, "8.00", true))
-	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	got = revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.EqualValues(t, "37.00", got.Current.Total)
-	assert.EqualValues(t, 3, got.Current.Orders)
-	afterRecovery := shopifyEnrollments(t, owner, workspace)
-	assert.Equal(t, append(enrolled, enrolled...), afterRecovery)
-
-	assertSettledStoreOrdersEndAfterThirtyDays(t, env, owner, clock, orders, post, historyParams)
-
-	assertAuthoritativeForwardedFeed(t, env, owner, workspace, post)
-
-	// test writes: releasing removes the provider subscription and closes its callback.
-	subscription, err = owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{Parameters: siteapi.ConnectionSettings{}}, params)
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.TopicSubscriptionStateInactive, subscription.State)
-	assert.Empty(t, webhooks.URI)
-	dependencies, err := owner.SiteConnectionsDependencies(ctx, dependencyParams)
-	require.NoError(t, err)
-	assert.False(t, dependencies.TopicSubscriptions)
-	assert.Equal(t, http.StatusNotFound, post("42", shopifyFixtureShop, "19.00", true))
-	return assertStoreOrderRetryAudit(t, env)
-}
-
-// assertStoreOrderRetryAudit asserts the Audit entries of the recovery of Business event deliveries, each
-// written once, and returns their actions for the test that lists every explicit Audit action.
-func assertStoreOrderRetryAudit(t *testing.T, env *testhelper.TestEnv) []auditaction.Action {
-	t.Helper()
-	recovery := []auditaction.Action{auditaction.ConnectionBusinessEventDeliveryAcknowledge, auditaction.ConnectionBusinessEventDeliveryRetry, auditaction.ConnectionBusinessEventDeliveryDiscard}
-	written := lo.Map(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(entry *events.AuditEntry, _ int) auditaction.Action { return entry.Action })
-	actions := lo.Intersect(written, recovery)
-	assert.ElementsMatch(t, recovery, actions)
-	return actions
-}
-
-func assertStoreOrderHistory(t *testing.T, owner, other *siteapi.Client, historyParams siteapi.SiteConnectionsListBusinessEventDeliveriesParams) {
-	t.Helper()
-	ctx := t.Context()
-	history, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx, historyParams)
-	require.NoError(t, err)
-	require.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomeConflict, siteapi.BusinessEventDeliveryOutcomeApplied}, deliveryOutcomes(history))
-	assert.Equal(t, "notification_reference", history.Items[0].Kind)
-	assert.Equal(t, int32(2), history.TotalItems, "the total is counted for this Connection")
-	assert.Equal(t, int32(1), history.TotalPages)
-	firstParams := historyParams
-	firstParams.PageSize = siteapi.NewOptInt32(1)
-	first, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx, firstParams)
-	require.NoError(t, err)
-	assert.Equal(t, []siteapi.EntityID{history.Items[0].ID}, businessEventDeliveryIDs(first), "newest first")
-	assert.Equal(t, int32(2), first.TotalItems)
-	assert.Equal(t, int32(2), first.TotalPages)
-	olderParams := firstParams
-	olderParams.Page = siteapi.NewOptInt32(2)
-	older, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx, olderParams)
-	require.NoError(t, err)
-	assert.Equal(t, []siteapi.EntityID{history.Items[1].ID}, businessEventDeliveryIDs(older))
-	assert.Equal(t, int32(2), older.TotalItems)
-	pastParams := firstParams
-	pastParams.Page = siteapi.NewOptInt32(3)
-	past, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx, pastParams)
-	require.NoError(t, err)
-	assert.Empty(t, past.Items, "a page past the end is empty")
-	assert.Equal(t, int32(2), past.TotalItems, "and carries the total")
-	_, err = other.SiteConnectionsListBusinessEventDeliveries(ctx, siteapi.SiteConnectionsListBusinessEventDeliveriesParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), ConnectionID: historyParams.ConnectionID,
-	})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	encoded, err := json.Marshal(history)
-	require.NoError(t, err)
-	assert.NotContains(t, string(encoded), fixtures.ContactCappedDanEmail)
-	assert.NotContains(t, string(encoded), shopifyFixtureSecret)
-}
-
-func businessEventDeliveryIDs(history *siteapi.SiteConnectionsListBusinessEventDeliveriesOK) []siteapi.EntityID {
-	return lo.Map(history.Items, func(item siteapi.BusinessEventDelivery, _ int) siteapi.EntityID { return item.ID })
+	failed := s.failed(t, "46")
+	// test writes: as above.
+	require.NoError(t, s.deliveries().DiscardEvent(t.Context(), s.byOwner(), failed))
+	written := auditedDeliveries(t, s.env)
+	require.ElementsMatch(t, []auditaction.Action{
+		auditaction.ConnectionBusinessEventDeliveryAcknowledge, auditaction.ConnectionBusinessEventDeliveryRetry, auditaction.ConnectionBusinessEventDeliveryDiscard,
+	}, written)
+	return written
 }
 
 func deliveryOutcomes(history *siteapi.SiteConnectionsListBusinessEventDeliveriesOK) []siteapi.BusinessEventDeliveryOutcome {
 	return lo.Map(history.Items, func(item siteapi.BusinessEventDelivery, _ int) siteapi.BusinessEventDeliveryOutcome {
 		return item.Outcome
 	})
-}
-
-func exerciseStoreOrderReplay(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client, historyParams siteapi.SiteConnectionsListBusinessEventDeliveriesParams) {
-	t.Helper()
-	ctx := t.Context()
-	exhaustDeliveryProcessing(t, env)
-	history, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx, historyParams)
-	require.NoError(t, err)
-	require.Equal(t, []siteapi.BusinessEventDeliveryOutcome{
-		siteapi.BusinessEventDeliveryOutcomeFailed, siteapi.BusinessEventDeliveryOutcomeConflict, siteapi.BusinessEventDeliveryOutcomeApplied,
-	}, deliveryOutcomes(history))
-	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	got := revenueOf(t, owner, historyParams.WorkspaceID, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.EqualValues(t, "19.00", got.Current.Total)
-
-	retry := siteapi.SiteConnectionsRetryBusinessEventDeliveryParams{WorkspaceID: historyParams.WorkspaceID, BusinessEventDeliveryID: history.Items[0].ID}
-	// test writes: a retry requeues the failed delivery.
-	require.NoError(t, owner.SiteConnectionsRetryBusinessEventDelivery(ctx, retry))
-	// test writes: the same request while the delivery is pending is refused, so only one retry is queued.
-	testhelper.SiteRefusal(t, owner.SiteConnectionsRetryBusinessEventDelivery(ctx, retry), http.StatusConflict)
-	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	// test writes: retrying a delivery that is not failed is refused and leaves the accepted fact alone.
-	testhelper.SiteRefusal(t, owner.SiteConnectionsRetryBusinessEventDelivery(ctx, retry), http.StatusConflict)
-	env.RetryJobs(t, jobs.ProcessBusinessEventDeliveryArgs{})
-	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	got = revenueOf(t, owner, historyParams.WorkspaceID, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.EqualValues(t, "29.00", got.Current.Total)
 }
 
 // exhaustDeliveryProcessing fails every attempt to process the queued deliveries, so each ends Failed.
@@ -382,111 +904,6 @@ func exhaustDeliveryProcessing(t *testing.T, env *testhelper.TestEnv) {
 	env.Bus.UseJobs(queue)
 }
 
-func assertFailedStoreOrderDiscarded(t *testing.T, env *testhelper.TestEnv, owner, other, member *siteapi.Client, historyParams siteapi.SiteConnectionsListBusinessEventDeliveriesParams) {
-	t.Helper()
-	exhaustDeliveryProcessing(t, env)
-	assertShopifyAttention(t, owner, historyParams.WorkspaceID, 1, "a failed delivery needs attention")
-	discardFailedStoreOrder(t, env, owner, other, member, historyParams)
-	assertShopifyAttention(t, owner, historyParams.WorkspaceID, 0, "a discarded delivery no longer does")
-	got := revenueOf(t, owner, historyParams.WorkspaceID, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.EqualValues(t, "29.00", got.Current.Total)
-}
-
-// assertShopifyAttention asserts how many Shopify stores the Data sources page says need attention.
-func assertShopifyAttention(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID, want int32, msg string) {
-	t.Helper()
-	row := shopifyDataSource(t, owner, workspace)
-	assert.Equal(t, want, row.AttentionCount, msg)
-}
-
-// shopifyDataSource is the row the Data sources page shows for the Shopify stores.
-func shopifyDataSource(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) siteapi.SiteDataSourceSummary {
-	t.Helper()
-	rows, err := owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	row, found := lo.Find(rows, func(row siteapi.SiteDataSourceSummary) bool { return row.ProviderID == "shopify" })
-	require.True(t, found, "Shopify missing from Data sources")
-	return row
-}
-
-func acknowledgeStoreOrderConflict(t *testing.T, owner, other, member *siteapi.Client, historyParams siteapi.SiteConnectionsListBusinessEventDeliveriesParams) {
-	t.Helper()
-	ctx := t.Context()
-	assertShopifyAttention(t, owner, historyParams.WorkspaceID, 1, "an unacknowledged Conflict needs attention")
-	history, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx, historyParams)
-	require.NoError(t, err)
-	conflict, found := lo.Find(history.Items, func(item siteapi.BusinessEventDelivery) bool {
-		return item.Outcome == siteapi.BusinessEventDeliveryOutcomeConflict
-	})
-	require.True(t, found)
-	assert.False(t, conflict.AcknowledgedAt.IsSet())
-	params := siteapi.SiteConnectionsAcknowledgeBusinessEventDeliveryParams{WorkspaceID: historyParams.WorkspaceID, BusinessEventDeliveryID: conflict.ID}
-	// test writes: a member of another Workspace cannot settle this store's deliveries.
-	testhelper.SiteRefusal(t, other.SiteConnectionsAcknowledgeBusinessEventDelivery(ctx, siteapi.SiteConnectionsAcknowledgeBusinessEventDeliveryParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BusinessEventDeliveryID: params.BusinessEventDeliveryID,
-	}), http.StatusNotFound)
-	// test writes: a member without the right to manage Integrations cannot acknowledge a Conflict.
-	testhelper.SiteRefusal(t, member.SiteConnectionsAcknowledgeBusinessEventDelivery(ctx, siteapi.SiteConnectionsAcknowledgeBusinessEventDeliveryParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BusinessEventDeliveryID: params.BusinessEventDeliveryID,
-	}), http.StatusForbidden)
-	// test writes: acknowledging twice keeps one acknowledgement.
-	require.NoError(t, owner.SiteConnectionsAcknowledgeBusinessEventDelivery(ctx, params))
-	// test writes: the second acknowledgement of the same Conflict changes nothing.
-	require.NoError(t, owner.SiteConnectionsAcknowledgeBusinessEventDelivery(ctx, params))
-	history, err = owner.SiteConnectionsListBusinessEventDeliveries(ctx, historyParams)
-	require.NoError(t, err)
-	assert.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomeConflict, siteapi.BusinessEventDeliveryOutcomeApplied}, deliveryOutcomes(history))
-	assert.True(t, history.Items[0].AcknowledgedAt.IsSet())
-	assert.Equal(t, siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.CappedOwnerID)), history.Items[0].AcknowledgedBy, "the Conflict records who acknowledged it")
-	assertShopifyAttention(t, owner, historyParams.WorkspaceID, 0, "an acknowledged Conflict no longer does")
-}
-
-func discardFailedStoreOrder(t *testing.T, env *testhelper.TestEnv, owner, other, member *siteapi.Client, historyParams siteapi.SiteConnectionsListBusinessEventDeliveriesParams) {
-	t.Helper()
-	ctx := t.Context()
-	history, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx, historyParams)
-	require.NoError(t, err)
-	require.Equal(t, siteapi.BusinessEventDeliveryOutcomeFailed, history.Items[0].Outcome)
-	params := siteapi.SiteConnectionsDiscardBusinessEventDeliveryParams{WorkspaceID: historyParams.WorkspaceID, BusinessEventDeliveryID: history.Items[0].ID}
-	// test writes: a member of another Workspace cannot discard this store's deliveries.
-	testhelper.SiteRefusal(t, other.SiteConnectionsDiscardBusinessEventDelivery(ctx, siteapi.SiteConnectionsDiscardBusinessEventDeliveryParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BusinessEventDeliveryID: params.BusinessEventDeliveryID,
-	}), http.StatusNotFound)
-	// test writes: a member without the right to manage Integrations cannot discard a delivery.
-	testhelper.SiteRefusal(t, member.SiteConnectionsDiscardBusinessEventDelivery(ctx, siteapi.SiteConnectionsDiscardBusinessEventDeliveryParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GlobexID), BusinessEventDeliveryID: params.BusinessEventDeliveryID,
-	}), http.StatusForbidden)
-	// test writes: discarding twice settles it once.
-	require.NoError(t, owner.SiteConnectionsDiscardBusinessEventDelivery(ctx, params))
-	// test writes: the second discard of the same delivery changes nothing.
-	require.NoError(t, owner.SiteConnectionsDiscardBusinessEventDelivery(ctx, params))
-	history, err = owner.SiteConnectionsListBusinessEventDeliveries(ctx, historyParams)
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.BusinessEventDeliveryOutcomeDiscarded, history.Items[0].Outcome)
-	// test writes: a discarded delivery cannot be retried back into an Order.
-	testhelper.SiteRefusal(t, owner.SiteConnectionsRetryBusinessEventDelivery(ctx, siteapi.SiteConnectionsRetryBusinessEventDeliveryParams(params)), http.StatusConflict)
-	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	history, err = owner.SiteConnectionsListBusinessEventDeliveries(ctx, historyParams)
-	require.NoError(t, err)
-	assert.Equal(t, siteapi.BusinessEventDeliveryOutcomeDiscarded, history.Items[0].Outcome)
-	actions := lo.Map(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(entry *events.AuditEntry, _ int) auditaction.Action { return entry.Action })
-	assert.Equal(t, 1, lo.Count(actions, auditaction.ConnectionBusinessEventDeliveryAcknowledge), "the acknowledgement is audited once")
-	assert.Equal(t, 1, lo.Count(actions, auditaction.ConnectionBusinessEventDeliveryDiscard), "the discard is audited once")
-}
-
-func assertPendingSubscription(t *testing.T, owner *siteapi.Client, dependencyParams siteapi.SiteConnectionsDependenciesParams) {
-	t.Helper()
-	ctx := t.Context()
-	dependencies, err := owner.SiteConnectionsDependencies(ctx, dependencyParams)
-	require.NoError(t, err)
-	assert.True(t, dependencies.TopicSubscriptions)
-	assert.Equal(t, siteapi.NewNilConnectionDeleteBlocker(siteapi.ConnectionDeleteBlockerTopicSubscriptions), dependencies.DeleteBlockedBy)
-	assert.Empty(t, dependencies.Senders)
-	deleteParams := siteapi.SiteConnectionsDeleteParams(dependencyParams)
-	// test writes: an incomplete registration must block deletion until released.
-	testhelper.SiteRefusal(t, owner.SiteConnectionsDelete(ctx, deleteParams), http.StatusConflict)
-}
-
 func shopifyEnrollments(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) []siteapi.EntityID {
 	t.Helper()
 	enrollments, err := owner.SiteEnrollmentsList(t.Context(), siteapi.SiteEnrollmentsListParams{
@@ -494,95 +911,4 @@ func shopifyEnrollments(t *testing.T, owner *siteapi.Client, workspace siteapi.E
 	})
 	require.NoError(t, err)
 	return lo.Map(enrollments.Items, func(item siteapi.EnrollmentResource, _ int) siteapi.EntityID { return item.ContactID })
-}
-
-// assertSettledStoreOrdersEndAfterThirtyDays asserts the daily sweep (ADR 0324): applied, discarded and acknowledged
-// deliveries go 30 days after they settled, a younger one, a failed one and an unacknowledged Conflict stay, and the
-// Data sources page keeps its failed state and last delivery.
-func assertSettledStoreOrdersEndAfterThirtyDays(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client, clock *testhelper.Clock,
-	orders *shopifyOrders, post func(orderID, shop, total string, authentic bool) int, historyParams siteapi.SiteConnectionsListBusinessEventDeliveriesParams) {
-	t.Helper()
-	ctx := t.Context()
-	// test writes: a second Conflict and a delivery that fails stay unsettled for as long as it takes.
-	orders.currency = "EUR"
-	assert.Equal(t, http.StatusOK, post("42", shopifyFixtureShop, "60.00", true))
-	orders.currency = ""
-	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	assert.Equal(t, http.StatusOK, post("47", shopifyFixtureShop, "3.00", true))
-	exhaustDeliveryProcessing(t, env)
-	assertShopifyAttention(t, owner, historyParams.WorkspaceID, 1, "a failed delivery and an unacknowledged Conflict")
-
-	history, err := owner.SiteConnectionsListBusinessEventDeliveries(ctx, historyParams)
-	require.NoError(t, err)
-	kept := lo.Map(history.Items, func(item siteapi.BusinessEventDelivery, _ int) siteapi.EntityID { return item.ID })
-	require.Equal(t, siteapi.BusinessEventDeliveryOutcomeFailed, history.Items[0].Outcome)
-	require.Equal(t, siteapi.BusinessEventDeliveryOutcomeConflict, history.Items[1].Outcome)
-	before := shopifyLastDelivery(t, owner, historyParams.WorkspaceID)
-	sweep := func() {
-		env.EnqueueJob(t, jobs.PruneBusinessEventDeliveriesArgs{})
-		env.PerformEnqueuedJobs(t, jobs.PruneBusinessEventDeliveriesArgs{})
-	}
-	// The outcome each delivery shows says whether it settled; the row records when.
-	settledByOutcome := map[int64]bool{}
-	for i := range history.Items {
-		item := &history.Items[i]
-		settledByOutcome[testhelper.Key(item.ID)] = item.Outcome == siteapi.BusinessEventDeliveryOutcomeApplied ||
-			item.Outcome == siteapi.BusinessEventDeliveryOutcomeDiscarded ||
-			(item.Outcome == siteapi.BusinessEventDeliveryOutcomeConflict && item.AcknowledgedAt.IsSet())
-	}
-	assert.Subset(t, deliveryOutcomes(history), []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomeApplied,
-		siteapi.BusinessEventDeliveryOutcomeDiscarded, siteapi.BusinessEventDeliveryOutcomeFailed, siteapi.BusinessEventDeliveryOutcomeConflict})
-	assert.True(t, lo.SomeBy(history.Items, func(item siteapi.BusinessEventDelivery) bool { return item.AcknowledgedAt.IsSet() }),
-		"the flow holds an acknowledged Conflict beside the unacknowledged one")
-	rows, err := env.Unscoped.BusinessEventDelivery.Query().Where(businesseventdelivery.IDIn(lo.Keys(settledByOutcome)...)).All(ctx)
-	require.NoError(t, err)
-	settledByRow := lo.SliceToMap(rows, func(row *ent.BusinessEventDelivery) (int64, bool) { return row.ID, row.SettledAt != nil })
-	assert.Equal(t, settledByOutcome, settledByRow, "a delivery records when it settled exactly when it has")
-
-	// The rest of the flow runs on the day it began: the sweep runs on days after it.
-	defer clock.Set(clock.Now())
-	// test writes: 29 days after they settled the deliveries all stay.
-	clock.Advance(29 * 24 * time.Hour)
-	sweep()
-	history, err = owner.SiteConnectionsListBusinessEventDeliveries(ctx, historyParams)
-	require.NoError(t, err)
-	younger := lo.Map(history.Items, func(item siteapi.BusinessEventDelivery, _ int) siteapi.EntityID { return item.ID })
-	assert.Equal(t, kept, younger)
-	// test writes: a settled delivery written again keeps the moment it settled, and the sweep reads that moment.
-	_, err = env.Unscoped.BusinessEventDelivery.Update().Where(businesseventdelivery.ConnectionID(testhelper.Key(historyParams.ConnectionID)),
-		businesseventdelivery.SettledAtNotNil()).SetUpdatedAt(clock.Now()).Save(ctx)
-	require.NoError(t, err)
-
-	// test writes: 31 days after, the settled ones are gone; the failed one and the unacknowledged Conflict stay.
-	clock.Advance(2 * 24 * time.Hour)
-	sweep()
-	history, err = owner.SiteConnectionsListBusinessEventDeliveries(ctx, historyParams)
-	require.NoError(t, err)
-	assert.Equal(t, []siteapi.BusinessEventDeliveryOutcome{siteapi.BusinessEventDeliveryOutcomeFailed, siteapi.BusinessEventDeliveryOutcomeConflict}, deliveryOutcomes(history))
-	assert.False(t, history.Items[1].AcknowledgedAt.IsSet(), "the Conflict left is the one nobody acknowledged")
-	assertShopifyAttention(t, owner, historyParams.WorkspaceID, 1, "the same failed state as before the sweep")
-	after := shopifyLastDelivery(t, owner, historyParams.WorkspaceID)
-	assert.Equal(t, before, after, "the last delivery is the failed one, still kept")
-}
-
-// shopifyLastDelivery is the last activity the Data sources page shows for the Shopify stores.
-func shopifyLastDelivery(t *testing.T, owner *siteapi.Client, workspace siteapi.EntityID) time.Time {
-	t.Helper()
-	return time.Time(shopifyDataSource(t, owner, workspace).LastActivityAt.Value)
-}
-
-func assertAuthoritativeForwardedFeed(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client, workspace siteapi.EntityID, post func(string, string, string, bool) int) {
-	t.Helper()
-	ctx := t.Context()
-	// test writes: an authoritative forwarded feed prevents unrelated direct purchases from enrolling a Contact.
-	_, err := owner.SiteWorkspacesUpdateRevenueSettings(ctx, &siteapi.SiteUpdateRevenueSettingsInput{
-		AuthoritativeOrderFeeds: []siteapi.SiteOrderFeedRuleInput{{
-			System: "shopify", Store: shopifyFixtureShop, Feed: siteapi.OrderFeedForwarded,
-		}},
-	}, siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	assert.Equal(t, http.StatusOK, post("43", shopifyFixtureShop, "12.00", true))
-	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
-	got := revenueOf(t, owner, workspace, siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d))
-	assert.EqualValues(t, "37.00", got.Current.Total)
 }

@@ -1,13 +1,10 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
-	"net/http/httptest"
-	"strings"
 	"testing"
-	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -16,104 +13,103 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestAMemberCanFollowOneEventSourceInputToItsDeliveryOutcomes(t *testing.T) {
-	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
-	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
-	ctx := t.Context()
-	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	website := issueKey(t, admin, "segment")
-	// test writes: the new input starts without activity and has independent delivery diagnostics.
-	backend, err := admin.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Backend"},
-		siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: "segment"})
-	require.NoError(t, err)
+func liveEventIDs(items []siteapi.SiteTrackingAttempt) []siteapi.EntityID {
+	return lo.Map(items, func(attempt siteapi.SiteTrackingAttempt, _ int) siteapi.EntityID { return attempt.ID })
+}
 
-	list := func(c *siteapi.Client, workspace, input siteapi.EntityID) []siteapi.SiteTrackingAttempt {
-		t.Helper()
-		res, err := c.SiteLiveEventsList(ctx, siteapi.SiteLiveEventsListParams{
-			WorkspaceID: workspace, InputID: siteapi.NewOptEntityID(input),
+// Any Member follows one input, or one platform, to what became of its messages (ADR 0236).
+func TestSiteLiveEventsListFollowsAnEventSource(t *testing.T) {
+	env := testhelper.Setup(t)
+	member := env.SiteActor(t, fixtures.EventInputsMemberEmail)
+	backend := []siteapi.EntityID{
+		eid(fixtures.AttemptEventInputsBackendAcceptedID), eid(fixtures.AttemptEventInputsBackendDuplicateID),
+		eid(fixtures.AttemptEventInputsBackendIgnoredID), eid(fixtures.AttemptEventInputsBackendRejectedID),
+	}
+	for name, tc := range map[string]struct {
+		params siteapi.SiteLiveEventsListParams
+		want   []siteapi.EntityID
+	}{
+		"an input":   {siteapi.SiteLiveEventsListParams{InputID: siteapi.NewOptEntityID(eid(fixtures.EventInputsBackendID))}, backend},
+		"a platform": {siteapi.SiteLiveEventsListParams{Source: siteapi.NewOptString("segment")}, append([]siteapi.EntityID{eid(fixtures.AttemptEventInputsWebsiteID)}, backend...)},
+		"the ignored messages of a platform": {siteapi.SiteLiveEventsListParams{
+			Source: siteapi.NewOptString("segment"), Outcome: siteapi.NewOptSiteTrackingOutcome(siteapi.SiteTrackingOutcomeIgnored),
+		}, []siteapi.EntityID{eid(fixtures.AttemptEventInputsBackendIgnoredID)}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := tc.params
+			params.WorkspaceID = eid(fixtures.EventInputsID)
+
+			live, err := member.SiteLiveEventsList(t.Context(), params)
+
+			require.NoError(t, err)
+			ids := liveEventIDs(live.Items)
+			assert.ElementsMatch(t, tc.want, ids)
 		})
-		require.NoError(t, err)
-		return res.Items
 	}
-	post := func(key, body string, status int) {
-		t.Helper()
-		req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/sources/segment", strings.NewReader(body))
-		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set("Authorization", "Bearer "+key)
-		require.Equal(t, status, env.Serve(req).Code)
-	}
-	activity := func(input siteapi.EntityID) siteapi.SiteEventSourceResource {
-		t.Helper()
-		for _, item := range listEventSources(t, member) {
-			if item.InputID == input {
-				return item
-			}
-		}
-		t.Fatalf("input %s missing", input)
-		return siteapi.SiteEventSourceResource{}
-	}
-	websiteTrack := fixtureInputMessage(t, "segment", "track_anonymous", map[string]any{"event": "Website viewed"})
-	sendInputMessage(t, env, "segment", website.Key, websiteTrack)
-	require.Empty(t, list(member, acme(), backend.Resource.InputID))
-	assert.True(t, activity(backend.Resource.InputID).KeyLastUsedAt.Null)
-	assert.True(t, activity(backend.Resource.InputID).LastDeliveredAt.Null)
+}
 
-	now = now.Add(2 * time.Hour)
-	post(backend.Key, `{"batch":[
-		{"type":"track","anonymousId":"backend-visitor","event":"Backend imported","messageId":"backend-import","timestamp":"2026-12-10T12:00:00Z","properties":{}},
+func TestSiteLiveEventsListShowsNothingOfAnotherWorkspacesInput(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteLiveEventsListParams{
+		WorkspaceID: eid(fixtures.AcmeID), InputID: siteapi.NewOptEntityID(eid(fixtures.EventInputsBackendID)),
+	}
+
+	live, err := john.SiteLiveEventsList(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Empty(t, live.Items)
+}
+
+// inputAttempt is what an attempt says became of a message.
+type inputAttempt struct {
+	Action, Outcome, Reason string
+	InputID                 int64
+}
+
+func newInputAttemptViews(t *testing.T, env *testhelper.TestEnv) []inputAttempt {
+	t.Helper()
+	attempts := newInputAttempts(t, env)
+	views := make([]inputAttempt, 0, len(attempts))
+	for _, attempt := range attempts {
+		views = append(views, inputAttempt{attempt.Action, attempt.Outcome, attempt.Reason, *attempt.EventSourceInputID})
+	}
+	return views
+}
+
+// Each message of a batch is an attempt of its input, with the reason of a refusal.
+func TestEventSourceBatchRecordsAnAttemptPerMessage(t *testing.T) {
+	env := testhelper.Setup(t)
+	const batch = `{"batch":[
+		{"type":"track","anonymousId":"backend-visitor","event":"Backend imported","messageId":"backend-import","properties":{}},
 		{"type":"track","anonymousId":"backend-visitor","event":"Bad item"},
 		{"type":"group","userId":"backend-user","groupId":"backend-group"}
-	]}`, http.StatusOK)
-	backfill := activity(backend.Resource.InputID)
-	require.False(t, backfill.LastDeliveredAt.Null)
-	assert.WithinDuration(t, now, time.Time(backfill.LastDeliveredAt.Value), 0)
+	]}`
 
-	sendInputMessage(t, env, "segment", backend.Key, fixtureInputMessage(t, "segment", "track_anonymous", map[string]any{
-		"anonymousId": "backend-visitor", "event": "Backend imported", "messageId": "backend-import",
-		"properties": map[string]any{"note": backend.Key, backend.Key: true},
-	}))
-	now = now.Add(2 * time.Hour)
-	sendInputMessage(t, env, "segment", website.Key, fixtureInputMessage(t, "segment", "track_anonymous", map[string]any{"messageId": "website-next"}))
-	post(backend.Key, `{"type":"group","userId":"backend-user","groupId":"backend-group"}`, http.StatusOK)
-	post(backend.Key, `{"type":"track","anonymousId":"backend-visitor","event":"Bad item"}`, http.StatusBadRequest)
-	post("invalid", `{"type":"track"}`, http.StatusUnauthorized)
-	sendInputMessage(t, env, "segment", backend.Key, fixtureInputMessage(t, "segment", "track_order_completed", map[string]any{
-		"properties": map[string]any{
-			"order_id": "order-1", "total": 59.9, "currency": "USD", "order_system": "storefront", "order_store": "event-source-diagnostics",
-		},
-	}))
-	latest := activity(backend.Resource.InputID)
-	assert.Equal(t, backfill.LastDeliveredAt, latest.LastDeliveredAt)
-	assert.WithinDuration(t, now, time.Time(latest.KeyLastUsedAt.Value), 0)
+	answer := deliverToInput(t, env, "/sources/segment", eventInputKey("inbackendkp2"), batch)
 
-	// test writes: renaming is the operation under test, and diagnostics retain the input.
-	renamed, err := admin.SiteEventSourcesUpdate(ctx, &siteapi.SiteUpdateEventSourceInput{Name: "Backend renamed"},
-		siteapi.SiteEventSourcesUpdateParams{WorkspaceID: acme(), InputID: backend.Resource.InputID})
-	require.NoError(t, err)
-	got := list(member, acme(), renamed.Resource.InputID)
-	outcomes := make([]siteapi.SiteTrackingOutcome, 0, len(got))
-	reasons := make([]string, 0, len(got))
-	for _, row := range got {
-		assert.Equal(t, renamed.Resource.InputID, row.InputID.Value)
-		assert.Equal(t, "segment", row.Source)
-		outcomes = append(outcomes, row.Outcome)
-		reasons = append(reasons, row.Reason)
-	}
-	assert.ElementsMatch(t, []siteapi.SiteTrackingOutcome{
-		siteapi.SiteTrackingOutcomeAccepted, siteapi.SiteTrackingOutcomeRejected, siteapi.SiteTrackingOutcomeIgnored,
-		siteapi.SiteTrackingOutcomeDuplicate, siteapi.SiteTrackingOutcomeIgnored, siteapi.SiteTrackingOutcomeRejected,
-		siteapi.SiteTrackingOutcomeIgnored,
-	}, outcomes)
-	assert.Contains(t, reasons, "A different feed is authoritative for this order origin")
-	assert.Contains(t, strings.Join(reasons, "\n"), "messageId is required")
-	raw, err := json.Marshal(got)
-	require.NoError(t, err)
-	assert.NotContains(t, string(raw), backend.Key)
-	assert.NotContains(t, string(raw), "Website viewed")
-	websiteRows := list(member, acme(), website.Resource.InputID)
-	assert.Equal(t, []string{string(siteapi.SiteTrackingOutcomeAccepted), string(siteapi.SiteTrackingOutcomeAccepted)}, attemptOutcomes(websiteRows))
-	outside := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	foreign := list(outside, testhelper.EID[siteapi.EntityID](fixtures.GlobexID), renamed.Resource.InputID)
-	assert.Empty(t, foreign)
+	require.Equal(t, http.StatusOK, answer.Code)
+	attempts := newInputAttemptViews(t, env)
+	outcomes := lo.Map(attempts, func(attempt inputAttempt, _ int) string { return attempt.Action + ": " + attempt.Outcome })
+	require.Equal(t, []string{"Backend imported: accepted", ": rejected", ": ignored"}, outcomes)
+	assert.Contains(t, attempts[1].Reason, "messageId is required")
+	inputs := lo.Uniq(lo.Map(attempts, func(attempt inputAttempt, _ int) int64 { return attempt.InputID }))
+	assert.Equal(t, []int64{fixtures.EventInputsBackendID}, inputs)
+}
+
+// The Workspace takes the orders of this store from its own server, so the same order forwarded by an Event
+// source is ignored, and the attempt says why.
+func TestEventSourceOrderOfAStoreAnotherFeedOwnsIsIgnored(t *testing.T) {
+	env := testhelper.Setup(t)
+	order := fixtureInputMessage(t, "segment", "track_order_completed", map[string]any{"properties": map[string]any{
+		"order_id": "order-1", "total": 59.9, "currency": "USD", "order_system": "storefront", "order_store": "event-inputs",
+	}})
+
+	answer := deliverToInput(t, env, "/sources/segment", eventInputKey("inbackendkp2"), order)
+
+	require.Equal(t, http.StatusOK, answer.Code)
+	attempts := newInputAttemptViews(t, env)
+	assert.Equal(t, []inputAttempt{
+		{"Order Completed", "ignored", "A different feed is authoritative for this order origin", fixtures.EventInputsBackendID},
+	}, attempts)
 }

@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/samber/lo"
@@ -12,34 +13,31 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The Workspace list is the frontend's most frequent read: it runs the same number of queries for a
-// User of one Workspace and of several, each with a Hold, a Send cap and a serving Tracking domain,
-// and every row still carries them.
+// The Workspace list is the frontend's most frequent read: it runs the same number of queries for a User of one
+// Workspace and of several, each with a Hold, a Send cap and a serving Tracking domain. The rule is about two
+// reads, so the test makes both. Pru belongs to Cyberdyne alone and Dora to Pied Piper and Aviato; each has a
+// fixture Hold, active inside the window of the fixtures' Staff holds the Instance clock stands in.
 func TestSiteWorkspacesListRunsTheSameQueriesForOneWorkspaceAndSeveral(t *testing.T) {
-	// Pru belongs to Cyberdyne alone; Dora to PiedPiper and Aviato, as the fixtures have them. Each
-	// has a fixture Hold, active inside the window of the fixtures' Staff holds the Instance clock
-	// stands in, a Send cap and a serving Tracking domain.
 	env, _ := testhelper.SetupInStaffHoldWindow(t)
-	ctx := t.Context()
-	one := env.SiteActor(t, fixtures.ProviderOnlyOwnerPruEmail)
-	several := env.SiteActor(t, fixtures.SoleOwnerDoraEmail)
-	n := testhelper.CountQueries(env)
+	pru := env.SiteActor(t, fixtures.ProviderOnlyOwnerPruEmail)
+	dora := env.SiteActor(t, fixtures.SoleOwnerDoraEmail)
+	queries := testhelper.CountQueries(env)
 
-	oneList, err := one.SiteWorkspacesList(ctx)
+	one, err := pru.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	oneQueries := n.Swap(0)
-	severalList, err := several.SiteWorkspacesList(ctx)
+	forOne := queries.Swap(0)
+	several, err := dora.SiteWorkspacesList(t.Context())
 	require.NoError(t, err)
-	severalQueries := n.Load()
+	forSeveral := queries.Load()
 
-	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.CyberdyneID)}, listedWorkspaceIDs(oneList))
-	assert.Equal(t, lo.Map([]int64{fixtures.PiedPiperID, fixtures.AviatoID}, func(id int64, _ int) siteapi.EntityID { return testhelper.EID[siteapi.EntityID](id) }),
-		listedWorkspaceIDs(severalList))
-	for _, w := range append(oneList, severalList...) {
-		assert.NotEmpty(t, holdKeys(w.Holds), "a Hold")
-		assert.False(t, w.SendCap.IsNull(), "a Send cap")
-		assert.Positive(t, w.ShortLinkLength)
-	}
-	assert.Positive(t, oneQueries)
-	assert.Equal(t, oneQueries, severalQueries)
+	ofPru, ofDora := listedWorkspaceIDs(one), listedWorkspaceIDs(several)
+	assert.Equal(t, []siteapi.EntityID{eid(fixtures.CyberdyneID)}, ofPru)
+	assert.Equal(t, []siteapi.EntityID{eid(fixtures.PiedPiperID), eid(fixtures.AviatoID)}, ofDora)
+	listed := slices.Concat(one, several)
+	held := lo.Map(listed, func(w siteapi.SiteWorkspaceResource, _ int) []string { return holdKeys(w.Holds) })
+	assert.Equal(t, [][]string{{fixtures.HoldCyberdyneLapsedKey}, {fixtures.HoldPiedPiperLapsedKey}, {fixtures.HoldAviatoLapsedKey}}, held)
+	bare := lo.Filter(listed, func(w siteapi.SiteWorkspaceResource, _ int) bool { return w.SendCap.Null || w.ShortLinkLength == 0 })
+	assert.Empty(t, bare)
+	assert.Positive(t, forOne)
+	assert.Equal(t, forOne, forSeveral)
 }

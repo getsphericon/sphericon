@@ -4,68 +4,81 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/topic"
+	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestSiteTopicArchiveRefusesLiveSenders(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.BcTopicOwnerEmail)
-	ctx := t.Context()
-	workspaceID := idStr(fixtures.BcTopicID)
-	topicID := idStr(fixtures.TopicBcTopicPromotionsID)
-
-	// test writes: an archive must refuse while live senders still use the Topic
-	err := c.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams{WorkspaceID: workspaceID, TopicID: topicID})
-	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, lo.Map(conflict.UsedBy, func(row siteapi.SiteErrorUsedBy, _ int) string { return row.Name }),
-		fixtures.BroadcastBcTopicScheduledInTopicName)
-	assert.Empty(t, conflict.Fields)
-
-	list, err := c.SiteTopicsList(ctx, siteapi.SiteTopicsListParams{WorkspaceID: workspaceID})
-	require.NoError(t, err)
-	assert.Contains(t, topicListIDs(list.Items), topicID)
-}
-
-func TestSiteTopicArchiveAndRestoreKeepTheContactOptOut(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
-	ctx := t.Context()
-	params := topicParams(fixtures.TopicProductUpdatesID)
-	source := siteapi.SendingSourceInput{
-		Kind: siteapi.SendingSourceKindTopic, TopicID: siteapi.NewOptEntityID(params.TopicID),
-	}
-
-	// test writes: the opt-out is the record both transitions must leave intact
-	err := c.SiteContactOptOutsCreate(ctx, &siteapi.ContactOptOutInput{
-		Channel: siteapi.ChannelStateChannelEmail, SendingSource: source,
-	}, optOutParams(fixtures.AcmeID, fixtures.ContactAliceID))
-	require.NoError(t, err)
-	before := topicOptOut(t, c, params.TopicID)
-
-	err = c.SiteTopicsArchive(ctx, siteapi.SiteTopicsArchiveParams(params))
-	require.NoError(t, err)
-	archived := topicOptOut(t, c, params.TopicID)
-	assert.Equal(t, before, archived)
-
-	err = c.SiteTopicsUnarchive(ctx, siteapi.SiteTopicsUnarchiveParams(params))
-	require.NoError(t, err)
-	restored := topicOptOut(t, c, params.TopicID)
-	assert.Equal(t, before, restored)
-}
-
-func topicOptOut(t *testing.T, c *siteapi.Client, topicID siteapi.EntityID) siteapi.StandingOptOut {
+// keptTopics are the Topics of the Workspace that are not archived.
+func keptTopics(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []int64 {
 	t.Helper()
-	email := acmeChannelOf(t, c, fixtures.ContactAliceID, siteapi.ChannelStateChannelEmail)
-	optOut, found := lo.Find(email.OptOuts, func(row siteapi.StandingOptOut) bool {
-		return row.SendingSource.Kind == siteapi.SendingSourceKindTopic &&
-			row.SendingSource.TopicID == siteapi.NewOptEntityID(topicID)
-	})
-	require.True(t, found, "the contact is opted out of the Topic")
-	return optOut
+	return env.Unscoped.Topic.Query().Where(topic.WorkspaceID(workspaceID), topic.ArchivedAtIsNil()).Order(ent.Asc(topic.FieldID)).IDsX(t.Context())
+}
+
+// The opt-outs of an archived Topic stay (ADR 0100).
+func TestSiteTopicsArchive(t *testing.T) {
+	env := testhelper.Setup(t)
+	tess := env.SiteActor(t, fixtures.TopicStatesOwnerEmail)
+	params := siteapi.SiteTopicsArchiveParams{WorkspaceID: eid(fixtures.TopicStatesID), TopicID: eid(fixtures.TopicStatesOffersID)}
+
+	err := tess.SiteTopicsArchive(t.Context(), params)
+
+	require.NoError(t, err)
+	kept := keptTopics(t, env, fixtures.TopicStatesID)
+	assert.Equal(t, []int64{fixtures.TopicStatesNewsID}, kept)
+	optOuts := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.TopicID(fixtures.TopicStatesOffersID)).IDsX(t.Context())
+	assert.Equal(t, []int64{fixtures.UnsubscribeTopicStatesOffersID}, optOuts)
+}
+
+func TestSiteTopicsUnarchive(t *testing.T) {
+	env := testhelper.Setup(t)
+	tess := env.SiteActor(t, fixtures.TopicStatesOwnerEmail)
+	params := siteapi.SiteTopicsUnarchiveParams{WorkspaceID: eid(fixtures.TopicStatesID), TopicID: eid(fixtures.TopicStatesDigestID)}
+
+	err := tess.SiteTopicsUnarchive(t.Context(), params)
+
+	require.NoError(t, err)
+	kept := keptTopics(t, env, fixtures.TopicStatesID)
+	assert.Equal(t, []int64{fixtures.TopicStatesOffersID, fixtures.TopicStatesDigestID, fixtures.TopicStatesNewsID}, kept)
+	optOuts := env.Unscoped.Unsubscribe.Query().Where(unsubscribe.TopicID(fixtures.TopicStatesDigestID)).IDsX(t.Context())
+	assert.Equal(t, []int64{fixtures.UnsubscribeTopicStatesDigestID}, optOuts)
+}
+
+// An active Automation and a scheduled or sending Broadcast still use the Topic: the refusal names each.
+func TestSiteTopicsArchiveRefusesLiveSenders(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.BcTopicOwnerEmail)
+	params := siteapi.SiteTopicsArchiveParams{WorkspaceID: eid(fixtures.BcTopicID), TopicID: eid(fixtures.TopicBcTopicPromotionsID)}
+
+	err := owner.SiteTopicsArchive(t.Context(), params)
+
+	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Empty(t, conflict.Fields)
+	users := usedBy(conflict)
+	assert.Equal(t, []string{fixtures.AutomationBcTopicName}, users[siteapi.SiteErrorUsedByKindAutomation])
+	assert.ElementsMatch(t, []string{fixtures.BroadcastBcTopicScheduledInTopicName, fixtures.BroadcastBcTopicSendingInTopicName},
+		users[siteapi.SiteErrorUsedByKindBroadcast])
+	kept := keptTopics(t, env, fixtures.BcTopicID)
+	assert.Equal(t, []int64{fixtures.TopicBcTopicPromotionsID, fixtures.TopicBcTopicOtherID}, kept)
+}
+
+// A Topic whose name has been taken since is not restored, and the refusal names the name.
+func TestSiteTopicsUnarchiveRefusesATakenName(t *testing.T) {
+	env := testhelper.Setup(t)
+	tess := env.SiteActor(t, fixtures.TopicStatesOwnerEmail)
+	params := siteapi.SiteTopicsUnarchiveParams{WorkspaceID: eid(fixtures.TopicStatesID), TopicID: eid(fixtures.TopicStatesNewsArchivedID)}
+
+	err := tess.SiteTopicsUnarchive(t.Context(), params)
+
+	conflict := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Contains(t, conflict.Form.Value, fixtures.TopicStatesNewsArchivedName)
+	assert.Empty(t, conflict.Fields)
+	kept := keptTopics(t, env, fixtures.TopicStatesID)
+	assert.Equal(t, []int64{fixtures.TopicStatesOffersID, fixtures.TopicStatesNewsID}, kept)
 }

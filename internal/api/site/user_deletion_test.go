@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"net/http"
-	"strconv"
 	"testing"
 	"time"
 
@@ -13,6 +12,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
@@ -22,8 +23,8 @@ import (
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/attemptkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
@@ -85,89 +86,26 @@ func userExists(t *testing.T, env *testhelper.TestEnv, email string) bool {
 	return exists
 }
 
-func TestAUserWithAPasswordDeletesThemself(t *testing.T) {
-	env := testhelper.Setup(t)
-	session := env.SiteToken(t, fixtures.MemberMaryEmail, nil)
-	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-
-	err := deleteUser(t, env, mary, &deleteUserInput{
-		Email:           fixtures.MemberMaryEmail,
-		CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword),
-	})
+// proofOf is the time of the fresh proof the reissued session of a Set-Cookie carries.
+func proofOf(t *testing.T, setCookie string) time.Time {
+	t.Helper()
+	var claims apiauth.SessionClaims
+	_, _, err := jwt.NewParser().ParseUnverified(proofCookieToken(t, setCookie), &claims)
 	require.NoError(t, err)
-
-	exists := userExists(t, env, fixtures.MemberMaryEmail)
-	assert.False(t, exists)
-	old := sendWithSession(t, env, http.MethodGet, "/ui/me", session, "")
-	assert.Equal(t, http.StatusUnauthorized, old.Code, "a deleted User's session is dead")
-	mail := env.SystemMail.Messages()
-	recipients := lo.Map(mail, func(m messaging.EmailMessage, _ int) string { return m.To })
-	require.Equal(t, []string{fixtures.MemberMaryEmail}, recipients)
-	assert.Contains(t, mail[0].Subject, "deleted")
+	require.NotNil(t, claims.Proof)
+	return claims.Proof.Time
 }
 
-func TestDeletingWithoutAFreshProofIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-
-	// test writes: the deletion refused for want of a proof is the operation under test
-	_, err := mary.SiteUserDeleteMe(t.Context())
-
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	exists := userExists(t, env, fixtures.MemberMaryEmail)
-	assert.True(t, exists)
+// failuresOf are the failures counted on the Login throttle of the address, none when nothing is counted.
+func failuresOf(t *testing.T, env *testhelper.TestEnv, email string) []int {
+	t.Helper()
+	counted, err := env.DB.AuthAttempt.Query().Where(authattempt.Email(email), authattempt.KindEQ(attemptkind.Login)).All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(counted, func(a *ent.AuthAttempt, _ int) int { return a.Failures })
 }
 
-func TestAProofOlderThanTheFreshnessWindowIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	stale := time.Now().Add(-time.Hour)
-	token := env.SiteToken(t, fixtures.MemberMaryEmail, func(c *apiauth.SessionClaims) { c.Proof = jwt.NewNumericDate(stale) })
-
-	// test writes: the deletion refused for a stale proof is the operation under test
-	_, err := env.SiteWithToken(t, token).SiteUserDeleteMe(t.Context())
-
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	exists := userExists(t, env, fixtures.MemberMaryEmail)
-	assert.True(t, exists)
-}
-
-func TestAFreshPasskeyCheckOrProviderLoginIsAProof(t *testing.T) {
-	for name, edit := range map[string]func(*apiauth.SessionClaims){
-		"passkey check":  func(c *apiauth.SessionClaims) { c.PasskeyCheck = jwt.NewNumericDate(time.Now()) },
-		"provider login": func(c *apiauth.SessionClaims) { c.ProviderLogin = jwt.NewNumericDate(time.Now()) },
-	} {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			token := env.SiteToken(t, fixtures.MemberMaryEmail, edit)
-
-			// test writes: the deletion by a proof of the session's own is the operation under test
-			_, err := env.SiteWithToken(t, token).SiteUserDeleteMe(t.Context())
-
-			require.NoError(t, err)
-			exists := userExists(t, env, fixtures.MemberMaryEmail)
-			assert.False(t, exists)
-		})
-	}
-}
-
-func TestAWrongPasswordDeletesNothingAndCountsOnTheLoginBudget(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 3}))
-	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-
-	for range 3 {
-		err := deleteUser(t, env, mary, &deleteUserInput{Email: fixtures.MemberMaryEmail, CurrentPassword: siteapi.NewOptString("wrong")})
-		testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	}
-
-	exists := userExists(t, env, fixtures.MemberMaryEmail)
-	assert.True(t, exists)
-	status := loginStatus(t, env, fixtures.MemberMaryEmail, fixtures.MemberMaryPassword)
-	assert.Equal(t, http.StatusTooManyRequests, status)
-	right := deleteUser(t, env, mary, &deleteUserInput{Email: fixtures.MemberMaryEmail, CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword)})
-	testhelper.SiteRefusal(t, right, http.StatusTooManyRequests, "while the delay runs even the right password is refused")
-	exists = userExists(t, env, fixtures.MemberMaryEmail)
-	assert.True(t, exists)
-}
+// loginBudget is the Instance's Login throttle: a delay after three failures.
+var loginBudget = testhelper.WithRateLimits(config.RateLimits{LoginFailures: 3})
 
 func totpCode(t *testing.T) string {
 	t.Helper()
@@ -176,169 +114,217 @@ func totpCode(t *testing.T) string {
 	return code
 }
 
-func TestAUserWithASecondFactorConfirmsWithTheirCodeAndItsRowsGo(t *testing.T) {
+// Sam has a Second factor: a code of his authenticator or a Recovery code goes with the password.
+func TestSiteUserPasswordProofsCreateReissuesTheSessionWithAFreshProof(t *testing.T) {
+	for name, tc := range map[string]struct {
+		email, password string
+		code            siteapi.OptString
+	}{
+		"for the password":      {fixtures.MemberMaryEmail, fixtures.MemberMaryPassword, siteapi.OptString{}},
+		"with the current code": {fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword, siteapi.NewOptString(totpCode(t))},
+		"with a Recovery code":  {fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword, siteapi.NewOptString(fixtures.SecondFactorSamRecoveryCode)},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			actor := env.SiteActor(t, tc.email)
+			form := &siteapi.SitePasswordProofInput{CurrentPassword: tc.password, Code: tc.code}
+
+			res, err := actor.SiteUserPasswordProofsCreate(t.Context(), form)
+
+			require.NoError(t, err)
+			proven := proofOf(t, res.SetCookie)
+			assert.WithinDuration(t, time.Now(), proven, time.Minute)
+		})
+	}
+}
+
+// A wrong password or code counts on the budget a login's does (ADR 0025), a missing code does not.
+func TestSiteUserPasswordProofsCreateIsRefusedAndCountsAGuess(t *testing.T) {
+	for name, tc := range map[string]struct {
+		email   string
+		form    siteapi.SitePasswordProofInput
+		status  int
+		fields  []string
+		counted []int
+	}{
+		"for a wrong password": {fixtures.MemberMaryEmail, siteapi.SitePasswordProofInput{CurrentPassword: "wrong"}, http.StatusForbidden, []string{}, []int{1}},
+		"for a wrong code": {
+			fixtures.SecondFactorSamEmail, siteapi.SitePasswordProofInput{CurrentPassword: fixtures.SecondFactorSamPassword, Code: siteapi.NewOptString("000000")},
+			http.StatusForbidden, []string{}, []int{1},
+		},
+		"for a missing code": {
+			fixtures.SecondFactorSamEmail, siteapi.SitePasswordProofInput{CurrentPassword: fixtures.SecondFactorSamPassword},
+			http.StatusBadRequest, []string{"code"}, []int{},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, loginBudget)
+			actor := env.SiteActor(t, tc.email)
+
+			_, err := actor.SiteUserPasswordProofsCreate(t.Context(), &tc.form)
+
+			refused := testhelper.SiteRefusal(t, err, tc.status)
+			fields := lo.Keys(refused.Fields)
+			assert.Equal(t, tc.fields, fields)
+			counted := failuresOf(t, env, tc.email)
+			assert.Equal(t, tc.counted, counted)
+		})
+	}
+}
+
+// Vic's failures are past the budget: while the delay runs even the right password is refused.
+func TestSiteUserPasswordProofsCreateWaitsForTheLoginThrottle(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t, loginBudget)
+	vic := env.SiteActor(t, fixtures.ThrottledVicEmail)
+	form := &siteapi.SitePasswordProofInput{CurrentPassword: fixtures.ThrottledVicPassword}
+
+	_, err := vic.SiteUserPasswordProofsCreate(t.Context(), form)
+
+	testhelper.SiteRefusal(t, err, http.StatusTooManyRequests)
+}
+
+// Every Workspace Mary belonged to records its own removal, with her as the actor.
+func TestSiteUserDeleteMeRemovesTheUserFromEveryWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	sam := env.SiteActor(t, fixtures.SecondFactorSamEmail)
+	mary := env.SiteActorProven(t, fixtures.MemberMaryEmail)
 
-	err := deleteUser(t, env, sam, &deleteUserInput{
-		Email:           fixtures.SecondFactorSamEmail,
-		CurrentPassword: siteapi.NewOptString(fixtures.SecondFactorSamPassword),
-		Code:            siteapi.NewOptString(totpCode(t)),
-	})
+	_, err := mary.SiteUserDeleteMe(t.Context())
+
 	require.NoError(t, err)
-
-	exists := userExists(t, env, fixtures.SecondFactorSamEmail)
+	exists := userExists(t, env, fixtures.MemberMaryEmail)
 	assert.False(t, exists)
-	codes, err := env.DB.RecoveryCode.Query().Where(recoverycode.UserID(fixtures.SecondFactorSamID)).IDs(t.Context())
+	left, err := env.Unscoped.Membership.Query().Where(membership.UserID(fixtures.MemberMaryID)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Empty(t, codes)
-	identities, err := env.DB.UserIdentity.Query().Where(useridentity.UserID(fixtures.SecondFactorSamID)).IDs(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, identities)
-	memberships, err := env.Unscoped.Membership.Query().Where(membership.UserID(fixtures.SecondFactorSamID)).IDs(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, memberships)
+	assert.Empty(t, left)
+	fromAcme := env.AuditEntries(t, fixtures.AcmeID, auditaction.MembershipDelete)
+	acmeTargets := auditTargetIDs(fromAcme)
+	require.Equal(t, []string{testhelper.ID(fixtures.AcmeMemberMembershipID)}, acmeTargets)
+	assert.Equal(t, events.ActorUser, fromAcme[0].Actor.Kind)
+	assert.Equal(t, fixtures.MemberMaryName, fromAcme[0].Actor.Name)
+	assert.Equal(t, testhelper.ID(fixtures.MemberMaryID), fromAcme[0].Actor.ID)
+	fromGlobex := env.AuditEntries(t, fixtures.GlobexID, auditaction.MembershipDelete)
+	globexTargets := auditTargetIDs(fromGlobex)
+	assert.Equal(t, []string{testhelper.ID(fixtures.GlobexMaryMembershipID)}, globexTargets)
+	mail := env.SystemMail.Messages()
+	recipients := testhelper.MailRecipients(mail)
+	require.Equal(t, []string{fixtures.MemberMaryEmail}, recipients)
+	assert.Contains(t, mail[0].Subject, "deleted")
 }
 
-func TestAUserWithASecondFactorCanConfirmWithARecoveryCode(t *testing.T) {
+func TestSiteUserDeleteMeRemovesTheWaysInOfTheUser(t *testing.T) {
 	env := testhelper.Setup(t)
-	sam := env.SiteActor(t, fixtures.SecondFactorSamEmail)
 
-	err := deleteUser(t, env, sam, &deleteUserInput{
-		Email:           fixtures.SecondFactorSamEmail,
-		CurrentPassword: siteapi.NewOptString(fixtures.SecondFactorSamPassword),
-		Code:            siteapi.NewOptString(fixtures.SecondFactorSamRecoveryCode),
-	})
+	for name, tc := range map[string]struct {
+		email  string
+		userID int64
+	}{
+		"a Second factor and a Linked identity": {fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamID},
+		"a Passkey":                             {fixtures.PasskeyPatEmail, fixtures.PasskeyPatID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			leaver := env.SiteActorProven(t, tc.email)
 
-	assert.NoError(t, err)
+			_, err := leaver.SiteUserDeleteMe(t.Context())
+
+			require.NoError(t, err)
+			exists := userExists(t, env, tc.email)
+			assert.False(t, exists)
+			codes := env.DB.RecoveryCode.Query().Where(recoverycode.UserID(tc.userID)).IDsX(t.Context())
+			assert.Empty(t, codes)
+			identities := env.DB.UserIdentity.Query().Where(useridentity.UserID(tc.userID)).IDsX(t.Context())
+			assert.Empty(t, identities)
+			passkeys := env.DB.Passkey.Query().Where(passkey.UserID(tc.userID)).IDsX(t.Context())
+			assert.Empty(t, passkeys)
+		})
+	}
 }
 
-func TestAWrongCodeDeletesNothingAndCountsOnTheLoginBudgetAndAMissingOneDoesNotCount(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithRateLimits(config.RateLimits{LoginFailures: 3}))
-	sam := env.SiteActor(t, fixtures.SecondFactorSamEmail)
-	input := func(code siteapi.OptString) *deleteUserInput {
-		return &deleteUserInput{Email: fixtures.SecondFactorSamEmail, CurrentPassword: siteapi.NewOptString(fixtures.SecondFactorSamPassword), Code: code}
-	}
+// A fresh Passkey check or provider login of the session proves the User as well (ADR 0176).
+func TestSiteUserDeleteMeTakesAFreshPasskeyCheckOrProviderLoginAsAProof(t *testing.T) {
+	for name, edit := range map[string]func(*apiauth.SessionClaims){
+		"passkey check":  func(c *apiauth.SessionClaims) { c.PasskeyCheck = jwt.NewNumericDate(time.Now()) },
+		"provider login": func(c *apiauth.SessionClaims) { c.ProviderLogin = jwt.NewNumericDate(time.Now()) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			mary := env.SiteWithToken(t, env.SiteToken(t, fixtures.MemberMaryEmail, edit))
 
-	missing := deleteUser(t, env, sam, input(siteapi.OptString{}))
-	refused := testhelper.SiteRefusal(t, missing, http.StatusBadRequest)
-	details := map[string]string(refused.Fields)
-	assert.Contains(t, details, "code")
-	for range 3 {
-		wrong := deleteUser(t, env, sam, input(siteapi.NewOptString("000000")))
-		testhelper.SiteRefusal(t, wrong, http.StatusForbidden)
-	}
+			_, err := mary.SiteUserDeleteMe(t.Context())
 
-	exists := userExists(t, env, fixtures.SecondFactorSamEmail)
-	assert.True(t, exists)
-	right := deleteUser(t, env, sam, input(siteapi.NewOptString(totpCode(t))))
-	testhelper.SiteRefusal(t, right, http.StatusTooManyRequests, "three wrong codes took the delay, even the right code waits")
-	exists = userExists(t, env, fixtures.SecondFactorSamEmail)
-	assert.True(t, exists)
+			require.NoError(t, err)
+			exists := userExists(t, env, fixtures.MemberMaryEmail)
+			assert.False(t, exists)
+		})
+	}
 }
 
-func TestTheOnlyOwnerOfLiveWorkspacesIsRefusedWithTheirList(t *testing.T) {
+func TestSiteUserDeleteMeNeedsAFreshProof(t *testing.T) {
 	env := testhelper.Setup(t)
-	dora := env.SiteActor(t, fixtures.SoleOwnerDoraEmail)
 
-	err := deleteUser(t, env, dora, &deleteUserInput{Email: fixtures.SoleOwnerDoraEmail, CurrentPassword: siteapi.NewOptString(fixtures.SoleOwnerDoraPassword)})
+	for name, edit := range map[string]func(*apiauth.SessionClaims){
+		"with none":         func(*apiauth.SessionClaims) {},
+		"with an older one": func(c *apiauth.SessionClaims) { c.Proof = jwt.NewNumericDate(time.Now().Add(-time.Hour)) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			mary := env.SiteWithToken(t, env.SiteToken(t, fixtures.MemberMaryEmail, edit))
+
+			_, err := mary.SiteUserDeleteMe(t.Context())
+
+			testhelper.SiteRefusal(t, err, http.StatusForbidden)
+			exists := userExists(t, env, fixtures.MemberMaryEmail)
+			assert.True(t, exists)
+		})
+	}
+}
+
+// The refusal lists the live Workspaces that would be left with no Owner.
+func TestSiteUserDeleteMeOfTheOnlyOwnerOfLiveWorkspacesIsRefusedWithTheirList(t *testing.T) {
+	env := testhelper.Setup(t)
+	dora := env.SiteActorProven(t, fixtures.SoleOwnerDoraEmail)
+
+	_, err := dora.SiteUserDeleteMe(t.Context())
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	listed := lo.Map(refused.Workspaces, func(w siteapi.SiteErrorWorkspace, _ int) string { return w.Name })
-	assert.Equal(t, []string{fixtures.PiedPiperName, fixtures.AviatoName}, listed)
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.PiedPiperID), refused.Workspaces[0].ID)
+	require.Equal(t, []string{fixtures.PiedPiperName, fixtures.AviatoName}, listed)
+	assert.Equal(t, eid(fixtures.PiedPiperID), refused.Workspaces[0].ID)
 	exists := userExists(t, env, fixtures.SoleOwnerDoraEmail)
 	assert.True(t, exists)
-	assert.Empty(t, env.SystemMail.Messages())
-	remaining := workspaceIDs(t, dora)
-	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.PiedPiperID), testhelper.EID[siteapi.EntityID](fixtures.AviatoID)}, remaining)
+	kept := workspaceNamesOf(t, env, fixtures.SoleOwnerDoraEmail)
+	assert.ElementsMatch(t, []string{fixtures.PiedPiperName, fixtures.AviatoName}, kept)
+	mail := env.SystemMail.Messages()
+	assert.Empty(t, mail)
 }
 
-func TestTheOnlyOwnerOfAWorkspaceInItsDeletionWindowIsNotBlocked(t *testing.T) {
+// Ezra is the only Owner of Egret, which is in its deletion window (ADR 0043) and in no Organization.
+func TestSiteUserDeleteMeOfTheOnlyOwnerOfAWorkspaceInItsDeletionWindow(t *testing.T) {
 	env := testhelper.Setup(t)
-	dan := env.SiteActor(t, fixtures.DeletedWorkspaceOwnerDanEmail)
-	// test writes: without a second Organization Owner the deletion is refused by another rule than the one under test
-	env.AddOrganizationOwner(t, fixtures.BluthID, fixtures.OutsiderOscarID)
+	ezra := env.SiteActorProven(t, fixtures.EgretOwnerEzraEmail)
 
-	err := deleteUser(t, env, dan, &deleteUserInput{
-		Email: fixtures.DeletedWorkspaceOwnerDanEmail, CurrentPassword: siteapi.NewOptString(fixtures.DeletedWorkspaceOwnerDanPassword),
-	})
+	_, err := ezra.SiteUserDeleteMe(t.Context())
 
 	require.NoError(t, err)
-	exists := userExists(t, env, fixtures.DeletedWorkspaceOwnerDanEmail)
+	exists := userExists(t, env, fixtures.EgretOwnerEzraEmail)
 	assert.False(t, exists)
-	left, err := env.Unscoped.Membership.Query().Where(membership.WorkspaceID(fixtures.BluthID)).IDs(t.Context())
+	left, err := env.Unscoped.Membership.Query().Where(membership.WorkspaceID(fixtures.EgretID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, left)
 }
 
-func TestADeletedAddressSignsUpAgainWhereSignupIsOpen(t *testing.T) {
+func TestSiteUserDeleteMeLeavesAContactAndAStaffMemberWithTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	err := deleteUser(t, env, env.SiteActor(t, fixtures.MemberMaryEmail), &deleteUserInput{
-		Email: fixtures.MemberMaryEmail, CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword),
-	})
-	require.NoError(t, err)
+	dual := env.SiteActorProven(t, fixtures.DualingMemberEmail)
+	before := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffDualingID)
 
-	signUpWithPassword(t, env, "Mary Again", fixtures.MemberMaryEmail, formPassword)
-
-	again, err := env.DB.User.Query().Where(entuser.Email(fixtures.MemberMaryEmail)).Only(t.Context())
-	require.NoError(t, err)
-	assert.Equal(t, "Mary Again", again.Name)
-	assert.NotEqual(t, int64(fixtures.MemberMaryID), again.ID, "a new User, not the old one")
-}
-
-func TestAContactAndAStaffMemberWithTheUsersAddressAreUntouched(t *testing.T) {
-	env := testhelper.Setup(t)
-	staffBefore := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffDualingID)
-
-	err := deleteUser(t, env, env.SiteActor(t, fixtures.DualingMemberEmail), &deleteUserInput{
-		Email: fixtures.DualingMemberEmail, CurrentPassword: siteapi.NewOptString(fixtures.DualingMemberPassword),
-	})
-	require.NoError(t, err)
-
-	contactAfter, err := env.DB.Scoped(fixtures.DualingID).Contact().Get(t.Context(), fixtures.ContactDualingMemberID)
-	require.NoError(t, err)
-	assert.Equal(t, new("Dual"), contactAfter.FirstName)
-	assert.Equal(t, fixtures.DualingMemberEmail, lo.FromPtr(contactAfter.Email).String())
-	staffAfter := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffDualingID)
-	assert.Equal(t, staffBefore.Email, staffAfter.Email)
-	assert.Equal(t, staffBefore.PasswordHash, staffAfter.PasswordHash)
-	assert.Equal(t, staffBefore.TotpSecretEncrypted, staffAfter.TotpSecretEncrypted)
-}
-
-func TestDeletingAUserRecordsTheirRemovalFromEveryWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	err := deleteUser(t, env, env.SiteActor(t, fixtures.MemberMaryEmail), &deleteUserInput{
-		Email: fixtures.MemberMaryEmail, CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword),
-	})
-	require.NoError(t, err)
-
-	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.MembershipDelete)
-
-	targets := auditTargetIDs(got)
-	require.Equal(t, []string{strconv.FormatInt(fixtures.AcmeMemberMembershipID, 10)}, targets)
-	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
-	assert.Equal(t, fixtures.MemberMaryName, got[0].Actor.Name)
-	assert.Equal(t, testhelper.ID(fixtures.MemberMaryID), got[0].Actor.ID)
-	globex := env.AuditEntries(t, fixtures.GlobexID, auditaction.MembershipDelete)
-	globexTargets := auditTargetIDs(globex)
-	assert.Equal(t, []string{strconv.FormatInt(fixtures.GlobexMaryMembershipID, 10)}, globexTargets, "every Workspace the User belonged to records its own removal")
-}
-
-func TestDeletingAUserRemovesTheirPasskeys(t *testing.T) {
-	env := testhelper.Setup(t)
-	pat := env.SiteActor(t, fixtures.PasskeyPatEmail)
-	passkeys := env.DB.Passkey.Query().Where(passkey.UserID(fixtures.PasskeyPatID)).IDsX(t.Context())
-	require.Equal(t, []int64{fixtures.PasskeyPatLaptopID}, passkeys)
-
-	err := deleteUser(t, env, pat, &deleteUserInput{
-		Email:           fixtures.PasskeyPatEmail,
-		CurrentPassword: siteapi.NewOptString(fixtures.PasskeyPatPassword),
-	})
+	_, err := dual.SiteUserDeleteMe(t.Context())
 
 	require.NoError(t, err)
-	exists := userExists(t, env, fixtures.PasskeyPatEmail)
-	assert.False(t, exists)
-	left := env.DB.Passkey.Query().Where(passkey.UserID(fixtures.PasskeyPatID)).IDsX(t.Context())
-	assert.Empty(t, left)
+	contact, err := env.DB.Scoped(fixtures.DualingID).Contact().Get(t.Context(), fixtures.ContactDualingMemberID)
+	require.NoError(t, err)
+	assert.Equal(t, new("Dual"), contact.FirstName)
+	assert.Equal(t, new(emailaddress.Address(fixtures.DualingMemberEmail)), contact.Email)
+	staff := env.DB.StaffMember.GetX(t.Context(), fixtures.StaffDualingID)
+	assert.Equal(t, before.Email, staff.Email)
+	assert.Equal(t, before.PasswordHash, staff.PasswordHash)
+	assert.Equal(t, before.TotpSecretEncrypted, staff.TotpSecretEncrypted)
 }

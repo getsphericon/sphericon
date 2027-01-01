@@ -5,37 +5,21 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
-
-func TestSiteWorkspacesUpdateRenames(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-
-	updated, err := c.SiteWorkspacesUpdate(ctx,
-		&siteapi.SiteUpdateWorkspaceInput{Name: "Acme Inc"},
-		siteapi.SiteWorkspacesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	assert.Equal(t, "Acme Inc", updated.Workspace.Name)
-	assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.AcmeID), updated.Workspace.ID, "the Workspace id is immutable")
-
-	// The change is reflected in the list.
-	list, err := c.SiteWorkspacesList(ctx)
-	require.NoError(t, err)
-	ids := listedWorkspaceIDs(list)
-	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}, ids)
-	assert.Equal(t, "Acme Inc", list[0].Name)
-}
 
 // fixtureHoldKeys are the keys of Acme's three fixture holds, in the list's order.
 var fixtureHoldKeys = []string{fixtures.HoldAcmeLapsedKey, fixtures.HoldAcmeSecondLapsedKey, fixtures.HoldAcmeThirdLapsedKey}
@@ -50,182 +34,201 @@ func listedWorkspaceIDs(list []siteapi.SiteWorkspaceResource) []siteapi.EntityID
 	return lo.Map(list, func(w siteapi.SiteWorkspaceResource, _ int) siteapi.EntityID { return w.ID })
 }
 
-// A single-Workspace response lists the active Staff holds like the list does.
-func TestSiteWorkspacesUpdateResponseListsActiveStaffHolds(t *testing.T) {
-	env, _ := testhelper.SetupInStaffHoldWindow(t)
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+// The answer of a write lists the active Staff holds as the list does.
+func TestSiteWorkspacesUpdateRenames(t *testing.T) {
+	env := testhelper.Setup(t)
+	abe := env.SiteActor(t, fixtures.TidewaterManagerAbeEmail)
+	params := siteapi.SiteWorkspacesUpdateParams{WorkspaceID: eid(fixtures.TidewaterMillID)}
+	form := fakeWorkspaceUpdateForm(gofakeit.New(1))
+	form.Name = "  Tidewater Foundry  "
 
-	updated, err := c.SiteWorkspacesUpdate(ctx,
-		&siteapi.SiteUpdateWorkspaceInput{Name: "Acme Inc"},
-		siteapi.SiteWorkspacesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	updated, err := abe.SiteWorkspacesUpdate(t.Context(), form, params)
+
 	require.NoError(t, err)
-
+	assert.Equal(t, eid(fixtures.TidewaterMillID), updated.Workspace.ID)
+	assert.Equal(t, "Tidewater Foundry", updated.Workspace.Name)
+	assert.Equal(t, siteapi.Revision(6), updated.Workspace.Revision)
 	keys := holdKeys(updated.Workspace.Holds)
-	assert.Equal(t, fixtureHoldKeys, keys)
+	assert.Equal(t, []string{fixtures.HoldTidewaterMillKey}, keys)
+	stored := env.DB.Workspace.GetX(t.Context(), fixtures.TidewaterMillID)
+	assert.Equal(t, "Tidewater Foundry", stored.Name)
 }
 
-func TestSiteWorkspacesUpdateNotOwned(t *testing.T) {
+func TestSiteWorkspacesUpdateIsOpenToAnAdmin(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	gus := env.SiteActor(t, fixtures.TidewaterAdminGusEmail)
+	params := siteapi.SiteWorkspacesUpdateParams{WorkspaceID: eid(fixtures.TidewaterMillID)}
+	form := fakeWorkspaceUpdateForm(gofakeit.New(1))
+	form.Name = "Tidewater Foundry"
 
-	_, err := c.SiteWorkspacesUpdate(t.Context(),
-		&siteapi.SiteUpdateWorkspaceInput{Name: "Hijacked"},
-		siteapi.SiteWorkspacesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](999999)})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	updated, err := gus.SiteWorkspacesUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, "Tidewater Foundry", updated.Workspace.Name)
+	stored := env.DB.Workspace.GetX(t.Context(), fixtures.TidewaterMillID)
+	assert.Equal(t, "Tidewater Foundry", stored.Name)
 }
 
-func TestSiteWorkspacesUpdateRejectsBlankName(t *testing.T) {
+func TestSiteWorkspacesUpdateRefusesWhoDoesNotManageTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteWorkspacesUpdateParams{WorkspaceID: eid(fixtures.TidewaterMillID)}
 
-	_, err := c.SiteWorkspacesUpdate(t.Context(),
-		&siteapi.SiteUpdateWorkspaceInput{Name: "   "},
-		siteapi.SiteWorkspacesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-}
+	for name, tc := range map[string]struct {
+		email  string
+		status int
+	}{
+		"a Member":                      {fixtures.TidewaterMemberJoyEmail, http.StatusForbidden},
+		"an Owner of another":           {fixtures.OwnerJohnEmail, http.StatusNotFound},
+		"the Owner of its Organization": {fixtures.TidewaterOwnerIvyEmail, http.StatusNotFound},
+	} {
+		t.Run(name, func(t *testing.T) {
+			actor := env.SiteActor(t, tc.email)
+			form := fakeWorkspaceUpdateForm(gofakeit.New(1))
+			form.Timezone = siteapi.NewOptTimeZoneName("Asia/Tokyo")
 
-// The owner sees a suspension (ADR 0007): the workspace resource carries when it was
-// suspended and why, so the dashboard can say so while login and reads keep working.
-func TestSiteWorkspacesListExposesSuspension(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
+			_, err := actor.SiteWorkspacesUpdate(t.Context(), form, params)
 
-	list, err := c.SiteWorkspacesList(ctx)
-	require.NoError(t, err)
-	ids := listedWorkspaceIDs(list)
-	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}, ids)
-	_, suspended := list[0].SuspendedAt.Get()
-	assert.False(t, suspended, "a workspace that can send carries no suspension")
-
-	// test writes: the suspension is the transition under test: the list must expose it
-	_, err = testhelper.Module[*suspension.Suspender](env).Suspend(ctx, 1, suspension.SuspendInput{By: suspension.System, Reason: "complaint rate above 0.3%"})
-	require.NoError(t, err)
-
-	list, err = c.SiteWorkspacesList(ctx)
-	require.NoError(t, err, "reads keep working while suspended")
-	at, suspended := list[0].SuspendedAt.Get()
-	require.True(t, suspended)
-	assert.False(t, time.Time(at).IsZero())
-	reason, _ := list[0].SuspensionReason.Get()
-	assert.Equal(t, "complaint rate above 0.3%", reason)
-}
-
-// A Workspace that has no Send cap and no Two-factor requirement answers those
-// fields as null or absent, never as a zero value (ADR 0197), and an Owner's resource carries the
-// Instance's values (ADR 0239).
-func TestSiteWorkspacesListCarriesNullForWhatTheWorkspaceLacks(t *testing.T) {
-	env := testhelper.Setup(t)
-	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesList(t.Context())
-	require.NoError(t, err)
-	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}, listedWorkspaceIDs(list))
-	w := list[0]
-
-	assert.True(t, w.SendCap.Null, "no Send cap applies")
-	assert.True(t, w.SecondFactorGraceEndsAt.Null, "no requirement gives no grace")
-	assert.True(t, w.SecondFactorRequirementGraceEndsAt.Null)
-	assert.True(t, w.SupportEmail.Null, "a Workspace that can send needs no appeal address")
-	assert.Equal(t, siteapi.SiteMembershipRoleOwner, w.Role)
-	assert.NotEmpty(t, w.McpURL)
-}
-
-// The code samples and the tracker snippet are built on the API's and the tracker's own hosts when the
-// instance has them (SPHERICON_API_URL, SPHERICON_TRACKER_URL) and on the app origin otherwise.
-func TestSiteWorkspacesListExposesInstallationOrigins(t *testing.T) {
-	const apiURL = "https://api.sphericon.example"
-	const trackerURL = "https://t.sphericon.example"
-	const formURL = "https://forms.sphericon.example"
-	ctx := t.Context()
-
-	env := testhelper.Setup(t)
-	list, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesList(ctx)
-	require.NoError(t, err)
-	ids := listedWorkspaceIDs(list)
-	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}, ids)
-	assert.Equal(t, env.AppURL+"/api", list[0].APIURL)
-	assert.Equal(t, env.AppURL, list[0].TrackerURL)
-	assert.Equal(t, env.AppURL, list[0].FormURL)
-
-	split := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) {
-		c.APIURL = apiURL
-		c.TrackerURL = trackerURL
-		c.FormURL = formURL
-	}))
-	list, err = split.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesList(ctx)
-	require.NoError(t, err)
-	ids = listedWorkspaceIDs(list)
-	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}, ids)
-	assert.Equal(t, apiURL, list[0].APIURL)
-	assert.Equal(t, trackerURL, list[0].TrackerURL)
-	assert.Equal(t, formURL, list[0].FormURL)
-}
-
-// Every member sees the Staff holds on their Workspace (ADR 0009), told apart from a
-// suspension: the resource lists the active holds with the setter's message as given, a
-// lapsed hold is not listed, and an unaffected Workspace lists none.
-func TestSiteWorkspacesListExposesActiveStaffHolds(t *testing.T) {
-	env, _ := testhelper.SetupInStaffHoldWindow(t)
-	const message = "Sending is paused for now."
-
-	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.MemberMaryEmail} {
-		acme := workspaceOf(t, env.SiteActor(t, email), testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
-		keys := holdKeys(acme.Holds)
-		require.Equal(t, fixtureHoldKeys, keys, "only the Acme holds are listed")
-		assert.Equal(t, "review", acme.Holds[0].ReasonCode)
-		assert.Equal(t, message, acme.Holds[0].Message)
-		assert.False(t, time.Time(acme.Holds[0].Since).IsZero())
-		_, suspended := acme.SuspendedAt.Get()
-		assert.False(t, suspended, "a hold is not a suspension")
+			testhelper.SiteRefusal(t, err, tc.status)
+			stored := env.DB.Workspace.GetX(t.Context(), fixtures.TidewaterMillID)
+			assert.Equal(t, fixtures.TidewaterMillName, stored.Name)
+			assert.Nil(t, stored.Timezone)
+			entries := env.AuditEntries(t, fixtures.TidewaterMillID)
+			assert.Empty(t, entries)
+		})
 	}
 }
 
-func TestSiteWorkspacesListShowsNoHoldsForAnUnaffectedWorkspace(t *testing.T) {
-	// Acme, Globex and others have holds active inside the window; Umbrella has none.
-	env, _ := testhelper.SetupInStaffHoldWindow(t)
-	rita := workspaceOf(t, env.SiteActor(t, fixtures.UmbrellaOwnerRitaEmail), testhelper.EID[siteapi.EntityID](fixtures.UmbrellaID))
-	assert.Empty(t, rita.Holds, "another Workspace's holds do not leak")
+// A Workspace that has no Send cap and no Two-factor requirement answers those fields as null or absent,
+// never as a zero value (ADR 0197), and an Owner's resource carries the Instance's values (ADR 0239).
+func TestSiteWorkspacesListCarriesNullForWhatTheWorkspaceLacks(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+	list, err := john.SiteWorkspacesList(t.Context())
+
+	require.NoError(t, err)
+	ids := listedWorkspaceIDs(list)
+	require.Equal(t, []siteapi.EntityID{eid(fixtures.AcmeID)}, ids)
+	acme := list[0]
+	assert.True(t, acme.SuspendedAt.Null)
+	assert.True(t, acme.SendCap.Null)
+	assert.True(t, acme.SecondFactorGraceEndsAt.Null)
+	assert.True(t, acme.SecondFactorRequirementGraceEndsAt.Null)
+	assert.True(t, acme.SupportEmail.Null, "a Workspace that can send needs no appeal address")
+	assert.Equal(t, siteapi.TimeZoneName("UTC"), acme.Timezone)
+	assert.Equal(t, siteapi.SiteMembershipRoleOwner, acme.Role)
+	assert.NotEmpty(t, acme.McpURL)
 }
 
-// Holds are honoured only with the `staff` license, on the send path and in what a
-// Workspace is shown alike: an unlicensed instance lists none.
-func TestSiteWorkspacesListShowsNoHoldsWithoutTheStaffLicense(t *testing.T) {
+// The owner sees a suspension (ADR 0007): the Workspace carries when it was suspended and why, so the
+// dashboard can say so while login and reads keep working.
+func TestSiteWorkspacesGetShowsASuspension(t *testing.T) {
+	env := testhelper.Setup(t)
+	abe := env.SiteActor(t, fixtures.TidewaterManagerAbeEmail)
+	params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(fixtures.TidewaterQuarryID)}
+
+	quarry, err := abe.SiteWorkspacesGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.False(t, quarry.SuspendedAt.Null)
+	assert.Equal(t, siteapi.NewNilString("complaint rate"), quarry.SuspensionReason)
+}
+
+// The code samples and the tracker snippet are built on the API's and the tracker's own hosts when the
+// Instance has them (SPHERICON_API_URL, SPHERICON_TRACKER_URL) and on the app's origin otherwise.
+func TestSiteWorkspacesListExposesInstallationOrigins(t *testing.T) {
+	appURL := testhelper.Setup(t).AppURL
+
+	for name, tc := range map[string]struct {
+		configure             func(c *config.Config)
+		api, tracker, theForm string
+	}{
+		"one host": {func(*config.Config) {}, appURL + "/api", appURL, appURL},
+		"a host for each": {func(c *config.Config) {
+			c.APIURL, c.TrackerURL, c.FormURL = "https://api.sphericon.example", "https://t.sphericon.example", "https://forms.sphericon.example"
+		}, "https://api.sphericon.example", "https://t.sphericon.example", "https://forms.sphericon.example"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithConfig(tc.configure))
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+
+			list, err := john.SiteWorkspacesList(t.Context())
+
+			require.NoError(t, err)
+			origins := lo.Map(list, func(w siteapi.SiteWorkspaceResource, _ int) []string {
+				return []string{w.APIURL, w.TrackerURL, w.FormURL}
+			})
+			assert.Equal(t, [][]string{{tc.api, tc.tracker, tc.theForm}}, origins)
+		})
+	}
+}
+
+// Every member sees the Staff holds on their Workspace (ADR 0009), told apart from a suspension: the
+// resource lists the active holds with the setter's message as given, and a lapsed hold is not listed.
+func TestSiteWorkspacesGetShowsTheActiveStaffHoldsToEveryMember(t *testing.T) {
+	env, _ := testhelper.SetupInStaffHoldWindow(t)
+	params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+	for name, email := range map[string]string{"an Owner": fixtures.OwnerJohnEmail, "a Member": fixtures.MemberMaryEmail} {
+		t.Run(name, func(t *testing.T) {
+			viewer := env.SiteActor(t, email)
+
+			acme, err := viewer.SiteWorkspacesGet(t.Context(), params)
+
+			require.NoError(t, err)
+			keys := holdKeys(acme.Holds)
+			require.Equal(t, fixtureHoldKeys, keys)
+			assert.Equal(t, "review", acme.Holds[0].ReasonCode)
+			assert.Equal(t, "Sending is paused for now.", acme.Holds[0].Message)
+			assert.NotZero(t, time.Time(acme.Holds[0].Since))
+			assert.True(t, acme.SuspendedAt.Null)
+		})
+	}
+}
+
+// Acme, Globex and others have holds active inside the window; Initech has none.
+func TestSiteWorkspacesGetShowsNoHoldsOfAnotherWorkspace(t *testing.T) {
+	env, _ := testhelper.SetupInStaffHoldWindow(t)
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(fixtures.InitechID)}
+
+	initech, err := olga.SiteWorkspacesGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Empty(t, initech.Holds)
+}
+
+// Holds are honoured only with the `staff` license, on the send path and in what a Workspace is shown alike.
+func TestSiteWorkspacesGetShowsNoHoldsWithoutTheStaffLicense(t *testing.T) {
 	env, _ := testhelper.SetupInStaffHoldWindow(t, testhelper.WithoutLicense())
-	acme := workspaceOf(t, env.SiteActor(t, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+	acme, err := john.SiteWorkspacesGet(t.Context(), params)
+
+	require.NoError(t, err)
 	assert.Empty(t, acme.Holds)
 }
 
-func TestSiteWorkspacesListCarriesTheWorkspaceId(t *testing.T) {
+func TestSiteWorkspacesCreateMakesTheCallerItsOwner(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	form := fakeWorkspaceForm(gofakeit.New(1))
+	form.Name = "  Second Brand  "
 
-	list, err := c.SiteWorkspacesList(t.Context())
-	require.NoError(t, err)
+	created, err := john.SiteWorkspacesCreate(t.Context(), form)
 
-	ids := listedWorkspaceIDs(list)
-	assert.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}, ids)
-}
-
-func TestSiteWorkspacesCreateMakesTheCallerOwner(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-
-	created, err := c.SiteWorkspacesCreate(ctx, &siteapi.SiteCreateWorkspaceInput{Name: "  Second Brand  "})
 	require.NoError(t, err)
 	assert.Equal(t, "Second Brand", created.Name)
 	assert.Equal(t, siteapi.SiteMembershipRoleOwner, created.Role)
-	assert.NotEmpty(t, created.ID)
-	assert.NotEqual(t, fixtures.AcmeID, created.ID)
-
-	list, err := c.SiteWorkspacesList(ctx)
-	require.NoError(t, err)
-	ids := listedWorkspaceIDs(list)
-	assert.ElementsMatch(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.AcmeID), created.ID}, ids)
-
-	entries := env.AuditEntries(t, testhelper.Key(created.ID), auditaction.WorkspaceCreate)
+	id := convert.Key(created.ID)
+	roles := activeRolesOf(t, env, fixtures.OwnerJohnID)
+	assert.Equal(t, map[int64]memberrole.Role{fixtures.AcmeID: memberrole.Owner, id: memberrole.Owner}, roles)
+	sources := joinedBy(t, env, fixtures.OwnerJohnEmail)
+	assert.Equal(t, membershipsource.Creator, sources[id])
+	entries := env.AuditEntries(t, id, auditaction.WorkspaceCreate)
 	targets := auditTargetIDs(entries)
-	require.Equal(t, []string{string(created.ID)}, targets, "creation is an Audit entry of the new Workspace")
+	require.Equal(t, []string{string(created.ID)}, targets)
 	assert.Equal(t, "Second Brand", entries[0].TargetName)
 }
 
@@ -236,51 +239,33 @@ func TestSiteWorkspacesCreateStartsWithTheVerifiedAddressRuleOn(t *testing.T) {
 	created, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "Second Brand"})
 
 	require.NoError(t, err)
-	workspace := env.Unscoped.Workspace.GetX(t.Context(), testhelper.Key(created.ID))
-	assert.True(t, workspace.RequireVerifiedAddress)
+	stored := env.Unscoped.Workspace.GetX(t.Context(), testhelper.Key(created.ID))
+	assert.True(t, stored.RequireVerifiedAddress)
 }
 
 func TestSiteWorkspacesCreateAllowsTwoWorkspacesWithOneName(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	form := fakeWorkspaceForm(gofakeit.New(1))
+	form.Name = fixtures.AcmeName
 
-	ids := make([]siteapi.EntityID, 0, 2)
-	for range 2 {
-		created, err := c.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "Acme"})
-		require.NoError(t, err)
-		ids = append(ids, created.ID)
-	}
-	assert.NotEqual(t, ids[0], ids[1])
+	_, err := john.SiteWorkspacesCreate(t.Context(), form)
+
+	require.NoError(t, err)
+	names := workspaceNamesIn(t, env, fixtures.AcmeOrganizationID)
+	assert.Equal(t, []string{"Acme", "Acme"}, names)
 }
 
 func TestSiteWorkspacesCreateRefusesAnUnverifiedUser(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.FreshUnverifiedUserEmail)
+	fresh := env.SiteActor(t, fixtures.FreshUnverifiedUserEmail)
+	form := fakeWorkspaceForm(gofakeit.New(1))
 
-	_, err := c.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "Sneaky"})
+	_, err := fresh.SiteWorkspacesCreate(t.Context(), form)
+
 	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
 	assert.Equal(t, siteapi.SiteErrorCodeEmailVerificationRequired, refused.Code.Value)
-}
-
-func TestSiteWorkspacesCreateRejectsBlankName(t *testing.T) {
-	env := testhelper.Setup(t)
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: " "})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-}
-
-func TestSiteWorkspacesUpdateIsForOwnerAndAdminOnly(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	params := siteapi.SiteWorkspacesUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)}
-
-	for _, email := range []string{fixtures.InitechOwnerOlgaEmail, fixtures.InitechAdminAdaEmail} {
-		renamed, err := env.SiteActor(t, email).SiteWorkspacesUpdate(ctx, &siteapi.SiteUpdateWorkspaceInput{Name: siteapi.Name("Initech " + email)}, params)
-		require.NoError(t, err)
-		assert.Equal(t, testhelper.EID[siteapi.EntityID](fixtures.InitechID), renamed.Workspace.ID)
-	}
-
-	_, err := env.SiteActor(t, fixtures.InitechMemberMaxEmail).SiteWorkspacesUpdate(ctx, &siteapi.SiteUpdateWorkspaceInput{Name: "Mine now"}, params)
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-	initech := workspaceOf(t, env.SiteActor(t, fixtures.InitechMemberMaxEmail), testhelper.EID[siteapi.EntityID](fixtures.InitechID))
-	assert.Equal(t, "Initech "+fixtures.InitechAdminAdaEmail, initech.Name)
+	made, err := env.DB.Workspace.Query().Where(workspace.Name(string(form.Name))).IDs(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, made)
 }

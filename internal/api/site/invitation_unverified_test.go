@@ -5,13 +5,16 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
 // inviteToAcme has Acme's Owner invite the address and returns the accept token.
@@ -20,82 +23,106 @@ func inviteToAcme(t *testing.T, env *testhelper.TestEnv, email string) string {
 	// test writes: the invitation is the operation under test: the caller asserts that its address is stored lower-cased
 	created, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
 		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{siteapi.SiteInvitationAddress(email)}, Role: siteapi.SiteInvitableRoleMember},
-		siteapi.SiteInvitationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+		siteapi.SiteInvitationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)})
 	require.NoError(t, err)
 	return created.Invitations[0].InviteURL[strings.LastIndex(created.Invitations[0].InviteURL, "/")+1:]
 }
 
-func TestAnInvitationToAnUnverifiedAddressIsLikeOneToANewAddress(t *testing.T) {
+func TestSitePublicInvitationsLookupNamesTheInvitedAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	token := fixtures.InvitationAcmeFreshUnverifiedToken // to FreshUnverifiedUser
+	visitor := env.SiteAnonymous(t)
+	params := siteapi.SitePublicInvitationsLookupParams{Token: fixtures.InvitationAcmeFreshUnverifiedToken}
 
-	found, err := env.SiteAnonymous(t).SitePublicInvitationsLookup(t.Context(),
-		siteapi.SitePublicInvitationsLookupParams{Token: token})
+	offer, err := visitor.SitePublicInvitationsLookup(t.Context(), params)
+
 	require.NoError(t, err)
-	assert.Equal(t, fixtures.FreshUnverifiedUserEmail, string(found.Email))
-
-	err = env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{}, siteapi.SitePublicInvitationsAcceptParams{Token: token})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-
-	err = env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Victim"), SignupItems: testhelper.RequiredSignupAnswers()},
-		siteapi.SitePublicInvitationsAcceptParams{Token: token})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest, "a password is required too")
+	assert.Equal(t, siteapi.EmailAddress(fixtures.FreshUnverifiedUserEmail), offer.Email)
 }
 
-// The reported pre-hijacking: the attacker signs up the invitee's address (VictimGmailSquatter,
-// with the attacker's pending password), an Owner invites it, the invitee accepts. The attacker
-// ends with no way in.
-func TestPreHijackingAnAttackerWhoSignedUpWithTheInviteesAddressGainsNothing(t *testing.T) {
+// An address with no account and one whose User is Unverified are alike: the invitee sets a name and a password.
+func TestSitePublicInvitationsAcceptOfAnAddressNobodyVerifiedNeedsAnAccount(t *testing.T) {
 	env := testhelper.Setup(t)
-	token := fixtures.InvitationAcmeVictimGmailToken // to the squatted address
 
-	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Victim"), Password: siteapi.NewOptString("victim-password-1"), SignupItems: testhelper.RequiredSignupAnswers()},
-		siteapi.SitePublicInvitationsAcceptParams{Token: token})
-	require.NoError(t, err)
+	for name, tc := range map[string]struct {
+		token        string
+		invitationID int64
+		form         siteapi.SiteAcceptInvitationInput
+	}{
+		"a new address with nothing": {fixtures.InvitationAcmePendingToken, fixtures.InvitationAcmePendingID, siteapi.SiteAcceptInvitationInput{}},
+		"an unverified one with nothing": {
+			fixtures.InvitationAcmeFreshUnverifiedToken, fixtures.InvitationAcmeFreshUnverifiedID, siteapi.SiteAcceptInvitationInput{},
+		},
+		"an unverified one with no password": {
+			fixtures.InvitationAcmeFreshUnverifiedToken, fixtures.InvitationAcmeFreshUnverifiedID,
+			siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Victim"), SignupItems: testhelper.RequiredSignupAnswers()},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			visitor := env.SiteAnonymous(t)
+			params := siteapi.SitePublicInvitationsAcceptParams{Token: tc.token}
 
-	// The password the attacker signed up with is gone.
-	attacker := postLogin(t, env, fixtures.VictimGmailSquatterEmail, fixtures.VictimGmailSquatterPassword)
-	assert.Equal(t, http.StatusUnauthorized, attacker.Code)
-	assert.Nil(t, sessionCookie(attacker.Result()))
+			err := visitor.SitePublicInvitationsAccept(t.Context(), &tc.form, params)
 
-	// The invitee signs in with the password they set and holds the Membership.
-	rec := postLogin(t, env, fixtures.VictimGmailSquatterEmail, "victim-password-1")
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	cookie := sessionCookie(rec.Result())
-	require.NotNil(t, cookie)
-	spaces, err := env.SiteWithToken(t, cookie.Value).SiteWorkspacesList(t.Context())
-	require.NoError(t, err)
-	ids := make([]siteapi.EntityID, len(spaces))
-	for i, s := range spaces {
-		ids[i] = s.ID
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			pending := storedInvitation(t, env, tc.invitationID)
+			assert.Nil(t, pending.AcceptedAt)
+		})
 	}
-	assert.Contains(t, ids, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
 }
 
-// An Invitation that proves an address is a Verified email like a Sign-up link
-// does, so the Staff member reading the Audit log sees who proved what (ADR 0030).
-func TestAcceptingAnInvitationThatVerifiesTheAddressIsAuditedAsEmailVerified(t *testing.T) {
-	type invitation struct{ token, email string }
-	for name, invited := range map[string]invitation{
-		"new address":        {fixtures.InvitationAcmeNewcomerToken, fixtures.InvitationAcmeNewcomerEmail},
-		"unverified address": {fixtures.InvitationAcmeFreshUnverifiedToken, fixtures.InvitationAcmeFreshUnverifiedEmail}, // to FreshUnverifiedUser
+// The form sends the name as typed (ADR 0206): the account has it without the spaces around it. An Invitation
+// that proves an address is a Verified email like a Sign-up link does, so the Staff member who reads the Audit
+// log sees who proved what (ADR 0030).
+func TestSitePublicInvitationsAcceptSetsUpAVerifiedMember(t *testing.T) {
+	for name, tc := range map[string]struct {
+		token, email string
+		invitationID int64
+	}{
+		"of a new address":         {fixtures.InvitationAcmePendingToken, fixtures.InvitationAcmePendingEmail, fixtures.InvitationAcmePendingID},
+		"of an unverified address": {fixtures.InvitationAcmeFreshUnverifiedToken, fixtures.InvitationAcmeFreshUnverifiedEmail, fixtures.InvitationAcmeFreshUnverifiedID},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
+			visitor := env.SiteAnonymous(t)
+			params := siteapi.SitePublicInvitationsAcceptParams{Token: tc.token}
+			form := fakeAcceptInvitationForm(gofakeit.New(1))
+			form.Name = siteapi.NewOptUserName("  New Bie ")
 
-			err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-				&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Invitee"), Password: siteapi.NewOptString("invitee-password-1"), SignupItems: testhelper.RequiredSignupAnswers()},
-				siteapi.SitePublicInvitationsAcceptParams{Token: invited.token})
+			err := visitor.SitePublicInvitationsAccept(t.Context(), form, params)
+
 			require.NoError(t, err)
-
-			got := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserEmailVerify)
-			invitee := userByEmail(t, env, invited.email)
-			targets := auditTargetIDs(got)
+			invitee := userByEmail(t, env, tc.email)
+			assert.Equal(t, "New Bie", invitee.Name)
+			assert.NotNil(t, invitee.EmailVerifiedAt)
+			roles := activeRolesOf(t, env, invitee.ID)
+			assert.Equal(t, map[int64]memberrole.Role{fixtures.AcmeID: memberrole.Member}, roles)
+			accepted := storedInvitation(t, env, tc.invitationID)
+			assert.NotNil(t, accepted.AcceptedAt)
+			verified := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserEmailVerify)
+			targets := auditTargetIDs(verified)
 			require.Equal(t, []string{testhelper.ID(invitee.ID)}, targets)
-			assert.Equal(t, "Invitee", got[0].Actor.Name)
+			assert.Equal(t, "New Bie", verified[0].Actor.Name)
 		})
 	}
+}
+
+// The reported pre-hijacking: the attacker signs up the invitee's address with a password of theirs
+// (VictimGmailSquatter), an Owner invites it, the invitee accepts. The attacker's password opens nothing then.
+func TestPreHijackingAnAttackerWhoSignedUpWithTheInviteesAddressGainsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	victim := env.SiteAnonymous(t)
+	params := siteapi.SitePublicInvitationsAcceptParams{Token: fixtures.InvitationAcmeVictimGmailToken}
+	form := fakeAcceptInvitationForm(gofakeit.New(1))
+	form.Password = siteapi.NewOptString("victim-password-1")
+
+	err := victim.SitePublicInvitationsAccept(t.Context(), form, params)
+
+	require.NoError(t, err)
+	owner := userByEmail(t, env, fixtures.VictimGmailSquatterEmail)
+	attackers := credentials.VerifyPassword(owner.PasswordHash, fixtures.VictimGmailSquatterPassword)
+	victims := credentials.VerifyPassword(owner.PasswordHash, "victim-password-1")
+	assert.False(t, attackers)
+	assert.True(t, victims)
+	roles := activeRolesOf(t, env, owner.ID)
+	assert.Equal(t, map[int64]memberrole.Role{fixtures.AcmeID: memberrole.Member}, roles)
 }

@@ -4073,3 +4073,403 @@
   workspace_id: 4500000
   created_at: '{{daysAgo 40}}'
   updated_at: '{{daysAgo 40}}'
+- id: 3200001 # fixture: IntegrationHarborTexts
+  revision: 1
+  ingest_key: omik_test_integrationharbortexts
+  name: Harbor texts
+  channel: sms
+  connection_id: 3200001
+  config_encrypted: '{{ encrypt "{\"providerId\":\"vonage\",\"channel\":\"sms\",\"values\":{\"from\":\"HarborShop\"},\"address\":\"HarborShop\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200002 # fixture: IntegrationHarborSignedTexts
+  revision: 1
+  ingest_key: omik_test_integrationharborsignedtexts
+  name: Harbor signed texts
+  channel: sms
+  connection_id: 3200002
+  config_encrypted: '{{ encrypt "{\"providerId\":\"vonage\",\"channel\":\"sms\",\"values\":{\"from\":\"HarborSign\"},\"address\":\"HarborSign\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200003 # fixture: IntegrationHarborRevokedTexts
+  revision: 1
+  ingest_key: omik_test_integrationharborrevokedtexts
+  name: Harbor revoked texts
+  channel: sms
+  connection_id: 3200003
+  config_encrypted: '{{ encrypt "{\"providerId\":\"vonage\",\"channel\":\"sms\",\"values\":{\"from\":\"Example\"},\"address\":\"Example\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200004 # fixture: IntegrationHarborRetiredTexts
+  revision: 1
+  ingest_key: omik_test_integrationharborretiredtexts
+  name: Harbor retired texts
+  channel: sms
+  connection_id: 3200004
+  config_encrypted: '{{ encrypt "{\"providerId\":\"vonage\",\"channel\":\"sms\",\"values\":{\"from\":\"Retired\"},\"address\":\"Retired\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3200000
+  discarded_at: '{{daysAgo 5}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200005 # fixture: IntegrationHarborManagedTexts
+  revision: 1
+  ingest_key: omik_test_integrationharbormanagedtexts
+  name: Harbor managed texts
+  channel: sms
+  connection_id: 3200005
+  config_encrypted: '{{ encrypt "{\"providerId\":\"vonage\",\"channel\":\"sms\",\"values\":{\"from\":\"Managed\"},\"address\":\"Managed\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200006 # fixture: IntegrationHarborNews
+  revision: 1
+  ingest_key: omik_test_integrationharbornews
+  name: Harbor news
+  channel: email
+  connection_id: 3200006
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"news@codebasics.dev\"},\"address\":\"news@codebasics.dev\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200007 # fixture: IntegrationHarborPausedNews
+  revision: 1
+  ingest_key: omik_test_integrationharborpausednews
+  name: Harbor paused news
+  channel: email
+  connection_id: 3200007
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"offers@codebasics.dev\"},\"address\":\"offers@codebasics.dev\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# No Inbound adapter, and no verified Sending domain.
+- id: 3200008 # fixture: IntegrationHarborMail
+  revision: 1
+  ingest_key: omik_test_integrationharbormail
+  name: Harbor mail
+  channel: email
+  connection_id: 3200008
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-sender\",\"channel\":\"email\",\"values\":{\"from\":\"hello@example.com\"},\"address\":\"hello@example.com\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200009 # fixture: IntegrationHarborChat
+  revision: 1
+  ingest_key: omik_test_integrationharborchat
+  name: Harbor chat
+  channel: telegram
+  connection_id: 3200009
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-sender\",\"channel\":\"telegram\",\"values\":{\"chat\":\"fixture-chat\"},\"address\":\"fixture-chat\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200010 # fixture: IntegrationHarborAdapter
+  revision: 1
+  ingest_key: omik_test_integrationharboradapter
+  name: Harbor adapter mail
+  channel: email
+  connection_id: 3200010
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-sender\",\"channel\":\"email\",\"values\":{\"from\":\"adapter@example.com\"},\"address\":\"adapter@example.com\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3200000
+  inbound_adapter: fixture-hook
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"adapter-secret\"}}}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200011 # fixture: IntegrationHarborWarned
+  revision: 1
+  ingest_key: omik_test_integrationharborwarned
+  name: Harbor warned mail
+  channel: email
+  connection_id: 3200011
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-sender\",\"channel\":\"email\",\"values\":{\"from\":\"checked@example.com\"},\"address\":\"checked@example.com\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200012 # fixture: IntegrationHarborLimitedMail
+  revision: 1
+  ingest_key: omik_test_integrationharborlimitedmail
+  name: Harbor limited mail
+  channel: email
+  connection_id: 3200012
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-sender\",\"channel\":\"email\",\"values\":{\"from\":\"limited@example.com\"},\"address\":\"limited@example.com\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200013 # fixture: IntegrationHarborLimitedTexts
+  revision: 1
+  ingest_key: omik_test_integrationharborlimitedtexts
+  name: Harbor limited texts
+  channel: sms
+  connection_id: 3200012
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-sender\",\"channel\":\"sms\",\"values\":{\"from\":\"+15555550103\"},\"address\":\"+15555550103\"}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200014 # fixture: IntegrationHarborFirstText
+  revision: 1
+  ingest_key: omik_test_integrationharborfirsttext
+  name: Harbor first text
+  channel: sms
+  connection_id: 3200021
+  config_encrypted: '{{ encrypt "{\"providerId\":\"vonage\",\"channel\":\"sms\",\"values\":{\"from\":\"FirstSender\"},\"address\":\"FirstSender\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3200015 # fixture: IntegrationHarborSecondText
+  revision: 1
+  ingest_key: omik_test_integrationharborsecondtext
+  name: Harbor second text
+  channel: sms
+  connection_id: 3200021
+  config_encrypted: '{{ encrypt "{\"providerId\":\"vonage\",\"channel\":\"sms\",\"values\":{\"from\":\"Second\"},\"address\":\"Second\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3200000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201001 # fixture: IntegrationGazette
+  revision: 1
+  ingest_key: omik_test_integrationgazette
+  name: Gazette
+  channel: email
+  connection_id: 3201001
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-versioned-mail\",\"channel\":\"email\",\"values\":{\"from\":\"news@mail.acme.com\",\"byline\":\"Acme Gazette\",\"pool\":\"shared\"},\"address\":\"news@mail.acme.com\",\"fromName\":\"Acme Gazette\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3201000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201002 # fixture: IntegrationGazetteOffers
+  revision: 1
+  ingest_key: omik_test_integrationgazetteoffers
+  name: Gazette offers
+  channel: email
+  connection_id: 3201002
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-versioned-mail\",\"channel\":\"email\",\"values\":{\"from\":\"offers@mail.acme.com\",\"byline\":\"Acme Offers\",\"pool\":\"shared\"},\"address\":\"offers@mail.acme.com\",\"fromName\":\"Acme Offers\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3201000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201003 # fixture: IntegrationGazetteStopped
+  revision: 1
+  ingest_key: omik_test_integrationgazettestopped
+  name: Gazette stopped
+  channel: email
+  connection_id: 3201003
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-versioned-mail\",\"channel\":\"email\",\"values\":{\"from\":\"stopped@mail.acme.com\",\"byline\":\"Acme Stopped\",\"pool\":\"shared\"},\"address\":\"stopped@mail.acme.com\",\"fromName\":\"Acme Stopped\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3201000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201101 # fixture: IntegrationWeekly
+  revision: 1
+  ingest_key: omik_test_integrationweekly
+  name: Weekly
+  channel: email
+  connection_id: 3201101
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-versioned-mail\",\"channel\":\"email\",\"values\":{\"mailbox\":\"news@mail.acme.com\",\"byline\":\"Acme Weekly\",\"pool\":\"shared\"},\"address\":\"news@mail.acme.com\",\"fromName\":\"Acme Weekly\",\"settingsVersion\":2}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3201100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201102 # fixture: IntegrationWeeklyOffers
+  revision: 1
+  ingest_key: omik_test_integrationweeklyoffers
+  name: Weekly offers
+  channel: email
+  connection_id: 3201101
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-versioned-mail\",\"channel\":\"email\",\"values\":{\"mailbox\":\"offers@mail.acme.com\",\"byline\":\"Acme Offers\",\"pool\":\"shared\"},\"address\":\"offers@mail.acme.com\",\"fromName\":\"Acme Offers\",\"settingsVersion\":2}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3201100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201201 # fixture: IntegrationOutgrown
+  revision: 1
+  ingest_key: omik_test_integrationoutgrown
+  name: Outgrown
+  channel: email
+  connection_id: 3201201
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-versioned-mail\",\"channel\":\"email\",\"values\":{\"from\":\"news@mail.acme.com\",\"byline\":\"Acme Gazette\",\"pool\":\"shared\"},\"address\":\"news@mail.acme.com\",\"fromName\":\"Acme Gazette\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3201200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201301 # fixture: IntegrationFooted
+  revision: 1
+  ingest_key: omik_test_integrationfooted
+  name: Footed
+  channel: email
+  connection_id: 3201301
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-versioned-mail\",\"channel\":\"email\",\"values\":{\"from\":\"news@mail.acme.com\",\"byline\":\"Acme Gazette\",\"pool\":\"shared\",\"footer\":\"Acme Inc\"},\"address\":\"news@mail.acme.com\",\"fromName\":\"Acme Gazette\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3201300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201401 # fixture: IntegrationSwitched
+  revision: 1
+  ingest_key: omik_test_integrationswitched
+  name: Switched
+  channel: email
+  connection_id: 3201401
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-switching-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"news@mail.acme.com\",\"byline\":\"Acme Gazette\"},\"address\":\"news@mail.acme.com\",\"fromName\":\"Acme Gazette\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3201400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201501 # fixture: IntegrationHalted
+  revision: 1
+  ingest_key: omik_test_integrationhalted
+  name: Halted
+  channel: email
+  connection_id: 3201501
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-stopping-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"news@mail.acme.com\",\"byline\":\"News\"},\"address\":\"news@mail.acme.com\",\"fromName\":\"News\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3201500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201502 # fixture: IntegrationHaltedOffers
+  revision: 1
+  ingest_key: omik_test_integrationhaltedoffers
+  name: Halted offers
+  channel: email
+  connection_id: 3201501
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-stopping-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"offers@mail.acme.com\",\"byline\":\"Offers\"},\"address\":\"offers@mail.acme.com\",\"fromName\":\"Offers\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3201500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201601 # fixture: IntegrationTradingOld
+  revision: 1
+  ingest_key: omik_test_integrationtradingold
+  name: Trading old
+  channel: email
+  connection_id: 3201601
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-stopping-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"old@mail.acme.com\",\"byline\":\"Old\"},\"address\":\"old@mail.acme.com\",\"fromName\":\"Old\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3201600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201602 # fixture: IntegrationTradingGood
+  revision: 1
+  ingest_key: omik_test_integrationtradinggood
+  name: Trading good
+  channel: email
+  connection_id: 3201602
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-stopping-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"news@mail.acme.com\",\"byline\":\"News\"},\"address\":\"news@mail.acme.com\",\"fromName\":\"News\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3201600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201901 # fixture: IntegrationBystander
+  revision: 1
+  ingest_key: omik_test_integrationbystander
+  name: Bystander
+  channel: email
+  connection_id: 3201901
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-stopping-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"news@mail.acme.com\",\"byline\":\"News\"},\"address\":\"news@mail.acme.com\",\"fromName\":\"News\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3201900
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201701 # fixture: IntegrationGarbled
+  revision: 1
+  ingest_key: omik_test_integrationgarbled
+  name: Garbled
+  channel: email
+  connection_id: 3201701
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-unjudged-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"news@mail.acme.com\",\"byline\":\"News\"},\"address\":\"news@mail.acme.com\",\"fromName\":\"News\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3201700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3201801 # fixture: IntegrationUnnumbered
+  revision: 1
+  ingest_key: omik_test_integrationunnumbered
+  name: Unnumbered
+  channel: email
+  connection_id: 3201801
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-unjudged-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"news@mail.acme.com\",\"byline\":\"News\"},\"address\":\"news@mail.acme.com\",\"fromName\":\"News\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3201800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202001 # fixture: IntegrationStorefront
+  revision: 1
+  ingest_key: omik_test_integrationstorefront
+  name: Storefront
+  channel: email
+  connection_id: 3202007
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\"},\"address\":\"hello@codebasics.dev\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3202000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600502 # fixture: IntegrationFjordFloats
+  revision: 1
+  ingest_key: omik_test_integrationfjordfloats
+  name: Fjord Floats SMTP
+  channel: email
+  connection_id: 3600502
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Fjord Floats\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Fjord Floats\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3600502
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600600 # fixture: IntegrationSlateDesk
+  revision: 1
+  ingest_key: omik_test_integrationslatedesk
+  name: Slate Desk SMTP
+  channel: email
+  connection_id: 3600600
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@codebasics.dev\",\"fromName\":\"Slate Desk\"},\"address\":\"hello@codebasics.dev\",\"fromName\":\"Slate Desk\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3600600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -5,37 +5,32 @@ import (
 	"testing"
 	"time"
 
-	"github.com/go-faster/jx"
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
-const (
-	gothamOrganizationID     = 61
-	piedPiperOrganizationID  = 10
-	doomedOrganizationID     = 902100
-	deletionWindowOfAcmeDays = 30
-)
+// gothamOrganizationID is Gotham Group (fixtures/organizations), the second Organization Dwight owns.
+const gothamOrganizationID = 61
 
-func organizationID(id int64) siteapi.EntityID { return testhelper.EID[siteapi.EntityID](id) }
-
-func organizationWorkspaces(t *testing.T, c *siteapi.Client, id int64) []siteapi.SiteOrganizationWorkspaceResource {
-	t.Helper()
-	list, err := c.SiteOrganizationWorkspacesList(t.Context(), siteapi.SiteOrganizationWorkspacesListParams{OrganizationID: organizationID(id)})
-	require.NoError(t, err)
-	return list
-}
+func organizationID(id int64) siteapi.EntityID { return eid(id) }
 
 // workspaceLine is what the list says of a Workspace.
 type workspaceLine struct {
@@ -44,305 +39,330 @@ type workspaceLine struct {
 	Suspended, Deleted bool
 }
 
-func workspaceLines(list []siteapi.SiteOrganizationWorkspaceResource) []workspaceLine {
-	return lo.Map(list, func(w siteapi.SiteOrganizationWorkspaceResource, _ int) workspaceLine {
+// workspaceNamesIn are the names of the Organization's Workspaces, oldest first.
+func workspaceNamesIn(t *testing.T, env *testhelper.TestEnv, id int64) []string {
+	t.Helper()
+	names, err := env.DB.Workspace.Query().Where(workspace.OrganizationID(id)).
+		Order(ent.Asc(workspace.FieldID)).Select(workspace.FieldName).Strings(t.Context())
+	require.NoError(t, err)
+	return names
+}
+
+func TestSiteOrganizationWorkspacesListAnswersEveryWorkspaceOfTheOrganization(t *testing.T) {
+	env := testhelper.Setup(t)
+	ivy := env.SiteActor(t, fixtures.TidewaterOwnerIvyEmail)
+	params := siteapi.SiteOrganizationWorkspacesListParams{OrganizationID: eid(fixtures.TidewaterOrganizationID)}
+
+	list, err := ivy.SiteOrganizationWorkspacesList(t.Context(), params)
+
+	require.NoError(t, err)
+	lines := lo.Map(list, func(w siteapi.SiteOrganizationWorkspaceResource, _ int) workspaceLine {
 		owners := lo.Map(w.Owners, func(o siteapi.SiteOrganizationWorkspaceOwner, _ int) string { return string(o.Email) })
 		return workspaceLine{w.Name, owners, !w.SuspendedAt.Null, !w.DiscardedAt.Null}
 	})
-}
-
-func createIn(t *testing.T, c *siteapi.Client, in siteapi.SiteCreateWorkspaceInput) (*siteapi.SiteWorkspaceResource, error) {
-	t.Helper()
-	// test writes: the creation is the operation under test: every caller asserts its outcome
-	return c.SiteWorkspacesCreate(t.Context(), &in)
-}
-
-func newWorkspaceOffer(t *testing.T, c *siteapi.Client) *siteapi.SiteNewWorkspaceResource {
-	t.Helper()
-	offer, err := c.SiteNewWorkspaceGet(t.Context())
-	require.NoError(t, err)
-	return offer
-}
-
-func suspend(t *testing.T, env *testhelper.TestEnv, workspaceID int64) {
-	t.Helper()
-	// test writes: the suspension is the transition under test
-	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), workspaceID, suspension.SuspendInput{By: suspension.System, Reason: "complaint rate"})
-	require.NoError(t, err)
-}
-
-func TestAnOrganizationOwnerListsEveryWorkspaceOfTheOrganizationAndNoOther(t *testing.T) {
-	env := testhelper.Setup(t)
-	dora := env.SiteActor(t, fixtures.SoleOwnerDoraEmail)
-	suspend(t, env, fixtures.AviatoID)
-
-	list := organizationWorkspaces(t, dora, piedPiperOrganizationID)
-
 	assert.Equal(t, []workspaceLine{
-		{"Pied Piper", []string{fixtures.SoleOwnerDoraEmail}, false, false},
-		{"Aviato", []string{fixtures.SoleOwnerDoraEmail}, true, false},
-	}, workspaceLines(list))
+		{"Tidewater Mill", []string{fixtures.TidewaterManagerAbeEmail}, false, false},
+		{"Tidewater Forge", []string{fixtures.TidewaterManagerAbeEmail}, false, false},
+		{"Tidewater Kiln", []string{fixtures.TidewaterManagerAbeEmail, fixtures.TidewaterCoOwnerRuthEmail}, false, false},
+		{"Tidewater Quarry", []string{fixtures.TidewaterManagerAbeEmail}, true, false},
+		{"Tidewater Wharf", []string{fixtures.TidewaterManagerAbeEmail}, false, true},
+	}, lines)
 }
 
-func TestTheOrganizationsListMarksADeletedWorkspaceWithItsDates(t *testing.T) {
+// Marsh has one Workspace, deleted.
+func TestSiteOrganizationWorkspacesListSaysWhenADeletedWorkspaceIsErased(t *testing.T) {
 	env := testhelper.Setup(t)
+	eda := env.SiteActor(t, fixtures.MarshOwnerEdaEmail)
+	params := siteapi.SiteOrganizationWorkspacesListParams{OrganizationID: eid(fixtures.MarshOrganizationID)}
 
-	list := organizationWorkspaces(t, env.SiteActor(t, fixtures.DoomedOwnerEmail), doomedOrganizationID)
+	list, err := eda.SiteOrganizationWorkspacesList(t.Context(), params)
 
-	doomed, listed := lo.Find(list, func(w siteapi.SiteOrganizationWorkspaceResource) bool {
-		return w.ID == testhelper.EID[siteapi.EntityID](fixtures.DoomedID)
+	require.NoError(t, err)
+	windows := lo.Map(list, func(w siteapi.SiteOrganizationWorkspaceResource, _ int) time.Duration {
+		return time.Time(w.EraseAt.Value).Sub(time.Time(w.DiscardedAt.Value))
 	})
-	require.True(t, listed)
-	discarded, deleted := doomed.DiscardedAt.Get()
-	require.True(t, deleted)
-	erase, due := doomed.EraseAt.Get()
-	require.True(t, due)
-	assert.Equal(t, deletionWindowOfAcmeDays*24*time.Hour, time.Time(erase).Sub(time.Time(discarded)))
+	assert.Equal(t, []time.Duration{30 * 24 * time.Hour}, windows)
 }
 
-func TestOnlyAnOrganizationOwnerListsAndTakesOwnership(t *testing.T) {
+func TestSiteOrganizationWorkspacesListRefusesWhoIsNoOwner(t *testing.T) {
 	env := testhelper.Setup(t)
+	params := siteapi.SiteOrganizationWorkspacesListParams{OrganizationID: eid(fixtures.AcmeOrganizationID)}
 
-	for name, want := range map[string]struct {
-		email  string
-		status int
-	}{
-		"a member of a Workspace": {fixtures.MemberMaryEmail, http.StatusNotFound},
-		"an Owner of another":     {fixtures.OwnerJaneEmail, http.StatusNotFound},
-		"a Billing member of it":  {fixtures.ProviderOnlyPiaEmail, http.StatusForbidden},
-	} {
+	for name, tc := range withNoOrganizationOwnerRole {
 		t.Run(name, func(t *testing.T) {
-			c := env.SiteActor(t, want.email)
+			actor := env.SiteActor(t, tc.email)
 
-			_, listErr := c.SiteOrganizationWorkspacesList(t.Context(), siteapi.SiteOrganizationWorkspacesListParams{OrganizationID: acmeOrganization})
-			takeErr := takeOwnership(t, c, fixtures.AcmeOrganizationID, fixtures.AcmeID)
+			_, err := actor.SiteOrganizationWorkspacesList(t.Context(), params)
 
-			testhelper.SiteRefusal(t, listErr, want.status)
-			testhelper.SiteRefusal(t, takeErr, want.status)
+			testhelper.SiteRefusal(t, err, tc.status)
 		})
 	}
 }
 
-func TestAnOwnerOfTwoOrganizationsChoosesWhereAWorkspaceGoes(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
-	dwight := env.SiteActor(t, fixtures.DunderOwnerDwightEmail)
-	offer := newWorkspaceOffer(t, dwight)
-	choices := lo.Map(offer.Organizations, func(o siteapi.SiteNewWorkspaceOrganization, _ int) string { return o.Name })
-	assert.Equal(t, []string{"Dunder Group", "Gotham Group"}, choices)
-	assert.False(t, offer.OrganizationNameRequired)
+// Dwight owns two Organizations and chooses one, Finn owns one, Mary owns none and names a new one; on
+// selfhosted there is one, which nobody is asked about.
+func TestSiteNewWorkspaceGetSaysWhereTheWorkspaceMayGo(t *testing.T) {
+	for name, tc := range map[string]struct {
+		mode          config.Mode
+		email         string
+		organizations []string
+		nameRequired  bool
+		suggested     string
+	}{
+		"an Owner of two":        {config.ModeSaaS, fixtures.DunderOwnerDwightEmail, []string{"Dunder Group", "Gotham Group"}, false, ""},
+		"an Owner of one":        {config.ModeSaaS, fixtures.FjordOwnerFinnEmail, []string{"Fjord Group"}, false, ""},
+		"an Owner of none":       {config.ModeSaaS, fixtures.MemberMaryEmail, []string{}, true, "Acme"},
+		"a person on selfhosted": {config.ModeSelfHosted, fixtures.MemberMaryEmail, []string{}, false, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithMode(tc.mode))
+			actor := env.SiteActor(t, tc.email)
 
-	_, err := createIn(t, dwight, siteapi.SiteCreateWorkspaceInput{Name: "Unchosen"})
+			offer, err := actor.SiteNewWorkspaceGet(t.Context())
 
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Fields, "organizationId")
-
-	made, err := createIn(t, dwight, siteapi.SiteCreateWorkspaceInput{Name: "Chosen", OrganizationID: siteapi.NewOptEntityID(organizationID(gothamOrganizationID))})
-
-	require.NoError(t, err)
-	assert.Equal(t, organizationID(gothamOrganizationID), made.Organization.Value.ID)
+			require.NoError(t, err)
+			choices := lo.Map(offer.Organizations, func(o siteapi.SiteNewWorkspaceOrganization, _ int) string { return o.Name })
+			assert.Equal(t, tc.organizations, choices)
+			assert.Equal(t, tc.nameRequired, offer.OrganizationNameRequired)
+			assert.Equal(t, tc.suggested, offer.OrganizationName)
+		})
+	}
 }
 
-func TestOnSaaSAClientOfAnAgencyCreatesAWorkspaceInAnOrganizationOfTheirOwn(t *testing.T) {
+func TestSiteWorkspacesCreateGoesToAnExistingOrganization(t *testing.T) {
+	for name, tc := range map[string]struct {
+		mode         config.Mode
+		email        string
+		chosen       siteapi.OptEntityID
+		organization int64
+	}{
+		"the one chosen of two":        {config.ModeSaaS, fixtures.DunderOwnerDwightEmail, siteapi.NewOptEntityID(eid(gothamOrganizationID)), gothamOrganizationID},
+		"the only one the User owns":   {config.ModeSaaS, fixtures.OwnerJohnEmail, siteapi.OptEntityID{}, fixtures.AcmeOrganizationID},
+		"the one a selfhosted one has": {config.ModeSelfHosted, fixtures.MemberMaryEmail, siteapi.OptEntityID{}, fixtures.AcmeOrganizationID},
+		// A suspended Workspace in its deletion window holds no creation back.
+		"beside a suspended Workspace that is deleted": {config.ModeSaaS, fixtures.MarshOwnerEdaEmail, siteapi.OptEntityID{}, fixtures.MarshOrganizationID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithMode(tc.mode))
+			actor := env.SiteActor(t, tc.email)
+			form := fakeWorkspaceForm(gofakeit.New(1))
+			form.OrganizationID = tc.chosen
+
+			made, err := actor.SiteWorkspacesCreate(t.Context(), form)
+
+			require.NoError(t, err)
+			assert.Equal(t, eid(tc.organization), made.Organization.Value.ID)
+			stored := env.DB.Workspace.GetX(t.Context(), testhelper.Key(made.ID))
+			assert.Equal(t, new(tc.organization), stored.OrganizationID)
+		})
+	}
+}
+
+// Mary is a member of Acme and of Globex and owns neither Organization, as a client of an agency.
+func TestSiteWorkspacesCreateMakesAnOrganizationForWhoOwnsNone(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
 	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-	offer := newWorkspaceOffer(t, mary)
-	assert.Empty(t, offer.Organizations)
-	assert.True(t, offer.OrganizationNameRequired)
-	assert.Equal(t, "Acme", offer.OrganizationName)
+	form := fakeWorkspaceForm(gofakeit.New(1))
+	form.OrganizationName = siteapi.NewOptName("Mary Studio")
 
-	_, err := createIn(t, mary, siteapi.SiteCreateWorkspaceInput{Name: "Nameless"})
-
-	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refused.Fields, "organizationName")
-
-	_, err = createIn(t, mary, siteapi.SiteCreateWorkspaceInput{Name: "In the agency's", OrganizationID: siteapi.NewOptEntityID(acmeOrganization)})
-
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-
-	made, err := createIn(t, mary, siteapi.SiteCreateWorkspaceInput{Name: "Mary's", OrganizationName: siteapi.NewOptName("Mary Studio")})
+	made, err := mary.SiteWorkspacesCreate(t.Context(), form)
 
 	require.NoError(t, err)
 	assert.Equal(t, "Mary Studio", made.Organization.Value.Name)
-	ofMary := organizationsOfMe(t, mary)
-	assert.Equal(t, []string{"Mary Studio owner"}, ofMary)
-	// The agency's Organization holds what it held.
-	agency := organizationWorkspaces(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeOrganizationID)
-	assert.Equal(t, []string{"Acme"}, lo.Map(agency, func(w siteapi.SiteOrganizationWorkspaceResource, _ int) string { return w.Name }))
+	owners := ownersOf(t, env, convert.Key(made.Organization.Value.ID))
+	assert.Equal(t, []int64{fixtures.MemberMaryID}, owners)
+	agency := workspaceNamesIn(t, env, fixtures.AcmeOrganizationID)
+	assert.Equal(t, []string{"Acme"}, agency)
 }
 
-func TestOnSaaSABillingMemberCreatesNoWorkspaceInTheOrganization(t *testing.T) {
+func TestSiteWorkspacesCreateAsksForTheOrganization(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
 
-	_, err := createIn(t, env.SiteActor(t, fixtures.ProviderOnlyPiaEmail),
-		siteapi.SiteCreateWorkspaceInput{Name: "Pia's", OrganizationID: siteapi.NewOptEntityID(acmeOrganization)})
+	for name, tc := range map[string]struct{ email, field string }{
+		"of an Owner of two":  {fixtures.DunderOwnerDwightEmail, "organizationId"},
+		"of an Owner of none": {fixtures.MemberMaryEmail, "organizationName"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			actor := env.SiteActor(t, tc.email)
+			form := fakeWorkspaceForm(gofakeit.New(1))
 
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+			_, err := actor.SiteWorkspacesCreate(t.Context(), form)
+
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			fields := lo.Keys(refused.Fields)
+			assert.Equal(t, []string{tc.field}, fields)
+			made, err := env.DB.Workspace.Query().Where(workspace.Name(string(form.Name))).IDs(t.Context())
+			require.NoError(t, err)
+			assert.Empty(t, made)
+		})
+	}
 }
 
-func TestOnSelfHostedAUserWithNoRoleCreatesAWorkspaceInTheOneOrganization(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
-	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-	offer := newWorkspaceOffer(t, mary)
-	assert.Empty(t, offer.Organizations)
-	assert.False(t, offer.OrganizationNameRequired)
+func TestSiteWorkspacesCreateIntoAnOrganizationIsForItsOwner(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
 
-	made, err := createIn(t, mary, siteapi.SiteCreateWorkspaceInput{Name: "Mary's"})
+	for name, tc := range map[string]struct {
+		email        string
+		organization int64
+		status       int
+	}{
+		"a member of a Workspace of it": {fixtures.MemberMaryEmail, fixtures.AcmeOrganizationID, http.StatusNotFound},
+		"a Billing member of it":        {fixtures.ProviderOnlyPiaEmail, fixtures.AcmeOrganizationID, http.StatusForbidden},
+		"the former Owner of a deleted": {fixtures.ReedFormerOwnerUmaEmail, fixtures.ReedOrganizationID, http.StatusNotFound},
+	} {
+		t.Run(name, func(t *testing.T) {
+			actor := env.SiteActor(t, tc.email)
+			form := fakeWorkspaceForm(gofakeit.New(1))
+			form.OrganizationID = siteapi.NewOptEntityID(eid(tc.organization))
 
-	require.NoError(t, err)
-	assert.Equal(t, acmeOrganization, made.Organization.Value.ID)
+			_, err := actor.SiteWorkspacesCreate(t.Context(), form)
+
+			testhelper.SiteRefusal(t, err, tc.status)
+			made, err := env.DB.Workspace.Query().Where(workspace.Name(string(form.Name))).IDs(t.Context())
+			require.NoError(t, err)
+			assert.Empty(t, made)
+		})
+	}
 }
 
-// sendFromAcme sends a Transactional message of Acme, which reaches the provider only while Acme
-// sends.
-func sendFromAcme(t *testing.T, env *testhelper.TestEnv) {
-	t.Helper()
-	// test writes: the send of the other Workspace is the operation under test
-	res, err := env.ExternalScoped(t, apitokens.ScopeEmailsSend).EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-		TemplateID:  testhelper.EID[externalapi.EntityID](fixtures.TemplateWithVariablesID),
-		Destination: "customer@example.com",
-		Variables:   externalapi.NewOptJSONObject(externalapi.JSONObject{"name": jx.Raw(`"Ada"`), "code": jx.Raw(`1`)}),
-	}, externalapi.EmailsSendParams{})
-	require.NoError(t, err)
-	assert.Equal(t, externalapi.MessageDeliveryStateSent, res.DeliveryState)
-}
-
+// A suspended sender does not go on from the next Workspace.
 func TestOnSaaSNoWorkspaceIsCreatedBesideASuspendedOne(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	second := createWorkspace(t, john, "Second")
-	suspend(t, env, testhelper.Key(second.ID))
+	ivy := env.SiteActor(t, fixtures.TidewaterOwnerIvyEmail)
+	form := fakeWorkspaceForm(gofakeit.New(1))
 
-	_, err := createIn(t, john, siteapi.SiteCreateWorkspaceInput{Name: "Third"})
+	_, err := ivy.SiteWorkspacesCreate(t.Context(), form)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.SiteErrorCodeWorkspaceSuspendedInOrganization, refused.Code.Value)
-	sendFromAcme(t, env)
-
-	// test writes: the lifting of the suspension is the transition under test
-	_, err = testhelper.Module[*suspension.Suspender](env).Unsuspend(t.Context(), testhelper.Key(second.ID), suspension.CLI)
-	require.NoError(t, err)
-
-	_, err = createIn(t, john, siteapi.SiteCreateWorkspaceInput{Name: "Third"})
-	require.NoError(t, err)
+	names := workspaceNamesIn(t, env, fixtures.TidewaterOrganizationID)
+	assert.Equal(t, []string{"Tidewater Mill", "Tidewater Forge", "Tidewater Kiln", "Tidewater Quarry", "Tidewater Wharf"}, names)
 }
 
-func TestASuspendedWorkspaceInItsDeletionWindowRefusesNoCreation(t *testing.T) {
+// The suspension of Slate Yard refuses a creation beside it, and stops no sending of Slate Desk.
+func TestExternalEmailsSendGoesOutBesideASuspendedWorkspace(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSaaS))
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	second := createWorkspace(t, john, "Second")
-	suspend(t, env, testhelper.Key(second.ID))
-	// test writes: the deletion of the suspended Workspace is what lifts the refusal
-	_, err := john.SiteWorkspacesDelete(t.Context(), siteapi.SiteWorkspacesDeleteParams{WorkspaceID: second.ID})
-	require.NoError(t, err)
+	desk := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.SlateDeskTokenPrefix, fixtures.SlateDeskTokenSecret))
+	form := fakeTransactionalEmailForm(gofakeit.New(1), fixtures.TemplateSlateDeskReceiptID)
 
-	_, err = createIn(t, john, siteapi.SiteCreateWorkspaceInput{Name: "Again"})
+	// test writes: the send is the operation under test
+	message, err := desk.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
 
 	require.NoError(t, err)
+	assert.Equal(t, externalapi.MessageDeliveryStateSent, message.DeliveryState)
 }
 
 func TestOnSelfHostedASuspendedWorkspaceRefusesNoCreation(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithMode(config.ModeSelfHosted))
-	suspend(t, env, fixtures.AcmeID)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	form := fakeWorkspaceForm(gofakeit.New(1))
+	// test writes: a state no row can hold: a selfhosted Instance puts every new Workspace in its Organization
+	// with the lowest id, Acme's, whoever creates it, so no other Organization can stand in; and a suspended
+	// fixture Workspace in Acme's would refuse on saas every creation of its Owner
+	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaint rate"})
+	require.NoError(t, err)
 
-	_, err := createIn(t, env.SiteActor(t, fixtures.MemberMaryEmail), siteapi.SiteCreateWorkspaceInput{Name: "Mary's"})
+	made, err := mary.SiteWorkspacesCreate(t.Context(), form)
 
 	require.NoError(t, err)
+	assert.Equal(t, eid(fixtures.AcmeOrganizationID), made.Organization.Value.ID)
+	stored := env.DB.Workspace.GetX(t.Context(), testhelper.Key(made.ID))
+	assert.Equal(t, new(int64(fixtures.AcmeOrganizationID)), stored.OrganizationID)
 }
 
 func takeOwnership(t *testing.T, c *siteapi.Client, organization, workspaceID int64) error {
 	t.Helper()
 	// test writes: taking ownership is the operation under test: every caller asserts its outcome
 	return c.SiteOrganizationWorkspacesTakeOwnership(t.Context(), siteapi.SiteOrganizationWorkspacesTakeOwnershipParams{
-		OrganizationID: organizationID(organization), WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID),
+		OrganizationID: organizationID(organization), WorkspaceID: eid(workspaceID),
 	})
 }
 
-// membershipIn is the role, and whether deactivated, of the User email in Acme as its Owner reads
-// it.
-func membershipIn(t *testing.T, owner *siteapi.Client, email string) siteapi.SiteMembershipResource {
+// takingsOf is who took ownership of the Workspace as whom, as its Audit log says.
+func takingsOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []string {
 	t.Helper()
-	list, err := owner.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	found, ok := lo.Find(list, func(m siteapi.SiteMembershipResource) bool { return string(m.Email) == email })
-	require.True(t, ok)
-	return found
-}
-
-// takingsOfAcme is who took ownership of Acme as whom, as its Audit log says.
-func takingsOfAcme(t *testing.T, env *testhelper.TestEnv) []string {
-	t.Helper()
-	entries := env.AuditEntries(t, fixtures.AcmeID, auditaction.MembershipTakeOwnership)
+	entries := env.AuditEntries(t, workspaceID, auditaction.MembershipTakeOwnership)
 	return lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Actor.Kind + " " + e.TargetName })
 }
 
-func TestAnOrganizationOwnerMakesThemselfAnOwnerOfAWorkspaceAndItsAuditLogNamesThem(t *testing.T) {
-	env := testhelper.Setup(t)
-	pax := env.SiteActor(t, fixtures.ProviderOnlyPaxEmail)
-	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	contacts := func() error {
-		_, err := pax.SiteContactsList(t.Context(), siteapi.SiteContactsListParams{WorkspaceID: acme})
-		return err
-	}
-	testhelper.SiteRefusal(t, contacts(), http.StatusNotFound)
-
-	took := takeOwnership(t, pax, fixtures.AcmeOrganizationID, fixtures.AcmeID)
-	require.NoError(t, took)
-
-	require.NoError(t, contacts())
-	mine := membershipIn(t, pax, fixtures.ProviderOnlyPaxEmail)
-	assert.Equal(t, siteapi.SiteMembershipRoleOwner, mine.Role)
-	assert.Equal(t, siteapi.SiteMembershipSourceOrganization, mine.Source)
-	recorded := takingsOfAcme(t, env)
-	assert.Equal(t, []string{events.ActorUser + " " + mine.Name}, recorded)
-
-	// An Owner already: nothing changes and nothing is recorded.
-	took2 := takeOwnership(t, pax, fixtures.AcmeOrganizationID, fixtures.AcmeID)
-	require.NoError(t, took2)
-	after := takingsOfAcme(t, env)
-	assert.Equal(t, recorded, after)
-}
-
-func TestTakingOwnershipRaisesAMemberAndReactivatesADeactivatedOne(t *testing.T) {
-	env := testhelper.Setup(t)
-	pax := env.SiteActor(t, fixtures.ProviderOnlyPaxEmail)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	took := takeOwnership(t, pax, fixtures.AcmeOrganizationID, fixtures.AcmeID)
-	require.NoError(t, took)
-	mine := membershipIn(t, john, fixtures.ProviderOnlyPaxEmail)
-	// test writes: the Role Pax holds before taking ownership again
-	_, err := john.SiteMembershipsUpdate(t.Context(), &siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceID: acme, MembershipID: mine.ID})
-	require.NoError(t, err)
-
-	took2 := takeOwnership(t, pax, fixtures.AcmeOrganizationID, fixtures.AcmeID)
-	require.NoError(t, took2)
-
-	raised := membershipIn(t, john, fixtures.ProviderOnlyPaxEmail)
-	assert.Equal(t, siteapi.SiteMembershipRoleOwner, raised.Role)
-
-	// test writes: the Deactivation Pax takes ownership over
-	_, err = john.SiteMembershipsDeactivate(t.Context(), siteapi.SiteMembershipsDeactivateParams{WorkspaceID: acme, MembershipID: mine.ID})
-	require.NoError(t, err)
-
-	took3 := takeOwnership(t, pax, fixtures.AcmeOrganizationID, fixtures.AcmeID)
-	require.NoError(t, took3)
-
-	back := membershipIn(t, john, fixtures.ProviderOnlyPaxEmail)
-	assert.Equal(t, siteapi.SiteMembershipRoleOwner, back.Role)
-	assert.True(t, back.DeactivatedAt.Null)
-	recorded := takingsOfAcme(t, env)
-	each := events.ActorUser + " " + back.Name
-	assert.Equal(t, []string{each, each, each}, recorded)
-}
-
-func TestOwnershipIsTakenOnlyOfALiveWorkspaceOfTheOrganization(t *testing.T) {
+// Ivy is in no Workspace of Tidewater. Ruth is a member of Mill and a Deactivated admin of Forge.
+func TestSiteOrganizationWorkspacesTakeOwnershipMakesTheCallerAnActiveOwner(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	for name, err := range map[string]error{
-		"a Workspace of another Organization": takeOwnership(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeOrganizationID, fixtures.GlobexID),
-		"a deleted Workspace":                 takeOwnership(t, env.SiteActor(t, fixtures.DoomedOwnerEmail), doomedOrganizationID, fixtures.DoomedID),
+	for name, tc := range map[string]struct {
+		email               string
+		userID, workspaceID int64
+		source              membershipsource.Source
+		recorded            string
+	}{
+		"of who is in no Workspace":   {fixtures.TidewaterOwnerIvyEmail, fixtures.TidewaterOwnerIvyID, fixtures.TidewaterKilnID, membershipsource.Organization, "user Ivy Calloway"},
+		"of a member":                 {fixtures.TidewaterCoOwnerRuthEmail, fixtures.TidewaterCoOwnerRuthID, fixtures.TidewaterMillID, membershipsource.Invitation, "user Ruth Amador"},
+		"of who has been Deactivated": {fixtures.TidewaterCoOwnerRuthEmail, fixtures.TidewaterCoOwnerRuthID, fixtures.TidewaterForgeID, membershipsource.Invitation, "user Ruth Amador"},
 	} {
-		testhelper.SiteRefusal(t, err, http.StatusNotFound, name)
+		t.Run(name, func(t *testing.T) {
+			owner := env.SiteActor(t, tc.email)
+			params := siteapi.SiteOrganizationWorkspacesTakeOwnershipParams{OrganizationID: eid(fixtures.TidewaterOrganizationID), WorkspaceID: eid(tc.workspaceID)}
+
+			err := owner.SiteOrganizationWorkspacesTakeOwnership(t.Context(), params)
+
+			require.NoError(t, err)
+			held, err := env.Unscoped.Membership.Query().
+				Where(membership.UserID(tc.userID), membership.WorkspaceID(tc.workspaceID)).Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, memberrole.Owner, held.Role)
+			assert.Nil(t, held.DeactivatedAt)
+			assert.Equal(t, tc.source, held.Source)
+			recorded := takingsOf(t, env, tc.workspaceID)
+			assert.Equal(t, []string{tc.recorded}, recorded)
+		})
+	}
+}
+
+func TestSiteOrganizationWorkspacesTakeOwnershipOfOnesOwnWorkspaceRecordsNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	ruth := env.SiteActor(t, fixtures.TidewaterCoOwnerRuthEmail)
+	params := siteapi.SiteOrganizationWorkspacesTakeOwnershipParams{OrganizationID: eid(fixtures.TidewaterOrganizationID), WorkspaceID: eid(fixtures.TidewaterKilnID)}
+
+	err := ruth.SiteOrganizationWorkspacesTakeOwnership(t.Context(), params)
+
+	require.NoError(t, err)
+	recorded := takingsOf(t, env, fixtures.TidewaterKilnID)
+	assert.Empty(t, recorded)
+}
+
+func TestSiteOrganizationWorkspacesTakeOwnershipFindsOnlyALiveWorkspaceOfTheOrganization(t *testing.T) {
+	env := testhelper.Setup(t)
+	ivy := env.SiteActor(t, fixtures.TidewaterOwnerIvyEmail)
+
+	for name, workspaceID := range map[string]int64{
+		"a Workspace of another Organization": fixtures.AcmeID,
+		"a deleted Workspace":                 fixtures.TidewaterWharfID,
+	} {
+		t.Run(name, func(t *testing.T) {
+			params := siteapi.SiteOrganizationWorkspacesTakeOwnershipParams{OrganizationID: eid(fixtures.TidewaterOrganizationID), WorkspaceID: eid(workspaceID)}
+
+			err := ivy.SiteOrganizationWorkspacesTakeOwnership(t.Context(), params)
+
+			testhelper.SiteRefusal(t, err, http.StatusNotFound)
+			roles := activeRolesOf(t, env, fixtures.TidewaterOwnerIvyID)
+			assert.Empty(t, roles)
+		})
+	}
+}
+
+func TestSiteOrganizationWorkspacesTakeOwnershipRefusesWhoIsNoOwner(t *testing.T) {
+	env := testhelper.Setup(t)
+	params := siteapi.SiteOrganizationWorkspacesTakeOwnershipParams{OrganizationID: eid(fixtures.AcmeOrganizationID), WorkspaceID: eid(fixtures.AcmeID)}
+
+	for name, tc := range withNoOrganizationOwnerRole {
+		t.Run(name, func(t *testing.T) {
+			actor := env.SiteActor(t, tc.email)
+
+			err := actor.SiteOrganizationWorkspacesTakeOwnership(t.Context(), params)
+
+			testhelper.SiteRefusal(t, err, tc.status)
+			recorded := takingsOf(t, env, fixtures.AcmeID)
+			assert.Empty(t, recorded)
+		})
 	}
 }

@@ -2,22 +2,25 @@ package site_test
 
 import (
 	"net/http"
-	"strconv"
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/hold"
+	"github.com/getsphericon/sphericon/ent/organizationhold"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
-	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 
 const (
@@ -27,175 +30,231 @@ const (
 
 var staffActor = events.Actor{Kind: events.ActorStaff, ID: "1", Name: "Sam Staff"}
 
-// holdOrganization sets a hold with a link on the Organization, as an Edition's endpoint does.
-func holdOrganization(t *testing.T, env *testhelper.TestEnv, organizationID int64, key string) {
-	t.Helper()
-	// test writes: an Edition sets the hold, core has no endpoint for it, and what each surface shows of it is under test
-	_, err := testhelper.Module[*holds.Holds](env).SetOnOrganization(t.Context(), holds.SetOnOrganizationInput{
+// setOnOrganizationInput is a hold an Edition sets on the Organization under key.
+func setOnOrganizationInput(organizationID int64, key string) holds.SetOnOrganizationInput {
+	return holds.SetOnOrganizationInput{
 		OrganizationID: organizationID, Actor: staffActor,
 		Hold: holds.SetInput{Key: key, SetBy: "service-a", Hold: holds.Input{
-			ReasonCode: "review", Message: organizationHoldMessage, ActionURL: new(organizationHoldURL),
-			ExpiresAt: time.Now().Add(time.Hour),
+			ReasonCode: "review", Message: organizationHoldMessage, ActionURL: new(organizationHoldURL), ExpiresAt: time.Now().Add(time.Hour),
 		}},
-	})
-	require.NoError(t, err)
-}
-
-func organizationHoldsOfList(t *testing.T, c *siteapi.Client, workspaceID int64) (messages, links, contacts []string) {
-	t.Helper()
-	ws := workspaceOf(t, c, testhelper.EID[siteapi.EntityID](workspaceID))
-	for _, h := range ws.OrganizationHolds {
-		messages = append(messages, h.Message)
-		if url, ok := h.ActionURL.Get(); ok {
-			links = append(links, string(url))
-		}
 	}
-	return messages, links, ws.OrganizationHoldContacts
 }
 
-// Initech's Organization Owner is Olga; its Workspace's second Owner, its Admin and its Member
-// have no role there.
-func TestAWorkspaceShowsItsOrganizationsHoldByTheViewersRole(t *testing.T) {
-	env := testhelper.Setup(t)
-	holdOrganization(t, env, initechOrganizationID, "review")
-	ownerName := env.Unscoped.User.GetX(t.Context(), fixtures.InitechOwnerOlgaID).Name
+// organizationHoldKeys are the keys of the holds stored on the Organization id.
+func organizationHoldKeys(t *testing.T, env *testhelper.TestEnv, id int64) []string {
+	t.Helper()
+	keys, err := env.Unscoped.OrganizationHold.Query().Where(organizationhold.OrganizationID(id)).
+		Order(organizationhold.ByKey()).Select(organizationhold.FieldKey).Strings(t.Context())
+	require.NoError(t, err)
+	return keys
+}
 
-	for name, want := range map[string]struct {
+// tidewaterLive are Tidewater's Workspaces that are not deleted.
+var tidewaterLive = []int64{fixtures.TidewaterMillID, fixtures.TidewaterForgeID, fixtures.TidewaterKilnID, fixtures.TidewaterQuarryID}
+
+// holdActionsIn are the actions on holds each of the Workspaces ids recorded, and who made them.
+func holdActionsIn(t *testing.T, env *testhelper.TestEnv, ids []int64) map[int64][]string {
+	t.Helper()
+	return lo.SliceToMap(ids, func(id int64) (int64, []string) {
+		entries := env.AuditEntries(t, id, auditaction.HoldCreate, auditaction.HoldDelete)
+		return id, lo.Map(entries, func(e *events.AuditEntry, _ int) string { return string(e.Action) + " by " + e.Actor.Name })
+	})
+}
+
+// The link is for who has a role in the Organization, and the Owners to turn to are for who resolves holds
+// in the Workspace.
+func TestSiteWorkspacesGetShowsTheOrganizationsHoldByTheViewersRole(t *testing.T) {
+	env := testhelper.Setup(t)
+	owners := []string{fixtures.TidewaterOwnerIvyName, fixtures.TidewaterCoOwnerRuthName}
+
+	for name, tc := range map[string]struct {
 		email    string
-		links    []string
+		url      siteapi.NilSiteHoldActionURL
 		contacts []string
 	}{
-		"an Organization Owner":            {fixtures.InitechOwnerOlgaEmail, []string{organizationHoldURL}, []string{ownerName}},
-		"a Workspace Owner without a role": {fixtures.InitechCoOwnerOwenEmail, nil, []string{ownerName}},
-		"an Admin":                         {fixtures.InitechAdminAdaEmail, nil, []string{ownerName}},
-		"a Member":                         {fixtures.InitechMemberMaxEmail, nil, []string{}},
+		"an Organization Owner who is a Member": {fixtures.TidewaterCoOwnerRuthEmail, siteapi.NewNilSiteHoldActionURL(organizationHoldURL), []string{}},
+		"a Workspace Owner without a role":      {fixtures.TidewaterManagerAbeEmail, siteapi.NilSiteHoldActionURL{Null: true}, owners},
+		"an Admin":                              {fixtures.TidewaterAdminGusEmail, siteapi.NilSiteHoldActionURL{Null: true}, owners},
+		"a Member":                              {fixtures.TidewaterMemberJoyEmail, siteapi.NilSiteHoldActionURL{Null: true}, []string{}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			messages, links, contacts := organizationHoldsOfList(t, env.SiteActor(t, want.email), fixtures.InitechID)
+			viewer := env.SiteActor(t, tc.email)
+			params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(fixtures.TidewaterMillID)}
 
+			mill, err := viewer.SiteWorkspacesGet(t.Context(), params)
+
+			require.NoError(t, err)
+			messages := lo.Map(mill.OrganizationHolds, func(h siteapi.SiteOrganizationHold, _ int) string { return h.Message })
+			links := lo.Map(mill.OrganizationHolds, func(h siteapi.SiteOrganizationHold, _ int) siteapi.NilSiteHoldActionURL { return h.ActionURL })
 			assert.Equal(t, []string{organizationHoldMessage}, messages)
-			assert.Equal(t, want.links, links)
-			assert.Equal(t, want.contacts, contacts)
+			assert.Equal(t, []siteapi.NilSiteHoldActionURL{tc.url}, links)
+			assert.Equal(t, tc.contacts, mill.OrganizationHoldContacts)
 		})
 	}
 }
 
-func TestAWorkspaceOfAnotherOrganizationShowsNoHold(t *testing.T) {
+func TestSiteWorkspacesGetShowsNoHoldOfAnotherOrganization(t *testing.T) {
 	env := testhelper.Setup(t)
-	holdOrganization(t, env, initechOrganizationID, "review")
-
-	messages, _, contacts := organizationHoldsOfList(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID)
-
-	assert.Empty(t, messages)
-	assert.Empty(t, contacts)
-}
-
-func TestTheOrganizationsPagesShowItsHoldToEitherRole(t *testing.T) {
-	env := testhelper.Setup(t)
-	holdOrganization(t, env, fixtures.AcmeOrganizationID, "review")
-
-	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.ProviderOnlyPiaEmail} {
-		held, err := env.SiteActor(t, email).SiteOrganizationsListHolds(t.Context(), siteapi.SiteOrganizationsListHoldsParams{OrganizationID: acmeOrganization})
-
-		require.NoError(t, err, email)
-		messages := lo.Map(held, func(h siteapi.SiteOrganizationHold, _ int) string { return h.Message })
-		require.Equal(t, []string{organizationHoldMessage}, messages, email)
-		url, _ := held[0].ActionURL.Get()
-		assert.Equal(t, siteapi.SiteHoldActionURL(organizationHoldURL), url)
-	}
-	_, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteOrganizationsListHolds(t.Context(), siteapi.SiteOrganizationsListHoldsParams{OrganizationID: acmeOrganization})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound, "a person with no role is not told of the Organization")
-}
-
-func TestOrganizationHoldsAreNotShownWithoutTheStaffLicense(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutLicense())
-	holdOrganization(t, env, fixtures.AcmeOrganizationID, "review")
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	messages, _, _ := organizationHoldsOfList(t, john, fixtures.AcmeID)
-	held, err := john.SiteOrganizationsListHolds(t.Context(), siteapi.SiteOrganizationsListHoldsParams{OrganizationID: acmeOrganization})
+	acme, err := john.SiteWorkspacesGet(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.Empty(t, messages)
+	assert.Empty(t, acme.OrganizationHolds)
+	assert.Empty(t, acme.OrganizationHoldContacts)
+}
+
+func TestSiteOrganizationsListHoldsShowsThemToEitherRole(t *testing.T) {
+	env := testhelper.Setup(t)
+	params := siteapi.SiteOrganizationsListHoldsParams{OrganizationID: eid(fixtures.TidewaterOrganizationID)}
+
+	for name, email := range map[string]string{
+		"an Owner":         fixtures.TidewaterOwnerIvyEmail,
+		"a Billing member": fixtures.TidewaterBillingCalEmail,
+	} {
+		t.Run(name, func(t *testing.T) {
+			actor := env.SiteActor(t, email)
+
+			held, err := actor.SiteOrganizationsListHolds(t.Context(), params)
+
+			require.NoError(t, err)
+			messages := lo.Map(held, func(h siteapi.SiteOrganizationHold, _ int) string { return h.Message + " " + string(h.ActionURL.Value) })
+			assert.Equal(t, []string{organizationHoldMessage + " " + organizationHoldURL}, messages)
+		})
+	}
+}
+
+// A person with no role is not told of the Organization.
+func TestSiteOrganizationsListHoldsRefusesAPersonWithNoRole(t *testing.T) {
+	env := testhelper.Setup(t)
+	abe := env.SiteActor(t, fixtures.TidewaterManagerAbeEmail)
+	params := siteapi.SiteOrganizationsListHoldsParams{OrganizationID: eid(fixtures.TidewaterOrganizationID)}
+
+	_, err := abe.SiteOrganizationsListHolds(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+func TestSiteOrganizationsListHoldsIsEmptyWithoutTheStaffLicense(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithoutLicense())
+	ivy := env.SiteActor(t, fixtures.TidewaterOwnerIvyEmail)
+	params := siteapi.SiteOrganizationsListHoldsParams{OrganizationID: eid(fixtures.TidewaterOrganizationID)}
+
+	held, err := ivy.SiteOrganizationsListHolds(t.Context(), params)
+
+	require.NoError(t, err)
 	assert.Empty(t, held)
 }
 
-// The two kinds of hold stand apart: the same key on a Workspace and on its Organization is two
-// holds, and clearing one leaves the other.
-func TestAnOrganizationsHoldAndAWorkspacesStandApart(t *testing.T) {
-	env, clock := testhelper.SetupInStaffHoldWindow(t)
-	ctx := t.Context()
+func TestSiteWorkspacesGetShowsNoOrganizationHoldWithoutTheStaffLicense(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithoutLicense())
+	abe := env.SiteActor(t, fixtures.TidewaterManagerAbeEmail)
+	params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(fixtures.TidewaterMillID)}
+
+	mill, err := abe.SiteWorkspacesGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Empty(t, mill.OrganizationHolds)
+}
+
+// Mill and its Organization are each held under one key: that is two holds, and clearing the
+// Organization's leaves the Workspace's. The change is recorded in every live Workspace.
+func TestClearOnOrganizationLeavesAWorkspacesHoldOfTheSameKey(t *testing.T) {
+	env := testhelper.Setup(t)
 	module := testhelper.Module[*holds.Holds](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	// test writes: an Edition sets the hold: it and the clears are the operations under test
-	_, err := module.SetOnOrganization(ctx, holds.SetOnOrganizationInput{
-		OrganizationID: fixtures.AcmeOrganizationID, Actor: staffActor,
-		Hold: holds.SetInput{Key: fixtures.HoldAcmeLapsedKey, SetBy: "service-a", Hold: holds.Input{ReasonCode: "review", Message: organizationHoldMessage, ExpiresAt: clock.Now().Add(time.Hour)}},
-	})
-	require.NoError(t, err)
-
-	// test writes: clearing the Organization's hold is under test
-	_, err = module.ClearOnOrganization(ctx, holds.ClearOnOrganizationInput{OrganizationID: fixtures.AcmeOrganizationID, Actor: staffActor, Hold: holds.ClearInput{Key: fixtures.HoldAcmeLapsedKey}})
-	require.NoError(t, err)
-
-	acme := workspaceOf(t, john, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
-	assert.Empty(t, acme.OrganizationHolds)
-	assert.Equal(t, fixtureHoldKeys, holdKeys(acme.Holds), "the Workspace's holds stay")
-
-	holdOrganization(t, env, fixtures.AcmeOrganizationID, "review")
-	for _, key := range fixtureHoldKeys {
-		// test writes: clearing the Workspace's holds is under test
-		_, err = module.Clear(ctx, s, holds.ClearInput{Key: key})
-		require.NoError(t, err)
+	in := holds.ClearOnOrganizationInput{
+		OrganizationID: fixtures.TidewaterOrganizationID, Actor: staffActor, Hold: holds.ClearInput{Key: fixtures.OrganizationHoldTidewaterKey},
 	}
 
-	acme = workspaceOf(t, john, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
-	assert.Empty(t, acme.Holds)
-	messages := lo.Map(acme.OrganizationHolds, func(h siteapi.SiteOrganizationHold, _ int) string { return h.Message })
-	assert.Equal(t, []string{organizationHoldMessage}, messages, "the Organization's hold stays")
+	// test writes: clearing the Organization's hold is the operation under test
+	_, err := module.ClearOnOrganization(t.Context(), in)
+
+	require.NoError(t, err)
+	ofOrganization := organizationHoldKeys(t, env, fixtures.TidewaterOrganizationID)
+	assert.Empty(t, ofOrganization)
+	ofMill, err := env.Unscoped.Hold.Query().Where(hold.WorkspaceID(fixtures.TidewaterMillID)).Select(hold.FieldKey).Strings(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, []string{fixtures.HoldTidewaterMillKey}, ofMill)
+	recorded := holdActionsIn(t, env, append(tidewaterLive, fixtures.AcmeID))
+	assert.Equal(t, map[int64][]string{
+		fixtures.TidewaterMillID: {"hold.delete by Sam Staff"}, fixtures.TidewaterForgeID: {"hold.delete by Sam Staff"},
+		fixtures.TidewaterKilnID: {"hold.delete by Sam Staff"}, fixtures.TidewaterQuarryID: {"hold.delete by Sam Staff"},
+		fixtures.AcmeID: {},
+	}, recorded)
 }
 
-// Bazaar Group holds several Workspaces: a change is recorded in each.
-func TestSettingAndClearingAnOrganizationsHoldIsRecordedInEveryLiveWorkspace(t *testing.T) {
+func TestClearOfAWorkspacesHoldLeavesTheOrganizationsOfTheSameKey(t *testing.T) {
 	env := testhelper.Setup(t)
-	workspaces := []int64{fixtures.BazaarID, fixtures.EmporiumID, fixtures.MercadoID, fixtures.SoukID}
+	module := testhelper.Module[*holds.Holds](env)
+	mill := env.DB.Scoped(fixtures.TidewaterMillID)
 
-	holdOrganization(t, env, fixtures.BazaarOrganizationID, "review")
-	// test writes: clearing the hold is under test
-	_, err := testhelper.Module[*holds.Holds](env).ClearOnOrganization(t.Context(), holds.ClearOnOrganizationInput{
-		OrganizationID: fixtures.BazaarOrganizationID, Actor: staffActor, Hold: holds.ClearInput{Key: "review"},
-	})
+	// test writes: clearing the Workspace's hold is the operation under test
+	_, err := module.Clear(t.Context(), mill, holds.ClearInput{Key: fixtures.HoldTidewaterMillKey})
+
 	require.NoError(t, err)
-
-	for _, id := range workspaces {
-		entries := env.AuditEntries(t, id, "hold.create", "hold.delete")
-		actions := lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
-		assert.ElementsMatch(t, []auditaction.Action{"hold.create", "hold.delete"}, actions, "workspace %d", id)
-	}
-	untouched := env.AuditEntries(t, fixtures.AcmeID, "hold.create", "hold.delete")
-	assert.Empty(t, untouched)
+	ofMill, err := env.Unscoped.Hold.Query().Where(hold.WorkspaceID(fixtures.TidewaterMillID)).IDs(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, ofMill)
+	ofOrganization := organizationHoldKeys(t, env, fixtures.TidewaterOrganizationID)
+	assert.Equal(t, []string{fixtures.OrganizationHoldTidewaterKey}, ofOrganization)
 }
 
-// Acme Group is the one a selfhosted Instance's new Workspaces join.
-func TestAWorkspaceCreatedDuringAnOrganizationsHoldIsHeld(t *testing.T) {
+func TestSetOnOrganizationIsRecordedInEveryLiveWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	holdOrganization(t, env, fixtures.AcmeOrganizationID, "review")
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	module := testhelper.Module[*holds.Holds](env)
+	in := setOnOrganizationInput(fixtures.TidewaterOrganizationID, "payment")
 
-	// test writes: the creation during the hold is under test
-	created, err := john.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "New brand"})
+	// test writes: an Edition sets the hold, core has no endpoint for it, and what it records is under test
+	_, err := module.SetOnOrganization(t.Context(), in)
+
 	require.NoError(t, err)
+	keys := organizationHoldKeys(t, env, fixtures.TidewaterOrganizationID)
+	assert.Equal(t, []string{"payment", fixtures.OrganizationHoldTidewaterKey}, keys)
+	recorded := holdActionsIn(t, env, append(tidewaterLive, fixtures.AcmeID))
+	assert.Equal(t, map[int64][]string{
+		fixtures.TidewaterMillID: {"hold.create by Sam Staff"}, fixtures.TidewaterForgeID: {"hold.create by Sam Staff"},
+		fixtures.TidewaterKilnID: {"hold.create by Sam Staff"}, fixtures.TidewaterQuarryID: {"hold.create by Sam Staff"},
+		fixtures.AcmeID: {},
+	}, recorded)
+}
 
+func TestSetOnOrganizationFindsNoDeletedOrganization(t *testing.T) {
+	env := testhelper.Setup(t)
+	module := testhelper.Module[*holds.Holds](env)
+	in := setOnOrganizationInput(fixtures.ReedOrganizationID, "late")
+
+	// test writes: the hold's refusal is under test
+	_, err := module.SetOnOrganization(t.Context(), in)
+
+	require.ErrorIs(t, err, organizations.ErrNotFound)
+	keys := organizationHoldKeys(t, env, fixtures.ReedOrganizationID)
+	assert.Empty(t, keys)
+}
+
+func TestSiteWorkspacesCreateDuringTheOrganizationsHoldIsHeld(t *testing.T) {
+	env := testhelper.Setup(t)
+	finn := env.SiteActor(t, fixtures.FjordOwnerFinnEmail)
+	form := fakeWorkspaceForm(gofakeit.New(1))
+
+	created, err := finn.SiteWorkspacesCreate(t.Context(), form)
+
+	require.NoError(t, err)
 	messages := lo.Map(created.OrganizationHolds, func(h siteapi.SiteOrganizationHold, _ int) string { return h.Message })
 	assert.Equal(t, []string{organizationHoldMessage}, messages)
-	id, err := strconv.ParseInt(string(created.ID), 10, 64)
-	require.NoError(t, err)
-	// test writes: the new Workspace has no sending setup, and the answer of its send is the standing under test
-	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(id), outboundmessages.Request{
-		Key: "new-brand", Destination: "receipt@example.com",
-		Ref: outboundmessages.TransactionalRef{}, Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Received</p>"},
-	})
-	require.NoError(t, err)
-	assert.Equal(t, holdreason.StaffHold, res.Hold)
+	stored := env.DB.Workspace.GetX(t.Context(), testhelper.Key(created.ID))
+	assert.Equal(t, new(int64(fixtures.FjordOrganizationID)), stored.OrganizationID)
+}
+
+// Fjord Floats was created while Fjord was on hold, and has all it needs to send.
+func TestExternalEmailsSendOfAWorkspaceCreatedDuringTheOrganizationsHoldIsHeld(t *testing.T) {
+	env := testhelper.Setup(t)
+	floats := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.FjordFloatsTokenPrefix, fixtures.FjordFloatsTokenSecret))
+	form := fakeTransactionalEmailForm(gofakeit.New(1), fixtures.TemplateFjordFloatsReceiptID)
+
+	// test writes: the send is the operation under test
+	_, err := floats.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
+
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, "the message was not sent: sending is on hold for this workspace", refused.Detail.Value)
 }

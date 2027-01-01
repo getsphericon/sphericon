@@ -1,7 +1,7 @@
 package site_test
 
 import (
-	"encoding/json"
+	"context"
 	"net/http"
 	"testing"
 
@@ -10,233 +10,200 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/membership"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
+	orgrole "github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
 
-func appoint(t *testing.T, c *siteapi.Client, userID int64) error {
+// activeRolesOf are the Roles of the User in the Workspaces that let them in, by Workspace.
+func activeRolesOf(t *testing.T, env *testhelper.TestEnv, userID int64) map[int64]memberrole.Role {
 	t.Helper()
-	// test writes: the appointment is the operation under test: every caller asserts its outcome
-	return c.SiteOrganizationOwnersAppoint(t.Context(), siteapi.SiteOrganizationOwnersAppointParams{
-		OrganizationID: harborOrganization, UserID: testhelper.EID[siteapi.EntityID](userID),
-	})
-}
-
-func removeOwner(t *testing.T, c *siteapi.Client, userID int64) error {
-	t.Helper()
-	// test writes: the removal is the operation under test: every caller asserts its outcome
-	return c.SiteOrganizationOwnersRemove(t.Context(), siteapi.SiteOrganizationOwnersRemoveParams{
-		OrganizationID: harborOrganization, UserID: testhelper.EID[siteapi.EntityID](userID),
-	})
-}
-
-func handOver(t *testing.T, c *siteapi.Client, userID int64) error {
-	t.Helper()
-	// test writes: the handover is the operation under test: every caller asserts its outcome
-	return c.SiteOrganizationOwnersHandOver(t.Context(), siteapi.SiteOrganizationOwnersHandOverParams{
-		OrganizationID: harborOrganization, UserID: testhelper.EID[siteapi.EntityID](userID),
-	})
-}
-
-// opensHarbor is whether the Organization's own pages answer c.
-func opensHarbor(t *testing.T, c *siteapi.Client) bool {
-	t.Helper()
-	_, err := c.SiteOrganizationsGet(t.Context(), siteapi.SiteOrganizationsGetParams{OrganizationID: harborOrganization})
-	if err != nil {
-		testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	}
-	return err == nil
-}
-
-// workspaceRoles is the Workspaces the User is in, as name and Role.
-func workspaceRoles(t *testing.T, c *siteapi.Client) []string {
-	t.Helper()
-	list, err := c.SiteWorkspacesList(t.Context())
+	active, err := env.Unscoped.Membership.Query().
+		Where(membership.UserID(userID), membership.DeactivatedAtIsNil()).All(t.Context())
 	require.NoError(t, err)
-	return lo.Map(list, func(w siteapi.SiteWorkspaceResource, _ int) string { return w.Name + " " + string(w.Role) })
+	return lo.SliceToMap(active, func(m *ent.Membership) (int64, memberrole.Role) { return m.WorkspaceID, m.Role })
 }
 
-// harborRecord is the Organization audit log of Harbor, each entry as its action, who made it and
-// what changed.
-func harborRecord(t *testing.T, env *testhelper.TestEnv) []string {
-	t.Helper()
-	return lo.Map(env.OrganizationAuditEntries(t, fixtures.HarborOrganizationID), func(e *ent.OrganizationAuditEntry, _ int) string {
-		diff, err := json.Marshal(e.Diff)
-		require.NoError(t, err)
-		return e.Action + " by " + lo.FromPtr(e.ActorName) + " " + string(diff)
-	})
+// Harbor's roles as the fixtures have them: Nadia owns it and Bo pays for it.
+var harborRoles = map[orgrole.Role][]int64{
+	orgrole.Owner:         {fixtures.HarborOrgOwnerNadiaID},
+	orgrole.BillingMember: {fixtures.HarborBillingBoID},
 }
 
-const (
-	devonOwner = `{"id":1330003,"name":"Devon Park"}`
-	nadiaOwner = `{"id":1330000,"name":"Nadia Okafor"}`
-)
-
-func TestAnOrganizationOwnerAppointsAMemberOfOneWorkspace(t *testing.T) {
+// The role is in no Workspace the person was not in, and nobody is mailed.
+func TestSiteOrganizationOwnersAppointGivesTheRoleToAMemberOfOneWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	devon := env.SiteActor(t, fixtures.HarborDevonEmail)
-	before := workspaceRoles(t, devon)
+	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	params := siteapi.SiteOrganizationOwnersAppointParams{OrganizationID: eid(fixtures.HarborOrganizationID), UserID: eid(fixtures.HarborDevonID)}
 
-	err := appoint(t, env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail), fixtures.HarborDevonID)
+	err := nadia.SiteOrganizationOwnersAppoint(t.Context(), params)
 
 	require.NoError(t, err)
-	opensDevon := opensHarbor(t, devon)
-	assert.True(t, opensDevon)
-	rolesDevonAfter := workspaceRoles(t, devon)
-	assert.Equal(t, before, rolesDevonAfter, "the role is in no Workspace the person was not in")
-	assert.Equal(t, []string{"Harbor Bakery member"}, before)
-	record := harborRecord(t, env)
-	assert.Equal(t, []string{`organization.owner_appoint by Nadia Okafor {"owner":{"to":` + devonOwner + `}}`}, record)
+	holders := organizationRoleHolders(t, env, fixtures.HarborOrganizationID)
+	assert.Equal(t, []int64{fixtures.HarborOrgOwnerNadiaID, fixtures.HarborDevonID}, holders[orgrole.Owner])
+	roles := activeRolesOf(t, env, fixtures.HarborDevonID)
+	assert.Equal(t, map[int64]memberrole.Role{fixtures.HarborBakeryID: memberrole.Member}, roles)
+	record := organizationRecord(t, env, fixtures.HarborOrganizationID)
+	assert.Equal(t, []string{`organization.owner_appoint by Nadia Okafor {"owner":{"to":{"id":1330003,"name":"Devon Park"}}}`}, record)
 	mail := env.SystemMail.Messages()
 	assert.Empty(t, mail)
 }
 
-func TestAnOrganizationOwnerAppointedAgainChangesNothing(t *testing.T) {
+func TestSiteOrganizationOwnersAppointOfAnOwnerChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	params := siteapi.SiteOrganizationOwnersAppointParams{OrganizationID: eid(fixtures.HarborOrganizationID), UserID: eid(fixtures.HarborOrgOwnerNadiaID)}
 
-	err := appoint(t, nadia, fixtures.HarborOrgOwnerNadiaID)
+	err := nadia.SiteOrganizationOwnersAppoint(t.Context(), params)
 
 	require.NoError(t, err)
-	record := harborRecord(t, env)
+	holders := organizationRoleHolders(t, env, fixtures.HarborOrganizationID)
+	assert.Equal(t, harborRoles, holders)
+	record := organizationRecord(t, env, fixtures.HarborOrganizationID)
 	assert.Empty(t, record)
 }
 
-// Bo is a Billing member who is only invited into a Workspace, Mary is of another Organization.
-func TestAPersonInNoneOfItsWorkspacesIsNotAppointed(t *testing.T) {
+// Bo is a Billing member who is only invited into a Workspace, Mary is of another Organization and Liv
+// is Deactivated in the one Workspace she was in.
+func TestSiteOrganizationOwnersAppointFindsOnlyWhoAWorkspaceLetsIn(t *testing.T) {
 	env := testhelper.Setup(t)
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
 
-	for name, userID := range map[string]int64{
-		"a Billing member with no Workspace": fixtures.HarborBillingBoID,
-		"a person of another Organization":   fixtures.MemberMaryID,
-		"nobody":                             999999,
+	for name, tc := range map[string]struct {
+		owner                string
+		organization, userID int64
+	}{
+		"a Billing member with no Workspace": {fixtures.HarborOrgOwnerNadiaEmail, fixtures.HarborOrganizationID, fixtures.HarborBillingBoID},
+		"a person of another Organization":   {fixtures.HarborOrgOwnerNadiaEmail, fixtures.HarborOrganizationID, fixtures.MemberMaryID},
+		"a Deactivated member":               {fixtures.TidewaterOwnerIvyEmail, fixtures.TidewaterOrganizationID, fixtures.TidewaterFormerLivID},
 	} {
 		t.Run(name, func(t *testing.T) {
-			err := appoint(t, nadia, userID)
+			owner := env.SiteActor(t, tc.owner)
+			params := siteapi.SiteOrganizationOwnersAppointParams{OrganizationID: eid(tc.organization), UserID: eid(tc.userID)}
+
+			err := owner.SiteOrganizationOwnersAppoint(t.Context(), params)
 
 			testhelper.SiteRefusal(t, err, http.StatusNotFound)
+			holders := organizationRoleHolders(t, env, tc.organization)
+			assert.NotContains(t, holders[orgrole.Owner], tc.userID)
+			record := organizationRecord(t, env, tc.organization)
+			assert.Empty(t, record)
 		})
 	}
-	record := harborRecord(t, env)
-	assert.Empty(t, record)
 }
 
-func TestADeactivatedMemberIsNotAppointed(t *testing.T) {
-	env := testhelper.Setup(t)
-	// test writes: Devon's one live Membership is ended through the team, the state under test
-	_, err := env.SiteActor(t, fixtures.HarborWorkspaceOwnerWesEmail).SiteMembershipsDeactivate(t.Context(),
-		deactivateParams(fixtures.HarborBakeryID, fixtures.HarborDevonBakeryMembershipID))
-	require.NoError(t, err)
-
-	err = appoint(t, env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail), fixtures.HarborDevonID)
-
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-}
-
-func TestTheLastOrganizationOwnerCannotGiveUpTheRole(t *testing.T) {
+// The refusal says what to do instead.
+func TestSiteOrganizationOwnersRemoveKeepsTheLastOwner(t *testing.T) {
 	env := testhelper.Setup(t)
 	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	params := siteapi.SiteOrganizationOwnersRemoveParams{OrganizationID: eid(fixtures.HarborOrganizationID), UserID: eid(fixtures.HarborOrgOwnerNadiaID)}
 
-	err := removeOwner(t, nadia, fixtures.HarborOrgOwnerNadiaID)
+	err := nadia.SiteOrganizationOwnersRemove(t.Context(), params)
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
-	assert.Contains(t, testhelper.SiteMessage(refused), "hand the organization over", "it says what to do instead")
-	opensNadia := opensHarbor(t, nadia)
-	assert.True(t, opensNadia)
-	record := harborRecord(t, env)
+	message := testhelper.SiteMessage(refused)
+	assert.Contains(t, message, "hand the organization over")
+	holders := organizationRoleHolders(t, env, fixtures.HarborOrganizationID)
+	assert.Equal(t, harborRoles, holders)
+	record := organizationRecord(t, env, fixtures.HarborOrganizationID)
 	assert.Empty(t, record)
 }
 
-func TestWithASecondOneAnOrganizationOwnerGivesUpTheRole(t *testing.T) {
+// Tidewater has two Organization Owners, Ivy and Ruth.
+func TestSiteOrganizationOwnersRemoveOfOneselfLeavesTheOther(t *testing.T) {
 	env := testhelper.Setup(t)
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-	err := appoint(t, nadia, fixtures.HarborDevonID)
-	require.NoError(t, err)
+	ruth := env.SiteActor(t, fixtures.TidewaterCoOwnerRuthEmail)
+	params := siteapi.SiteOrganizationOwnersRemoveParams{OrganizationID: eid(fixtures.TidewaterOrganizationID), UserID: eid(fixtures.TidewaterCoOwnerRuthID)}
 
-	err = removeOwner(t, nadia, fixtures.HarborOrgOwnerNadiaID)
+	err := ruth.SiteOrganizationOwnersRemove(t.Context(), params)
 
 	require.NoError(t, err)
-	opensNadia := opensHarbor(t, nadia)
-	assert.False(t, opensNadia)
-	opensDevon := opensHarbor(t, env.SiteActor(t, fixtures.HarborDevonEmail))
-	assert.True(t, opensDevon)
-	record := harborRecord(t, env)
-	assert.Equal(t, []string{
-		`organization.owner_appoint by Nadia Okafor {"owner":{"to":` + devonOwner + `}}`,
-		`organization.owner_remove by Nadia Okafor {"owner":{"from":` + nadiaOwner + `}}`,
-	}, record)
+	holders := organizationRoleHolders(t, env, fixtures.TidewaterOrganizationID)
+	assert.Equal(t, []int64{fixtures.TidewaterOwnerIvyID}, holders[orgrole.Owner])
+	record := organizationRecord(t, env, fixtures.TidewaterOrganizationID)
+	assert.Equal(t, []string{`organization.owner_remove by Ruth Amador {"owner":{"from":{"id":3600001,"name":"Ruth Amador"}}}`}, record)
 }
 
-func TestTakingTheRoleFromAnotherChangesNoMembership(t *testing.T) {
+func TestSiteOrganizationOwnersRemoveOfAnotherChangesNoMembership(t *testing.T) {
+	env := testhelper.Setup(t)
+	ivy := env.SiteActor(t, fixtures.TidewaterOwnerIvyEmail)
+	params := siteapi.SiteOrganizationOwnersRemoveParams{OrganizationID: eid(fixtures.TidewaterOrganizationID), UserID: eid(fixtures.TidewaterCoOwnerRuthID)}
+
+	err := ivy.SiteOrganizationOwnersRemove(t.Context(), params)
+
+	require.NoError(t, err)
+	holders := organizationRoleHolders(t, env, fixtures.TidewaterOrganizationID)
+	assert.Equal(t, []int64{fixtures.TidewaterOwnerIvyID}, holders[orgrole.Owner])
+	roles := activeRolesOf(t, env, fixtures.TidewaterCoOwnerRuthID)
+	assert.Equal(t, map[int64]memberrole.Role{fixtures.TidewaterKilnID: memberrole.Owner, fixtures.TidewaterMillID: memberrole.Member}, roles)
+}
+
+func TestSiteOrganizationOwnersRemoveFindsNoPersonWhoIsNoOwner(t *testing.T) {
 	env := testhelper.Setup(t)
 	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-	err := appoint(t, nadia, fixtures.HarborTessID)
-	require.NoError(t, err)
-	tess := env.SiteActor(t, fixtures.HarborTessEmail)
-	before := workspaceRoles(t, tess)
+	params := siteapi.SiteOrganizationOwnersRemoveParams{OrganizationID: eid(fixtures.HarborOrganizationID), UserID: eid(fixtures.HarborDevonID)}
 
-	err = removeOwner(t, nadia, fixtures.HarborTessID)
+	err := nadia.SiteOrganizationOwnersRemove(t.Context(), params)
 
-	require.NoError(t, err)
-	opensTess := opensHarbor(t, tess)
-	assert.False(t, opensTess)
-	rolesTessAfter := workspaceRoles(t, tess)
-	assert.Equal(t, before, rolesTessAfter)
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+	record := organizationRecord(t, env, fixtures.HarborOrganizationID)
+	assert.Empty(t, record)
 }
 
 func TestOnlyAnOrganizationOwnerChangesTheOrganizationOwners(t *testing.T) {
 	env := testhelper.Setup(t)
+	harbor := eid(fixtures.HarborOrganizationID)
+	changes := map[string]func(ctx context.Context, c *siteapi.Client) error{
+		"appoint": func(ctx context.Context, c *siteapi.Client) error {
+			return c.SiteOrganizationOwnersAppoint(ctx, siteapi.SiteOrganizationOwnersAppointParams{OrganizationID: harbor, UserID: eid(fixtures.HarborDevonID)})
+		},
+		"remove": func(ctx context.Context, c *siteapi.Client) error {
+			return c.SiteOrganizationOwnersRemove(ctx, siteapi.SiteOrganizationOwnersRemoveParams{OrganizationID: harbor, UserID: eid(fixtures.HarborOrgOwnerNadiaID)})
+		},
+		"hand over": func(ctx context.Context, c *siteapi.Client) error {
+			return c.SiteOrganizationOwnersHandOver(ctx, siteapi.SiteOrganizationOwnersHandOverParams{OrganizationID: harbor, UserID: eid(fixtures.HarborTessID)})
+		},
+	}
 
-	for name, want := range map[string]struct {
+	for who, tc := range map[string]struct {
 		email  string
 		status int
 	}{
 		"a Billing member":        {fixtures.HarborBillingBoEmail, http.StatusForbidden},
 		"an Owner of a Workspace": {fixtures.HarborWorkspaceOwnerWesEmail, http.StatusNotFound},
 	} {
-		t.Run(name, func(t *testing.T) {
-			c := env.SiteActor(t, want.email)
+		for what, change := range changes {
+			t.Run(what+" as "+who, func(t *testing.T) {
+				actor := env.SiteActor(t, tc.email)
 
-			appointErr := appoint(t, c, fixtures.HarborDevonID)
-			removeErr := removeOwner(t, c, fixtures.HarborOrgOwnerNadiaID)
-			handOverErr := handOver(t, c, fixtures.HarborTessID)
+				err := change(t.Context(), actor)
 
-			testhelper.SiteRefusal(t, appointErr, want.status)
-			testhelper.SiteRefusal(t, removeErr, want.status)
-			testhelper.SiteRefusal(t, handOverErr, want.status)
-		})
+				testhelper.SiteRefusal(t, err, tc.status)
+				holders := organizationRoleHolders(t, env, fixtures.HarborOrganizationID)
+				assert.Equal(t, harborRoles, holders)
+				record := organizationRecord(t, env, fixtures.HarborOrganizationID)
+				assert.Empty(t, record)
+			})
+		}
 	}
-	record := harborRecord(t, env)
-	assert.Empty(t, record)
 }
 
-func TestRemovingAPersonWhoIsNoOrganizationOwnerIsNotFound(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	err := removeOwner(t, env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail), fixtures.HarborDevonID)
-
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	record := harborRecord(t, env)
-	assert.Empty(t, record)
-}
-
-func TestHandingTheOrganizationOverMovesTheRoleAndTellsThePerson(t *testing.T) {
+func TestSiteOrganizationOwnersHandOverMovesTheRoleAndTellsThePerson(t *testing.T) {
 	env := testhelper.Setup(t)
 	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
+	params := siteapi.SiteOrganizationOwnersHandOverParams{OrganizationID: eid(fixtures.HarborOrganizationID), UserID: eid(fixtures.HarborTessID)}
 
-	err := handOver(t, nadia, fixtures.HarborTessID)
+	err := nadia.SiteOrganizationOwnersHandOver(t.Context(), params)
 
 	require.NoError(t, err)
-	opensNadia := opensHarbor(t, nadia)
-	assert.False(t, opensNadia)
-	opensTess := opensHarbor(t, env.SiteActor(t, fixtures.HarborTessEmail))
-	assert.True(t, opensTess)
-	record := harborRecord(t, env)
+	holders := organizationRoleHolders(t, env, fixtures.HarborOrganizationID)
+	assert.Equal(t, []int64{fixtures.HarborTessID}, holders[orgrole.Owner])
+	record := organizationRecord(t, env, fixtures.HarborOrganizationID)
 	assert.Equal(t, []string{
-		`organization.hand_over by Nadia Okafor {"owner":{"from":` + nadiaOwner + `,"to":{"id":1330002,"name":"Tess Romero"}}}`,
+		`organization.hand_over by Nadia Okafor {"owner":{"from":{"id":1330000,"name":"Nadia Okafor"},"to":{"id":1330002,"name":"Tess Romero"}}}`,
 	}, record)
 	mail := env.SystemMail.Messages()
 	recipients := lo.Map(mail, func(m messaging.EmailMessage, _ int) string { return m.To })
@@ -246,11 +213,11 @@ func TestHandingTheOrganizationOverMovesTheRoleAndTellsThePerson(t *testing.T) {
 	assert.Contains(t, mail[0].Text, "/organizations/1330000/general")
 }
 
-func TestTheOrganizationIsHandedOverOnlyToAWorkspaceOwnerWhoHasNoRoleInIt(t *testing.T) {
+func TestSiteOrganizationOwnersHandOverIsOnlyToAWorkspaceOwnerWithNoRole(t *testing.T) {
 	env := testhelper.Setup(t)
 	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
 
-	for name, want := range map[string]struct {
+	for name, tc := range map[string]struct {
 		userID int64
 		status int
 	}{
@@ -259,53 +226,49 @@ func TestTheOrganizationIsHandedOverOnlyToAWorkspaceOwnerWhoHasNoRoleInIt(t *tes
 		"a person of another Organization": {fixtures.OwnerJaneID, http.StatusNotFound},
 	} {
 		t.Run(name, func(t *testing.T) {
-			err := handOver(t, nadia, want.userID)
+			params := siteapi.SiteOrganizationOwnersHandOverParams{OrganizationID: eid(fixtures.HarborOrganizationID), UserID: eid(tc.userID)}
 
-			testhelper.SiteRefusal(t, err, want.status)
+			err := nadia.SiteOrganizationOwnersHandOver(t.Context(), params)
+
+			testhelper.SiteRefusal(t, err, tc.status)
+			holders := organizationRoleHolders(t, env, fixtures.HarborOrganizationID)
+			assert.Equal(t, harborRoles, holders)
+			record := organizationRecord(t, env, fixtures.HarborOrganizationID)
+			assert.Empty(t, record)
+			mail := env.SystemMail.Messages()
+			assert.Empty(t, mail)
 		})
 	}
-	opensNadia := opensHarbor(t, nadia)
-	assert.True(t, opensNadia)
-	record := harborRecord(t, env)
-	assert.Empty(t, record)
-	mail := env.SystemMail.Messages()
-	assert.Empty(t, mail)
 }
 
-func TestTheLastOrganizationOwnerDeletesThemselfOnlyAfterHandingOver(t *testing.T) {
+// The refusal names the Organization that would be left without an Owner.
+func TestSiteUserDeleteMeIsRefusedToTheLastOrganizationOwner(t *testing.T) {
 	env := testhelper.Setup(t)
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-	proof := &deleteUserInput{CurrentPassword: siteapi.NewOptString(fixtures.HarborOrgOwnerNadiaPassword)}
+	nadia := env.SiteActorProven(t, fixtures.HarborOrgOwnerNadiaEmail)
 
-	err := deleteUser(t, env, nadia, proof)
+	_, err := nadia.SiteUserDeleteMe(t.Context())
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []siteapi.SiteErrorOrganization{{ID: harborOrganization, Name: fixtures.HarborOrganizationName}}, refused.Organizations)
+	assert.Equal(t, []siteapi.SiteErrorOrganization{{ID: eid(fixtures.HarborOrganizationID), Name: fixtures.HarborOrganizationName}}, refused.Organizations)
 	assert.Empty(t, refused.Workspaces)
 	exists := userExists(t, env, fixtures.HarborOrgOwnerNadiaEmail)
 	assert.True(t, exists)
-	record := harborRecord(t, env)
+	record := organizationRecord(t, env, fixtures.HarborOrganizationID)
 	assert.Empty(t, record)
-
-	err = handOver(t, nadia, fixtures.HarborTessID)
-	require.NoError(t, err)
-	err = deleteUser(t, env, nadia, proof)
-
-	require.NoError(t, err)
-	exists = userExists(t, env, fixtures.HarborOrgOwnerNadiaEmail)
-	assert.False(t, exists)
 }
 
 // The role goes with the User, and the record of the Organization says so.
-func TestAnOrganizationOwnerWhoIsNotTheLastDeletesThemself(t *testing.T) {
+func TestSiteUserDeleteMeTakesTheRoleOfAnOrganizationOwnerWhoIsNotTheLast(t *testing.T) {
 	env := testhelper.Setup(t)
-	nadia := env.SiteActor(t, fixtures.HarborOrgOwnerNadiaEmail)
-	err := appoint(t, nadia, fixtures.HarborDevonID)
-	require.NoError(t, err)
+	ivy := env.SiteActorProven(t, fixtures.TidewaterOwnerIvyEmail)
 
-	err = deleteUser(t, env, nadia, &deleteUserInput{CurrentPassword: siteapi.NewOptString(fixtures.HarborOrgOwnerNadiaPassword)})
+	_, err := ivy.SiteUserDeleteMe(t.Context())
 
 	require.NoError(t, err)
-	record := harborRecord(t, env)
-	assert.Contains(t, record, `organization.owner_remove by Nadia Okafor {"owner":{"from":`+nadiaOwner+`}}`)
+	exists := userExists(t, env, fixtures.TidewaterOwnerIvyEmail)
+	assert.False(t, exists)
+	holders := organizationRoleHolders(t, env, fixtures.TidewaterOrganizationID)
+	assert.Equal(t, []int64{fixtures.TidewaterCoOwnerRuthID}, holders[orgrole.Owner])
+	record := organizationRecord(t, env, fixtures.TidewaterOrganizationID)
+	assert.Contains(t, record, `organization.owner_remove by Ivy Calloway {"owner":{"from":{"id":3600000,"name":"Ivy Calloway"}}}`)
 }

@@ -3248,6 +3248,29 @@
   cooldown_seconds: 3600
   automation_id: 988000
   workspace_id: 988000
+- id: 3700400 # fixture: AutomationRuleBookGreetingVersion
+  automation_id: 3700400
+  trigger_action: rule_book_greeted
+  version: 1
+  publication_state: live
+  steps: '{"id":"a731a7fd-f38f-5634-b021-9d1003700400","steps":[{"id":"9c1f6a52-3d4e-4b8a-9f00-000003700400","type":"wait","seconds":3600}]}'
+  workspace_id: 3700400
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# TopicDesk.
+- id: 3700300
+  automation_id: 3700300
+  trigger_action: Ticket Closed
+  version: 1
+  publication_state: live
+  workspace_id: 3700300
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"8cb0bac4-1a60-4639-9b0e-000003700300","steps":[]}'
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
 # InQuietArchived: its automation versions rows (copies of Quiet's, see its Workspace row).
 - id: 988100
   created_at: '{{daysAgo 3}}'
@@ -5109,3 +5132,39 @@
   cooldown_seconds: 3600
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3202000
+  automation_id: 3202000
+  trigger_action: Order Completed
+  version: 1
+  publication_state: live
+  steps: '{"id":"7c2b1f4e-3202-4d1a-9a1e-320200a00001","steps":[]}'
+  workspace_id: 3202000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+  entry_policy: again
+  cooldown_seconds: 3600
+# Tidewater Kiln: each Automation has a goal.
+- id: 3600000 # fixture: AutomationKilnPaidVersion
+  automation_id: 3600000
+  trigger_action: kiln_course
+  goal: '{"action":"kiln_paid"}'
+  version: 1
+  publication_state: live
+  steps: '{"id":"3600aaaa-0000-4000-8000-000000000001","steps":[{"id":"3600aaaa-0000-4000-8000-000000000002","type":"wait","seconds":3600}]}'
+  workspace_id: 3600002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 3600001 # fixture: AutomationKilnRenewedVersion
+  automation_id: 3600001
+  trigger_action: kiln_renewal
+  goal: '{"action":"kiln_renewed"}'
+  version: 1
+  publication_state: live
+  steps: '{"id":"3600bbbb-0000-4000-8000-000000000001","steps":[{"id":"3600bbbb-0000-4000-8000-000000000002","type":"wait","seconds":3600}]}'
+  workspace_id: 3600002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600

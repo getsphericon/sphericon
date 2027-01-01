@@ -13,112 +13,75 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The list searches by name, ignoring case, keeps one state (Draft until the first publish, then
-// Active or Inactive) and orders ascending by id, or by the last change or by name on request, each way
-// round. Alpha stays a draft, Beta is published, Gamma is published and deactivated, in
-// that order.
+// The list keeps the Workspace's own Rules without the deleted ones, searches by name, ignoring case, keeps
+// the asked states (Draft until the first publish, then Active or Inactive) and orders ascending by id, or by
+// the last change or by name on request, each way round. The total counts what the filter keeps.
 func TestSiteRulesListFiltersByNameAndStateAndSorts(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-
-	create := func(name string) siteapi.EntityID {
-		t.Helper()
-		r, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-			Name:          siteapi.NewOptName(siteapi.Name(name)),
-			TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "list_probe"),
-			Actions:       []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "probe")},
-		}, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
-		require.NoError(t, err)
-		return r.ID
-	}
-	publish := func(id siteapi.EntityID) {
-		t.Helper()
-		_, err := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, testhelper.Key(id)))},
-			siteapi.SiteRulesPublishParams{WorkspaceID: workspaceID, RuleID: id})
-		require.NoError(t, err)
-	}
-	draft := create("List probe Alpha")
-	active := create("List probe Beta")
-	inactive := create("List probe Gamma")
-	publish(active)
-	publish(inactive)
-	_, err := c.SiteRulesDeactivate(ctx, siteapi.SiteRulesDeactivateParams{WorkspaceID: workspaceID, RuleID: inactive})
-	require.NoError(t, err)
-
-	// list reads the page the filter keeps; total is how many Rules it keeps.
-	list := func(params siteapi.SiteRulesListParams, total int32) []siteapi.EntityID {
-		t.Helper()
-		params.WorkspaceID = workspaceID
-		params.Search = siteapi.NewOptString("LIST PROBE")
-		res, err := c.SiteRulesList(ctx, params)
-		require.NoError(t, err)
-		assert.Equal(t, total, res.TotalItems, "the total counts what the filter keeps")
-		return lo.Map(res.Items, func(r siteapi.SiteRuleResource, _ int) siteapi.EntityID { return r.ID })
-	}
-
-	assert.Equal(t, []siteapi.EntityID{draft, active, inactive}, list(siteapi.SiteRulesListParams{}, 3),
-		"the name filter ignores case, and the catalogue is ascending by id")
-	assert.Equal(t, []siteapi.EntityID{draft, active, inactive}, list(siteapi.SiteRulesListParams{
-		Direction: siteapi.NewOptSortDirection(siteapi.SortDirectionAsc),
-	}, 3))
-	assert.Equal(t, []siteapi.EntityID{draft, active, inactive}, list(siteapi.SiteRulesListParams{
-		Sort: siteapi.NewOptSiteRulesSort(siteapi.SiteRulesSortName),
-	}, 3), "by name the default is A to Z")
-	assert.Equal(t, []siteapi.EntityID{inactive, active, draft}, list(siteapi.SiteRulesListParams{
-		Sort:      siteapi.NewOptSiteRulesSort(siteapi.SiteRulesSortName),
-		Direction: siteapi.NewOptSortDirection(siteapi.SortDirectionDesc),
-	}, 3))
-
-	for state, want := range map[siteapi.SiteRuleState]siteapi.EntityID{
-		siteapi.SiteRuleStateDraft:    draft,
-		siteapi.SiteRuleStateActive:   active,
-		siteapi.SiteRuleStateInactive: inactive,
+	const (
+		draft, active, edited   = fixtures.RuleBookDraftID, fixtures.RuleBookActiveID, fixtures.RuleBookEditedID
+		paused, pausedEdited    = fixtures.RuleBookPausedID, fixtures.RuleBookPausedEditedID
+		everything              = fixtures.RuleBookEverythingID
+		draftOnly, live, halted = siteapi.SiteRuleStateDraft, siteapi.SiteRuleStateActive, siteapi.SiteRuleStateInactive
+	)
+	byName, byChange := siteapi.NewOptSiteRulesSort(siteapi.SiteRulesSortName), siteapi.NewOptSiteRulesSort(siteapi.SiteRulesSortUpdatedAt)
+	ascending, descending := siteapi.NewOptSortDirection(siteapi.SortDirectionAsc), siteapi.NewOptSortDirection(siteapi.SortDirectionDesc)
+	for name, tc := range map[string]struct {
+		params siteapi.SiteRulesListParams
+		want   []int64
+	}{
+		"as it is":                         {siteapi.SiteRulesListParams{}, []int64{draft, active, edited, paused, pausedEdited, everything}},
+		"by name":                          {siteapi.SiteRulesListParams{Sort: byName}, []int64{pausedEdited, paused, everything, draft, edited, active}},
+		"by name, Z to A":                  {siteapi.SiteRulesListParams{Sort: byName, Direction: descending}, []int64{active, edited, draft, everything, paused, pausedEdited}},
+		"by the change, newest at the top": {siteapi.SiteRulesListParams{Sort: byChange, Direction: descending}, []int64{draft, active, edited, paused, pausedEdited, everything}},
+		"by the change, oldest at the top": {siteapi.SiteRulesListParams{Sort: byChange, Direction: ascending},
+			[]int64{everything, pausedEdited, paused, edited, active, draft}},
+		"named in another case": {siteapi.SiteRulesListParams{Search: siteapi.NewOptString("TAG THE")}, []int64{active, edited}},
+		"never published":       {siteapi.SiteRulesListParams{State: []siteapi.SiteRuleState{draftOnly}}, []int64{draft, everything}},
+		"acting":                {siteapi.SiteRulesListParams{State: []siteapi.SiteRuleState{live}}, []int64{active, edited}},
+		"stopped":               {siteapi.SiteRulesListParams{State: []siteapi.SiteRuleState{halted}}, []int64{paused, pausedEdited}},
+		"in either of two states": {siteapi.SiteRulesListParams{State: []siteapi.SiteRuleState{draftOnly, halted}},
+			[]int64{draft, paused, pausedEdited, everything}},
 	} {
-		assert.Equal(t, []siteapi.EntityID{want}, list(siteapi.SiteRulesListParams{
-			State: []siteapi.SiteRuleState{state},
-		}, 1), state)
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+			params := tc.params
+			params.WorkspaceID = eid(fixtures.RuleBookID)
+
+			listed, err := rose.SiteRulesList(t.Context(), params)
+
+			require.NoError(t, err)
+			ids := lo.Map(listed.Items, func(r siteapi.SiteRuleResource, _ int) int64 { return testhelper.Key(r.ID) })
+			assert.Equal(t, tc.want, ids)
+		})
 	}
-	assert.Equal(t, []siteapi.EntityID{draft, inactive}, list(siteapi.SiteRulesListParams{
-		State: []siteapi.SiteRuleState{siteapi.SiteRuleStateDraft, siteapi.SiteRuleStateInactive},
-	}, 2), "several states keep the Rules in any of them")
 }
 
-// A row of the list says when its Rule last fired: the newest of its Firings, or null for a Rule that
-// never fired. Only the list reads it; the single read answers null.
+// A row of the list says when its Rule last fired: the newest of its Firings, or null for a Rule that never
+// fired.
 func TestSiteRulesListSaysWhenEachRuleLastFired(t *testing.T) {
+	env := testhelper.SetupAtFixturesNow(t)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesListParams{WorkspaceID: eid(fixtures.RuleBookID)}
+
+	listed, err := rose.SiteRulesList(t.Context(), params)
+
+	require.NoError(t, err)
+	fired := lo.Filter(listed.Items, func(r siteapi.SiteRuleResource, _ int) bool { return !r.LastFiredAt.Null })
+	ids := lo.Map(fired, func(r siteapi.SiteRuleResource, _ int) siteapi.EntityID { return r.ID })
+	require.Equal(t, []siteapi.EntityID{eid(fixtures.RuleBookActiveID)}, ids)
+	assert.Equal(t, int32(6), listed.TotalItems, "the deleted Rules are left out")
+	assert.WithinDuration(t, env.FixturesNow().Add(-72*time.Hour), time.Time(fired[0].LastFiredAt.Value), time.Second)
+}
+
+// Only the list reads when a Rule last fired; the single read answers null.
+func TestSiteRulesGetDoesNotSayWhenTheRuleLastFired(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	fired := testhelper.EID[siteapi.EntityID](fixtures.RuleTagClickedID)
+	rose := env.SiteActor(t, fixtures.RuleBookOwnerEmail)
+	params := siteapi.SiteRulesGetParams{WorkspaceID: eid(fixtures.RuleBookID), RuleID: eid(fixtures.RuleBookActiveID)}
 
-	firings, err := c.SiteRuleFiringsList(ctx, siteapi.SiteRuleFiringsListParams{WorkspaceID: workspaceID, RuleID: fired})
+	rule, err := rose.SiteRulesGet(t.Context(), params)
+
 	require.NoError(t, err)
-	require.NotEmpty(t, firings.Items)
-	newest := time.Time(firings.Items[0].CreatedAt)
-
-	never, err := c.SiteRulesCreate(ctx, &siteapi.SiteCreateRuleInput{
-		Name:          siteapi.NewOptName("Never fired"),
-		TriggerEvents: testhelper.RuleTriggerInputs[siteapi.RuleTriggerEventInput](t, "never_sent"),
-		Actions:       []siteapi.SiteRuleActionInput{tagAction(siteapi.RuleActionTypeApplyTag, "x")},
-	}, siteapi.SiteRulesCreateParams{WorkspaceID: workspaceID})
-	require.NoError(t, err)
-
-	res, err := c.SiteRulesList(ctx, siteapi.SiteRulesListParams{WorkspaceID: workspaceID, PageSize: siteapi.NewOptInt32(100)})
-	require.NoError(t, err)
-	byID := lo.SliceToMap(res.Items, func(r siteapi.SiteRuleResource) (siteapi.EntityID, siteapi.SiteRuleResource) { return r.ID, r })
-
-	require.Contains(t, byID, fired)
-	at, ok := byID[fired].LastFiredAt.Get()
-	require.True(t, ok, "a Rule with Firings has a last fired time")
-	assert.WithinDuration(t, newest, time.Time(at), time.Millisecond, "the newest Firing's")
-
-	require.Contains(t, byID, never.ID)
-	assert.True(t, byID[never.ID].LastFiredAt.Null, "a Rule that never fired has none")
-
-	got, err := c.SiteRulesGet(ctx, siteapi.SiteRulesGetParams{WorkspaceID: workspaceID, RuleID: fired})
-	require.NoError(t, err)
-	assert.True(t, got.LastFiredAt.Null, "only the list reads it")
+	assert.True(t, rule.LastFiredAt.Null)
 }

@@ -12,18 +12,24 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
-	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/shopify"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -66,215 +72,367 @@ func hasOAuthFixtureSettings(settings map[string]string) bool {
 	return settings["zone"] == "example-zone" && settings["accessKey"] == "example-access-key"
 }
 
-func TestSiteConnectionShopifyOAuthLifecycle(t *testing.T) {
+const commerceProviderID = "example-commerce"
+
+// The stores of the Workspace Tradepost, and one nobody has authorized.
+const (
+	tradepostShop        = "tradepost.myshopify.com"
+	tradepostRevokedShop = "tradepost-revoked.myshopify.com"
+	unauthorizedShop     = "tradepost-new.myshopify.com"
+)
+
+// commerce is an Instance whose one Provider authorizes a store with settings of its own.
+type commerce struct {
+	env   *testhelper.TestEnv
+	store *storeOAuthFixture
+
+	mu    sync.Mutex
+	hosts []string
+}
+
+// shopsAsked are the shops the Provider's requests went to.
+func (c *commerce) shopsAsked() []string {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return lo.Uniq(c.hosts)
+}
+
+func newCommerce(t *testing.T, mode string) *commerce {
+	t.Helper()
+	c := &commerce{store: &storeOAuthFixture{}}
+	registry := integrationexecutor.NewRegistry()
+	require.NoError(t, registry.Register(settingsStore{remoteStore{id: commerceProviderID, shopify: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
+		c.mu.Lock()
+		c.hosts = append(c.hosts, req.URL.Host)
+		c.mu.Unlock()
+		// The store's script knows one shop, and each account here is of a shop of its own.
+		scripted := req.Clone(req.Context())
+		scripted.URL.Host = shopifyFixtureShop
+		return c.store.reply(t, scripted)
+	})})}}.Provider()))
+	c.env = testhelper.Setup(t, testhelper.Committed(),
+		testhelper.WithProviderExecutor(connectionCheckExecutor(t, registry, mode)),
+		testhelper.WithConfig(func(cfg *config.Config) {
+			cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(commerceProviderID): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
+		}))
+	return c
+}
+
+// storeSettings are what the form asks of the shop.
+func storeSettings(shop string) siteapi.ConnectionSettings {
+	return siteapi.ConnectionSettings{"shop": shop, "zone": "example-zone", "accessKey": "example-access-key"}
+}
+
+func TestSiteConnectionsCreateOAuthAttempt(t *testing.T) {
 	for _, mode := range []string{"embedded", "grpc"} {
 		t.Run(mode, func(t *testing.T) {
-			const provider = "example-commerce"
-			clock := testhelper.NewClock(time.Now())
-			fixture := &storeOAuthFixture{}
-			registry := integrationexecutor.NewRegistry()
-			require.NoError(t, registry.Register(settingsStore{remoteStore{id: provider, shopify: shopify.New(&http.Client{Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
-				return fixture.reply(t, req)
-			})})}}.Provider()))
-			env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now),
-				testhelper.WithProviderExecutor(connectionCheckExecutor(t, registry, mode)),
-				testhelper.WithConfig(func(cfg *config.Config) {
-					cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(provider): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
-				}))
-			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			other := env.SiteActor(t, fixtures.OwnerJaneEmail)
-			acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-			globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-			ctx := t.Context()
+			c := newCommerce(t, mode)
+			owner := c.env.SiteActor(t, fixtures.TradepostOwnerEmail)
+			params := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: eid(fixtures.TradepostID)}
+			form := fakeNewOAuthForm(gofakeit.New(1), commerceProviderID, storeSettings(unauthorizedShop))
 
-			settings := siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"zone": "example-zone", "accessKey": "example-access-key"})
-			accountSettings := siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{
-				"shop": shopifyFixtureShop, "zone": "example-zone", "accessKey": "example-access-key",
-			})
-			start, err := owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderID: provider, Name: "Store account", Authorization: accountSettings,
-			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
+			start, err := owner.SiteConnectionsCreateOAuthAttempt(t.Context(), form, params)
+
 			require.NoError(t, err)
-			authorization, err := url.Parse(start.AuthorizationURL)
-			require.NoError(t, err)
-			assert.Equal(t, shopifyFixtureShop, authorization.Host)
-			assert.Equal(t, "fixture-app", authorization.Query().Get("client_id"))
-			// The frontend reads where the authorization was started from in it (src/utils/oauthOrigin.ts).
-			assert.Regexp(t, `^1\.0\.[A-Z2-7]+\.example-commerce$`, authorization.Query().Get("state"))
-			assert.True(t, strings.HasSuffix(authorization.Query().Get("redirect_uri"), "/oauth/provider"))
 			assert.NotContains(t, start.AuthorizationURL, shopifyFixtureSecret)
 			assert.NotContains(t, start.AuthorizationURL, "example-access-key")
-
-			input := &siteapi.SiteCompleteConnectionOAuthInput{
-				CallbackQuery: testhelper.ShopifyCallback(t, shopifyFixtureShop, authorization.Query().Get("state")),
-			}
-			_, err = other.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: globex})
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			require.Zero(t, fixture.exchanges.Load())
-
-			// test writes: this store obtains its own OAuth credentials from the provider fixture.
-			row, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
+			authorization, err := url.Parse(start.AuthorizationURL)
 			require.NoError(t, err)
-			require.Equal(t, provider, row.ProviderID)
-			assert.True(t, row.CanCheck)
-			_, err = owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, input, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			require.EqualValues(t, 1, fixture.exchanges.Load())
-
-			_, err = owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderID: provider, Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"shop": "different.myshopify.com"}), ConnectionID: siteapi.NewOptEntityID(row.ID),
-			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
-			testhelper.SiteRefusal(t, err, http.StatusConflict)
-
-			start, err = owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderID: provider, ConnectionID: siteapi.NewOptEntityID(row.ID),
-			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
-			require.NoError(t, err)
-			authorization, err = url.Parse(start.AuthorizationURL)
-			require.NoError(t, err)
-			assert.Regexp(t, `^1\.`+string(row.ID)+`\.[A-Z2-7]+\.example-commerce$`, authorization.Query().Get("state"))
-			_, err = owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
-				CallbackQuery: testhelper.ShopifyCallback(t, "different.myshopify.com", authorization.Query().Get("state")),
-			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			require.EqualValues(t, 1, fixture.exchanges.Load())
-
-			catalog, err := owner.SiteConnectionsCatalog(ctx, siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme})
-			require.NoError(t, err)
-			require.Contains(t, providerCatalogIDs(catalog), provider)
-			catalogJSON, err := json.Marshal(catalog)
-			require.NoError(t, err)
-			for _, secret := range []string{authorization.Query().Get("state"), "fixture-code", "fixture-access", "fixture-refresh", shopifyFixtureSecret} {
-				assert.NotContains(t, string(catalogJSON), secret)
-			}
-
-			readParams := siteapi.SiteConnectionsGetParams{WorkspaceID: acme, ConnectionID: row.ID}
-			assertShopifyOAuthMetadata(t, env, readParams)
-
-			_, err = other.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: globex, ConnectionID: row.ID})
-			testhelper.SiteRefusal(t, err, http.StatusNotFound)
-
-			params := siteapi.SiteConnectionsCheckParams{WorkspaceID: acme, ConnectionID: row.ID}
-			report, err := owner.SiteConnectionsCheck(ctx, params)
-			require.NoError(t, err)
-			require.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
-			assert.Empty(t, report.Features)
-			assertShopifyResourceAccess(t, report)
-
-			clock.Advance(time.Hour)
-			fixture.refreshStatus.Store(http.StatusServiceUnavailable)
-			report, err = owner.SiteConnectionsCheck(ctx, params)
-			require.NoError(t, err)
-			assert.Equal(t, siteapi.ConnectionCheckStateUnknown, report.Access)
-			assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueTemporarilyUnavailable), report.Issue)
-			assertShopifyOAuthMetadata(t, env, readParams)
-
-			fixture.refreshStatus.Store(0)
-			var workers sync.WaitGroup
-			for range 2 {
-				workers.Go(func() {
-					report, err := owner.SiteConnectionsCheck(ctx, params)
-					if assert.NoError(t, err) {
-						assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
-					}
-				})
-			}
-			workers.Wait()
-			require.EqualValues(t, 1, fixture.refreshes.Load())
-
-			err = owner.SiteConnectionsDeleteAuthorization(ctx, siteapi.SiteConnectionsDeleteAuthorizationParams{WorkspaceID: acme, ConnectionID: row.ID})
-			require.NoError(t, err)
-			require.EqualValues(t, 1, fixture.revocations.Load())
-			report, err = owner.SiteConnectionsCheck(ctx, params)
-			require.NoError(t, err)
-			assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), report.Issue)
-
-			member := env.SiteActor(t, fixtures.MemberMaryEmail)
-			read, err := member.SiteConnectionsGet(ctx, readParams)
-			require.NoError(t, err)
-			metadata, present := read.OAuthMetadata.Get()
-			require.True(t, present)
-			assert.Equal(t, shopifyFixtureShop, metadata.Account)
-			assert.False(t, metadata.HasAuthorization)
-			assert.Empty(t, metadata.GrantedScopes)
-
-			start, err = owner.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-				ProviderID: provider, ConnectionID: siteapi.NewOptEntityID(row.ID), Authorization: settings,
-			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: acme})
-			require.NoError(t, err)
-			authorization, err = url.Parse(start.AuthorizationURL)
-			require.NoError(t, err)
-			reauthorized, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(ctx, &siteapi.SiteCompleteConnectionOAuthInput{
-				CallbackQuery: testhelper.ShopifyCallback(t, shopifyFixtureShop, authorization.Query().Get("state")),
-			}, siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: acme})
-			require.NoError(t, err)
-			assert.Equal(t, row.ID, reauthorized.ID)
-			require.EqualValues(t, 2, fixture.exchanges.Load())
-
-			clock.Advance(time.Hour)
-			fixture.refreshStatus.Store(http.StatusUnauthorized)
-			report, err = owner.SiteConnectionsCheck(ctx, params)
-			require.NoError(t, err)
-			assert.Equal(t, siteapi.ConnectionCheckStateUnavailable, report.Access)
-			assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), report.Issue)
+			assert.Equal(t, unauthorizedShop, authorization.Host)
+			assert.Equal(t, "fixture-app", authorization.Query().Get("client_id"))
+			// The frontend reads where the authorization was started from in it (src/utils/oauthOrigin.ts).
+			assert.Regexp(t, `^3203000\.0\.[A-Z2-7]+\.example-commerce$`, authorization.Query().Get("state"))
+			assert.True(t, strings.HasSuffix(authorization.Query().Get("redirect_uri"), "/oauth/provider"))
+			hash := credentials.HashSecret(authorization.Query().Get("state"))
+			stored := c.env.Unscoped.ProviderOAuthAttempt.Query().Where(provideroauthattempt.StateHash(hash)).OnlyX(t.Context())
+			assert.Equal(t, int64(fixtures.TradepostID), stored.WorkspaceID)
+			assert.Equal(t, testhelper.ID(fixtures.TradepostOwnerID), stored.ActorID)
 		})
 	}
 }
 
-func TestSiteConnectionOAuthSaysAStoreIsTakenOnlyToAVerifiedCallback(t *testing.T) {
-	fixture := &storeOAuthFixture{}
-	desk := newGrantDesk(t, fixture.reply)
-	desk.connect()
-	other := desk.env.SiteActor(t, fixtures.OwnerJaneEmail)
-	globex := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-	ctx := t.Context()
+func TestSiteConnectionsCreateOAuthAttemptOfAConnectedAccount(t *testing.T) {
+	c := newCommerce(t, "embedded")
+	owner := c.env.SiteActor(t, fixtures.TradepostOwnerEmail)
+	params := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: eid(fixtures.TradepostID)}
+	form := &siteapi.SiteStartConnectionOAuthInput{ProviderID: commerceProviderID, ConnectionID: siteapi.NewOptEntityID(eid(fixtures.ConnectionTradepostID))}
 
-	// complete starts an authorization of shop in the other Workspace and completes it with the
-	// callback made of its state.
-	complete := func(shop string, callback func(state string) string) error {
-		t.Helper()
-		// test writes: the authorization of a store is the operation under test.
-		start, err := other.SiteConnectionsCreateOAuthAttempt(ctx, &siteapi.SiteStartConnectionOAuthInput{
-			ProviderID: "shopify", Name: "Second store", Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"shop": shop}),
-		}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: globex})
-		require.NoError(t, err)
-		target, err := url.Parse(start.AuthorizationURL)
-		require.NoError(t, err)
-		// test writes: the completion is the operation under test.
-		_, err = other.SiteConnectionsCreateOAuthAttemptCompletion(ctx,
-			&siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: callback(target.Query().Get("state"))},
-			siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: globex})
-		return err
-	}
-	signature := func(shop, hmacValue string) func(string) string {
-		return func(state string) string {
-			query, err := url.ParseQuery(testhelper.ShopifyCallback(t, shop, state))
+	start, err := owner.SiteConnectionsCreateOAuthAttempt(t.Context(), form, params)
+
+	require.NoError(t, err)
+	authorization, err := url.Parse(start.AuthorizationURL)
+	require.NoError(t, err)
+	assert.Equal(t, tradepostShop, authorization.Host)
+	assert.Regexp(t, `^3203000\.3203001\.[A-Z2-7]+\.example-commerce$`, authorization.Query().Get("state"))
+	hash := credentials.HashSecret(authorization.Query().Get("state"))
+	stored := c.env.Unscoped.ProviderOAuthAttempt.Query().Where(provideroauthattempt.StateHash(hash)).OnlyX(t.Context())
+	assert.Equal(t, int64(fixtures.TradepostID), stored.WorkspaceID)
+	assert.Equal(t, testhelper.ID(fixtures.TradepostOwnerID), stored.ActorID)
+}
+
+func TestSiteConnectionsCreateOAuthAttemptRefusesAnotherStoreForTheAccount(t *testing.T) {
+	c := newCommerce(t, "embedded")
+	owner := c.env.SiteActor(t, fixtures.TradepostOwnerEmail)
+	params := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: eid(fixtures.TradepostID)}
+	form := fakeNewOAuthForm(gofakeit.New(1), commerceProviderID, siteapi.ConnectionSettings{"shop": "different.myshopify.com"})
+	form.ConnectionID = siteapi.NewOptEntityID(eid(fixtures.ConnectionTradepostID))
+
+	_, err := owner.SiteConnectionsCreateOAuthAttempt(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+}
+
+func TestSiteConnectionsOAuthCompletionConnectsTheStore(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			c := newCommerce(t, mode)
+			owner := c.env.SiteActor(t, fixtures.TradepostOwnerEmail)
+			params := siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: eid(fixtures.TradepostID)}
+			form := &siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: testhelper.ShopifyCallback(t, unauthorizedShop, "tradepost-new-state")}
+
+			account, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(t.Context(), form, params)
+
 			require.NoError(t, err)
-			query.Del("hmac")
-			if hmacValue != "" {
-				query.Set("hmac", hmacValue)
-			}
-			return query.Encode()
+			assert.Equal(t, commerceProviderID, account.ProviderID)
+			assert.Equal(t, siteapi.Name("Store account"), account.Name)
+			assert.True(t, account.CanCheck)
+			assert.Equal(t, int32(1), c.store.exchanges.Load())
+			asked := c.shopsAsked()
+			assert.Equal(t, []string{unauthorizedShop}, asked)
+			stored := c.env.Unscoped.Connection.GetX(t.Context(), testhelper.Key(account.ID))
+			assert.Equal(t, int64(fixtures.TradepostID), stored.WorkspaceID)
+			assert.Equal(t, "Store account", stored.Name)
+			assert.NotEmpty(t, stored.AuthorizationEncrypted)
+		})
+	}
+}
+
+// An attempt is of the Workspace that started it.
+func TestSiteConnectionsOAuthCompletionRefusesAnotherWorkspacesAttempt(t *testing.T) {
+	c := newCommerce(t, "embedded")
+	jane := c.env.SiteActor(t, fixtures.OwnerJaneEmail)
+	params := siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: eid(fixtures.GlobexID)}
+	form := &siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: testhelper.ShopifyCallback(t, unauthorizedShop, "tradepost-new-state")}
+
+	_, err := jane.SiteConnectionsCreateOAuthAttemptCompletion(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Zero(t, c.store.exchanges.Load())
+}
+
+// A callback completes its attempt once.
+func TestSiteConnectionsOAuthCompletionRefusesAUsedCallback(t *testing.T) {
+	c := newCommerce(t, "embedded")
+	callback := testhelper.ShopifyCallback(t, unauthorizedShop, "tradepost-new-state")
+	ofOwner := c.env.Bus.Act(c.env.DB.Scoped(fixtures.TradepostID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.TradepostOwnerID)})
+	// test writes: a sequence under test, the first use of the callback that comes twice.
+	_, err := testhelper.Module[*connections.Module](c.env).CompleteOAuth(t.Context(), ofOwner, callback)
+	require.NoError(t, err)
+	owner := c.env.SiteActor(t, fixtures.TradepostOwnerEmail)
+	params := siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: eid(fixtures.TradepostID)}
+	form := &siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: callback}
+
+	_, err = owner.SiteConnectionsCreateOAuthAttemptCompletion(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, int32(1), c.store.exchanges.Load())
+	asked := c.shopsAsked()
+	assert.Equal(t, []string{unauthorizedShop}, asked)
+}
+
+func TestSiteConnectionsOAuthCompletionRefusesTheCallbackOfAnotherStore(t *testing.T) {
+	c := newCommerce(t, "embedded")
+	owner := c.env.SiteActor(t, fixtures.TradepostOwnerEmail)
+	params := siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: eid(fixtures.TradepostID)}
+	form := &siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: testhelper.ShopifyCallback(t, "different.myshopify.com", "tradepost-again-state")}
+
+	_, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Zero(t, c.store.exchanges.Load())
+}
+
+func TestSiteConnectionsOAuthCompletionAuthorizesARevokedAccountAgain(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			c := newCommerce(t, mode)
+			owner := c.env.SiteActor(t, fixtures.TradepostOwnerEmail)
+			params := siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: eid(fixtures.TradepostID)}
+			form := &siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: testhelper.ShopifyCallback(t, tradepostRevokedShop, "tradepost-revoked-state")}
+
+			authorized, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, eid(fixtures.ConnectionTradepostRevokedID), authorized.ID)
+			assert.Equal(t, int32(1), c.store.exchanges.Load())
+			asked := c.shopsAsked()
+			assert.Equal(t, []string{tradepostRevokedShop}, asked)
+			stored := c.env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionTradepostRevokedID)
+			assert.NotEmpty(t, stored.AuthorizationEncrypted)
+		})
+	}
+}
+
+// Whether another Workspace has the store is answered to a callback the store signed, and to no other: an
+// unverified one is refused in the same words for a store that is taken and for one that is free (ADR 0387).
+func TestSiteConnectionsOAuthCompletionTellsNothingToAnUnverifiedCallback(t *testing.T) {
+	for store, attempt := range map[string]struct{ shop, state string }{
+		"a taken store": {tradepostShop, "harbor-taken-state"}, "a free store": {"free-store.myshopify.com", "harbor-free-state"},
+	} {
+		for name, signature := range map[string]string{"unsigned": "", "wrongly signed": strings.Repeat("0", 64)} {
+			t.Run(name+", "+store, func(t *testing.T) {
+				c := newCommerce(t, "embedded")
+				callback, err := url.ParseQuery(testhelper.ShopifyCallback(t, attempt.shop, attempt.state))
+				require.NoError(t, err)
+				callback.Set("hmac", signature)
+				owner := c.env.SiteActor(t, fixtures.HarborOwnerEmail)
+				params := siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: eid(fixtures.HarborID)}
+				form := &siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: callback.Encode()}
+
+				_, err = owner.SiteConnectionsCreateOAuthAttemptCompletion(t.Context(), form, params)
+
+				message := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusBadRequest))
+				assert.Equal(t, i18n.T(i18n.ErrorsConnectionOauthCallback, nil), message)
+				assert.Zero(t, c.store.exchanges.Load())
+			})
 		}
 	}
+}
 
-	const freeShop = "free-store.myshopify.com"
-	for name, hmacValue := range map[string]string{"unsigned": "", "wrongly signed": strings.Repeat("0", 64)} {
-		taken := testhelper.SiteRefusal(t, complete(shopifyFixtureShop, signature(shopifyFixtureShop, hmacValue)), http.StatusBadRequest, name)
-		free := testhelper.SiteRefusal(t, complete(freeShop, signature(freeShop, hmacValue)), http.StatusBadRequest, name)
-		assert.Equal(t, testhelper.SiteMessage(free), testhelper.SiteMessage(taken), name)
+func TestSiteConnectionsOAuthCompletionSaysToAVerifiedCallbackThatTheStoreIsTaken(t *testing.T) {
+	c := newCommerce(t, "embedded")
+	owner := c.env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: eid(fixtures.HarborID)}
+	form := &siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: testhelper.ShopifyCallback(t, tradepostShop, "harbor-taken-state")}
+
+	_, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Zero(t, c.store.exchanges.Load())
+	assert.Zero(t, c.store.revocations.Load())
+}
+
+// The body is read as it is sent, so that a token in a field no client knows would show.
+func TestSiteConnectionsGetShowsTheAuthorizationAndNoToken(t *testing.T) {
+	for name, tc := range map[string]struct {
+		account int64
+		want    string
+	}{
+		"authorized": {fixtures.ConnectionTradepostID, `{"account":"tradepost.myshopify.com","hasAuthorization":true,"grantedScopes":["read_customers"]}`},
+		"with an access token that ended": {
+			fixtures.ConnectionTradepostExpiredID, `{"account":"tradepost-expired.myshopify.com","hasAuthorization":true,"grantedScopes":["read_customers"]}`,
+		},
+		"given back": {fixtures.ConnectionTradepostRevokedID, `{"account":"tradepost-revoked.myshopify.com","hasAuthorization":false,"grantedScopes":[]}`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			c := newCommerce(t, "embedded")
+			capture := &bodyCapture{}
+			owner := c.env.SiteActorVia(t, fixtures.TradepostOwnerEmail, capture.options()...)
+			params := siteapi.SiteConnectionsGetParams{WorkspaceID: eid(fixtures.TradepostID), ConnectionID: eid(tc.account)}
+
+			_, err := owner.SiteConnectionsGet(t.Context(), params)
+
+			require.NoError(t, err)
+			body := capture.bodies[0]
+			var fields map[string]json.RawMessage
+			require.NoError(t, json.Unmarshal([]byte(body), &fields))
+			assert.JSONEq(t, tc.want, string(fields["oauthMetadata"]))
+			for _, secret := range []string{"fixture-access", "fixture-refresh", "example-access-key", shopifyFixtureSecret} {
+				assert.NotContains(t, body, secret)
+			}
+		})
 	}
+}
 
-	testhelper.SiteRefusal(t, complete(shopifyFixtureShop, func(state string) string {
-		return testhelper.ShopifyCallback(t, shopifyFixtureShop, state)
-	}), http.StatusConflict)
-	require.EqualValues(t, 1, fixture.exchanges.Load())
-	require.Zero(t, fixture.revocations.Load())
+func TestSiteConnectionsCheckReportsWhatTheStoreGranted(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			c := newCommerce(t, mode)
+			owner := c.env.SiteActor(t, fixtures.TradepostOwnerEmail)
+			params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.TradepostID), ConnectionID: eid(fixtures.ConnectionTradepostID)}
 
-	desk.requireAvailable()
-	desk.clock.Advance(time.Hour)
-	desk.requireAvailable()
-	require.EqualValues(t, 1, fixture.refreshes.Load())
+			report, err := owner.SiteConnectionsCheck(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+			assert.Empty(t, report.Features)
+			assertShopifyResourceAccess(t, report)
+			asked := c.shopsAsked()
+			assert.Equal(t, []string{tradepostShop}, asked)
+		})
+	}
+}
+
+// The check of an expired authorization refreshes it, and says why it could not.
+func TestSiteConnectionsCheckOfAnExpiredAuthorization(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		for name, tc := range map[string]struct {
+			status    int32
+			access    siteapi.ConnectionCheckState
+			issue     siteapi.OptConnectionCheckIssue
+			refreshes int32
+		}{
+			"refreshed": {
+				0, siteapi.ConnectionCheckStateAvailable,
+				// The store granted its customers and not its orders.
+				siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssuePermissionDenied), 1,
+			},
+			"the store does not answer": {
+				http.StatusServiceUnavailable, siteapi.ConnectionCheckStateUnknown,
+				siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueTemporarilyUnavailable), 0,
+			},
+			"the store refuses": {
+				http.StatusUnauthorized, siteapi.ConnectionCheckStateUnavailable,
+				siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), 0,
+			},
+		} {
+			t.Run(mode+" "+name, func(t *testing.T) {
+				c := newCommerce(t, mode)
+				c.store.refreshStatus.Store(tc.status)
+				owner := c.env.SiteActor(t, fixtures.TradepostOwnerEmail)
+				params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.TradepostID), ConnectionID: eid(fixtures.ConnectionTradepostExpiredID)}
+
+				report, err := owner.SiteConnectionsCheck(t.Context(), params)
+
+				require.NoError(t, err)
+				assert.Equal(t, tc.access, report.Access)
+				assert.Equal(t, tc.issue, report.Issue)
+				assert.Equal(t, tc.refreshes, c.store.refreshes.Load())
+				asked := c.shopsAsked()
+				assert.Equal(t, []string{"tradepost-expired.myshopify.com"}, asked)
+			})
+		}
+	}
+}
+
+func TestSiteConnectionsCheckOfARevokedAuthorization(t *testing.T) {
+	c := newCommerce(t, "embedded")
+	owner := c.env.SiteActor(t, fixtures.TradepostOwnerEmail)
+	params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.TradepostID), ConnectionID: eid(fixtures.ConnectionTradepostRevokedID)}
+
+	report, err := owner.SiteConnectionsCheck(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), report.Issue)
+}
+
+func TestSiteConnectionsDeleteAuthorization(t *testing.T) {
+	for _, mode := range []string{"embedded", "grpc"} {
+		t.Run(mode, func(t *testing.T) {
+			c := newCommerce(t, mode)
+			owner := c.env.SiteActor(t, fixtures.TradepostOwnerEmail)
+			params := siteapi.SiteConnectionsDeleteAuthorizationParams{WorkspaceID: eid(fixtures.TradepostID), ConnectionID: eid(fixtures.ConnectionTradepostExpiredID)}
+
+			err := owner.SiteConnectionsDeleteAuthorization(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, int32(1), c.store.revocations.Load())
+			asked := c.shopsAsked()
+			assert.Equal(t, []string{"tradepost-expired.myshopify.com"}, asked)
+			row := c.env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionTradepostExpiredID)
+			assert.Empty(t, row.AuthorizationEncrypted)
+		})
+	}
 }
 
 type storeOAuthFixture struct {
@@ -334,24 +492,6 @@ func (f *storeOAuthFixture) reply(t *testing.T, req *http.Request) (*http.Respon
 		response.WriteHeader(http.StatusNotFound)
 	}
 	return response.Result(), nil
-}
-
-func assertShopifyOAuthMetadata(t *testing.T, env *testhelper.TestEnv, params siteapi.SiteConnectionsGetParams) {
-	t.Helper()
-
-	capture := &bodyCapture{}
-	member := env.SiteActorVia(t, fixtures.MemberMaryEmail, capture.options()...)
-	_, err := member.SiteConnectionsGet(t.Context(), params)
-	require.NoError(t, err)
-	require.Equal(t, []string{"/ui/workspaces/" + string(params.WorkspaceID) + "/connections/" + string(params.ConnectionID)}, capture.paths)
-	body := capture.bodies[0]
-	var fields map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal([]byte(body), &fields))
-	assert.JSONEq(t, `{"account":"fixture-store.myshopify.com","hasAuthorization":true,"grantedScopes":["read_customers"]}`,
-		string(fields["oauthMetadata"]))
-	assert.NotContains(t, body, "fixture-access")
-	assert.NotContains(t, body, "fixture-refresh")
-	assert.NotContains(t, body, shopifyFixtureSecret)
 }
 
 func assertShopifyResourceAccess(t *testing.T, report *siteapi.ConnectionCheck) {

@@ -3,15 +3,13 @@ package site_test
 import (
 	"context"
 	"net/http"
-	"net/http/httptest"
-	"net/url"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
-	"github.com/getsphericon/integrations/providers/vonage"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -33,11 +31,18 @@ func accountDatabase() providerexec.Provider {
 	return providerexec.Provider{Manifest: manifest, Connection: feed, Options: feed}
 }
 
+// oauthPlatform is an Ad platform under another id.
+func oauthPlatform(id string) providerexec.Provider {
+	provider := (&integrationstest.AdPlatform{}).Provider()
+	provider.Manifest.ProviderId = id
+	return provider
+}
+
 // oauthDatabase is accountDatabase for a Provider that a Member authorizes on its site.
-func oauthDatabase() providerexec.Provider {
+func oauthDatabase(id string) providerexec.Provider {
 	platform := &integrationstest.AdPlatform{}
 	manifest := platform.Manifest()
-	manifest.ProviderId, manifest.DisplayName = "fixture-oauth-database", "Example OAuth Database"
+	manifest.ProviderId, manifest.DisplayName = id, "Example OAuth Database"
 	manifest.AdAudiences, manifest.AdSpend, manifest.DataSource = nil, nil, &integrationv1.DataSourceDefinition{}
 	return providerexec.Provider{Manifest: manifest, Connection: platform, OAuth: platform}
 }
@@ -59,7 +64,7 @@ func (r relisted) ListProviders(ctx context.Context) ([]*integrationv1.ProviderM
 	manifests, err := r.Registry.ListProviders(ctx)
 	for _, manifest := range manifests {
 		switch manifest.GetProviderId() {
-		case "fixture-database", "fixture-oauth-database":
+		case "fixture-database", "fixture-oauth-database", "fixture-connected-database":
 			manifest.DataSource = nil
 		case "fixture-sending-feed":
 			manifest.Capabilities = []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND}
@@ -68,130 +73,198 @@ func (r relisted) ListProviders(ctx context.Context) ([]*integrationv1.ProviderM
 	return manifests, err
 }
 
-// An account is connected and checked by what its Provider's manifest says of the account, whatever
-// the Provider does with it (ADR 0422).
-func TestSiteConnectsAndChecksEveryKindOfAccount(t *testing.T) {
+// kindsEnv is an Instance with a Provider of every kind of account, and those of more. An account is
+// connected and checked by what its Provider's manifest says of the account, whatever the Provider does with
+// it (ADR 0422).
+func kindsEnv(t *testing.T, more ...providerexec.Provider) *testhelper.TestEnv {
+	t.Helper()
 	registry := integrationexecutor.NewRegistry()
-	require.NoError(t, registry.Register(integrationstest.AccountFeed{}.Provider()))
-	require.NoError(t, registry.Register(integrationstest.AccountFeed{AccountFree: true}.Provider()))
-	require.NoError(t, registry.Register((&integrationstest.AdPlatform{}).Provider()))
-	require.NoError(t, registry.Register(accountDatabase()))
-	require.NoError(t, registry.Register(oauthDatabase()))
-	require.NoError(t, registry.Register(sendingFeed()))
-	require.NoError(t, registry.Register(vonage.New(&http.Client{Transport: connectionCheckTransport(func(*http.Request) (*http.Response, error) {
-		response := httptest.NewRecorder()
-		response.WriteHeader(http.StatusUnauthorized)
-		return response.Result(), nil
-	})}, "")))
-	oauthApp := config.ProviderOAuthApp{ClientID: "fixture-app", ClientSecret: "fixture-app-secret"}
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(relisted{registry}), testhelper.WithConfig(func(cfg *config.Config) {
-		cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(integrationstest.AdPlatformID): oauthApp, "fixture-oauth-database": oauthApp}
-	}))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := acme()
-	catalog, err := owner.SiteConnectionsCatalog(t.Context(), siteapi.SiteConnectionsCatalogParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	entries := lo.KeyBy(catalog, func(entry siteapi.SiteProviderCatalogEntry) string { return entry.ProviderID })
-
-	create := func(t *testing.T, provider string, authorization siteapi.ConnectionSettings) siteapi.EntityID {
-		t.Helper()
-		// test writes: connecting an account is what the test checks
-		row, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-			ProviderID: provider, Name: siteapi.Name(provider), Authorization: authorization,
-		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-		require.NoError(t, err)
-		return row.ID
+	kinds := append([]providerexec.Provider{
+		integrationstest.AccountFeed{}.Provider(), integrationstest.AccountFeed{AccountFree: true}.Provider(),
+		oauthPlatform(integrationstest.AdPlatformID), accountDatabase(), oauthDatabase("fixture-oauth-database"), sendingFeed(),
+	}, more...)
+	for i := range kinds {
+		require.NoError(t, registry.Register(kinds[i]))
 	}
-	keys := func(provider string) func(*testing.T) siteapi.EntityID {
-		return func(t *testing.T) siteapi.EntityID {
-			t.Helper()
-			// The account is checked as it is connected: a key the Provider rejects saves nothing.
-			_, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-				ProviderID: provider, Name: siteapi.Name(provider),
-				Authorization: siteapi.ConnectionSettings{"team": "example-team", "apiKey": "wrong-key"},
-			}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
+	oauthApp := config.ProviderOAuthApp{ClientID: "fixture-app", ClientSecret: "fixture-app-secret"}
+	return testhelper.Setup(t, testhelper.WithProviderExecutor(relisted{registry}), testhelper.WithConfig(func(cfg *config.Config) {
+		cfg.ProviderOAuthApps = config.ProviderOAuthApps{
+			providers.ID(integrationstest.AdPlatformID): oauthApp, "fixture-oauth-database": oauthApp,
+			"fixture-connected-ads": oauthApp, "fixture-connected-database": oauthApp,
+		}
+	}))
+}
+
+// keyedKinds are the Providers of kindsEnv whose account is a key.
+var keyedKinds = map[string]string{
+	"a Data source": "fixture-account-feed", "an account schema and no role": "fixture-database", "a Data source that sends": "fixture-sending-feed",
+}
+
+// The catalog offers an account to authorize, or a Connection with no account.
+func TestSiteConnectionsCatalogOffersEveryKindOfAccount(t *testing.T) {
+	env := kindsEnv(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+	catalog, err := john.SiteConnectionsCatalog(t.Context(), params)
+
+	require.NoError(t, err)
+	type offer struct{ authorizes, creates bool }
+	offers := lo.SliceToMap(catalog, func(entry siteapi.SiteProviderCatalogEntry) (string, offer) {
+		return entry.ProviderID, offer{authorizes: entry.CanAuthorizeAccount.Or(false), creates: entry.CanCreateConnection.Or(false)}
+	})
+	assert.Equal(t, map[string]offer{
+		"fixture-account-feed":        {authorizes: true},
+		integrationstest.AdPlatformID: {authorizes: true},
+		"fixture-database":            {authorizes: true},
+		"fixture-oauth-database":      {authorizes: true},
+		"fixture-manual-feed":         {creates: true},
+		"fixture-sending-feed":        {authorizes: true},
+	}, offers)
+}
+
+// A sending account is set up with its first sender, so the catalog offers neither.
+func TestSiteConnectionsCatalogOffersNoAccountOfAProviderThatSends(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(newVerdictExecutor(t)))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+	catalog, err := john.SiteConnectionsCatalog(t.Context(), params)
+
+	require.NoError(t, err)
+	require.Equal(t, []string{"vonage"}, providerCatalogIDs(catalog))
+	assert.False(t, catalog[0].CanAuthorizeAccount.Or(false))
+	assert.False(t, catalog[0].CanCreateConnection.Or(false))
+}
+
+func TestSiteConnectionsCreateConnectsAnAccountByItsKey(t *testing.T) {
+	for name, provider := range keyedKinds {
+		t.Run(name, func(t *testing.T) {
+			env := kindsEnv(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := fakeNewSourceForm(gofakeit.New(1), provider, siteapi.ConnectionSettings{"team": "example-team", "apiKey": "fixture-key"})
+
+			account, err := john.SiteConnectionsCreate(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, provider, account.ProviderID)
+			assert.True(t, account.CanCheck)
+			stored := storedAccountOf(t, env, testhelper.Key(account.ID))
+			assert.Equal(t, storedAccount{string(form.Name), provider, map[string]string(form.Authorization)}, stored)
+		})
+	}
+}
+
+// The account is checked as it is connected: a key the Provider rejects saves nothing.
+func TestSiteConnectionsCreateRefusesAKeyItsProviderRejects(t *testing.T) {
+	for name, provider := range keyedKinds {
+		t.Run(name, func(t *testing.T) {
+			env := kindsEnv(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := fakeNewSourceForm(gofakeit.New(1), provider, siteapi.ConnectionSettings{"team": "example-team", "apiKey": "wrong-key"})
+
+			_, err := john.SiteConnectionsCreate(t.Context(), form, params)
+
 			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			// The options of a setting of the account are listed for the account being connected.
-			page, err := owner.SiteConnectionsPreviewAccountOptions(t.Context(), &siteapi.PreviewAccountOptionsInput{
+			saved := accountsNamed(t, env, fixtures.AcmeID, string(form.Name))
+			assert.Empty(t, saved)
+		})
+	}
+}
+
+func TestSiteConnectionsCreateConnectsAProviderWithNoAccount(t *testing.T) {
+	env := kindsEnv(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeNewSourceForm(gofakeit.New(1), "fixture-manual-feed", siteapi.ConnectionSettings{})
+
+	account, err := john.SiteConnectionsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.False(t, account.CanCheck)
+	stored := env.Unscoped.Connection.GetX(t.Context(), testhelper.Key(account.ID))
+	assert.Equal(t, string(form.Name), stored.Name)
+	assert.Equal(t, "fixture-manual-feed", string(stored.ProviderID))
+}
+
+// The options of a setting of the account are listed for the account being connected.
+func TestSiteConnectionsPreviewAccountOptions(t *testing.T) {
+	for name, provider := range keyedKinds {
+		t.Run(name, func(t *testing.T) {
+			env := kindsEnv(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteConnectionsPreviewAccountOptionsParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := &siteapi.PreviewAccountOptionsInput{
 				ProviderID:    provider,
 				Authorization: siteapi.ConnectionSettings{"team": "example-team", "apiKey": "fixture-key"},
 				Lookup: siteapi.AccountOptionsLookup{
 					Field:        "region",
 					Dependencies: siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"team": "example-team"}),
 				},
-			}, siteapi.SiteConnectionsPreviewAccountOptionsParams{WorkspaceID: workspace})
+			}
+
+			page, err := john.SiteConnectionsPreviewAccountOptions(t.Context(), form, params)
+
 			require.NoError(t, err)
 			assert.Equal(t, []siteapi.ConnectionOption{{Value: "north", Label: "North"}}, page.Options)
-			return create(t, provider, siteapi.ConnectionSettings{"team": "example-team", "apiKey": "fixture-key"})
-		}
-	}
-	authorized := func(provider string) func(*testing.T) siteapi.EntityID {
-		return func(t *testing.T) siteapi.EntityID {
-			t.Helper()
-			// test writes: connecting an account is what the test checks
-			start, err := owner.SiteConnectionsCreateOAuthAttempt(t.Context(), &siteapi.SiteStartConnectionOAuthInput{
-				ProviderID: provider, Name: provider,
-				Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"login": integrationstest.AdPlatformAccount}),
-			}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: workspace})
-			require.NoError(t, err)
-			authorization, err := url.Parse(start.AuthorizationURL)
-			require.NoError(t, err)
-			query := url.Values{"code": {"fixture-code"}, "state": {authorization.Query().Get("state")}}
-			// test writes: the completion saves the account
-			row, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(t.Context(),
-				&siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: query.Encode()},
-				siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: workspace})
-			require.NoError(t, err)
-			return row.ID
-		}
-	}
-
-	available := siteapi.ConnectionCheckStateAvailable
-	unsupported := i18n.T(i18n.ErrorsProviderSetupUnsupported, nil)
-	for _, tt := range []struct {
-		name     string
-		provider string
-		// authorizes and creates are what the catalog offers: an account to authorize, or a
-		// Connection with no account.
-		authorizes, creates bool
-		connect             func(*testing.T) siteapi.EntityID
-		canCheck            bool
-		// access is what the check answers, and refusal why none is made.
-		access  siteapi.ConnectionCheckState
-		refusal string
-	}{
-		{"a Data source", "fixture-account-feed", true, false, keys("fixture-account-feed"), true, available, ""},
-		{"an Ad platform", integrationstest.AdPlatformID, true, false, authorized(integrationstest.AdPlatformID), true, available, ""},
-		{"an account schema and no role", "fixture-database", true, false, keys("fixture-database"), true, available, ""},
-		{"OAuth and no role", "fixture-oauth-database", true, false, authorized("fixture-oauth-database"), true, available, ""},
-		{"no account", "fixture-manual-feed", false, true, func(t *testing.T) siteapi.EntityID {
-			t.Helper()
-			return create(t, "fixture-manual-feed", siteapi.ConnectionSettings{})
-		}, false, "", unsupported},
-		{"a Data source that sends", "fixture-sending-feed", true, false, keys("fixture-sending-feed"), true, available, ""},
-		// A sending account is set up with its first sender, so the catalog offers neither. The stub of
-		// Vonage rejects every key, which is an answer of the check all the same.
-		{"a Provider that sends", "vonage", false, false, func(*testing.T) siteapi.EntityID {
-			return testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)
-		}, true, siteapi.ConnectionCheckStateUnavailable, ""},
-	} {
-		t.Run(tt.name, func(t *testing.T) {
-			entry, listed := entries[tt.provider]
-			require.True(t, listed)
-			assert.Equal(t, tt.authorizes, entry.CanAuthorizeAccount.Or(false))
-			assert.Equal(t, tt.creates, entry.CanCreateConnection.Or(false))
-
-			id := tt.connect(t)
-
-			read, err := owner.SiteConnectionsGet(t.Context(), siteapi.SiteConnectionsGetParams{WorkspaceID: workspace, ConnectionID: id})
-			require.NoError(t, err)
-			assert.Equal(t, tt.canCheck, read.CanCheck)
-			// test writes: a check that finds a fault records it.
-			report, err := owner.SiteConnectionsCheck(t.Context(), siteapi.SiteConnectionsCheckParams{WorkspaceID: workspace, ConnectionID: id})
-			refusal := refusalMessage(t, err)
-			assert.Equal(t, tt.refusal, refusal)
-			answered := lo.FromPtr(report)
-			assert.Equal(t, tt.access, answered.Access)
 		})
 	}
+}
+
+func TestSiteConnectionsOAuthCompletionConnectsAnAuthorizedAccount(t *testing.T) {
+	for name, tc := range map[string]struct{ provider, state string }{
+		"an Ad platform":    {integrationstest.AdPlatformID, "harbor-ads-state"},
+		"OAuth and no role": {"fixture-oauth-database", "harbor-database-state"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := kindsEnv(t)
+			owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+			params := siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: eid(fixtures.HarborID)}
+			form := &siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: "code=fixture-code&state=" + tc.state}
+
+			account, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.provider, account.ProviderID)
+			assert.True(t, account.CanCheck)
+			stored := env.Unscoped.Connection.GetX(t.Context(), testhelper.Key(account.ID))
+			assert.Equal(t, int64(fixtures.HarborID), stored.WorkspaceID)
+			assert.Equal(t, tc.provider, string(stored.ProviderID))
+			assert.NotEmpty(t, stored.AuthorizationEncrypted)
+		})
+	}
+}
+
+func TestSiteConnectionsCheckChecksEveryKindOfAccount(t *testing.T) {
+	for name, account := range map[string]int64{
+		"a Data source":                  fixtures.ConnectionHarborFeedID,
+		"an account schema and no role":  fixtures.ConnectionHarborDatabaseID,
+		"a Data source that sends":       fixtures.ConnectionHarborSendingFeedID,
+		"an authorized Ad platform":      fixtures.ConnectionHarborAdsID,
+		"an authorized account, no role": fixtures.ConnectionHarborAuthorizedDatabaseID,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := kindsEnv(t, oauthPlatform("fixture-connected-ads"), oauthDatabase("fixture-connected-database"))
+			owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+			params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(account)}
+
+			report, err := owner.SiteConnectionsCheck(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.ConnectionCheckStateAvailable, report.Access)
+		})
+	}
+}
+
+func TestSiteConnectionsCheckRefusesAProviderWithNoAccount(t *testing.T) {
+	env := kindsEnv(t)
+	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
+	params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborManualFeedID)}
+
+	_, err := owner.SiteConnectionsCheck(t.Context(), params)
+
+	message := testhelper.SiteMessage(testhelper.SiteRefusal(t, err, http.StatusBadRequest))
+	assert.Equal(t, i18n.T(i18n.ErrorsProviderSetupUnsupported, nil), message)
 }

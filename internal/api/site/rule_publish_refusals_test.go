@@ -10,50 +10,52 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
+
+// unpublishableRules are Rules never published whose draft cannot be, and the field each is refused at:
+// RuleNoActions has no Action, and the one Action of RuleEnrollArchivedDraft enrolls in an archived Automation
+// (AutomationRetiredGreeting).
+var unpublishableRules = map[string]struct {
+	rule  int64
+	name  string
+	field string
+}{
+	"no Actions":                          {fixtures.RuleNoActionsID, fixtures.RuleNoActionsName, "actions"},
+	"an Action of an archived Automation": {fixtures.RuleEnrollArchivedDraftID, fixtures.RuleEnrollArchivedDraftName, "actions[0].automationId"},
+}
+
+func TestSiteRulesPublishRefusesADraftThatCannotAct(t *testing.T) {
+	for name, tc := range unpublishableRules {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteRulesPublishParams{WorkspaceID: eid(fixtures.AcmeID), RuleID: eid(tc.rule)}
+
+			_, err := john.SiteRulesPublish(t.Context(), &siteapi.RevisionInput{Revision: 1}, params)
+
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, []string{tc.field}, lo.Keys(refused.Fields))
+			stored := storedRuleOf(t, env, tc.rule)
+			assert.Equal(t, storedRule{tc.name, definitionstate.ActivityStateInactive, []definitionstate.PublicationState{definitionstate.PublicationStateDraft}}, stored)
+		})
+	}
+}
 
 // The review a Rule's Publish is confirmed on refuses what the Publish would refuse, at the same
 // field (ADR 0203): the frontend places it there, and the confirmation never opens for a draft that
 // cannot be published.
+func TestSiteRulesReviewRefusesWhatThePublishWould(t *testing.T) {
+	for name, tc := range unpublishableRules {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteRulesReviewParams{WorkspaceID: eid(fixtures.AcmeID), RuleID: eid(tc.rule)}
 
-// ruleReviewAndPublishRefusals are the fields the review and the Publish of the Rule id are each
-// refused at, as an Owner of Acme asks them.
-func ruleReviewAndPublishRefusals(t *testing.T, env *testhelper.TestEnv, id int64) (review, publish []string) {
-	t.Helper()
-	ctx := t.Context()
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	ruleID := testhelper.EID[siteapi.EntityID](id)
+			_, err := john.SiteRulesReview(t.Context(), params)
 
-	_, reviewed := c.SiteRulesReview(ctx, siteapi.SiteRulesReviewParams{WorkspaceID: workspaceID, RuleID: ruleID})
-	// test writes: the Rule publish is the operation under test: both callers assert its refusal and the review's
-	_, published := c.SiteRulesPublish(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.RuleRevision(ctx, t, id))},
-		siteapi.SiteRulesPublishParams{WorkspaceID: workspaceID, RuleID: ruleID})
-
-	fields := func(err error) []string {
-		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		return lo.Keys(map[string]string(problem.Fields))
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, []string{tc.field}, lo.Keys(refused.Fields))
+		})
 	}
-	return fields(reviewed), fields(published)
-}
-
-// Fixture: RuleNoActions, a never-published draft with no Action.
-func TestTheReviewAndPublishOfARuleWithNoActionsAreRefusedAtItsActions(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	review, publish := ruleReviewAndPublishRefusals(t, env, fixtures.RuleNoActionsID)
-
-	assert.Equal(t, []string{"actions"}, review)
-	assert.Equal(t, []string{"actions"}, publish)
-}
-
-// Fixture: RuleEnrollArchivedDraft, a never-published draft whose one Action enrolls in an archived
-// Automation (AutomationRetiredGreeting).
-func TestTheReviewAndPublishOfARuleEnrollingInAGoneAutomationAreRefusedAtItsAutomation(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	review, publish := ruleReviewAndPublishRefusals(t, env, fixtures.RuleEnrollArchivedDraftID)
-
-	assert.Equal(t, []string{"actions[0].automationId"}, review)
-	assert.Equal(t, []string{"actions[0].automationId"}, publish)
 }

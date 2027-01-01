@@ -1779,6 +1779,23 @@
   workspace_id: 950014
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# TopicDesk: started by a ticket closure.
+- id: 3700300 # fixture: AutomationTopicDeskClosure
+  revision: 1
+  name: On ticket closure
+  activity_state: active
+  workspace_id: 3700300
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
+# RuleBook: what RuleBookEverything enrolls in.
+- id: 3700400 # fixture: AutomationRuleBookGreeting
+  revision: 1
+  name: Greeting
+  activity_state: active
+  activated_at: '{{daysAgo 12}}'
+  workspace_id: 3700400
+  created_at: '{{daysAgo 12}}'
+  updated_at: '{{daysAgo 12}}'
 # Stark: an active, stepless Automation on "Subscription Renewed", the trigger the sources calls test sends live and late.
 - id: 946980 # fixture: AutomationStarkRenewals
   revision: 1
@@ -3586,5 +3603,27 @@
   name: First
   activity_state: inactive
   workspace_id: 4500000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3202000 # fixture: AutomationStorefrontPurchases
+  revision: 1
+  name: Shopify purchases
+  activity_state: active
+  workspace_id: 3202000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# Tidewater Kiln: two Automations, the goal of the first is a Result already (workspace_results.yml).
+- id: 3600000 # fixture: AutomationKilnPaid
+  revision: 1
+  name: Paid course
+  activity_state: active
+  workspace_id: 3600002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600001 # fixture: AutomationKilnRenewed
+  revision: 1
+  name: Renewal course
+  activity_state: active
+  workspace_id: 3600002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
