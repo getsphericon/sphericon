@@ -241,7 +241,7 @@ func TestSiteIntegrationsSaveCredentialsRefusesAFieldTheOlderReleaseDoesNotKnow(
 func deskEnv(t *testing.T) (*testhelper.TestEnv, *integrationstest.ManagedSupportDesk) {
 	t.Helper()
 	desk := &integrationstest.ManagedSupportDesk{}
-	return testhelper.Setup(t, subscriptionExecution(t, desk.Provider(), "embedded"), testhelper.Committed()), desk
+	return testhelper.Setup(t, managedSupportDeskExecution(t, desk), testhelper.Committed()), desk
 }
 
 // A subscription's parameters are stored settings too: one an older release does not know is no fault.

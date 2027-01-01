@@ -258,46 +258,9 @@ type heldAnswer struct {
 // (dropped_function_test.go).
 const subscriptionReceptionSecret = "desk-secret"
 
-// subscriptionDesk is one account of the support desk in Acme, ready to subscribe its topics, for the
-// tests of a release that reads settings it does not know.
-type subscriptionDesk struct {
-	t          *testing.T
-	env        *testhelper.TestEnv
-	owner      *siteapi.Client
-	desk       *integrationstest.ManagedSupportDesk
-	connection siteapi.EntityID
-}
-
-func newSubscriptionDesk(t *testing.T, mode string, opts ...testhelper.Option) *subscriptionDesk {
+// managedSupportDeskExecution runs the support desk in the process.
+func managedSupportDeskExecution(t *testing.T, provider *integrationstest.ManagedSupportDesk) testhelper.Option {
 	t.Helper()
-	desk := &integrationstest.ManagedSupportDesk{}
-	env := testhelper.Setup(t, append([]testhelper.Option{managedSupportDeskExecution(t, desk, mode)}, opts...)...)
-	d := &subscriptionDesk{t: t, env: env, owner: env.SiteActor(t, fixtures.OwnerJohnEmail), desk: desk}
-	// test writes: an account of the desk with reception configured is what the subscriptions need.
-	row, err := d.owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-		Name: "Ticket notifications", ProviderID: integrationstest.SupportDeskProviderID,
-		Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
-	require.NoError(t, err)
-	d.connection = row.ID
-	return d
-}
-
-func (d *subscriptionDesk) subscribe(topic string) {
-	d.t.Helper()
-	// test writes: a subscription in effect is what the settings under test belong to.
-	result, err := d.owner.SiteConnectionsPutTopicSubscription(d.t.Context(),
-		&siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{"queue": "general"}},
-		siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: acme(), ConnectionID: d.connection, TopicID: topic})
-	require.NoError(d.t, err)
-	require.Equal(d.t, siteapi.TopicSubscriptionStateActive, result.State)
-}
-
-func managedSupportDeskExecution(t *testing.T, provider *integrationstest.ManagedSupportDesk, mode string) testhelper.Option {
-	t.Helper()
-	if mode == "remote" {
-		return testhelper.ConfiguredProviderExecution(t, provider.Provider())
-	}
 	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(provider.Provider()))
 	return testhelper.WithProviderExecutor(registry)

@@ -27,7 +27,7 @@ func TestSiteDeletingAStoreConnectionDiscardsTheOrdersItKept(t *testing.T) {
 			s.release(t)
 			owner := s.env.SiteActor(t, s.owner)
 			params := siteapi.SiteConnectionsDeleteParams{WorkspaceID: eid(s.workspace), ConnectionID: eid(s.account)}
-			recorded := eventIDs(s.env.StoredEvents(t, orders.ActionCompleted))
+			recorded := storedEventIDs(s.env.StoredEvents(t, orders.ActionCompleted))
 
 			err := owner.SiteConnectionsDelete(t.Context(), params)
 
@@ -37,12 +37,12 @@ func TestSiteDeletingAStoreConnectionDiscardsTheOrdersItKept(t *testing.T) {
 			assert.Equal(t, []businesseventprocessing.State{businesseventprocessing.Discarded}, states)
 			assert.Empty(t, lo.FlatMap(kept, func(d *ent.BusinessEventDelivery, _ int) []string { return d.PersonDigests }))
 			assert.Empty(t, lo.FlatMap(kept, func(d *ent.BusinessEventDelivery, _ int) []byte { return d.NormalizedDelivery }))
-			after := eventIDs(s.env.StoredEvents(t, orders.ActionCompleted))
+			after := storedEventIDs(s.env.StoredEvents(t, orders.ActionCompleted))
 			assert.Equal(t, recorded, after, "no Order, and nothing for an Automation to start on")
 		})
 	}
 }
 
-func eventIDs(stored []*ent.Event) []int64 {
+func storedEventIDs(stored []*ent.Event) []int64 {
 	return lo.Map(stored, func(event *ent.Event, _ int) int64 { return event.ID })
 }

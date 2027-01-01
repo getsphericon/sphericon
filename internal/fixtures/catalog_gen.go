@@ -117,10 +117,6 @@ const (
 	AdSpendGlobexID = 900
 	// AdSpendLaunchFirstDayID is from fixtures/ad_spend.
 	AdSpendLaunchFirstDayID = 1
-	// AdSpendLoadAcmeID is from fixtures/ad_spend_loads.
-	AdSpendLoadAcmeID = 1
-	// AdSpendLoadGlobexID is from fixtures/ad_spend_loads.
-	AdSpendLoadGlobexID = 900
 	// AdSpendOfAFileID is from fixtures/ad_spend.
 	AdSpendOfAFileID = 4
 	// AdSpendOfTheAPIID is from fixtures/ad_spend.
@@ -239,6 +235,28 @@ const (
 	ArmedBearerScopedTokenPrefix = "armedscoped1"
 	// ArmedBearerScopedTokenSecret is from fixtures/api_tokens.
 	ArmedBearerScopedTokenSecret = "armed-bearer-scopedtoken-secret-00000000"
+	// AttemptEventInputsBackendAcceptedAction is from fixtures/tracking_attempts.
+	AttemptEventInputsBackendAcceptedAction = "Pricing Viewed"
+	// AttemptEventInputsBackendAcceptedID is from fixtures/tracking_attempts.
+	AttemptEventInputsBackendAcceptedID = 3700201
+	// AttemptEventInputsBackendDuplicateAction is from fixtures/tracking_attempts.
+	AttemptEventInputsBackendDuplicateAction = "Pricing Viewed"
+	// AttemptEventInputsBackendDuplicateID is from fixtures/tracking_attempts.
+	AttemptEventInputsBackendDuplicateID = 3700202
+	// AttemptEventInputsBackendIgnoredID is from fixtures/tracking_attempts.
+	AttemptEventInputsBackendIgnoredID = 3700203
+	// AttemptEventInputsBackendRejectedAction is from fixtures/tracking_attempts.
+	AttemptEventInputsBackendRejectedAction = "Pricing Viewed"
+	// AttemptEventInputsBackendRejectedID is from fixtures/tracking_attempts.
+	AttemptEventInputsBackendRejectedID = 3700204
+	// AttemptEventInputsBrowserAction is from fixtures/tracking_attempts.
+	AttemptEventInputsBrowserAction = "Pricing Viewed"
+	// AttemptEventInputsBrowserID is from fixtures/tracking_attempts.
+	AttemptEventInputsBrowserID = 3700205
+	// AttemptEventInputsWebsiteAction is from fixtures/tracking_attempts.
+	AttemptEventInputsWebsiteAction = "Pricing Viewed"
+	// AttemptEventInputsWebsiteID is from fixtures/tracking_attempts.
+	AttemptEventInputsWebsiteID = 3700200
 	// AttentionKeptCollectKey is from fixtures/workspaces.
 	AttentionKeptCollectKey = "omck_test_attentionkept_collect_key"
 	// AttentionKeptID is from fixtures/workspaces.
@@ -2195,12 +2213,6 @@ const (
 	AutomationRepeatsAgainName = "Repeat purchase again"
 	// AutomationRepeatsAgainVersionID is from fixtures/automation_versions.
 	AutomationRepeatsAgainVersionID = 930033
-	// AutomationRereadDraftVersionID is from fixtures/automation_versions.
-	AutomationRereadDraftVersionID = 4500000
-	// AutomationRereadID is from fixtures/automations.
-	AutomationRereadID = 4500000
-	// AutomationRereadName is from fixtures/automations.
-	AutomationRereadName = "First"
 	// AutomationResealDraftVersionID is from fixtures/automation_versions.
 	AutomationResealDraftVersionID = 1130001
 	// AutomationResealID is from fixtures/automations.
@@ -2279,6 +2291,12 @@ const (
 	AutomationReviewPublishingLiveVersionID = 947982
 	// AutomationReviewPublishingName is from fixtures/automations.
 	AutomationReviewPublishingName = "Review hosts Publishing"
+	// AutomationRuleBookGreetingID is from fixtures/automations.
+	AutomationRuleBookGreetingID = 3700400
+	// AutomationRuleBookGreetingName is from fixtures/automations.
+	AutomationRuleBookGreetingName = "Greeting"
+	// AutomationRuleBookGreetingVersionID is from fixtures/automation_versions.
+	AutomationRuleBookGreetingVersionID = 3700400
 	// AutomationRunArchivedErasableID is from fixtures/automation_runs.
 	AutomationRunArchivedErasableID = 3003
 	// AutomationRunArrivedEndingDoneID is from fixtures/automation_runs.
@@ -2859,6 +2877,10 @@ const (
 	AutomationTimedConsentWelcomeID = 995070
 	// AutomationTimedConsentWelcomeName is from fixtures/automations.
 	AutomationTimedConsentWelcomeName = "Welcome"
+	// AutomationTopicDeskClosureID is from fixtures/automations.
+	AutomationTopicDeskClosureID = 3700300
+	// AutomationTopicDeskClosureName is from fixtures/automations.
+	AutomationTopicDeskClosureName = "On ticket closure"
 	// AutomationTyrellMatrixID is from fixtures/automations.
 	AutomationTyrellMatrixID = 5551
 	// AutomationTyrellMatrixName is from fixtures/automations.
@@ -4709,10 +4731,6 @@ const (
 	BroadcastRefusedNewsID = 3100010
 	// BroadcastRefusedNewsName is from fixtures/broadcasts.
 	BroadcastRefusedNewsName = "News"
-	// BroadcastRereadID is from fixtures/broadcasts.
-	BroadcastRereadID = 4500000
-	// BroadcastRereadName is from fixtures/broadcasts.
-	BroadcastRereadName = "First"
 	// BroadcastReviewAgentID is from fixtures/broadcasts.
 	BroadcastReviewAgentID = 947966
 	// BroadcastReviewAgentName is from fixtures/broadcasts.
@@ -6245,10 +6263,6 @@ const (
 	ConnectionReadersMembersID = 4411001
 	// ConnectionReadersMembersName is from fixtures/connections.
 	ConnectionReadersMembersName = "Members"
-	// ConnectionRereadID is from fixtures/connections.
-	ConnectionRereadID = 4500000
-	// ConnectionRereadName is from fixtures/connections.
-	ConnectionRereadName = "Mail account"
 	// ConnectionSendRaceID is from fixtures/connections.
 	ConnectionSendRaceID = 31000106
 	// ConnectionSendRaceName is from fixtures/connections.
@@ -6297,6 +6311,54 @@ const (
 	ConnectionSwitchedID = 3201401
 	// ConnectionSwitchedName is from fixtures/connections.
 	ConnectionSwitchedName = "Switched account"
+	// ConnectionTopicDeskAuthorizedID is from fixtures/connections.
+	ConnectionTopicDeskAuthorizedID = 3700311
+	// ConnectionTopicDeskAuthorizedName is from fixtures/connections.
+	ConnectionTopicDeskAuthorizedName = "Desk authorized"
+	// ConnectionTopicDeskChangingID is from fixtures/connections.
+	ConnectionTopicDeskChangingID = 3700305
+	// ConnectionTopicDeskChangingName is from fixtures/connections.
+	ConnectionTopicDeskChangingName = "Desk changing"
+	// ConnectionTopicDeskConfirmedID is from fixtures/connections.
+	ConnectionTopicDeskConfirmedID = 3700302
+	// ConnectionTopicDeskConfirmedName is from fixtures/connections.
+	ConnectionTopicDeskConfirmedName = "Desk confirmed"
+	// ConnectionTopicDeskDueID is from fixtures/connections.
+	ConnectionTopicDeskDueID = 3700303
+	// ConnectionTopicDeskDueName is from fixtures/connections.
+	ConnectionTopicDeskDueName = "Desk due"
+	// ConnectionTopicDeskEnteredID is from fixtures/connections.
+	ConnectionTopicDeskEnteredID = 3700310
+	// ConnectionTopicDeskEnteredName is from fixtures/connections.
+	ConnectionTopicDeskEnteredName = "Desk entered"
+	// ConnectionTopicDeskFailedID is from fixtures/connections.
+	ConnectionTopicDeskFailedID = 3700304
+	// ConnectionTopicDeskFailedName is from fixtures/connections.
+	ConnectionTopicDeskFailedName = "Desk failed"
+	// ConnectionTopicDeskFreshID is from fixtures/connections.
+	ConnectionTopicDeskFreshID = 3700300
+	// ConnectionTopicDeskFreshName is from fixtures/connections.
+	ConnectionTopicDeskFreshName = "Desk fresh"
+	// ConnectionTopicDeskLeavingID is from fixtures/connections.
+	ConnectionTopicDeskLeavingID = 3700309
+	// ConnectionTopicDeskLeavingName is from fixtures/connections.
+	ConnectionTopicDeskLeavingName = "Desk leaving"
+	// ConnectionTopicDeskPausedID is from fixtures/connections.
+	ConnectionTopicDeskPausedID = 3700308
+	// ConnectionTopicDeskPausedName is from fixtures/connections.
+	ConnectionTopicDeskPausedName = "Desk paused"
+	// ConnectionTopicDeskReappliedID is from fixtures/connections.
+	ConnectionTopicDeskReappliedID = 3700307
+	// ConnectionTopicDeskReappliedName is from fixtures/connections.
+	ConnectionTopicDeskReappliedName = "Desk reapplied"
+	// ConnectionTopicDeskSignedID is from fixtures/connections.
+	ConnectionTopicDeskSignedID = 3700301
+	// ConnectionTopicDeskSignedName is from fixtures/connections.
+	ConnectionTopicDeskSignedName = "Desk signed"
+	// ConnectionTopicDeskStoppedID is from fixtures/connections.
+	ConnectionTopicDeskStoppedID = 3700306
+	// ConnectionTopicDeskStoppedName is from fixtures/connections.
+	ConnectionTopicDeskStoppedName = "Desk stopped"
 	// ConnectionTradepostExpiredID is from fixtures/connections.
 	ConnectionTradepostExpiredID = 3203002
 	// ConnectionTradepostExpiredName is from fixtures/connections.
@@ -7139,6 +7201,10 @@ const (
 	ContactErasingStoppingAnnEmail = "ann@erasingstopping.test"
 	// ContactErasingStoppingAnnID is from fixtures/contacts.
 	ContactErasingStoppingAnnID = 3100150
+	// ContactEventLogAnnEmail is from fixtures/contacts.
+	ContactEventLogAnnEmail = "ann@eventlog.test"
+	// ContactEventLogAnnID is from fixtures/contacts.
+	ContactEventLogAnnID = 3700100
 	// ContactExportHeavyEmail is from fixtures/contacts.
 	ContactExportHeavyEmail = "export.heavy@example.com"
 	// ContactExportHeavyID is from fixtures/contacts.
@@ -8539,10 +8605,18 @@ const (
 	ContactReplace1ID = 2785031
 	// ContactReplace1Phone is from fixtures/contacts.
 	ContactReplace1Phone = "+14155572851"
-	// ContactRereadEmail is from fixtures/contacts.
-	ContactRereadEmail = "ann@reread.test"
-	// ContactRereadID is from fixtures/contacts.
-	ContactRereadID = 4500000
+	// ContactRuleBookAbeEmail is from fixtures/contacts.
+	ContactRuleBookAbeEmail = "abe@rulebook.test"
+	// ContactRuleBookAbeID is from fixtures/contacts.
+	ContactRuleBookAbeID = 3700400
+	// ContactRuleReturnsLiaEmail is from fixtures/contacts.
+	ContactRuleReturnsLiaEmail = "lia@rulereturns.test"
+	// ContactRuleReturnsLiaID is from fixtures/contacts.
+	ContactRuleReturnsLiaID = 3700450
+	// ContactRuleReturnsRonEmail is from fixtures/contacts.
+	ContactRuleReturnsRonEmail = "ron@rulereturns.test"
+	// ContactRuleReturnsRonID is from fixtures/contacts.
+	ContactRuleReturnsRonID = 3700451
 	// ContactSegLinesAttrsAliceEmail is from fixtures/contacts.
 	ContactSegLinesAttrsAliceEmail = "alice@seglinesattrs.test"
 	// ContactSegLinesAttrsAliceID is from fixtures/contacts.
@@ -8843,6 +8917,14 @@ const (
 	ContactThrottledCatEmail = "cat@throttled.example.com"
 	// ContactThrottledCatID is from fixtures/contacts.
 	ContactThrottledCatID = 946213
+	// ContactTopicDeskNiaEmail is from fixtures/contacts.
+	ContactTopicDeskNiaEmail = "nia@topicdesk.test"
+	// ContactTopicDeskNiaID is from fixtures/contacts.
+	ContactTopicDeskNiaID = 3700300
+	// ContactTopicStatesAnnEmail is from fixtures/contacts.
+	ContactTopicStatesAnnEmail = "ann@topicstates.test"
+	// ContactTopicStatesAnnID is from fixtures/contacts.
+	ContactTopicStatesAnnID = 3700000
 	// ContactTrackChannelsBenID is from fixtures/contacts.
 	ContactTrackChannelsBenID = 1020004
 	// ContactTrackChannelsFayID is from fixtures/contacts.
@@ -9195,12 +9277,24 @@ const (
 	CustomFieldReachPlanKey = "plan"
 	// CustomFieldReachPlanName is from fixtures/custom_fields.
 	CustomFieldReachPlanName = "Plan"
-	// CustomFieldRereadID is from fixtures/custom_fields.
-	CustomFieldRereadID = 4500000
-	// CustomFieldRereadKey is from fixtures/custom_fields.
-	CustomFieldRereadKey = "plan"
-	// CustomFieldRereadName is from fixtures/custom_fields.
-	CustomFieldRereadName = "Plan"
+	// CustomFieldRuleBookCoursesCompletedID is from fixtures/custom_fields.
+	CustomFieldRuleBookCoursesCompletedID = 3700400
+	// CustomFieldRuleBookCoursesCompletedKey is from fixtures/custom_fields.
+	CustomFieldRuleBookCoursesCompletedKey = "courses_completed"
+	// CustomFieldRuleBookCoursesCompletedName is from fixtures/custom_fields.
+	CustomFieldRuleBookCoursesCompletedName = "Courses completed"
+	// CustomFieldRuleBookIsTrialID is from fixtures/custom_fields.
+	CustomFieldRuleBookIsTrialID = 3700402
+	// CustomFieldRuleBookIsTrialKey is from fixtures/custom_fields.
+	CustomFieldRuleBookIsTrialKey = "is_trial"
+	// CustomFieldRuleBookIsTrialName is from fixtures/custom_fields.
+	CustomFieldRuleBookIsTrialName = "Is trial"
+	// CustomFieldRuleBookPlanID is from fixtures/custom_fields.
+	CustomFieldRuleBookPlanID = 3700401
+	// CustomFieldRuleBookPlanKey is from fixtures/custom_fields.
+	CustomFieldRuleBookPlanKey = "plan"
+	// CustomFieldRuleBookPlanName is from fixtures/custom_fields.
+	CustomFieldRuleBookPlanName = "Plan"
 	// CustomFieldStarkPlanID is from fixtures/custom_fields.
 	CustomFieldStarkPlanID = 8700
 	// CustomFieldStarkPlanKey is from fixtures/custom_fields.
@@ -10293,6 +10387,70 @@ const (
 	EventErasableUnsubscribedEmail = "erin@initech.test"
 	// EventErasableUnsubscribedID is from fixtures/events.
 	EventErasableUnsubscribedID = 957
+	// EventEventInputsPricingAction is from fixtures/events.
+	EventEventInputsPricingAction = "Pricing Viewed"
+	// EventEventInputsPricingID is from fixtures/events.
+	EventEventInputsPricingID = 3700200
+	// EventEventInputsPricingVisitorID is from fixtures/events.
+	EventEventInputsPricingVisitorID = "browser-1"
+	// EventEventLogBouncedAction is from fixtures/events.
+	EventEventLogBouncedAction = "email.bounced"
+	// EventEventLogBouncedEmail is from fixtures/events.
+	EventEventLogBouncedEmail = "gone@eventlog.test"
+	// EventEventLogBouncedID is from fixtures/events.
+	EventEventLogBouncedID = 3700105
+	// EventEventLogClickAction is from fixtures/events.
+	EventEventLogClickAction = "message.clicked"
+	// EventEventLogClickEmail is from fixtures/events.
+	EventEventLogClickEmail = "ann@eventlog.test"
+	// EventEventLogClickID is from fixtures/events.
+	EventEventLogClickID = 3700100
+	// EventEventLogClickURL is from fixtures/events.
+	EventEventLogClickURL = "https://example.com/catalogue"
+	// EventEventLogCreatedAction is from fixtures/events.
+	EventEventLogCreatedAction = "contact.created"
+	// EventEventLogCreatedEmail is from fixtures/events.
+	EventEventLogCreatedEmail = "ann@eventlog.test"
+	// EventEventLogCreatedID is from fixtures/events.
+	EventEventLogCreatedID = 3700106
+	// EventEventLogErasedClickAction is from fixtures/events.
+	EventEventLogErasedClickAction = "message.clicked"
+	// EventEventLogErasedClickID is from fixtures/events.
+	EventEventLogErasedClickID = 3700102
+	// EventEventLogErasedTelegramClickAction is from fixtures/events.
+	EventEventLogErasedTelegramClickAction = "message.clicked"
+	// EventEventLogErasedTelegramClickID is from fixtures/events.
+	EventEventLogErasedTelegramClickID = 3700103
+	// EventEventLogMachineClickAction is from fixtures/events.
+	EventEventLogMachineClickAction = "message.clicked"
+	// EventEventLogMachineClickEmail is from fixtures/events.
+	EventEventLogMachineClickEmail = "ann@eventlog.test"
+	// EventEventLogMachineClickID is from fixtures/events.
+	EventEventLogMachineClickID = 3700101
+	// EventEventLogMachineClickURL is from fixtures/events.
+	EventEventLogMachineClickURL = "https://example.com/catalogue"
+	// EventEventLogNamelessClickAction is from fixtures/events.
+	EventEventLogNamelessClickAction = "message.clicked"
+	// EventEventLogNamelessClickID is from fixtures/events.
+	EventEventLogNamelessClickID = 3700104
+	// EventEventLogNamelessClickURL is from fixtures/events.
+	EventEventLogNamelessClickURL = "https://example.com/catalogue"
+	// EventEventLogTrialAction is from fixtures/events.
+	EventEventLogTrialAction = "trial_extended"
+	// EventEventLogTrialAgainAction is from fixtures/events.
+	EventEventLogTrialAgainAction = "trial_extended"
+	// EventEventLogTrialAgainEmail is from fixtures/events.
+	EventEventLogTrialAgainEmail = "ann@eventlog.test"
+	// EventEventLogTrialAgainID is from fixtures/events.
+	EventEventLogTrialAgainID = 3700108
+	// EventEventLogTrialAnonymousAction is from fixtures/events.
+	EventEventLogTrialAnonymousAction = "trial_extended"
+	// EventEventLogTrialAnonymousID is from fixtures/events.
+	EventEventLogTrialAnonymousID = 3700109
+	// EventEventLogTrialEmail is from fixtures/events.
+	EventEventLogTrialEmail = "ann@eventlog.test"
+	// EventEventLogTrialID is from fixtures/events.
+	EventEventLogTrialID = 3700107
 	// EventEventideClickPricingAction is from fixtures/events.
 	EventEventideClickPricingAction = "message.clicked"
 	// EventEventideClickPricingID is from fixtures/events.
@@ -10477,6 +10635,122 @@ const (
 	EventHistoricSkippedEmail = "skipped@historic.test"
 	// EventHistoricSkippedID is from fixtures/events.
 	EventHistoricSkippedID = 947901
+	// EventInputsAdminEmail is from fixtures/users.
+	EventInputsAdminEmail = "ada@eventinputs.test"
+	// EventInputsAdminID is from fixtures/users.
+	EventInputsAdminID = 3700201
+	// EventInputsAdminMembershipID is from fixtures/memberships.
+	EventInputsAdminMembershipID = 3700201
+	// EventInputsAdminName is from fixtures/users.
+	EventInputsAdminName = "Ada"
+	// EventInputsAdminPassword is from fixtures/users.
+	EventInputsAdminPassword = "password"
+	// EventInputsArchivedID is from fixtures/event_source_inputs.
+	EventInputsArchivedID = 3700206
+	// EventInputsArchivedName is from fixtures/event_source_inputs.
+	EventInputsArchivedName = "Archived"
+	// EventInputsArchivedPausedID is from fixtures/event_source_inputs.
+	EventInputsArchivedPausedID = 3700207
+	// EventInputsArchivedPausedName is from fixtures/event_source_inputs.
+	EventInputsArchivedPausedName = "ArchivedPaused"
+	// EventInputsBackendID is from fixtures/event_source_inputs.
+	EventInputsBackendID = 3700201
+	// EventInputsBackendName is from fixtures/event_source_inputs.
+	EventInputsBackendName = "Backend"
+	// EventInputsCollectKey is from fixtures/workspaces.
+	EventInputsCollectKey = "omck_test_eventinputs_collect_key"
+	// EventInputsDisconnectedID is from fixtures/event_source_inputs.
+	EventInputsDisconnectedID = 3700208
+	// EventInputsDisconnectedName is from fixtures/event_source_inputs.
+	EventInputsDisconnectedName = "Disconnected"
+	// EventInputsID is from fixtures/workspaces.
+	EventInputsID = 3700200
+	// EventInputsKeyBackendID is from fixtures/event_source_keys.
+	EventInputsKeyBackendID = 3700202
+	// EventInputsKeyBackendPrefix is from fixtures/event_source_keys.
+	EventInputsKeyBackendPrefix = "inbackendkp2"
+	// EventInputsKeyBackendPreviousID is from fixtures/event_source_keys.
+	EventInputsKeyBackendPreviousID = 3700201
+	// EventInputsKeyBackendPreviousPrefix is from fixtures/event_source_keys.
+	EventInputsKeyBackendPreviousPrefix = "inbackendkp1"
+	// EventInputsKeyPausedID is from fixtures/event_source_keys.
+	EventInputsKeyPausedID = 3700208
+	// EventInputsKeyPausedPrefix is from fixtures/event_source_keys.
+	EventInputsKeyPausedPrefix = "inpausedkey2"
+	// EventInputsKeyPausedPreviousID is from fixtures/event_source_keys.
+	EventInputsKeyPausedPreviousID = 3700207
+	// EventInputsKeyPausedPreviousPrefix is from fixtures/event_source_keys.
+	EventInputsKeyPausedPreviousPrefix = "inpausedkey1"
+	// EventInputsKeyPausedRotatedID is from fixtures/event_source_keys.
+	EventInputsKeyPausedRotatedID = 3700210
+	// EventInputsKeyPausedRotatedPrefix is from fixtures/event_source_keys.
+	EventInputsKeyPausedRotatedPrefix = "inpausedrot2"
+	// EventInputsKeyPausedRotatedPreviousID is from fixtures/event_source_keys.
+	EventInputsKeyPausedRotatedPreviousID = 3700209
+	// EventInputsKeyPausedRotatedPreviousPrefix is from fixtures/event_source_keys.
+	EventInputsKeyPausedRotatedPreviousPrefix = "inpausedrot1"
+	// EventInputsKeyRotatedID is from fixtures/event_source_keys.
+	EventInputsKeyRotatedID = 3700206
+	// EventInputsKeyRotatedPrefix is from fixtures/event_source_keys.
+	EventInputsKeyRotatedPrefix = "inrotatedkp2"
+	// EventInputsKeyRotatedPreviousID is from fixtures/event_source_keys.
+	EventInputsKeyRotatedPreviousID = 3700205
+	// EventInputsKeyRotatedPreviousPrefix is from fixtures/event_source_keys.
+	EventInputsKeyRotatedPreviousPrefix = "inrotatedkp1"
+	// EventInputsKeyRotatingID is from fixtures/event_source_keys.
+	EventInputsKeyRotatingID = 3700204
+	// EventInputsKeyRotatingPrefix is from fixtures/event_source_keys.
+	EventInputsKeyRotatingPrefix = "inrotatingp2"
+	// EventInputsKeyRotatingPreviousID is from fixtures/event_source_keys.
+	EventInputsKeyRotatingPreviousID = 3700203
+	// EventInputsKeyRotatingPreviousPrefix is from fixtures/event_source_keys.
+	EventInputsKeyRotatingPreviousPrefix = "inrotatingp1"
+	// EventInputsKeyWebsiteID is from fixtures/event_source_keys.
+	EventInputsKeyWebsiteID = 3700200
+	// EventInputsKeyWebsitePrefix is from fixtures/event_source_keys.
+	EventInputsKeyWebsitePrefix = "inwebsitekey"
+	// EventInputsMemberEmail is from fixtures/users.
+	EventInputsMemberEmail = "max@eventinputs.test"
+	// EventInputsMemberID is from fixtures/users.
+	EventInputsMemberID = 3700202
+	// EventInputsMemberMembershipID is from fixtures/memberships.
+	EventInputsMemberMembershipID = 3700202
+	// EventInputsMemberName is from fixtures/users.
+	EventInputsMemberName = "Max"
+	// EventInputsMemberPassword is from fixtures/users.
+	EventInputsMemberPassword = "password"
+	// EventInputsName is from fixtures/workspaces.
+	EventInputsName = "EventInputs"
+	// EventInputsOwnerEmail is from fixtures/users.
+	EventInputsOwnerEmail = "ivy@eventinputs.test"
+	// EventInputsOwnerID is from fixtures/users.
+	EventInputsOwnerID = 3700200
+	// EventInputsOwnerMembershipID is from fixtures/memberships.
+	EventInputsOwnerMembershipID = 3700200
+	// EventInputsOwnerName is from fixtures/users.
+	EventInputsOwnerName = "Ivy"
+	// EventInputsOwnerPassword is from fixtures/users.
+	EventInputsOwnerPassword = "password"
+	// EventInputsPausedID is from fixtures/event_source_inputs.
+	EventInputsPausedID = 3700204
+	// EventInputsPausedName is from fixtures/event_source_inputs.
+	EventInputsPausedName = "Paused"
+	// EventInputsPausedRotatedID is from fixtures/event_source_inputs.
+	EventInputsPausedRotatedID = 3700205
+	// EventInputsPausedRotatedName is from fixtures/event_source_inputs.
+	EventInputsPausedRotatedName = "PausedRotated"
+	// EventInputsRotatedID is from fixtures/event_source_inputs.
+	EventInputsRotatedID = 3700203
+	// EventInputsRotatedName is from fixtures/event_source_inputs.
+	EventInputsRotatedName = "Rotated"
+	// EventInputsRotatingID is from fixtures/event_source_inputs.
+	EventInputsRotatingID = 3700202
+	// EventInputsRotatingName is from fixtures/event_source_inputs.
+	EventInputsRotatingName = "Rotating"
+	// EventInputsWebsiteID is from fixtures/event_source_inputs.
+	EventInputsWebsiteID = 3700200
+	// EventInputsWebsiteName is from fixtures/event_source_inputs.
+	EventInputsWebsiteName = "Website"
 	// EventJbMovedFormerNumberLateStartAction is from fixtures/events.
 	EventJbMovedFormerNumberLateStartAction = "sms.confirmed"
 	// EventJbMovedFormerNumberLateStartID is from fixtures/events.
@@ -10609,6 +10883,22 @@ const (
 	EventLinkClickMachineID = 9323
 	// EventLinkClickMachineURL is from fixtures/events.
 	EventLinkClickMachineURL = "https://codebasics.dev/pricing"
+	// EventLogCollectKey is from fixtures/workspaces.
+	EventLogCollectKey = "omck_test_eventlog_collect_key"
+	// EventLogID is from fixtures/workspaces.
+	EventLogID = 3700100
+	// EventLogName is from fixtures/workspaces.
+	EventLogName = "EventLog"
+	// EventLogOwnerEmail is from fixtures/users.
+	EventLogOwnerEmail = "lea@eventlog.test"
+	// EventLogOwnerID is from fixtures/users.
+	EventLogOwnerID = 3700100
+	// EventLogOwnerMembershipID is from fixtures/memberships.
+	EventLogOwnerMembershipID = 3700100
+	// EventLogOwnerName is from fixtures/users.
+	EventLogOwnerName = "Lea"
+	// EventLogOwnerPassword is from fixtures/users.
+	EventLogOwnerPassword = "password"
 	// EventOldClickAction is from fixtures/events.
 	EventOldClickAction = "message.clicked"
 	// EventOldClickEmail is from fixtures/events.
@@ -10899,6 +11189,8 @@ const (
 	EventSourceAcmeRudderStackDefaultName = "Default"
 	// EventSourceAcmeRudderStackID is from fixtures/event_sources.
 	EventSourceAcmeRudderStackID = 4
+	// EventSourceEventInputsSegmentID is from fixtures/event_sources.
+	EventSourceEventInputsSegmentID = 3700200
 	// EventSourceGlobexSegmentDefaultID is from fixtures/event_source_inputs.
 	EventSourceGlobexSegmentDefaultID = 100
 	// EventSourceGlobexSegmentDefaultName is from fixtures/event_source_inputs.
@@ -14251,12 +14543,6 @@ const (
 	IntegrationRefusedRelayIngestKey = "omik_test_integrationrefusedrelay"
 	// IntegrationRefusedRelayName is from fixtures/integrations.
 	IntegrationRefusedRelayName = "Refused Mailgun relay"
-	// IntegrationRereadID is from fixtures/integrations.
-	IntegrationRereadID = 4500000
-	// IntegrationRereadIngestKey is from fixtures/integrations.
-	IntegrationRereadIngestKey = "omik_test_integrationreread"
-	// IntegrationRereadName is from fixtures/integrations.
-	IntegrationRereadName = "First"
 	// IntegrationRestingDisabledID is from fixtures/integrations.
 	IntegrationRestingDisabledID = 930501
 	// IntegrationRestingDisabledIngestKey is from fixtures/integrations.
@@ -17641,22 +17927,6 @@ const (
 	RenewalID = 1050100
 	// RenewalName is from fixtures/workspaces.
 	RenewalName = "Renewal"
-	// RereadCollectKey is from fixtures/workspaces.
-	RereadCollectKey = "omck_test_reread_collect_key"
-	// RereadID is from fixtures/workspaces.
-	RereadID = 4500000
-	// RereadName is from fixtures/workspaces.
-	RereadName = "Reread"
-	// RereadOwnerEmail is from fixtures/users.
-	RereadOwnerEmail = "rita@reread.test"
-	// RereadOwnerID is from fixtures/users.
-	RereadOwnerID = 4500000
-	// RereadOwnerMembershipID is from fixtures/memberships.
-	RereadOwnerMembershipID = 4500000
-	// RereadOwnerName is from fixtures/users.
-	RereadOwnerName = "Rita"
-	// RereadOwnerPassword is from fixtures/users.
-	RereadOwnerPassword = "password"
 	// ResealCollectKey is from fixtures/workspaces.
 	ResealCollectKey = "omck_test_reseal_collect_key"
 	// ResealID is from fixtures/workspaces.
@@ -17729,6 +17999,58 @@ const (
 	RuleBabelHookName = "Call the partner"
 	// RuleBabelHookVersionID is from fixtures/rule_versions.
 	RuleBabelHookVersionID = 8410
+	// RuleBookActiveID is from fixtures/rules.
+	RuleBookActiveID = 3700401
+	// RuleBookActiveName is from fixtures/rules.
+	RuleBookActiveName = "Tag the readers"
+	// RuleBookActiveVersionID is from fixtures/rule_versions.
+	RuleBookActiveVersionID = 3700401
+	// RuleBookCollectKey is from fixtures/workspaces.
+	RuleBookCollectKey = "omck_test_rulebook_collect_key"
+	// RuleBookDeletedID is from fixtures/rules.
+	RuleBookDeletedID = 3700406
+	// RuleBookDeletedName is from fixtures/rules.
+	RuleBookDeletedName = "Deleted after firing"
+	// RuleBookDeletedUnfiredID is from fixtures/rules.
+	RuleBookDeletedUnfiredID = 3700407
+	// RuleBookDeletedUnfiredName is from fixtures/rules.
+	RuleBookDeletedUnfiredName = "Deleted before firing"
+	// RuleBookDraftID is from fixtures/rules.
+	RuleBookDraftID = 3700400
+	// RuleBookDraftName is from fixtures/rules.
+	RuleBookDraftName = "Greet newcomers"
+	// RuleBookEditedID is from fixtures/rules.
+	RuleBookEditedID = 3700402
+	// RuleBookEditedName is from fixtures/rules.
+	RuleBookEditedName = "Tag the buyers"
+	// RuleBookEverythingID is from fixtures/rules.
+	RuleBookEverythingID = 3700405
+	// RuleBookEverythingName is from fixtures/rules.
+	RuleBookEverythingName = "Do everything"
+	// RuleBookEverythingVersionID is from fixtures/rule_versions.
+	RuleBookEverythingVersionID = 3700407
+	// RuleBookID is from fixtures/workspaces.
+	RuleBookID = 3700400
+	// RuleBookName is from fixtures/workspaces.
+	RuleBookName = "RuleBook"
+	// RuleBookOwnerEmail is from fixtures/users.
+	RuleBookOwnerEmail = "rose@rulebook.test"
+	// RuleBookOwnerID is from fixtures/users.
+	RuleBookOwnerID = 3700400
+	// RuleBookOwnerMembershipID is from fixtures/memberships.
+	RuleBookOwnerMembershipID = 3700400
+	// RuleBookOwnerName is from fixtures/users.
+	RuleBookOwnerName = "Rose"
+	// RuleBookOwnerPassword is from fixtures/users.
+	RuleBookOwnerPassword = "password"
+	// RuleBookPausedEditedID is from fixtures/rules.
+	RuleBookPausedEditedID = 3700404
+	// RuleBookPausedEditedName is from fixtures/rules.
+	RuleBookPausedEditedName = "Archive the lost"
+	// RuleBookPausedID is from fixtures/rules.
+	RuleBookPausedID = 3700403
+	// RuleBookPausedName is from fixtures/rules.
+	RuleBookPausedName = "Clean the cold"
 	// RuleDefinitionsSetsFieldID is from fixtures/rules.
 	RuleDefinitionsSetsFieldID = 930100
 	// RuleDefinitionsSetsFieldName is from fixtures/rules.
@@ -17869,6 +18191,18 @@ const (
 	RuleFiringQuahogHookToRunAction = "rule_http"
 	// RuleFiringQuahogHookToRunID is from fixtures/rule_firings.
 	RuleFiringQuahogHookToRunID = 7650
+	// RuleFiringRuleBookDeletedAction is from fixtures/rule_firings.
+	RuleFiringRuleBookDeletedAction = "book_read"
+	// RuleFiringRuleBookDeletedID is from fixtures/rule_firings.
+	RuleFiringRuleBookDeletedID = 3700402
+	// RuleFiringRuleBookReadAction is from fixtures/rule_firings.
+	RuleFiringRuleBookReadAction = "book_read"
+	// RuleFiringRuleBookReadID is from fixtures/rule_firings.
+	RuleFiringRuleBookReadID = 3700400
+	// RuleFiringRuleBookRefusedAction is from fixtures/rule_firings.
+	RuleFiringRuleBookRefusedAction = "book_opened"
+	// RuleFiringRuleBookRefusedID is from fixtures/rule_firings.
+	RuleFiringRuleBookRefusedID = 3700401
 	// RuleFiringRuledDoneAction is from fixtures/rule_firings.
 	RuleFiringRuledDoneAction = "ending_ruled_done"
 	// RuleFiringRuledDoneID is from fixtures/rule_firings.
@@ -17989,12 +18323,6 @@ const (
 	RuleRecordOptOutID = 948100
 	// RuleRecordOptOutName is from fixtures/rules.
 	RuleRecordOptOutName = "Record an opt-out"
-	// RuleRereadDraftVersionID is from fixtures/rule_versions.
-	RuleRereadDraftVersionID = 4500000
-	// RuleRereadID is from fixtures/rules.
-	RuleRereadID = 4500000
-	// RuleRereadName is from fixtures/rules.
-	RuleRereadName = "First"
 	// RuleResealDeletedDraftVersionID is from fixtures/rule_versions.
 	RuleResealDeletedDraftVersionID = 1130002
 	// RuleResealDeletedFirstVersionID is from fixtures/rule_versions.
@@ -18005,6 +18333,26 @@ const (
 	RuleResealDeletedLiveVersionID = 1130001
 	// RuleResealDeletedName is from fixtures/rules.
 	RuleResealDeletedName = "Resealed Rule"
+	// RuleReturnsBroadcastsID is from fixtures/rules.
+	RuleReturnsBroadcastsID = 3700451
+	// RuleReturnsBroadcastsName is from fixtures/rules.
+	RuleReturnsBroadcastsName = "Back to broadcasts"
+	// RuleReturnsCollectKey is from fixtures/workspaces.
+	RuleReturnsCollectKey = "omck_test_rulereturns_collect_key"
+	// RuleReturnsEverythingID is from fixtures/rules.
+	RuleReturnsEverythingID = 3700450
+	// RuleReturnsEverythingName is from fixtures/rules.
+	RuleReturnsEverythingName = "Welcome back"
+	// RuleReturnsID is from fixtures/workspaces.
+	RuleReturnsID = 3700450
+	// RuleReturnsName is from fixtures/workspaces.
+	RuleReturnsName = "RuleReturns"
+	// RuleReturnsOwnerMembershipID is from fixtures/memberships.
+	RuleReturnsOwnerMembershipID = 3700450
+	// RuleReturnsUnpublishedID is from fixtures/rules.
+	RuleReturnsUnpublishedID = 3700452
+	// RuleReturnsUnpublishedName is from fixtures/rules.
+	RuleReturnsUnpublishedName = "Not yet welcomed back"
 	// RuleSealedDraftID is from fixtures/rules.
 	RuleSealedDraftID = 7310
 	// RuleSealedDraftName is from fixtures/rules.
@@ -18991,10 +19339,6 @@ const (
 	SegmentRenewalAudienceID = 107
 	// SegmentRenewalAudienceName is from fixtures/segments.
 	SegmentRenewalAudienceName = "Renewal audience"
-	// SegmentRereadArchivedID is from fixtures/segments.
-	SegmentRereadArchivedID = 4500000
-	// SegmentRereadArchivedName is from fixtures/segments.
-	SegmentRereadArchivedName = "Archived audience"
 	// SegmentRetiredID is from fixtures/segments.
 	SegmentRetiredID = 104
 	// SegmentRetiredName is from fixtures/segments.
@@ -21177,6 +21521,10 @@ const (
 	TagRenewalDueID = 4
 	// TagRenewalDueName is from fixtures/tags.
 	TagRenewalDueName = "renewal-due"
+	// TagRuleBookVipID is from fixtures/tags.
+	TagRuleBookVipID = 3700400
+	// TagRuleBookVipName is from fixtures/tags.
+	TagRuleBookVipName = "vip"
 	// TagStagedFromAutomationID is from fixtures/tags.
 	TagStagedFromAutomationID = 3400002
 	// TagStagedFromAutomationName is from fixtures/tags.
@@ -21735,6 +22083,32 @@ const (
 	TopicContactRecordsID = 3300000
 	// TopicContactRecordsName is from fixtures/topics.
 	TopicContactRecordsName = "Product news"
+	// TopicDeskCollectKey is from fixtures/workspaces.
+	TopicDeskCollectKey = "omck_test_topicdesk_collect_key"
+	// TopicDeskID is from fixtures/workspaces.
+	TopicDeskID = 3700300
+	// TopicDeskMemberEmail is from fixtures/users.
+	TopicDeskMemberEmail = "max@topicdesk.test"
+	// TopicDeskMemberID is from fixtures/users.
+	TopicDeskMemberID = 3700301
+	// TopicDeskMemberMembershipID is from fixtures/memberships.
+	TopicDeskMemberMembershipID = 3700301
+	// TopicDeskMemberName is from fixtures/users.
+	TopicDeskMemberName = "Max"
+	// TopicDeskMemberPassword is from fixtures/users.
+	TopicDeskMemberPassword = "password"
+	// TopicDeskName is from fixtures/workspaces.
+	TopicDeskName = "TopicDesk"
+	// TopicDeskOwnerEmail is from fixtures/users.
+	TopicDeskOwnerEmail = "ivy@topicdesk.test"
+	// TopicDeskOwnerID is from fixtures/users.
+	TopicDeskOwnerID = 3700300
+	// TopicDeskOwnerMembershipID is from fixtures/memberships.
+	TopicDeskOwnerMembershipID = 3700300
+	// TopicDeskOwnerName is from fixtures/users.
+	TopicDeskOwnerName = "Ivy"
+	// TopicDeskOwnerPassword is from fixtures/users.
+	TopicDeskOwnerPassword = "password"
 	// TopicDuffID is from fixtures/topics.
 	TopicDuffID = 940450
 	// TopicDuffName is from fixtures/topics.
@@ -21783,6 +22157,38 @@ const (
 	TopicSegTopicChatID = 3100030
 	// TopicSegTopicChatName is from fixtures/topics.
 	TopicSegTopicChatName = "Telegram news"
+	// TopicStatesCollectKey is from fixtures/workspaces.
+	TopicStatesCollectKey = "omck_test_topicstates_collect_key"
+	// TopicStatesDigestID is from fixtures/topics.
+	TopicStatesDigestID = 3700001
+	// TopicStatesDigestName is from fixtures/topics.
+	TopicStatesDigestName = "Digest"
+	// TopicStatesID is from fixtures/workspaces.
+	TopicStatesID = 3700000
+	// TopicStatesName is from fixtures/workspaces.
+	TopicStatesName = "TopicStates"
+	// TopicStatesNewsArchivedID is from fixtures/topics.
+	TopicStatesNewsArchivedID = 3700002
+	// TopicStatesNewsArchivedName is from fixtures/topics.
+	TopicStatesNewsArchivedName = "News"
+	// TopicStatesNewsID is from fixtures/topics.
+	TopicStatesNewsID = 3700003
+	// TopicStatesNewsName is from fixtures/topics.
+	TopicStatesNewsName = "News"
+	// TopicStatesOffersID is from fixtures/topics.
+	TopicStatesOffersID = 3700000
+	// TopicStatesOffersName is from fixtures/topics.
+	TopicStatesOffersName = "Offers"
+	// TopicStatesOwnerEmail is from fixtures/users.
+	TopicStatesOwnerEmail = "tess@topicstates.test"
+	// TopicStatesOwnerID is from fixtures/users.
+	TopicStatesOwnerID = 3700000
+	// TopicStatesOwnerMembershipID is from fixtures/memberships.
+	TopicStatesOwnerMembershipID = 3700000
+	// TopicStatesOwnerName is from fixtures/users.
+	TopicStatesOwnerName = "Tess"
+	// TopicStatesOwnerPassword is from fixtures/users.
+	TopicStatesOwnerPassword = "password"
 	// TopicSubscriptionDealerSubscribedID is from fixtures/connection_topic_subscriptions.
 	TopicSubscriptionDealerSubscribedID = 3202304
 	// TopicSubscriptionForwarderID is from fixtures/connection_topic_subscriptions.
@@ -22449,6 +22855,14 @@ const (
 	UnsubscribeTexterOptedOutDestination = "+13125557505"
 	// UnsubscribeTexterOptedOutID is from fixtures/unsubscribes.
 	UnsubscribeTexterOptedOutID = 7500
+	// UnsubscribeTopicStatesDigestDestination is from fixtures/unsubscribes.
+	UnsubscribeTopicStatesDigestDestination = "ann@topicstates.test"
+	// UnsubscribeTopicStatesDigestID is from fixtures/unsubscribes.
+	UnsubscribeTopicStatesDigestID = 3700001
+	// UnsubscribeTopicStatesOffersDestination is from fixtures/unsubscribes.
+	UnsubscribeTopicStatesOffersDestination = "ann@topicstates.test"
+	// UnsubscribeTopicStatesOffersID is from fixtures/unsubscribes.
+	UnsubscribeTopicStatesOffersID = 3700000
 	// UnsubscribeTyrellTransactionalDestination is from fixtures/unsubscribes.
 	UnsubscribeTyrellTransactionalDestination = "txn-both@tyrell.test"
 	// UnsubscribeTyrellTransactionalID is from fixtures/unsubscribes.
@@ -22999,10 +23413,6 @@ const (
 	WebhookRenewalID = 1050100
 	// WebhookRenewalURL is from fixtures/webhook_endpoints.
 	WebhookRenewalURL = "https://renewal.test/webhooks/sphericon"
-	// WebhookRereadID is from fixtures/webhook_endpoints.
-	WebhookRereadID = 4500000
-	// WebhookRereadURL is from fixtures/webhook_endpoints.
-	WebhookRereadURL = "https://hooks.reread.test/first"
 	// WebhookSqListsOneID is from fixtures/webhook_endpoints.
 	WebhookSqListsOneID = 974040
 	// WebhookSqListsOneURL is from fixtures/webhook_endpoints.
