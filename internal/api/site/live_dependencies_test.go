@@ -172,9 +172,14 @@ func TestSiteSendingDomainOfTheConfirmationEmailIsDeletedWhileNoLiveFormSendsIt(
 			env := testhelper.Setup(t)
 			c := env.SiteActor(t, fixtures.SqOwnerEmail)
 
-			err := deleteSendingDomainOf(t, c, testhelper.EID[siteapi.EntityID](tc.workspace), tc.domain)
+			workspace := testhelper.EID[siteapi.EntityID](tc.workspace)
+
+			err := deleteSendingDomainOf(t, c, workspace, tc.domain)
 
 			require.NoError(t, err)
+			domain, err := c.SiteSendingDomainsGet(t.Context(), siteapi.SiteSendingDomainsGetParams{WorkspaceID: workspace, SendingDomainID: idStr(tc.domain)})
+			require.NoError(t, err)
+			assert.False(t, domain.DiscardedAt.IsNull())
 		})
 	}
 }
