@@ -8022,7 +8022,6 @@ var (
 		{Name: "revision", Type: field.TypeInt64},
 		{Name: "name", Type: field.TypeString},
 		{Name: "collect_key", Type: field.TypeString, Unique: true},
-		{Name: "require_confirmed_opt_in", Type: field.TypeBool, Nullable: true},
 		{Name: "require_verified_address", Type: field.TypeBool, Default: false},
 		{Name: "verified_address_rule_held_back_at", Type: field.TypeTime, Nullable: true},
 		{Name: "consent_stated_at", Type: field.TypeTime, Nullable: true},
@@ -8075,19 +8074,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "workspaces_organizations_workspaces",
-				Columns:    []*schema.Column{WorkspacesColumns[48]},
+				Columns:    []*schema.Column{WorkspacesColumns[47]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "workspaces_memberships_domain_join_opener",
-				Columns:    []*schema.Column{WorkspacesColumns[49]},
+				Columns:    []*schema.Column{WorkspacesColumns[48]},
 				RefColumns: []*schema.Column{MembershipsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "workspaces_users_consent_stater",
-				Columns:    []*schema.Column{WorkspacesColumns[50]},
+				Columns:    []*schema.Column{WorkspacesColumns[49]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -8096,17 +8095,17 @@ var (
 			{
 				Name:    "workspace_consent_stated_by",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[50]},
+				Columns: []*schema.Column{WorkspacesColumns[49]},
 			},
 			{
 				Name:    "workspace_domain_join_opener_id",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[49]},
+				Columns: []*schema.Column{WorkspacesColumns[48]},
 			},
 			{
 				Name:    "workspace_organization_id",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[48]},
+				Columns: []*schema.Column{WorkspacesColumns[47]},
 			},
 		},
 	}

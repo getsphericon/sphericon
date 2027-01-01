@@ -43,10 +43,6 @@ func (Workspace) Fields() []ent.Field {
 			Unique().
 			Sensitive().
 			Annotations(UniqueOverAll{Reason: "a collect key names one Workspace for ever, and a discarded Workspace keeps it to be restored"}),
-		field.Bool("require_confirmed_opt_in").
-			Annotations(Attribute(reasonSetting)).
-			Optional().
-			Deprecated("the last release reads it: the next one drops the column, whose place require_verified_address took"),
 		// The verified address rule (ADR 0428): when true, marketing email goes only to a Verified
 		// address. On in a new Workspace (workspaces.Module.CreateIn sets it, review rule 8); only a person
 		// changes it, in the frontend. Turning it on verifies nobody.

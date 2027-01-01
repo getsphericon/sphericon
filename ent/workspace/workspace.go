@@ -29,8 +29,6 @@ const (
 	FieldName = "name"
 	// FieldCollectKey holds the string denoting the collect_key field in the database.
 	FieldCollectKey = "collect_key"
-	// FieldRequireConfirmedOptIn holds the string denoting the require_confirmed_opt_in field in the database.
-	FieldRequireConfirmedOptIn = "require_confirmed_opt_in"
 	// FieldRequireVerifiedAddress holds the string denoting the require_verified_address field in the database.
 	FieldRequireVerifiedAddress = "require_verified_address"
 	// FieldVerifiedAddressRuleHeldBackAt holds the string denoting the verified_address_rule_held_back_at field in the database.
@@ -1316,11 +1314,6 @@ func ValidColumn(column string) bool {
 			return true
 		}
 	}
-	for _, f := range [...]string{FieldRequireConfirmedOptIn} {
-		if column == f {
-			return true
-		}
-	}
 	return false
 }
 
@@ -1451,11 +1444,6 @@ func ByName(opts ...sql.OrderTermOption) OrderOption {
 // ByCollectKey orders the results by the collect_key field.
 func ByCollectKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCollectKey, opts...).ToFunc()
-}
-
-// ByRequireConfirmedOptIn orders the results by the require_confirmed_opt_in field.
-func ByRequireConfirmedOptIn(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldRequireConfirmedOptIn, opts...).ToFunc()
 }
 
 // ByRequireVerifiedAddress orders the results by the require_verified_address field.

@@ -1919,32 +1919,6 @@ func (x *WorkspaceScopedUpdateOne) SetNillableCollectKey(v *string) *WorkspaceSc
 
 const RoleOf_WorkspaceScopedUpdateOne_SetNillableCollectKey = RoleStep
 
-// SetRequireConfirmedOptIn sets the "require_confirmed_opt_in" field.
-func (x *WorkspaceScopedUpdateOne) SetRequireConfirmedOptIn(v bool) *WorkspaceScopedUpdateOne {
-	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetRequireConfirmedOptIn(v) })
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetRequireConfirmedOptIn = RoleStep
-
-// SetNillableRequireConfirmedOptIn sets the "require_confirmed_opt_in" field if the given value is not nil.
-func (x *WorkspaceScopedUpdateOne) SetNillableRequireConfirmedOptIn(v *bool) *WorkspaceScopedUpdateOne {
-	if v != nil {
-		x.SetRequireConfirmedOptIn(*v)
-	}
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_SetNillableRequireConfirmedOptIn = RoleStep
-
-// ClearRequireConfirmedOptIn clears the value of the "require_confirmed_opt_in" field.
-func (x *WorkspaceScopedUpdateOne) ClearRequireConfirmedOptIn() *WorkspaceScopedUpdateOne {
-	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearRequireConfirmedOptIn() })
-	return x
-}
-
-const RoleOf_WorkspaceScopedUpdateOne_ClearRequireConfirmedOptIn = RoleStep
-
 // SetRequireVerifiedAddress sets the "require_verified_address" field.
 func (x *WorkspaceScopedUpdateOne) SetRequireVerifiedAddress(v bool) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetRequireVerifiedAddress(v) })
