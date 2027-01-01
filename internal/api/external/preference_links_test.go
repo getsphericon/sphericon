@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/preferencerequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -210,7 +211,7 @@ func TestTheOneClickPostRefusesThePreferenceLink(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	_, token := preferenceLinkOf(t, acme, fixtures.ContactAliceEmail)
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/e/u/"+token, nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.UnsubscribeEndpoint.Link(token).String(), nil)
 	resp := env.Serve(req)
 	assert.Equal(t, http.StatusBadRequest, resp.Code)
 	mailable := aliceBroadcastsEligible(t, env)

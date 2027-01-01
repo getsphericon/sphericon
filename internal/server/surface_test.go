@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"pgregory.net/rapid"
 
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/server"
 )
@@ -17,15 +18,15 @@ func TestSurfaceOf(t *testing.T) {
 		path string
 		want server.Surface
 	}{
-		{paths.Site + "/session", server.SurfaceSite},
+		{applink.At(paths.Site, "session").String(), server.SurfaceSite},
 		{paths.Site + "/", server.SurfaceSite},
-		{paths.Staff + "/session", server.SurfaceStaff},
+		{applink.At(paths.Staff, "session").String(), server.SurfaceStaff},
 		{paths.StaffJobs, server.SurfaceStaff},
 		{paths.StaffJobsRoot, server.SurfaceStaff},
-		{paths.API + "/contacts", server.SurfaceExternal},
-		{paths.Service + "/organizations", server.SurfaceService},
-		{paths.Collect + "/events", server.SurfaceCollect},
-		{paths.Forms + "/submissions", server.SurfaceForms},
+		{applink.At(paths.API, "contacts").String(), server.SurfaceExternal},
+		{applink.At(paths.Service, "organizations").String(), server.SurfaceService},
+		{applink.At(paths.Collect, "events").String(), server.SurfaceCollect},
+		{applink.At(paths.Forms, "submissions").String(), server.SurfaceForms},
 		{"/t.js", server.SurfaceTracker},
 		{paths.Links, server.SurfaceLinks},
 		{paths.LinkOpen + "token", server.SurfaceLinks},

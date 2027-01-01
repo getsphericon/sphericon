@@ -113,7 +113,9 @@ func TestADocumentKeepsTheTextFormOfASource(t *testing.T) {
 	for _, s := range []sendingsource.Source{sendingsource.Everything(), sendingsource.Broadcasts(), sendingsource.Automation(5), sendingsource.Topic(6), {}} {
 		raw, err := json.Marshal(doc{Source: s})
 		require.NoError(t, err)
-		assert.JSONEq(t, `{"source":"`+s.String()+`"}`, string(raw))
+		want, err := json.Marshal(map[string]string{"source": s.String()})
+		require.NoError(t, err)
+		assert.JSONEq(t, string(want), string(raw))
 
 		var back doc
 		require.NoError(t, json.Unmarshal(raw, &back))

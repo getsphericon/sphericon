@@ -10,6 +10,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -56,7 +58,7 @@ func requireCleanText(t *testing.T, text string) {
 	assert.Contains(t, text, "Hi Grace", "merge tags are resolved")
 	assert.NotContains(t, text, "Hidden preview words", "the preheader is hidden from readers")
 	assert.NotContains(t, text, "color:#123456", "no CSS")
-	assert.NotContains(t, text, umbrellaLinks+"/e/o/", "no open pixel")
+	assert.NotContains(t, text, paths.OpenEndpoint.Link("").On(origin.Origin(umbrellaLinks)), "no open pixel")
 }
 
 func TestTrackedMarketingTextPartCarriesTrackedLinksUnsubscribeAndAddress(t *testing.T) {
@@ -65,9 +67,9 @@ func TestTrackedMarketingTextPartCarriesTrackedLinksUnsubscribeAndAddress(t *tes
 
 	requireCleanText(t, msg.Text)
 	assert.Contains(t, msg.Text, "Offer")
-	assert.Contains(t, msg.Text, umbrellaLinks+"/e/c/", "the tracked URL")
+	assert.Contains(t, msg.Text, paths.ClickEndpoint.Link("").On(origin.Origin(umbrellaLinks)), "the tracked URL")
 	assert.NotContains(t, msg.Text, "https://example.com/offer", "not the raw URL")
-	unsubscribeLinks := strings.Count(msg.Text, umbrellaLinks+"/e/u/")
+	unsubscribeLinks := strings.Count(msg.Text, paths.UnsubscribeEndpoint.Link("").On(origin.Origin(umbrellaLinks)))
 	addresses := strings.Count(msg.Text, "Raccoon City")
 	assert.Equal(t, 1, unsubscribeLinks, "the unsubscribe link, once")
 	assert.Contains(t, msg.Text, "1 Umbrella Plaza")
@@ -81,7 +83,7 @@ func TestUntrackedMarketingTextPartCarriesUnsubscribeAndAddress(t *testing.T) {
 
 	requireCleanText(t, msg.Text)
 	assert.Contains(t, msg.Text, "https://example.com/offer", "untracked links stay as written")
-	unsubscribeLinks := strings.Count(msg.Text, umbrellaLinks+"/e/u/")
+	unsubscribeLinks := strings.Count(msg.Text, paths.UnsubscribeEndpoint.Link("").On(origin.Origin(umbrellaLinks)))
 	addresses := strings.Count(msg.Text, "Raccoon City")
 	assert.Equal(t, 1, unsubscribeLinks, "the unsubscribe link, once")
 	assert.Equal(t, 1, addresses, "the postal address, once")
@@ -98,9 +100,9 @@ func TestTrackedTransactionalTextPartCarriesTrackedLinksAndNoFooter(t *testing.T
 
 	requireCleanText(t, msg.Text)
 	assert.Contains(t, msg.Text, "Offer")
-	assert.Contains(t, msg.Text, umbrellaLinks+"/e/c/", "the tracked URL")
+	assert.Contains(t, msg.Text, paths.ClickEndpoint.Link("").On(origin.Origin(umbrellaLinks)), "the tracked URL")
 	assert.NotContains(t, msg.Text, "https://example.com/offer", "not the raw URL")
-	assert.NotContains(t, msg.Text, umbrellaLinks+"/e/u/", "no unsubscribe link")
+	assert.NotContains(t, msg.Text, paths.UnsubscribeEndpoint.Link("").On(origin.Origin(umbrellaLinks)), "no unsubscribe link")
 	assert.NotContains(t, msg.Text, "Raccoon City", "no postal address")
 	assert.Empty(t, msg.ListUnsubscribeURL)
 }

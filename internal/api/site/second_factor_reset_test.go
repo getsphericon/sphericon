@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"fmt"
 	"net/http"
 	"testing"
 
@@ -12,6 +11,8 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
@@ -28,7 +29,7 @@ func TestOwnerResetsAMembersSecondFactorAndEndsTheirSessions(t *testing.T) {
 	reese := env.SiteToken(t, fixtures.SecondFactorReeseEmail, nil)
 	olga := env.SiteToken(t, fixtures.ResetOwnerOlgaEmail, nil)
 
-	res := sendWithSession(t, env, http.MethodPost, fmt.Sprintf("/ui/workspaces/%d/memberships/%s/reset-second-factor", fixtures.OllivandersID, testhelper.ID(fixtures.OllivandersReeseMembershipID)), olga, "")
+	res := sendWithSession(t, env, http.MethodPost, applink.At(paths.Site, "workspaces", testhelper.ID(fixtures.OllivandersID), "memberships", testhelper.ID(fixtures.OllivandersReeseMembershipID), "reset-second-factor").String(), olga, "")
 	require.Equal(t, http.StatusNoContent, res.Code)
 
 	reissuedToken := reissued(t, res)

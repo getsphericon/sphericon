@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 func TestSiteRuleSavesATestOfAListProperty(t *testing.T) {
@@ -34,9 +35,10 @@ func TestSiteRuleSavesATestOfAListProperty(t *testing.T) {
 
 	require.NoError(t, err)
 	saved := testhelper.JSONOf(t, &updated.Draft.Value.Condition)
-	assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[`+camping+`]}`, saved)
+	group := testhelper.GroupOf(t, conditiontree.And, camping)
+	assert.JSONEq(t, group, saved)
 	stored := definedRuleOf(t, env, fixtures.RuleBookDraftID)
-	want := jsonValue(t, `{"kind":"group","combinator":"and","entries":[`+camping+`]}`)
+	want := jsonValue(t, group)
 	assert.Equal(t, want, stored.Versions[0].Condition)
 }
 

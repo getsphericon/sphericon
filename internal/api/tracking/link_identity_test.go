@@ -13,6 +13,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -65,6 +66,8 @@ func TestTheTokenKeepsTheDestinationsQueryAndFragment(t *testing.T) {
 	followed := trackingGet(t, env, click)
 
 	location := followed.Header().Get("Location")
+	// The exact bytes of the destination's own query are the fact under test.
+	// ast-grep-ignore: no-url-joined-in-go-tests
 	assert.True(t, strings.HasPrefix(location, "https://dest.test/a?utm_source=mail&q=a%20b&"+linkIdentityParam+"="), location)
 	assert.True(t, strings.HasSuffix(location, "#top"), location)
 }
@@ -85,7 +88,7 @@ func TestAShortTrackedLinkCarriesTheToken(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	short := env.Unscoped.TrackedLink.GetX(t.Context(), fixtures.TrackedLinkSqLinkIdID)
-	followed := trackingGet(t, env, "/c/"+short.Token)
+	followed := trackingGet(t, env, paths.ShortLinkEndpoint.Link(short.Token).String())
 
 	require.Equal(t, http.StatusFound, followed.Code)
 	dest, token := splitToken(t, followed.Header().Get("Location"))

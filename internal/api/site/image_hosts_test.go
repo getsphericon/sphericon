@@ -14,7 +14,10 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -34,8 +37,15 @@ func keyOf(t *testing.T, address string) string {
 	return path.Base(u.Path)
 }
 
+// mediaPrefix is the pattern of the start of an image's address on the image route of base.
+func mediaPrefix(base string) string {
+	return "^" + regexp.QuoteMeta(applink.At(paths.Media).On(origin.Origin(base))) + "/"
+}
+
 // onAppRoute is the address of key on the Instance's own image route.
-func onAppRoute(env *testhelper.TestEnv, key string) string { return env.AppURL + "/media/" + key }
+func onAppRoute(env *testhelper.TestEnv, key string) string {
+	return paths.MediaEndpoint.Link(key).On(origin.Origin(env.AppURL))
+}
 
 // A Workspace whose Tracking domain serves gets its uploads' addresses on it, and the Tracking
 // domain serves them; a Workspace without one gets them on the Instance's own origin. Sam is the
@@ -49,8 +59,8 @@ func TestAnUploadIsAddressedOnTheWorkspacesTrackingDomain(t *testing.T) {
 	acme := uploadedTo(t, uploader(t, env, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), file)
 	onTrackingDomain := fetch(t, env, umbrella.URL)
 
-	assert.Regexp(t, `^https://`+regexp.QuoteMeta(fixtures.TrackingDomainServingHost)+`/media/[0-9a-f]{32}\.png$`, umbrella.URL)
-	assert.Regexp(t, `^`+regexp.QuoteMeta(env.AppURL)+`/media/[0-9a-f]{32}\.png$`, acme.URL)
+	assert.Regexp(t, mediaPrefix("https://"+fixtures.TrackingDomainServingHost)+`[0-9a-f]{32}\.png$`, umbrella.URL)
+	assert.Regexp(t, mediaPrefix(env.AppURL)+`[0-9a-f]{32}\.png$`, acme.URL)
 	assert.Equal(t, http.StatusOK, onTrackingDomain.status)
 	assert.Equal(t, file, onTrackingDomain.body)
 }
@@ -63,7 +73,7 @@ func TestATrackingHostServesItsOwnWorkspacesPicturesOnly(t *testing.T) {
 	acme := uploadedTo(t, uploader(t, env, fixtures.OwnerJohnEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID), file)
 	key := keyOf(t, acme.URL)
 
-	onUmbrellaHost := fetch(t, env, "https://"+fixtures.TrackingDomainServingHost+"/media/"+key)
+	onUmbrellaHost := fetch(t, env, paths.MediaEndpoint.Link(key).On(origin.Origin("https://"+fixtures.TrackingDomainServingHost)))
 	onApp := fetch(t, env, onAppRoute(env, key))
 
 	assert.Equal(t, http.StatusNotFound, onUmbrellaHost.status)
@@ -117,7 +127,7 @@ func TestWhatLeavesTheInstanceIsOnTheOriginMadeForIt(t *testing.T) {
 	assert.Equal(t, file, served.body)
 	assert.Equal(t, links, link)
 	assert.Equal(t, []string{ingest}, hooks)
-	assert.Equal(t, ingest+"/sources/segment", segment.EventSourceUrls.Value.Delivery)
+	assert.Equal(t, paths.EventSourceDelivery.Link("segment").On(ingest), segment.EventSourceUrls.Value.Delivery)
 }
 
 func originOf(t *testing.T, address string) string {
@@ -145,8 +155,8 @@ func TestAnAddressIssuedBeforeTheBaseChangesKeepsServing(t *testing.T) {
 	onItsHost := fetch(t, env, before.URL)
 	onApp := fetch(t, env, onAppRoute(env, keyOf(t, before.URL)))
 
-	assert.Regexp(t, `^https://`+regexp.QuoteMeta(fixtures.TrackingDomainServingHost)+`/media/`, before.URL)
-	assert.Regexp(t, `^`+regexp.QuoteMeta(env.AppURL)+`/media/[0-9a-f]{32}\.png$`, after.URL)
+	assert.Regexp(t, mediaPrefix("https://"+fixtures.TrackingDomainServingHost), before.URL)
+	assert.Regexp(t, mediaPrefix(env.AppURL)+`[0-9a-f]{32}\.png$`, after.URL)
 	assert.Equal(t, file, onItsHost.body)
 	assert.Equal(t, file, onApp.body)
 }

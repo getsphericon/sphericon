@@ -145,7 +145,7 @@ func TestATelegramMessageToAChatThatRefusedTrackingKeepsItsLinksAsWritten(t *tes
 	bens := requestsTo(env.Telegram.RequestsOf(telegramtest.SendMessage), trackBenChat)
 	benTexts := requestParams(bens, "text")
 	require.Equal(t, []string{`<a href="https://shop.test/offer?a=1&amp;b=2">offer</a>`}, benTexts, "the text link as written")
-	asWritten := decodedJSON(t, `{"inline_keyboard":[[{"text":"Open","url":"`+buttonLink+`"}]]}`)
+	asWritten := decodedJSON(t, testhelper.Document(t, map[string]any{"inline_keyboard": []any{[]any{map[string]any{"text": "Open", "url": buttonLink}}}}))
 	benMarkups := jsonParams(t, bens, "reply_markup")
 	assert.Equal(t, []any{asWritten}, benMarkups, "the button URL as written")
 	withUnsubscribe := decodedJSON(t, `{"inline_keyboard":[[{"text":"Open","url":"https://example.com/a"}],[{"callback_data":"unsubscribe","text":"Stop news"}]]}`)

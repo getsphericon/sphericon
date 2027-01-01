@@ -3,6 +3,7 @@ package external_test
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 	"time"
 
@@ -13,6 +14,8 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -57,7 +60,7 @@ func TestExternalReviewTakesThePlannedStart(t *testing.T) {
 	assert.False(t, warnedNow)
 	assert.True(t, warnedPlanned)
 	for _, channel := range broadcastChannels() {
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/api/"+string(channel)+"-broadcasts/"+string(params.BroadcastID)+"/review?at=tomorrow", nil)
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, applink.At(paths.API, string(channel)+"-broadcasts", string(params.BroadcastID), "review").With(url.Values{"at": {"tomorrow"}}).String(), nil)
 		req.Header.Set("Authorization", "Bearer "+bearer)
 
 		rec := env.Serve(req)

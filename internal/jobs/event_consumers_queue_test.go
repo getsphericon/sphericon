@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // Every consumer's job runs in the events queue (ADR 0101), whatever event it is queued for: the
@@ -18,7 +19,7 @@ import (
 // queue's workers with everything else.
 func TestEveryConsumersJobRunsInTheEventsQueue(t *testing.T) {
 	for _, name := range registry.Names() {
-		env := events.Envelope{ID: "evt", Name: name, WorkspaceID: fixtures.AcmeID, Data: []byte(`{"action":"` + name + `"}`)}
+		env := events.Envelope{ID: "evt", Name: name, WorkspaceID: fixtures.AcmeID, Data: []byte(testhelper.Document(t, map[string]any{"action": name}))}
 		ev, err := registry.Decode(env)
 		require.NoError(t, err, name)
 		published := events.PublishedOf(env, ev)

@@ -18,8 +18,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
+	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -39,7 +43,7 @@ func TestStartServesAndCloseStopsEverything(t *testing.T) {
 	require.ErrorIs(t, a.Start(t.Context()), app.ErrAlreadyStarted, "an App starts once")
 
 	require.Eventually(t, func() bool {
-		code, _, err := testhelper.TryHTTPGet(t.Context(), base+"/healthz")
+		code, _, err := testhelper.TryHTTPGet(t.Context(), applink.At(paths.Healthz).On(origin.Origin(base)))
 		return err == nil && code == http.StatusOK
 	}, 5*time.Second, 20*time.Millisecond, "the public server answers once Start returned")
 
@@ -50,7 +54,7 @@ func TestStartServesAndCloseStopsEverything(t *testing.T) {
 
 	closeErr := testhelper.Receive(t, a.Done(), "Done never reported")
 	require.NoError(t, closeErr, "a graceful close is not a server error")
-	served := answers(t, base+"/healthz")
+	served := answers(t, applink.At(paths.Healthz).On(origin.Origin(base)))
 	assert.False(t, served, "the listener is closed")
 }
 
@@ -96,7 +100,7 @@ func TestStartServesMetricsAndCloseStopsThem(t *testing.T) {
 	require.NotNil(t, a.Metrics)
 	serveOn(t, a.Metrics)
 	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
-	url := "http://" + a.Metrics.Addr() + "/metrics"
+	url := applink.At(paths.Metrics).On(origin.Origin("http://" + a.Metrics.Addr()))
 
 	require.Eventually(t, func() bool { return answers(t, url) }, 5*time.Second, 20*time.Millisecond,
 		"the metrics listener accepts once Start returned")
@@ -127,7 +131,7 @@ func TestStartUnwindsWhenTheMetricsAddressIsTaken(t *testing.T) {
 
 	require.ErrorContains(t, a.Start(t.Context()), "address already in use")
 
-	served := answers(t, "http://"+ln.Addr().String()+"/healthz")
+	served := answers(t, applink.At(paths.Healthz).On(origin.Origin("http://"+ln.Addr().String())))
 	assert.False(t, served, "nothing serves after a failed Start")
 	assert.NotNil(t, a.Shutdown(t.Context()), "the container is already shut down")
 	closeErr := a.Close(closeCtx(t))
@@ -154,7 +158,7 @@ func TestStartServesOnADatabaseThatHasNotRunItsMigrations(t *testing.T) {
 	a, base, _ := unmigratedApp(t)
 	require.NoError(t, a.Start(context.WithoutCancel(t.Context())))
 
-	code, _, err := testhelper.TryHTTPGet(t.Context(), base+"/ui/workspaces")
+	code, _, err := testhelper.TryHTTPGet(t.Context(), sitelinks.WorkspacesList().On(origin.Origin(base)))
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusServiceUnavailable, code, "every request waits for the migrations")
 
@@ -172,7 +176,7 @@ func TestStartOnAnUnmigratedDatabaseServesOnceTheMigrationsRan(t *testing.T) {
 	require.NoError(t, err)
 
 	require.Eventually(t, func() bool {
-		code, _, err := testhelper.TryHTTPGet(t.Context(), base+"/ui/workspaces")
+		code, _, err := testhelper.TryHTTPGet(t.Context(), sitelinks.WorkspacesList().On(origin.Origin(base)))
 		return err == nil && code == http.StatusUnauthorized
 	}, 10*time.Second, 50*time.Millisecond, "the API answers once the migrations ran")
 

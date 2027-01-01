@@ -81,7 +81,8 @@ func TestMalformedAdapterResultInterruptsAfterTheAppliedPrefix(t *testing.T) {
 	prefix := storedEvents(t, env, "Valid prefix")
 	tail := storedEvents(t, env, "Unprocessed tail")
 	outcomes := attemptOutcomes(t, env, "segment")
-	assert.Equal(t, []string{intakeNow.Format(time.RFC3339Nano) + ` {"kept":true}`}, prefix)
+	kept := intakeNow.Format(time.RFC3339Nano) + " " + testhelper.Document(t, map[string]any{"kept": true})
+	assert.Equal(t, []string{kept}, prefix)
 	assert.Empty(t, tail)
 	assert.Equal(t, []string{"rejected", "accepted"}, outcomes)
 }

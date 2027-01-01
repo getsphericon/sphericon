@@ -9,8 +9,11 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -18,12 +21,12 @@ func TestMetricsServerServesExpositionOnItsOwnListener(t *testing.T) {
 	testhelper.InstallOtel(t, setup(buildinfo.Info{}))
 
 	base := serveMetrics(t)
-	code, body := testhelper.HTTPGet(t, base+"/metrics")
+	code, body := testhelper.HTTPGet(t, applink.At(paths.Metrics).On(origin.Origin(base)))
 	assert.Equal(t, http.StatusOK, code)
 	assert.Contains(t, body, "go_goroutine_count")
 
 	// Tenant-label policy: see TestMetricsExpositionCarriesNoTenantLabels.
-	code, _ = testhelper.HTTPGet(t, base+"/healthz")
+	code, _ = testhelper.HTTPGet(t, applink.At(paths.Healthz).On(origin.Origin(base)))
 	assert.Equal(t, http.StatusNotFound, code, "only /metrics is served")
 }
 

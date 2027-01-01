@@ -19,6 +19,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -42,7 +44,7 @@ func newMetadataServer(t *testing.T, cacheControl string, document func(clientID
 		_, _ = w.Write([]byte(document(m.ClientID)))
 	}))
 	t.Cleanup(m.Close)
-	m.ClientID = m.URL + "/client.json"
+	m.ClientID = applink.At("", "client.json").On(origin.Origin(m.URL))
 	return m
 }
 
@@ -110,19 +112,23 @@ func TestMetadataDocumentClientIsRefusedWhenTheDocumentIsWrong(t *testing.T) {
 		"client_id differs from the URL": func(string) string {
 			return goodDocument(t)("https://other.example/client.json")
 		},
-		"no redirect uris": func(id string) string { return `{"client_id":"` + id + `"}` },
+		"no redirect uris": func(id string) string { return testhelper.Document(t, map[string]any{"client_id": id}) },
 		"unsafe redirect uri": func(id string) string {
-			return `{"client_id":"` + id + `","redirect_uris":["http://evil.example/cb"]}`
+			return testhelper.Document(t, map[string]any{"client_id": id, "redirect_uris": []string{"http://evil.example/cb"}})
 		},
 		"confidential client": func(id string) string {
-			return `{"client_id":"` + id + `","redirect_uris":["` + metadataRedirectURI + `"],"token_endpoint_auth_method":"client_secret_basic"}`
+			return testhelper.Document(t, map[string]any{
+				"client_id": id, "redirect_uris": []string{metadataRedirectURI}, "token_endpoint_auth_method": "client_secret_basic",
+			})
 		},
 		"supported methods without none": func(id string) string {
-			return `{"client_id":"` + id + `","redirect_uris":["` + metadataRedirectURI + `"],"token_endpoint_auth_methods_supported":["private_key_jwt"]}`
+			return testhelper.Document(t, map[string]any{
+				"client_id": id, "redirect_uris": []string{metadataRedirectURI}, "token_endpoint_auth_methods_supported": []string{"private_key_jwt"},
+			})
 		},
 		"not json": func(string) string { return "nope" },
 		"too large": func(id string) string {
-			return `{"client_id":"` + id + `","client_name":"` + strings.Repeat("x", 20<<10) + `"}`
+			return testhelper.Document(t, map[string]any{"client_id": id, "client_name": strings.Repeat("x", 20<<10)})
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -144,8 +150,10 @@ func TestMetadataDocumentClientIsRefusedWhenTheDocumentIsWrong(t *testing.T) {
 // of the methods it supports says so.
 func TestMetadataDocumentClientThatAlsoSupportsNoAuthenticationIsAccepted(t *testing.T) {
 	m := newMetadataServer(t, "", func(id string) string {
-		return `{"client_id":"` + id + `","redirect_uris":["` + metadataRedirectURI + `"],` +
-			`"token_endpoint_auth_method":"private_key_jwt","token_endpoint_auth_methods_supported":["none","private_key_jwt"]}`
+		return testhelper.Document(t, map[string]any{
+			"client_id": id, "redirect_uris": []string{metadataRedirectURI},
+			"token_endpoint_auth_method": "private_key_jwt", "token_endpoint_auth_methods_supported": []string{"none", "private_key_jwt"},
+		})
 	})
 	env := setupWithFetcher(t, m)
 
@@ -157,7 +165,7 @@ func TestMetadataDocumentClientThatAlsoSupportsNoAuthenticationIsAccepted(t *tes
 func TestMetadataDocumentClientKeepsTheAcceptableRedirectURIs(t *testing.T) {
 	const custom = "cursor://anysphere.cursor-mcp/oauth/callback"
 	m := newMetadataServer(t, "", func(id string) string {
-		return `{"client_id":"` + id + `","redirect_uris":["` + custom + `","` + metadataRedirectURI + `"]}`
+		return testhelper.Document(t, map[string]any{"client_id": id, "redirect_uris": []string{custom, metadataRedirectURI}})
 	})
 	env := setupWithFetcher(t, m)
 
@@ -279,7 +287,9 @@ func TestMetadataDocumentIsFetchedAgainOnceStale(t *testing.T) {
 
 func TestConsentScreenNamesTheMetadataClientHostAndWarnsAboutLocalhost(t *testing.T) {
 	doc := func(id string) string {
-		return `{"client_id":"` + id + `","client_name":"Local tool","redirect_uris":["http://localhost:3000/cb","` + metadataRedirectURI + `"]}`
+		return testhelper.Document(t, map[string]any{
+			"client_id": id, "client_name": "Local tool", "redirect_uris": []string{"http://localhost:3000/cb", metadataRedirectURI},
+		})
 	}
 	m := newMetadataServer(t, "", doc)
 	env := setupWithFetcher(t, m)

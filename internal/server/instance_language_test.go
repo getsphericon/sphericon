@@ -69,10 +69,12 @@ func TestASpanishInstanceWordsTheAnswersOfTheMiddleware(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithLocale(t, "es"), withSmallBodyCap())
 
 	unsigned := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/ui/me", nil))
-	large := postJSON(t, env, "/ui/session", `{"password":"`+strings.Repeat("x", bodyCap)+`"}`, nil)
+	large := postJSON(t, env, "/ui/session", testhelper.Document(t, map[string]any{"password": strings.Repeat("x", bodyCap)}), nil)
 
 	signIn := i18n.TIn(i18n.Spanish, i18n.ProblemStatus401, nil)
 	tooLarge := i18n.TIn(i18n.Spanish, i18n.ProblemBodyTooLarge, map[string]any{"Limit": bodyCap})
-	assert.JSONEq(t, `{"fields":{},"form":"`+signIn+`"}`, unsigned.Body.String())
-	assert.JSONEq(t, `{"fields":{},"form":"`+tooLarge+`"}`, large.Body.String())
+	wantUnsigned := testhelper.Document(t, map[string]any{"fields": map[string]any{}, "form": signIn})
+	wantLarge := testhelper.Document(t, map[string]any{"fields": map[string]any{}, "form": tooLarge})
+	assert.JSONEq(t, wantUnsigned, unsigned.Body.String())
+	assert.JSONEq(t, wantLarge, large.Body.String())
 }

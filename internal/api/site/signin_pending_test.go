@@ -16,6 +16,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
@@ -45,19 +46,19 @@ func submitPending(t *testing.T, b *testhelper.RedirectBrowser, token string, an
 	t.Helper()
 	body, err := json.Marshal(siteapi.SiteSigninPendingSubmitInput{Token: token, SignupItems: answers})
 	require.NoError(t, err)
-	return b.PostJSON(t, signinPendingAPI+"/accept", string(body))
+	return b.PostJSON(t, applink.At(signinPendingAPI, "accept").String(), string(body))
 }
 
 func declinePending(t *testing.T, b *testhelper.RedirectBrowser, token string) testhelper.Reply {
 	t.Helper()
 	body, err := json.Marshal(siteapi.SiteSigninPendingDeclineInput{Token: token})
 	require.NoError(t, err)
-	return b.PostJSON(t, signinPendingAPI+"/decline", string(body))
+	return b.PostJSON(t, applink.At(signinPendingAPI, "decline").String(), string(body))
 }
 
 func readPending(t *testing.T, b *testhelper.RedirectBrowser, token string) testhelper.Reply {
 	t.Helper()
-	return b.Get(t, signinPendingAPI+"?"+url.Values{"reference": {token}}.Encode())
+	return b.Get(t, applink.At(signinPendingAPI).With(url.Values{"reference": {token}}).String())
 }
 
 // providerScreenAnswers is the User's current answers, each as its key, decision and source.

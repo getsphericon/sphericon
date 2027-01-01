@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -14,6 +13,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -40,9 +40,11 @@ func TestSiteSendingDomainRecommendsSeparateMarketingDomain(t *testing.T) {
 	clock.Set(now.Add(-time.Hour))
 	assert.False(t, advice(), "exactly 50,000 sends")
 
-	body := fmt.Sprintf(`{"RecordType":"Delivery","MessageStream":"outbound","MessageID":"mailstream-transactional","Recipient":%q}`, fixtures.ContactAliceEmail)
+	body := testhelper.Document(t, map[string]any{
+		"RecordType": "Delivery", "MessageStream": "outbound", "MessageID": "mailstream-transactional", "Recipient": fixtures.ContactAliceEmail,
+	})
 	for range 2 {
-		req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/hooks/"+fixtures.IntegrationAcmePostmarkIngestKey, strings.NewReader(body))
+		req := httptest.NewRequestWithContext(ctx, http.MethodPost, paths.HookEndpoint.Link(fixtures.IntegrationAcmePostmarkIngestKey).String(), strings.NewReader(body))
 		req.SetBasicAuth("postmark-user", "postmark-test-token-"+"0123456789")
 		// test writes: repeated accepted Delivery notices must have no effect on the send count.
 		require.Equal(t, http.StatusOK, env.Serve(req).Code)

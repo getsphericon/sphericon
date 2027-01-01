@@ -83,6 +83,8 @@ func TestACommandWithItsOwnMeaningIsNotReceived(t *testing.T) {
 	bot := env.AcmeTelegram(t)
 
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(5, liamsChat, "/start"))
+	// A bot command with the bot's name, as Telegram writes it: no address.
+	// ast-grep-ignore: no-url-joined-in-go-tests
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(6, liamsChat, "/start@"+testhelper.AcmeTelegramUsername+" abc"))
 	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(7, liamsChat, "/STOP"))
 

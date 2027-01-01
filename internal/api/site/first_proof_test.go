@@ -33,7 +33,7 @@ func squatterSession(t *testing.T, env *testhelper.TestEnv) *testhelper.Redirect
 	john := userByEmail(t, env, fixtures.OwnerJohnEmail)
 	require.Nil(t, john.EmailProvenAt, "the fixture's address was never proven")
 	b := env.NewRedirectBrowser(t)
-	login := b.PostJSON(t, loginPath, loginBody(fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
+	login := b.PostJSON(t, loginPath, loginBody(t, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword))
 	require.Equal(t, http.StatusOK, login.StatusCode)
 	return b
 }
@@ -137,7 +137,7 @@ func TestAResetLinkProofDropsWhatWasSetUpBeforeIt(t *testing.T) {
 	resetPassword(t, env, fixtures.OwnerJohnEmail)
 
 	owner := env.NewRedirectBrowser(t)
-	owner.PostJSON(t, loginPath, loginBody(fixtures.OwnerJohnEmail, "brandnewpass1"))
+	owner.PostJSON(t, loginPath, loginBody(t, fixtures.OwnerJohnEmail, "brandnewpass1"))
 	email := meEmail(t, owner)
 	identities := listIdentities(t, owner)
 	_, tokenErr := env.ExternalWithToken(t, minted.Token).ContactsList(t.Context(), externalapi.ContactsListParams{})

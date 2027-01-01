@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -66,7 +67,7 @@ func (r *reauthEnv) enroll(t *testing.T, session string) (next, secret string) {
 	require.Equal(t, http.StatusOK, code, raw)
 	var e enrollmentRes
 	require.NoError(t, json.Unmarshal([]byte(raw), &e))
-	code, next, raw = r.call(t, http.MethodPost, confirmPath, session, `{"enrollmentId":"`+e.EnrollmentID+`","code":"`+r.totp(t, e.Secret)+`"}`)
+	code, next, raw = r.call(t, http.MethodPost, confirmPath, session, testhelper.JSONOf(t, &siteapi.SiteSecondFactorConfirmInput{EnrollmentID: siteapi.EntityID(e.EnrollmentID), Code: r.totp(t, e.Secret)}))
 	require.Equal(t, http.StatusOK, code, raw)
 	return next, e.Secret
 }
@@ -78,11 +79,11 @@ func TestReauthAPasswordlessUserWithAFreshProviderLoginEnrollsRegeneratesAndDisa
 	session, secret := r.enroll(t, session)
 
 	r.clock.Advance(time.Minute) // a code works once: the next one is of the next step
-	code, session, raw := r.call(t, http.MethodPost, regeneratePath, session, `{"code":"`+r.totp(t, secret)+`"}`)
+	code, session, raw := r.call(t, http.MethodPost, regeneratePath, session, testhelper.JSONOf(t, &siteapi.SiteRecoveryCodesInput{Code: r.totp(t, secret)}))
 	require.Equal(t, http.StatusOK, code, raw)
 	require.NotEmpty(t, session)
 	r.clock.Advance(time.Minute)
-	code, _, raw = r.call(t, http.MethodDelete, disablePath, session, `{"code":"`+r.totp(t, secret)+`"}`)
+	code, _, raw = r.call(t, http.MethodDelete, disablePath, session, testhelper.JSONOf(t, &siteapi.SiteSecondFactorDisableInput{Code: r.totp(t, secret)}))
 	assert.Equal(t, http.StatusNoContent, code, raw)
 }
 
@@ -110,7 +111,7 @@ func TestReauthTheProofDoesNotOutliveItsWindowWhileEnrolling(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(raw), &e))
 	r.clock.Advance(time.Hour)
 
-	code, _, _ = r.call(t, http.MethodPost, confirmPath, session, `{"enrollmentId":"`+e.EnrollmentID+`","code":"`+r.totp(t, e.Secret)+`"}`)
+	code, _, _ = r.call(t, http.MethodPost, confirmPath, session, testhelper.JSONOf(t, &siteapi.SiteSecondFactorConfirmInput{EnrollmentID: siteapi.EntityID(e.EnrollmentID), Code: r.totp(t, e.Secret)}))
 
 	assert.Equal(t, http.StatusForbidden, code)
 }
@@ -131,7 +132,7 @@ func TestReauthAUserWithAPasswordStillProvesThePassword(t *testing.T) {
 	session := r.signIn(t, maryNow)
 
 	withoutPassword, _, _ := r.call(t, http.MethodPost, enrollmentPath, session, `{}`)
-	withPassword, _, raw := r.call(t, http.MethodPost, enrollmentPath, session, `{"currentPassword":"`+fixtures.MemberMaryPassword+`"}`)
+	withPassword, _, raw := r.call(t, http.MethodPost, enrollmentPath, session, testhelper.JSONOf(t, &siteapi.SiteSecondFactorStartInput{CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword)}))
 
 	assert.Equal(t, http.StatusBadRequest, withoutPassword, "a fresh provider login does not replace a password that exists")
 	assert.Equal(t, http.StatusOK, withPassword, raw)
@@ -148,7 +149,7 @@ func TestReauthTheProofSurvivesTheChallengeOfASecondFactor(t *testing.T) {
 	session := sessionCookie(rec.Result()).Value
 	r.clock.Advance(time.Minute)
 
-	code, _, raw := r.call(t, http.MethodPost, regeneratePath, session, `{"code":"`+r.totp(t, secret)+`"}`)
+	code, _, raw := r.call(t, http.MethodPost, regeneratePath, session, testhelper.JSONOf(t, &siteapi.SiteRecoveryCodesInput{Code: r.totp(t, secret)}))
 	assert.Equal(t, http.StatusOK, code, raw)
 }
 

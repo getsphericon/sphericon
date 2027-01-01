@@ -1,6 +1,7 @@
 package jobs_test
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -49,14 +50,28 @@ import (
 const optOutUser = 4101
 
 func pressed(updateID, from, messageID int64, callbackID, data string) string {
-	return fmt.Sprintf(`{"update_id":%d,"callback_query":{"id":%q,"from":{"id":%d,"is_bot":false,"first_name":"P"},"message":{"message_id":%d,"date":1767225600,"chat":{"id":%d,"type":"private"}},"chat_instance":"1","data":%q}}`,
-		updateID, callbackID, from, messageID, from, data)
+	return string(lo.Must(json.Marshal(struct {
+		UpdateID      int64          `json:"update_id"`
+		CallbackQuery map[string]any `json:"callback_query"`
+	}{updateID, map[string]any{
+		"id": callbackID, "from": map[string]any{"id": from, "is_bot": false, "first_name": "P"},
+		"message":       map[string]any{"message_id": messageID, "date": 1767225600, "chat": map[string]any{"id": from, "type": "private"}},
+		"chat_instance": "1", "data": data,
+	}})))
 }
 
 // memberStatus is a my_chat_member update as Telegram sends it, the old status beside the new one.
 func memberStatus(updateID, user int64, status string) string {
-	return fmt.Sprintf(`{"update_id":%d,"my_chat_member":{"chat":{"id":%d,"type":"private"},"from":{"id":%d,"is_bot":false},"date":1767225600,"old_chat_member":{"user":{"id":1,"is_bot":true},"status":"member"},"new_chat_member":{"user":{"id":1,"is_bot":true},"status":%q}}}`,
-		updateID, user, user, status)
+	botAt := func(status string) map[string]any {
+		return map[string]any{"user": map[string]any{"id": 1, "is_bot": true}, "status": status}
+	}
+	return string(lo.Must(json.Marshal(struct {
+		UpdateID     int64          `json:"update_id"`
+		MyChatMember map[string]any `json:"my_chat_member"`
+	}{updateID, map[string]any{
+		"chat": map[string]any{"id": user, "type": "private"}, "from": map[string]any{"id": user, "is_bot": false}, "date": 1767225600,
+		"old_chat_member": botAt("member"), "new_chat_member": botAt(status),
+	}})))
 }
 
 // boundBob adds bot A of JlTgBob to the fake Bot API and returns it: the bot Bob is Bound to as the

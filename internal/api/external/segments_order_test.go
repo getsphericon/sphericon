@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // A Segment of the order test (ADR 0162) created through /api lists the Contacts with the Orders
@@ -144,21 +145,27 @@ func TestASegmentOnRevenueInACurrencyListsItsBuyersAndASaveRefusesABadBound(t *t
 	env := testhelper.Setup(t)
 	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.SegRevenueID, apitokens.ScopeSegmentsRead, apitokens.ScopeSegmentsWrite))
 	revenue := func(amount, currency string) string {
-		return `{"kind":"order","test":{"measure":"revenue","operator":"atLeast","amount":"` + amount + `"` + currency + `,"withinDays":30}}`
+		return testhelper.JSONOf(t, &externalapi.OrderLeafInput{
+			Kind: externalapi.OrderLeafInputKindOrder,
+			Test: externalapi.OrderTestInput{OneOf: externalapi.NewOrderRevenueTestInputOrderTestInputSum(externalapi.OrderRevenueTestInput{
+				Measure: externalapi.OrderRevenueTestInputMeasureRevenue, Operator: externalapi.EventCountOperatorAtLeast,
+				Amount: amount, Currency: externalapi.CurrencyCode(currency), WithinDays: externalapi.NewOptInt32(30),
+			})},
+		})
 	}
-	usd := segmentMembersIn(t, env, c, fixtures.SegRevenueOwnerEmail, fixtures.SegRevenueID, "USD buyers", revenue("10.00", `,"currency":"USD"`))
-	eur := segmentMembersIn(t, env, c, fixtures.SegRevenueOwnerEmail, fixtures.SegRevenueID, "EUR buyers", revenue("10.00", `,"currency":"EUR"`))
+	usd := segmentMembersIn(t, env, c, fixtures.SegRevenueOwnerEmail, fixtures.SegRevenueID, "USD buyers", revenue("10.00", "USD"))
+	eur := segmentMembersIn(t, env, c, fixtures.SegRevenueOwnerEmail, fixtures.SegRevenueID, "EUR buyers", revenue("10.00", "EUR"))
 	refused := func(leaf string) error {
 		_, err := c.SegmentsCreate(t.Context(), &externalapi.CreateSegmentInput{
 			Name:      "Refused",
-			Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`),
+			Condition: testhelper.ConditionInput[externalapi.SegmentConditionInput](t, testhelper.GroupOf(t, conditiontree.And, leaf)),
 		}, externalapi.SegmentsCreateParams{})
 		return err
 	}
 
 	assert.Equal(t, []string{fixtures.ContactSegRevenueBuyerEmail}, usd)
 	assert.Empty(t, eur)
-	testhelper.ExternalRefusal(t, refused(revenue("10.00", `,"currency":""`)), http.StatusBadRequest)
-	testhelper.ExternalRefusal(t, refused(revenue("-1", `,"currency":"USD"`)), http.StatusBadRequest)
-	testhelper.ExternalRefusal(t, refused(revenue("10.00", `,"currency":"usd"`)), http.StatusBadRequest)
+	testhelper.ExternalRefusal(t, refused(revenue("10.00", "")), http.StatusBadRequest)
+	testhelper.ExternalRefusal(t, refused(revenue("-1", "USD")), http.StatusBadRequest)
+	testhelper.ExternalRefusal(t, refused(revenue("10.00", "usd")), http.StatusBadRequest)
 }

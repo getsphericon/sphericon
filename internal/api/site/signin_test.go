@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -18,6 +17,7 @@ import (
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -359,7 +359,7 @@ func challengeOf(t *testing.T, resp testhelper.Reply) string {
 func secondStepStatus(t *testing.T, env *testhelper.TestEnv, challenge, code string) *httptest.ResponseRecorder {
 	t.Helper()
 	return sendWithSession(t, env, http.MethodPost, secondStepPath, "",
-		fmt.Sprintf(`{"challenge":%q,"code":%q}`, challenge, code))
+		testhelper.JSONOf(t, &siteapi.SiteLoginSecondFactorInput{Challenge: challenge, Code: code}))
 }
 
 // samTOTP is the authenticator app's current code for SecondFactorSam, on the env's clock.

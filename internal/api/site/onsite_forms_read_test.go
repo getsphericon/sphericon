@@ -2,8 +2,8 @@ package site_test
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
+	"net/url"
 	"testing"
 
 	"github.com/go-faster/jx"
@@ -13,15 +13,16 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func TestOnsiteFormReadsAreWorkspaceScoped(t *testing.T) {
 	env := testhelper.Setup(t)
-	collection := fmt.Sprintf("/ui/workspaces/%d/onsite-forms", fixtures.AcmeID)
-	detail := fmt.Sprintf("%s/%d", collection, fixtures.OnsiteFormAcmeGraceID)
+	collection := sitelinks.OnsiteFormsList(testhelper.ID(fixtures.AcmeID))
+	detail := sitelinks.OnsiteFormsGet(testhelper.ID(fixtures.AcmeID), testhelper.ID(fixtures.OnsiteFormAcmeGraceID)).String()
 
-	status, listed := siteGet(t, env, fixtures.MemberMaryEmail, collection+"?page=1&pageSize=1&search=under+TEST")
+	status, listed := siteGet(t, env, fixtures.MemberMaryEmail, collection.With(url.Values{"page": {"1"}, "pageSize": {"1"}, "search": {"under TEST"}}).String())
 	require.Equal(t, http.StatusOK, status, string(listed))
 	assert.Contains(t, string(listed), "Form under test")
 	assert.NotContains(t, string(listed), "Acme newsletter")
@@ -38,11 +39,11 @@ func TestOnsiteFormReadsAreWorkspaceScoped(t *testing.T) {
 	assert.EqualValues(t, 1, form.DraftVersion.Value)
 	assert.True(t, form.Definition.Set)
 
-	otherDetail := fmt.Sprintf("/ui/workspaces/%d/onsite-forms/%d", fixtures.GlobexID, fixtures.OnsiteFormAcmeGraceID)
+	otherDetail := sitelinks.OnsiteFormsGet(testhelper.ID(fixtures.GlobexID), testhelper.ID(fixtures.OnsiteFormAcmeGraceID)).String()
 	status, _ = siteGet(t, env, fixtures.MemberMaryEmail, otherDetail)
 	require.Equal(t, http.StatusNotFound, status)
 
-	status, _ = siteGet(t, env, fixtures.MemberMaryEmail, otherDetail+"/review")
+	status, _ = siteGet(t, env, fixtures.MemberMaryEmail, sitelinks.OnsiteFormsReview(testhelper.ID(fixtures.GlobexID), testhelper.ID(fixtures.OnsiteFormAcmeGraceID)).String())
 	require.Equal(t, http.StatusNotFound, status)
 }
 
@@ -87,8 +88,8 @@ func TestOnsiteFormListTellsBannersFromFormsAndOrdersByPriority(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	banner := onsiteFormDocument(`{"type":"Heading","props":{"id":"headline","text":"Sale"}}`, "")
-	signup := onsiteFormDocument(`{"type":"Email","props":{"id":"email","label":"Email"}},
+	banner := onsiteFormDocument(t, `{"type":"Heading","props":{"id":"headline","text":"Sale"}}`, "")
+	signup := onsiteFormDocument(t, `{"type":"Email","props":{"id":"email","label":"Email"}},
 		{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}}`,
 		`{"type":"Heading","props":{"id":"thanks","text":"Thanks"}}`)
 	create := func(name string, content jx.Raw, priority siteapi.SiteOnsiteFormPriority) *siteapi.SiteOnsiteFormResource {
@@ -155,7 +156,14 @@ func TestOnsiteFormListTellsBannersFromFormsAndOrdersByPriority(t *testing.T) {
 	assert.Equal(t, siteapi.SiteOnsiteFormPurposeNotice, detail.Purpose)
 }
 
-func onsiteFormDocument(capture, success string) jx.Raw {
-	return jx.Raw(`{"root":{"props":{"theme":{"background":"#ffffff","text":"#172b4d","accent":"#1459c7","accentText":"#ffffff"},"capture":[` +
-		capture + `],"success":[` + success + `]}},"content":[]}`)
+func onsiteFormDocument(t *testing.T, capture, success string) jx.Raw {
+	t.Helper()
+	return jx.Raw(testhelper.Document(t, map[string]any{
+		"root": map[string]any{"props": map[string]any{
+			"theme":   map[string]any{"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+			"capture": json.RawMessage("[" + capture + "]"),
+			"success": json.RawMessage("[" + success + "]"),
+		}},
+		"content": []any{},
+	}))
 }

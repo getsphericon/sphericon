@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 )
 
 // Revenue as a shop earns it (ADR 0064): a person follows a tracked link of a message they were
@@ -25,7 +26,7 @@ const personBrowser = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebK
 // tracked_links row), and records the click.
 func (env *TestEnv) FollowShortLink(t *testing.T, token string) {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/c/"+token, nil)
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, paths.ShortLinkEndpoint.Link(token).String(), nil)
 	req.Header.Set("User-Agent", personBrowser)
 	req.Header.Set("X-Forwarded-For", "192.0.2.10")
 	res := env.Serve(req)

@@ -3,6 +3,8 @@ package telegramrender_test
 import (
 	"errors"
 	"net/netip"
+	"net/url"
+	"path"
 	"strings"
 	"testing"
 
@@ -190,7 +192,7 @@ func TestCheckImageRefusesEveryInternalAddressSpelling(t *testing.T) {
 		noise := rapid.SliceOfN(rapid.Byte(), 16, 16).Draw(t, "noise")
 		host := rapid.SampledFrom(hostsIn(p, noise)).Draw(t, "form")
 
-		require.ErrorContains(t, telegramrender.CheckImage("https://"+host+"/a.png"), "must point to a public host", host)
+		require.ErrorContains(t, telegramrender.CheckImage((&url.URL{Scheme: "https", Host: host, Path: "/a.png"}).String()), "must point to a public host", host)
 	})
 }
 
@@ -249,7 +251,9 @@ func make8(b telegram.Button) []telegram.Button {
 }
 
 func TestRewriteLinksReplacesOnlyTheHrefsOfAnchors(t *testing.T) {
-	short := func(href string) (string, error) { return "https://s.test/c/" + strings.ToUpper(href[8:9]), nil }
+	short := func(href string) (string, error) {
+		return (&url.URL{Scheme: "https", Host: "s.test", Path: path.Join("/c", strings.ToUpper(href[8:9]))}).String(), nil
+	}
 	rendered, err := telegramrender.Render(`<b>x</b> <a href="https://a.test/?q=1&r=2">one</a> &amp; <a href="https://b.test/">two <i>i</i></a>`, nil)
 	require.NoError(t, err)
 

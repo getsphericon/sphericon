@@ -1,6 +1,7 @@
 package config_test
 
 import (
+	"net/url"
 	"os"
 	"path/filepath"
 	"testing"
@@ -153,5 +154,6 @@ func TestARelativeDataDirectoryGivesAnAbsoluteAddress(t *testing.T) {
 	cfg, err := config.Load(config.EnvTest)
 
 	require.NoError(t, err)
-	require.Equal(t, "file://"+here+"/data/uploads?create_dir=true&no_tmp_dir=true", cfg.BlobURL)
+	uploads := url.URL{Scheme: "file", Path: filepath.ToSlash(filepath.Join(here, "data", "uploads")), RawQuery: "create_dir=true&no_tmp_dir=true"}
+	require.Equal(t, uploads.String(), cfg.BlobURL)
 }

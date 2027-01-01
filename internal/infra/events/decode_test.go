@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -59,7 +60,7 @@ func TestDecodeKnowsEveryEventName(t *testing.T) {
 		orchestrationevents.NameWebhookEndpointDisabled,
 		orchestrationevents.NameNotifyQueued,
 	} {
-		ev, err := registry.Decode(events.Envelope{Name: name, Data: []byte(`{"action":"` + name + `"}`)})
+		ev, err := registry.Decode(events.Envelope{Name: name, Data: []byte(testhelper.Document(t, map[string]any{"action": name}))})
 		require.NoError(t, err, name)
 		assert.Equal(t, name, ev.EventName(), "an event reports the name it is registered under")
 	}
@@ -90,7 +91,7 @@ func TestAVersion1DisabledEndpointDecodesWithoutARunOfFailures(t *testing.T) {
 		"persistent_failure": orchestrationevents.WebhookDisabledPersistentFailure,
 	} {
 		ev, err := registry.Decode(events.Envelope{Name: orchestrationevents.NameWebhookEndpointDisabled, Version: 1,
-			Data: []byte(`{"workspaceId":7,"endpointId":3,"origin":"https://hooks.example.com","reason":"` + stored + `"}`)})
+			Data: []byte(testhelper.Document(t, map[string]any{"workspaceId": 7, "endpointId": 3, "origin": "https://hooks.example.com", "reason": stored}))})
 		require.NoError(t, err, stored)
 		e, ok := ev.(*orchestrationevents.WebhookEndpointDisabled)
 		require.True(t, ok, stored)

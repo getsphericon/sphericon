@@ -228,11 +228,15 @@ func TestSiteWarehouseFeedKeepsTheRevenueOfAnErasedBuyer(t *testing.T) {
 // and a price of more than 17 digits in a line.
 func TestSiteWarehouseFeedSendsNumbersAsTheyWereSent(t *testing.T) {
 	const id, price = "9007199254740993", "1234567890.123456789"
+	// A json.Number keeps every digit of the price.
+	line := func(sku string) string {
+		return testhelper.Document(t, []any{map[string]any{"product_id": sku, "price": json.Number(price)}})
+	}
 	f := newShopFeed(t)
 	f.send(2, "Order Completed", orderProps("A-1", "10.00",
-		"external_ref", id, "products", `[{"product_id":"sku-1","price":`+price+`}]`))
+		"external_ref", id, "products", line("sku-1")))
 	// An update that arrives before its completion waits, with its lines, until the Order is there.
-	f.send(1, "Order Updated", orderProps("H-1", "10.00", "products", `[{"product_id":"sku-2","price":`+price+`}]`))
+	f.send(1, "Order Updated", orderProps("H-1", "10.00", "products", line("sku-2")))
 	f.send(2, "Order Completed", orderProps("H-1", "10.00"))
 	f.start()
 

@@ -68,8 +68,14 @@ func TestRetriedBackfillAppearsTwiceInLiveEventsAndOnceOnThePurchaseDay(t *testi
 func TestLiveEventsKeepRejectedIdentifyWithoutCredentialsUntilErasure(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/collect/identify", strings.NewReader(
-		`{"visitorId":"attempt-only","email":"`+fixtures.ContactAliceEmail+`","identityToken":"bad-proof","traits":{"extra":[{"api_key":"private-value","count":3,"tokenCount":2,"copy":"bad-proof"}]}}`))
+	identify := testhelper.JSONOf(t, &collectapi.CollectIdentifyInput{
+		VisitorID: "attempt-only", Email: collectapi.NewOptNilEmailAddress(fixtures.ContactAliceEmail),
+		IdentityToken: collectapi.NewOptNilIdentityToken("bad-proof"),
+		Traits: collectapi.NewOptNilJSONObject(collectapi.JSONObject{
+			"extra": jx.Raw(`[{"api_key":"private-value","count":3,"tokenCount":2,"copy":"bad-proof"}]`),
+		}),
+	})
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/collect/identify", strings.NewReader(identify))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Collect-Key", fixtures.AcmeCollectKey)
 	w := env.Serve(req)

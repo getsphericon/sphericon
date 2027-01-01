@@ -16,6 +16,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -141,7 +142,7 @@ func TestExternalUpdateCarriesNoWarning(t *testing.T) {
 
 	// test writes: the update is the operation under test
 	res := send(t, env, env.ScopedBearer(t, apitokens.ScopeContactsWrite), http.MethodPatch,
-		"/api/contacts/"+strconv.FormatInt(fixtures.ContactAliceID, 10), `{"email":"moved.alice@example.com"}`,
+		apilinks.ContactsGet(testhelper.ID(fixtures.ContactAliceID)).String(), `{"email":"moved.alice@example.com"}`,
 		map[string]string{"Content-Type": mergePatch, "If-Match": strconv.Quote(strconv.FormatInt(revision, 10))})
 
 	require.Equal(t, http.StatusOK, res.Code, res.Body.String())

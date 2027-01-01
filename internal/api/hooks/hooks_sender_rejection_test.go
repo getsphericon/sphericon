@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
-	"strings"
 	"testing"
 	"time"
 
@@ -28,8 +27,8 @@ func feedbackBounce(id, destination, statusCode, reason string, hard bool) strin
 	if hard {
 		kind = "Permanent"
 	}
-	recipient := `{"emailAddress":` + strconv.Quote(destination) + `,"status":` + strconv.Quote(statusCode) + `,"diagnosticCode":` + strconv.Quote(reason) + `}`
-	return sesEvent("Bounce", id, `,"bounce":{"bounceType":"`+kind+`","bounceSubType":"General","bouncedRecipients":[`+recipient+`]}`)
+	recipient := map[string]any{"emailAddress": destination, "status": statusCode, "diagnosticCode": reason}
+	return sesEvent("Bounce", id, map[string]any{"bounce": sesBounceOf(kind, "General", recipient)})
 }
 
 // bounceKindsOf are the bounce kinds of the bounces recorded for address, as the Events list of
@@ -112,18 +111,24 @@ func TestACodeFoundOnlyInTheDiagnosticDecidesTheKindToo(t *testing.T) {
 
 func TestAPermanentFivePointSevenThroughSESAndMailgunSuppressesNoOne(t *testing.T) {
 	env := setupHooks(t)
-	sesBounce := func(recipient, status string) string {
-		return `,"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"` + recipient + `"` + status + `}]}`
+	sesBounce := func(recipient, status string) map[string]any {
+		bounced := sesRecipient(recipient)
+		if status != "" {
+			bounced["status"] = status
+		}
+		return map[string]any{"bounce": sesBounceOf("Permanent", "General", bounced)}
 	}
 	post := func(code int, want int) { require.Equal(t, want, code) }
 	post(postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw",
-		sesEvent("Bounce", "s1", sesBounce("ses-sender@example.com", `,"status":"5.7.26"`))).Code, http.StatusOK)
+		sesEvent("Bounce", "s1", sesBounce("ses-sender@example.com", "5.7.26"))).Code, http.StatusOK)
 	post(postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw",
-		sesEvent("Bounce", "s2", sesBounce("ses-dead@example.com", `,"status":"5.1.1"`))).Code, http.StatusOK)
+		sesEvent("Bounce", "s2", sesBounce("ses-dead@example.com", "5.1.1"))).Code, http.StatusOK)
 	post(postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw",
 		sesEvent("Bounce", "s3", sesBounce("ses-none@example.com", ""))).Code, http.StatusOK)
 	mailgun := func(id, recipient, description string) string {
-		return strings.Replace(mailgunEvent("failed", id, "permanent", recipient), `"domain"`, `"delivery-status":{"description":"`+description+`"},"domain"`, 1)
+		data := mailgunData("failed", id, "permanent", recipient, "")
+		data["delivery-status"] = map[string]any{"description": description}
+		return wireJSON(data)
 	}
 	post(mailgunPost(t, env, fixtures.IntegrationAcmeMailgunIngestKey, mailgunKey, mailgun("m1", "mg-sender@example.com", "550 5.7.26 not authenticated")).Code, http.StatusOK)
 	post(mailgunPost(t, env, fixtures.IntegrationAcmeMailgunIngestKey, mailgunKey, mailgun("m2", "mg-dead@example.com", "550 5.1.1 no such user")).Code, http.StatusOK)
@@ -160,7 +165,7 @@ func TestARepeatedSenderRejectionNeverSuppresses(t *testing.T) {
 			const address = "repeat@example.com"
 			for i := range 5 {
 				id := strconv.Itoa(400 + i)
-				body := `{"RecordType":"Bounce","ID":` + id + `,"Type":"Unknown","Email":"` + address + `","Details":"552 ` + code + ` refused"}`
+				body := wireJSON(map[string]any{"RecordType": "Bounce", "ID": json.Number(id), "Type": "Unknown", "Email": address, "Details": "552 " + code + " refused"})
 				rec := postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, body)
 				require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 				clock.Advance(48 * time.Hour)
@@ -176,8 +181,13 @@ func TestARepeatedSenderRejectionNeverSuppresses(t *testing.T) {
 func TestAPermanentFivePointSevenThroughSESSNSSuppressesNoOne(t *testing.T) {
 	signer := newSNSSigner(t)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return hookClock }), testhelper.WithSNSCertificates(signer))
-	message := `{"notificationType":"Bounce","mail":{"source":"hello@codebasics.dev"},"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[` +
-		`{"emailAddress":"sns-sender@example.com","status":"5.7.26"},{"emailAddress":"sns-dead@example.com","status":"5.1.1"},{"emailAddress":"sns-none@example.com"}]}}`
+	message := wireJSON(map[string]any{
+		"notificationType": "Bounce", "mail": sesSource,
+		"bounce": sesBounceOf("Permanent", "General",
+			map[string]any{"emailAddress": "sns-sender@example.com", "status": "5.7.26"},
+			map[string]any{"emailAddress": "sns-dead@example.com", "status": "5.1.1"},
+			sesRecipient("sns-none@example.com")),
+	})
 
 	rec := postSNS(t, env, fixtures.IntegrationAcmeSesIngestKey, signer.notification(t, "sns-5726", message))
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
@@ -259,7 +269,10 @@ func TestATestSendsBounceMovesNoRate(t *testing.T) {
 			require.NoError(t, err)
 			metadata := wire.GetGenHeader("X-PM-Metadata-Sphericon-Origin")
 			require.Equal(t, []string{"test"}, metadata)
-			body := `{"ID":43,"RecordType":"Bounce","Type":"HardBounce","Email":"preview@example.com","From":"News <hello@codebasics.dev>","Details":"` + tc.details + `","Metadata":{"sphericon-origin":"` + metadata[0] + `"}}`
+			body := wireJSON(map[string]any{
+				"ID": 43, "RecordType": "Bounce", "Type": "HardBounce", "Email": "preview@example.com", "From": "News <hello@codebasics.dev>",
+				"Details": tc.details, "Metadata": map[string]any{"sphericon-origin": metadata[0]},
+			})
 
 			rec := postmarkPost(t, env, fixtures.IntegrationAcmePostmarkIngestKey, postmarkUser, postmarkToken, body)
 			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())

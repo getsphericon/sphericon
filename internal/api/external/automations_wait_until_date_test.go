@@ -16,21 +16,24 @@ import (
 
 // threeDaysBeforeTrialEnds is "3 days before trial_ends_at, at 10:00" as a client writes it (ADR
 // 0126): the date Trigger's model beside the form.
-const threeDaysBeforeTrialEnds = `{"id":"` + waitUntilID + `","type":"wait_until",` +
-	`"until":{"form":"date","field":{"kind":"customField","key":"trial_ends_at"},"recurrence":"once","offsetDays":-3,"localTime":"10:00"}}`
+func threeDaysBeforeTrialEnds(t *testing.T) externalapi.WaitUntilStepInput {
+	t.Helper()
+	step := testhelper.ExternalWaitUntil(t, `{"type":"wait_until","until":{"form":"date","field":{"kind":"customField","key":"trial_ends_at"},"recurrence":"once","offsetDays":-3,"localTime":"10:00"}}`)
+	step.ID = stepID(waitUntilID)
+	return step
+}
 
 // A Wait until on a date round-trips through /api as {form: "date", field, recurrence, offsetDays,
 // localTime}, the field a typed reference: a Custom field by its key, or the birthday.
 func TestExternalAutomationKeepsAWaitUntilOnADate(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
-	nextBirthday := `{"type":"split","paths":[{"weight":50,"steps":[` +
-		`{"type":"wait_until","until":{"form":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}}]},` +
-		`{"weight":50,"steps":[]}]}`
+	nextBirthday := `{"type":"split","paths":[{"weight":50,"steps":[{"type":"wait_until","until":{"form":"date","field":{"kind":"birthday"},"recurrence":"yearly","offsetDays":0,"localTime":"10:00"}}]},{"weight":50,"steps":[]}]}`
+	written := threeDaysBeforeTrialEnds(t)
 	created, err := c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Trial ending", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
-			testhelper.ExternalWaitUntil(t, threeDaysBeforeTrialEnds),
+			written,
 			testhelper.ExternalSplit(t, nextBirthday),
 		)),
 	}, externalapi.AutomationsCreateParams{})
@@ -43,7 +46,8 @@ func TestExternalAutomationKeepsAWaitUntilOnADate(t *testing.T) {
 	types := stepTypes(steps)
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.WaitUntilStepAutomationStepSum, externalapi.SplitStepAutomationStepSum}, types)
 	waitUntil := testhelper.JSONOf(t, &steps[0].OneOf.WaitUntilStep)
-	assert.JSONEq(t, threeDaysBeforeTrialEnds, waitUntil)
+	want := testhelper.JSONOf(t, &written)
+	assert.JSONEq(t, want, waitUntil)
 	nested := steps[1].OneOf.SplitStep.Paths[0].Steps
 	nestedTypes := splitPathStepTypes(nested)
 	require.Equal(t, []externalapi.SplitPathStepSumType{externalapi.WaitUntilStepSplitPathStepSum}, nestedTypes)
@@ -55,16 +59,23 @@ func TestExternalAutomationKeepsAWaitUntilOnADate(t *testing.T) {
 // another type than datetime.
 func TestExternalAutomationRefusesAWaitUntilOnADateItCannotReach(t *testing.T) {
 	for _, tc := range []struct {
-		name, field, recurrence, want string
+		name       string
+		field      externalapi.DateFieldInput
+		recurrence externalapi.DateRecurrence
+		want       string
 	}{
-		{"a Custom field that is not datetime", `{"kind":"customField","key":"plan"}`, "once", "not a datetime"},
+		{"a Custom field that is not datetime", externalapi.DateFieldInput{OneOf: externalapi.NewCustomFieldDateFieldInputDateFieldInputSum(externalapi.CustomFieldDateFieldInput{
+			Kind: externalapi.CustomFieldDateFieldInputKindCustomField, Key: "plan",
+		})}, externalapi.DateRecurrenceOnce, "not a datetime"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			c := env.ExternalScoped(t, stepAuthorScopes...)
+			step := threeDaysBeforeTrialEnds(t)
+			date := &step.Until.OneOf.WaitUntilDateInput
+			date.Field, date.Recurrence, date.OffsetDays = tc.field, tc.recurrence, 0
 
-			_, err := saveWaitUntil(t, c, `{"id":"`+waitUntilID+`","type":"wait_until","until":{"form":"date","field":`+tc.field+
-				`,"recurrence":"`+tc.recurrence+`","offsetDays":0,"localTime":"10:00"}}`)
+			_, err := saveWaitUntil(t, c, step)
 
 			detail := refusedNaming(t, err, waitUntilID, "wait_until")
 			assert.Contains(t, detail, tc.want)
@@ -90,7 +101,7 @@ func TestExternalAutomationRefusesAWaitUntilOnADateOutsideTheContract(t *testing
 				tc.edit(step["until"].(map[string]any))
 			})))
 
-			_, err := saveWaitUntil(t, edited, threeDaysBeforeTrialEnds)
+			_, err := saveWaitUntil(t, edited, threeDaysBeforeTrialEnds(t))
 
 			refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, []string{tc.path}, slices.Collect(maps.Keys(testhelper.FieldDetails(refused.Errors))))

@@ -5,11 +5,10 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/getsphericon/sphericon/internal/fixtures"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -21,8 +20,11 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationtokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/grantexchange"
 )
@@ -90,7 +92,7 @@ func TestRegistrationNamesAndBoundsClients(t *testing.T) {
 		return rec, id
 	}
 
-	rec, id := register(`{"client_name":"` + strings.Repeat("é", 150) + `","redirect_uris":["https://x.example/cb"]}`)
+	rec, id := register(testhelper.Document(t, map[string]any{"client_name": strings.Repeat("é", 150), "redirect_uris": []string{"https://x.example/cb"}}))
 	require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
 	stored, err := env.DB.OAuthClient.Query().Where(oauthclient.ClientID(id)).Only(t.Context())
 	require.NoError(t, err)
@@ -109,15 +111,15 @@ func TestRegistrationNamesAndBoundsClients(t *testing.T) {
 
 	tooMany := make([]string, 11)
 	for i := range tooMany {
-		tooMany[i] = `"https://x.example/cb` + string(rune('a'+i)) + `"`
+		tooMany[i] = applink.At("", "cb"+string(rune('a'+i))).On("https://x.example")
 	}
 	for name, body := range map[string]string{
 		"non-loopback ip over http": `{"redirect_uris":["http://10.0.0.5/cb"]}`,
 		"other scheme with a host":  `{"redirect_uris":["ftp://x.example/cb"]}`,
 		"credentials in the uri":    `{"redirect_uris":["https://user:pw@x.example/cb"]}`,
-		"more than ten uris":        `{"redirect_uris":[` + strings.Join(tooMany, ",") + `]}`,
+		"more than ten uris":        testhelper.Document(t, map[string]any{"redirect_uris": tooMany}),
 		// The limit counts what the client sent, not what would be kept.
-		"ten uris and a refused one": `{"redirect_uris":[` + strings.Join(tooMany[:10], ",") + `,"cursor://x/cb"]}`,
+		"ten uris and a refused one": testhelper.Document(t, map[string]any{"redirect_uris": append(slices.Clone(tooMany[:10]), "cursor://x/cb")}),
 	} {
 		rec, _ := register(body)
 		assert.Equal(t, http.StatusBadRequest, rec.Code, name)
@@ -147,7 +149,7 @@ func TestStorageFailureIsAServerError(t *testing.T) {
 	registerError := errorOf(t, rec)
 	assert.Equal(t, "server_error", registerError)
 
-	rec = do(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/oauth/authorize?"+authorizeQuery(nil).Encode(), nil))
+	rec = do(httptest.NewRequestWithContext(t.Context(), http.MethodGet, applink.At(paths.OAuth, "authorize").With(authorizeQuery(nil)).String(), nil))
 	assert.Equal(t, http.StatusInternalServerError, rec.Code)
 	authorizeError := errorOf(t, rec)
 	assert.Equal(t, "server_error", authorizeError)

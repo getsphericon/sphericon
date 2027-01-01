@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -160,7 +161,7 @@ func TestSiteWarehouseFeedViewCountsTheClicksTheReportCounts(t *testing.T) {
 		link, err := d.env.Tracker.ClickURL(d.env.Tracked(t, messageID), "https://initech.test/offer")
 		require.NoError(t, err)
 		hit := engagement.Hit{UserAgent: userAgent, Address: "192.0.2.10", MayRecord: func() bool { return true }}
-		_, err = testhelper.Module[*engagement.Recorder](d.env).Click(t.Context(), link[len(d.env.Tracker.Origin()+"/e/c/"):], hit)
+		_, err = testhelper.Module[*engagement.Recorder](d.env).Click(t.Context(), link[len(d.env.Tracker.Origin()+paths.LinkClick):], hit)
 		require.NoError(t, err)
 	}
 	click(fixtures.OutboundMessageErasableBroadcastID, person)

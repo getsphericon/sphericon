@@ -2,6 +2,7 @@ package hooks_test
 
 import (
 	"encoding/json"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -15,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -23,20 +25,38 @@ import (
 // 0254): the EventBridge event that carries the SES event, verified by HTTP basic auth against the user name and the
 // password the Integration holds. The mapping is the SNS form's.
 
-func sesEvent(eventType, id, extra string) string {
-	return eventBridge(id, `{"eventType":"`+eventType+`","mail":{"source":"News <hello@codebasics.dev>","messageId":"m-`+id+`"}`+extra+`}`)
+// sesEvent is an SES event in its EventBridge envelope, detail its fields beside the type and the mail.
+func sesEvent(eventType, id string, detail map[string]any) string {
+	event := map[string]any{"eventType": eventType, "mail": map[string]any{"source": "News <hello@codebasics.dev>", "messageId": "m-" + id}}
+	maps.Copy(event, detail)
+	return eventBridge(id, wireJSON(event))
 }
 
 // eventBridge is the body an EventBridge API destination posts for an SES event: the whole EventBridge
 // event, its shape and fields AWS's documented example's, with the SES event as its detail.
 func eventBridge(id, event string) string {
-	return `{"version":"0","id":"` + id + `","detail-type":"Email Bounced","source":"aws.ses","account":"123456789012",` +
-		`"time":"2026-10-01T10:00:00Z","region":"us-east-1","resources":["arn:aws:ses:us-east-1:123456789012:identity/codebasics.dev"],"detail":` + event + `}`
+	return wireJSON(map[string]any{
+		"version": "0", "id": id, "detail-type": "Email Bounced", "source": "aws.ses", "account": "123456789012",
+		"time": "2026-10-01T10:00:00Z", "region": "us-east-1",
+		"resources": []string{"arn:aws:ses:us-east-1:123456789012:identity/codebasics.dev"},
+		"detail":    json.RawMessage(event),
+	})
 }
+
+// sesBounceOf is the `bounce` field of an SES event.
+func sesBounceOf(bounceType, subType string, recipients ...map[string]any) map[string]any {
+	return map[string]any{"bounceType": bounceType, "bounceSubType": subType, "bouncedRecipients": recipients}
+}
+
+// sesRecipient is a recipient of an SES bounce or complaint.
+func sesRecipient(address string) map[string]any { return map[string]any{"emailAddress": address} }
+
+// sesSource is the `mail` field of an SES event that names nothing but the sender.
+var sesSource = map[string]any{"source": "hello@codebasics.dev"}
 
 func postEvent(t *testing.T, env *testhelper.TestEnv, key, user, pass, body string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/hooks/"+key, strings.NewReader(body))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(key).String(), strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	if user != "" || pass != "" {
 		req.SetBasicAuth(user, pass)
@@ -44,7 +64,7 @@ func postEvent(t *testing.T, env *testhelper.TestEnv, key, user, pass, body stri
 	return env.Serve(req)
 }
 
-const bounceExtra = `,"bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"alice@example.com"}]}`
+var bounceExtra = map[string]any{"bounce": sesBounceOf("Permanent", "General", sesRecipient("alice@example.com"))}
 
 func TestSESEventPublishingHookRecordsWhatTheSNSFormWould(t *testing.T) {
 	env := setupHooks(t)
@@ -52,10 +72,10 @@ func TestSESEventPublishingHookRecordsWhatTheSNSFormWould(t *testing.T) {
 
 	statuses := []int{
 		postEvent(t, env, key, "hook", "pw", sesEvent("Bounce", "e1", bounceExtra)).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("Complaint", "e2", `,"complaint":{"complainedRecipients":[{"emailAddress":"carol@example.com"}]}`)).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("Delivery", "e3", `,"delivery":{"recipients":["dave@example.com"]}`)).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("DeliveryDelay", "e4", `,"deliveryDelay":{"delayType":"MailboxFull","delayedRecipients":[{"emailAddress":"erin@example.com"}]}`)).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("Reject", "e5", `,"reject":{"reason":"Bad content"}`)).Code,
+		postEvent(t, env, key, "hook", "pw", sesEvent("Complaint", "e2", map[string]any{"complaint": map[string]any{"complainedRecipients": []any{sesRecipient("carol@example.com")}}})).Code,
+		postEvent(t, env, key, "hook", "pw", sesEvent("Delivery", "e3", map[string]any{"delivery": map[string]any{"recipients": []string{"dave@example.com"}}})).Code,
+		postEvent(t, env, key, "hook", "pw", sesEvent("DeliveryDelay", "e4", map[string]any{"deliveryDelay": map[string]any{"delayType": "MailboxFull", "delayedRecipients": []any{sesRecipient("erin@example.com")}}})).Code,
+		postEvent(t, env, key, "hook", "pw", sesEvent("Reject", "e5", map[string]any{"reject": map[string]any{"reason": "Bad content"}})).Code,
 	}
 
 	assert.Equal(t, []int{200, 200, 200, 200, 200}, statuses)
@@ -78,10 +98,10 @@ func TestSESEventPublishingHookAnswers2xxAndRecordsNothingForOtherEvents(t *test
 	key := fixtures.IntegrationAcmeSesEventPublishingIngestKey
 
 	statuses := []int{
-		postEvent(t, env, key, "hook", "pw", sesEvent("Send", "o1", "")).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("Open", "o2", `,"open":{"ipAddress":"1.2.3.4"}`)).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("Click", "o3", `,"click":{"link":"https://example.com"}`)).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("Subscription", "o4", "")).Code,
+		postEvent(t, env, key, "hook", "pw", sesEvent("Send", "o1", nil)).Code,
+		postEvent(t, env, key, "hook", "pw", sesEvent("Open", "o2", map[string]any{"open": map[string]any{"ipAddress": "1.2.3.4"}})).Code,
+		postEvent(t, env, key, "hook", "pw", sesEvent("Click", "o3", map[string]any{"click": map[string]any{"link": "https://example.com"}})).Code,
+		postEvent(t, env, key, "hook", "pw", sesEvent("Subscription", "o4", nil)).Code,
 	}
 
 	assert.Equal(t, []int{200, 200, 200, 200}, statuses)
@@ -134,9 +154,9 @@ func TestSESEventPublishingHookAcceptsBothPasswordsWhileRotating(t *testing.T) {
 	key := fixtures.IntegrationAcmeSesEventPublishingRotatingIngestKey
 
 	statuses := []int{
-		postEvent(t, env, key, "hook", "pw-new", sesEvent("Send", "a", "")).Code,
-		postEvent(t, env, key, "hook", "pw-old", sesEvent("Send", "b", "")).Code,
-		postEvent(t, env, key, "hook", "pw", sesEvent("Send", "c", "")).Code,
+		postEvent(t, env, key, "hook", "pw-new", sesEvent("Send", "a", nil)).Code,
+		postEvent(t, env, key, "hook", "pw-old", sesEvent("Send", "b", nil)).Code,
+		postEvent(t, env, key, "hook", "pw", sesEvent("Send", "c", nil)).Code,
 	}
 
 	assert.Equal(t, []int{http.StatusOK, http.StatusOK, http.StatusForbidden}, statuses)
@@ -228,7 +248,7 @@ func TestSESEventPublishingHookReadsATransientBouncesSubTypeAsItsStatusCode(t *t
 	env := setupHooks(t)
 	key := fixtures.IntegrationAcmeSesEventPublishingIngestKey
 	transient := func(id, subType, address string) string {
-		return eventBridge(id, `{"eventType":"Bounce","mail":{"source":"hello@codebasics.dev"},"bounce":{"bounceType":"Transient","bounceSubType":"`+subType+`","bouncedRecipients":[{"emailAddress":"`+address+`"}]}}`)
+		return eventBridge(id, wireJSON(map[string]any{"eventType": "Bounce", "mail": sesSource, "bounce": sesBounceOf("Transient", subType, sesRecipient(address))}))
 	}
 
 	statuses := []int{
@@ -299,13 +319,15 @@ func TestSESEventPublishingHookLinksANoticeToTheOutboundMessageItNames(t *testin
 // A bounce or a complaint of a copy is of its own address: Suppression holds that address, and neither
 // the Message nor its Destination takes it (ADR 0397).
 func TestSESEventPublishingHookLeavesTheMessageAloneOnANoticeOfACopy(t *testing.T) {
-	for name, notice := range map[string]string{
-		"a hard bounce": `"eventType":"Bounce","bounce":{"bounceType":"Permanent","bounceSubType":"General","bouncedRecipients":[{"emailAddress":"books@copies.example"}]}`,
-		"a complaint":   `"eventType":"Complaint","complaint":{"complainedRecipients":[{"emailAddress":"books@copies.example"}]}`,
+	for name, notice := range map[string]map[string]any{
+		"a hard bounce": {"eventType": "Bounce", "bounce": sesBounceOf("Permanent", "General", sesRecipient("books@copies.example"))},
+		"a complaint":   {"eventType": "Complaint", "complaint": map[string]any{"complainedRecipients": []any{sesRecipient("books@copies.example")}}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := setupHooks(t)
-			body := eventBridge("copy", `{"mail":{"source":"hello@codebasics.dev","messageId":"ses-msg-alice-1"},`+notice+`}`)
+			event := map[string]any{"mail": map[string]any{"source": "hello@codebasics.dev", "messageId": "ses-msg-alice-1"}}
+			maps.Copy(event, notice)
+			body := eventBridge("copy", wireJSON(event))
 
 			rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", body)
 
@@ -325,13 +347,13 @@ func TestSESEventPublishingHookAcceptsOnlyTheNewPasswordOnceTheOldOneIsRetired(t
 	c := env.ExternalScoped(t, apitokens.ScopeIntegrationsRead, apitokens.ScopeIntegrationsWrite)
 
 	before := []int{
-		postEvent(t, env, key, "hook", "pw-new", sesEvent("Send", "a", "")).Code,
-		postEvent(t, env, key, "hook", "pw-old", sesEvent("Send", "b", "")).Code,
+		postEvent(t, env, key, "hook", "pw-new", sesEvent("Send", "a", nil)).Code,
+		postEvent(t, env, key, "hook", "pw-old", sesEvent("Send", "b", nil)).Code,
 	}
 	updateIntegration(t, c, fixtures.IntegrationAcmeSesEventPublishingRotatingID, &externalapi.UpdateIntegrationInput{RetireSecrets: externalapi.NewOptBool(true)})
 	after := []int{
-		postEvent(t, env, key, "hook", "pw-new", sesEvent("Send", "c", "")).Code,
-		postEvent(t, env, key, "hook", "pw-old", sesEvent("Send", "d", "")).Code,
+		postEvent(t, env, key, "hook", "pw-new", sesEvent("Send", "c", nil)).Code,
+		postEvent(t, env, key, "hook", "pw-old", sesEvent("Send", "d", nil)).Code,
 	}
 
 	assert.Equal(t, []int{http.StatusOK, http.StatusOK}, before)
@@ -342,7 +364,7 @@ func TestSESEventPublishingHookStillSuppressesOtherPermanentBounces(t *testing.T
 	for _, subType := range []string{"General", "NoEmail"} {
 		t.Run(subType, func(t *testing.T) {
 			env := setupHooks(t)
-			extra := `,"bounce":{"bounceType":"Permanent","bounceSubType":"` + subType + `","bouncedRecipients":[{"emailAddress":"alice@example.com","status":"5.1.1"}]}`
+			extra := map[string]any{"bounce": sesBounceOf("Permanent", subType, map[string]any{"emailAddress": "alice@example.com", "status": "5.1.1"})}
 
 			rec := postEvent(t, env, fixtures.IntegrationAcmeSesEventPublishingIngestKey, "hook", "pw", sesEvent("Bounce", "e1", extra))
 			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())

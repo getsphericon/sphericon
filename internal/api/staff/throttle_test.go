@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/hook"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -27,12 +28,12 @@ func throttledHarness(t *testing.T, ipLimit int) *harness {
 
 func (h *harness) rawPasswordStep(t *testing.T, email, password string) *httptest.ResponseRecorder {
 	t.Helper()
-	return post(t, h.env.Server, "/ui-staff/session", `{"email":"`+email+`","password":"`+password+`"}`)
+	return post(t, h.env.Server, "/ui-staff/session", testhelper.JSONOf(t, &staffapi.StaffLoginInput{Email: email, Password: password}))
 }
 
 func (h *harness) rawSecondStep(t *testing.T, challenge, code string) *httptest.ResponseRecorder {
 	t.Helper()
-	return post(t, h.env.Server, "/ui-staff/session/second-factor", `{"challenge":"`+challenge+`","code":"`+code+`"}`)
+	return post(t, h.env.Server, "/ui-staff/session/second-factor", testhelper.JSONOf(t, &staffapi.StaffSecondFactorInput{Challenge: challenge, Code: code}))
 }
 
 func (h *harness) failPasswords(t *testing.T, email string, times int) {
@@ -84,7 +85,7 @@ func TestStaffFailuresNeverCountAgainstTheUserOfTheSameAddress(t *testing.T) {
 	assert.Equal(t, attemptkind.StaffLogin, attempt.Kind)
 
 	rec := post(t, h.env.Server, "/ui/session",
-		`{"email":"`+fixtures.OwnerJohnEmail+`","password":"`+fixtures.OwnerJohnPassword+`"}`)
+		testhelper.JSONOf(t, &siteapi.SiteLoginInput{Email: fixtures.OwnerJohnEmail, Password: fixtures.OwnerJohnPassword}))
 	assert.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 }
 
@@ -115,7 +116,7 @@ func TestUserFailuresNeverCountAgainstTheStaffMemberOfTheSameAddress(t *testing.
 	h := throttledHarness(t, 0)
 	for range loginFailures {
 		rec := post(t, h.env.Server, "/ui/session",
-			`{"email":"`+fixtures.OwnerJohnEmail+`","password":"wrong-password"}`)
+			testhelper.JSONOf(t, &siteapi.SiteLoginInput{Email: fixtures.OwnerJohnEmail, Password: "wrong-password"}))
 		require.Equal(t, http.StatusUnauthorized, rec.Code)
 	}
 

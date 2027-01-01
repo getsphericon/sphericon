@@ -2,7 +2,7 @@ package sources_test
 
 import (
 	"encoding/json"
-	"fmt"
+	"maps"
 	"strings"
 	"testing"
 	"time"
@@ -19,14 +19,20 @@ import (
 
 // pageAt is a Segment page that the person who names (a userId or an anonymousId) saw at the time of
 // the day intakeNow is on, reached from referrer.
-func pageAt(clock, who, url, referrer string) string {
-	at := intakeNow.Format(time.DateOnly) + "T" + clock + ":00.000Z"
-	return fmt.Sprintf(`{"type":"page","messageId":"page-%s-%s",%s,"timestamp":%q,"properties":{"url":%q,"referrer":%q}}`, clock, url, who, at, url, referrer)
+func pageAt(t *testing.T, clock string, who map[string]any, url, referrer string) string {
+	t.Helper()
+	message := map[string]any{
+		"type": "page", "messageId": "page-" + clock + "-" + url,
+		"timestamp":  intakeNow.Format(time.DateOnly) + "T" + clock + ":00.000Z",
+		"properties": map[string]any{"url": url, "referrer": referrer},
+	}
+	maps.Copy(message, who)
+	return testhelper.Document(t, message)
 }
 
-const (
-	anonymousPerson = `"anonymousId":"visit-browser"`
-	namedPerson     = `"userId":"user-1"`
+var (
+	anonymousPerson = map[string]any{"anonymousId": "visit-browser"}
+	namedPerson     = map[string]any{"userId": "user-1"}
 )
 
 // deliverMessages delivers each message to the Segment source, in order.
@@ -54,19 +60,19 @@ func visits(t *testing.T, env *testhelper.TestEnv) []string {
 
 func TestThePagesOfAnEventSourceGiveTheVisitsTheTrackerWould(t *testing.T) {
 	const search = "https://search.example/"
-	for name, who := range map[string]string{"an anonymous person": anonymousPerson, "a Contact": namedPerson} {
+	for name, who := range map[string]map[string]any{"an anonymous person": anonymousPerson, "a Contact": namedPerson} {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)
 
 			deliverMessages(t, env,
-				pageAt("08:00", who, "https://shop.example/?utm_source=news&token=t0ken", search+"?q=ann%40example.com"),
+				pageAt(t, "08:00", who, "https://shop.example/?utm_source=news&token=t0ken", search+"?q=ann%40example.com"),
 				// A single-page app keeps the referrer it was entered from.
-				pageAt("08:05", who, "https://shop.example/pricing", search),
-				pageAt("08:30", who, "https://shop.example/cart", "https://shop.example/pricing"),
-				pageAt("08:45", who, "https://shop.example/pay", ""),
-				pageAt("09:15", who, "https://shop.example/idle", "https://shop.example/pay"),
-				pageAt("09:20", who, "https://shop.example/entered", "https://blog.example/post"),
-				pageAt("09:25", who, "https://shop.example/campaign?utm_source=social", ""),
+				pageAt(t, "08:05", who, "https://shop.example/pricing", search),
+				pageAt(t, "08:30", who, "https://shop.example/cart", "https://shop.example/pricing"),
+				pageAt(t, "08:45", who, "https://shop.example/pay", ""),
+				pageAt(t, "09:15", who, "https://shop.example/idle", "https://shop.example/pay"),
+				pageAt(t, "09:20", who, "https://shop.example/entered", "https://blog.example/post"),
+				pageAt(t, "09:25", who, "https://shop.example/campaign?utm_source=social", ""),
 			)
 
 			got := visits(t, env)
@@ -82,7 +88,7 @@ func TestThePagesOfAnEventSourceGiveTheVisitsTheTrackerWould(t *testing.T) {
 
 func TestAPageSentAgainStartsNoSecondVisit(t *testing.T) {
 	env := setup(t)
-	page := pageAt("08:00", anonymousPerson, "https://shop.example/", "")
+	page := pageAt(t, "08:00", anonymousPerson, "https://shop.example/", "")
 
 	deliverMessages(t, env, page, page)
 
@@ -94,8 +100,8 @@ func TestAnOlderPageThatArrivesLateIsOfTheVisitAroundIt(t *testing.T) {
 	env := setup(t)
 
 	deliverMessages(t, env,
-		pageAt("08:10", anonymousPerson, "https://shop.example/second", "https://shop.example/"),
-		pageAt("08:00", anonymousPerson, "https://shop.example/", ""),
+		pageAt(t, "08:10", anonymousPerson, "https://shop.example/second", "https://shop.example/"),
+		pageAt(t, "08:00", anonymousPerson, "https://shop.example/", ""),
 	)
 
 	got := visits(t, env)
@@ -106,10 +112,10 @@ func TestOnlyWhatABrowserDidKeepsAVisitOfAContactOn(t *testing.T) {
 	env := setup(t)
 
 	deliverMessages(t, env,
-		pageAt("08:00", namedPerson, "https://shop.example/", ""),
+		pageAt(t, "08:00", namedPerson, "https://shop.example/", ""),
 		// The customer's server names the Contact too, and says nothing of a browser.
 		`{"type":"track","event":"Invoice Paid","messageId":"invoice-1","userId":"user-1","timestamp":"2026-12-11T08:50:00.000Z","properties":{}}`,
-		pageAt("09:00", namedPerson, "https://shop.example/", ""),
+		pageAt(t, "09:00", namedPerson, "https://shop.example/", ""),
 	)
 
 	got := visits(t, env)
@@ -120,9 +126,9 @@ func TestAnEventOfAVisitorKeepsItsVisitOn(t *testing.T) {
 	env := setup(t)
 
 	deliverMessages(t, env,
-		pageAt("08:00", anonymousPerson, "https://shop.example/", ""),
+		pageAt(t, "08:00", anonymousPerson, "https://shop.example/", ""),
 		`{"type":"track","event":"Video Played","messageId":"video-1","anonymousId":"visit-browser","timestamp":"2026-12-11T08:20:00.000Z","properties":{}}`,
-		pageAt("08:45", anonymousPerson, "https://shop.example/pricing", ""),
+		pageAt(t, "08:45", anonymousPerson, "https://shop.example/pricing", ""),
 	)
 
 	got := visits(t, env)
@@ -134,9 +140,9 @@ func TestAnEventAfterAPauseBringsNoVisitBack(t *testing.T) {
 	const search = "https://search.example/"
 
 	deliverMessages(t, env,
-		pageAt("08:00", anonymousPerson, "https://shop.example/", search),
+		pageAt(t, "08:00", anonymousPerson, "https://shop.example/", search),
 		`{"type":"track","event":"Video Played","messageId":"video-1","anonymousId":"visit-browser","timestamp":"2026-12-11T09:00:00.000Z","properties":{}}`,
-		pageAt("09:05", anonymousPerson, "https://shop.example/", search),
+		pageAt(t, "09:05", anonymousPerson, "https://shop.example/", search),
 	)
 
 	got := visits(t, env)
@@ -150,9 +156,9 @@ func TestALatePageAfterAPauseIsOfTheVisitThatFollows(t *testing.T) {
 	env := setup(t)
 
 	deliverMessages(t, env,
-		pageAt("08:00", anonymousPerson, "https://shop.example/", ""),
-		pageAt("08:50", anonymousPerson, "https://shop.example/second", "https://shop.example/first"),
-		pageAt("08:45", anonymousPerson, "https://shop.example/first", ""),
+		pageAt(t, "08:00", anonymousPerson, "https://shop.example/", ""),
+		pageAt(t, "08:50", anonymousPerson, "https://shop.example/second", "https://shop.example/first"),
+		pageAt(t, "08:45", anonymousPerson, "https://shop.example/first", ""),
 	)
 
 	got := visits(t, env)
@@ -166,8 +172,8 @@ func TestAPageWithoutAWebAddressAndAScreenStartNoVisit(t *testing.T) {
 	env := setup(t)
 
 	deliverMessages(t, env,
-		pageAt("08:00", anonymousPerson, "/pricing", ""),
-		strings.Replace(pageAt("08:01", anonymousPerson, "https://shop.example/", ""), `"page"`, `"screen"`, 1),
+		pageAt(t, "08:00", anonymousPerson, "/pricing", ""),
+		strings.Replace(pageAt(t, "08:01", anonymousPerson, "https://shop.example/", ""), `"page"`, `"screen"`, 1),
 	)
 
 	got := visits(t, env)
@@ -179,8 +185,10 @@ func TestAVisitReadFromHistoryIsHistory(t *testing.T) {
 	env := setup(t)
 	old := intakeNow.AddDate(0, 0, -10).Format(time.RFC3339)
 
-	deliverMessages(t, env, fmt.Sprintf(
-		`{"type":"page","messageId":"old-page","anonymousId":"visit-browser","timestamp":%q,"properties":{"url":"https://shop.example/"}}`, old))
+	deliverMessages(t, env, testhelper.Document(t, map[string]any{
+		"type": "page", "messageId": "old-page", "anonymousId": "visit-browser", "timestamp": old,
+		"properties": map[string]any{"url": "https://shop.example/"},
+	}))
 
 	got := visits(t, env)
 	assert.Equal(t, []string{`12:00 {"url":"https://shop.example/"}`}, got)

@@ -99,7 +99,7 @@ func TestAnEmailAfterTheHTTPStepPrintsItsResponse(t *testing.T) {
 		"a JSON object": {http.StatusOK, `{"code":"X1"}`, "Coupon [X1] answered [200]", nil},
 		"an HTML page":  {http.StatusOK, `<html><body>Thanks</body></html>`, "Coupon [] answered [200]", new(automationstep.BodyNotJSON)},
 		"a JSON array":  {http.StatusCreated, `[{"code":"X1"}]`, "Coupon [] answered [201]", new(automationstep.BodyNotObject)},
-		"over 32 KiB":   {http.StatusOK, `{"code":"X1","pad":"` + strings.Repeat("a", 33<<10) + `"}`, "Coupon [] answered [200]", new(automationstep.BodyTooLarge)},
+		"over 32 KiB":   {http.StatusOK, testhelper.Document(t, map[string]any{"code": "X1", "pad": strings.Repeat("a", 33<<10)}), "Coupon [] answered [200]", new(automationstep.BodyTooLarge)},
 		"a NUL inside":  {http.StatusOK, `{"code":"X\u00001"}`, "Coupon [] answered [200]", new(automationstep.BodyNotJSON)},
 	} {
 		t.Run(name, func(t *testing.T) {

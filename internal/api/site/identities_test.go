@@ -108,7 +108,7 @@ func link(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.RedirectBrows
 // none, whose provider login is the proof).
 func unlink(t *testing.T, b *testhelper.RedirectBrowser, id, password string) testhelper.Reply {
 	t.Helper()
-	return b.DeleteJSON(t, identitiesPath+"/"+id, `{"currentPassword":"`+password+`"}`)
+	return b.DeleteJSON(t, identitiesPath+"/"+id, testhelper.JSONOf(t, &siteapi.SiteIdentityUnlinkInput{CurrentPassword: siteapi.NewOptString(password)}))
 }
 
 // A session alone takes no way to sign in away: an unlink proves the password.

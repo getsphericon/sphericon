@@ -29,8 +29,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -48,8 +52,13 @@ func TestAFormSubmissionStartsItsPublishedAutomationOnce(t *testing.T) {
 	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, formID)
 	require.NotEmpty(t, version)
 
-	filter := testhelper.ConditionInput[siteapi.EventFilterInput](t, fmt.Sprintf(
-		`{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"formId","test":{"kind":"text","operator":"eq","value":%q}}]}`, formID))
+	ofForm := testhelper.JSONOf(t, &siteapi.FilterPropertyLeafInput{
+		Kind: siteapi.FilterPropertyLeafInputKindProperty, Key: "formId",
+		Test: siteapi.EventPropertyTestInput{OneOf: siteapi.NewTextTestInputEventPropertyTestInputSum(siteapi.TextTestInput{
+			Kind: siteapi.TextTestInputKindText, Operator: siteapi.TextOperatorEq, Value: string(formID),
+		})},
+	})
+	filter := testhelper.ConditionInput[siteapi.EventFilterInput](t, testhelper.GroupOf(t, conditiontree.And, ofForm))
 	// test writes: save and arm the Automation before a submission has been recorded.
 	created, err := editor.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Submitted the newsletter form", Trigger: testhelper.SiteTrigger(systemevent.OnsiteFormSubmitted, filter),
@@ -95,9 +104,9 @@ func TestABranchAfterAFormReadsTheSourcesTheFormIdentified(t *testing.T) {
 	require.NoError(t, err)
 	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, formID)
 	require.NotEmpty(t, version)
-	branch := `{"type":"branch","paths":[{"condition":{"kind":"group","combinator":"and","entries":[` +
-		`{"kind":"source","position":"first","test":{"kind":"text","operator":"eq","value":"paid_search"}}]},` +
-		`"steps":[{"type":"apply_tag","tag":"came-by-ad"}]}],"otherwise":{"steps":[]}}`
+	branch := `{"type":"branch","paths":[{"condition":{"kind":"group","combinator":"and","entries":[
+		{"kind":"source","position":"first","test":{"kind":"text","operator":"eq","value":"paid_search"}}]},
+		"steps":[{"type":"apply_tag","tag":"came-by-ad"}]}],"otherwise":{"steps":[]}}`
 	// test writes: save a Branch on the Sources before a submission has been recorded.
 	created, err := editor.SiteAutomationsCreate(ctx, &siteapi.CreateAutomationInput{
 		Name: "Splits the leads of an ad", Trigger: testhelper.SiteTrigger(systemevent.OnsiteFormSubmitted),
@@ -819,7 +828,7 @@ func formFillingQuery(id siteapi.EntityID, version, key, filling string) url.Val
 // when ip is empty.
 func postFormSubmit(t *testing.T, env *testhelper.TestEnv, body []byte, ip string) *httptest.ResponseRecorder {
 	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/submissions", bytes.NewReader(body))
+	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, applink.At(paths.Forms, "submissions").On(origin.Origin(env.AppURL)), bytes.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	return env.Serve(fromClientAddress(req, ip))
 }

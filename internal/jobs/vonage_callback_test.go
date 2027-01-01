@@ -92,7 +92,7 @@ func TestVonageDeliveryCallback(t *testing.T) {
 			sentMu.Unlock()
 			require.Equal(t, []string{route.HookURL}, hooks)
 
-			body := fmt.Sprintf(`{"channel":"sms","message_uuid":%q,"status":"delivered"}`, messageID)
+			body := testhelper.Document(t, map[string]any{"channel": "sms", "message_uuid": messageID, "status": "delivered"})
 			hash := sha256.Sum256([]byte(body))
 			token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 				"api_key": "fixture-key", "payload_hash": hex.EncodeToString(hash[:]),

@@ -11,11 +11,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
-	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
-	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
-
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -26,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -33,10 +29,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
+	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -49,7 +49,7 @@ func unsubPath(t *testing.T, tr *messagetoken.Tracker, target linktarget.Unsubsc
 	require.NoError(t, err)
 	_, token, ok := strings.Cut(full, "/e/u/")
 	require.True(t, ok, "url %q lacks /e/u/", full)
-	return "/e/u/" + token
+	return paths.UnsubscribeEndpoint.Link(token).String()
 }
 
 // confirmPath turns a tracker ConfirmURL into the local "/e/confirm/<token>" path
@@ -60,7 +60,7 @@ func confirmPath(t *testing.T, tr *messagetoken.Tracker, target linktarget.Confi
 	require.NoError(t, err)
 	_, token, ok := strings.Cut(full, "/e/confirm/")
 	require.True(t, ok, "url %q lacks /e/confirm/", full)
-	return "/e/confirm/" + token
+	return paths.ConfirmEndpoint.Link(token).String()
 }
 
 // Double opt-in (ADR 0013): GET /e/confirm/{token} renders the SPA page and records
@@ -98,7 +98,7 @@ func TestConfirmEndpoint(t *testing.T) {
 	// GET is safe: 303 to the SPA confirm page, records nothing.
 	resp := get(cPath)
 	assert.Equal(t, http.StatusSeeOther, resp.Code)
-	assert.True(t, strings.HasPrefix(resp.Header().Get("Location"), env.AppURL+"/confirm?token="))
+	assert.True(t, strings.HasPrefix(resp.Header().Get("Location"), pagelinks.Confirm().On(origin.Origin(env.AppURL))+"?token="))
 	assert.False(t, confirmed(), "GET records nothing")
 
 	// The state change is not reachable through /e/confirm any more: POST there is
@@ -110,7 +110,7 @@ func TestConfirmEndpoint(t *testing.T) {
 
 	// Performing it through the site API records the confirmation with provenance
 	// double_opt_in.
-	sitePath := "/ui/confirmations/" + strings.TrimPrefix(cPath, "/e/confirm/")
+	sitePath := sitelinks.PublicConfirmationsRead(strings.TrimPrefix(cPath, paths.LinkConfirm)).String()
 	resp = post(sitePath)
 	assert.Equal(t, http.StatusNoContent, resp.Code)
 	assert.True(t, confirmed(), "the site operation records the confirmation")
@@ -272,7 +272,7 @@ func TestTrackingEndpoints(t *testing.T) {
 	}
 
 	// Open: returns the pixel and records the open.
-	resp := get("/e/o/" + token)
+	resp := get(paths.OpenEndpoint.Link(token).String())
 	assert.Equal(t, http.StatusOK, resp.Code)
 	assert.Equal(t, "image/gif", resp.Header().Get("Content-Type"))
 
@@ -285,7 +285,7 @@ func TestTrackingEndpoints(t *testing.T) {
 	clickLink, err := tr.ClickURL(env.Tracked(t, fixtures.OutboundMessageTrackingSampleID), "https://dest.test/x")
 	require.NoError(t, err)
 	_, clickToken, _ := strings.Cut(clickLink, "/e/c/")
-	resp = get("/e/c/" + clickToken)
+	resp = get(paths.ClickEndpoint.Link(clickToken).String())
 	assert.Equal(t, http.StatusFound, resp.Code)
 	assert.Equal(t, "https://dest.test/x", resp.Header().Get("Location"))
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
@@ -315,7 +315,7 @@ func TestTrackingEndpoints(t *testing.T) {
 
 	resp = get(uPath)
 	assert.Equal(t, http.StatusSeeOther, resp.Code)
-	assert.True(t, strings.HasPrefix(resp.Header().Get("Location"), env.AppURL+"/preferences?"))
+	assert.True(t, strings.HasPrefix(resp.Header().Get("Location"), pagelinks.Preferences().On(origin.Origin(env.AppURL))+"?"))
 	assert.False(t, optedOut(), "GET records nothing")
 	afterGet := figures(t, env, b.ID)
 	assert.Equal(t, 0, afterGet.Unsubscribed)
@@ -492,7 +492,7 @@ func TestInvalidUnsubscribeOpensTheInvalidPreferencePage(t *testing.T) {
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/e/u/forged", nil)
 	resp := env.Serve(req)
 	assert.Equal(t, http.StatusSeeOther, resp.Code)
-	assert.Equal(t, env.AppURL+"/preferences", resp.Header().Get("Location"))
+	assert.Equal(t, pagelinks.Preferences().On(origin.Origin(env.AppURL)), resp.Header().Get("Location"))
 }
 
 func figures(t *testing.T, env *testhelper.TestEnv, broadcastID int64) broadcasts.Stats {

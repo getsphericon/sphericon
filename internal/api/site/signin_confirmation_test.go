@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
@@ -246,7 +247,7 @@ func TestADeactivatedMemberIsNotAdmittedByTheJoinLinkOfAConfirmedSignin(t *testi
 
 	landed := followMailedLink(t, env, b)
 
-	reason := refusalCode(t, landed, "/join/"+fixtures.JoinLinkAcmeToken)
+	reason := refusalCode(t, landed, pagelinks.JoinToken(fixtures.JoinLinkAcmeToken).String())
 	assert.Equal(t, signinreason.AccessRemoved, reason)
 }
 

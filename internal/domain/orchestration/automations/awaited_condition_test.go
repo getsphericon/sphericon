@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -32,8 +33,23 @@ var (
 
 // awaitedOver100 is a test that the property total of the Event the Wait for event name arrived on
 // is over 100.
-func awaitedOver100(name string) string {
-	return `{"kind":"property","of":{"kind":"awaited","name":"` + name + `"},"key":"total","test":{"kind":"number","operator":"gt","value":100}}`
+func awaitedOver100(t *testing.T, name string) string {
+	t.Helper()
+	return awaitedProperty(t, name, "total", siteapi.NewNumberTestInputEventPropertyTestInputSum(siteapi.NumberTestInput{
+		Kind: siteapi.NumberTestInputKindNumber, Operator: siteapi.NumberOperatorGt, Value: 100,
+	}))
+}
+
+// awaitedProperty is a test of the property key of the Event the Wait for event name arrived on.
+func awaitedProperty(t *testing.T, name, key string, test siteapi.EventPropertyTestInputSum) string {
+	t.Helper()
+	return testhelper.JSONOf(t, &siteapi.BranchPropertyLeafInput{
+		Kind: siteapi.BranchPropertyLeafInputKindProperty,
+		Of: siteapi.BranchPropertySourceInput{OneOf: siteapi.NewAwaitedSourceInputBranchPropertySourceInputSum(siteapi.AwaitedSourceInput{
+			Kind: siteapi.AwaitedSourceInputKindAwaited, Name: siteapi.StepName(name),
+		})},
+		Key: key, Test: siteapi.EventPropertyTestInput{OneOf: test},
+	})
 }
 
 // waitNamed is the Wait for event id, named name, for an order.created, its Condition the leaves
@@ -65,11 +81,11 @@ func TestATestOfTheAwaitedEventNamesAWaitForEventBeforeIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	for name, steps := range map[string]automationstep.Path{
 		"a Branch after the Wait for event": automationstep.Root(
-			waitNamed(t, purchaseID, "purchase", nil), judging(t, awaitedOver100("purchase"))),
+			waitNamed(t, purchaseID, "purchase", nil), judging(t, awaitedOver100(t, "purchase"))),
 		"a Branch on the Wait for event's arrived path": automationstep.Root(
-			waitNamed(t, purchaseID, "purchase", nil, judging(t, awaitedOver100("purchase")))),
+			waitNamed(t, purchaseID, "purchase", nil, judging(t, awaitedOver100(t, "purchase")))),
 		"a later Wait for event's Condition": automationstep.Root(
-			waitNamed(t, purchaseID, "purchase", nil), waitNamed(t, reviewID, "review", []string{awaitedOver100("purchase")})),
+			waitNamed(t, purchaseID, "purchase", nil), waitNamed(t, reviewID, "review", []string{awaitedOver100(t, "purchase")})),
 	} {
 		t.Run(name, func(t *testing.T) {
 			err := saveVersion(t, env, steps)
@@ -90,27 +106,27 @@ func TestATestOfTheAwaitedEventNamingNoWaitForEventBeforeItIsRefused(t *testing.
 		names string
 	}{
 		"a Branch before the Wait for event": {
-			automationstep.Root(judging(t, awaitedOver100("purchase")), waitNamed(t, purchaseID, "purchase", nil)),
+			automationstep.Root(judging(t, awaitedOver100(t, "purchase")), waitNamed(t, purchaseID, "purchase", nil)),
 			"step " + judgeID.String() + ` (branch): path 1: the awaited event test names "purchase", which is no wait for event before the branch`,
 		},
 		"a Branch naming no Wait for event of the version": {
-			automationstep.Root(waitNamed(t, purchaseID, "purchase", nil), judging(t, awaitedOver100("refund"))),
+			automationstep.Root(waitNamed(t, purchaseID, "purchase", nil), judging(t, awaitedOver100(t, "refund"))),
 			"step " + judgeID.String() + ` (branch): path 1: the awaited event test names "refund", which is no wait for event before the branch`,
 		},
 		"a Wait for event naming itself": {
-			automationstep.Root(waitNamed(t, purchaseID, "purchase", []string{awaitedOver100("purchase")})),
+			automationstep.Root(waitNamed(t, purchaseID, "purchase", []string{awaitedOver100(t, "purchase")})),
 			"step " + purchaseID.String() + ` (wait_for_event): the condition: the awaited event test names "purchase", which is no wait for event before it`,
 		},
 		"a Branch naming a wait for an open, which keeps no Event": {
-			automationstep.Root(emailStep(emailID), waitingFor(emailID, conditiontree.MessageOpened), judging(t, awaitedOver100("welcome_open"))),
+			automationstep.Root(emailStep(emailID), waitingFor(emailID, conditiontree.MessageOpened), judging(t, awaitedOver100(t, "welcome_open"))),
 			"step " + judgeID.String() + ` (branch): path 1: the awaited event test names "welcome_open", a wait for an open or a click, which keeps no event`,
 		},
 		"a Wait for event naming a wait for a click": {
-			automationstep.Root(emailStep(emailID), waitingFor(emailID, conditiontree.MessageClicked), waitNamed(t, purchaseID, "purchase", []string{awaitedOver100("welcome_open")})),
+			automationstep.Root(emailStep(emailID), waitingFor(emailID, conditiontree.MessageClicked), waitNamed(t, purchaseID, "purchase", []string{awaitedOver100(t, "welcome_open")})),
 			"step " + purchaseID.String() + ` (wait_for_event): the condition: the awaited event test names "welcome_open", a wait for an open or a click, which keeps no event`,
 		},
 		"a Wait for event naming a later one": {
-			automationstep.Root(waitNamed(t, purchaseID, "purchase", []string{awaitedOver100("review")}), waitNamed(t, reviewID, "review", nil)),
+			automationstep.Root(waitNamed(t, purchaseID, "purchase", []string{awaitedOver100(t, "review")}), waitNamed(t, reviewID, "review", nil)),
 			"step " + purchaseID.String() + ` (wait_for_event): the condition: the awaited event test names "review", which is no wait for event before it`,
 		},
 	} {

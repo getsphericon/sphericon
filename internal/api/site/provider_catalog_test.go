@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -513,7 +514,7 @@ func (e *catalogExecutor) CheckConnection(context.Context, *integrationv1.CheckC
 
 func (e *catalogExecutor) OAuth(_ context.Context, req *integrationv1.OAuthRequest) (*integrationv1.OAuthResponse, error) {
 	return &integrationv1.OAuthResponse{
-		AuthorizationUrl: "https://example.com/authorize?account=" + url.QueryEscape(req.GetAccount().GetId()),
+		AuthorizationUrl: applink.At("https://example.com/authorize").With(url.Values{"account": {req.GetAccount().GetId()}}).String(),
 	}, nil
 }
 

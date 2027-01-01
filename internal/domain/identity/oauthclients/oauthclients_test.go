@@ -229,10 +229,12 @@ func TestClaimCodeChecksTheRequestBeforeItSpendsTheCode(t *testing.T) {
 	good := oauthclients.CodeClaim{
 		Code: u.Query().Get("code"), ClientID: fixtureClientID, RedirectURI: fixtureRedirectURI, Verifier: verifier,
 	}
+	otherRedirect, err := url.JoinPath(fixtureRedirectURI, "other")
+	require.NoError(t, err)
 	for name, mutate := range map[string]func(*oauthclients.CodeClaim){
 		"unknown code":       func(c *oauthclients.CodeClaim) { c.Code = "nope" },
 		"another client":     func(c *oauthclients.CodeClaim) { c.ClientID = "someone-else" },
-		"another redirect":   func(c *oauthclients.CodeClaim) { c.RedirectURI = fixtureRedirectURI + "/other" },
+		"another redirect":   func(c *oauthclients.CodeClaim) { c.RedirectURI = otherRedirect },
 		"wrong verifier":     func(c *oauthclients.CodeClaim) { c.Verifier = strings.Repeat("a", 43) },
 		"malformed verifier": func(c *oauthclients.CodeClaim) { c.Verifier = "short" },
 	} {

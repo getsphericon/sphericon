@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
@@ -57,7 +58,9 @@ func TestPasswordChangeEndsOtherSessionsAndKeepsTheActingOne(t *testing.T) {
 	acting := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
 	res := sendWithSession(t, env, http.MethodPut, "/ui/me", acting,
-		`{"currentPassword":"`+fixtures.OwnerJohnPassword+`","newPassword":"brandnewpass1"}`)
+		testhelper.JSONOf(t, &siteapi.SiteUpdateMeInput{
+			CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword), NewPassword: siteapi.NewOptString("brandnewpass1"),
+		}))
 	require.Equal(t, http.StatusOK, res.Code)
 
 	messages := env.SystemMail.Messages()
@@ -92,13 +95,13 @@ func TestPasswordResetEndsEverySession(t *testing.T) {
 	old := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 
 	res := sendWithSession(t, env, http.MethodPost, "/ui/password-resets", "",
-		`{"email":"`+fixtures.OwnerJohnEmail+`"}`)
+		testhelper.JSONOf(t, &siteapi.SiteForgotPasswordInput{Email: siteapi.EmailAddress(fixtures.OwnerJohnEmail)}))
 	require.Equal(t, http.StatusAccepted, res.Code)
 	_, body := lastSystemEmail(t, env)
 
 	// Even when the resetting browser still carries a session, no session survives.
 	res = sendWithSession(t, env, http.MethodPut, "/ui/password", old,
-		`{"token":"`+tokenFromEmail(t, body)+`","password":"brandnewpass1"}`)
+		testhelper.JSONOf(t, &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "brandnewpass1"}))
 	require.Equal(t, http.StatusOK, res.Code)
 
 	oldStatus := workspacesStatus(t, env, old)
@@ -112,7 +115,7 @@ func TestPasswordResetEndsEverySession(t *testing.T) {
 func emailChangeLink(t *testing.T, env *testhelper.TestEnv, newEmail string) string {
 	t.Helper()
 	res := sendWithSession(t, env, http.MethodPost, "/ui/me/email-changes", env.SiteToken(t, fixtures.OwnerJohnEmail, nil),
-		`{"newEmail":"`+newEmail+`","currentPassword":"`+fixtures.OwnerJohnPassword+`"}`)
+		testhelper.JSONOf(t, &siteapi.SiteEmailChangeInput{NewEmail: siteapi.EmailAddress(newEmail), CurrentPassword: fixtures.OwnerJohnPassword}))
 	require.Equal(t, http.StatusAccepted, res.Code)
 	_, body := lastSystemEmail(t, env)
 	return tokenFromEmail(t, body)
@@ -124,7 +127,7 @@ func TestEmailChangeEndsOtherSessionsAndKeepsTheConfirmingOne(t *testing.T) {
 	acting := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	link := emailChangeLink(t, env, "moved@example.com")
 
-	res := sendWithSession(t, env, http.MethodPost, "/ui/email-change-confirmations", acting, `{"token":"`+link+`"}`)
+	res := sendWithSession(t, env, http.MethodPost, "/ui/email-change-confirmations", acting, testhelper.JSONOf(t, &siteapi.SiteConfirmEmailChangeInput{Token: link}))
 	require.Equal(t, http.StatusOK, res.Code)
 
 	otherStatus := workspacesStatus(t, env, other)
@@ -148,7 +151,7 @@ func TestEmailChangeConfirmedWithoutASessionSignsNobodyIn(t *testing.T) {
 	other := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
 	link := emailChangeLink(t, env, "moved@example.com")
 
-	res := sendWithSession(t, env, http.MethodPost, "/ui/email-change-confirmations", "", `{"token":"`+link+`"}`)
+	res := sendWithSession(t, env, http.MethodPost, "/ui/email-change-confirmations", "", testhelper.JSONOf(t, &siteapi.SiteConfirmEmailChangeInput{Token: link}))
 	require.Equal(t, http.StatusOK, res.Code)
 
 	otherStatus := workspacesStatus(t, env, other)
@@ -162,7 +165,7 @@ func TestEmailChangeConfirmedUnderAnotherUsersSessionKeepsThatSession(t *testing
 	link := emailChangeLink(t, env, "moved@example.com")
 	someoneElse := env.SiteToken(t, fixtures.MemberMaryEmail, nil)
 
-	res := sendWithSession(t, env, http.MethodPost, "/ui/email-change-confirmations", someoneElse, `{"token":"`+link+`"}`)
+	res := sendWithSession(t, env, http.MethodPost, "/ui/email-change-confirmations", someoneElse, testhelper.JSONOf(t, &siteapi.SiteConfirmEmailChangeInput{Token: link}))
 	require.Equal(t, http.StatusOK, res.Code)
 
 	reissuedToken := reissued(t, res)

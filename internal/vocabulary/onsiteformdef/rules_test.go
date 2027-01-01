@@ -12,8 +12,8 @@ import (
 
 func TestStoredRulesAreReadWithTheirEnumMembers(t *testing.T) {
 	var got onsiteformdef.Rules
-	stored := `{"device":"mobile","visitor":"returning","priority":"low","closeFrequency":"afterDays",` +
-		`"urlInclude":{"operator":"startsWith","value":"/pricing"}}`
+	stored := `{"device":"mobile","visitor":"returning","priority":"low","closeFrequency":"afterDays",
+		"urlInclude":{"operator":"startsWith","value":"/pricing"}}`
 
 	require.NoError(t, json.Unmarshal([]byte(stored), &got))
 

@@ -14,6 +14,8 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/consentdecision"
 )
@@ -35,11 +37,11 @@ func TestAnInvitationForANewAccountWithoutTheAnswersListIsRefused(t *testing.T) 
 	env := testhelper.Setup(t)
 
 	for name, body := range map[string]string{
-		"an omitted list": `{"name":"Newcomer","password":"` + formPassword + `"}`,
-		"an empty list":   `{"name":"Newcomer","password":"` + formPassword + `","signupItems":[]}`,
+		"an omitted list": testhelper.Document(t, map[string]any{"name": "Newcomer", "password": formPassword}),
+		"an empty list":   testhelper.Document(t, map[string]any{"name": "Newcomer", "password": formPassword, "signupItems": []any{}}),
 	} {
 		t.Run(name, func(t *testing.T) {
-			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/invitations/"+fixtures.InvitationAcmeNewcomerToken+"/accept", strings.NewReader(body))
+			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, applink.At(paths.Site, "invitations", fixtures.InvitationAcmeNewcomerToken, "accept").String(), strings.NewReader(body))
 			req.Header.Set("Content-Type", "application/json")
 
 			rec := env.Serve(req)

@@ -12,6 +12,8 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -35,12 +37,12 @@ func TestAnAllowlistedHostServesDeliveriesAndNoMetadataDocument(t *testing.T) {
 	require.NoError(t, err)
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.OutboundAllow = allow }))
 
-	rec := metadataAuthorize(t, env, "https://"+internal.Listener.Addr().String()+"/client.json", metadataRedirectURI)
+	rec := metadataAuthorize(t, env, applink.At("", "client.json").On(origin.HTTPS(internal.Listener.Addr().String())), metadataRedirectURI)
 
 	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 	assert.Empty(t, connected, "nothing connects to the host")
 
-	delivery, err := http.NewRequestWithContext(t.Context(), http.MethodPost, internal.URL+"/hook", http.NoBody)
+	delivery, err := http.NewRequestWithContext(t.Context(), http.MethodPost, applink.At("", "hook").On(origin.Origin(internal.URL)), http.NoBody)
 	require.NoError(t, err)
 	resp, err := testhelper.Module[app.DeliveryClient](env).Do(delivery)
 	require.NoError(t, err)

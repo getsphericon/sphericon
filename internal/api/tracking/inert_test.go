@@ -16,6 +16,9 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -55,7 +58,7 @@ func TestInertTokensRecordNothing(t *testing.T) {
 	w = serve(http.MethodGet, pathOf(unsub, "/e/u/"))
 	assert.Equal(t, http.StatusSeeOther, w.Code)
 	location := w.Header().Get("Location")
-	assert.True(t, strings.HasPrefix(location, env.AppURL+"/preferences?"), location)
+	assert.True(t, strings.HasPrefix(location, pagelinks.Preferences().On(origin.Origin(env.AppURL))+"?"), location)
 	redirect, err := url.Parse(location)
 	require.NoError(t, err)
 	page, err := env.SiteAnonymous(t).SitePublicPreferencesRead(ctx, siteapi.SitePublicPreferencesReadParams{Token: redirect.Query().Get("token")})
@@ -75,7 +78,7 @@ func TestInertTokensRecordNothing(t *testing.T) {
 	live := env.Tracked(t, fixtures.OutboundMessageTrackingSampleID)
 	token, err := tr.Token(live)
 	require.NoError(t, err)
-	assert.Equal(t, http.StatusOK, serve(http.MethodGet, "/e/o/"+token).Code)
+	assert.Equal(t, http.StatusOK, serve(http.MethodGet, paths.OpenEndpoint.Link(token).String()).Code)
 	liveClick, err := tr.ClickURL(live, "https://dest.test/x")
 	require.NoError(t, err)
 	assert.Equal(t, http.StatusFound, serve(http.MethodGet, pathOf(liveClick, "/e/c/")).Code)
@@ -102,10 +105,10 @@ func TestInertTokensAreRefusedAtAnotherKindsEndpoint(t *testing.T) {
 		return env.Serve(httptest.NewRequestWithContext(ctx, method, path, nil)).Code
 	}
 
-	assert.Equal(t, http.StatusBadRequest, serve(http.MethodGet, "/e/c/"+openToken))
-	redirect := env.Serve(httptest.NewRequestWithContext(ctx, http.MethodGet, "/e/u/"+openToken, nil))
+	assert.Equal(t, http.StatusBadRequest, serve(http.MethodGet, paths.ClickEndpoint.Link(openToken).String()))
+	redirect := env.Serve(httptest.NewRequestWithContext(ctx, http.MethodGet, paths.UnsubscribeEndpoint.Link(openToken).String(), nil))
 	assert.Equal(t, http.StatusSeeOther, redirect.Code)
-	assert.Equal(t, env.AppURL+"/preferences", redirect.Header().Get("Location"))
-	assert.Equal(t, http.StatusBadRequest, serve(http.MethodPost, "/e/u/"+clickToken))
-	assert.Equal(t, http.StatusBadRequest, serve(http.MethodGet, "/e/c/"+clickToken+"x"))
+	assert.Equal(t, pagelinks.Preferences().On(origin.Origin(env.AppURL)), redirect.Header().Get("Location"))
+	assert.Equal(t, http.StatusBadRequest, serve(http.MethodPost, paths.UnsubscribeEndpoint.Link(clickToken).String()))
+	assert.Equal(t, http.StatusBadRequest, serve(http.MethodGet, paths.ClickEndpoint.Link(clickToken+"x").String()))
 }

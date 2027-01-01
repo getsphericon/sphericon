@@ -1,0 +1,35 @@
+id: no-url-joined-in-go-tests
+language: Go
+severity: error
+message: Take the address from a link helper (paths, apilinks, sitelinks, pagelinks, applink.At), or send the request through the generated client.
+files:
+  - '**/*_test.go'
+  - 'internal/testhelper/**/*.go'
+rule:
+  # The name of a subtest is no address: t.Run(mode+"/smtp", ...).
+  not:
+    inside:
+      kind: argument_list
+      inside:
+        kind: call_expression
+        has:
+          field: function
+          regex: '^t\.Run$'
+  any:
+    - kind: binary_expression
+      regex: '\+'
+      has:
+        any:
+          - kind: interpreted_string_literal
+          - kind: raw_string_literal
+        regex: '^["`](https?://[^/"`]+)?/[A-Za-z][^ <]*["`]$'
+    - kind: call_expression
+      all:
+        - has:
+            field: function
+            regex: '^fmt\.Sprintf$'
+        - has:
+            field: arguments
+            has:
+              nthChild: 1
+              regex: '^["`](https?://[^/"`]+)?/[A-Za-z][^ <]*["`]$'

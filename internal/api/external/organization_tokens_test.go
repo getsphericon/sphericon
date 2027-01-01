@@ -15,14 +15,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent/hook"
-	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/ent/membership"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/user"
@@ -30,8 +28,10 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	role "github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -265,7 +265,7 @@ func externalOperations(t *testing.T) map[string]*http.Request {
 			if !slices.ContainsFunc(security, func(s map[string][]string) bool { _, bearer := s["BearerAuth"]; return bearer }) {
 				continue
 			}
-			url := "/api" + parameter.ReplaceAllString(path, "1")
+			url := paths.API + parameter.ReplaceAllString(path, "1")
 			req := httptest.NewRequestWithContext(t.Context(), strings.ToUpper(method), url, http.NoBody)
 			out[op.OperationID] = req
 		}

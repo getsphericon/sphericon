@@ -7,6 +7,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -23,9 +24,21 @@ import (
 
 // boundaries is what a fake release's `migrate --status --json` prints: the database at
 // stateMajor and the binary's table of three Majors, floors v0.3.2 and v0.5.1.
-func boundaries(stateMajor int) string {
-	return fmt.Sprintf(`{"state":{"major":%d,"floor":"v0.0.0"},"majors":[`+
-		`{"major":1,"floor":"v0.0.0"},{"major":2,"floor":"v0.3.2"},{"major":3,"floor":"v0.5.1"}]}`, stateMajor)
+func boundaries(t *testing.T, stateMajor int) string {
+	t.Helper()
+	type major struct {
+		Major int    `json:"major"`
+		Floor string `json:"floor"`
+	}
+	raw, err := json.Marshal(struct {
+		State  major   `json:"state"`
+		Majors []major `json:"majors"`
+	}{
+		State:  major{Major: stateMajor, Floor: "v0.0.0"},
+		Majors: []major{{Major: 1, Floor: "v0.0.0"}, {Major: 2, Floor: "v0.3.2"}, {Major: 3, Floor: "v0.5.1"}},
+	})
+	require.NoError(t, err)
+	return string(raw)
 }
 
 // walkRelease writes a release whose binary appends its version to `installed` next to it on
@@ -82,7 +95,7 @@ func versions(rs []upgrade.Installed) []string {
 func TestWalkInstallsTheLastReleaseOfEachMajorThenTheTarget(t *testing.T) {
 	s := newSetup(t)
 	for _, v := range []string{"0.3.2", "0.4.0", "0.5.1", "0.6.0"} { // 0.4.0 is no boundary
-		walkRelease(t, s.dir, v, boundaries(1))
+		walkRelease(t, s.dir, v, boundaries(t, 1))
 	}
 	o := s.opts("")
 
@@ -97,7 +110,7 @@ func TestWalkInstallsTheLastReleaseOfEachMajorThenTheTarget(t *testing.T) {
 func TestWalkSkipsMajorsTheDatabaseAlreadyPassed(t *testing.T) {
 	s := newSetup(t)
 	for _, v := range []string{"0.3.2", "0.5.1", "0.6.0"} {
-		walkRelease(t, s.dir, v, boundaries(2))
+		walkRelease(t, s.dir, v, boundaries(t, 2))
 	}
 	o := s.opts("")
 	o.Current = "v0.4.0"
@@ -111,7 +124,7 @@ func TestWalkSkipsMajorsTheDatabaseAlreadyPassed(t *testing.T) {
 func TestWalkInsideAMajorIsOneStep(t *testing.T) {
 	s := newSetup(t)
 	for _, v := range []string{"0.5.1", "0.5.4", "0.6.0"} {
-		walkRelease(t, s.dir, v, boundaries(3))
+		walkRelease(t, s.dir, v, boundaries(t, 3))
 	}
 	o := s.opts("")
 	o.Current = "v0.5.2"
@@ -125,7 +138,7 @@ func TestWalkInsideAMajorIsOneStep(t *testing.T) {
 func TestWalkToAPinnedTargetStopsBeforeLaterBoundaries(t *testing.T) {
 	s := newSetup(t)
 	for _, v := range []string{"0.3.2", "0.4.0", "0.5.1"} {
-		walkRelease(t, s.dir, v, boundaries(1))
+		walkRelease(t, s.dir, v, boundaries(t, 1))
 	}
 	o := s.opts("v0.4.0")
 
@@ -138,7 +151,7 @@ func TestWalkToAPinnedTargetStopsBeforeLaterBoundaries(t *testing.T) {
 func TestWalkWithAMissingArchiveRefusesBeforeInstallingAnything(t *testing.T) {
 	s := newSetup(t)
 	for _, v := range []string{"0.5.1", "0.6.0"} { // 0.3.2 is missing
-		walkRelease(t, s.dir, v, boundaries(1))
+		walkRelease(t, s.dir, v, boundaries(t, 1))
 	}
 	o := s.opts("")
 
@@ -158,9 +171,9 @@ func TestWalkShowsTheNotesOfEveryReleaseAndWaitsForYesBeforeChangingAnything(t *
 	s := newSetup(t)
 	notes := "0.3.2\n  - export your segments\n\n0.6.0\n  - set SPHERICON_FOO\n"
 	for _, v := range []string{"0.3.2", "0.5.1"} {
-		walkRelease(t, s.dir, v, boundaries(1))
+		walkRelease(t, s.dir, v, boundaries(t, 1))
 	}
-	walkReleaseWithNotes(t, s.dir, "0.6.0", boundaries(1), notes)
+	walkReleaseWithNotes(t, s.dir, "0.6.0", boundaries(t, 1), notes)
 
 	got, err := drain(s.upgrader().Walk(t.Context(), s.opts("")))
 
@@ -206,7 +219,7 @@ func (o *onceSource) Fetch(ctx context.Context, version string, p releasehost.Pl
 func TestWalkInstallsTheTargetFromTheCopyItStagedInsteadOfFetchingItAgain(t *testing.T) {
 	s := newSetup(t)
 	for _, v := range []string{"0.3.2", "0.5.1", "0.6.0"} {
-		walkRelease(t, s.dir, v, boundaries(1))
+		walkRelease(t, s.dir, v, boundaries(t, 1))
 	}
 	seams := s.seams()
 	seams.Source = &onceSource{Source: seams.Source, target: "0.6.0"}

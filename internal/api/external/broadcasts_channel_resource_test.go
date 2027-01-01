@@ -8,8 +8,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -26,33 +29,33 @@ func TestExternalBroadcastReportReviewAndSegmentAreAtEachChannelsResource(t *tes
 		tc := struct{ channel, other string }{string(channel), otherChannels(string(channel))[0]}
 		t.Run(tc.channel, func(t *testing.T) {
 			id := strconv.FormatInt(channelDraftFixtures[channel], 10)
-			at := "/api/" + tc.channel + "-broadcasts/" + id
-			elsewhere := "/api/" + tc.other + "-broadcasts/" + id
+			at := applink.At(paths.API, tc.channel+"-broadcasts", id).String()
+			elsewhere := applink.At(paths.API, tc.other+"-broadcasts", id).String()
 
-			for _, suffix := range []string{"/report", "/review", "/segment"} {
-				ok := send(t, env, readOnly, http.MethodGet, at+suffix, "", nil)
+			for _, suffix := range []string{"report", "review", "segment"} {
+				ok := send(t, env, readOnly, http.MethodGet, applink.At(at, suffix).String(), "", nil)
 				assert.Equal(t, http.StatusOK, ok.Code, suffix+": "+ok.Body.String())
-				missing := send(t, env, readOnly, http.MethodGet, elsewhere+suffix, "", nil)
+				missing := send(t, env, readOnly, http.MethodGet, applink.At(elsewhere, suffix).String(), "", nil)
 				assert.Equal(t, http.StatusNotFound, missing.Code, suffix+" through another Channel: "+missing.Body.String())
 			}
 
-			etag := send(t, env, bearer, http.MethodGet, at+"/segment", "", nil).Header().Get("ETag")
-			set := `{"segmentId":"` + segment + `"}`
-			assertPreconditions(t, env, bearer, http.MethodPut, at+"/segment", set, map[string]string{"Content-Type": jsonType}, `"999999"`)
-			denied := send(t, env, readOnly, http.MethodPut, at+"/segment", set, map[string]string{"Content-Type": jsonType, "If-Match": etag})
+			etag := send(t, env, bearer, http.MethodGet, applink.At(at, "segment").String(), "", nil).Header().Get("ETag")
+			set := testhelper.JSONOf(t, &externalapi.SetBroadcastSegmentInput{SegmentID: externalapi.EntityID(segment)})
+			assertPreconditions(t, env, bearer, http.MethodPut, applink.At(at, "segment").String(), set, map[string]string{"Content-Type": jsonType}, `"999999"`)
+			denied := send(t, env, readOnly, http.MethodPut, applink.At(at, "segment").String(), set, map[string]string{"Content-Type": jsonType, "If-Match": etag})
 			assert.Equal(t, http.StatusForbidden, denied.Code, denied.Body.String())
-			wrong := send(t, env, bearer, http.MethodPut, elsewhere+"/segment", set, map[string]string{"Content-Type": jsonType, "If-Match": etag})
+			wrong := send(t, env, bearer, http.MethodPut, applink.At(elsewhere, "segment").String(), set, map[string]string{"Content-Type": jsonType, "If-Match": etag})
 			assert.Equal(t, http.StatusNotFound, wrong.Code, wrong.Body.String())
 
-			put := send(t, env, bearer, http.MethodPut, at+"/segment", set, map[string]string{"Content-Type": jsonType, "If-Match": etag})
+			put := send(t, env, bearer, http.MethodPut, applink.At(at, "segment").String(), set, map[string]string{"Content-Type": jsonType, "If-Match": etag})
 			require.Equal(t, http.StatusOK, put.Code, put.Body.String())
 			chosen := bodyOf(t, put)
 			assert.NotNil(t, chosen["segment"])
 
-			assertPreconditions(t, env, bearer, http.MethodDelete, at+"/segment", "", nil, `"999999"`)
-			wrongDelete := send(t, env, bearer, http.MethodDelete, elsewhere+"/segment", "", map[string]string{"If-Match": put.Header().Get("ETag")})
+			assertPreconditions(t, env, bearer, http.MethodDelete, applink.At(at, "segment").String(), "", nil, `"999999"`)
+			wrongDelete := send(t, env, bearer, http.MethodDelete, applink.At(elsewhere, "segment").String(), "", map[string]string{"If-Match": put.Header().Get("ETag")})
 			assert.Equal(t, http.StatusNotFound, wrongDelete.Code, wrongDelete.Body.String())
-			deleted := send(t, env, bearer, http.MethodDelete, at+"/segment", "", map[string]string{"If-Match": put.Header().Get("ETag")})
+			deleted := send(t, env, bearer, http.MethodDelete, applink.At(at, "segment").String(), "", map[string]string{"If-Match": put.Header().Get("ETag")})
 			assert.Equal(t, http.StatusNoContent, deleted.Code, deleted.Body.String())
 		})
 	}

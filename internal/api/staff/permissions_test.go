@@ -1,7 +1,6 @@
 package staff_test
 
 import (
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -80,7 +79,7 @@ func TestStaffReconfirmationRefreshesOnlyTheCallingSessionAndRejectsReplay(t *te
 		return time.Time(me.TotpConfirmedAt.Value)
 	}
 	confirm := func(cookie *http.Cookie, code string) *httptest.ResponseRecorder {
-		body := strings.NewReader(fmt.Sprintf(`{"code":%q}`, code))
+		body := strings.NewReader(testhelper.JSONOf(t, &staffapi.StaffReconfirmTOTPInput{Code: code}))
 		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui-staff/session/totp-confirmations", body)
 		req.Header.Set("Content-Type", "application/json")
 		req.AddCookie(cookie)

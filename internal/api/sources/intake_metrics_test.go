@@ -12,6 +12,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/testhelper/metricstest"
 )
@@ -100,7 +101,7 @@ func TestAnOversizedEventSourceBodyIsCountedAsInvalid(t *testing.T) {
 	env := setup(t)
 	metricstest.StartMetrics(t)
 
-	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: `{"type":"track","pad":"` + strings.Repeat("a", 1<<20) + `"}`})
+	rec := deliver(t, env, delivery{path: segmentPath, key: segmentKey, body: testhelper.Document(t, map[string]any{"type": "track", "pad": strings.Repeat("a", 1<<20)})})
 	require.Equal(t, 413, rec.Code)
 
 	value := metricstest.ScrapeMetrics(t).Reader(t)
@@ -120,7 +121,7 @@ func TestAnUnfamiliarEventSourceUsesTheSharedMetricSeries(t *testing.T) {
 		})
 	require.NoError(t, err)
 	metricstest.StartMetrics(t)
-	path := "/sources/" + examplecdp.ID
+	path := paths.EventSourceDelivery.Link(examplecdp.ID).String()
 
 	deliverOK(t, env, delivery{path: path, key: issued.Key, body: `{"id":"fixture","operation":"track","visitor":"shared","name":"Visited"}`})
 	rec := deliver(t, env, delivery{path: path, key: issued.Key, body: `{"events":[1,2,3],"extra":"\u0000"}`})

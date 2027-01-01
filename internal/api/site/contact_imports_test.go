@@ -26,6 +26,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
@@ -547,7 +549,7 @@ func TestSiteContactImportsCreateReportLinkAnswersWithTheReportsAddress(t *testi
 	link, err := john.SiteContactImportsCreateReportLink(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.Equal(t, "/ui/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/contact-imports/"+testhelper.ID(fixtures.ContactImportAcmeDoneID)+"/report", path.Dir(link.URL))
+	assert.Equal(t, applink.At(paths.Site, "workspaces", testhelper.ID(fixtures.AcmeID), "contact-imports", testhelper.ID(fixtures.ContactImportAcmeDoneID), "report").String(), path.Dir(link.URL))
 }
 
 // The refused rows' report downloads as CSV of the original cells with a column saying why, and is gone

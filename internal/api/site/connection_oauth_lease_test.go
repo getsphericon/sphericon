@@ -203,7 +203,8 @@ type numberedGrants struct {
 	refreshed atomic.Value
 }
 
-func (g *numberedGrants) reply(_ *testing.T, req *http.Request) (*http.Response, error) {
+func (g *numberedGrants) reply(t *testing.T, req *http.Request) (*http.Response, error) {
+	t.Helper()
 	answer := `{"data":{"currentAppInstallation":{"accessScopes":[{"handle":"read_customers"}]}}}`
 	if req.URL.Path == "/admin/oauth/access_token" {
 		if err := req.ParseForm(); err != nil {
@@ -213,7 +214,10 @@ func (g *numberedGrants) reply(_ *testing.T, req *http.Request) (*http.Response,
 			g.refreshed.Store(token)
 		}
 		n := g.issued.Add(1)
-		answer = fmt.Sprintf(`{"access_token":"access-%d","refresh_token":"refresh-%d","expires_in":3600,"refresh_token_expires_in":7200,"scope":"read_customers"}`, n, n)
+		answer = testhelper.Document(t, map[string]any{
+			"access_token": fmt.Sprintf("access-%d", n), "refresh_token": fmt.Sprintf("refresh-%d", n),
+			"expires_in": 3600, "refresh_token_expires_in": 7200, "scope": "read_customers",
+		})
 	}
 	response := httptest.NewRecorder()
 	_, err := response.WriteString(answer)

@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -49,7 +50,7 @@ func TestAChangeByStaffIsDeliveredAsStaffWithoutTheirIdentity(t *testing.T) {
 		}
 	}))
 
-	res := serveRequest(t, listener, http.MethodPost, paths.Service+"/suspensions", nil)
+	res := serveRequest(t, listener, http.MethodPost, applink.At(paths.Service, "suspensions").String(), nil)
 	require.Equal(t, http.StatusOK, res.Code)
 	env.PerformEnqueuedJobs(t, jobs.WebhookEventArgs{})
 

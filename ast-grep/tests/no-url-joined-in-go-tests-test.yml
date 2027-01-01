@@ -1,0 +1,20 @@
+id: no-url-joined-in-go-tests
+valid:
+  - 'apilinks.ContactsGet(id).String()'
+  - 'applink.At(paths.API, "contacts", id, "tags").String()'
+  - 'send(t, "/api/contacts")'
+  - '"Hello, " + name'
+  - |
+    func cases() {
+      t.Run(mode+"/smtp", func(t *testing.T) {})
+    }
+invalid:
+  - '"/api/contacts/" + id'
+  - '"/api/contacts/" + id + "/tags"'
+  - 'env.AppURL + "/sign-in"'
+  - '"https://example.com/hook?token=" + token'
+  - 'fmt.Sprintf("/ui/workspaces/%d/tags", id)'
+  - |
+    func cases() {
+      t.Run(mode, func(t *testing.T) { get(t, "/api/contacts/"+id) })
+    }

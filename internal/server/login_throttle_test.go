@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/authattempt"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -37,7 +38,7 @@ func loginEnv(t *testing.T, ipLimit int) (*testhelper.TestEnv, *testhelper.Clock
 
 func login(t *testing.T, env *testhelper.TestEnv, user, password string) *httptest.ResponseRecorder {
 	t.Helper()
-	return postJSON(t, env, loginPath, fmt.Sprintf(`{"email":%q,"password":%q}`, user, password), nil)
+	return postJSON(t, env, loginPath, testhelper.JSONOf(t, &siteapi.SiteLoginInput{Email: user, Password: password}), nil)
 }
 
 func failLogins(t *testing.T, env *testhelper.TestEnv, user string, times int) {
@@ -156,7 +157,7 @@ func samChallenge(t *testing.T, env *testhelper.TestEnv) string {
 
 func secondStep(t *testing.T, env *testhelper.TestEnv, challenge, code string) *httptest.ResponseRecorder {
 	t.Helper()
-	return postJSON(t, env, "/ui/session/second-factor", fmt.Sprintf(`{"challenge":%q,"code":%q}`, challenge, code), nil)
+	return postJSON(t, env, "/ui/session/second-factor", testhelper.JSONOf(t, &siteapi.SiteLoginSecondFactorInput{Challenge: challenge, Code: code}), nil)
 }
 
 func TestWrongSecondStepCodesFeedTheLoginThrottle(t *testing.T) {
@@ -229,7 +230,7 @@ func TestSecondFactorPasswordChecksFeedTheLoginThrottle(t *testing.T) {
 	cookie := map[string]string{"Cookie": "JWT=" + env.SiteToken(t, fixtures.SecondFactorSamEmail, nil)}
 	regenerate := func(password string) int {
 		return postJSON(t, env, "/ui/me/second-factor/recovery-codes",
-			fmt.Sprintf(`{"currentPassword":%q,"code":%q}`, password, fixtures.SecondFactorSamRecoveryCode), cookie).Code
+			testhelper.JSONOf(t, &siteapi.SiteRecoveryCodesInput{CurrentPassword: siteapi.NewOptString(password), Code: fixtures.SecondFactorSamRecoveryCode}), cookie).Code
 	}
 	for i := range loginFailures {
 		require.Equal(t, http.StatusForbidden, regenerate("wrong-password"), "failure %d", i+1)
@@ -237,8 +238,8 @@ func TestSecondFactorPasswordChecksFeedTheLoginThrottle(t *testing.T) {
 
 	assert.Equal(t, http.StatusTooManyRequests, regenerate(fixtures.SecondFactorSamPassword))
 	for _, call := range []struct{ method, path, body string }{
-		{http.MethodDelete, "/ui/me/second-factor", fmt.Sprintf(`{"currentPassword":%q,"code":%q}`, fixtures.SecondFactorSamPassword, fixtures.SecondFactorSamRecoveryCode)},
-		{http.MethodPost, "/ui/me/second-factor/enrollment", fmt.Sprintf(`{"currentPassword":%q}`, fixtures.SecondFactorSamPassword)},
+		{http.MethodDelete, "/ui/me/second-factor", testhelper.JSONOf(t, &siteapi.SiteSecondFactorDisableInput{CurrentPassword: siteapi.NewOptString(fixtures.SecondFactorSamPassword), Code: fixtures.SecondFactorSamRecoveryCode})},
+		{http.MethodPost, "/ui/me/second-factor/enrollment", testhelper.JSONOf(t, &siteapi.SiteSecondFactorStartInput{CurrentPassword: siteapi.NewOptString(fixtures.SecondFactorSamPassword)})},
 	} {
 		req := httptest.NewRequestWithContext(t.Context(), call.method, call.path, strings.NewReader(call.body))
 		req.Header.Set("Content-Type", "application/json")

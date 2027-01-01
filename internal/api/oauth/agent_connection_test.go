@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 )
@@ -414,7 +415,7 @@ func TestTheOwnerIsMailedAboutANewAgentConnection(t *testing.T) {
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 	assert.Equal(t, "An agent was connected to your Sphericon account", mails[0].Subject)
 	assert.Contains(t, mails[0].Text, "Fixture Connector")
-	assert.Contains(t, mails[0].Text, "/workspaces/"+testhelper.ID(fixtures.AcmeID)+"/settings/ai-agents")
+	assert.Contains(t, mails[0].Text, pagelinks.WorkspacesWorkspaceIdSettingsAiAgents(testhelper.ID(fixtures.AcmeID)).String())
 	assert.NotContains(t, mails[0].Text, tok.AccessToken)
 }
 

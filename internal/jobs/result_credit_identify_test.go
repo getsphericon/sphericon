@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -41,7 +42,7 @@ func clicksOn(t *testing.T, env *testhelper.TestEnv, messageID int64, userAgent 
 	link, err := env.Tracker.ClickURL(env.Tracked(t, messageID), "https://dest.test/x")
 	require.NoError(t, err)
 	_, token, _ := strings.Cut(link, "/e/c/")
-	resp := follow(t, env, "/e/c/"+token, userAgent)
+	resp := follow(t, env, paths.ClickEndpoint.Link(token).String(), userAgent)
 	require.Equal(t, http.StatusFound, resp.Code)
 }
 

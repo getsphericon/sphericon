@@ -1,7 +1,7 @@
 package automations_test
 
 import (
-	"fmt"
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -9,20 +9,38 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
-func awaitedProductList(name string) string {
-	return fmt.Sprintf(`{"kind":"property","of":{"kind":"awaited","name":%q},"key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}}]}}}`, name)
+func awaitedProductList(t *testing.T, name string) string {
+	t.Helper()
+	sku := siteapi.ElementPropertyLeafInput{
+		Kind: siteapi.ElementPropertyLeafInputKindProperty, Key: siteapi.NewOptString("sku"),
+		Test: siteapi.PropertyTestInput{OneOf: siteapi.NewTextTestInputPropertyTestInputSum(siteapi.TextTestInput{
+			Kind: siteapi.TextTestInputKindText, Operator: siteapi.TextOperatorEq, Value: "Y",
+		})},
+	}
+	return awaitedProperty(t, name, "products", siteapi.NewListTestInputEventPropertyTestInputSum(siteapi.ListTestInput{
+		Kind: siteapi.ListTestInputKindList,
+		Filter: siteapi.ElementFilterInput{
+			Kind: siteapi.ElementFilterInputKindGroup, Combinator: siteapi.ConditionCombinatorAnd,
+			Entries: []siteapi.ElementFilterNodeInput{{OneOf: siteapi.NewElementPropertyLeafInputElementFilterNodeInputSum(sku)}},
+		},
+	}))
 }
 
 func TestAnAwaitedListTestRefusesAnIneligibleSourceAtItsEntry(t *testing.T) {
 	env := testhelper.Setup(t)
 	group := func(name string) string {
-		return `{"kind":"group","combinator":"or","not":true,"entries":[` + awaitedProductList(name) + `]}`
+		return testhelper.Document(t, conditiontree.Group{
+			Kind: conditiontree.KindGroup, Combinator: conditiontree.Or, Not: true,
+			Entries: []json.RawMessage{json.RawMessage(awaitedProductList(t, name))},
+		})
 	}
 	for _, tc := range []struct {
 		name  string

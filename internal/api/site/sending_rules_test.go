@@ -113,13 +113,6 @@ var (
 // is held by the hour it runs at (fixtures/sending_windows.yml). Its WhatsApp window is the same. A close at 00:00 is the day's end.
 var acmeWindow = windowOf("", weekOf("00:00", "00:00", everyDay...))
 
-// whatsAppOpenAllWeek is a WhatsApp window open all day, as an Audit entry holds it.
-const whatsAppOpenAllWeek = `{"channel": "whatsapp", "country": null, "hours": [
-	{"day": "monday", "startMinute": 0, "endMinute": 1440}, {"day": "tuesday", "startMinute": 0, "endMinute": 1440},
-	{"day": "wednesday", "startMinute": 0, "endMinute": 1440}, {"day": "thursday", "startMinute": 0, "endMinute": 1440},
-	{"day": "friday", "startMinute": 0, "endMinute": 1440}, {"day": "saturday", "startMinute": 0, "endMinute": 1440},
-	{"day": "sunday", "startMinute": 0, "endMinute": 1440}]}`
-
 func TestAWorkspaceCreatedNowHasTheDefaultCapAndWindows(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
@@ -180,7 +173,12 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 				{"day": "monday", "startMinute": 0, "endMinute": 1440}, {"day": "tuesday", "startMinute": 0, "endMinute": 1440},
 				{"day": "wednesday", "startMinute": 0, "endMinute": 1440}, {"day": "thursday", "startMinute": 0, "endMinute": 1440},
 				{"day": "friday", "startMinute": 0, "endMinute": 1440}, {"day": "saturday", "startMinute": 0, "endMinute": 1440},
-				{"day": "sunday", "startMinute": 0, "endMinute": 1440}]}, `+whatsAppOpenAllWeek+`],
+				{"day": "sunday", "startMinute": 0, "endMinute": 1440}]},
+			{"channel": "whatsapp", "country": null, "hours": [
+				{"day": "monday", "startMinute": 0, "endMinute": 1440}, {"day": "tuesday", "startMinute": 0, "endMinute": 1440},
+				{"day": "wednesday", "startMinute": 0, "endMinute": 1440}, {"day": "thursday", "startMinute": 0, "endMinute": 1440},
+				{"day": "friday", "startMinute": 0, "endMinute": 1440}, {"day": "saturday", "startMinute": 0, "endMinute": 1440},
+				{"day": "sunday", "startMinute": 0, "endMinute": 1440}]}],
 			"to": [
 				{"channel": "sms", "country": null, "hours": [
 					{"day": "monday", "startMinute": 480, "endMinute": 1200}, {"day": "tuesday", "startMinute": 480, "endMinute": 1200},
@@ -191,7 +189,11 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 					{"day": "monday", "startMinute": 540, "endMinute": 1080}, {"day": "tuesday", "startMinute": 540, "endMinute": 1080},
 					{"day": "wednesday", "startMinute": 540, "endMinute": 1080}, {"day": "thursday", "startMinute": 540, "endMinute": 1080},
 					{"day": "friday", "startMinute": 540, "endMinute": 1080}]},
-				`+whatsAppOpenAllWeek+`
+				{"channel": "whatsapp", "country": null, "hours": [
+					{"day": "monday", "startMinute": 0, "endMinute": 1440}, {"day": "tuesday", "startMinute": 0, "endMinute": 1440},
+					{"day": "wednesday", "startMinute": 0, "endMinute": 1440}, {"day": "thursday", "startMinute": 0, "endMinute": 1440},
+					{"day": "friday", "startMinute": 0, "endMinute": 1440}, {"day": "saturday", "startMinute": 0, "endMinute": 1440},
+					{"day": "sunday", "startMinute": 0, "endMinute": 1440}]}
 			]
 		}
 	}`, string(diff))

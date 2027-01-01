@@ -169,7 +169,10 @@ func TestAPersonalTokenNeverCarriesATokenOnlyScope(t *testing.T) {
 	for _, scope := range []externalapi.APITokenScope{externalapi.APITokenScopeTokensWrite, externalapi.APITokenScopeContactsErase, externalapi.APITokenScopeAuditRead} {
 		t.Run(string(scope), func(t *testing.T) {
 			env := testhelper.Setup(t)
-			body := `{"name":"script","currentPassword":"password","scopes":["contacts:read","` + string(scope) + `"]}`
+			body := testhelper.JSONOf(t, &siteapi.SiteCreatePersonalTokenInput{
+				Name: "script", CurrentPassword: siteapi.NewOptString("password"),
+				Scopes: []siteapi.PersonalScope{siteapi.PersonalScopeContactsRead, siteapi.PersonalScope(scope)},
+			})
 			owner := env.SiteActorVia(t, fixtures.OwnerJohnEmail, siteapi.WithRequestEditor(testhelper.RawBody(body)))
 			valid := &siteapi.SiteCreatePersonalTokenInput{
 				Name: "script", Scopes: []siteapi.PersonalScope{siteapi.PersonalScopeContactsRead}, CurrentPassword: siteapi.NewOptString(fixturePassword),

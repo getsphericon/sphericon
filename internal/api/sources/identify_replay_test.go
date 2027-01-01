@@ -139,9 +139,7 @@ func TestAnInputsLastDeliveryIsWrittenAtMostOnceAMinute(t *testing.T) {
 		return latest.UTC()
 	}
 	send := func(id string) {
-		deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: `{
-			"type":"identify","messageId":"` + id + `","userId":"user-1"
-		}`})
+		deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: testhelper.Document(t, map[string]any{"type": "identify", "messageId": id, "userId": "user-1"})})
 	}
 	send("first")
 	assert.Equal(t, intakeNow, lastDelivered())

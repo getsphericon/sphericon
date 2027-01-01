@@ -2,7 +2,6 @@ package external_test
 
 import (
 	"net/http"
-	"strconv"
 	"testing"
 	"uuid"
 
@@ -13,6 +12,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // The ids a Branch of these tests is written with: the Branch, its paths and a Step of one.
@@ -27,14 +27,14 @@ const (
 // vipCondition is a Branch path's Condition that tests the Tag "vip".
 const vipCondition = `{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}`
 
-// saveBranch creates an Automation whose root path holds the Branch written as doc, then a wait.
-func saveBranch(t *testing.T, c *externalapi.Client, doc string) (*externalapi.AutomationResource, error) {
+// saveBranch creates an Automation whose root path holds the Branch given, then a wait.
+func saveBranch(t *testing.T, c *externalapi.Client, branch externalapi.BranchStepInput) (*externalapi.AutomationResource, error) {
 	t.Helper()
 	// test writes: saving the branch step through /api is the operation under test: every caller asserts what the save keeps or the refusal it answers
 	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Branches", Trigger: testhelper.ExternalTrigger("signup"),
 		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(
-			testhelper.ExternalBranch(t, doc),
+			branch,
 			externalapi.WaitStepInput{Seconds: 60},
 		)),
 	}, externalapi.AutomationsCreateParams{}))
@@ -46,12 +46,17 @@ func TestExternalAutomationKeepsABranchesTree(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 
-	created, err := saveBranch(t, c, `{"id":"`+branchID+`","type":"branch","paths":[
-		{"id":"`+vipPathID+`","condition":`+vipCondition+`,"steps":[
-			{"id":"`+vipStepID+`","type":"apply_tag","tag":"thanked"},
-			{"id":"`+nestedID+`","type":"branch","paths":[{"condition":`+vipCondition+`,"steps":[]}],"otherwise":{"steps":[]}}
+	written := testhelper.ExternalBranch(t, `{"type":"branch","paths":[
+		{"condition":{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]},"steps":[
+			{"type":"apply_tag","tag":"thanked"},
+			{"type":"branch","paths":[{"condition":{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]},"steps":[]}],"otherwise":{"steps":[]}}
 		]}],
-		"otherwise":{"id":"`+otherwiseID+`","steps":[{"type":"wait","seconds":5}]}}`)
+		"otherwise":{"steps":[{"type":"wait","seconds":5}]}}`)
+	written.ID, written.Paths[0].ID, written.Otherwise.ID = stepID(branchID), stepID(vipPathID), stepID(otherwiseID)
+	written.Paths[0].Steps[0].OneOf.ApplyTagStepInput.ID = stepID(vipStepID)
+	written.Paths[0].Steps[1].OneOf.BranchStepInput.ID = stepID(nestedID)
+
+	created, err := saveBranch(t, c, written)
 	require.NoError(t, err)
 	got, err := c.AutomationsGet(t.Context(), externalapi.AutomationsGetParams{AutomationID: created.ID})
 	require.NoError(t, err)
@@ -94,10 +99,13 @@ func TestExternalAutomationRefusesABranchConditionOnAnUnknownCustomField(t *test
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 
-	_, err := saveBranch(t, c, `{"id":"`+branchID+`","type":"branch","paths":[
+	branch := testhelper.ExternalBranch(t, `{"type":"branch","paths":[
 		{"condition":{"kind":"group","combinator":"and","entries":[
 			{"kind":"customField","key":"no_such_field","test":{"kind":"presence","operator":"set"}}]},"steps":[]}],
 		"otherwise":{"steps":[]}}`)
+	branch.ID = stepID(branchID)
+
+	_, err := saveBranch(t, c, branch)
 
 	detail := refusedNaming(t, err, branchID, "branch")
 	assert.Contains(t, detail, "no_such_field")
@@ -108,9 +116,8 @@ func TestExternalAutomationRefusesABranchConditionOnAnUnknownCustomField(t *test
 func TestExternalAutomationBranchConditionTakesAnOrderTest(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
-	branchOn := func(leaf string) string {
-		return `{"id":"` + branchID + `","type":"branch","paths":[{"condition":{"kind":"group","combinator":"and","entries":[` + leaf +
-			`]},"steps":[]}],"otherwise":{"steps":[]}}`
+	branchOn := func(leaf string) externalapi.BranchStepInput {
+		return branchWith(t, testhelper.GroupOf(t, conditiontree.And, leaf))
 	}
 
 	_, repeat := saveBranch(t, c, branchOn(`{"kind":"order","test":{"measure":"count","operator":"atLeast","times":2}}`))
@@ -122,14 +129,32 @@ func TestExternalAutomationBranchConditionTakesAnOrderTest(t *testing.T) {
 	testhelper.ExternalRefusal(t, negative, http.StatusBadRequest)
 }
 
+// branchWith is the Branch branchID whose one path holds the Condition written as condition.
+func branchWith(t *testing.T, condition string) externalapi.BranchStepInput {
+	t.Helper()
+	return externalapi.BranchStepInput{
+		ID:   stepID(branchID),
+		Type: externalapi.BranchStepInputTypeBranch,
+		Paths: []externalapi.BranchPathInput{{
+			Condition: testhelper.ConditionInput[externalapi.BranchConditionInput](t, condition),
+		}},
+	}
+}
+
 // branchOnSender is a Branch whose one path's Condition counts the action's Events sent by the
 // Broadcast id (ADR 0153).
-func branchOnSender(selection string, id int64) string {
-	return `{"id":"` + branchID + `","type":"branch","paths":[
-		{"condition":{"kind":"group","combinator":"and","entries":[
-			{"kind":"event","selection":` + selection + `,"operator":"atLeast","times":1,"filter":{"kind":"group","combinator":"and","entries":[
-				{"kind":"sentBy","sender":"broadcast","id":"` + strconv.FormatInt(id, 10) + `"}]}}]},"steps":[]}],
-		"otherwise":{"steps":[]}}`
+func branchOnSender(t *testing.T, selection string, id int64) externalapi.BranchStepInput {
+	t.Helper()
+	var counted externalapi.EventCountSelectionInput
+	require.NoError(t, counted.UnmarshalJSON([]byte(selection)))
+	sentBy := testhelper.JSONOf(t, &externalapi.SentByLeafInput{
+		Kind: externalapi.SentByLeafInputKindSentBy, Sender: externalapi.MessageSenderBroadcast, ID: testhelper.EID[externalapi.EntityID](id),
+	})
+	leaf := testhelper.JSONOf(t, &externalapi.EventLeafInput{
+		Kind: externalapi.EventLeafInputKindEvent, Selection: counted, Operator: externalapi.EventCountOperatorAtLeast, Times: 1,
+		Filter: externalapi.NewOptEventFilterInput(testhelper.ConditionInput[externalapi.EventFilterInput](t, testhelper.GroupOf(t, conditiontree.And, sentBy))),
+	})
+	return branchWith(t, testhelper.GroupOf(t, conditiontree.And, leaf))
 }
 
 // A Branch path's event test takes a filter as a Segment's does (ADR 0153): one naming a Broadcast
@@ -140,9 +165,9 @@ func TestExternalAutomationBranchConditionNamesWhatSentAMessage(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 
-	_, known := saveBranch(t, c, branchOnSender(`{"kind":"system","action":"message.clicked","channels":["email"]}`, fixtures.BroadcastArchivedID))
-	_, unknown := saveBranch(t, c, branchOnSender(`{"kind":"system","action":"message.clicked","channels":["email"]}`, fixtures.BroadcastDunderNewsletterID))
-	_, notAMessage := saveBranch(t, c, branchOnSender(`{"kind":"customer","action":"order.completed"}`, fixtures.BroadcastArchivedID))
+	_, known := saveBranch(t, c, branchOnSender(t, `{"kind":"system","action":"message.clicked","channels":["email"]}`, fixtures.BroadcastArchivedID))
+	_, unknown := saveBranch(t, c, branchOnSender(t, `{"kind":"system","action":"message.clicked","channels":["email"]}`, fixtures.BroadcastDunderNewsletterID))
+	_, notAMessage := saveBranch(t, c, branchOnSender(t, `{"kind":"customer","action":"order.completed"}`, fixtures.BroadcastArchivedID))
 
 	require.NoError(t, known)
 	refused := testhelper.ExternalRefusal(t, unknown, http.StatusBadRequest)

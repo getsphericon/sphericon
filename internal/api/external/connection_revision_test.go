@@ -12,6 +12,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
@@ -26,7 +27,7 @@ func TestExternalConnectionEditsNameTheRevisionAndAreAudited(t *testing.T) {
 	c := env.ExternalScoped(t, scopes...)
 
 	id := smtpAccount(t, c, "smtp")
-	path := "/api/connections/" + string(id)
+	path := apilinks.ConnectionsGet(string(id)).String()
 	read := send(t, env, bearer, http.MethodGet, path, "", nil)
 	require.Equal(t, http.StatusOK, read.Code, read.Body.String())
 	stale := read.Header().Get("ETag")
@@ -57,7 +58,11 @@ func TestExternalConnectionEditsNameTheRevisionAndAreAudited(t *testing.T) {
 		lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action }))
 	renamed, err := json.Marshal(entries[1].Diff)
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"name":{"from":"`+name+`","to":"Renamed account"},"max_per_second":{"from":null,"to":5}}`, string(renamed))
+	wantRenamed := testhelper.Document(t, map[string]any{
+		"name":           map[string]any{"from": name, "to": "Renamed account"},
+		"max_per_second": map[string]any{"from": nil, "to": 5},
+	})
+	assert.JSONEq(t, wantRenamed, string(renamed))
 	replaced, err := json.Marshal(entries[2].Diff)
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"authorization_encrypted":"changed"}`, string(replaced))

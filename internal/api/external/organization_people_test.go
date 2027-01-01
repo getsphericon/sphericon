@@ -3,7 +3,6 @@ package external_test
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 	"net/url"
 	"path"
@@ -29,6 +28,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/teammembers"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
@@ -270,7 +271,7 @@ func TestATokenNeitherGivesNorTakesTheOwnerRole(t *testing.T) {
 func patchRole(t *testing.T, env *testhelper.TestEnv, bearer string, workspaceID, membershipID int64, body string) int {
 	t.Helper()
 	req, err := http.NewRequestWithContext(t.Context(), http.MethodPatch,
-		fmt.Sprintf("/api/organizations/%d/workspaces/%d/memberships/%d", fixtures.HarborOrganizationID, workspaceID, membershipID), strings.NewReader(body))
+		applink.At(paths.API, "organizations", testhelper.ID(fixtures.HarborOrganizationID), "workspaces", testhelper.ID(workspaceID), "memberships", testhelper.ID(membershipID)).String(), strings.NewReader(body))
 	require.NoError(t, err)
 	req.Header.Set("Authorization", "Bearer "+bearer)
 	req.Header.Set("Content-Type", "application/merge-patch+json")

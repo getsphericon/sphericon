@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
@@ -48,13 +49,22 @@ func TestWhatsAppTestSendBuildsTheTemplateRequest(t *testing.T) {
 	require.NoError(t, err)
 	sent := env.marketingSends()
 	paths := lo.Map(sent, func(s marketingSend, _ int) string { return s.path })
-	require.Equal(t, []string{"/" + firstWhatsAppNumber + "/marketing_messages"}, paths)
-	assert.JSONEq(t, `{"messaging_product":"whatsapp","recipient_type":"individual","to":"`+whatsAppRecipient+`","type":"template","template":{
-		"name":"spring_sale","language":{"code":"en_US"},"components":[
-			{"type":"header","parameters":[{"type":"image","image":{"link":"https://cdn.example.com/Alex.png"}}]},
-			{"type":"body","parameters":[{"type":"text","text":"Alex"},{"type":"text","text":"20%"}]},
-			{"type":"button","sub_type":"url","index":"1","parameters":[{"type":"text","text":"spring"}]}
-		]}}`, sent[0].body)
+	require.Equal(t, []string{applink.At("/", firstWhatsAppNumber, "marketing_messages").String()}, paths)
+	parameters := func(kind, member string, value any) []any {
+		return []any{map[string]any{"type": kind, member: value}}
+	}
+	want := testhelper.Document(t, map[string]any{
+		"messaging_product": "whatsapp", "recipient_type": "individual", "to": whatsAppRecipient, "type": "template",
+		"template": map[string]any{
+			"name": "spring_sale", "language": map[string]any{"code": "en_US"},
+			"components": []any{
+				map[string]any{"type": "header", "parameters": parameters("image", "image", map[string]any{"link": "https://cdn.example.com/Alex.png"})},
+				map[string]any{"type": "body", "parameters": append(parameters("text", "text", "Alex"), parameters("text", "text", "20%")...)},
+				map[string]any{"type": "button", "sub_type": "url", "index": "1", "parameters": parameters("text", "text", "spring")},
+			},
+		},
+	})
+	assert.JSONEq(t, want, sent[0].body)
 }
 
 // marketingSend is one request the fake Graph API took on the marketing messages endpoint: the

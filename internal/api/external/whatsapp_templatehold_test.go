@@ -2,7 +2,6 @@ package external_test
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"testing"
 	"time"
@@ -476,7 +475,7 @@ func TestAReplacementMetaDoesNotOfferIsRefused(t *testing.T) {
 
 // pausedLater is a failed status Meta reports of a message it had taken, for its paused template.
 func pausedLater(id string) string {
-	return statusWebhook(id, "failed", fmt.Sprintf(`,"errors":[{"code":%d,"title":"paused"}]`, metaTemplatePaused))
+	return statusWebhook(id, "failed", metaError(metaTemplatePaused, "paused"))
 }
 
 func TestAPausedTemplateReportedByAStatusHoldsABroadcast(t *testing.T) {

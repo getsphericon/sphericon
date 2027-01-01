@@ -41,6 +41,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/connectioncallback"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
@@ -68,7 +69,7 @@ type storeRow struct {
 
 // callbackOf is where the fixtures have the store of the account post to.
 func callbackOf(account int64) string {
-	return "https://app.example.com/hooks/connections/omik_test_connection" + testhelper.ID(account)
+	return paths.ConnectionHookEndpoint.Link("omik_test_connection" + testhelper.ID(account)).On(origin.HTTPS("app.example.com"))
 }
 
 func storefront(account int64, shop, callback string) storeRow {
@@ -157,8 +158,13 @@ func (s *liveStore) reply(t *testing.T, req *http.Request) (*http.Response, erro
 		// The reconciliation reads every subscribed store of the Instance.
 		assert.Contains(t, operation.Variables["filter"], "updated_at:>='")
 		assert.Contains(t, operation.Variables["filter"], "updated_at:<'")
-		listed := lo.Ternary(req.URL.Host == s.shop, strings.Join(s.changed, ","), "")
-		_, err := response.WriteString(`{"data":{"orders":{"nodes":[` + listed + `],"pageInfo":{"hasNextPage":false}}}}`)
+		listed := []json.RawMessage{}
+		if req.URL.Host == s.shop {
+			listed = lo.Map(s.changed, func(order string, _ int) json.RawMessage { return json.RawMessage(order) })
+		}
+		_, err := response.WriteString(testhelper.Document(t, map[string]any{"data": map[string]any{
+			"orders": map[string]any{"nodes": listed, "pageInfo": map[string]any{"hasNextPage": false}},
+		}}))
 		return response.Result(), err
 	}
 	handled, err := s.webhooks.Reply(response, operation.Query, operation.Variables)
@@ -200,9 +206,10 @@ func (s *liveStore) path(t *testing.T) string {
 }
 
 // listed is a paid order as the store lists it among the changed ones.
-func (s *liveStore) listed(id, total, email string) string {
+func (s *liveStore) listed(t *testing.T, id, total, email string) string {
+	t.Helper()
 	at := s.soldAt.UTC().Format(time.RFC3339)
-	return shopifyOrderNode(id, at, at, email, total)
+	return shopifyOrderNode(t, id, at, at, email, total)
 }
 
 // sells has the store sell the order in the currency and tell of it, which leaves a delivery to process. Another
@@ -214,7 +221,7 @@ func (s *liveStore) sells(t *testing.T, id, total, currency, email string) {
 	at, updatedAt := s.soldAt.UTC().Format(time.RFC3339), s.soldAt.UTC().Add(amount).Format(time.RFC3339)
 	s.orders.mu.Lock()
 	s.orders.nodes = lo.Assign(s.orders.nodes, map[string]string{
-		"gid://shopify/Order/" + id: strings.ReplaceAll(shopifyOrderNode(id, at, updatedAt, email, total), "USD", currency),
+		"gid://shopify/Order/" + id: strings.ReplaceAll(shopifyOrderNode(t, id, at, updatedAt, email, total), "USD", currency),
 	})
 	s.orders.mu.Unlock()
 	request := integrationstest.ShopifyPaidOrder(t.Context(), s.path(t), shopifyFixtureSecret, s.shop, id, updatedAt)
@@ -509,10 +516,10 @@ func TestAStoresPurchaseIsOneOrder(t *testing.T) {
 func reconciledPurchase(t *testing.T, s *liveStore) {
 	t.Helper()
 	s.applied(t, "42")
-	first := s.listed("42", "19.00", fixtures.ContactStorefrontDanEmail)
+	first := s.listed(t, "42", "19.00", fixtures.ContactStorefrontDanEmail)
 	s.clock.Advance(time.Hour + time.Minute)
 	s.soldAt = s.clock.Now()
-	s.changed = []string{first, s.listed("44", "8.00", fixtures.ContactStorefrontDanEmail)}
+	s.changed = []string{first, s.listed(t, "44", "8.00", fixtures.ContactStorefrontDanEmail)}
 	s.clock.Advance(5 * time.Minute)
 	s.env.ReconcileStreams(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{}, jobs.EvaluateTriggerArgs{})
 	s.sells(t, "44", "8.00", "USD", fixtures.ContactStorefrontDanEmail)

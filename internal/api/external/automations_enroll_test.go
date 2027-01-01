@@ -15,18 +15,22 @@ import (
 
 const enrollStepID = "7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c11"
 
-// saveEnroll creates an Automation whose root path holds an Enroll step into the Automation.
-func saveEnroll(t *testing.T, c *externalapi.Client, target int64) (*externalapi.AutomationResource, error) {
-	t.Helper()
-	step := externalapi.EnrollStepInput{
-		ID:           externalapi.NewOptStepID(externalapi.StepID(uuid.MustParse(enrollStepID))),
+// enrollStep is the Enroll step into the Automation target.
+func enrollStep(target int64) externalapi.EnrollStepInput {
+	return externalapi.EnrollStepInput{
+		ID:           stepID(enrollStepID),
 		Type:         externalapi.EnrollStepInputTypeEnroll,
 		AutomationID: testhelper.EID[externalapi.EntityID](target),
 	}
+}
+
+// saveEnroll creates an Automation whose root path holds an Enroll step into the Automation.
+func saveEnroll(t *testing.T, c *externalapi.Client, target int64) (*externalapi.AutomationResource, error) {
+	t.Helper()
 	// test writes: saving the Enroll step through /api is the operation under test: each caller asserts what the save keeps or the refusal it answers
 	return testhelper.ResponseOf(c.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
 		Name: "Hands the Contact on", Trigger: testhelper.ExternalTrigger("signup"),
-		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(step)),
+		Steps: externalapi.NewOptAutomationPathInput(testhelper.ExternalPath(enrollStep(target))),
 	}, externalapi.AutomationsCreateParams{}))
 }
 
@@ -44,7 +48,8 @@ func TestExternalAutomationKeepsAnEnrollStep(t *testing.T) {
 	require.NoError(t, err)
 	steps := got.Response.Draft.Value.Steps.Steps
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.EnrollStepAutomationStepSum}, stepTypes(steps))
-	written := `{"id":"` + enrollStepID + `","type":"enroll","automationId":"` + string(testhelper.EID[externalapi.EntityID](target)) + `"}`
+	sent := enrollStep(target)
+	written := testhelper.JSONOf(t, &sent)
 	kept := testhelper.JSONOf(t, &steps[0].OneOf.EnrollStep)
 	assert.JSONEq(t, written, kept)
 }
@@ -89,10 +94,9 @@ func TestExternalAutomationKeepsASetFieldAndANotifyStep(t *testing.T) {
 	require.Equal(t, []externalapi.AutomationStepSumType{externalapi.SetFieldStepAutomationStepSum, externalapi.NotifyStepAutomationStepSum}, stepTypes(steps))
 	setFieldKept := testhelper.JSONOf(t, &steps[0].OneOf.SetFieldStep)
 	notifyKept := testhelper.JSONOf(t, &steps[1].OneOf.NotifyStep)
-	assert.JSONEq(t, `{"id":"`+setFieldStepID+`","type":"set_field","field":"plan","value":{"kind":"property","subject":{"kind":"trigger"},"key":"plan"}}`,
-		setFieldKept)
-	assert.JSONEq(t, `{"id":"`+notifyStepID+`","type":"notify","membershipIds":["`+string(testhelper.EID[externalapi.EntityID](fixtures.AcmeOwnerMembershipID))+`"],"text":"A lead asked for a demo"}`,
-		notifyKept)
+	wantSetField, wantNotify := testhelper.JSONOf(t, &setField), testhelper.JSONOf(t, &notify)
+	assert.JSONEq(t, wantSetField, setFieldKept)
+	assert.JSONEq(t, wantNotify, notifyKept)
 }
 
 // A Set field step copying a property of an HTTP step's response round-trips through /api with its
@@ -127,7 +131,9 @@ func TestExternalAutomationKeepsASetFieldStepOfAnHTTPResponse(t *testing.T) {
 	_, refused := testhelper.ResponseOf(c.AutomationsCreate(t.Context(), body(setField("shop"), call), externalapi.AutomationsCreateParams{}))
 
 	kept := testhelper.JSONOf(t, &got.Response.Draft.Value.Steps.Steps[1].OneOf.SetFieldStep)
-	assert.JSONEq(t, `{"id":"`+setFieldStepID+`","type":"set_field","field":"plan","value":{"kind":"property","subject":{"kind":"http","name":"shop"},"key":"coupon"}}`, kept)
+	sent := setField("shop")
+	want := testhelper.JSONOf(t, &sent)
+	assert.JSONEq(t, want, kept)
 	testhelper.ExternalRefusal(t, refused, http.StatusBadRequest)
 }
 
@@ -166,7 +172,8 @@ func TestExternalAutomationKeepsASetFieldStepsAwaitedSubjectAndRefusesOneNamingN
 
 	steps := got.Response.Draft.Value.Steps.Steps
 	setFieldKept := testhelper.JSONOf(t, &steps[1].OneOf.SetFieldStep)
-	assert.JSONEq(t, `{"id":"`+setFieldStepID+`","type":"set_field","field":"plan","value":{"kind":"property","subject":{"kind":"awaited","name":"purchase"},"key":"product"}}`,
-		setFieldKept)
+	sent := setField("purchase")
+	want := testhelper.JSONOf(t, &sent)
+	assert.JSONEq(t, want, setFieldKept)
 	testhelper.ExternalRefusal(t, refused, http.StatusBadRequest)
 }

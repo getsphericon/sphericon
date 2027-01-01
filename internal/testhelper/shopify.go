@@ -4,7 +4,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
-	"fmt"
+	"encoding/json"
 	"net/http/httptest"
 	"net/url"
 	"slices"
@@ -46,27 +46,30 @@ type ShopifyWebhooks struct {
 func (w *ShopifyWebhooks) Reply(response *httptest.ResponseRecorder, query string, variables map[string]any) (bool, error) {
 	const prefix = "gid://shopify/WebhookSubscription/"
 	input, _ := variables["subscription"].(map[string]any)
+	answer := func(field string, value any) error {
+		return json.NewEncoder(response).Encode(map[string]any{"data": map[string]any{field: value}})
+	}
 	var err error
 	switch {
 	case strings.Contains(query, "webhookSubscriptionCreate"):
 		topic, _ := variables["topic"].(string)
 		w.URI, _ = input["uri"].(string)
 		w.topics = append(w.topics, topic)
-		_, err = fmt.Fprintf(response, `{"data":{"webhookSubscriptionCreate":{"webhookSubscription":{"id":%q}}}}`, prefix+topic)
+		err = answer("webhookSubscriptionCreate", map[string]any{"webhookSubscription": map[string]any{"id": prefix + topic}})
 	case strings.Contains(query, "webhookSubscriptionUpdate"):
-		_, err = fmt.Fprintf(response, `{"data":{"webhookSubscriptionUpdate":{"webhookSubscription":{"id":%q}}}}`, variables["id"])
+		err = answer("webhookSubscriptionUpdate", map[string]any{"webhookSubscription": map[string]any{"id": variables["id"]}})
 	case strings.Contains(query, "webhookSubscriptionDelete"):
 		id, _ := variables["id"].(string)
 		w.topics = slices.DeleteFunc(w.topics, func(topic string) bool { return prefix+topic == id })
 		if len(w.topics) == 0 {
 			w.URI = ""
 		}
-		_, err = fmt.Fprintf(response, `{"data":{"webhookSubscriptionDelete":{"deletedWebhookSubscriptionId":%q}}}`, id)
+		err = answer("webhookSubscriptionDelete", map[string]any{"deletedWebhookSubscriptionId": id})
 	case strings.Contains(query, "webhookSubscriptions("):
-		nodes := lo.Map(w.topics, func(topic string, _ int) string {
-			return fmt.Sprintf(`{"id":%q,"uri":%q,"topic":%q}`, prefix+topic, w.URI, topic)
+		nodes := lo.Map(w.topics, func(topic string, _ int) map[string]any {
+			return map[string]any{"id": prefix + topic, "uri": w.URI, "topic": topic}
 		})
-		_, err = fmt.Fprintf(response, `{"data":{"webhookSubscriptions":{"nodes":[%s],"pageInfo":{"hasNextPage":false}}}}`, strings.Join(nodes, ","))
+		err = answer("webhookSubscriptions", map[string]any{"nodes": nodes, "pageInfo": map[string]any{"hasNextPage": false}})
 	default:
 		return false, nil
 	}

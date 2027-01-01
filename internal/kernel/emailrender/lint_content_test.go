@@ -1,6 +1,8 @@
 package emailrender_test
 
 import (
+	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"testing"
@@ -61,10 +63,12 @@ func TestLintWarnsOnALinkThroughAURLShortener(t *testing.T) {
 		"shorturl.at", "tiny.cc", "rb.gy", "Bit.Ly",
 	} {
 		t.Run(host, func(t *testing.T) {
-			report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: `<p><a href="https://` + host + `/x">Go</a></p>`})
+			link := (&url.URL{Scheme: "https", Host: host, Path: "/x"}).String()
+
+			report := emailrender.Lint(emailrender.Message{Subject: "Hi", Body: fmt.Sprintf(`<p><a href="%s">Go</a></p>`, link)})
 
 			require.NoError(t, report.Error)
-			assert.Equal(t, []string{`<a href="https://` + host + `/x">`}, elements(report, emailrender.CodeURLShortener))
+			assert.Equal(t, []string{fmt.Sprintf(`<a href="%s">`, link)}, elements(report, emailrender.CodeURLShortener))
 		})
 	}
 }

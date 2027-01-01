@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
@@ -123,7 +124,7 @@ func TestSigninAnInvitationForAnotherAddressIsRefusedAndCreatesNothing(t *testin
 	require.Equal(t, http.StatusFound, resp.StatusCode)
 	u, err := url.Parse(resp.Header.Get("Location"))
 	require.NoError(t, err)
-	assert.Equal(t, "/invitations/"+token, u.Path, "the person lands back on the Invitation")
+	assert.Equal(t, pagelinks.InvitationsToken(token).String(), u.Path, "the person lands back on the Invitation")
 	assert.Equal(t, string(signinreason.InvitationEmailMismatch), u.Query().Get("error"))
 	status := meStatus(t, b)
 	assert.NotEqual(t, http.StatusOK, status, "no session")

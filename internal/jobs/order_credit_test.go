@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -46,7 +47,7 @@ func TestAnOrderAfterAClickOnABroadcastEmailNamesTheClickedEmail(t *testing.T) {
 	link, err := env.Tracker.ClickURL(env.Tracked(t, fixtures.OutboundMessageTrackingSampleID), "https://dest.test/x")
 	require.NoError(t, err)
 	_, token, _ := strings.Cut(link, "/e/c/")
-	resp := follow(t, env, "/e/c/"+token, browserUA)
+	resp := follow(t, env, paths.ClickEndpoint.Link(token).String(), browserUA)
 	require.Equal(t, http.StatusFound, resp.Code)
 
 	o := orderAfterClick(t, env, fixtures.AcmeID, fixtures.ContactAliceID)
@@ -63,9 +64,9 @@ func TestAnOrderAfterAClickOnABroadcastEmailNamesTheClickedEmail(t *testing.T) {
 func TestAnOrderAfterAClickOnAnSMSShortLinkNamesTheClickedText(t *testing.T) {
 	env := testhelper.Setup(t)
 	id := int64(fixtures.BroadcastLumenSmsFreshID)
-	paths := shortPathsOf(trackedLinksOf(t, env, outboundmessage.BroadcastID(id)))
-	require.NotEmpty(t, paths)
-	resp := follow(t, env, paths[0], browserUA)
+	short := shortPathsOf(trackedLinksOf(t, env, outboundmessage.BroadcastID(id)))
+	require.NotEmpty(t, short)
+	resp := follow(t, env, short[0], browserUA)
 	require.Equal(t, http.StatusFound, resp.Code)
 	text, err := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.BroadcastID(id)).Only(t.Context())
 	require.NoError(t, err)

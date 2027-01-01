@@ -14,6 +14,9 @@ import (
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -66,7 +69,7 @@ func TestOnsiteFormHoldsTheSegmentVersionItPinnedAtPublish(t *testing.T) {
 		require.NotEmpty(t, version)
 		payload, err := json.Marshal(map[string]any{"key": fixtures.AcmeCollectKey, "visitorId": device, "versions": []string{version}})
 		require.NoError(t, err)
-		request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/audience-grants", bytes.NewReader(payload))
+		request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, applink.At(paths.Forms, "audience-grants").On(origin.Origin(env.AppURL)), bytes.NewReader(payload))
 		request.Header.Set("Content-Type", "application/json")
 		response := env.Serve(request)
 		require.Equal(t, http.StatusOK, response.Code)

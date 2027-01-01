@@ -28,8 +28,8 @@ func TestSiteTemplatesSaveADocumentWithItsStylePreviewTextAndBody(t *testing.T) 
 	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	workspaceID := acme()
-	doc := `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
-		`{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/?ref={{ email }}"}}]`
+	doc := `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},
+		{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/?ref={{ email }}"}}]`
 
 	res, err := c.SiteTemplatesCreate(ctx, &siteapi.SiteCreateTemplateInput{
 		Purpose:     siteapi.TemplatePurposeMarketing,
@@ -151,7 +151,7 @@ func TestSiteTemplatesRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 		{"a color outside the nine", `[{"type":"paragraph","props":{"textColor":"teal"}}]`, "doc[0].props.textColor"},
 		{"a javascript: link", `[{"type":"paragraph","content":[{"type":"link","href":"javascript:alert(1)","content":[]}]}]`, "doc[0].content[0].href"},
 		{"an invalid variable name", `[{"type":"paragraph","content":[{"type":"variable","props":{"name":"first name"}}]}]`, "doc[0].content[0].props.name"},
-		{"too deep a nesting", deepDocument(40), "doc"},
+		{"too deep a nesting", deepDocument(t, 40), "doc"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := c.SiteTemplatesUpdate(ctx, &siteapi.SiteUpdateTemplateInput{Doc: testhelper.SiteBlocks(t, tc.doc)}, params)
@@ -182,12 +182,13 @@ func TestSiteTemplatesRefuseAnInvalidDocumentWithEveryReason(t *testing.T) {
 }
 
 // deepDocument is a document whose blocks nest depth deep.
-func deepDocument(depth int) string {
-	doc := `{"type":"paragraph"}`
+func deepDocument(t *testing.T, depth int) string {
+	t.Helper()
+	block := map[string]any{"type": "paragraph"}
 	for range depth {
-		doc = `{"type":"paragraph","children":[` + doc + `]}`
+		block = map[string]any{"type": "paragraph", "children": []any{block}}
 	}
-	return "[" + doc + "]"
+	return testhelper.Document(t, []any{block})
 }
 
 // A new Template as the frontend's blank form sends it: a blank subject and no document. It has no

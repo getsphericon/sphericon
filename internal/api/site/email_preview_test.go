@@ -27,8 +27,8 @@ func listTemplates(ctx context.Context, t *testing.T, c *siteapi.Client, workspa
 func TestSiteEmailPreviewRendersTheContentInItsStyleWithSampleData(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	doc := `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},` +
-		`{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/?ref={{ email }}"}}]`
+	doc := `[{"type":"heading","props":{"level":2},"content":[{"type":"text","text":"Hello ","styles":{}},{"type":"variable","props":{"name":"first_name"}}]},
+		{"type":"button","props":{"text":"Shop the sale","url":"https://shop.example/?ref={{ email }}"}}]`
 
 	brandAccent := env.Unscoped.BrandKit.GetX(ctx, fixtures.BrandKitInitechID).AccentColor
 

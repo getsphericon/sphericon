@@ -1,6 +1,7 @@
 package whatsapp_test
 
 import (
+	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -50,21 +51,21 @@ func TestSendTemplate(t *testing.T) {
 func TestSendTemplateComponents(t *testing.T) {
 	cases := map[string]struct {
 		message    whatsapp.TemplateMessage
-		components string
+		components json.RawMessage
 	}{
 		"text header and positional body": {
 			whatsapp.TemplateMessage{HeaderText: &whatsapp.Parameter{Text: "Pablo"}, Body: []whatsapp.Parameter{{Text: "SUMMER20"}}},
-			`,"components":[{"type":"header","parameters":[{"type":"text","text":"Pablo"}]},{"type":"body","parameters":[{"type":"text","text":"SUMMER20"}]}]`,
+			json.RawMessage(`[{"type":"header","parameters":[{"type":"text","text":"Pablo"}]},{"type":"body","parameters":[{"type":"text","text":"SUMMER20"}]}]`),
 		},
 		"video header": {
 			whatsapp.TemplateMessage{HeaderMedia: &whatsapp.Media{Kind: whatsapp.MediaVideo, Link: "https://example.com/a.mp4"}},
-			`,"components":[{"type":"header","parameters":[{"type":"video","video":{"link":"https://example.com/a.mp4"}}]}]`,
+			json.RawMessage(`[{"type":"header","parameters":[{"type":"video","video":{"link":"https://example.com/a.mp4"}}]}]`),
 		},
 		"document header": {
 			whatsapp.TemplateMessage{HeaderMedia: &whatsapp.Media{Kind: whatsapp.MediaDocument, Link: "https://example.com/a.pdf"}},
-			`,"components":[{"type":"header","parameters":[{"type":"document","document":{"link":"https://example.com/a.pdf"}}]}]`,
+			json.RawMessage(`[{"type":"header","parameters":[{"type":"document","document":{"link":"https://example.com/a.pdf"}}]}]`),
 		},
-		"no variables": {whatsapp.TemplateMessage{}, ``},
+		"no variables": {whatsapp.TemplateMessage{}, nil},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -74,8 +75,23 @@ func TestSendTemplateComponents(t *testing.T) {
 			_, err := api.SendTemplate(t.Context(), "token-1", "1", c.message)
 
 			require.NoError(t, err)
-			assert.JSONEq(t, `{"messaging_product":"whatsapp","recipient_type":"individual","to":"+16505551234","type":"template",
-			  "template":{"name":"hello","language":{"code":"en"}`+c.components+`}}`, (*received)[0].Body)
+			type language struct {
+				Code string `json:"code"`
+			}
+			type template struct {
+				Name       string          `json:"name"`
+				Language   language        `json:"language"`
+				Components json.RawMessage `json:"components,omitempty"`
+			}
+			want, err := json.Marshal(struct {
+				MessagingProduct string   `json:"messaging_product"`
+				RecipientType    string   `json:"recipient_type"`
+				To               string   `json:"to"`
+				Type             string   `json:"type"`
+				Template         template `json:"template"`
+			}{"whatsapp", "individual", "+16505551234", "template", template{"hello", language{"en"}, c.components}})
+			require.NoError(t, err)
+			assert.JSONEq(t, string(want), (*received)[0].Body)
 		})
 	}
 }

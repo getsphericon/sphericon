@@ -3,8 +3,8 @@ package rules_test
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strconv"
-	"strings"
 	"testing"
 	"time"
 
@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -208,16 +209,17 @@ func TestCreateAcceptsTheCapExactlyAndUpdateEnforcesIt(t *testing.T) {
 }
 
 // conditionOf is an `and` group of n tag leaves: n+1 nodes counting the group.
-func conditionOf(n int) string {
+func conditionOf(t *testing.T, n int) string {
+	t.Helper()
 	leaf := `{"kind":"tag","name":"vip","operator":"has"}`
-	return `{"kind":"group","combinator":"and","entries":[` + strings.TrimSuffix(strings.Repeat(leaf+",", n), ",") + `]}`
+	return testhelper.GroupOf(t, conditiontree.And, slices.Repeat([]string{leaf}, n)...)
 }
 
 func TestARuleRefusesAConditionLargerThanTheCap(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
-	big := conditionOf(condition.MaxNodes)
+	big := conditionOf(t, condition.MaxNodes)
 
 	// test writes: the Create under test: it refuses a Condition larger than the cap
 	_, err := m.Create(ctx, acme(env), rules.CreateInput{Name: "big", TriggerEvents: testhelper.RuleMatchers("x"), Condition: new(testhelper.RuleCondition(t, big))})
@@ -227,7 +229,7 @@ func TestARuleRefusesAConditionLargerThanTheCap(t *testing.T) {
 	_, err = m.Update(ctx, acme(env), fixtures.RuleInactiveID, rules.UpdateInput{Revision: new(testhelper.RuleRevisionIn(ctx, t, acme(env), fixtures.RuleInactiveID)), Condition: new(testhelper.RuleCondition(t, big))})
 	require.ErrorIs(t, err, rules.ErrInvalid)
 
-	fits := conditionOf(condition.MaxNodes - 1)
+	fits := conditionOf(t, condition.MaxNodes-1)
 	// test writes: the Create under test: it accepts a Condition within the cap
 	_, err = m.Create(ctx, acme(env), rules.CreateInput{Name: "fits", TriggerEvents: testhelper.RuleMatchers("x"), Condition: new(testhelper.RuleCondition(t, fits))})
 	require.NoError(t, err)

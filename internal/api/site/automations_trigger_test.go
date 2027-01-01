@@ -5,7 +5,6 @@ import (
 	"maps"
 	"net/http"
 	"slices"
-	"strings"
 	"testing"
 
 	"github.com/brianvoe/gofakeit/v7"
@@ -17,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
@@ -58,7 +58,13 @@ func TestSiteAutomationsCreateKeepsTheFilterOfTheTrigger(t *testing.T) {
 
 	require.NoError(t, err)
 	trigger := testhelper.JSONOf(t, &created.Draft.Value.Trigger)
-	assert.JSONEq(t, `{"kind":"event","selection":{"kind":"customer","action":"order.completed"},"filter":`+eventFilterOfEveryTest+`,"entryPolicy":"once","cooldownHours":1,"enrollmentKey":""}`, trigger)
+	// The Trigger as sent, with what the server fills in.
+	stored := form.Trigger.OneOf.EventTriggerInput
+	stored.EntryPolicy = siteapi.NewOptEntryPolicy(siteapi.EntryPolicyOnce)
+	stored.CooldownHours = siteapi.NewOptEntryCooldownHours(1)
+	stored.EnrollmentKey = siteapi.NewOptString("")
+	want := testhelper.JSONOf(t, &stored)
+	assert.JSONEq(t, want, trigger)
 }
 
 // A Trigger replaces its filter with it: one written without a filter has none.
@@ -104,18 +110,16 @@ func TestSiteTriggerFilterRefusesWhatAFilterDoesNotHoldByItsPath(t *testing.T) {
 }
 
 // triggerWhere is a Trigger on the Event action whose property key is value.
-func triggerWhere(t *testing.T, action, key, value string) siteapi.AutomationTriggerInput {
-	t.Helper()
-	return testhelper.SiteTrigger(action, testhelper.ConditionInput[siteapi.EventFilterInput](t,
-		`{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"`+key+`","test":{"kind":"text","operator":"eq","value":"`+value+`"}}]}`))
+func triggerWhere(action, key, value string) siteapi.AutomationTriggerInput {
+	return testhelper.SiteTrigger(action, propertyIs(key, value))
 }
 
 // A filter that names a definition names one of the catalogue: a Tag of contact.untagged or a Custom
 // field of contact.field_changed.
 func TestSiteAutomationsCreateWithAFilterOnAKnownDefinition(t *testing.T) {
 	for name, trigger := range map[string]siteapi.AutomationTriggerInput{
-		"tag":          triggerWhere(t, systemevent.ContactUntagged, "tag", "vip"),
-		"custom field": triggerWhere(t, systemevent.ContactFieldChanged, "customFieldKey", "plan"),
+		"tag":          triggerWhere(systemevent.ContactUntagged, "tag", "vip"),
+		"custom field": triggerWhere(systemevent.ContactFieldChanged, "customFieldKey", "plan"),
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -137,8 +141,8 @@ func TestSiteAutomationsCreateRefusesAFilterOnAnUnknownDefinition(t *testing.T) 
 		trigger siteapi.AutomationTriggerInput
 		named   string
 	}{
-		"tag":          {triggerWhere(t, systemevent.ContactTagged, "tag", "no-such-tag"), `"no-such-tag"`},
-		"custom field": {triggerWhere(t, systemevent.ContactFieldChanged, "customFieldKey", "no_such_field"), `"no_such_field"`},
+		"tag":          {triggerWhere(systemevent.ContactTagged, "tag", "no-such-tag"), `"no-such-tag"`},
+		"custom field": {triggerWhere(systemevent.ContactFieldChanged, "customFieldKey", "no_such_field"), `"no_such_field"`},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -162,10 +166,9 @@ func TestSiteAutomationsCreateRefusesAFilterOnAnUnknownDefinition(t *testing.T) 
 func filterNesting(t *testing.T, leaf string) map[string]any {
 	t.Helper()
 	var filter map[string]any
-	require.NoError(t, json.Unmarshal([]byte(`{"kind":"group","combinator":"and","entries":[
-		{"kind":"property","key":"status","test":{"kind":"text","operator":"eq","value":"paid"}},
-		{"kind":"group","combinator":"or","entries":[`+leaf+`]}
-	]}`), &filter))
+	const valid = `{"kind":"property","key":"status","test":{"kind":"text","operator":"eq","value":"paid"}}`
+	nesting := testhelper.GroupOf(t, conditiontree.And, valid, testhelper.GroupOf(t, conditiontree.Or, leaf))
+	require.NoError(t, json.Unmarshal([]byte(nesting), &filter))
 	return filter
 }
 
@@ -181,7 +184,9 @@ func assertDrafteryEditedKept(t *testing.T, env *testhelper.TestEnv) {
 	assert.Empty(t, kept.PublicName)
 	assert.Empty(t, draft.Goal)
 	assert.Equal(t, "order_paid_again", draft.TriggerAction)
-	assert.JSONEq(t, statusIs("paid"), filter)
+	paid := propertyIs("status", "paid")
+	wantFilter := testhelper.JSONOf(t, &paid)
+	assert.JSONEq(t, wantFilter, filter)
 	assert.JSONEq(t, `{"id":"35000040-0000-4000-8000-000000000001","steps":[{"id":"35000040-0000-4000-8000-000000000002","type":"wait","seconds":60}]}`, steps)
 }
 
@@ -207,11 +212,23 @@ func TestSiteAutomationsUpdateRefusesAnOversizedListFilter(t *testing.T) {
 	env := testhelper.Setup(t)
 	dora := env.SiteActor(t, fixtures.DrafteryOwnerDoraEmail)
 	params := siteapi.SiteAutomationsUpdateParams{WorkspaceID: eid(fixtures.DrafteryID), AutomationID: eid(fixtures.AutomationDrafteryEditedID)}
-	entry := `{"kind":"property","test":{"kind":"presence","operator":"set"}}`
-	oversized := testhelper.ConditionInput[siteapi.EventFilterInput](t, `{"kind":"group","combinator":"and","entries":[
-		{"kind":"property","key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[`+
-		strings.Repeat(entry+",", condition.MaxNodes-1)+entry+`]}}}
-	]}`)
+	entry := siteapi.ElementFilterNodeInput{OneOf: siteapi.NewElementPropertyLeafInputElementFilterNodeInputSum(siteapi.ElementPropertyLeafInput{
+		Kind: siteapi.ElementPropertyLeafInputKindProperty,
+		Test: siteapi.PropertyTestInput{OneOf: siteapi.NewPresenceTestInputPropertyTestInputSum(siteapi.PresenceTestInput{
+			Kind: siteapi.PresenceTestInputKindPresence, Operator: siteapi.PresenceOperatorSet,
+		})},
+	})}
+	list := siteapi.ListTestInput{Kind: siteapi.ListTestInputKindList, Filter: siteapi.ElementFilterInput{
+		Kind: siteapi.ElementFilterInputKindGroup, Combinator: siteapi.ConditionCombinatorAnd,
+		Entries: slices.Repeat([]siteapi.ElementFilterNodeInput{entry}, condition.MaxNodes),
+	}}
+	oversized := siteapi.EventFilterInput{
+		Kind: siteapi.EventFilterInputKindGroup, Combinator: siteapi.ConditionCombinatorAnd,
+		Entries: []siteapi.EventFilterNodeInput{{OneOf: siteapi.NewFilterPropertyLeafInputEventFilterNodeInputSum(siteapi.FilterPropertyLeafInput{
+			Kind: siteapi.FilterPropertyLeafInputKindProperty, Key: "products",
+			Test: siteapi.EventPropertyTestInput{OneOf: siteapi.NewListTestInputEventPropertyTestInputSum(list)},
+		})}},
+	}
 	form := fakeAutomationForm(gofakeit.New(1))
 	form.Trigger = siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.completed", oversized))
 

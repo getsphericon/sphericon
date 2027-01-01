@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // The ids the HTTP steps of these tests are written with.
@@ -59,7 +60,7 @@ func TestExternalAutomationRefusesAnHTTPStepNameThatIsNotItsOwn(t *testing.T) {
 	ctx := t.Context()
 
 	_, twice := saveCalls(t, c, call(couponCallID, "coupon"), call(loyaltyCallID, "coupon"))
-	_, beside := saveCalls(t, c, call(couponCallID, "coupon"), testhelper.ExternalWaitForEvent(t, purchaseWait(waitForEventID, "coupon")))
+	_, beside := saveCalls(t, c, call(couponCallID, "coupon"), purchaseWait(t, waitForEventID, "coupon"))
 	a, err := saveCalls(t, c, call(couponCallID, "coupon"))
 	require.NoError(t, err)
 	_, renamed := editCalls(t, c, a, call(couponCallID, "voucher"))
@@ -78,15 +79,28 @@ func TestExternalAutomationRefusesAnHTTPStepNameThatIsNotItsOwn(t *testing.T) {
 }
 
 // responseIs is a Branch path's test that the code the HTTP step name kept is X1.
-func responseIs(name string) string {
-	return `{"kind":"group","combinator":"and","entries":[{"kind":"property","of":{"kind":"http","name":"` + name + `"},` +
-		`"key":"code","test":{"kind":"text","operator":"eq","value":"X1"}}]}`
+func responseIs(t *testing.T, name string) string {
+	t.Helper()
+	var equalsX1 externalapi.EventPropertyTestInput
+	require.NoError(t, equalsX1.UnmarshalJSON([]byte(`{"kind":"text","operator":"eq","value":"X1"}`)))
+	leaf := testhelper.JSONOf(t, &externalapi.BranchPropertyLeafInput{
+		Kind: externalapi.BranchPropertyLeafInputKindProperty,
+		Of: externalapi.BranchPropertySourceInput{OneOf: externalapi.NewHTTPSourceInputBranchPropertySourceInputSum(externalapi.HTTPSourceInput{
+			Kind: externalapi.HTTPSourceInputKindHTTP, Name: externalapi.StepName(name),
+		})},
+		Key: "code", Test: equalsX1,
+	})
+	return testhelper.GroupOf(t, conditiontree.And, leaf)
 }
 
 // branchOn is a Branch whose one path holds the Condition written as doc, as a client writes it.
 func branchOn(t *testing.T, doc string) externalapi.BranchStepInput {
 	t.Helper()
-	return testhelper.ExternalBranch(t, `{"type":"branch","paths":[{"condition":`+doc+`,"steps":[]}],"otherwise":{"steps":[]}}`)
+	return externalapi.BranchStepInput{
+		Type:      externalapi.BranchStepInputTypeBranch,
+		Paths:     []externalapi.BranchPathInput{{Condition: testhelper.ConditionInput[externalapi.BranchConditionInput](t, doc), Steps: []externalapi.PathStepInput{}}},
+		Otherwise: externalapi.AutomationPathInput{Steps: []externalapi.AutomationStepInput{}},
+	}
 }
 
 // A Branch may test the response of an HTTP step that can come before it; one naming an HTTP step
@@ -95,9 +109,9 @@ func TestExternalAutomationBranchTestsOnlyAnEarlierHTTPStepsResponse(t *testing.
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, stepAuthorScopes...)
 
-	_, after := saveCalls(t, c, call(couponCallID, "coupon"), branchOn(t, responseIs("coupon")))
-	_, before := saveCalls(t, c, branchOn(t, responseIs("coupon")), call(couponCallID, "coupon"))
-	_, nobody := saveCalls(t, c, call(couponCallID, "coupon"), branchOn(t, responseIs("loyalty")))
+	_, after := saveCalls(t, c, call(couponCallID, "coupon"), branchOn(t, responseIs(t, "coupon")))
+	_, before := saveCalls(t, c, branchOn(t, responseIs(t, "coupon")), call(couponCallID, "coupon"))
+	_, nobody := saveCalls(t, c, call(couponCallID, "coupon"), branchOn(t, responseIs(t, "loyalty")))
 
 	require.NoError(t, after)
 	detail := refusedNaming(t, before, "", "branch")

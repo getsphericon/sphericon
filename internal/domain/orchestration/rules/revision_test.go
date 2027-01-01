@@ -22,7 +22,7 @@ func TestASaveOfARuleOnARevisionAlreadyMovedPastIsRefused(t *testing.T) {
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
 	ctx := t.Context()
 	read := env.RuleRevision(ctx, t, fixtures.RuleVipOnlyID)
-	first, second := conditionOf(2), conditionOf(3)
+	first, second := conditionOf(t, 2), conditionOf(t, 3)
 
 	saved, err := m.Update(ctx, acme(env), fixtures.RuleVipOnlyID, rules.UpdateInput{Revision: new(read), Condition: new(testhelper.RuleCondition(t, first))})
 	require.NoError(t, err)

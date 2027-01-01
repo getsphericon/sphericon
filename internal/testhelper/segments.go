@@ -42,6 +42,17 @@ func RuleCondition(tb testing.TB, def string) conditiontree.Rule {
 	return g
 }
 
+// GroupOf is a Condition's group of entries as JSON, for a Condition whose leaves carry a test's values: each
+// entry is the JSON of a leaf (JSONOf of its contract type) or of another group.
+func GroupOf(tb testing.TB, combinator conditiontree.Combinator, entries ...string) string {
+	tb.Helper()
+	group := conditiontree.Group{Kind: conditiontree.KindGroup, Combinator: combinator, Entries: make([]json.RawMessage, len(entries))}
+	for i, entry := range entries {
+		group.Entries[i] = json.RawMessage(entry)
+	}
+	return Document(tb, group)
+}
+
 // Document is v as JSON, so a test compares a stored document with assert.JSONEq: jsonb keeps
 // neither key order nor spacing (ADR 0169).
 func Document(tb testing.TB, v any) string {
@@ -55,10 +66,8 @@ func Document(tb testing.TB, v any) string {
 // each depth: where a refusal of the leaf names its place.
 func NestedCondition(tb testing.TB, leaf string) map[string]any {
 	tb.Helper()
+	const valid = `{"kind":"tag","name":"vip","operator":"has"}`
 	var condition map[string]any
-	require.NoError(tb, json.Unmarshal([]byte(`{"kind":"group","combinator":"and","entries":[
-		{"kind":"tag","name":"vip","operator":"has"},
-		{"kind":"group","combinator":"or","entries":[{"kind":"tag","name":"vip","operator":"has"},`+leaf+`]}
-	]}`), &condition))
+	require.NoError(tb, json.Unmarshal([]byte(GroupOf(tb, conditiontree.And, valid, GroupOf(tb, conditiontree.Or, valid, leaf))), &condition))
 	return condition
 }

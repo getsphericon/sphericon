@@ -2,16 +2,17 @@ package external_test
 
 import (
 	"net/http"
-	"strconv"
-	"strings"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/apilinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
 )
@@ -22,9 +23,9 @@ func TestExternalBroadcastRefusesANinthVariant(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	bearer := env.ScopedBearer(t, authorScopes...)
-	variant := `{"channel":"sms","text":"Hi"}`
+	variant := externalapi.SMSBroadcastVariantInput{Channel: externalapi.SMSBroadcastVariantInputChannelSMS, Text: externalapi.NewOptString("Hi")}
 
-	rec := send(t, env, bearer, http.MethodPost, "/api/sms-broadcasts", `{"name":"Nine variants","variants":[`+strings.Repeat(variant+`,`, 8)+variant+`]}`,
+	rec := send(t, env, bearer, http.MethodPost, "/api/sms-broadcasts", testhelper.JSONOf(t, &externalapi.CreateSMSBroadcastInput{Name: "Nine variants", Variants: slices.Repeat([]externalapi.SMSBroadcastVariantInput{variant}, 9)}),
 		map[string]string{"Content-Type": "application/json"})
 	stored := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name("Nine variants")).ExistX(ctx)
 
@@ -40,7 +41,7 @@ func TestExternalBroadcastRefusesANinthVariant(t *testing.T) {
 func TestExternalAChangeOfTheWinnerMetricTakesItsDefaultDuration(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearerFor(t, fixtures.DuetID, apitokens.ScopeBroadcastsRead, apitokens.ScopeBroadcastsWrite)
-	address := "/api/email-broadcasts/" + strconv.FormatInt(fixtures.BroadcastDuetDraftID, 10)
+	address := apilinks.EmailBroadcastsGet(testhelper.ID(fixtures.BroadcastDuetDraftID)).String()
 	read := send(t, env, bearer, http.MethodGet, address, "", nil)
 
 	rec := send(t, env, bearer, http.MethodPatch, address, `{"winnerMetric":"revenue_per_recipient"}`,

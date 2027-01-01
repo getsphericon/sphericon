@@ -2,7 +2,6 @@ package jobs_test
 
 import (
 	"errors"
-	"strconv"
 	"testing"
 	"time"
 
@@ -21,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -125,7 +125,7 @@ func TestASetFieldStepAndANotifyStepWriteWhatTheEventSaidAndTellTheOwner(t *test
 	assert.True(t, got[0].Unsigned, "from the System sender")
 	assert.Contains(t, got[0].Subject, "Demo requests")
 	assert.Contains(t, got[0].Text, "Plan: pro")
-	assert.Contains(t, got[0].Text, "/contacts/"+strconv.FormatInt(contactID, 10))
+	assert.Contains(t, got[0].Text, pagelinks.WorkspacesWorkspaceIdContactsContactId(testhelper.ID(fixtures.AcmeID), testhelper.ID(contactID)).String())
 }
 
 // A literal sets the field and records contact.field_changed; the same value again records none; a

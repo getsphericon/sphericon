@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -49,7 +50,7 @@ func clickPath(t *testing.T, env *testhelper.TestEnv, messageID int64) string {
 	link, err := env.Tracker.ClickURL(env.Tracked(t, messageID), clickDest)
 	require.NoError(t, err)
 	_, token, _ := strings.Cut(link, "/e/c/")
-	return "/e/c/" + token
+	return paths.ClickEndpoint.Link(token).String()
 }
 
 func TestAClickRedirectsOnlyToTheDestinationItsTokenSigns(t *testing.T) {
@@ -58,7 +59,7 @@ func TestAClickRedirectsOnlyToTheDestinationItsTokenSigns(t *testing.T) {
 
 	// The recipient token also rides the open pixel: with a destination of the caller's
 	// choosing it is no click link.
-	rec := trackingGet(t, env, "/e/c/"+recipient+"?u="+url.QueryEscape("https://evil.test/"))
+	rec := trackingGet(t, env, paths.ClickEndpoint.Link(recipient).With(url.Values{"u": {"https://evil.test/"}}).String())
 	assert.Equal(t, http.StatusBadRequest, rec.Code)
 	assert.Empty(t, rec.Header().Get("Location"))
 
@@ -89,9 +90,9 @@ func TestOverTheTrackingGuardAnOpenStillReturnsThePixelButIsNotRecorded(t *testi
 	first := trackingToken(t, env, fixtures.OutboundMessageUnengagedFirstID)
 	second := trackingToken(t, env, fixtures.OutboundMessageUnengagedSecondID)
 
-	within := trackingGet(t, env, "/e/o/"+first)
+	within := trackingGet(t, env, paths.OpenEndpoint.Link(first).String())
 	require.Equal(t, http.StatusOK, within.Code)
-	rec := trackingGet(t, env, "/e/o/"+second)
+	rec := trackingGet(t, env, paths.OpenEndpoint.Link(second).String())
 
 	assert.Equal(t, http.StatusOK, rec.Code)
 	assert.Equal(t, "image/gif", rec.Header().Get("Content-Type"))
@@ -106,7 +107,7 @@ func TestBelowTheTrackingGuardEngagementsAreRecorded(t *testing.T) {
 	env := testhelper.Setup(t, withTrackingLimit(5))
 	first := trackingToken(t, env, fixtures.OutboundMessageUnengagedFirstID)
 
-	opened := trackingGet(t, env, "/e/o/"+first)
+	opened := trackingGet(t, env, paths.OpenEndpoint.Link(first).String())
 	require.Equal(t, http.StatusOK, opened.Code)
 	clicked := trackingGet(t, env, clickPath(t, env, fixtures.OutboundMessageUnengagedSecondID))
 	require.Equal(t, http.StatusFound, clicked.Code)
@@ -121,7 +122,7 @@ func TestTheTrackingGuardSendsNoRateLimitHeaders(t *testing.T) {
 	env := testhelper.Setup(t, withTrackingLimit(1))
 
 	for _, message := range []int64{fixtures.OutboundMessageUnengagedFirstID, fixtures.OutboundMessageUnengagedSecondID} {
-		path := "/e/o/" + trackingToken(t, env, message)
+		path := paths.OpenEndpoint.Link(trackingToken(t, env, message)).String()
 		rec := trackingGet(t, env, path)
 
 		require.Equal(t, http.StatusOK, rec.Code)
@@ -158,8 +159,8 @@ func TestASkippedRecordingIsCountedUnderTheTrackingPolicy(t *testing.T) {
 	env := testhelper.Setup(t, withTrackingLimit(1))
 	first := trackingToken(t, env, fixtures.OutboundMessageUnengagedFirstID)
 	second := trackingToken(t, env, fixtures.OutboundMessageUnengagedSecondID)
-	trackingGet(t, env, "/e/o/"+first)
-	trackingGet(t, env, "/e/o/"+second)
+	trackingGet(t, env, paths.OpenEndpoint.Link(first).String())
+	trackingGet(t, env, paths.OpenEndpoint.Link(second).String())
 
 	scrape := httptest.NewRecorder()
 	telemetry.MetricsHandler().ServeHTTP(scrape, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/metrics", nil))
@@ -169,7 +170,7 @@ func TestASkippedRecordingIsCountedUnderTheTrackingPolicy(t *testing.T) {
 func TestAZeroTrackingLimitRecordsEverything(t *testing.T) {
 	env := testhelper.Setup(t, withTrackingLimit(0))
 	for _, message := range []int64{fixtures.OutboundMessageUnengagedFirstID, fixtures.OutboundMessageUnengagedSecondID} {
-		rec := trackingGet(t, env, "/e/o/"+trackingToken(t, env, message))
+		rec := trackingGet(t, env, paths.OpenEndpoint.Link(trackingToken(t, env, message)).String())
 		require.Equal(t, http.StatusOK, rec.Code)
 		env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 		assert.NotNil(t, env.Unscoped.OutboundMessage.GetX(t.Context(), message).OpenedAt)

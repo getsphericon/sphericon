@@ -7,6 +7,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // everyContact is the Condition with no tests, which every Contact matches.
@@ -33,7 +34,7 @@ func fakeSegmentForm(t *testing.T, faker *gofakeit.Faker) *siteapi.SiteUpdateSeg
 // oneLeaf is a Condition of one leaf.
 func oneLeaf(t *testing.T, leaf string) siteapi.SegmentConditionInput {
 	t.Helper()
-	return testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[`+leaf+`]}`)
+	return testhelper.ConditionInput[siteapi.SegmentConditionInput](t, testhelper.GroupOf(t, conditiontree.And, leaf))
 }
 
 // previewForm asks for the preview of a Condition of one leaf.

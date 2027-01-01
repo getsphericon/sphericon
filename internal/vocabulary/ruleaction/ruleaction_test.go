@@ -14,9 +14,9 @@ import (
 // A stored http Action holds its call's fields beside its type and id, and reads back as it was;
 // an Action of another type writes none of them.
 func TestAStoredActionRoundTripsWithItsCallFlat(t *testing.T) {
-	stored := `[{"type":"http","id":"01JDQ8Z6N8Q3W5X7Y9A1B2C3D4","url":"sealed-u","body":"{}",` +
-		`"headers":[{"name":"Authorization","value":"sealed-h"}],"secret":"sealed-s"},` +
-		`{"type":"apply_tag","tag":"vip"}]`
+	stored := `[{"type":"http","id":"01JDQ8Z6N8Q3W5X7Y9A1B2C3D4","url":"sealed-u","body":"{}",
+		"headers":[{"name":"Authorization","value":"sealed-h"}],"secret":"sealed-s"},
+		{"type":"apply_tag","tag":"vip"}]`
 	var actions []ruleaction.Action
 	require.NoError(t, json.Unmarshal([]byte(stored), &actions))
 

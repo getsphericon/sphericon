@@ -405,10 +405,11 @@ func TestTheInvitationsEndWhenTheirAuthorStopsBeingAnOrganizationOwner(t *testin
 				require.NoError(t, err)
 				return string(diff)
 			})
-			assert.ElementsMatch(t, []string{
-				`{"invitationId":{"from":` + testhelper.ID(fixtures.InvitationTidewaterBillingID) + `}}`,
-				`{"invitationId":{"from":` + testhelper.ID(fixtures.InvitationTidewaterBillingNellID) + `}}`,
-			}, named)
+			wantNamed := []string{
+				testhelper.Document(t, map[string]any{"invitationId": map[string]any{"from": fixtures.InvitationTidewaterBillingID}}),
+				testhelper.Document(t, map[string]any{"invitationId": map[string]any{"from": fixtures.InvitationTidewaterBillingNellID}}),
+			}
+			assert.ElementsMatch(t, wantNamed, named)
 		})
 	}
 }

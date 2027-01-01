@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
@@ -21,12 +22,13 @@ import (
 func TestEventSourceTestDeliveryReportsParsingAndRecordsNothingElse(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
 	key := eventInputKey("inbackendkp2")
-	batch := `{"batch":[
-		{"type":"track","event":"Sample signup","anonymousId":"sample-visitor","messageId":"sample-track","arbitrary":"opaque-private-data"},
-		{"type":"identify","userId":"sample-person","anonymousId":"sample-visitor","messageId":"sample-identify","traits":{"email":"sample@example.com"}},
-		{"type":"group","userId":"sample-user","groupId":"sample-group","messageId":"sample-group"},
-		{"type":"unknown","messageId":"` + key + `"}
-	]}`
+	rejected := testhelper.Document(t, map[string]any{"type": "unknown", "messageId": key})
+	batch := testhelper.Document(t, map[string]any{"batch": []json.RawMessage{
+		json.RawMessage(`{"type":"track","event":"Sample signup","anonymousId":"sample-visitor","messageId":"sample-track","arbitrary":"opaque-private-data"}`),
+		json.RawMessage(`{"type":"identify","userId":"sample-person","anonymousId":"sample-visitor","messageId":"sample-identify","traits":{"email":"sample@example.com"}}`),
+		json.RawMessage(`{"type":"group","userId":"sample-user","groupId":"sample-group","messageId":"sample-group"}`),
+		json.RawMessage(rejected),
+	}})
 
 	answer := deliverToInput(t, env, "/sources/segment/test", key, batch)
 

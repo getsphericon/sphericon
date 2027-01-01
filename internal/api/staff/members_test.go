@@ -2,7 +2,6 @@ package staff_test
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"reflect"
 	"slices"
@@ -52,7 +51,10 @@ func TestStaffGrantAndRevocationApplyToAnExistingSession(t *testing.T) {
 	require.NoError(t, manager.StaffMembersGrant(t.Context(), grants))
 	require.NoError(t, audit(reader))
 	requireStaffAccessAudit(t, reader, staffapi.InstanceAuditActionInstanceStaffGrantGrant, fixtures.StaffEnrolledID,
-		fmt.Sprintf(`{"id":{"to":%d},"email":{"to":%q},"permission":{"to":"instance_audit_log.read"}}`, fixtures.StaffAlsoCustomerID, fixtures.StaffAlsoCustomerEmail))
+		testhelper.Document(t, map[string]any{
+			"id": map[string]any{"to": fixtures.StaffAlsoCustomerID}, "email": map[string]any{"to": fixtures.StaffAlsoCustomerEmail},
+			"permission": map[string]any{"to": "instance_audit_log.read"},
+		}))
 
 	require.NoError(t, manager.StaffMembersGrant(t.Context(), staffapi.StaffMembersGrantParams{
 		MemberID: testhelper.EID[staffapi.EntityID](fixtures.StaffAlsoCustomerID), Permission: staffapi.StaffPermissionStaffGrantsRevoke,
@@ -111,8 +113,6 @@ func TestDisablingAStaffMemberEndsAllSessionsAndOutstandingLoginChallenges(t *te
 
 	before, err := reader.StaffMeGet(t.Context())
 	require.NoError(t, err)
-	permissions, err := json.Marshal(before.Permissions)
-	require.NoError(t, err)
 
 	h.clock.Advance(time.Minute)
 	second := h.signedIn(t, fixtures.StaffAlsoCustomerEmail)
@@ -124,8 +124,11 @@ func TestDisablingAStaffMemberEndsAllSessionsAndOutstandingLoginChallenges(t *te
 	requireProblem(t, testhelper.ErrOf(h.passwordStep(t, fixtures.StaffAlsoCustomerEmail, fixtures.StaffAlsoCustomerPassword)), http.StatusUnauthorized)
 	requireProblem(t, testhelper.ErrOf(h.secondStep(t, challenge.Challenge, h.code(t, fixtures.StaffAlsoCustomerTotpSecret))), http.StatusUnauthorized)
 	requireStaffAccessAudit(t, manager, staffapi.InstanceAuditActionInstanceStaffMemberDisable, fixtures.StaffEnrolledID,
-		fmt.Sprintf(`{"id":{"to":%d},"email":{"to":%q},"disabled_at":{"to":%q},"permissions":{"from":%s,"to":[]}}`,
-			fixtures.StaffAlsoCustomerID, fixtures.StaffAlsoCustomerEmail, h.clock.Now().Format(time.RFC3339Nano), permissions))
+		testhelper.Document(t, map[string]any{
+			"id": map[string]any{"to": fixtures.StaffAlsoCustomerID}, "email": map[string]any{"to": fixtures.StaffAlsoCustomerEmail},
+			"disabled_at": map[string]any{"to": h.clock.Now().Format(time.RFC3339Nano)},
+			"permissions": map[string]any{"from": before.Permissions, "to": []string{}},
+		}))
 
 	list, err := manager.StaffMembersList(t.Context())
 	require.NoError(t, err)

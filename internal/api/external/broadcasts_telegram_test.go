@@ -2,7 +2,6 @@ package external_test
 
 import (
 	"net/http"
-	"strconv"
 	"testing"
 	"time"
 
@@ -12,6 +11,8 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -92,7 +93,7 @@ func TestExternalTelegramBroadcastHasNoTestSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearer(t, authorScopes...)
 
-	rec := send(t, env, bearer, http.MethodPost, "/api/telegram-broadcasts/"+strconv.FormatInt(fixtures.BroadcastTelegramDraftID, 10)+"/test-send",
+	rec := send(t, env, bearer, http.MethodPost, applink.At(paths.API, "telegram-broadcasts", testhelper.ID(fixtures.BroadcastTelegramDraftID), "test-send").String(),
 		`{}`, map[string]string{"Content-Type": jsonType})
 
 	assert.Equal(t, http.StatusNotFound, rec.Code, rec.Body.String())

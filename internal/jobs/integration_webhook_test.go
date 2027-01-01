@@ -10,6 +10,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging/telegramtest"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -20,7 +22,7 @@ var release = integrations.ReleaseWebhookArgs{WorkspaceID: fixtures.GoneID, Inte
 func goneBot(env *testhelper.TestEnv) string {
 	const token = "910403:AAfixturetokengonebot00000000000000"
 	env.Telegram.AddBotToken(fixtures.IntegrationGoneTelegramID, "gone_fixture_bot", token)
-	env.Telegram.SetWebhookURL(fixtures.IntegrationGoneTelegramID, env.AppURL+"/hooks/"+fixtures.IntegrationGoneTelegramIngestKey)
+	env.Telegram.SetWebhookURL(fixtures.IntegrationGoneTelegramID, paths.HookEndpoint.Link(fixtures.IntegrationGoneTelegramIngestKey).On(origin.Origin(env.AppURL)))
 	return token
 }
 

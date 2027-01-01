@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -23,7 +24,7 @@ func checkedAddress(t *testing.T, challenge *integrationv1.CallbackChallenge) (*
 		Outcome: integrationv1.CallbackOutcome_CALLBACK_OUTCOME_VERIFIED,
 		Result:  &integrationv1.VerifyCallbackResponse_Challenge{Challenge: challenge},
 	}}))
-	rec := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/hooks/"+fixtures.IntegrationAcmePostmarkIngestKey, nil))
+	rec := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, paths.HookEndpoint.Link(fixtures.IntegrationAcmePostmarkIngestKey).String(), nil))
 	return env, rec
 }
 
@@ -61,7 +62,7 @@ func TestAnEmailHookServesNoPageOrRedirectionOfItsAdapter(t *testing.T) {
 func TestAnEmailHookRefusesAGetItsAdapterDoesNotKnow(t *testing.T) {
 	env := setupHooks(t)
 
-	rec := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/hooks/"+fixtures.IntegrationAcmePostmarkIngestKey, nil))
+	rec := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, paths.HookEndpoint.Link(fixtures.IntegrationAcmePostmarkIngestKey).String(), nil))
 
 	assert.Equal(t, http.StatusForbidden, rec.Code)
 }

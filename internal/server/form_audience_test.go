@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -16,13 +17,16 @@ import (
 	formsapi "github.com/getsphericon/sphericon/gen/forms"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func TestFormAudienceWithoutGrantReturnsNoPersonalAnswer(t *testing.T) {
 	env := testhelper.Setup(t)
-	body := strings.NewReader(`{"key":"` + fixtures.AcmeCollectKey + `","visitorId":"100"}`)
-	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/audience-refusals", body)
+	body := strings.NewReader(testhelper.JSONOf(t, &formsapi.FormAudienceRefusalInput{Key: fixtures.AcmeCollectKey, VisitorID: "100"}))
+	request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, applink.At(paths.Forms, "audience-refusals").On(origin.Origin(env.AppURL)), body)
 	request.Header.Set("Content-Type", "application/json")
 	response := env.Serve(request)
 	assert.Equal(t, http.StatusOK, response.Code)
@@ -40,7 +44,7 @@ func TestFormAudienceUsesWorkspaceMembershipAfterIdentify(t *testing.T) {
 	everyone := testhelper.EID[formsapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
 
 	config := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet,
-		env.AppURL+"/forms/config?key="+key, nil))
+		applink.At(paths.Forms, "config").With(url.Values{"key": {key}}).On(origin.Origin(env.AppURL)), nil))
 	require.Equal(t, http.StatusOK, config.Code)
 	assert.NotContains(t, config.Body.String(), "segmentId")
 	assert.NotContains(t, config.Body.String(), "condition")
@@ -64,7 +68,7 @@ func TestFormAudienceUsesWorkspaceMembershipAfterIdentify(t *testing.T) {
 		t.Helper()
 		payload, err := json.Marshal(&formsapi.FormAudienceGrantInput{Key: key, VisitorID: device, Versions: versionIDs})
 		require.NoError(t, err)
-		request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/audience-grants", bytes.NewReader(payload))
+		request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, applink.At(paths.Forms, "audience-grants").On(origin.Origin(env.AppURL)), bytes.NewReader(payload))
 		request.Header.Set("Content-Type", "application/json")
 		response := env.Serve(request)
 		require.Equal(t, http.StatusOK, response.Code)

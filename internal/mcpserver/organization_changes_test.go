@@ -179,5 +179,6 @@ func TestNamesOfAnOrganizationsPeopleAndWorkspacesAreUntrusted(t *testing.T) {
 	people := call(t, s, "organization_people_list", nil)
 
 	assert.Contains(t, workspaces.Text, `{"untrusted_data":"Harbor Bakery"}`)
-	assert.Contains(t, people.Text, `{"untrusted_data":"`+fixtures.HarborWorkspaceOwnerWesName+`"}`)
+	wesName := testhelper.Document(t, map[string]any{"untrusted_data": fixtures.HarborWorkspaceOwnerWesName})
+	assert.Contains(t, people.Text, wesName)
 }

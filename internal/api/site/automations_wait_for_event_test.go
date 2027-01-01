@@ -22,12 +22,12 @@ func TestSiteAutomationsCreateKeepsAWaitForEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteAutomationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
-	written := `{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c11","type":"wait_for_event","name":"purchase","timeoutSeconds":259200,` +
-		`"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"},"filter":{"kind":"group","combinator":"and","entries":[` +
-		`{"kind":"property","key":"total","test":{"kind":"number","operator":"gt","value":100}}]}}],` +
-		`"condition":{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}},` +
-		`"arrived":{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c12","steps":[{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c13","type":"apply_tag","tag":"buyer"}]},` +
-		`"timedOut":{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c14","steps":[]}}`
+	written := `{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c11","type":"wait_for_event","name":"purchase","timeoutSeconds":259200,
+		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"},"filter":{"kind":"group","combinator":"and","entries":[
+		{"kind":"property","key":"total","test":{"kind":"number","operator":"gt","value":100}}]}}],
+		"condition":{"kind":"group","combinator":"and","entries":[{"kind":"tag","name":"vip","operator":"has"}]}},
+		"arrived":{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c12","steps":[{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c13","type":"apply_tag","tag":"buyer"}]},
+		"timedOut":{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c14","steps":[]}}`
 	form := fakeNewAutomationForm(gofakeit.New(1))
 	form.Steps = testhelper.SitePathEdit(testhelper.SiteWaitForEvent(t, written))
 
@@ -68,18 +68,18 @@ func TestSiteAutomationsCreateKeepsATestOfTheAwaitedEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteAutomationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
-	awaitedTotal := `{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"order.total","test":{"kind":"number","operator":"gt","value":100}}`
-	awaitedList := `{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}}]}}}`
-	purchase := `{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c21","type":"wait_for_event","name":"purchase","timeoutSeconds":259200,` +
-		`"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"}}]},` +
-		`"arrived":{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c22","steps":[]},"timedOut":{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c23","steps":[]}}`
-	review := `{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c24","type":"wait_for_event","name":"review","timeoutSeconds":259200,` +
-		`"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"review.posted"}}],` +
-		`"condition":{"kind":"group","combinator":"and","entries":[` + awaitedTotal + `,` + awaitedList + `]}},` +
-		`"arrived":{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c25","steps":[]},"timedOut":{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c26","steps":[]}}`
-	branch := `{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c27","type":"branch","paths":[{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c28",` +
-		`"condition":{"kind":"group","combinator":"and","entries":[` + awaitedTotal + `,` + awaitedList + `]},"steps":[]}],` +
-		`"otherwise":{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c29","steps":[]}}`
+	purchase := `{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c21","type":"wait_for_event","name":"purchase","timeoutSeconds":259200,
+		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.created"}}]},
+		"arrived":{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c22","steps":[]},"timedOut":{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c23","steps":[]}}`
+	review := `{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c24","type":"wait_for_event","name":"review","timeoutSeconds":259200,
+		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"review.posted"}}],
+		"condition":{"kind":"group","combinator":"and","entries":[{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"order.total","test":{"kind":"number","operator":"gt","value":100}},
+		{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}}]}}}]}},
+		"arrived":{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c25","steps":[]},"timedOut":{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c26","steps":[]}}`
+	branch := `{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c27","type":"branch","paths":[{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c28",
+		"condition":{"kind":"group","combinator":"and","entries":[{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"order.total","test":{"kind":"number","operator":"gt","value":100}},
+		{"kind":"property","of":{"kind":"awaited","name":"purchase"},"key":"products","test":{"kind":"list","filter":{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"sku","test":{"kind":"text","operator":"eq","value":"Y"}}]}}}]},"steps":[]}],
+		"otherwise":{"id":"7d2a4b3c-9e5f-4a6b-8c7d-2e3f4a5b6c29","steps":[]}}`
 	form := fakeNewAutomationForm(gofakeit.New(1))
 	form.Steps = testhelper.SitePathEdit(testhelper.SiteWaitForEvent(t, purchase), testhelper.SiteWaitForEvent(t, review), testhelper.SiteBranch(t, branch))
 

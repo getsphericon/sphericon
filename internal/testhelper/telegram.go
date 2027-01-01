@@ -1,6 +1,7 @@
 package testhelper
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -8,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -298,9 +300,36 @@ func TelegramMessage(updateID, from int64, text string) string {
 
 // TelegramMessageAt is TelegramMessage sent at date (Unix seconds).
 func TelegramMessageAt(updateID, from, date int64, text string) string {
-	return fmt.Sprintf(`{"update_id":%d,"message":{"message_id":%d,"date":%d,"chat":{"id":%d,"type":"private"},"from":{"id":%d,"is_bot":false,"first_name":"P"},"text":%q}}`,
-		updateID, updateID, date, from, from, text)
+	return string(lo.Must(json.Marshal(telegramUpdate{UpdateID: updateID, Message: telegramMessage{
+		MessageID: updateID, Date: date, Chat: telegramChat{ID: from, Type: "private"},
+		From: telegramSender{ID: from, FirstName: "P"}, Text: text,
+	}})))
 }
+
+// The update of a text message, in the order Telegram writes its keys: a test that breaks an update
+// replaces one of them as text.
+type (
+	telegramUpdate struct {
+		UpdateID int64           `json:"update_id"`
+		Message  telegramMessage `json:"message"`
+	}
+	telegramMessage struct {
+		MessageID int64          `json:"message_id"`
+		Date      int64          `json:"date"`
+		Chat      telegramChat   `json:"chat"`
+		From      telegramSender `json:"from"`
+		Text      string         `json:"text"`
+	}
+	telegramChat struct {
+		ID   int64  `json:"id"`
+		Type string `json:"type"`
+	}
+	telegramSender struct {
+		ID        int64  `json:"id"`
+		IsBot     bool   `json:"is_bot"`
+		FirstName string `json:"first_name"`
+	}
+)
 
 // telegramDate is the moment of a TelegramMessage: 2026-01-01T00:00:00Z.
 const telegramDate = 1767225600

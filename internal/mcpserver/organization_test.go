@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -99,7 +100,7 @@ func TestAClientThatCannotAskChangesNoOrganization(t *testing.T) {
 	reply := call(t, s, "organization_workspaces_create", map[string]any{"name": "Harbor Bikes"})
 
 	assert.True(t, reply.IsError)
-	assert.Contains(t, reply.Text, "/organizations/"+testhelper.ID(fixtures.HarborOrganizationID)+"/workspaces")
+	assert.Contains(t, reply.Text, pagelinks.OrganizationsOrganizationIdWorkspaces(testhelper.ID(fixtures.HarborOrganizationID)).String())
 	created := harborWorkspaces(t, env, "Harbor Bikes")
 	assert.Zero(t, created)
 }

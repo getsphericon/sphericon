@@ -23,21 +23,27 @@ func TestSiteAutomationsCreateKeepsListFiltersOnExitGoalAndWaitMatchers(t *testi
 	form := fakeNewAutomationForm(gofakeit.New(1))
 	form.ExitEvents = []siteapi.AutomationExitMatcherInput{testhelper.SiteExitMatcher("order.cancelled", filter)}
 	form.GoalEvent = siteapi.NewOptNilEventMatcherInput(testhelper.SiteMatcher("order.paid", filter))
-	form.Steps = testhelper.SitePathEdit(testhelper.SiteWaitForEvent(t, `{"type":"wait_for_event","name":"purchase","timeoutSeconds":60,
-		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.completed"},"filter":`+eventFilterOfEveryTest+`}]},
-		"arrived":{"steps":[]},"timedOut":{"steps":[]}}`))
+	wait := testhelper.SiteWaitForEvent(t, `{"type":"wait_for_event","name":"purchase","timeoutSeconds":60,
+		"awaits":{"kind":"event","matchers":[{"selection":{"kind":"customer","action":"order.completed"}}]},
+		"arrived":{"steps":[]},"timedOut":{"steps":[]}}`)
+	matchers := wait.Awaits.OneOf.AwaitedEventInput.Matchers
+	matchers[0].Filter = siteapi.NewOptEventFilterInput(filter)
+	form.Steps = testhelper.SitePathEdit(wait)
 
 	created, err := john.SiteAutomationsCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	draft := created.Draft.Value
 	require.Equal(t, []siteapi.AutomationStepSumType{siteapi.WaitForEventStepAutomationStepSum}, stepTypes(draft.Steps.Steps))
+	wantExits := testhelper.JSONOfEach(t, form.ExitEvents)
+	wantGoal := testhelper.JSONOf(t, &form.GoalEvent)
+	wantAwaited := testhelper.JSONOfEach(t, matchers)
 	exits := testhelper.JSONOfEach(t, draft.ExitEvents)
 	goal := testhelper.JSONOf(t, &draft.GoalEvent)
 	awaited := testhelper.JSONOfEach(t, draft.Steps.Steps[0].OneOf.WaitForEventStep.Awaits.OneOf.AwaitedEvent.Matchers)
-	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"order.cancelled"},"filter":`+eventFilterOfEveryTest+`}]`, exits)
-	assert.JSONEq(t, `{"selection":{"kind":"customer","action":"order.paid"},"filter":`+eventFilterOfEveryTest+`}`, goal)
-	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"order.completed"},"filter":`+eventFilterOfEveryTest+`}]`, awaited)
+	assert.JSONEq(t, wantExits, exits)
+	assert.JSONEq(t, wantGoal, goal)
+	assert.JSONEq(t, wantAwaited, awaited)
 }
 
 // The goal's list test holds no list test inside it either: the refusal names its path, and the draft

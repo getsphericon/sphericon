@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"testing"
 	"time"
 
@@ -403,7 +402,7 @@ func (env *TestEnv) StampJobsRetryable(t *testing.T, kind string, after time.Dur
 // reaches a reader that must not show them.
 func (env *TestEnv) RecordJobFailure(t *testing.T, id int64, marker string) {
 	t.Helper()
-	failure := fmt.Sprintf(`{"at":"2026-01-01T00:00:00Z","attempt":1,"error":%q,"trace":%q}`, marker, marker)
+	failure := Document(t, map[string]any{"at": "2026-01-01T00:00:00Z", "attempt": 1, "error": marker, "trace": marker})
 	// raw sql: river_job has no ent schema and river exposes no call that sets a row's errors or metadata
 	_, err := env.SQLDB.ExecContext(t.Context(),
 		`UPDATE river_job SET errors = ARRAY[$2]::jsonb[], metadata = jsonb_build_object($3::text, $3::text),

@@ -19,6 +19,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -82,8 +84,8 @@ func TestTheTakenAddressNoticeCarriesNoToken(t *testing.T) {
 	to := testhelper.MailRecipients(msgs)
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, to, "only the delivered claim is mailed")
 	assert.NotContains(t, msgs[0].Text, "token")
-	assert.Contains(t, msgs[0].Text, env.AppURL+"/sign-in")
-	assert.Contains(t, msgs[0].Text, env.AppURL+"/forgot-password")
+	assert.Contains(t, msgs[0].Text, pagelinks.SignIn().On(origin.Origin(env.AppURL)))
+	assert.Contains(t, msgs[0].Text, pagelinks.ForgotPassword().On(origin.Origin(env.AppURL)))
 }
 
 // A completed Sign-up is welcomed by name, and by a greeting of its own without one.
@@ -131,7 +133,7 @@ func TestAnInvitationMailsItsLink(t *testing.T) {
 	john := env.DB.User.GetX(t.Context(), fixtures.OwnerJohnID)
 	assert.Equal(t, "You're invited to Acme on sphericon", msgs[0].Subject)
 	assert.Contains(t, msgs[0].Text, john.Name+" invited you")
-	assert.Contains(t, msgs[0].Text, env.AppURL+"/invitations/tok-1")
+	assert.Contains(t, msgs[0].Text, pagelinks.InvitationsToken("tok-1").On(origin.Origin(env.AppURL)))
 	assert.Contains(t, msgs[1].Text, "Someone invited you")
 }
 

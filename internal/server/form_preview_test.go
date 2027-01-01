@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 	"time"
 
@@ -13,6 +14,9 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -44,7 +48,7 @@ func TestSavedOnsiteFormPreviewIsPrivateAndBoundToTheDraft(t *testing.T) {
 		t.Helper()
 		body, err := json.Marshal(map[string]string{"key": key, "token": token})
 		require.NoError(t, err)
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, env.AppURL+"/forms/preview", bytes.NewReader(body))
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, applink.At(paths.Forms, "preview").On(origin.Origin(env.AppURL)), bytes.NewReader(body))
 		req.Header.Set("Content-Type", "application/json")
 		req.Header.Set("Origin", "https://shop.example")
 		req.Header.Set("Sec-Fetch-Site", "cross-site")
@@ -65,7 +69,7 @@ func TestSavedOnsiteFormPreviewIsPrivateAndBoundToTheDraft(t *testing.T) {
 	assert.Equal(t, http.StatusBadRequest, read(fixtures.AcmeCollectKey, "forged").Code)
 	assert.Equal(t, http.StatusBadRequest, read(fixtures.GlobexCollectKey, token).Code)
 
-	config := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, env.AppURL+"/forms/config?key="+fixtures.AcmeCollectKey, nil))
+	config := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, applink.At(paths.Forms, "config").With(url.Values{"key": {fixtures.AcmeCollectKey}}).On(origin.Origin(env.AppURL)), nil))
 	require.Equal(t, http.StatusOK, config.Code)
 	assert.JSONEq(t, `{"requireTrackerConsent":false,"forms":[]}`, config.Body.String())
 	assert.Contains(t, config.Header().Get("Cache-Control"), "public")
@@ -83,7 +87,7 @@ func TestSavedOnsiteFormPreviewIsPrivateAndBoundToTheDraft(t *testing.T) {
 	_, err = author.SiteOnsiteFormsPreview(t.Context(), &siteapi.RevisionInput{Revision: created.Revision}, path)
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, http.StatusGone, read(fixtures.AcmeCollectKey, token).Code)
-	configReq := httptest.NewRequestWithContext(t.Context(), http.MethodGet, env.AppURL+"/forms/config?key="+fixtures.AcmeCollectKey, nil)
+	configReq := httptest.NewRequestWithContext(t.Context(), http.MethodGet, applink.At(paths.Forms, "config").With(url.Values{"key": {fixtures.AcmeCollectKey}}).On(origin.Origin(env.AppURL)), nil)
 	configReq.Header.Set("If-None-Match", config.Header().Get("ETag"))
 	assert.Equal(t, http.StatusNotModified, env.Serve(configReq).Code)
 

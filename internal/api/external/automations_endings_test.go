@@ -34,7 +34,9 @@ func TestExternalAutomationExitAndGoalEvents(t *testing.T) {
 	exits := testhelper.JSONOfEach(t, created.Response.Draft.Value.ExitEvents)
 	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"account_closed"}}]`, exits)
 	goal := testhelper.JSONOf(t, &created.Response.Draft.Value.GoalEvent)
-	assert.JSONEq(t, `{"selection":{"kind":"system","action":"`+systemevent.ContactTagged+`"},"filter":`+tagIsVip+`}`, goal)
+	tagged := testhelper.ExternalMatcher(systemevent.ContactTagged, vip)
+	wantGoal := testhelper.JSONOf(t, &tagged)
+	assert.JSONEq(t, wantGoal, goal)
 }
 
 // On a published Automation an edit of the exit and goal events writes the draft (ADR 0065): the
@@ -51,7 +53,12 @@ func TestExternalAutomationEndingsEditOfAPublishedAutomationWritesTheDraft(t *te
 
 	live, draft := res.Response.Live.Value, res.Response.Draft.Value
 	liveExits := testhelper.JSONOfEach(t, live.ExitEvents)
-	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"account_closed"}},{"selection":{"kind":"customer","action":"plan_downgraded"}},{"selection":{"kind":"system","action":"`+systemevent.MessageClicked+`"}}]`, liveExits)
+	wantLiveExits := testhelper.JSONOfEach(t, []externalapi.AutomationExitMatcherInput{
+		testhelper.ExternalExitMatcher("account_closed"),
+		testhelper.ExternalExitMatcher("plan_downgraded"),
+		testhelper.ExternalExitMatcher(systemevent.MessageClicked),
+	})
+	assert.JSONEq(t, wantLiveExits, liveExits)
 	liveGoal := testhelper.JSONOf(t, &live.GoalEvent)
 	assert.JSONEq(t, `{"selection":{"kind":"customer","action":"payment_succeeded"}}`, liveGoal)
 	draftExits := testhelper.JSONOfEach(t, draft.ExitEvents)

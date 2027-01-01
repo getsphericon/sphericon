@@ -121,8 +121,8 @@ func TestMCPEmailLintWrapsQuotedTextAsUntrusted(t *testing.T) {
 // Brand kit's style.
 func TestMCPEmailLintWarnsAsATemplateSaveDoes(t *testing.T) {
 	env := testhelper.Setup(t)
-	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift","styles":{}}]},` +
-		`{"type":"button","props":{"text":"Claim it","url":"https://example.com/claim"}}]`
+	doc := `[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift","styles":{}}]},
+		{"type":"button","props":{"text":"Claim it","url":"https://example.com/claim"}}]`
 	var agentDoc []any
 	require.NoError(t, json.Unmarshal([]byte(doc), &agentDoc))
 

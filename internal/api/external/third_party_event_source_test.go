@@ -21,6 +21,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -67,7 +68,7 @@ func TestAnInstalledEventSourceUsesItsPermanentPlatformID(t *testing.T) {
 
 	post := func(platform, key, body string, status int) {
 		t.Helper()
-		req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/sources/"+platform, strings.NewReader(body))
+		req := httptest.NewRequestWithContext(ctx, http.MethodPost, paths.EventSourceDelivery.Link(platform).String(), strings.NewReader(body))
 		req.Header.Set("Authorization", "Bearer "+key)
 		req.Header.Set("Content-Type", "application/json")
 		res := env.Serve(req)

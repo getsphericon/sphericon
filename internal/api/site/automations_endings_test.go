@@ -17,14 +17,22 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-// statusIs is the Event filter whose one test is that the Event's status is value.
-func statusIs(value string) string {
-	return `{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"status","test":{"kind":"text","operator":"eq","value":"` + value + `"}}]}`
+// propertyIs is the Event filter whose one test is that the Event's property key is value.
+func propertyIs(key, value string) siteapi.EventFilterInput {
+	return siteapi.EventFilterInput{
+		Kind: siteapi.EventFilterInputKindGroup, Combinator: siteapi.ConditionCombinatorAnd,
+		Entries: []siteapi.EventFilterNodeInput{{OneOf: siteapi.NewFilterPropertyLeafInputEventFilterNodeInputSum(siteapi.FilterPropertyLeafInput{
+			Kind: siteapi.FilterPropertyLeafInputKindProperty, Key: key,
+			Test: siteapi.EventPropertyTestInput{OneOf: siteapi.NewTextTestInputEventPropertyTestInputSum(siteapi.TextTestInput{
+				Kind: siteapi.TextTestInputKindText, Operator: siteapi.TextOperatorEq, Value: value,
+			})},
+		})}},
+	}
 }
 
 // The exit and goal events of the fixture Payment recovery's live version.
 const (
-	paymentRecoveryExits = `[{"selection":{"kind":"customer","action":"account_closed"}},{"selection":{"kind":"customer","action":"plan_downgraded"}},{"selection":{"kind":"system","action":"` + systemevent.MessageClicked + `"}}]`
+	paymentRecoveryExits = `[{"selection":{"kind":"customer","action":"account_closed"}},{"selection":{"kind":"customer","action":"plan_downgraded"}},{"selection":{"kind":"system","action":"message.clicked"}}]`
 	paymentRecoveryGoal  = `{"selection":{"kind":"customer","action":"payment_succeeded"}}`
 )
 
@@ -34,8 +42,8 @@ func TestSiteAutomationsUpdateWritesTheExitAndGoalEventsOfTheDraft(t *testing.T)
 	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteAutomationsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), AutomationID: eid(fixtures.AutomationPaymentRecoveryID)}
-	cancelled := testhelper.ConditionInput[siteapi.EventFilterInput](t, statusIs("cancelled"))
-	paid := testhelper.ConditionInput[siteapi.EventFilterInput](t, statusIs("paid"))
+	cancelled := propertyIs("status", "cancelled")
+	paid := propertyIs("status", "paid")
 	form := &siteapi.SiteUpdateAutomationInput{
 		ExitEvents: []siteapi.AutomationExitMatcherInput{testhelper.SiteExitMatcher("payment_failed"), testhelper.SiteExitMatcher("order.closed", cancelled)},
 		GoalEvent:  siteapi.NewOptNilEventMatcherInput(testhelper.SiteMatcher("order.closed", paid)),
@@ -44,12 +52,14 @@ func TestSiteAutomationsUpdateWritesTheExitAndGoalEventsOfTheDraft(t *testing.T)
 	updated, err := john.SiteAutomationsUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
+	wantExits := testhelper.JSONOfEach(t, form.ExitEvents)
+	wantGoal := testhelper.JSONOf(t, &form.GoalEvent)
 	draftExits := testhelper.JSONOfEach(t, updated.Draft.Value.ExitEvents)
 	draftGoal := testhelper.JSONOf(t, &updated.Draft.Value.GoalEvent)
 	liveExits := testhelper.JSONOfEach(t, updated.Live.Value.ExitEvents)
 	liveGoal := testhelper.JSONOf(t, &updated.Live.Value.GoalEvent)
-	assert.JSONEq(t, `[{"selection":{"kind":"customer","action":"payment_failed"}},{"selection":{"kind":"customer","action":"order.closed"},"filter":`+statusIs("cancelled")+`}]`, draftExits)
-	assert.JSONEq(t, `{"selection":{"kind":"customer","action":"order.closed"},"filter":`+statusIs("paid")+`}`, draftGoal)
+	assert.JSONEq(t, wantExits, draftExits)
+	assert.JSONEq(t, wantGoal, draftGoal)
 	assert.JSONEq(t, paymentRecoveryExits, liveExits)
 	assert.JSONEq(t, paymentRecoveryGoal, liveGoal)
 }

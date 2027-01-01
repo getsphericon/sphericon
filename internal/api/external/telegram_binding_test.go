@@ -157,7 +157,10 @@ func TestAStartInAGroupBindsNothing(t *testing.T) {
 	bot := env.AcmeTelegram(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 	token, _ := issue(t, c, fixtures.ContactBobID, onBot(bot))
-	inGroup := fmt.Sprintf(`{"update_id":907,"message":{"message_id":1,"date":1767225600,"chat":{"id":-1001,"type":"supergroup"},"from":{"id":561,"is_bot":false},"text":"/start %s"}}`, token)
+	inGroup := testhelper.Document(t, map[string]any{"update_id": 907, "message": map[string]any{
+		"message_id": 1, "date": 1767225600, "chat": map[string]any{"id": -1001, "type": "supergroup"},
+		"from": map[string]any{"id": 561, "is_bot": false}, "text": "/start " + token,
+	}})
 
 	posted := env.PostTelegramUpdate(t, bot, inGroup)
 

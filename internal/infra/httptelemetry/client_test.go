@@ -3,6 +3,7 @@ package httptelemetry_test
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"testing"
 
 	"github.com/samber/lo"
@@ -16,12 +17,14 @@ import (
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func get(t *testing.T, client *http.Client, url string) (*http.Response, error) {
+func get(t *testing.T, client *http.Client, address string) (*http.Response, error) {
 	t.Helper()
-	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, url, http.NoBody)
+	req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, address, http.NoBody)
 	require.NoError(t, err)
 	return client.Do(req)
 }
@@ -31,7 +34,7 @@ func TestNewClientTracesWithoutTheFullURL(t *testing.T) {
 	srv := httptest.NewServer(http.NotFoundHandler())
 	t.Cleanup(srv.Close)
 
-	res, err := get(t, httptelemetry.New(), srv.URL+"/hook?token=secret")
+	res, err := get(t, httptelemetry.New(), applink.At("/hook").With(url.Values{"token": {"secret"}}).On(origin.Origin(srv.URL)))
 	require.NoError(t, err)
 	require.NoError(t, res.Body.Close())
 

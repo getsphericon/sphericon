@@ -28,11 +28,11 @@ func factRecipients(n int) []string {
 // facts is a SendGrid callback of n deliveries: a Provider that reports many messages in one request.
 // A delivery is the lightest fact to record, so the limit is what the test meets, not the time limit.
 func facts(n int) string {
-	events := lo.Map(factRecipients(n), func(address string, i int) string {
+	events := lo.Map(factRecipients(n), func(address string, i int) map[string]any {
 		id := strconv.Itoa(i)
-		return `{"sg_event_id":"sg-` + id + `","email":"` + address + `","smtp-id":"<m` + id + `@umbrella.test>","event":"delivered"}`
+		return map[string]any{"sg_event_id": "sg-" + id, "email": address, "smtp-id": "<m" + id + "@umbrella.test>", "event": "delivered"}
 	})
-	return "[" + strings.Join(events, ",") + "]"
+	return wireJSON(events)
 }
 
 func TestAStoreFailureAnswers5xxAndRecordsNothing(t *testing.T) {

@@ -26,10 +26,14 @@ type shopifyOrders struct {
 }
 
 // shopifyOrderNode is a paid order as the Admin API answers it.
-func shopifyOrderNode(id, processedAt, updatedAt, email, total string) string {
-	return fmt.Sprintf(`{"id":%q,"processedAt":%q,"updatedAt":%q,"displayFinancialStatus":"PAID","email":%q,`+
-		`"totalReceivedSet":{"shopMoney":{"amount":%q,"currencyCode":"USD"}},"lineItems":{"nodes":[]}}`,
-		"gid://shopify/Order/"+id, processedAt, updatedAt, email, total)
+func shopifyOrderNode(t *testing.T, id, processedAt, updatedAt, email, total string) string {
+	t.Helper()
+	return testhelper.Document(t, map[string]any{
+		"id": "gid://shopify/Order/" + id, "processedAt": processedAt, "updatedAt": updatedAt,
+		"displayFinancialStatus": "PAID", "email": email,
+		"totalReceivedSet": map[string]any{"shopMoney": map[string]any{"amount": total, "currencyCode": "USD"}},
+		"lineItems":        map[string]any{"nodes": []any{}},
+	})
 }
 
 // reply answers the read of one order, named by its global id.
@@ -62,7 +66,7 @@ func (o *shopifyOrders) post(t *testing.T, env *testhelper.TestEnv, path, orderI
 		if o.nodes == nil {
 			o.nodes = map[string]string{}
 		}
-		node := shopifyOrderNode(orderID, at, updatedAt, customer, total)
+		node := shopifyOrderNode(t, orderID, at, updatedAt, customer, total)
 		o.nodes["gid://shopify/Order/"+orderID] = strings.ReplaceAll(node, `"USD"`, strconv.Quote(cmp.Or(o.currency, "USD")))
 		o.mu.Unlock()
 	}

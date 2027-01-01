@@ -18,6 +18,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	entcontact "github.com/getsphericon/sphericon/ent/contact"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -35,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/usecase/eventlog"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customerimportmode"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
@@ -201,14 +203,20 @@ func (f *feedImport) contact(t *testing.T, email string) *ent.Contact {
 // segmentSize is how many Contacts a Segment of the entry holds.
 func (f *feedImport) segmentSize(t *testing.T, entry string) int {
 	t.Helper()
-	condition := testhelper.SegmentCondition(t, `{"kind":"group","combinator":"and","entries":[`+entry+`]}`)
+	condition := testhelper.SegmentCondition(t, testhelper.GroupOf(t, conditiontree.And, entry))
 	preview, err := testhelper.Module[*segmentpreview.UseCase](f.env).Run(t.Context(), f.member(), segmentpreview.Input{Condition: &condition})
 	require.NoError(t, err)
 	return preview.Count
 }
 
-func tierIs(tier string) string {
-	return `{"kind":"customField","key":"fixture-changing-feed.custom.tier","test":{"kind":"text","operator":"eq","value":"` + tier + `"}}`
+func tierIs(t *testing.T, tier string) string {
+	t.Helper()
+	return testhelper.JSONOf(t, &siteapi.CustomFieldLeafInput{
+		Kind: siteapi.CustomFieldLeafInputKindCustomField, Key: "fixture-changing-feed.custom.tier",
+		Test: siteapi.CustomFieldTestInput{OneOf: siteapi.NewTextTestInputCustomFieldTestInputSum(siteapi.TextTestInput{
+			Kind: siteapi.TextTestInputKindText, Operator: siteapi.TextOperatorEq, Value: tier,
+		})},
+	})
 }
 
 // email is the state of the contact's consent on the email Channel.
@@ -305,7 +313,7 @@ func TestAChangedCustomerArrivesByTheNextReconciliation(t *testing.T) {
 		}
 		f.changed(customer("Before", "Kept", feedCustomer), 24*time.Hour)
 		f.importAll(t, integrationstest.ChangingFeedPeople)
-		count := f.segmentSize(t, tierIs("Before"))
+		count := f.segmentSize(t, tierIs(t, "Before"))
 		require.Equal(t, 1, count)
 
 		f.changed(customer("After", "", "moved@example.com"), 0)
@@ -316,9 +324,9 @@ func TestAChangedCustomerArrivesByTheNextReconciliation(t *testing.T) {
 		assert.Equal(t, "Kept", lo.FromPtr(read.LastName), "a field the source leaves out keeps its value")
 		moved := f.contacts(t, "moved@example.com")
 		assert.Empty(t, moved, "an alias key is only filled")
-		count = f.segmentSize(t, tierIs("After"))
+		count = f.segmentSize(t, tierIs(t, "After"))
 		assert.Equal(t, 1, count, "Segments follow")
-		count = f.segmentSize(t, tierIs("Before"))
+		count = f.segmentSize(t, tierIs(t, "Before"))
 		assert.Zero(t, count)
 	})
 }
@@ -683,8 +691,8 @@ func (f *groupedFeed) Provider() providerexec.Provider {
 
 func (f *groupedFeed) Manifest() *v1.ProviderManifest {
 	manifest := f.ChangingFeed.Manifest()
-	manifest.DataSource.ImportStreams[0].ParametersSchemaJson = `{"type":"object","additionalProperties":false,"required":["group"],` +
-		`"properties":{"group":{"type":"string","title":"Group","enum":["members","guests"]}}}`
+	manifest.DataSource.ImportStreams[0].ParametersSchemaJson = `{"type":"object","additionalProperties":false,"required":["group"],
+		"properties":{"group":{"type":"string","title":"Group","enum":["members","guests"]}}}`
 	return manifest
 }
 

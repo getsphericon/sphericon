@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
+	"path"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -13,6 +15,8 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/infra/releasehost/releasehosttest"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -35,8 +39,8 @@ func TestReleaseFetchTracesAPIAndDownloadWithoutExposingTheSignedURL(t *testing.
 	t.Cleanup(cdn.Close)
 
 	mux := http.NewServeMux()
-	base := "/repos/" + releasehosttest.Repo + "/releases"
-	mux.HandleFunc("GET "+base+"/tags/v0.2.0", func(w http.ResponseWriter, r *http.Request) {
+	base := path.Join("/repos", releasehosttest.Repo, "releases")
+	mux.HandleFunc("GET "+path.Join(base, "tags", "v0.2.0"), func(w http.ResponseWriter, r *http.Request) {
 		observe(r)
 		assert.NoError(t, json.NewEncoder(w).Encode(map[string]any{
 			"tag_name": "v0.2.0",
@@ -46,10 +50,11 @@ func TestReleaseFetchTracesAPIAndDownloadWithoutExposingTheSignedURL(t *testing.
 			},
 		}))
 	})
-	const signed = "token=short-lived-credential"
-	mux.HandleFunc("GET "+base+"/assets/{id}", func(w http.ResponseWriter, r *http.Request) {
+	query := url.Values{"token": {"short-lived-credential"}}
+	signed := query.Encode()
+	mux.HandleFunc("GET "+path.Join(base, "assets", "{id}"), func(w http.ResponseWriter, r *http.Request) {
 		observe(r)
-		http.Redirect(w, r, cdn.URL+"/asset?"+signed, http.StatusFound)
+		http.Redirect(w, r, applink.At("/asset").With(query).On(origin.Origin(cdn.URL)), http.StatusFound)
 	})
 	api := httptest.NewServer(mux)
 	t.Cleanup(api.Close)

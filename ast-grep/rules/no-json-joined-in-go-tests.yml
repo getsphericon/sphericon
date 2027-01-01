@@ -1,0 +1,28 @@
+id: no-json-joined-in-go-tests
+language: Go
+severity: error
+message: Marshal the body from its generated type (testhelper.JSONOf) or a Go value (testhelper.Document), or decode it before comparing.
+files:
+  - '**/*_test.go'
+  - 'internal/testhelper/**/*.go'
+rule:
+  any:
+    - kind: binary_expression
+      regex: '\+'
+      not:
+        inside:
+          kind: binary_expression
+      has:
+        stopBy: end
+        kind: raw_string_literal
+        regex: '^`\s*[\[{]+\s*"'
+    - kind: call_expression
+      all:
+        - has:
+            field: function
+            regex: '^fmt\.Sprintf$'
+        - has:
+            field: arguments
+            has:
+              nthChild: 1
+              regex: '^`\s*[\[{]+\s*"'
