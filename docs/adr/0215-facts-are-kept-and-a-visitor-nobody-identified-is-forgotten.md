@@ -26,8 +26,9 @@ peers delete no identified person's events by age. Where a product caps history 
 plan tier), it caps it for cost.
 
 That history is of people the Workspace knows. A Visitor who never becomes a Contact has none that a Segment, a
-Condition or an Automation reads: only counts over the whole Workspace do. After a year nobody can join it to a person
-either, since the tracker's cookie ends 365 days after it was written. What is left is data about somebody's behaviour
+Condition or an Automation reads: only counts over the whole Workspace do. After a year the tracker's cookie
+has ended too, so its browser cannot join the Visitor to a person any more. A platform behind an Event source may keep
+its `anonymousId` longer; a person it names after the period starts with no earlier history. What is left is data about somebody's behaviour
 kept with no use for it, and a company in the EU has to name a period. Products that tell the two apart end the unknown ones
 early: [Customer.io](https://docs.customer.io/journeys/people/anonymous/events/) after 30 days,
 [MoEngage](https://www.moengage.com/docs/user-guide/data/key-concepts/data-archival-retention-policy) 60 days after
