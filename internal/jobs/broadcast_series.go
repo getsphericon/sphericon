@@ -20,7 +20,7 @@ type SeriesTickArgs struct{}
 
 func (SeriesTickArgs) Kind() string { return "broadcast_series_tick" }
 
-func (SeriesTickArgs) run(ctx context.Context, d Deps) error {
+func (SeriesTickArgs) run(ctx context.Context, d *Deps) error {
 	due, err := d.Series.Due(ctx, d.Unscoped)
 	if err != nil {
 		return err

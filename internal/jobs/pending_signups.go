@@ -17,7 +17,7 @@ func (PrunePendingSignupsArgs) Kind() string { return "pending_signups_prune" }
 
 // run deletes the provider sign-ups whose Sign-up items were never answered; the users module
 // decides by its clock which are expired.
-func (PrunePendingSignupsArgs) run(ctx context.Context, d Deps) error {
+func (PrunePendingSignupsArgs) run(ctx context.Context, d *Deps) error {
 	deleted, err := d.Users.PruneExpiredPendingSignups(ctx)
 	return logPruned(ctx, "expired pending sign-ups pruned", deleted, err)
 }

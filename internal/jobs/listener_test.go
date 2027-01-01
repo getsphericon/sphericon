@@ -35,7 +35,7 @@ func TestAListeningClientWorksAJobInsertedElsewhereAtOnce(t *testing.T) {
 	entClient := entclient.Core.New(pool)
 	bus := events.New(entclient.Core.New(pool), time.Now, registry)
 	mail := &testhelper.CapturingSender{}
-	client, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool, listener), jobs.Deps{
+	client, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool, listener), &jobs.Deps{
 		Ent: entClient, Bus: bus,
 		Notices: noticedelivery.New(noticedelivery.Deps{Sender: mail, Now: time.Now}), Clock: time.Now,
 		Workspaces: workspaces.New(entClient, bus, time.Now),

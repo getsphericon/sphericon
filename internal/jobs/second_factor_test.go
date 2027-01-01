@@ -35,7 +35,7 @@ func remind(t *testing.T, env *testhelper.TestEnv, now time.Time) {
 	t.Helper()
 	keys := testhelper.Module[*passkeys.Module](env)
 	factors := secondfactors.New(env.DB, env.Bus, env.Cipher, testhelper.Module[*users.Module](env), keys, func() time.Time { return now })
-	sweep := jobs.NewPeriodicWorker[jobs.RemindSecondFactorArgs](jobs.Deps{SecondFactor: secondfactors.NewWorkspaceFactors(factors, memberships.New(env.Unscoped, env.Bus, testhelper.Module[*workspaces.Module](env), func() time.Time { return now })), Unscoped: env.Unscoped})
+	sweep := jobs.NewPeriodicWorker[jobs.RemindSecondFactorArgs](&jobs.Deps{SecondFactor: secondfactors.NewWorkspaceFactors(factors, memberships.New(env.Unscoped, env.Bus, testhelper.Module[*workspaces.Module](env), func() time.Time { return now })), Unscoped: env.Unscoped})
 	require.NoError(t, sweep.Work(t.Context(), job(jobs.RemindSecondFactorArgs{})))
 }
 

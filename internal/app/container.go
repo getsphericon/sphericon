@@ -579,10 +579,10 @@ var infraPackage = do.Package(
 	}),
 	// What the workers drive, and every job they work (jobs.Registrations), which the job client
 	// and the test harness both read.
-	do.Lazy(func(i do.Injector) (jobs.Deps, error) {
+	do.Lazy(func(i do.Injector) (*jobs.Deps, error) {
 		cfg := do.MustInvoke[*config.Config](i)
 		audit := do.MustInvoke[*auditlog.Log](i)
-		return jobs.Deps{
+		return &jobs.Deps{
 			Ent:                   do.MustInvoke[*ent.Client](i),
 			Unscoped:              do.MustInvoke[*scoped.Unscoped](i),
 			Broadcasts:            do.MustInvoke[*broadcasts.Module](i),
@@ -649,11 +649,11 @@ var infraPackage = do.Package(
 		}, nil
 	}),
 	do.Lazy(func(i do.Injector) (JobRegistrations, error) {
-		return jobs.Registrations(do.MustInvoke[jobs.Deps](i), addedJobs(i)...), nil
+		return jobs.Registrations(do.MustInvoke[*jobs.Deps](i), addedJobs(i)...), nil
 	}),
 	do.Lazy(func(i do.Injector) (*jobsClient, error) {
 		pool := do.MustInvoke[*riverPool](i)
-		jc, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool.DB, pool.listener), do.MustInvoke[jobs.Deps](i), addedJobs(i)...)
+		jc, err := jobs.NewClient(riverdatabasesql.NewWithPgxListener(pool.DB, pool.listener), do.MustInvoke[*jobs.Deps](i), addedJobs(i)...)
 		if err != nil {
 			return nil, err
 		}

@@ -34,7 +34,7 @@ type RecoverBulkErasuresArgs struct{}
 
 func (RecoverBulkErasuresArgs) Kind() string { return "segment_erasure_recover" }
 
-func (RecoverBulkErasuresArgs) run(ctx context.Context, d Deps) error {
+func (RecoverBulkErasuresArgs) run(ctx context.Context, d *Deps) error {
 	active, err := d.BulkErasure.ActiveEverywhere(ctx, d.Unscoped)
 	if err != nil {
 		return err

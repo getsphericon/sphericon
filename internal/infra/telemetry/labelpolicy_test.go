@@ -101,7 +101,7 @@ func runJob(t *testing.T, env *testhelper.TestEnv, cfg *config.Config, srvAddr, 
 	// The runtime's own mail: env.SystemMail works the test's queued Notices before a read, and
 	// this queue is the process's committed one.
 	mail := &testhelper.CapturingSender{}
-	client, err := jobs.NewClient(riverdatabasesql.New(pool), jobs.Deps{
+	client, err := jobs.NewClient(riverdatabasesql.New(pool), &jobs.Deps{
 		Ent: env.DB, Bus: env.Bus, Notices: noticedelivery.New(noticedelivery.Deps{Sender: mail, Now: time.Now}),
 		Clock: time.Now, Workspaces: testhelper.Module[*workspaces.Module](env),
 		Retention: jobs.Retention{UnverifiedUsers: cfg.UnverifiedUserRetention},

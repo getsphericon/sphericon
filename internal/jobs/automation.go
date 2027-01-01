@@ -81,6 +81,6 @@ type TopUpAutomationsArgs struct{}
 
 func (TopUpAutomationsArgs) Kind() string { return "automation_top_up" }
 
-func (TopUpAutomationsArgs) run(ctx context.Context, d Deps) error {
+func (TopUpAutomationsArgs) run(ctx context.Context, d *Deps) error {
 	return d.StepExecution.TopUp(ctx, d.Unscoped)
 }

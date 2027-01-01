@@ -18,7 +18,7 @@ func (DeliverabilityWarningArgs) Kind() string { return "deliverability_warning"
 
 // run fans the tick out into one WorkspaceDeliverabilityWarning job per Workspace the warning has
 // to look at (ADR 0144).
-func (DeliverabilityWarningArgs) run(ctx context.Context, d Deps) error {
+func (DeliverabilityWarningArgs) run(ctx context.Context, d *Deps) error {
 	due, err := d.DeliverabilityWarning.Due(ctx)
 	if err != nil {
 		return err

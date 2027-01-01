@@ -10,7 +10,7 @@ func (PruneIdempotencyKeysArgs) Kind() string { return "idempotency_keys_prune" 
 
 // run deletes the keys past their lifetime, aged by the clock of the Idempotency-Keys module. A
 // key is forgotten at its lifetime whether or not this has run: it only frees the storage.
-func (PruneIdempotencyKeysArgs) run(ctx context.Context, d Deps) error {
+func (PruneIdempotencyKeysArgs) run(ctx context.Context, d *Deps) error {
 	deleted, err := d.Idempotency.Prune(ctx)
 	return logPruned(ctx, "expired idempotency keys pruned", deleted, err)
 }

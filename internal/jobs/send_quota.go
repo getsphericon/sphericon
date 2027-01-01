@@ -25,7 +25,7 @@ func (RefreshSendQuotasArgs) Kind() string { return "send_quota_refresh" }
 
 // run fans the hourly tick out into one RefreshConnectionQuota job per Connection (ADR 0327), so
 // each lookup has its own isolation and retry (the Sending-domain recheck pattern).
-func (RefreshSendQuotasArgs) run(ctx context.Context, d Deps) error {
+func (RefreshSendQuotasArgs) run(ctx context.Context, d *Deps) error {
 	due, err := d.Connections.DueForQuotaRefresh(ctx, d.Unscoped, quotaRefreshBatchSize)
 	if err != nil {
 		return err

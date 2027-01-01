@@ -13,12 +13,12 @@ import (
 type periodicArgs interface {
 	river.JobArgs
 	// run makes the job's one call over d.
-	run(ctx context.Context, d Deps) error
+	run(ctx context.Context, d *Deps) error
 }
 
 // NewPeriodicWorker is the worker of the periodic job A over d: it makes A's one call. A test hands
 // it the Deps the call reaches and leaves the rest nil.
-func NewPeriodicWorker[A periodicArgs](d Deps) river.Worker[A] {
+func NewPeriodicWorker[A periodicArgs](d *Deps) river.Worker[A] {
 	return river.WorkFunc(func(ctx context.Context, job *river.Job[A]) error {
 		return job.Args.run(ctx, d)
 	})

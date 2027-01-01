@@ -66,7 +66,7 @@ type TopUpBroadcastsArgs struct{}
 
 func (TopUpBroadcastsArgs) Kind() string { return "broadcast_top_up" }
 
-func (TopUpBroadcastsArgs) run(ctx context.Context, d Deps) error {
+func (TopUpBroadcastsArgs) run(ctx context.Context, d *Deps) error {
 	return d.BroadcastDelivery.TopUp(ctx, d.Unscoped)
 }
 

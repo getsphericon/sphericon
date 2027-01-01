@@ -13,7 +13,7 @@ type PruneWebhookAttemptsArgs struct{}
 func (PruneWebhookAttemptsArgs) Kind() string { return "webhook_attempts_prune" }
 
 // run deletes the attempts past their retention, by the Instance clock.
-func (PruneWebhookAttemptsArgs) run(ctx context.Context, d Deps) error {
+func (PruneWebhookAttemptsArgs) run(ctx context.Context, d *Deps) error {
 	deleted, err := d.Endpoints.PruneAttempts(ctx, d.Unscoped, drain.Size)
 	return logPruned(ctx, "expired webhook attempts pruned", deleted, err)
 }

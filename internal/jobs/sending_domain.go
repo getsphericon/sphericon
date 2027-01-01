@@ -106,7 +106,7 @@ func (RecheckSendingDomainsArgs) Kind() string { return "sending_domain_recheck"
 
 // run fans the periodic tick out into one VerifySendingDomain job per due domain, giving each
 // check its own isolation and retry and reusing the path of the "Verify" button.
-func (RecheckSendingDomainsArgs) run(ctx context.Context, d Deps) error {
+func (RecheckSendingDomainsArgs) run(ctx context.Context, d *Deps) error {
 	due, err := d.SendingDomainRechecks.Due(ctx, recheckBatchSize)
 	if err != nil {
 		return err
@@ -157,7 +157,7 @@ func (RecheckTrackingDomainsArgs) Kind() string { return "tracking_domain_rechec
 
 // run fans the tick out into one VerifyTrackingDomain job per verified host, up to
 // recheckBatchSize, least-recently-checked first.
-func (RecheckTrackingDomainsArgs) run(ctx context.Context, d Deps) error {
+func (RecheckTrackingDomainsArgs) run(ctx context.Context, d *Deps) error {
 	due, err := d.TrackingDomains.Due(ctx, recheckBatchSize)
 	if err != nil {
 		return err
@@ -209,7 +209,7 @@ func (RecheckJoinDomainsArgs) Kind() string { return "join_domain_recheck" }
 
 // run fans the tick out into one VerifyJoinDomain job per due domain, up to
 // recheckBatchSize, least-recently-checked first.
-func (RecheckJoinDomainsArgs) run(ctx context.Context, d Deps) error {
+func (RecheckJoinDomainsArgs) run(ctx context.Context, d *Deps) error {
 	due, err := d.JoinDomains.Due(ctx, recheckBatchSize)
 	if err != nil {
 		return err

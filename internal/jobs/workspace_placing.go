@@ -15,6 +15,6 @@ type PlaceWorkspacesArgs struct{}
 
 func (PlaceWorkspacesArgs) Kind() string { return "workspace_place" }
 
-func (PlaceWorkspacesArgs) run(ctx context.Context, d Deps) error {
+func (PlaceWorkspacesArgs) run(ctx context.Context, d *Deps) error {
 	return d.Organizations.PlaceWorkspaces(ctx)
 }
