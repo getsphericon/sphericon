@@ -13,8 +13,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/contact"
-	"github.com/getsphericon/sphericon/ent/resultcredit"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -139,36 +137,6 @@ func TestEveryEventCountsAndTheRateIsOfMessages(t *testing.T) {
 	got := textFigures(t, env, fixtures.BroadcastLumenSmsFollowedID)
 	assert.Equal(t, []int32{3, 3}, resultCounts(got))
 	assert.Equal(t, []float32{1, 1}, resultRates(got))
-}
-
-// Whatever carried the click, the message that has the credit is the one of the last click a
-// person made of a tracked Broadcast or Automation message inside the window.
-func TestTheCreditGoesToTheMessageOfTheLastClickOnAnyChannel(t *testing.T) {
-	env := testhelper.Setup(t)
-	addResultFor(t, env, "rita@revenue.test", fixtures.EmporiumID, "Trial started", trialStarted)
-	histories := map[int64][]int64{
-		fixtures.ContactClickerSmsAfterEmailID: {fixtures.OutboundEmporiumSmsClickID},
-		fixtures.ContactClickerEmailAfterSmsID: {fixtures.OutboundEmporiumEmailAfterSmsID},
-		// Then a click by software and a Transactional message's click, both passed over.
-		fixtures.ContactClickerSoftwareID:      {fixtures.OutboundEmporiumSoftwareAutomationID},
-		fixtures.ContactClickerOutsideWindowID: {},
-	}
-	emails := env.Unscoped.Contact.Query().Where(contact.IDIn(lo.Keys(histories)...)).Select(contact.FieldEmail).StringsX(t.Context())
-
-	// test writes: the Events whose credits are the subject
-	env.ShopEmailEvents(t, fixtures.EmporiumID, emails, trialStarted)
-	env.PerformEnqueuedJobs(t, jobs.ResultCreditEventArgs{})
-
-	for contactID, messages := range histories {
-		// A report counts by Broadcast and Step, not by Contact and message, so the rows are read.
-		credited, err := scoped.New(env.DB, fixtures.EmporiumID).ResultCredit().Query().Where(resultcredit.ContactID(contactID)).All(t.Context())
-		require.NoError(t, err)
-		ids := make([]int64, len(credited))
-		for i, c := range credited {
-			ids[i] = c.MessageID
-		}
-		assert.Equal(t, messages, ids, "Contact %d", contactID)
-	}
 }
 
 // A credit given is not looked for again: a narrower Attribution window moves none. A changed

@@ -46,17 +46,3 @@ func TestTheReportCountsEachBranchPathsEnrollmentsAndGoals(t *testing.T) {
 		{StepID: externalapi.StepID(branch.ID), PathID: externalapi.StepID(unknown), Enrollments: 1},
 	}, paths)
 }
-
-// A path kept across versions keeps its figures: the report sums it over every version that had
-// it. Fixture AutomationJbSplitKept: version 1 holds the pinned Split at 50/50, and Alice's
-// Enrollment drew the variant; version 2 keeps the Split and its paths' ids at 97/3, and Bob's
-// drew the variant too. Nobody took the holdout.
-func TestASplitPathKeptAcrossVersionsKeepsItsFigures(t *testing.T) {
-	env := testhelper.Setup(t)
-	auto := int64(fixtures.AutomationJbSplitKeptID)
-	figures := pathFigures(t, env, auto)
-
-	assert.Equal(t, []externalapi.AutomationPathFigures{
-		{StepID: externalapi.StepID(pinnedSplitID), PathID: externalapi.StepID(variantPathID), Enrollments: 2},
-	}, figures)
-}

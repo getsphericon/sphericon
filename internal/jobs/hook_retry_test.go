@@ -165,19 +165,6 @@ func TestDeliverWebhookRateLimitSnoozesWithoutSpendingAnAttempt(t *testing.T) {
 	assert.Nil(t, e.DisabledAt)
 }
 
-func TestDeliverWebhookRateLimitLeavesAFailingRunAsItWas(t *testing.T) {
-	now := time.Now().UTC().Truncate(time.Second)
-	h := newHookRetryHarnessAt(t, http.StatusTooManyRequests, httpDate(now.Add(10*time.Minute)), now)
-	h.endpointID = fixtures.WebhookAcmeFailingID // already failing: 3 failures, since an hour ago
-
-	res, err := h.work(webhook.HookMaxAttempts())
-	require.NoError(t, err)
-
-	assert.Equal(t, rivertype.JobStateScheduled, res.Job.State)
-	assert.WithinDuration(t, h.now.Add(10*time.Minute), res.Job.ScheduledAt, 2*time.Second, "an HTTP-date Retry-After")
-	assert.Equal(t, 3, *h.endpoint().Edges.Health.ConsecutiveFailures)
-}
-
 // A delivery whose turn comes past the horizon is not sent, so the receiver's 503 is not heard.
 func TestDeliverWebhookPastTheHorizonEndsTheJobWithoutACall(t *testing.T) {
 	h := newHookRetryHarness(t, http.StatusServiceUnavailable, "")

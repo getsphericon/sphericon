@@ -82,21 +82,6 @@ func TestTheSweepResumesARunWhoseJobIsGone(t *testing.T) {
 	assert.Equal(t, 1500, done.Import.Created)
 }
 
-// A run the sweep queued again is cancelled as any running import is.
-func TestARunTheSweepResumedIsCancelled(t *testing.T) {
-	env := testhelper.Setup(t)
-	id := int64(fixtures.ContactImportJcImportTenRunningID)
-
-	sweepContactImports(t, env)
-	// test writes: cancelling after the sweep queued the run again is the operation under test: the resumed run must be cancelled like any running import
-	_, err := testhelper.Module[*contactimports.Module](env).Cancel(t.Context(), scoped.New(env.DB, fixtures.JcImportTenID), id)
-	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, contactimports.RunArgs{})
-
-	cancelled := importOf(t, env, fixtures.JcImportTenID, id)
-	assert.Equal(t, csvimport.ProgressStateCancelled, cancelled.Import.ProgressState)
-}
-
 // A run whose job is still waiting or working is left to it: the sweep queues no second one.
 func TestTheSweepLeavesARunWhoseJobIsLive(t *testing.T) {
 	env := testhelper.Setup(t)

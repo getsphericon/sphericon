@@ -1795,12 +1795,6 @@ const (
 	AutomationJbOpenBranchNeverPassedVersionID = 915011
 	// AutomationJbOpenBranchVersionID is from fixtures/automation_versions.
 	AutomationJbOpenBranchVersionID = 915010
-	// AutomationJbOuroborosOnClickAgainID is from fixtures/automations.
-	AutomationJbOuroborosOnClickAgainID = 915140
-	// AutomationJbOuroborosOnClickAgainName is from fixtures/automations.
-	AutomationJbOuroborosOnClickAgainName = "On a click again"
-	// AutomationJbOuroborosOnClickAgainVersionID is from fixtures/automation_versions.
-	AutomationJbOuroborosOnClickAgainVersionID = 915140
 	// AutomationJbSmsHelloID is from fixtures/automations.
 	AutomationJbSmsHelloID = 915020
 	// AutomationJbSmsHelloName is from fixtures/automations.
@@ -1825,20 +1819,6 @@ const (
 	AutomationJbSplitHoldoutName = "Jb split holdout"
 	// AutomationJbSplitHoldoutVersionID is from fixtures/automation_versions.
 	AutomationJbSplitHoldoutVersionID = 915006
-	// AutomationJbSplitKeptID is from fixtures/automations.
-	AutomationJbSplitKeptID = 1010002
-	// AutomationJbSplitKeptName is from fixtures/automations.
-	AutomationJbSplitKeptName = "Jb split kept"
-	// AutomationJbSplitKeptVersionOneID is from fixtures/automation_versions.
-	AutomationJbSplitKeptVersionOneID = 1010002
-	// AutomationJbSplitKeptVersionTwoID is from fixtures/automation_versions.
-	AutomationJbSplitKeptVersionTwoID = 1010003
-	// AutomationJbSplitRedeliveredID is from fixtures/automations.
-	AutomationJbSplitRedeliveredID = 915009
-	// AutomationJbSplitRedeliveredName is from fixtures/automations.
-	AutomationJbSplitRedeliveredName = "Jb split redelivered"
-	// AutomationJbSplitRedeliveredVersionID is from fixtures/automation_versions.
-	AutomationJbSplitRedeliveredVersionID = 915009
 	// AutomationJbSplitTwinID is from fixtures/automations.
 	AutomationJbSplitTwinID = 915008
 	// AutomationJbSplitTwinName is from fixtures/automations.
@@ -2093,12 +2073,6 @@ const (
 	AutomationJobsHttpWaitName = "Jobs HTTP then wait"
 	// AutomationJobsHttpWaitVersionID is from fixtures/automation_versions.
 	AutomationJobsHttpWaitVersionID = 1030000
-	// AutomationJobsSMSBetweenEmailsID is from fixtures/automations.
-	AutomationJobsSMSBetweenEmailsID = 7520
-	// AutomationJobsSMSBetweenEmailsName is from fixtures/automations.
-	AutomationJobsSMSBetweenEmailsName = "Jobs sms between emails"
-	// AutomationJobsSMSBetweenEmailsVersionID is from fixtures/automation_versions.
-	AutomationJobsSMSBetweenEmailsVersionID = 7520
 	// AutomationJobsSMSCartID is from fixtures/automations.
 	AutomationJobsSMSCartID = 7523
 	// AutomationJobsSMSCartName is from fixtures/automations.
@@ -2279,12 +2253,6 @@ const (
 	AutomationJtTelegramJobsLinkAndButtonName = "Jt telegram link and button"
 	// AutomationJtTelegramJobsLinkAndButtonVersionID is from fixtures/automation_versions.
 	AutomationJtTelegramJobsLinkAndButtonVersionID = 919421
-	// AutomationJtTelegramJobsNoTagID is from fixtures/automations.
-	AutomationJtTelegramJobsNoTagID = 919420
-	// AutomationJtTelegramJobsNoTagName is from fixtures/automations.
-	AutomationJtTelegramJobsNoTagName = "Jt telegram no tag"
-	// AutomationJtTelegramJobsNoTagVersionID is from fixtures/automation_versions.
-	AutomationJtTelegramJobsNoTagVersionID = 919420
 	// AutomationJtTelegramJobsOfferAndStopID is from fixtures/automations.
 	AutomationJtTelegramJobsOfferAndStopID = 919423
 	// AutomationJtTelegramJobsOfferAndStopName is from fixtures/automations.
@@ -2561,12 +2529,6 @@ const (
 	AutomationNobotActiveName = "Active email"
 	// AutomationNobotActiveVersionID is from fixtures/automation_versions.
 	AutomationNobotActiveVersionID = 901001
-	// AutomationNobotTelegramJoinID is from fixtures/automations.
-	AutomationNobotTelegramJoinID = 901002
-	// AutomationNobotTelegramJoinName is from fixtures/automations.
-	AutomationNobotTelegramJoinName = "Telegram join tag"
-	// AutomationNobotTelegramJoinVersionID is from fixtures/automation_versions.
-	AutomationNobotTelegramJoinVersionID = 901002
 	// AutomationNobotWinBackID is from fixtures/automations.
 	AutomationNobotWinBackID = 901000
 	// AutomationNobotWinBackName is from fixtures/automations.
@@ -3185,12 +3147,6 @@ const (
 	AutomationRunJbExitProbeBobID = 1100070
 	// AutomationRunJbOpenBranchWithdrawnID is from fixtures/automation_runs.
 	AutomationRunJbOpenBranchWithdrawnID = 1100050
-	// AutomationRunJbOuroborosOnClickAgainUmaFirstID is from fixtures/automation_runs.
-	AutomationRunJbOuroborosOnClickAgainUmaFirstID = 1100041
-	// AutomationRunJbSplitKeptAliceID is from fixtures/automation_runs.
-	AutomationRunJbSplitKeptAliceID = 1010004
-	// AutomationRunJbSplitKeptBobID is from fixtures/automation_runs.
-	AutomationRunJbSplitKeptBobID = 1010005
 	// AutomationRunJcCapHiThenTagTessID is from fixtures/automation_runs.
 	AutomationRunJcCapHiThenTagTessID = 928230
 	// AutomationRunJcSmsHiThenTagTessID is from fixtures/automation_runs.
@@ -3247,8 +3203,6 @@ const (
 	AutomationRunJobsEndsEarlyAliceID = 1010002
 	// AutomationRunJobsExitedOnEmailID is from fixtures/automation_runs.
 	AutomationRunJobsExitedOnEmailID = 5562
-	// AutomationRunJobsExitedOnTagID is from fixtures/automation_runs.
-	AutomationRunJobsExitedOnTagID = 5563
 	// AutomationRunJobsExitedOnWaitID is from fixtures/automation_runs.
 	AutomationRunJobsExitedOnWaitID = 5564
 	// AutomationRunJobsGreetingStepsAliceID is from fixtures/automation_runs.
@@ -3257,8 +3211,6 @@ const (
 	AutomationRunJobsNoEmailID = 5560
 	// AutomationRunJobsPendingID is from fixtures/automation_runs.
 	AutomationRunJobsPendingID = 5561
-	// AutomationRunJobsSMSBetweenEmailsBobID is from fixtures/automation_runs.
-	AutomationRunJobsSMSBetweenEmailsBobID = 7523
 	// AutomationRunJobsSMSCartConfirmedID is from fixtures/automation_runs.
 	AutomationRunJobsSMSCartConfirmedID = 7526
 	// AutomationRunJobsSMSCartUntrackedConfirmedID is from fixtures/automation_runs.
@@ -3319,8 +3271,6 @@ const (
 	AutomationRunJtTelegramJobsHelloTwoChatsID = 911104
 	// AutomationRunJtTelegramJobsLinkAndButtonBobID is from fixtures/automation_runs.
 	AutomationRunJtTelegramJobsLinkAndButtonBobID = 919421
-	// AutomationRunJtTelegramJobsNoTagBobID is from fixtures/automation_runs.
-	AutomationRunJtTelegramJobsNoTagBobID = 919420
 	// AutomationRunJtTelegramJobsOfferAndStopBobID is from fixtures/automation_runs.
 	AutomationRunJtTelegramJobsOfferAndStopBobID = 919423
 	// AutomationRunJtTelegramJobsOfferLiamID is from fixtures/automation_runs.
@@ -3361,8 +3311,6 @@ const (
 	AutomationRunMeridianFailedLongAgoID = 7403
 	// AutomationRunMeridianFailedSecondID is from fixtures/automation_runs.
 	AutomationRunMeridianFailedSecondID = 7402
-	// AutomationRunNobotTelegramJoinID is from fixtures/automation_runs.
-	AutomationRunNobotTelegramJoinID = 901000
 	// AutomationRunNotifySlackEmmaID is from fixtures/automation_runs.
 	AutomationRunNotifySlackEmmaID = 4740001
 	// AutomationRunOnboardingOnVersion1ID is from fixtures/automation_runs.
@@ -4195,10 +4143,6 @@ const (
 	BindingPacerBen91033Destination = "91033"
 	// BindingPacerBen91033ID is from fixtures/bindings.
 	BindingPacerBen91033ID = 910302
-	// BindingPacerBenFreeDestination is from fixtures/bindings.
-	BindingPacerBenFreeDestination = "91036"
-	// BindingPacerBenFreeID is from fixtures/bindings.
-	BindingPacerBenFreeID = 910305
 	// BindingPacerEve91034Destination is from fixtures/bindings.
 	BindingPacerEve91034Destination = "91034"
 	// BindingPacerEve91034ID is from fixtures/bindings.
@@ -4679,10 +4623,6 @@ const (
 	BroadcastCappedFailedID = 910201
 	// BroadcastCappedFailedName is from fixtures/broadcasts.
 	BroadcastCappedFailedName = "Capped failed"
-	// BroadcastCappedHelloID is from fixtures/broadcasts.
-	BroadcastCappedHelloID = 910200
-	// BroadcastCappedHelloName is from fixtures/broadcasts.
-	BroadcastCappedHelloName = "Capped Hello"
 	// BroadcastCaptonLaterID is from fixtures/broadcasts.
 	BroadcastCaptonLaterID = 21101
 	// BroadcastCaptonLaterName is from fixtures/broadcasts.
@@ -5451,10 +5391,6 @@ const (
 	BroadcastPacedTwoID = 910100
 	// BroadcastPacedTwoName is from fixtures/broadcasts.
 	BroadcastPacedTwoName = "Paced Two"
-	// BroadcastPacerFreeLongCaptionID is from fixtures/broadcasts.
-	BroadcastPacerFreeLongCaptionID = 910304
-	// BroadcastPacerFreeLongCaptionName is from fixtures/broadcasts.
-	BroadcastPacerFreeLongCaptionName = "Pacer free long caption"
 	// BroadcastPacerSmsGreetingID is from fixtures/broadcasts.
 	BroadcastPacerSmsGreetingID = 910305
 	// BroadcastPacerSmsGreetingName is from fixtures/broadcasts.
@@ -9647,10 +9583,6 @@ const (
 	ContactJcCapTessID = 928230
 	// ContactJcCapTessPhone is from fixtures/contacts.
 	ContactJcCapTessPhone = "+14155550930"
-	// ContactJcClickAgainUmaEmail is from fixtures/contacts.
-	ContactJcClickAgainUmaEmail = "uma@jcclickagain.example"
-	// ContactJcClickAgainUmaID is from fixtures/contacts.
-	ContactJcClickAgainUmaID = 928105
 	// ContactJcClickUmaEmail is from fixtures/contacts.
 	ContactJcClickUmaEmail = "uma@jcclick.example"
 	// ContactJcClickUmaID is from fixtures/contacts.
@@ -17697,12 +17629,6 @@ const (
 	IntegrationPacedTwoIngestKey = "omik_test_integrationpacedtwo"
 	// IntegrationPacedTwoName is from fixtures/integrations.
 	IntegrationPacedTwoName = "Paced SMTP Two"
-	// IntegrationPacerFreeTelegramID is from fixtures/integrations.
-	IntegrationPacerFreeTelegramID = 910302
-	// IntegrationPacerFreeTelegramIngestKey is from fixtures/integrations.
-	IntegrationPacerFreeTelegramIngestKey = "omik_test_integrationpacerfreetelegram"
-	// IntegrationPacerFreeTelegramName is from fixtures/integrations.
-	IntegrationPacerFreeTelegramName = "Pacer free bot"
 	// IntegrationPacerSmsID is from fixtures/integrations.
 	IntegrationPacerSmsID = 910300
 	// IntegrationPacerSmsIngestKey is from fixtures/integrations.
@@ -18751,12 +18677,6 @@ const (
 	JcCapOwnerName = "Jc cap owner"
 	// JcCapOwnerPassword is from fixtures/users.
 	JcCapOwnerPassword = "password"
-	// JcClickAgainCollectKey is from fixtures/workspaces.
-	JcClickAgainCollectKey = "omck_test_jcclickagain_collect_key"
-	// JcClickAgainID is from fixtures/workspaces.
-	JcClickAgainID = 928105
-	// JcClickAgainName is from fixtures/workspaces.
-	JcClickAgainName = "Jc click again"
 	// JcClickCollectKey is from fixtures/workspaces.
 	JcClickCollectKey = "omck_test_jcclick_collect_key"
 	// JcClickID is from fixtures/workspaces.

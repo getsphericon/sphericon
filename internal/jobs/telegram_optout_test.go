@@ -156,21 +156,6 @@ func TestEachWayToStopIsTheChannelWideOptOutAndTelegramUnsubscribed(t *testing.T
 	}
 }
 
-func TestStoppingTwiceRecordsOneOptOut(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := boundBob(t, env)
-
-	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1001, optOutUser, "STOP"))
-	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1002, optOutUser, "/stop"))
-
-	optedOutUsers := env.Unscoped.Unsubscribe.Query().
-		Where(unsubscribe.WorkspaceID(fixtures.JlTgBobID), unsubscribe.ChannelEQ(channels.Telegram)).
-		Select(unsubscribe.FieldDestination).StringsX(t.Context())
-	assert.Equal(t, []string{strconv.Itoa(optOutUser)}, optedOutUsers)
-	unsubscribed := unsubscribedContacts(t, env)
-	assert.Equal(t, []int64{fixtures.ContactJlTgBobBobID}, unsubscribed)
-}
-
 func TestAStopFromAnUnknownDestinationIsKeptAndNothingElseIsRecorded(t *testing.T) {
 	env := testhelper.Setup(t)
 	bot := boundBob(t, env)

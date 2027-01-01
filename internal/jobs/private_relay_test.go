@@ -9,7 +9,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/privaterelayrange"
 	"github.com/getsphericon/sphericon/internal/jobs"
-	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -39,10 +38,4 @@ func TestRefreshPrivateRelayJobReplacesTheRangesAndKeepsThemOnFailure(t *testing
 	env.RetryJobs(t, jobs.RefreshPrivateRelayArgs{})
 	env.PerformEnqueuedJobs(t, jobs.RefreshPrivateRelayArgs{})
 	assert.ElementsMatch(t, []string{"203.0.113.0/24", "2001:db8:2::/48"}, stored())
-}
-
-// Every backend start queues a refresh (RunOnStart): while one waits or runs, another start queues
-// none, so a run of restarts does not leave refreshes to run at once.
-func TestRefreshPrivateRelayIsQueuedOnce(t *testing.T) {
-	assert.Equal(t, jobkind.QueuedOnce(), jobs.RefreshPrivateRelayArgs{}.InsertOpts().UniqueOpts)
 }

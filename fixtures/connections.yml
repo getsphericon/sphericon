@@ -2510,19 +2510,6 @@
   authorization_encrypted: '{{ encrypt "{\"token\":\"910301:AAfixturetokenpacerbot0000000000000\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 6910302
-  workspace_id: 910300
-  name: Pacer free bot
-  managed: false
-  can_change_authorization: true
-  can_set_pause: true
-  can_delete: true
-  provider_id: telegram
-  settings_version: 1
-  revision: 1
-  authorization_encrypted: '{{ encrypt "{\"token\":\"910302:AAfixturetokenpacerfree000000000000\"}" }}'
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 - id: 6910403
   workspace_id: 910400
   name: Gone bot

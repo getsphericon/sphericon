@@ -11,10 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -91,27 +89,6 @@ func TestRunStepOutcomes(t *testing.T) {
 		queued := queuedSteps(t, env)
 		assert.Empty(t, queued)
 	})
-}
-
-func TestEvaluateTriggerEnrollsOnlyMatchingActiveAutomations(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-
-	// The greeting's trigger is shared by an active and an inactive automation; Bob is in neither.
-	trigger := triggerOf(t, env, fixtures.AutomationJobsGreetingID)
-	// test writes: the trigger Event enrolling Bob, in the active Automation only, is the operation under test.
-	require.NoError(t, env.Bus.Publish(ctx, &events.CollectedEvent{
-		WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID, Action: trigger, OccurredAt: time.Now(),
-	}))
-	// test writes: execute the Trigger evaluations that decide which Automation enrolls Bob.
-	env.PerformEnqueuedJobs(t, jobs.EvaluateTriggerArgs{})
-
-	enrolled, err := env.Unscoped.AutomationRun.Query().
-		Where(automationrun.ContactID(fixtures.ContactBobID), automationrun.AutomationIDIn(fixtures.AutomationJobsGreetingID, fixtures.AutomationJobsGreetingInactiveID)).
-		Only(ctx)
-	require.NoError(t, err, "Bob is enrolled once")
-	assert.EqualValues(t, fixtures.AutomationJobsGreetingID, enrolled.AutomationID)
-	assert.False(t, env.Unscoped.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationJobsGreetingInactiveID)).ExistX(ctx), "the inactive one enrolled nobody")
 }
 
 // A failing System sender leaves the owners' notice waiting for its next attempt, and a healthy

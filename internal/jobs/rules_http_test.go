@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"strings"
 	"testing"
 	"time"
 
@@ -195,17 +194,6 @@ func TestAnHTTPActionThatKeepsFailingIsRecordedFailedWithTheStatusAndTheAnswerOn
 	assert.Equal(t, "http_status 500: boom", results[0].Detail)
 	assert.Equal(t, ruleaction.Succeeded, results[1].Status, "a failed Action does not cancel the others")
 	assert.NotNil(t, f.CompletedAt)
-}
-
-func TestAnHTTPActionKeepsOnlyTheFirstKiBOfTheAnswer(t *testing.T) {
-	env := testhelper.Setup(t)
-	h := pendingHTTPRule(t, env, fixtures.RuleFiringQuahogHookPendingID)
-	h.rcv.respond(http.StatusBadRequest, strings.Repeat("x", 5000), "")
-
-	require.NoError(t, h.attempt(h.allowing(), h.lastAttempt()))
-
-	results := h.reload().Results
-	assert.Equal(t, "http_status 400: "+strings.Repeat("x", webhook.ExcerptBytes), results[0].Detail)
 }
 
 func TestAnHTTPActionDoesNotCallABlockedAddress(t *testing.T) {

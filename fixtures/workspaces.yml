@@ -3608,23 +3608,6 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# JcClickAgain: the cycle guard (ADR 0127) read by internal/jobs automation_cycle_test.go and automation_entry_policy_test.go: OnClickAgain, entered again once per cooldown.
-# It holds only these, so that no other chain starts from the Tags and Events the test makes.
-- id: 928105 # fixture: JcClickAgain
-  revision: 1
-  name: Jc click again
-  organization_id: 6
-  collect_key: omck_test_jcclickagain_collect_key
-  postal_country: US
-  postal_line1: 100 Market Street
-  postal_locality: Springfield
-  postal_region: IL
-  postal_postal_code: '62701'
-  consent_stated_at: '2026-01-01 00:00:00'
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  engagement_tracking_default: track
-  attribution_window_days: 5
 # JcFlow: the Branches whose paths the Contact's Tags choose (internal/jobs automation_branch_test.go and automation_fork_test.go): each Contact holds the Tags of the case it is for.
 - id: 928110 # fixture: JcFlow
   revision: 1

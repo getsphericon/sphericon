@@ -1464,20 +1464,6 @@
   workspace_id: 910200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-- id: 910302 # fixture: IntegrationPacerFreeTelegram
-  revision: 1
-  ingest_key: omik_test_integrationpacerfreetelegram
-  name: Pacer free bot
-  channel: telegram
-  connection_id: 6910302
-  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"pacer_free_fixture_bot\"},\"address\":\"pacer_free_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
-  inbound_adapter: telegram
-  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-pacer-free-webhook-secret\"}}}" }}'
-  enabled: true
-  is_default: false
-  workspace_id: 910300
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 - id: 910400 # fixture: IntegrationGoneDefault
   revision: 1
   ingest_key: omik_test_integrationgonedefault

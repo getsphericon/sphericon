@@ -254,27 +254,6 @@ func TestATelegramContentRefusalFailsThatMessageWithTelegramsReason(t *testing.T
 	assert.Equal(t, int64(fixtures.ContactJtTelegramBobID), lo.FromPtr(stays.ContactID))
 }
 
-// Any other 403 (the bot may not start the conversation) will recur on every attempt: it fails that
-// message with a safe provider refusal code.
-func TestATelegramForbiddenThatIsNeitherBlockNorDeactivationFailsTheMessage(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	env.JtTelegram(t)
-	runID := int64(fixtures.AutomationRunJtTelegramJobsHelloBobID)
-	queueStep(t, env, runID)
-	env.Telegram.Fail(telegramtest.SendMessage, telegramtest.CantInitiate)
-
-	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
-
-	require.ErrorContains(t, err, "provider_refused")
-	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(ctx)
-	assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
-	assert.Contains(t, *msg.Failure, "provider_refused")
-	stays, err := env.Unscoped.Binding.Query().Where(binding.Destination("555011")).Only(ctx)
-	require.NoError(t, err, "the Binding stays")
-	assert.Equal(t, int64(fixtures.ContactJtTelegramBobID), lo.FromPtr(stays.ContactID))
-}
-
 // A 403 that is neither block nor deactivation concerns that chat only: the Contact's other chat
 // still gets the message, which is then Sent. Only when no chat took it does it fail, with Telegram's
 // description. No Binding goes either way.

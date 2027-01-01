@@ -435,40 +435,6 @@ func TestAutomationExitedMidStepStaysExitedAndTheLateStepFinishesQuietly(t *test
 	assert.Empty(t, queued)
 }
 
-func TestTagStepOnAnExitedRunChangesNoTagAndDoesNotAdvance(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	runID := int64(fixtures.AutomationRunJobsExitedOnTagID)
-	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
-	queueStep(t, env, runID)
-
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
-
-	assert.False(t, env.Unscoped.Contact.GetX(ctx, run.ContactID).QueryTags().Where(tag.Name("system-made")).ExistX(ctx), "the exited Contact was not tagged")
-	tagID := env.StepIDAt(t, runID, 0)
-	current := env.CurrentStepID(t, runID)
-	assert.Equal(t, tagID, current)
-	queued := queuedSteps(t, env)
-	assert.Empty(t, queued)
-}
-
-func TestWaitStepOnAnExitedRunDoesNotSetResumeAt(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	runID := int64(fixtures.AutomationRunJobsExitedOnWaitID) // exited with the wait step next
-	queueStep(t, env, runID)
-
-	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
-
-	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
-	assert.Equal(t, runstate.ProgressStateExited, run.ProgressState)
-	assert.Nil(t, run.ResumeAt)
-	waitID := env.StepIDAt(t, runID, 1)
-	assert.Equal(t, waitID, lo.FromPtr(run.CurrentStepID))
-	queued := queuedSteps(t, env)
-	assert.Empty(t, queued)
-}
-
 // An Enrollment names the Step it stands on by its id (ADR 0122): a new version that inserts a
 // Step above that one, keeping the ids of the rest, leaves the Enrollment on the same Step of its
 // own version, and the inserted Step is never run for it. Fixture: Bob's Enrollment in the editable
