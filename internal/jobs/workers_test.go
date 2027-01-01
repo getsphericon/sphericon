@@ -115,13 +115,6 @@ func riverEnvOf(t *testing.T, env *testhelper.TestEnv) *riverEnv {
 	return e
 }
 
-// insert queues one job of args through the test's river client.
-func (e *riverEnv) insert(t *testing.T, args river.JobArgs) {
-	t.Helper()
-	_, err := e.queue.Insert(t.Context(), args, nil)
-	require.NoError(t, err)
-}
-
 // workCtx is the context river hands a worker: it carries the client the fan-out
 // workers insert follow-up jobs with.
 func (e *riverEnv) workCtx() context.Context {
