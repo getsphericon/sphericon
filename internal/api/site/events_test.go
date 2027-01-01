@@ -61,6 +61,20 @@ func TestSiteEventsList(t *testing.T) {
 	}, eventIDs(log.Items))
 }
 
+// fieldChange is the wire form of the System event of a Contact's field change.
+func fieldChange(t *testing.T, properties siteapi.ContactFieldEventProperties) string {
+	t.Helper()
+	return testhelper.JSONOf(t, &siteapi.SystemHistoryEvent{OneOf: siteapi.NewContactFieldChangedHistoryEventSystemHistoryEventSum(
+		siteapi.ContactFieldChangedHistoryEvent{
+			Action:     siteapi.ContactFieldChangedHistoryEventActionContactFieldChanged,
+			Properties: siteapi.NewNilContactFieldEventProperties(properties),
+		})})
+}
+
+func newFieldValue(v string) siteapi.OptContactFieldEventPropertiesNewValue {
+	return siteapi.NewOptContactFieldEventPropertiesNewValue(siteapi.NewStringContactFieldEventPropertiesNewValue(v))
+}
+
 // A System event carries its typed facts and its Channel, null for one about no Channel. It is reported
 // redacted because an Erasure anonymized it, and not because it happens to name nobody.
 func TestSiteEventsListTypesTheSystemEvents(t *testing.T) {
@@ -90,10 +104,16 @@ func TestSiteEventsListTypesTheSystemEvents(t *testing.T) {
 		facts[eid(fixtures.EventEventLogCreatedID)])
 	assert.JSONEq(t, `{"action":"email.verified","channel":"email","properties":{"via":"server"}}`,
 		facts[eid(fixtures.EventEventLogVerifiedID)])
-	assert.JSONEq(t, `{"action":"contact.field_changed","channel":null,"properties":{"fieldKind":"core","coreField":"firstName","operation":"set","newValue":"Ann"}}`,
-		facts[eid(fixtures.EventEventLogCoreFieldChangeID)])
-	assert.JSONEq(t, `{"action":"contact.field_changed","channel":null,"properties":{"fieldKind":"custom","customFieldKey":"plan","operation":"set","newValue":"team"}}`,
-		facts[eid(fixtures.EventEventLogCustomFieldChangeID)])
+	coreChange := fieldChange(t, siteapi.ContactFieldEventProperties{
+		FieldKind: siteapi.ContactEventFieldKindCore, CoreField: siteapi.NewOptContactCoreField(siteapi.ContactCoreFieldFirstName),
+		Operation: siteapi.ContactFieldOperationSet, NewValue: newFieldValue("Ann"),
+	})
+	assert.JSONEq(t, coreChange, facts[eid(fixtures.EventEventLogCoreFieldChangeID)])
+	customChange := fieldChange(t, siteapi.ContactFieldEventProperties{
+		FieldKind: siteapi.ContactEventFieldKindCustom, CustomFieldKey: siteapi.NewOptString("plan"),
+		Operation: siteapi.ContactFieldOperationSet, NewValue: newFieldValue("team"),
+	})
+	assert.JSONEq(t, customChange, facts[eid(fixtures.EventEventLogCustomFieldChangeID)])
 }
 
 func TestSiteEventsListFilters(t *testing.T) {

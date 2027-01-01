@@ -4,6 +4,9 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
+
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 
@@ -41,5 +44,5 @@ func TestExternalTelegramConnectsABot(t *testing.T) {
 	hook, ok := env.Telegram.Last(telegramtest.SetWebhook)
 	require.True(t, ok)
 	registered := hook.String("url")
-	assert.Contains(t, registered, bot.IngestKey)
+	assert.Equal(t, paths.HookEndpoint.Link(bot.IngestKey).On(origin.Origin(env.AppURL)), registered)
 }

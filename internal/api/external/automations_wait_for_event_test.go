@@ -1,12 +1,13 @@
 package external_test
 
 import (
-	"encoding/json"
 	"maps"
 	"net/http"
 	"slices"
 	"testing"
 	"uuid"
+
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -235,9 +236,11 @@ func TestExternalAutomationKeepsAWaitForEventsNameAcrossEdits(t *testing.T) {
 	stored := env.Unscoped.Automation.Query().Where(automation.ID(fixtures.AutomationEnrollingPurchaseID)).WithLiveAndDraftVersions().OnlyX(t.Context())
 	draft := stored.DraftVersion()
 	require.NotNil(t, draft)
-	saved, err := json.Marshal(draft.Steps)
-	require.NoError(t, err)
-	assert.Contains(t, string(saved), `"timeoutSeconds":60`)
+	step, found := lo.Find(draft.Steps.Steps, func(st automationstep.Step) bool { return st.ID.String() == enrollingPurchaseWaitID })
+	require.True(t, found)
+	wait, ok := step.Payload.(automationstep.WaitForEvent)
+	require.True(t, ok)
+	assert.Equal(t, 60, wait.TimeoutSeconds)
 }
 
 // What the contract does not admit in a Wait for event is refused with a 400 naming its path: a

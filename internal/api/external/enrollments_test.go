@@ -2,9 +2,12 @@ package external_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
+
+	"github.com/riverqueue/river/rivertype"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
 
@@ -182,9 +185,14 @@ func TestAThrottledSendIsRecordedAsADeferral(t *testing.T) {
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	assert.WithinDuration(t, deferredAt, lo.FromPtr(run.DeferredSince), time.Second)
 	assert.Equal(t, deferralcause.SlowDown, lo.FromPtr(run.DeferralCause))
-	retry := env.JobSchedules(t, automations.RunStepArgs{}.Kind())
-	require.NotEmpty(t, retry)
-	assert.WithinDuration(t, retry[0], lo.FromPtr(run.ResumeAt), time.Second)
+	rows := env.JobRowsOf(t, automations.RunStepArgs{}.Kind())
+	retries := lo.Map(rows, func(j *rivertype.JobRow, _ int) automations.RunStepArgs {
+		var args automations.RunStepArgs
+		require.NoError(t, json.Unmarshal(j.EncodedArgs, &args))
+		return args
+	})
+	require.Equal(t, []automations.RunStepArgs{{WorkspaceID: fixtures.AcmeID, RunID: runID, StepID: firstStep}}, retries)
+	assert.WithinDuration(t, rows[0].ScheduledAt, lo.FromPtr(run.ResumeAt), time.Second)
 }
 
 // An Enrollment whose send waits at its step reads since when, why and until when. Fixtures:

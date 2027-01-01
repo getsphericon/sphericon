@@ -31,7 +31,11 @@ import (
 // relayExampleCDPKey is the Key of Relay's input of the installed platform (fixtures).
 const relayExampleCDPKey = "omes_relayexample_relay-example-cdp-secret-000000000000000"
 
-const relayTrack = `{"id":"same-id","operation":"track","visitor":"relay-vera","name":"Example viewed"}`
+// relayTrack is the installed platform's call that records Vera's view under the message id.
+func relayTrack(t *testing.T, messageID string) string {
+	t.Helper()
+	return testhelper.Document(t, map[string]string{"id": messageID, "operation": "track", "visitor": "relay-vera", "name": "Example viewed"})
+}
 
 type renamableEventSourceCatalog struct {
 	*integrationexecutor.Registry
@@ -116,7 +120,7 @@ func TestAnInstalledEventSourceTakesAnInputUnderItsPlatformID(t *testing.T) {
 // source.
 func TestAnInstalledEventSourceTakesADelivery(t *testing.T) {
 	env, _ := installedEventSource(t)
-	delivery := eventSourceDelivery(t, examplecdp.ID, relayTrack)
+	delivery := eventSourceDelivery(t, examplecdp.ID, relayTrack(t, "same-id"))
 
 	res := env.Serve(delivery)
 
@@ -139,7 +143,7 @@ func TestAnInstalledEventSourceTakesADelivery(t *testing.T) {
 // The Key of one platform's input does not open another platform's path.
 func TestAnInstalledEventSourceKeyIsRefusedOnAnotherPlatformsPath(t *testing.T) {
 	env, _ := installedEventSource(t)
-	delivery := eventSourceDelivery(t, "segment", relayTrack)
+	delivery := eventSourceDelivery(t, "segment", relayTrack(t, "same-id"))
 
 	res := env.Serve(delivery)
 
@@ -152,7 +156,7 @@ func TestAnInstalledEventSourceKeyIsRefusedOnAnotherPlatformsPath(t *testing.T) 
 func TestARenamedEventSourceKeepsItsKey(t *testing.T) {
 	env, catalog := installedEventSource(t)
 	catalog.renamed.Store(true)
-	delivery := eventSourceDelivery(t, examplecdp.ID, relayTrack)
+	delivery := eventSourceDelivery(t, examplecdp.ID, relayTrack(t, "same-id"))
 
 	res := env.Serve(delivery)
 
@@ -181,7 +185,7 @@ func TestARenamedEventSourceIsRenamedInTheCatalog(t *testing.T) {
 func TestARenamedEventSourceKnowsAMessageItHasSeen(t *testing.T) {
 	env, catalog := installedEventSource(t)
 	catalog.renamed.Store(true)
-	again := eventSourceDelivery(t, examplecdp.ID, `{"id":"seen-before","operation":"track","visitor":"relay-vera","name":"Example viewed"}`)
+	again := eventSourceDelivery(t, examplecdp.ID, relayTrack(t, "seen-before"))
 
 	res := env.Serve(again)
 

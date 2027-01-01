@@ -259,6 +259,11 @@ func TestAScriptResumesAPausedImport(t *testing.T) {
 	env.PerformEnqueuedJobs(t, connections.StreamReadArgs{})
 	stored := storedImportStream(t, env, fixtures.ConnectionRelayHeldStoreID, testhelper.ImportStoreEvents)
 	assert.Equal(t, importstream.Complete, stored.ImportState)
+	// The paused run itself is continued, and no other takes its place.
+	runs := env.Unscoped.ConnectionSyncRun.Query().
+		Where(connectionsyncrun.ConnectionID(fixtures.ConnectionRelayHeldStoreID)).AllX(t.Context())
+	continued := lo.Map(runs, func(run *ent.ConnectionSyncRun, _ int) string { return fmt.Sprintf("%d %s", run.ID, run.RunState) })
+	assert.Equal(t, []string{fmt.Sprintf("%d succeeded", fixtures.SyncRunRelayHeldID)}, continued)
 }
 
 // A store's record that a customer subscribed lifts neither their opt-out nor a Suppression
@@ -277,8 +282,10 @@ func TestAnImportLiftsNoUnsubscribeOrSuppression(t *testing.T) {
 	require.Equal(t, int64(2), stored.Progress.Updated)
 	optedOut := lo.Map(optOuts.AllX(t.Context()), func(u *ent.Unsubscribe, _ int) string { return u.Destination })
 	assert.Equal(t, []string{fixtures.ContactUnsubscribedEverythingEmail}, optedOut)
-	suppressed := lo.Map(suppressions.AllX(t.Context()), func(s *ent.Suppression, _ int) bool { return s.LiftedAt == nil })
-	assert.Equal(t, []bool{true}, suppressed)
+	suppressed := lo.Map(suppressions.AllX(t.Context()), func(s *ent.Suppression, _ int) string {
+		return fmt.Sprintf("%s of contact %d, %s, lifted %t", s.Destination, lo.FromPtr(s.ContactID), s.Reason, s.LiftedAt != nil)
+	})
+	assert.Equal(t, []string{"ethan.data@codebasics.dev of contact 4830002, bounce, lifted false"}, suppressed)
 }
 
 // A merge patch keeps the fields it leaves out (RFC 7396).

@@ -73,8 +73,16 @@ func TestExternalWebhookListDoesNotCountWhatWaits(t *testing.T) {
 	listed, err := h.manager.WebhooksList(t.Context(), externalapi.WebhooksListParams{})
 
 	require.NoError(t, err)
-	counts := lo.Map(listed.Items, func(e externalapi.WebhookResource, _ int) externalapi.OptInt32 { return e.WaitingDeliveries })
-	assert.Equal(t, []externalapi.OptInt32{{}, {}, {}, {}, {}, {}}, counts)
+	counts := lo.Map(listed.Items, func(e externalapi.WebhookResource, _ int) lo.Tuple2[externalapi.EntityID, externalapi.OptInt32] {
+		return lo.T2(e.ID, e.WaitingDeliveries)
+	})
+	uncounted := lo.Map([]int64{
+		fixtures.WebhookRelayKeptSentID, fixtures.WebhookRelayKeptDisabledID, fixtures.WebhookRelayKeptWaitingID,
+		fixtures.WebhookRelayKeptLateID, fixtures.WebhookRelayKeptExpiredID, fixtures.WebhookRelayKeptPausedID,
+	}, func(id int64, _ int) lo.Tuple2[externalapi.EntityID, externalapi.OptInt32] {
+		return lo.T2(entityIDString(id), externalapi.OptInt32{})
+	})
+	assert.ElementsMatch(t, uncounted, counts)
 }
 
 func TestExternalWebhookEndpointCountsWhatItsReceiverRefusedForNow(t *testing.T) {

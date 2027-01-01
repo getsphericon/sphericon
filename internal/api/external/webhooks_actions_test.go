@@ -193,9 +193,7 @@ func TestExternalWebhookTestSendReportsTheReceiversAnswer(t *testing.T) {
 			assert.Equal(t, tc.answer, sent.Status.Value)
 			assert.Equal(t, tc.kind, sent.Kind)
 			after := env.Unscoped.WebhookEndpointHealth.GetX(t.Context(), fixtures.WebhookCodebasicsFailingID)
-			assert.Equal(t, before.ConsecutiveFailures, after.ConsecutiveFailures)
-			assert.Equal(t, before.LastFailureAt, after.LastFailureAt)
-			assert.Equal(t, before.LastErrorStatus, after.LastErrorStatus)
+			assert.Equal(t, before.String(), after.String())
 		})
 	}
 }
@@ -256,36 +254,42 @@ func TestExternalWebhookTestSendIsAuditedAsTheAPIToken(t *testing.T) {
 	assert.Equal(t, []string{"api_token"}, kinds)
 }
 
+// registryForm subscribes a new endpoint to the Suppression registry.
+func registryForm() *externalapi.CreateWebhookInput {
+	return &externalapi.CreateWebhookInput{
+		URL: "https://example.com/new-registry", EventTypes: []externalapi.WebhookEventSelectionInput{testhelper.ExternalOperationalWebhook("suppression.added")},
+	}
+}
+
+// storedEndpoints are the URLs of the stored endpoints that have the URL.
+func storedEndpoints(t *testing.T, env *testhelper.TestEnv, url string) []string {
+	t.Helper()
+	return env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.URL(url)).Select(webhookendpoint.FieldURL).StringsX(t.Context())
+}
+
 // A Suppression registry endpoint takes the authority over Suppressions to create, change or sample.
 func TestSuppressionWebhookSubscriptionRequiresSuppressionAuthority(t *testing.T) {
-	for name, tc := range map[string]struct {
-		scopes []apitokens.Scope
-		check  func(t *testing.T, err error, stored []string)
-	}{
-		"with the webhooks alone": {[]apitokens.Scope{apitokens.ScopeWebhooksWrite}, func(t *testing.T, err error, stored []string) {
-			t.Helper()
-			testhelper.ExternalRefusal(t, err, http.StatusForbidden)
-			assert.Empty(t, stored)
-		}},
-		"with both authorities": {apitokens.Scopes, func(t *testing.T, err error, stored []string) {
-			t.Helper()
-			require.NoError(t, err)
-			assert.Equal(t, []string{"https://example.com/new-registry"}, stored)
-		}},
-	} {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			c := env.ExternalScoped(t, tc.scopes...)
-			form := &externalapi.CreateWebhookInput{
-				URL: "https://example.com/new-registry", EventTypes: []externalapi.WebhookEventSelectionInput{testhelper.ExternalOperationalWebhook("suppression.added")},
-			}
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeWebhooksWrite)
+	form := registryForm()
 
-			_, err := c.WebhooksCreate(t.Context(), form, externalapi.WebhooksCreateParams{})
+	_, err := c.WebhooksCreate(t.Context(), form, externalapi.WebhooksCreateParams{})
 
-			stored := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.URL(form.URL)).Select(webhookendpoint.FieldURL).StringsX(t.Context())
-			tc.check(t, err, stored)
-		})
-	}
+	testhelper.ExternalRefusal(t, err, http.StatusForbidden)
+	stored := storedEndpoints(t, env, form.URL)
+	assert.Empty(t, stored)
+}
+
+func TestSuppressionWebhookIsSubscribedWithBothAuthorities(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.Scopes...)
+	form := registryForm()
+
+	_, err := c.WebhooksCreate(t.Context(), form, externalapi.WebhooksCreateParams{})
+
+	require.NoError(t, err)
+	stored := storedEndpoints(t, env, form.URL)
+	assert.Equal(t, []string{form.URL}, stored)
 }
 
 func TestSuppressionWebhookChangeRequiresSuppressionAuthority(t *testing.T) {

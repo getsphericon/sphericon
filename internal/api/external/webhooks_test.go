@@ -30,7 +30,8 @@ func TestExternalWebhookReadsItsURLAndEvents(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, "https://codebasics.dev/webhooks/sphericon", hook.Response.URL)
-	assert.Equal(t, []string{systemevent.ContactCreated, systemevent.EmailOpened, systemevent.MessageClicked, orchestrationevents.NameAttentionResolved}, externalWebhookActions(hook.Response.EventTypes))
+	actions := externalWebhookActions(hook.Response.EventTypes)
+	assert.Equal(t, []string{systemevent.ContactCreated, systemevent.EmailOpened, systemevent.MessageClicked, orchestrationevents.NameAttentionResolved}, actions)
 }
 
 // A created endpoint is enabled and has a signing secret, stored sealed.

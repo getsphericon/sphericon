@@ -3,11 +3,12 @@ package external_test
 import (
 	"encoding/json"
 	"net/http"
-	"path"
 	"testing"
 
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
+
 	"github.com/brianvoe/gofakeit/v7"
-	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -39,8 +40,7 @@ func TestExternalSMSAccountIsConnectedWithItsSenderAndWebhook(t *testing.T) {
 	sender := env.Unscoped.Integration.Query().Where(integration.ConnectionID(testhelper.Key(connection.Response.ID))).OnlyX(t.Context())
 	assert.Equal(t, channels.SMS, sender.Channel)
 	hooks := env.SMS.HookURLs()
-	keys := lo.Map(hooks, func(hook string, _ int) string { return path.Base(hook) })
-	assert.Equal(t, []string{sender.IngestKey}, keys)
+	assert.Equal(t, []string{paths.HookEndpoint.Link(sender.IngestKey).On(origin.Origin(env.AppURL))}, hooks)
 }
 
 // A sender uses the Connection and exposes its webhook without account credentials.

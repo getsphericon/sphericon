@@ -718,7 +718,7 @@
   display_name: History
   settings: '{"Mode":"all","SyncMode":"backfill","Parameters":{}}'
   import_state: paused
-  progress: '{}'
+  progress: '{"StartedAt":"2026-01-01T00:00:00Z"}'
   revision: 1
   import_started_at: '{{hoursAgo 2}}'
   created_at: '2026-01-01 00:00:00'
