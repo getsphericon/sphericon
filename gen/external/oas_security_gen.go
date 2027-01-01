@@ -41,6 +41,8 @@ var operationRolesBearerAuth = map[string][]string{
 	AdSpendBatchUpsertOperation:                 []string{},
 	AdSpendDeleteOperation:                      []string{},
 	AdSpendListOperation:                        []string{},
+	AdSpendLoadsListOperation:                   []string{},
+	AdSpendLoadsUndoOperation:                   []string{},
 	AdSpendReadingsGetOperation:                 []string{},
 	AdSpendReadingsListSyncRunsOperation:        []string{},
 	AdSpendReadingsReadOperation:                []string{},

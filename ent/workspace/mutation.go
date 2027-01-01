@@ -416,6 +416,9 @@ type Mutation struct {
 	ad_spend_entries                         map[int64]struct{}
 	removedad_spend_entries                  map[int64]struct{}
 	clearedad_spend_entries                  bool
+	ad_spend_loads                           map[int64]struct{}
+	removedad_spend_loads                    map[int64]struct{}
+	clearedad_spend_loads                    bool
 	ad_spend_readings                        map[int64]struct{}
 	removedad_spend_readings                 map[int64]struct{}
 	clearedad_spend_readings                 bool
@@ -8114,6 +8117,60 @@ func (m *Mutation) ResetAdSpendEntries() {
 	m.removedad_spend_entries = nil
 }
 
+// AddAdSpendLoadIDs adds the "ad_spend_loads" edge to the AdSpendLoad entity by ids.
+func (m *Mutation) AddAdSpendLoadIDs(ids ...int64) {
+	if m.ad_spend_loads == nil {
+		m.ad_spend_loads = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.ad_spend_loads[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAdSpendLoads clears the "ad_spend_loads" edge to the AdSpendLoad entity.
+func (m *Mutation) ClearAdSpendLoads() {
+	m.clearedad_spend_loads = true
+}
+
+// AdSpendLoadsCleared reports if the "ad_spend_loads" edge to the AdSpendLoad entity was cleared.
+func (m *Mutation) AdSpendLoadsCleared() bool {
+	return m.clearedad_spend_loads
+}
+
+// RemoveAdSpendLoadIDs removes the "ad_spend_loads" edge to the AdSpendLoad entity by IDs.
+func (m *Mutation) RemoveAdSpendLoadIDs(ids ...int64) {
+	if m.removedad_spend_loads == nil {
+		m.removedad_spend_loads = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.ad_spend_loads, ids[i])
+		m.removedad_spend_loads[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAdSpendLoads returns the removed IDs of the "ad_spend_loads" edge to the AdSpendLoad entity.
+func (m *Mutation) RemovedAdSpendLoadsIDs() (ids []int64) {
+	for id := range m.removedad_spend_loads {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AdSpendLoadsIDs returns the "ad_spend_loads" edge IDs in the mutation.
+func (m *Mutation) AdSpendLoadsIDs() (ids []int64) {
+	for id := range m.ad_spend_loads {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAdSpendLoads resets all changes to the "ad_spend_loads" edge.
+func (m *Mutation) ResetAdSpendLoads() {
+	m.ad_spend_loads = nil
+	m.clearedad_spend_loads = false
+	m.removedad_spend_loads = nil
+}
+
 // AddAdSpendReadingIDs adds the "ad_spend_readings" edge to the AdSpendReading entity by ids.
 func (m *Mutation) AddAdSpendReadingIDs(ids ...int64) {
 	if m.ad_spend_readings == nil {
@@ -9711,7 +9768,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 123)
+	edges := make([]string, 0, 124)
 	if m.organization != nil {
 		edges = append(edges, EdgeOrganization)
 	}
@@ -10053,6 +10110,9 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.ad_spend_entries != nil {
 		edges = append(edges, EdgeAdSpendEntries)
+	}
+	if m.ad_spend_loads != nil {
+		edges = append(edges, EdgeAdSpendLoads)
 	}
 	if m.ad_spend_readings != nil {
 		edges = append(edges, EdgeAdSpendReadings)
@@ -10768,6 +10828,12 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeAdSpendLoads:
+		ids := make([]ent.Value, 0, len(m.ad_spend_loads))
+		for id := range m.ad_spend_loads {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeAdSpendReadings:
 		ids := make([]ent.Value, 0, len(m.ad_spend_readings))
 		for id := range m.ad_spend_readings {
@@ -10824,7 +10890,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 123)
+	edges := make([]string, 0, 124)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -11160,6 +11226,9 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedad_spend_entries != nil {
 		edges = append(edges, EdgeAdSpendEntries)
+	}
+	if m.removedad_spend_loads != nil {
+		edges = append(edges, EdgeAdSpendLoads)
 	}
 	if m.removedad_spend_readings != nil {
 		edges = append(edges, EdgeAdSpendReadings)
@@ -11861,6 +11930,12 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeAdSpendLoads:
+		ids := make([]ent.Value, 0, len(m.removedad_spend_loads))
+		for id := range m.removedad_spend_loads {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeAdSpendReadings:
 		ids := make([]ent.Value, 0, len(m.removedad_spend_readings))
 		for id := range m.removedad_spend_readings {
@@ -11909,7 +11984,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 123)
+	edges := make([]string, 0, 124)
 	if m.clearedorganization {
 		edges = append(edges, EdgeOrganization)
 	}
@@ -12252,6 +12327,9 @@ func (m *Mutation) ClearedEdges() []string {
 	if m.clearedad_spend_entries {
 		edges = append(edges, EdgeAdSpendEntries)
 	}
+	if m.clearedad_spend_loads {
+		edges = append(edges, EdgeAdSpendLoads)
+	}
 	if m.clearedad_spend_readings {
 		edges = append(edges, EdgeAdSpendReadings)
 	}
@@ -12514,6 +12592,8 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedad_spend
 	case EdgeAdSpendEntries:
 		return m.clearedad_spend_entries
+	case EdgeAdSpendLoads:
+		return m.clearedad_spend_loads
 	case EdgeAdSpendReadings:
 		return m.clearedad_spend_readings
 	case EdgeWarehouseFeeds:
@@ -12901,6 +12981,9 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeAdSpendEntries:
 		m.ResetAdSpendEntries()
+		return nil
+	case EdgeAdSpendLoads:
+		m.ResetAdSpendLoads()
 		return nil
 	case EdgeAdSpendReadings:
 		m.ResetAdSpendReadings()

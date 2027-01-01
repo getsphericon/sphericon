@@ -30,6 +30,7 @@ import (
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
+	adspend "github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	adspendreadings "github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	confirmationrequests "github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	connections "github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -236,6 +237,26 @@ func (c *ConverterImpl) AdLinksToResource(source *analyticsreport.AdLinks) exter
 		}
 	}
 	return externalapiAdLinksResource
+}
+func (c *ConverterImpl) AdSpendLoadPage(source pagination.Page[adspend.Load]) *external.AdSpendLoadPage {
+	var externalapiAdSpendLoadPage external.AdSpendLoadPage
+	externalapiAdSpendLoadPage.Items = make([]external.AdSpendLoadResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		externalapiAdSpendLoadPage.Items[i] = c.AdSpendLoadToResource(source.Items[i])
+	}
+	externalapiAdSpendLoadPage.TotalItems = count(source.TotalItems)
+	externalapiAdSpendLoadPage.TotalPages = count(source.TotalPages)
+	return &externalapiAdSpendLoadPage
+}
+func (c *ConverterImpl) AdSpendLoadToResource(source adspend.Load) external.AdSpendLoadResource {
+	var externalapiAdSpendLoadResource external.AdSpendLoadResource
+	externalapiAdSpendLoadResource.ID = EntityID(source.ID)
+	externalapiAdSpendLoadResource.LoadedBy = external.NewNilStringFromPtr(source.LoadedBy)
+	externalapiAdSpendLoadResource.RowCount = count(source.RowCount)
+	externalapiAdSpendLoadResource.RowsLeft = count(source.RowsLeft)
+	externalapiAdSpendLoadResource.ReplacedRows = count(source.ReplacedRows)
+	externalapiAdSpendLoadResource.CreatedAt = timestamp(source.CreatedAt)
+	return externalapiAdSpendLoadResource
 }
 func (c *ConverterImpl) AdSpendOriginToResource(source adspendorigin.Origin) external.AdSpendOrigin {
 	var externalapiAdSpendOrigin external.AdSpendOrigin
@@ -822,6 +843,8 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) external.AuditAct
 		externalapiAuditAction = external.AuditActionAdSpendReadingSettleOverlap
 	case auditaction.AdSpendReadingTurnOff:
 		externalapiAuditAction = external.AuditActionAdSpendReadingTurnOff
+	case auditaction.AdSpendUndoImport:
+		externalapiAuditAction = external.AuditActionAdSpendUndoImport
 	case auditaction.AuditLogExport:
 		externalapiAuditAction = external.AuditActionAuditLogExport
 	case auditaction.AutomationArchive:

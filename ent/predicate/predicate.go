@@ -18,6 +18,9 @@ type AdSpend func(*sql.Selector)
 // AdSpendEntry is the predicate function for adspendentry builders.
 type AdSpendEntry func(*sql.Selector)
 
+// AdSpendLoad is the predicate function for adspendload builders.
+type AdSpendLoad func(*sql.Selector)
+
 // AdSpendReading is the predicate function for adspendreading builders.
 type AdSpendReading func(*sql.Selector)
 

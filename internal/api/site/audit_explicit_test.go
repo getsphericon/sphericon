@@ -242,8 +242,8 @@ func eraseSegmentAndSelection(t *testing.T, env *testhelper.TestEnv) {
 	env.PerformEnqueuedJobs(t, bulkerasure.RunArgs{})
 }
 
-// importContactsAndAdSpend walks the import of Contacts, the import of ad spend and the deletion of a
-// row of it.
+// importContactsAndAdSpend walks the import of Contacts, the import of ad spend, its undo and the deletion of a
+// row.
 func importContactsAndAdSpend(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client) {
 	t.Helper()
 	// test writes: the contact import is one of the explicit audit paths the test walks
@@ -251,8 +251,11 @@ func importContactsAndAdSpend(t *testing.T, env *testhelper.TestEnv, owner *site
 		Contacts: []externalapi.UpsertContactInput{{Email: externalapi.NewOptNilEmailAddress("explicit.import@example.org")}}}, externalapi.ContactsBatchUpsertParams{})
 	require.NoError(t, err)
 
-	loadSpend(t, env.SiteActor(t, fixtures.InitechOwnerOlgaEmail), "day,campaign,currency,spend\n2026-03-01,Brand,USD,1\n",
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	loadSpend(t, olga, "day,campaign,currency,spend\n2026-03-01,Brand,USD,1\n",
 		siteapi.ContactImportDateFormatYyyyMinusMmMinusDd, siteapi.ContactImportDecimalSeparatorPoint)
+	undone := undoSpendLoad(t, olga, fixtures.InitechID, spendLoads(t, olga, fixtures.InitechID)[0].ID, 1)
+	require.NoError(t, undone)
 	// test writes: the deletion of ad spend is one of the explicit audit paths the test walks
 	require.NoError(t, owner.SiteAdSpendDeleteMany(t.Context(), &siteapi.SiteDeleteAdSpendInput{Ids: []siteapi.EntityID{idStr(fixtures.AdSpendOfAFileID)}},
 		siteapi.SiteAdSpendDeleteManyParams{WorkspaceID: idStr(fixtures.AcmeID)}))

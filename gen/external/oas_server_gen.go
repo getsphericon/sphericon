@@ -17,14 +17,14 @@ type Handler interface {
 	AdLinksGet(ctx context.Context) (*AdLinksResource, error)
 	// AdSpendBatchUpsert implements AdSpendBatch_upsert operation.
 	//
-	// Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send again
-	// replaces the one before, so send the last days again whenever the platform corrects them. A day the
-	// platform no longer reports is sent as a row that spent `0`. A Connection that reads the same
-	// campaigns and days deletes your rows when a member chose so, and else both are added up.
+	// Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row sent again
+	// replaces the one before: send the last days again when the platform corrects them, and `0` for a day
+	// it no longer reports. If a Connection reads the same campaigns and days, both add up, unless a
+	// member chose that it deletes yours.
 	//
-	// A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the
-	// whole request. A row refused for another reason does not stop the others. Two rows of one request
-	// for the same account, campaign and day are both refused: add up what they spent first.
+	// A row that breaks this schema refuses the whole request; one refused for another reason does not
+	// stop the others. Two rows of one request for the same account, campaign and day are both refused:
+	// add them up first.
 	//
 	// POST /ad-spend/batch
 	AdSpendBatchUpsert(ctx context.Context, req *UpsertAdSpendInput, params AdSpendBatchUpsertParams) (*UpsertAdSpendResult, error)
@@ -41,6 +41,19 @@ type Handler interface {
 	//
 	// GET /ad-spend
 	AdSpendList(ctx context.Context, params AdSpendListParams) (*AdSpendPage, error)
+	// AdSpendLoadsList implements AdSpendLoads_list operation.
+	//
+	// List the CSV files of ad spend that members loaded, the latest first.
+	//
+	// GET /ad-spend-loads
+	AdSpendLoadsList(ctx context.Context, params AdSpendLoadsListParams) (*AdSpendLoadPage, error)
+	// AdSpendLoadsUndo implements AdSpendLoads_undo operation.
+	//
+	// Delete the rows that are still of a load, and the load. What they had replaced does not come back.
+	// `409` when another number of rows is left than `confirmedRows`.
+	//
+	// POST /ad-spend-loads/{adSpendLoadId}/undo
+	AdSpendLoadsUndo(ctx context.Context, req *UndoAdSpendLoadInput, params AdSpendLoadsUndoParams) error
 	// AdSpendReadingsGet implements AdSpendReadings_get operation.
 	//
 	// Read whether and how the Connection's ad spend is read.

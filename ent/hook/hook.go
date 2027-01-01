@@ -57,6 +57,18 @@ func (f AdSpendEntryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdSpendEntryMutation", m)
 }
 
+// The AdSpendLoadFunc type is an adapter to allow the use of ordinary
+// function as AdSpendLoad mutator.
+type AdSpendLoadFunc func(context.Context, *ent.AdSpendLoadMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AdSpendLoadFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.AdSpendLoadMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.AdSpendLoadMutation", m)
+}
+
 // The AdSpendReadingFunc type is an adapter to allow the use of ordinary
 // function as AdSpendReading mutator.
 type AdSpendReadingFunc func(context.Context, *ent.AdSpendReadingMutation) (ent.Value, error)

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
@@ -278,6 +279,7 @@ const (
 	TypeAdAudience                    = "AdAudience"
 	TypeAdSpend                       = "AdSpend"
 	TypeAdSpendEntry                  = "AdSpendEntry"
+	TypeAdSpendLoad                   = "AdSpendLoad"
 	TypeAdSpendReading                = "AdSpendReading"
 	TypeAnalyticsRemoval              = "AnalyticsRemoval"
 	TypeAttentionBaseline             = "AttentionBaseline"
@@ -1748,6 +1750,40 @@ func (m *AdSpendMutation) OldReadAt(ctx context.Context) (v *time.Time, err erro
 	return oldValue.ReadAt, nil
 }
 
+// OldAdSpendLoadID returns the old "ad_spend_load_id" field's value of the AdSpend entity.
+// If the AdSpend object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendMutation) OldAdSpendLoadID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldAdSpendLoadID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldAdSpendLoadID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAdSpendLoadID: %w", err)
+	}
+	return oldValue.AdSpendLoadID, nil
+}
+
+// OldReplacedEarlier returns the old "replaced_earlier" field's value of the AdSpend entity.
+// If the AdSpend object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendMutation) OldReplacedEarlier(ctx context.Context) (v bool, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldReplacedEarlier is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldReplacedEarlier requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReplacedEarlier: %w", err)
+	}
+	return oldValue.ReplacedEarlier, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -1785,6 +1821,10 @@ func (m *AdSpendMutation) OldField(ctx context.Context, name string) (ent.Value,
 		return m.OldConnectionID(ctx)
 	case adspend.FieldReadAt:
 		return m.OldReadAt(ctx)
+	case adspend.FieldAdSpendLoadID:
+		return m.OldAdSpendLoadID(ctx)
+	case adspend.FieldReplacedEarlier:
+		return m.OldReplacedEarlier(ctx)
 	}
 	return nil, fmt.Errorf("unknown AdSpend field %s", name)
 }
@@ -2078,6 +2118,221 @@ func (m *AdSpendEntryMutation) OldField(ctx context.Context, name string) (ent.V
 		return m.OldSpend(ctx)
 	}
 	return nil, fmt.Errorf("unknown AdSpendEntry field %s", name)
+}
+
+// AdSpendLoadMutation represents an operation that mutates the AdSpendLoad nodes in the graph.
+type AdSpendLoadMutation struct {
+	adspendload.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*AdSpendLoad, error)
+}
+
+var _ ent.Mutation = (*AdSpendLoadMutation)(nil)
+
+// adspendloadOption allows management of the mutation configuration using functional options.
+type adspendloadOption func(*AdSpendLoadMutation)
+
+// newAdSpendLoadMutation creates new mutation for the AdSpendLoad entity.
+func newAdSpendLoadMutation(c config, op Op, opts ...adspendloadOption) *AdSpendLoadMutation {
+	m := &AdSpendLoadMutation{
+		Mutation: *adspendload.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of AdSpendLoad entities.
+func (m *AdSpendLoadMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *AdSpendLoadMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withAdSpendLoadID sets the ID field of the mutation.
+func withAdSpendLoadID(id int64) adspendloadOption {
+	return func(m *AdSpendLoadMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *AdSpendLoad
+		)
+		m.oldValue = func(ctx context.Context) (*AdSpendLoad, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().AdSpendLoad.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withAdSpendLoad sets the old AdSpendLoad of the mutation.
+func withAdSpendLoad(node *AdSpendLoad) adspendloadOption {
+	return func(m *AdSpendLoadMutation) {
+		m.oldValue = func(context.Context) (*AdSpendLoad, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m AdSpendLoadMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m AdSpendLoadMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *AdSpendLoadMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().AdSpendLoad.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the AdSpendLoad entity.
+// If the AdSpendLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendLoadMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the AdSpendLoad entity.
+// If the AdSpendLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendLoadMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the AdSpendLoad entity.
+// If the AdSpendLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendLoadMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldMembershipID returns the old "membership_id" field's value of the AdSpendLoad entity.
+// If the AdSpendLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendLoadMutation) OldMembershipID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldMembershipID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldMembershipID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMembershipID: %w", err)
+	}
+	return oldValue.MembershipID, nil
+}
+
+// OldRowCount returns the old "row_count" field's value of the AdSpendLoad entity.
+// If the AdSpendLoad object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AdSpendLoadMutation) OldRowCount(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRowCount is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRowCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRowCount: %w", err)
+	}
+	return oldValue.RowCount, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *AdSpendLoadMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case adspendload.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case adspendload.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case adspendload.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case adspendload.FieldMembershipID:
+		return m.OldMembershipID(ctx)
+	case adspendload.FieldRowCount:
+		return m.OldRowCount(ctx)
+	}
+	return nil, fmt.Errorf("unknown AdSpendLoad field %s", name)
 }
 
 // AdSpendReadingMutation represents an operation that mutates the AdSpendReading nodes in the graph.

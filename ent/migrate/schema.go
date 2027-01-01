@@ -175,7 +175,9 @@ var (
 		{Name: "impressions", Type: field.TypeInt64, Nullable: true},
 		{Name: "clicks", Type: field.TypeInt64, Nullable: true},
 		{Name: "read_at", Type: field.TypeTime, Nullable: true},
+		{Name: "replaced_earlier", Type: field.TypeBool, Default: false},
 		{Name: "ad_spend_entry_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "ad_spend_load_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "connection_id", Type: field.TypeInt64, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64},
 	}
@@ -187,19 +189,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "ad_spend_ad_spend_entries_rows",
-				Columns:    []*schema.Column{AdSpendColumns[14]},
+				Columns:    []*schema.Column{AdSpendColumns[15]},
 				RefColumns: []*schema.Column{AdSpendEntriesColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
+				Symbol:     "ad_spend_ad_spend_loads_rows",
+				Columns:    []*schema.Column{AdSpendColumns[16]},
+				RefColumns: []*schema.Column{AdSpendLoadsColumns[0]},
+				OnDelete:   schema.Restrict,
+			},
+			{
 				Symbol:     "ad_spend_connections_ad_spend",
-				Columns:    []*schema.Column{AdSpendColumns[15]},
+				Columns:    []*schema.Column{AdSpendColumns[17]},
 				RefColumns: []*schema.Column{ConnectionsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "ad_spend_workspaces_ad_spend",
-				Columns:    []*schema.Column{AdSpendColumns[16]},
+				Columns:    []*schema.Column{AdSpendColumns[18]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -208,12 +216,12 @@ var (
 			{
 				Name:    "adspend_workspace_id_written_xid_id",
 				Unique:  false,
-				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[3], AdSpendColumns[0]},
+				Columns: []*schema.Column{AdSpendColumns[18], AdSpendColumns[3], AdSpendColumns[0]},
 			},
 			{
 				Name:    "ad_spend_campaign_id_day",
 				Unique:  true,
-				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[4], AdSpendColumns[5], AdSpendColumns[6], AdSpendColumns[8]},
+				Columns: []*schema.Column{AdSpendColumns[18], AdSpendColumns[4], AdSpendColumns[5], AdSpendColumns[6], AdSpendColumns[8]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "campaign_id <> ''",
 				},
@@ -221,7 +229,7 @@ var (
 			{
 				Name:    "ad_spend_campaign_name_day",
 				Unique:  true,
-				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[4], AdSpendColumns[5], AdSpendColumns[7], AdSpendColumns[8]},
+				Columns: []*schema.Column{AdSpendColumns[18], AdSpendColumns[4], AdSpendColumns[5], AdSpendColumns[7], AdSpendColumns[8]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "campaign_id = ''",
 				},
@@ -229,22 +237,30 @@ var (
 			{
 				Name:    "adspend_workspace_id_day_id",
 				Unique:  false,
-				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[8], AdSpendColumns[0]},
+				Columns: []*schema.Column{AdSpendColumns[18], AdSpendColumns[8], AdSpendColumns[0]},
 			},
 			{
 				Name:    "ad_spend_campaign_names",
 				Unique:  false,
-				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[6], AdSpendColumns[7], AdSpendColumns[8]},
+				Columns: []*schema.Column{AdSpendColumns[18], AdSpendColumns[6], AdSpendColumns[7], AdSpendColumns[8]},
 			},
 			{
 				Name:    "adspend_workspace_id_ad_spend_entry_id",
 				Unique:  false,
-				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[14]},
+				Columns: []*schema.Column{AdSpendColumns[18], AdSpendColumns[15]},
 			},
 			{
 				Name:    "adspend_workspace_id_connection_id",
 				Unique:  false,
-				Columns: []*schema.Column{AdSpendColumns[16], AdSpendColumns[15]},
+				Columns: []*schema.Column{AdSpendColumns[18], AdSpendColumns[17]},
+			},
+			{
+				Name:    "ad_spend_of_load",
+				Unique:  false,
+				Columns: []*schema.Column{AdSpendColumns[18], AdSpendColumns[16], AdSpendColumns[14]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "ad_spend_load_id IS NOT NULL",
+				},
 			},
 		},
 	}
@@ -272,6 +288,42 @@ var (
 				Columns:    []*schema.Column{AdSpendEntriesColumns[9]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
+			},
+		},
+	}
+	// AdSpendLoadsColumns holds the columns for the "ad_spend_loads" table.
+	AdSpendLoadsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt64, Increment: true},
+		{Name: "created_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "updated_at", Type: field.TypeTime, Default: "CURRENT_TIMESTAMP"},
+		{Name: "row_count", Type: field.TypeInt},
+		{Name: "membership_id", Type: field.TypeInt64, Nullable: true},
+		{Name: "workspace_id", Type: field.TypeInt64},
+	}
+	// AdSpendLoadsTable holds the schema information for the "ad_spend_loads" table.
+	AdSpendLoadsTable = &schema.Table{
+		Name:       "ad_spend_loads",
+		Columns:    AdSpendLoadsColumns,
+		PrimaryKey: []*schema.Column{AdSpendLoadsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "ad_spend_loads_memberships_ad_spend_loads",
+				Columns:    []*schema.Column{AdSpendLoadsColumns[4]},
+				RefColumns: []*schema.Column{MembershipsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "ad_spend_loads_workspaces_ad_spend_loads",
+				Columns:    []*schema.Column{AdSpendLoadsColumns[5]},
+				RefColumns: []*schema.Column{WorkspacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "adspendload_workspace_id_membership_id",
+				Unique:  false,
+				Columns: []*schema.Column{AdSpendLoadsColumns[5], AdSpendLoadsColumns[4]},
 			},
 		},
 	}
@@ -8128,6 +8180,7 @@ var (
 		AdAudiencesTable,
 		AdSpendTable,
 		AdSpendEntriesTable,
+		AdSpendLoadsTable,
 		AdSpendReadingsTable,
 		AnalyticsRemovalsTable,
 		AttentionBaselinesTable,
@@ -8308,14 +8361,20 @@ func init() {
 		Table: "ad_audiences",
 	}
 	AdSpendTable.ForeignKeys[0].RefTable = AdSpendEntriesTable
-	AdSpendTable.ForeignKeys[1].RefTable = ConnectionsTable
-	AdSpendTable.ForeignKeys[2].RefTable = WorkspacesTable
+	AdSpendTable.ForeignKeys[1].RefTable = AdSpendLoadsTable
+	AdSpendTable.ForeignKeys[2].RefTable = ConnectionsTable
+	AdSpendTable.ForeignKeys[3].RefTable = WorkspacesTable
 	AdSpendTable.Annotation = &entsql.Annotation{
 		Table: "ad_spend",
 	}
 	AdSpendEntriesTable.ForeignKeys[0].RefTable = WorkspacesTable
 	AdSpendEntriesTable.Annotation = &entsql.Annotation{
 		Table: "ad_spend_entries",
+	}
+	AdSpendLoadsTable.ForeignKeys[0].RefTable = MembershipsTable
+	AdSpendLoadsTable.ForeignKeys[1].RefTable = WorkspacesTable
+	AdSpendLoadsTable.Annotation = &entsql.Annotation{
+		Table: "ad_spend_loads",
 	}
 	AdSpendReadingsTable.ForeignKeys[0].RefTable = ConnectionsTable
 	AdSpendReadingsTable.ForeignKeys[1].RefTable = WorkspacesTable

@@ -36,6 +36,8 @@ import type {
   SiteAdSpendList200,
   SiteAdSpendListParams,
   SiteAdSpendLoadFileParams,
+  SiteAdSpendLoadsList200,
+  SiteAdSpendLoadsListParams,
   SiteAdSpendPreviewFileParams,
   SiteAdSpendReading,
   SiteAdSpendReadingsListSyncRuns200,
@@ -43,7 +45,8 @@ import type {
   SiteCreatedAdSpendEntry,
   SiteDeleteAdSpendInput,
   SiteError,
-  SiteSettleAdSpendOverlapInput
+  SiteSettleAdSpendOverlapInput,
+  SiteUndoAdSpendLoadInput
 } from '../models.ts';
 
 import { readMutationOptions } from '../../../readMutationOptions.ts';
@@ -950,6 +953,349 @@ export const useSiteAdSpendEntriesDelete = <TError = globalThis.Error & { info?:
         TContext
       > => {
       return useMutation(getSiteAdSpendEntriesDeleteMutationOptions(options), queryClient);
+    }
+    export const getSiteAdSpendLoadsListUrl = (workspaceId: string,
+    params?: SiteAdSpendLoadsListParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/ui/workspaces/${workspaceId}/ad-spend-loads?${stringifiedParams}` : `/ui/workspaces/${workspaceId}/ad-spend-loads`
+}
+
+/**
+ * List the files of ad spend that were loaded, the latest first. A file that was loaded before the app
+ * kept its loads is not among them.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export const siteAdSpendLoadsList = async (workspaceId: string,
+    params?: SiteAdSpendLoadsListParams, options?: RequestInit): Promise<SiteAdSpendLoadsList200> => {
+
+  const res = await fetch(getSiteAdSpendLoadsListUrl(workspaceId,params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: SiteAdSpendLoadsList200, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: SiteAdSpendLoadsList200 = body ? JSON.parse(body) : {}
+  return data
+}
+
+
+
+
+
+export const getSiteAdSpendLoadsListQueryKey = (workspaceId: string,
+    params?: SiteAdSpendLoadsListParams,) => {
+    const queryKey = [
+    `/ui/workspaces/${workspaceId}/ad-spend-loads`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof siteAdSpendLoadsList>>, globalThis.Error & { info?: SiteError; status?: number }>;
+    }
+
+
+export const getSiteAdSpendLoadsListQueryOptions = <TData = Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteAdSpendLoadsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAdSpendLoadsListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAdSpendLoadsList>>> = ({ signal }) => siteAdSpendLoadsList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspaceId !== null && workspaceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError> }
+}
+
+export type SiteAdSpendLoadsListQueryResult = NonNullable<Awaited<ReturnType<typeof siteAdSpendLoadsList>>>
+export type SiteAdSpendLoadsListQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the files of ad spend that were loaded, the latest first. A file that was loaded before the app
+ * kept its loads is not among them.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendLoadsList<TData = Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteAdSpendLoadsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteAdSpendLoadsList>>,
+          TError,
+          Awaited<ReturnType<typeof siteAdSpendLoadsList>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError> }
+/**
+ * List the files of ad spend that were loaded, the latest first. A file that was loaded before the app
+ * kept its loads is not among them.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendLoadsList<TData = Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteAdSpendLoadsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof siteAdSpendLoadsList>>,
+          TError,
+          Awaited<ReturnType<typeof siteAdSpendLoadsList>>
+        > , 'initialData'
+      >, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError> }
+/**
+ * List the files of ad spend that were loaded, the latest first. A file that was loaded before the app
+ * kept its loads is not among them.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendLoadsList<TData = Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteAdSpendLoadsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError> }
+/**
+ * List the files of ad spend that were loaded, the latest first. A file that was loaded before the app
+ * kept its loads is not among them.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendLoadsList<TData = Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteAdSpendLoadsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError> } {
+
+  const queryOptions = getSiteAdSpendLoadsListQueryOptions(workspaceId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAdSpendLoadsListSuspenseQueryOptions = <TData = Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(workspaceId: string,
+    params?: SiteAdSpendLoadsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError, TData>>, fetch?: RequestInit}
+) => {
+
+const {query: queryOptions, fetch: fetchOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSiteAdSpendLoadsListQueryKey(workspaceId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof siteAdSpendLoadsList>>> = ({ signal }) => siteAdSpendLoadsList(workspaceId,params, { ...(signal ? { signal } : {}), ...fetchOptions });
+
+
+
+
+
+   return  queryOptionsBuilder({ queryKey, ...queryOptions, queryFn: queryOptions?.queryFn ?? queryFn}) as UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError> } & { queryFn: typeof queryFn; throwOnError?: ((this: never, error: TError) => boolean) & { readonly __inferenceOnly: never } }
+}
+
+export type SiteAdSpendLoadsListSuspenseQueryResult = NonNullable<Awaited<ReturnType<typeof siteAdSpendLoadsList>>>
+export type SiteAdSpendLoadsListSuspenseQueryError = globalThis.Error & { info?: SiteError; status?: number }
+
+
+/**
+ * List the files of ad spend that were loaded, the latest first. A file that was loaded before the app
+ * kept its loads is not among them.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendLoadsListSuspense<TData = Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params: undefined |  SiteAdSpendLoadsListParams, options: { query:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError> }
+/**
+ * List the files of ad spend that were loaded, the latest first. A file that was loaded before the app
+ * kept its loads is not among them.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendLoadsListSuspense<TData = Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteAdSpendLoadsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError> }
+/**
+ * List the files of ad spend that were loaded, the latest first. A file that was loaded before the app
+ * kept its loads is not among them.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendLoadsListSuspense<TData = Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteAdSpendLoadsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+  ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError> }
+/**
+ * List the files of ad spend that were loaded, the latest first. A file that was loaded before the app
+ * kept its loads is not among them.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ */
+export function useSiteAdSpendLoadsListSuspense<TData = Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError = globalThis.Error & { info?: SiteError; status?: number }>(
+ workspaceId: string,
+    params?: SiteAdSpendLoadsListParams, options?: { query?:Partial<UseSuspenseQueryOptions<Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError, TData>>, fetch?: RequestInit}
+ , queryClient?: QueryClient
+ ):  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError> } {
+
+  const queryOptions = getSiteAdSpendLoadsListSuspenseQueryOptions(workspaceId,params,options)
+
+  const query = useSuspenseQuery(queryOptions, queryClient) as  UseSuspenseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof siteAdSpendLoadsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getSiteAdSpendLoadsUndoUrl = (workspaceId: string,
+    adSpendLoadId: string,) => {
+
+
+
+
+  return `/ui/workspaces/${workspaceId}/ad-spend-loads/${adSpendLoadId}/undo`
+}
+
+/**
+ * Undo a load: the rows that are still of it are deleted, and the load with them. The values they had
+ * replaced do not come back. Refused with 409 when the load has another number of rows left than was
+ * confirmed.
+ * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
+ * workspace resources (ADR 0043)
+ * @param adSpendLoadId Unique identifier
+ */
+export const siteAdSpendLoadsUndo = async (workspaceId: string,
+    adSpendLoadId: string,
+    siteUndoAdSpendLoadInput: SiteUndoAdSpendLoadInput, options?: RequestInit): Promise<void> => {
+
+  const res = await fetch(getSiteAdSpendLoadsUndoUrl(workspaceId,adSpendLoadId),
+  {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(siteUndoAdSpendLoadInput)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+  if (!res.ok) {
+
+    const err: globalThis.Error & {info?: void, status?: number} = new globalThis.Error();
+    err.status = res.status;
+    try {
+      err.info = body ? JSON.parse(body) : {};
+    } catch (cause) {
+      Object.defineProperty(err, 'cause', { value: cause, configurable: true, writable: true });
+    }
+    throw err;
+  }
+  const data: void = body ? JSON.parse(body) : undefined
+  return data
+}
+
+
+
+
+
+export const getSiteAdSpendLoadsUndoMutationKey = () => ['siteAdSpendLoadsUndo'] as const;
+
+export const getSiteAdSpendLoadsUndoMutationOptions = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendLoadsUndo>>, TError,SiteAdSpendLoadsUndoMutationVariables, TContext>, fetch?: RequestInit}
+): UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendLoadsUndo>>, TError,SiteAdSpendLoadsUndoMutationVariables, TContext> => {
+
+const mutationKey = getSiteAdSpendLoadsUndoMutationKey();
+const {mutation: mutationOptions, fetch: fetchOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, fetch: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteAdSpendLoadsUndo>>, SiteAdSpendLoadsUndoMutationVariables> = (props) => {
+          const {workspaceId,adSpendLoadId,data} = props ?? {};
+
+          return  siteAdSpendLoadsUndo(workspaceId,adSpendLoadId,data,fetchOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SiteAdSpendLoadsUndoMutationResult = NonNullable<Awaited<ReturnType<typeof siteAdSpendLoadsUndo>>>
+    export type SiteAdSpendLoadsUndoMutationBody = SiteUndoAdSpendLoadInput
+    export type SiteAdSpendLoadsUndoMutationError = globalThis.Error & { info?: SiteError; status?: number }
+    export type SiteAdSpendLoadsUndoMutationVariables = {
+/**
+   * The Workspace id: its short opaque public address and the route key for nested
+   * workspace resources (ADR 0043)
+   */
+workspaceId: string;
+/** Unique identifier */
+adSpendLoadId: string;data: SiteUndoAdSpendLoadInput}
+
+    /**
+ * Undo a load: the rows that are still of it are deleted, and the load with them. The values they had
+ * replaced do not come back. Refused with 409 when the load has another number of rows left than was
+ * confirmed.
+ */
+export const useSiteAdSpendLoadsUndo = <TError = globalThis.Error & { info?: SiteError; status?: number },
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteAdSpendLoadsUndo>>, TError,SiteAdSpendLoadsUndoMutationVariables, TContext>, fetch?: RequestInit}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof siteAdSpendLoadsUndo>>,
+        TError,
+        SiteAdSpendLoadsUndoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSiteAdSpendLoadsUndoMutationOptions(options), queryClient);
     }
     export const getSiteAdSpendDeleteManyUrl = (workspaceId: string,) => {
 

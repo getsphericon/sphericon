@@ -166,6 +166,7 @@ const (
 	WebhookEndpointUpdate                      Action = "webhook_endpoint.update"
 	WebhookEndpointDelete                      Action = "webhook_endpoint.delete"
 	AdSpendImport                              Action = "ad_spend.import"
+	AdSpendUndoImport                          Action = "ad_spend.undo_import"
 	AdSpendDelete                              Action = "ad_spend.delete"
 	AdSpendEntryCreate                         Action = "ad_spend_entry.create"
 	AdSpendEntryUpdate                         Action = "ad_spend_entry.update"
@@ -336,6 +337,7 @@ var Actions = []Action{
 	WebhookEndpointUpdate,
 	WebhookEndpointDelete,
 	AdSpendImport,
+	AdSpendUndoImport,
 	AdSpendDelete,
 	AdSpendEntryCreate,
 	AdSpendEntryUpdate,

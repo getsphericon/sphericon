@@ -15,6 +15,8 @@ var ExternalOperationScopes = map[externalapi.OperationName][]apitokens.Scope{
 	externalapi.AdSpendBatchUpsertOperation:                 {apitokens.ScopeAdSpendWrite},
 	externalapi.AdSpendDeleteOperation:                      {apitokens.ScopeAdSpendWrite},
 	externalapi.AdSpendListOperation:                        {apitokens.ScopeAdSpendRead},
+	externalapi.AdSpendLoadsListOperation:                   {apitokens.ScopeAdSpendRead},
+	externalapi.AdSpendLoadsUndoOperation:                   {apitokens.ScopeAdSpendWrite},
 	externalapi.AdSpendReadingsGetOperation:                 {apitokens.ScopeIntegrationsRead, apitokens.ScopeAdSpendRead},
 	externalapi.AdSpendReadingsListSyncRunsOperation:        {apitokens.ScopeIntegrationsWrite},
 	externalapi.AdSpendReadingsReadOperation:                {apitokens.ScopeIntegrationsWrite, apitokens.ScopeAdSpendWrite},

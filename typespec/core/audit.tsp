@@ -462,6 +462,9 @@ enum AuditAction {
   /** Loaded a file of ad spend, or sent rows of it through the API */
   adSpendImport: "ad_spend.import",
 
+  /** Undid a load of a file of ad spend: its rows were deleted with it */
+  adSpendUndoImport: "ad_spend.undo_import",
+
   /** Deleted rows of ad spend */
   adSpendDelete: "ad_spend.delete",
 

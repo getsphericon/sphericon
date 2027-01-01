@@ -340,11 +340,318 @@
         "x-required-scopes": ["ad_spend:read"]
       }
     },
+    "/ad-spend-loads": {
+      "get": {
+        "operationId": "AdSpendLoads_list",
+        "summary": "List the loads of ad spend",
+        "description": "List the CSV files of ad spend that members loaded, the latest first",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "From 1; a page past the last one is empty",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "default": 1
+            },
+            "explode": false
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Most items on the page",
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A success response whose body is `Body` and which declares the API's headers: a `200`",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdSpendLoadPage"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Ad spend"],
+        "x-required-scopes": ["ad_spend:read"]
+      }
+    },
+    "/ad-spend-loads/{adSpendLoadId}/undo": {
+      "post": {
+        "operationId": "AdSpendLoads_undo",
+        "summary": "Undo a load of ad spend",
+        "description": "Delete the rows that are still of a load, and the load. What they had replaced does not come back.\n`409` when another number of rows is left than `confirmedRows`",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/AdSpendLoadResourceKey"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "A `204` that declares the API's headers",
+            "headers": {
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              },
+              "Idempotent-Replayed": {
+                "required": false,
+                "description": "`true` when this answer is the stored one of an earlier request with the same `Idempotency-Key`,\nsent again without doing the work twice; absent on a first answer",
+                "schema": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The answer of a request over the token's rate limit (ADR 0025, ADR 0344): `429`, the wait in\n`Retry-After` and the limits in `RateLimit` and `RateLimit-Policy`. Declared on every operation\nthat declares the rate-limit headers, by `@derivedErrors`, never by hand.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again. The middleware that answers the `429` writes it, so it is optional here, as on the `Problem`",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits: `\"default\";a=0;w=41`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit: `\"default\";q=100;w=60`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "The answer of every request /api refuses or fails: the `Problem`, which also declares the\n`Sphericon-Version` the refusal was made at. The other surfaces answer with the `Problem` alone.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "description": "Seconds to wait before sending the request again; sent with a 429 and a 503",
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "description": "What the token has left in each of its limits, as items of the draft's structured list:\n`\"default\";a=94;w=41` is 94 requests available for 41 more seconds. A request over a limit is\nanswered `429` and `Retry-After`",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "description": "The quotas of the token, one item per limit, as the draft's structured list:\n`\"default\";q=100;w=60` is 100 requests in a window of 60 seconds",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Sphericon-Version": {
+                "required": false,
+                "description": "The version of the API this answer was made at",
+                "schema": {
+                  "$ref": "#/components/schemas/ApiVersion"
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Ad spend"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UndoAdSpendLoadInput"
+              }
+            }
+          }
+        },
+        "x-effect": "remove",
+        "x-required-scopes": ["ad_spend:write"]
+      }
+    },
     "/ad-spend/batch": {
       "post": {
         "operationId": "AdSpendBatch_upsert",
         "summary": "Create or replace many rows of ad spend",
-        "description": "Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send\nagain replaces the one before, so send the last days again whenever the platform corrects them. A\nday the platform no longer reports is sent as a row that spent `0`. A Connection that reads the same\ncampaigns and days deletes your rows when a member chose so, and else both are added up.\n\nA row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the\nwhole request. A row refused for another reason does not stop the others. Two rows of one request for the same account,\ncampaign and day are both refused: add up what they spent first.",
+        "description": "Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row sent\nagain replaces the one before: send the last days again when the platform corrects them, and `0`\nfor a day it no longer reports. If a Connection reads the same campaigns and days, both add up,\nunless a member chose that it deletes yours.\n\nA row that breaks this schema refuses the whole request; one refused for another reason does not\nstop the others. Two rows of one request for the same account, campaign and day are both refused:\nadd them up first.",
         "parameters": [
           {
             "$ref": "#/components/parameters/IdempotencyKeyHeader"
@@ -43995,6 +44302,15 @@
   ],
   "components": {
     "parameters": {
+      "AdSpendLoadResourceKey": {
+        "name": "adSpendLoadId",
+        "in": "path",
+        "required": true,
+        "description": "Unique identifier",
+        "schema": {
+          "$ref": "#/components/schemas/EntityId"
+        }
+      },
       "AdSpendResourceKey": {
         "name": "adSpendId",
         "in": "path",
@@ -44347,7 +44663,7 @@
         "name": "Idempotency-Key",
         "in": "header",
         "required": false,
-        "description": "A unique value you choose, such as a UUID",
+        "description": "A unique value, such as a UUID",
         "schema": {
           "type": "string",
           "minLength": 1,
@@ -44358,7 +44674,7 @@
         "name": "If-Match",
         "in": "header",
         "required": true,
-        "description": "The `ETag` you last read (the Revision, `\"3\"`): `428` without it, `412` when the resource has\nmoved since",
+        "description": "The `ETag` you last read (`\"3\"`): `428` without it, `412` when the resource has\nmoved since",
         "schema": {
           "type": "string"
         }
@@ -44910,6 +45226,97 @@
         },
         "description": "What one campaign spent on one day. The account, the campaign and the day name the row: sent again,\nit replaces the one before whole",
         "additionalProperties": false
+      },
+      "AdSpendLoadPage": {
+        "type": "object",
+        "required": ["items", "totalItems", "totalPages"],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdSpendLoadResource"
+            },
+            "description": "The items of the page, in the order of the list"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many items the whole list holds, whatever the page"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many pages the list holds at this `pageSize`; 0 for an empty list"
+          }
+        },
+        "description": "A page of the loads of ad spend, the latest first, with the exact totals of the list",
+        "examples": [
+          {
+            "items": [
+              {
+                "id": "87",
+                "loadedBy": "Ann Lee",
+                "rowCount": 1240,
+                "rowsLeft": 1180,
+                "replacedRows": 300,
+                "createdAt": "2026-03-15T09:30:00Z"
+              }
+            ],
+            "totalItems": 1,
+            "totalPages": 1
+          }
+        ]
+      },
+      "AdSpendLoadResource": {
+        "type": "object",
+        "required": ["id", "loadedBy", "rowCount", "rowsLeft", "replacedRows", "createdAt"],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/EntityId",
+            "description": "Unique identifier"
+          },
+          "loadedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The name of the member who loaded the file; null once they left the workspace"
+          },
+          "rowCount": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many rows the file gave"
+          },
+          "rowsLeft": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many rows are still of this load: what an undo deletes"
+          },
+          "replacedRows": {
+            "type": "integer",
+            "format": "int32",
+            "description": "How many of `rowsLeft` took the place of a row that was there before. An undo does not bring it back"
+          },
+          "createdAt": {
+            "$ref": "#/components/schemas/Timestamp",
+            "description": "When the file was loaded"
+          }
+        },
+        "description": "One load of a CSV file of ad spend, which a member made in the app. A row is of the load that gave it\nlast, also when the values were the same, so a later file takes over the rows it has in common with an\nearlier one",
+        "examples": [
+          {
+            "id": "87",
+            "loadedBy": "Ann Lee",
+            "rowCount": 1240,
+            "rowsLeft": 1180,
+            "replacedRows": 300,
+            "createdAt": "2026-03-15T09:30:00Z"
+          }
+        ]
       },
       "AdSpendOrigin": {
         "type": "string",
@@ -47371,6 +47778,7 @@
           "webhook_endpoint.update",
           "webhook_endpoint.delete",
           "ad_spend.import",
+          "ad_spend.undo_import",
           "ad_spend.delete",
           "ad_spend_entry.create",
           "ad_spend_entry.update",
@@ -83415,6 +83823,24 @@
         "examples": [
           {
             "interval": "3h"
+          }
+        ],
+        "additionalProperties": false
+      },
+      "UndoAdSpendLoadInput": {
+        "type": "object",
+        "required": ["confirmedRows"],
+        "properties": {
+          "confirmedRows": {
+            "type": "integer",
+            "format": "int32",
+            "description": "The `rowsLeft` you read"
+          }
+        },
+        "description": "The undo of a load of ad spend",
+        "examples": [
+          {
+            "confirmedRows": 1180
           }
         ],
         "additionalProperties": false

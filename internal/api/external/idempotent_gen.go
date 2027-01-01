@@ -8,6 +8,7 @@ import externalapi "github.com/getsphericon/sphericon/gen/external"
 // POST that creates or acts, by its declared effect.
 var idempotent = map[externalapi.OperationName]struct{}{
 	externalapi.AdSpendBatchUpsertOperation:               {},
+	externalapi.AdSpendLoadsUndoOperation:                 {},
 	externalapi.AdSpendReadingsReadOperation:              {},
 	externalapi.AdSpendReadingsSettleOverlapOperation:     {},
 	externalapi.AdSpendReadingsTurnOffOperation:           {},

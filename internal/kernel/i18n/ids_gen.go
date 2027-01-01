@@ -282,6 +282,8 @@ var (
 	ErrorsAdSpendColumnRepeated                           = ID{key: "errors.ad_spend_column_repeated"}
 	ErrorsAdSpendDaysTaken                                = ID{key: "errors.ad_spend_days_taken"}
 	ErrorsAdSpendEntryNotFound                            = ID{key: "errors.ad_spend_entry_not_found"}
+	ErrorsAdSpendLoadChanged                              = ID{key: "errors.ad_spend_load_changed"}
+	ErrorsAdSpendLoadNotFound                             = ID{key: "errors.ad_spend_load_not_found"}
 	ErrorsAdSpendNotDate                                  = ID{key: "errors.ad_spend_not_date"}
 	ErrorsAdSpendNotFound                                 = ID{key: "errors.ad_spend_not_found"}
 	ErrorsAdSpendNotNumber                                = ID{key: "errors.ad_spend_not_number"}

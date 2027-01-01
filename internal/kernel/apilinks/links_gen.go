@@ -12,6 +12,11 @@ func AdLinksGet() applink.Link {
 	return applink.NewEndpoint(paths.API + "/analytics/ad-links").Link()
 }
 
+// AdSpendLoadsList is the link of GET /api/ad-spend-loads (AdSpendLoads_list).
+func AdSpendLoadsList() applink.Link {
+	return applink.NewEndpoint(paths.API + "/ad-spend-loads").Link()
+}
+
 // AdSpendReadingsGet is the link of GET /api/connections/{connectionId}/ad-spend-reading (AdSpendReadings_get).
 func AdSpendReadingsGet(connectionId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/connections/{connectionId}/ad-spend-reading").Link(connectionId)

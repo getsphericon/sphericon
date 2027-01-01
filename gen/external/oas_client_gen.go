@@ -97,14 +97,14 @@ type Invoker interface {
 	AdLinksGet(ctx context.Context, options ...RequestOption) (*AdLinksResource, error)
 	// AdSpendBatchUpsert invokes AdSpendBatch_upsert operation.
 	//
-	// Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send again
-	// replaces the one before, so send the last days again whenever the platform corrects them. A day the
-	// platform no longer reports is sent as a row that spent `0`. A Connection that reads the same
-	// campaigns and days deletes your rows when a member chose so, and else both are added up.
+	// Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row sent again
+	// replaces the one before: send the last days again when the platform corrects them, and `0` for a day
+	// it no longer reports. If a Connection reads the same campaigns and days, both add up, unless a
+	// member chose that it deletes yours.
 	//
-	// A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the
-	// whole request. A row refused for another reason does not stop the others. Two rows of one request
-	// for the same account, campaign and day are both refused: add up what they spent first.
+	// A row that breaks this schema refuses the whole request; one refused for another reason does not
+	// stop the others. Two rows of one request for the same account, campaign and day are both refused:
+	// add them up first.
 	//
 	// POST /ad-spend/batch
 	AdSpendBatchUpsert(ctx context.Context, request *UpsertAdSpendInput, params AdSpendBatchUpsertParams, options ...RequestOption) (*UpsertAdSpendResult, error)
@@ -121,6 +121,19 @@ type Invoker interface {
 	//
 	// GET /ad-spend
 	AdSpendList(ctx context.Context, params AdSpendListParams, options ...RequestOption) (*AdSpendPage, error)
+	// AdSpendLoadsList invokes AdSpendLoads_list operation.
+	//
+	// List the CSV files of ad spend that members loaded, the latest first.
+	//
+	// GET /ad-spend-loads
+	AdSpendLoadsList(ctx context.Context, params AdSpendLoadsListParams, options ...RequestOption) (*AdSpendLoadPage, error)
+	// AdSpendLoadsUndo invokes AdSpendLoads_undo operation.
+	//
+	// Delete the rows that are still of a load, and the load. What they had replaced does not come back.
+	// `409` when another number of rows is left than `confirmedRows`.
+	//
+	// POST /ad-spend-loads/{adSpendLoadId}/undo
+	AdSpendLoadsUndo(ctx context.Context, request *UndoAdSpendLoadInput, params AdSpendLoadsUndoParams, options ...RequestOption) error
 	// AdSpendReadingsGet invokes AdSpendReadings_get operation.
 	//
 	// Read whether and how the Connection's ad spend is read.
@@ -2406,14 +2419,14 @@ func (c *Client) sendAdLinksGet(ctx context.Context, requestOptions ...RequestOp
 
 // AdSpendBatchUpsert invokes AdSpendBatch_upsert operation.
 //
-// Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row you send again
-// replaces the one before, so send the last days again whenever the platform corrects them. A day the
-// platform no longer reports is sent as a row that spent `0`. A Connection that reads the same
-// campaigns and days deletes your rows when a member chose so, and else both are added up.
+// Keep what advertising campaigns spent, up to 1000 rows of a campaign and a day. A row sent again
+// replaces the one before: send the last days again when the platform corrects them, and `0` for a day
+// it no longer reports. If a Connection reads the same campaigns and days, both add up, unless a
+// member chose that it deletes yours.
 //
-// A row that breaks this schema, such as negative `clicks` or a too long `campaignId`, refuses the
-// whole request. A row refused for another reason does not stop the others. Two rows of one request
-// for the same account, campaign and day are both refused: add up what they spent first.
+// A row that breaks this schema refuses the whole request; one refused for another reason does not
+// stop the others. Two rows of one request for the same account, campaign and day are both refused:
+// add them up first.
 //
 // POST /ad-spend/batch
 func (c *Client) AdSpendBatchUpsert(ctx context.Context, request *UpsertAdSpendInput, params AdSpendBatchUpsertParams, options ...RequestOption) (*UpsertAdSpendResult, error) {
@@ -2935,6 +2948,365 @@ func (c *Client) sendAdSpendList(ctx context.Context, params AdSpendListParams, 
 
 	stage = "DecodeResponse"
 	result, err := decodeAdSpendListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdSpendLoadsList invokes AdSpendLoads_list operation.
+//
+// List the CSV files of ad spend that members loaded, the latest first.
+//
+// GET /ad-spend-loads
+func (c *Client) AdSpendLoadsList(ctx context.Context, params AdSpendLoadsListParams, options ...RequestOption) (*AdSpendLoadPage, error) {
+	res, err := c.sendAdSpendLoadsList(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendAdSpendLoadsList(ctx context.Context, params AdSpendLoadsListParams, requestOptions ...RequestOption) (res *AdSpendLoadPage, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("AdSpendLoads_list"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/ad-spend-loads"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AdSpendLoadsListOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [1]string
+	pathParts[0] = "/ad-spend-loads"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "page" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "page",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.Page.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	{
+		// Encode "pageSize" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "pageSize",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.PageSize.Get(); ok {
+				return e.EncodeValue(conv.Int32ToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, AdSpendLoadsListOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeAdSpendLoadsListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// AdSpendLoadsUndo invokes AdSpendLoads_undo operation.
+//
+// Delete the rows that are still of a load, and the load. What they had replaced does not come back.
+// `409` when another number of rows is left than `confirmedRows`.
+//
+// POST /ad-spend-loads/{adSpendLoadId}/undo
+func (c *Client) AdSpendLoadsUndo(ctx context.Context, request *UndoAdSpendLoadInput, params AdSpendLoadsUndoParams, options ...RequestOption) error {
+	_, err := c.sendAdSpendLoadsUndo(ctx, request, params, options...)
+	return err
+}
+
+func (c *Client) sendAdSpendLoadsUndo(ctx context.Context, request *UndoAdSpendLoadInput, params AdSpendLoadsUndoParams, requestOptions ...RequestOption) (res *AdSpendLoadsUndoNoContent, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("AdSpendLoads_undo"),
+		semconv.HTTPRequestMethodKey.String("POST"),
+		semconv.URLTemplateKey.String("/ad-spend-loads/{adSpendLoadId}/undo"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, AdSpendLoadsUndoOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/ad-spend-loads/"
+	{
+		// Encode "adSpendLoadId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "adSpendLoadId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.AdSpendLoadID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/undo"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "POST", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeAdSpendLoadsUndoRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	stage = "EncodeHeaderParams"
+	h := uri.NewHeaderEncoder(r.Header)
+	{
+		cfg := uri.HeaderParameterEncodingConfig{
+			Name:    "Idempotency-Key",
+			Explode: false,
+		}
+		if err := h.EncodeParam(cfg, func(e uri.Encoder) error {
+			if val, ok := params.IdempotencyKey.Get(); ok {
+				return e.EncodeValue(conv.StringToString(val))
+			}
+			return nil
+		}); err != nil {
+			return res, errors.Wrap(err, "encode header")
+		}
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:BearerAuth"
+			switch err := c.securityBearerAuth(ctx, AdSpendLoadsUndoOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"BearerAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeAdSpendLoadsUndoResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

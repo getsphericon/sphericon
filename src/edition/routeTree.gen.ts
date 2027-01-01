@@ -120,6 +120,7 @@ import { Route as WorkspacesWorkspaceIdTemplatesIndexRouteImport } from './../ro
 import { Route as WorkspacesWorkspaceIdTemplatesNewRouteImport } from './../routes/workspaces/$workspaceId/templates/new.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsAdSpendImportRouteImport } from './../routes/workspaces/$workspaceId/analytics/ad-spend/import.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsAdSpendNewRouteImport } from './../routes/workspaces/$workspaceId/analytics/ad-spend/new.tsx'
+import { Route as WorkspacesWorkspaceIdAnalyticsAdSpendImportsRouteImport } from './../routes/workspaces/$workspaceId/analytics/ad-spend_/imports.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsEmailIndexRouteImport } from './../routes/workspaces/$workspaceId/analytics/email/index.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRouteImport } from './../routes/workspaces/$workspaceId/analytics/email/deliverability.tsx'
 import { Route as WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRouteImport } from './../routes/workspaces/$workspaceId/analytics/email/opens-by-hour.tsx'
@@ -1168,6 +1169,16 @@ const WorkspacesWorkspaceIdAnalyticsAdSpendNewRoute =
       (d) => d.Route,
     ),
   )
+const WorkspacesWorkspaceIdAnalyticsAdSpendImportsRoute =
+  WorkspacesWorkspaceIdAnalyticsAdSpendImportsRouteImport.update({
+    id: '/ad-spend_/imports',
+    path: '/ad-spend/imports',
+    getParentRoute: () => WorkspacesWorkspaceIdAnalyticsRouteRoute,
+  } as any).lazy(() =>
+    import('./../routes/workspaces/$workspaceId/analytics/ad-spend_/imports.lazy.tsx').then(
+      (d) => d.Route,
+    ),
+  )
 const WorkspacesWorkspaceIdAnalyticsEmailIndexRoute =
   WorkspacesWorkspaceIdAnalyticsEmailIndexRouteImport.update({
     id: '/email/',
@@ -1943,6 +1954,7 @@ export interface FileRoutesByFullPath {
   '/workspaces/$workspaceId/templates/': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
   '/workspaces/$workspaceId/analytics/ad-spend/import': typeof WorkspacesWorkspaceIdAnalyticsAdSpendImportRoute
   '/workspaces/$workspaceId/analytics/ad-spend/new': typeof WorkspacesWorkspaceIdAnalyticsAdSpendNewRoute
+  '/workspaces/$workspaceId/analytics/ad-spend/imports': typeof WorkspacesWorkspaceIdAnalyticsAdSpendImportsRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
   '/workspaces/$workspaceId/analytics/email/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute
   '/workspaces/$workspaceId/analytics/results/new': typeof WorkspacesWorkspaceIdAnalyticsResultsNewRoute
@@ -2110,6 +2122,7 @@ export interface FileRoutesByTo {
   '/workspaces/$workspaceId/templates': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
   '/workspaces/$workspaceId/analytics/ad-spend/import': typeof WorkspacesWorkspaceIdAnalyticsAdSpendImportRoute
   '/workspaces/$workspaceId/analytics/ad-spend/new': typeof WorkspacesWorkspaceIdAnalyticsAdSpendNewRoute
+  '/workspaces/$workspaceId/analytics/ad-spend/imports': typeof WorkspacesWorkspaceIdAnalyticsAdSpendImportsRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
   '/workspaces/$workspaceId/analytics/email/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute
   '/workspaces/$workspaceId/analytics/results/new': typeof WorkspacesWorkspaceIdAnalyticsResultsNewRoute
@@ -2288,6 +2301,7 @@ export interface FileRoutesById {
   '/workspaces/$workspaceId/templates/': typeof WorkspacesWorkspaceIdTemplatesIndexRoute
   '/workspaces/$workspaceId/analytics/ad-spend/import': typeof WorkspacesWorkspaceIdAnalyticsAdSpendImportRoute
   '/workspaces/$workspaceId/analytics/ad-spend/new': typeof WorkspacesWorkspaceIdAnalyticsAdSpendNewRoute
+  '/workspaces/$workspaceId/analytics/ad-spend_/imports': typeof WorkspacesWorkspaceIdAnalyticsAdSpendImportsRoute
   '/workspaces/$workspaceId/analytics/email/deliverability': typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
   '/workspaces/$workspaceId/analytics/email/opens-by-hour': typeof WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute
   '/workspaces/$workspaceId/analytics/results/new': typeof WorkspacesWorkspaceIdAnalyticsResultsNewRoute
@@ -2466,6 +2480,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/templates/'
     | '/workspaces/$workspaceId/analytics/ad-spend/import'
     | '/workspaces/$workspaceId/analytics/ad-spend/new'
+    | '/workspaces/$workspaceId/analytics/ad-spend/imports'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
     | '/workspaces/$workspaceId/analytics/email/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/results/new'
@@ -2633,6 +2648,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/templates'
     | '/workspaces/$workspaceId/analytics/ad-spend/import'
     | '/workspaces/$workspaceId/analytics/ad-spend/new'
+    | '/workspaces/$workspaceId/analytics/ad-spend/imports'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
     | '/workspaces/$workspaceId/analytics/email/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/results/new'
@@ -2810,6 +2826,7 @@ export interface FileRouteTypes {
     | '/workspaces/$workspaceId/templates/'
     | '/workspaces/$workspaceId/analytics/ad-spend/import'
     | '/workspaces/$workspaceId/analytics/ad-spend/new'
+    | '/workspaces/$workspaceId/analytics/ad-spend_/imports'
     | '/workspaces/$workspaceId/analytics/email/deliverability'
     | '/workspaces/$workspaceId/analytics/email/opens-by-hour'
     | '/workspaces/$workspaceId/analytics/results/new'
@@ -3684,6 +3701,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendNewRouteImport
       parentRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendRoute
     }
+    '/workspaces/$workspaceId/analytics/ad-spend_/imports': {
+      id: '/workspaces/$workspaceId/analytics/ad-spend_/imports'
+      path: '/ad-spend/imports'
+      fullPath: '/workspaces/$workspaceId/analytics/ad-spend/imports'
+      preLoaderRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendImportsRouteImport
+      parentRoute: typeof WorkspacesWorkspaceIdAnalyticsRouteRoute
+    }
     '/workspaces/$workspaceId/analytics/email/': {
       id: '/workspaces/$workspaceId/analytics/email/'
       path: '/email'
@@ -4348,6 +4372,7 @@ interface WorkspacesWorkspaceIdAnalyticsRouteRouteChildren {
   WorkspacesWorkspaceIdAnalyticsTelegramRoute: typeof WorkspacesWorkspaceIdAnalyticsTelegramRoute
   WorkspacesWorkspaceIdAnalyticsWhatsappRoute: typeof WorkspacesWorkspaceIdAnalyticsWhatsappRoute
   WorkspacesWorkspaceIdAnalyticsIndexRoute: typeof WorkspacesWorkspaceIdAnalyticsIndexRoute
+  WorkspacesWorkspaceIdAnalyticsAdSpendImportsRoute: typeof WorkspacesWorkspaceIdAnalyticsAdSpendImportsRoute
   WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute: typeof WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute
   WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute: typeof WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute
   WorkspacesWorkspaceIdAnalyticsEmailIndexRoute: typeof WorkspacesWorkspaceIdAnalyticsEmailIndexRoute
@@ -4385,6 +4410,8 @@ const WorkspacesWorkspaceIdAnalyticsRouteRouteChildren: WorkspacesWorkspaceIdAna
       WorkspacesWorkspaceIdAnalyticsWhatsappRoute,
     WorkspacesWorkspaceIdAnalyticsIndexRoute:
       WorkspacesWorkspaceIdAnalyticsIndexRoute,
+    WorkspacesWorkspaceIdAnalyticsAdSpendImportsRoute:
+      WorkspacesWorkspaceIdAnalyticsAdSpendImportsRoute,
     WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute:
       WorkspacesWorkspaceIdAnalyticsEmailDeliverabilityRoute,
     WorkspacesWorkspaceIdAnalyticsEmailOpensByHourRoute:

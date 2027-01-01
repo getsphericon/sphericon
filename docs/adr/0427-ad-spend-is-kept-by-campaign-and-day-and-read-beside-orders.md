@@ -44,6 +44,26 @@ platform. A blogger or a billboard has no platform at all, and an agency's fee i
   gains it beside them. The app names no platform
   ([[0319-the-app-has-no-code-for-a-particular-provider]]).
 
+### A file undone at once
+
+- **Each loaded file is a load**: when, which Member, how many rows it gave. A Member with `ad_spend:manage`, or a token
+  with `ad_spend:write`, undoes it whole. The rows that are still of the load are deleted, in one transaction with one
+  record in the Audit log.
+- **The values that its rows had replaced do not come back.** To keep them would be to keep every version of the spend,
+  for a mistake that loading the earlier file again mends. The confirmation says before the undo how many rows go and how
+  many of them had replaced an earlier one, so a row remembers, when the load writes it, whether one was there.
+- **A row is of the load that gave it last, also when the values were the same.** Were a repeated row left to the
+  earlier load, undoing that one would take rows that the later file gives too. No other origin writes a row of a file, since each keeps its own, so a load only loses rows: to a later file, to a
+  deletion, or to a Connection that replaces them.
+- **The undo names the number of rows that was confirmed**, and is refused when the load has another left by then. As a load
+  only loses rows, the same number is the same rows.
+- **A load is one transaction**, so none is seen half done and a failed one leaves nothing. A file without a right row makes
+  none.
+- **Rows from before the loads were kept belong to none**: they stay, and are deleted as before
+  ([[0200-until-1-0-a-migration-keeps-no-data-of-earlier-releases]]).
+- **A load outlives the Member who made it** and then names nobody; the Audit log keeps the name
+  ([[0050-a-user-deletes-themself-at-once-and-the-audit-log-keeps-their-name]]).
+
 ### The report
 
 - **It has a row for each campaign**: spend, impressions, clicks, new Contacts, new buyers, Orders, revenue, cost of a new

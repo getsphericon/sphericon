@@ -291,7 +291,7 @@ export const AttributionWindowDays = zod.int().min(AttributionWindowDaysMin).max
 export type AttributionWindowDays = zod.input<typeof AttributionWindowDays>;
 export type AttributionWindowDaysOutput = zod.output<typeof AttributionWindowDays>;
 
-export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'warehouse_feed.enable', 'warehouse_feed.pause', 'warehouse_feed.resume', 'warehouse_feed.update', 'warehouse_feed.turn_off', 'warehouse_feed.start_over', 'ad_spend_reading.enable', 'ad_spend_reading.settle_overlap', 'ad_spend_reading.turn_off', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.take_ownership', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'ad_spend.import', 'ad_spend.delete', 'ad_spend_entry.create', 'ad_spend_entry.update', 'ad_spend_entry.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
+export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'warehouse_feed.enable', 'warehouse_feed.pause', 'warehouse_feed.resume', 'warehouse_feed.update', 'warehouse_feed.turn_off', 'warehouse_feed.start_over', 'ad_spend_reading.enable', 'ad_spend_reading.settle_overlap', 'ad_spend_reading.turn_off', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.take_ownership', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'ad_spend.import', 'ad_spend.undo_import', 'ad_spend.delete', 'ad_spend_entry.create', 'ad_spend_entry.update', 'ad_spend_entry.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
 
 export type AuditAction = zod.input<typeof AuditAction>;
 export type AuditActionOutput = zod.output<typeof AuditAction>;
@@ -8445,6 +8445,18 @@ export const SiteAdSpendFile = zod.object({
 export type SiteAdSpendFile = zod.input<typeof SiteAdSpendFile>;
 export type SiteAdSpendFileOutput = zod.output<typeof SiteAdSpendFile>;
 
+export const SiteAdSpendLoadResource = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "createdAt": Timestamp.describe('When the file was loaded'),
+  "loadedBy": zod.union([zod.string(),zod.null()]).describe('The name of the Member who loaded it; null once they left the Workspace'),
+  "rowCount": zod.int().describe('How many rows the file gave'),
+  "rowsLeft": zod.int().describe('How many rows are still of this load: what an undo deletes'),
+  "replacedRows": zod.int().describe('How many of `rowsLeft` took the place of a row that was there before. An undo does not bring it back')
+}).describe('One load of a CSV file of ad spend. A row is of the load that gave it last, also when the values were\nthe same, so a later file takes over the rows it has in common with an earlier one (ADR 0427)');
+
+export type SiteAdSpendLoadResource = zod.input<typeof SiteAdSpendLoadResource>;
+export type SiteAdSpendLoadResourceOutput = zod.output<typeof SiteAdSpendLoadResource>;
+
 export const SiteAdSpendOverlapChoice = zod.enum(['replace', 'add']).describe('What becomes of ad spend given by hand, by file or through the API for the campaigns and days a Connection reads. It holds for the places of `overlap` and for every read from then on, and any other place is asked about.');
 
 export type SiteAdSpendOverlapChoice = zod.input<typeof SiteAdSpendOverlapChoice>;
@@ -14226,6 +14238,13 @@ export const SiteTurnOnWarehouseFeedInput = zod.object({
 export type SiteTurnOnWarehouseFeedInput = zod.input<typeof SiteTurnOnWarehouseFeedInput>;
 export type SiteTurnOnWarehouseFeedInputOutput = zod.output<typeof SiteTurnOnWarehouseFeedInput>;
 
+export const SiteUndoAdSpendLoadInput = zod.object({
+  "confirmedRows": zod.int().describe('The `rowsLeft` that the Member was shown')
+}).describe('The undo of a load, as the Member confirmed it');
+
+export type SiteUndoAdSpendLoadInput = zod.input<typeof SiteUndoAdSpendLoadInput>;
+export type SiteUndoAdSpendLoadInputOutput = zod.output<typeof SiteUndoAdSpendLoadInput>;
+
 export const SiteUndoEmailChangeInput = zod.object({
   "token": zod.string()
 }).describe('Restore the login address using the recovery link mailed to the former address.');
@@ -17065,6 +17084,52 @@ export const SiteAdSpendEntriesDeleteParams = zod.object({
 })
 
 export const SiteAdSpendEntriesDeleteResponse = zod.void()
+
+
+/**
+ * List the files of ad spend that were loaded, the latest first. A file that was loaded before the app
+ * kept its loads is not among them.
+ */
+export const SiteAdSpendLoadsListParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const siteAdSpendLoadsListQueryPageDefault = 1;
+export const siteAdSpendLoadsListQueryPageMin = 1;
+
+export const siteAdSpendLoadsListQueryPageSizeDefault = 25;
+export const siteAdSpendLoadsListQueryPageSizeMin = 1;
+export const siteAdSpendLoadsListQueryPageSizeMax = 100;
+
+
+
+export const SiteAdSpendLoadsListQueryParams = zod.object({
+  "page": zod.int().min(siteAdSpendLoadsListQueryPageMin).default(siteAdSpendLoadsListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteAdSpendLoadsListQueryPageSizeMin).max(siteAdSpendLoadsListQueryPageSizeMax).default(siteAdSpendLoadsListQueryPageSizeDefault).describe('Page size')
+})
+
+export const SiteAdSpendLoadsListResponse = zod.object({
+  "items": zod.array(SiteAdSpendLoadResource).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
+
+
+/**
+ * Undo a load: the rows that are still of it are deleted, and the load with them. The values they had
+ * replaced do not come back. Refused with 409 when the load has another number of rows left than was
+ * confirmed.
+ */
+export const SiteAdSpendLoadsUndoParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "adSpendLoadId": EntityId.describe('Unique identifier')
+})
+
+export const SiteAdSpendLoadsUndoBody = SiteUndoAdSpendLoadInput
+
+export const SiteAdSpendLoadsUndoResponse = zod.void()
 
 
 /**

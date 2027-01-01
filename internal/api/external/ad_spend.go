@@ -31,3 +31,17 @@ func (h *Handlers) AdSpendBatchUpsert(ctx context.Context, req *externalapi.Upse
 	}
 	return new(mapper.AdSpendUpserted(kept, ctx)), nil
 }
+
+// AdSpendLoadsList lists the files of ad spend that members loaded.
+func (h *Handlers) AdSpendLoadsList(ctx context.Context, params externalapi.AdSpendLoadsListParams) (*externalapi.AdSpendLoadPage, error) {
+	page, err := h.AdSpend.ListLoads(ctx, auth.TokenScoped(ctx), pagination.ParamsOf(params.Page, params.PageSize))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.AdSpendLoadPage(page), nil
+}
+
+// AdSpendLoadsUndo deletes the rows that are still of a load.
+func (h *Handlers) AdSpendLoadsUndo(ctx context.Context, req *externalapi.UndoAdSpendLoadInput, params externalapi.AdSpendLoadsUndoParams) error {
+	return h.AdSpend.UndoLoad(ctx, auth.TokenScoped(ctx), resources.EntityKey(params.AdSpendLoadID), int(req.ConfirmedRows))
+}

@@ -618,6 +618,29 @@ func HasImagesWith(preds ...predicate.Image) predicate.Membership {
 	})
 }
 
+// HasAdSpendLoads applies the HasEdge predicate on the "ad_spend_loads" edge.
+func HasAdSpendLoads() predicate.Membership {
+	return predicate.Membership(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AdSpendLoadsTable, AdSpendLoadsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAdSpendLoadsWith applies the HasEdge predicate on the "ad_spend_loads" edge with a given conditions (other predicates).
+func HasAdSpendLoadsWith(preds ...predicate.AdSpendLoad) predicate.Membership {
+	return predicate.Membership(func(s *sql.Selector) {
+		step := newAdSpendLoadsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Membership) predicate.Membership {
 	return predicate.Membership(sql.AndPredicates(predicates...))

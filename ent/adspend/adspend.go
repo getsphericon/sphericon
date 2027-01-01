@@ -48,12 +48,18 @@ const (
 	FieldConnectionID = "connection_id"
 	// FieldReadAt holds the string denoting the read_at field in the database.
 	FieldReadAt = "read_at"
+	// FieldAdSpendLoadID holds the string denoting the ad_spend_load_id field in the database.
+	FieldAdSpendLoadID = "ad_spend_load_id"
+	// FieldReplacedEarlier holds the string denoting the replaced_earlier field in the database.
+	FieldReplacedEarlier = "replaced_earlier"
 	// EdgeWorkspace holds the string denoting the workspace edge name in mutations.
 	EdgeWorkspace = "workspace"
 	// EdgeEntry holds the string denoting the entry edge name in mutations.
 	EdgeEntry = "entry"
 	// EdgeConnection holds the string denoting the connection edge name in mutations.
 	EdgeConnection = "connection"
+	// EdgeLoad holds the string denoting the load edge name in mutations.
+	EdgeLoad = "load"
 	// Table holds the table name of the adspend in the database.
 	Table = "ad_spend"
 	// WorkspaceTable is the table that holds the workspace relation/edge.
@@ -77,6 +83,13 @@ const (
 	ConnectionInverseTable = "connections"
 	// ConnectionColumn is the table column denoting the connection relation/edge.
 	ConnectionColumn = "connection_id"
+	// LoadTable is the table that holds the load relation/edge.
+	LoadTable = "ad_spend"
+	// LoadInverseTable is the table name for the AdSpendLoad entity.
+	// It exists in this package in order to avoid circular dependency with the "adspendload" package.
+	LoadInverseTable = "ad_spend_loads"
+	// LoadColumn is the table column denoting the load relation/edge.
+	LoadColumn = "ad_spend_load_id"
 )
 
 // Columns holds all SQL columns for adspend fields.
@@ -98,6 +111,8 @@ var Columns = []string{
 	FieldAdSpendEntryID,
 	FieldConnectionID,
 	FieldReadAt,
+	FieldAdSpendLoadID,
+	FieldReplacedEarlier,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -129,6 +144,8 @@ var (
 	ImpressionsValidator func(int64) error
 	// ClicksValidator is a validator for the "clicks" field. It is called by the builders before save.
 	ClicksValidator func(int64) error
+	// DefaultReplacedEarlier holds the default value on creation for the "replaced_earlier" field.
+	DefaultReplacedEarlier bool
 )
 
 // OriginValidator is a validator for the "origin" field enum values. It is called by the builders before save.
@@ -229,6 +246,16 @@ func ByReadAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldReadAt, opts...).ToFunc()
 }
 
+// ByAdSpendLoadID orders the results by the ad_spend_load_id field.
+func ByAdSpendLoadID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAdSpendLoadID, opts...).ToFunc()
+}
+
+// ByReplacedEarlier orders the results by the replaced_earlier field.
+func ByReplacedEarlier(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldReplacedEarlier, opts...).ToFunc()
+}
+
 // ByWorkspaceField orders the results by workspace field.
 func ByWorkspaceField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -247,6 +274,13 @@ func ByEntryField(field string, opts ...sql.OrderTermOption) OrderOption {
 func ByConnectionField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newConnectionStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByLoadField orders the results by load field.
+func ByLoadField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newLoadStep(), sql.OrderByField(field, opts...))
 	}
 }
 func newWorkspaceStep() *sqlgraph.Step {
@@ -270,6 +304,13 @@ func newConnectionStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2O, true, ConnectionTable, ConnectionColumn),
 	)
 }
+func newLoadStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(LoadInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, LoadTable, LoadColumn),
+	)
+}
 
 // ReadsOf_<function> names the entities the edge helper reads besides its source.
 // Has on a source-owned foreign key checks its nullability in the source table alone.
@@ -283,4 +324,7 @@ const (
 	ReadsOf_HasConnection     = ""
 	ReadsOf_HasConnectionWith = "Connection"
 	ReadsOf_ByConnectionField = "Connection"
+	ReadsOf_HasLoad           = ""
+	ReadsOf_HasLoadWith       = "AdSpendLoad"
+	ReadsOf_ByLoadField       = "AdSpendLoad"
 )

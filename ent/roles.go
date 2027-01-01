@@ -260,6 +260,9 @@ const (
 	RoleOf_AdSpendClient_QueryConnection       = RoleRead
 	RoleOf_AdSpend_QueryConnection             = RoleRead
 	RoleOf_AdSpendQuery_QueryConnection        = RoleRead
+	RoleOf_AdSpendClient_QueryLoad             = RoleRead
+	RoleOf_AdSpend_QueryLoad                   = RoleRead
+	RoleOf_AdSpendQuery_QueryLoad              = RoleRead
 	RoleOf_AdSpend_Update                      = RoleStart
 	RoleOf_AdSpendCreate_OnConflict            = RoleStart
 	RoleOf_AdSpendCreate_OnConflictColumns     = RoleStart
@@ -320,6 +323,64 @@ const (
 	RoleOf_AdSpendEntry_QueryRows            = RoleRead
 	RoleOf_AdSpendEntryQuery_QueryRows       = RoleRead
 	RoleOf_AdSpendEntry_Update               = RoleStart
+)
+
+// The types ent generates for AdSpendLoad.
+const (
+	TypeOf_AdSpendLoad             = TypeEntity
+	TypeOf_AdSpendLoads            = TypeOther
+	TypeOf_AdSpendLoadEdges        = TypeOther
+	EntityOf_AdSpendLoadEdges      = "AdSpendLoad"
+	TypeOf_AdSpendLoadMutation     = TypeOther
+	TypeOf_AdSpendLoadClient       = TypeClient
+	TypeOf_AdSpendLoadQuery        = TypeQuery
+	TypeOf_AdSpendLoadSelect       = TypeQuery
+	TypeOf_AdSpendLoadGroupBy      = TypeQuery
+	TypeOf_AdSpendLoadCreate       = TypeCreate
+	TypeOf_AdSpendLoadCreateBulk   = TypeCreate
+	TypeOf_AdSpendLoadUpdate       = TypeUpdate
+	TypeOf_AdSpendLoadUpdateOne    = TypeUpdate
+	TypeOf_AdSpendLoadDelete       = TypeDelete
+	TypeOf_AdSpendLoadDeleteOne    = TypeDelete
+	EntityOf_AdSpendLoads          = "AdSpendLoad"
+	EntityOf_AdSpendLoad           = "AdSpendLoad"
+	EntityOf_AdSpendLoadMutation   = "AdSpendLoad"
+	EntityOf_AdSpendLoadClient     = "AdSpendLoad"
+	EntityOf_AdSpendLoadQuery      = "AdSpendLoad"
+	EntityOf_AdSpendLoadSelect     = "AdSpendLoad"
+	EntityOf_AdSpendLoadGroupBy    = "AdSpendLoad"
+	EntityOf_AdSpendLoadCreate     = "AdSpendLoad"
+	EntityOf_AdSpendLoadCreateBulk = "AdSpendLoad"
+	EntityOf_AdSpendLoadUpdate     = "AdSpendLoad"
+	EntityOf_AdSpendLoadUpdateOne  = "AdSpendLoad"
+	EntityOf_AdSpendLoadDelete     = "AdSpendLoad"
+	EntityOf_AdSpendLoadDeleteOne  = "AdSpendLoad"
+)
+
+// The reads and the writes ent's methods for AdSpendLoad start.
+const (
+	RoleOf_AdSpendLoadClient_Create          = RoleStart
+	RoleOf_AdSpendLoadClient_CreateBulk      = RoleStart
+	RoleOf_AdSpendLoadClient_MapCreateBulk   = RoleStart
+	RoleOf_AdSpendLoadClient_Update          = RoleStart
+	RoleOf_AdSpendLoadClient_UpdateOne       = RoleStart
+	RoleOf_AdSpendLoadClient_Delete          = RoleStart
+	RoleOf_AdSpendLoadClient_Query           = RoleRead
+	RoleOf_AdSpendLoadClient_UpdateOneID     = RoleStart
+	RoleOf_AdSpendLoadClient_DeleteOne       = RoleStart
+	RoleOf_AdSpendLoadClient_DeleteOneID     = RoleStart
+	RoleOf_AdSpendLoadClient_Get             = RoleRead
+	RoleOf_AdSpendLoadClient_GetX            = RoleRead
+	RoleOf_AdSpendLoadClient_QueryWorkspace  = RoleRead
+	RoleOf_AdSpendLoad_QueryWorkspace        = RoleRead
+	RoleOf_AdSpendLoadQuery_QueryWorkspace   = RoleRead
+	RoleOf_AdSpendLoadClient_QueryMembership = RoleRead
+	RoleOf_AdSpendLoad_QueryMembership       = RoleRead
+	RoleOf_AdSpendLoadQuery_QueryMembership  = RoleRead
+	RoleOf_AdSpendLoadClient_QueryRows       = RoleRead
+	RoleOf_AdSpendLoad_QueryRows             = RoleRead
+	RoleOf_AdSpendLoadQuery_QueryRows        = RoleRead
+	RoleOf_AdSpendLoad_Update                = RoleStart
 )
 
 // The types ent generates for AdSpendReading.
@@ -5051,6 +5112,9 @@ const (
 	RoleOf_MembershipClient_QueryImages           = RoleRead
 	RoleOf_Membership_QueryImages                 = RoleRead
 	RoleOf_MembershipQuery_QueryImages            = RoleRead
+	RoleOf_MembershipClient_QueryAdSpendLoads     = RoleRead
+	RoleOf_Membership_QueryAdSpendLoads           = RoleRead
+	RoleOf_MembershipQuery_QueryAdSpendLoads      = RoleRead
 	RoleOf_Membership_Update                      = RoleStart
 	RoleOf_MembershipCreate_OnConflict            = RoleStart
 	RoleOf_MembershipCreate_OnConflictColumns     = RoleStart
@@ -10341,6 +10405,9 @@ const (
 	RoleOf_WorkspaceClient_QueryAdSpendEntries                 = RoleRead
 	RoleOf_Workspace_QueryAdSpendEntries                       = RoleRead
 	RoleOf_WorkspaceQuery_QueryAdSpendEntries                  = RoleRead
+	RoleOf_WorkspaceClient_QueryAdSpendLoads                   = RoleRead
+	RoleOf_Workspace_QueryAdSpendLoads                         = RoleRead
+	RoleOf_WorkspaceQuery_QueryAdSpendLoads                    = RoleRead
 	RoleOf_WorkspaceClient_QueryAdSpendReadings                = RoleRead
 	RoleOf_Workspace_QueryAdSpendReadings                      = RoleRead
 	RoleOf_WorkspaceQuery_QueryAdSpendReadings                 = RoleRead

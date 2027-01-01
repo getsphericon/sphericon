@@ -7,7 +7,7 @@
 // (campaigns.go).
 // What a Member enters by hand is an entry of a campaign and a period (entries.go), whose even parts
 // are the rows of its days. What a Connection of an ad platform reads comes in pages of a period
-// (reading.go).
+// (reading.go). A file is undone whole by its load (loads.go).
 package adspend
 
 import (
@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"errors"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -22,6 +23,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	entadspend "github.com/getsphericon/sphericon/ent/adspend"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -166,7 +168,7 @@ func (m *Module) UpsertBatch(ctx context.Context, s *ent.Scoped, rows []Row) (ba
 		return batch.Result[struct{}]{}, err
 	}
 	judged := refuseRepeated(batch.Each(rows, check).Items)
-	judged, err := m.keep(ctx, s, adspendorigin.API, judged)
+	judged, err := m.keep(ctx, s, giver{origin: adspendorigin.API}, judged)
 	if err != nil {
 		return batch.Result[struct{}]{}, err
 	}
@@ -190,9 +192,17 @@ func (m *Module) takeTurn(ctx context.Context, ts *ent.Scoped) error {
 	return m.bus.LockIn(ctx, ts, postgres.WorkspaceKey("ad-spend", ts.WorkspaceID()))
 }
 
-// keep writes the right rows of the origin in one transaction, and records it; with none it does
+// giver is who gives rows that are kept together.
+type giver struct {
+	origin adspendorigin.Origin
+	// loader is the Membership of the Member who loads a file, whose rows are then of a load; nil of any other
+	// origin.
+	loader *int64
+}
+
+// keep writes the right rows of the giver in one transaction, and records it; with none it does
 // nothing. It returns the rows with what became of each beside those held.
-func (m *Module) keep(ctx context.Context, s *ent.Scoped, origin adspendorigin.Origin, items []batch.Item[checked]) ([]batch.Item[checked], error) {
+func (m *Module) keep(ctx context.Context, s *ent.Scoped, by giver, items []batch.Item[checked]) ([]batch.Item[checked], error) {
 	if len(right(items)) == 0 {
 		return items, nil
 	}
@@ -200,11 +210,11 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, origin adspendorigin.O
 		if err := m.takeTurn(ctx, ts); err != nil {
 			return err
 		}
-		found, err := near(ctx, ts, saying(items), entadspend.OriginEQ(origin))
+		found, err := near(ctx, ts, saying(items), entadspend.OriginEQ(by.origin))
 		if err != nil {
 			return err
 		}
-		was := heldOf(found, origin)
+		was := heldOf(found, by.origin)
 		items = was.settle(items)
 		rows := right(items)
 		if len(rows) == 0 {
@@ -213,22 +223,34 @@ func (m *Module) keep(ctx context.Context, s *ent.Scoped, origin adspendorigin.O
 		if err := was.adopt(ctx, ts, rows); err != nil {
 			return err
 		}
-		if err := upsert(ctx, ts, source{origin: origin}, rows); err != nil {
+		record := &events.AuditEntry{
+			WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: auditaction.AdSpendImport, TargetType: entadspend.Label,
+			Diff: map[string]any{diffOrigin: string(by.origin), diffSaved: len(rows), diffFailed: len(items) - len(rows)},
+		}
+		from := source{origin: by.origin}
+		if by.loader != nil {
+			load, err := ts.AdSpendLoad().Create().SetMembershipID(*by.loader).SetRowCount(len(rows)).Save(ctx)
+			if err != nil {
+				return err
+			}
+			from.loadID = &load.ID
+			record.TargetType, record.TargetID = adspendload.Label, strconv.FormatInt(load.ID, 10)
+		}
+		if err := upsert(ctx, ts, from, rows); err != nil {
 			return err
 		}
-		return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
-			WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: auditaction.AdSpendImport, TargetType: entadspend.Label,
-			Diff: map[string]any{diffOrigin: string(origin), diffSaved: len(rows), diffFailed: len(items) - len(rows)},
-		})
+		return m.bus.RecordAuditIn(ctx, ts, record)
 	})
 	return items, err
 }
 
-// source is where rows come from: of a Connection's, also the Connection and the mark of the read.
+// source is where rows come from: of a Connection's, also the Connection and the mark of the read, and of a file's,
+// also its load.
 type source struct {
 	origin       adspendorigin.Origin
 	connectionID *int64
 	readAt       *time.Time
+	loadID       *int64
 }
 
 // upsert writes rows of different names, each over the one its origin gave before.
@@ -250,7 +272,9 @@ func upsert(ctx context.Context, ts *ent.Scoped, from source, rows []checked) er
 				// Every value of the row, also one the new row does not know.
 				Update(func(u *ent.AdSpendScopedUpsert) {
 					u.UpdateCampaignName().UpdateCurrency().UpdateSpend().UpdateImpressions().UpdateClicks().
-						UpdateConnectionID().UpdateReadAt().UpdateUpdatedAt().UpdateWrittenXid()
+						UpdateConnectionID().UpdateReadAt().UpdateAdSpendLoadID().UpdateUpdatedAt().UpdateWrittenXid().
+						// The row was there. An inserted one has the column's default.
+						SetReplacedEarlier(true)
 				}).
 				Exec(ctx)
 			if err != nil {
@@ -262,7 +286,8 @@ func upsert(ctx context.Context, ts *ent.Scoped, from source, rows []checked) er
 }
 
 func create(ts *ent.Scoped, from source, r checked) *ent.AdSpendScopedCreate {
-	return ts.AdSpend().Create().SetOrigin(from.origin).SetNillableConnectionID(from.connectionID).SetNillableReadAt(from.readAt).SetAccountID(r.AccountID).
+	return ts.AdSpend().Create().SetOrigin(from.origin).SetNillableConnectionID(from.connectionID).SetNillableReadAt(from.readAt).
+		SetNillableAdSpendLoadID(from.loadID).SetAccountID(r.AccountID).
 		SetCampaignID(r.CampaignID).SetCampaignName(r.CampaignName).SetDay(r.Day).
 		SetCurrency(r.spend.Currency()).SetSpend(r.spend.Decimal()).
 		SetNillableImpressions(r.Impressions).SetNillableClicks(r.Clicks)

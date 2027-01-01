@@ -1,6 +1,7 @@
 package external_test
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -247,4 +248,34 @@ func TestExternalARowOfAdSpendIsDeleted(t *testing.T) {
 	testhelper.ExternalRefusal(t, remove(fixtures.AdSpendOfTheAPIID), http.StatusNotFound)
 	testhelper.ExternalRefusal(t, remove(fixtures.AdSpendGlobexID), http.StatusNotFound)
 	testhelper.ExternalRefusal(t, remove(fixtures.AdSpendLaunchFirstDayID), http.StatusConflict)
+}
+
+// A load of a file is made in the app, and read and undone through the API too.
+func TestExternalALoadOfAdSpendIsUndone(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeAdSpendRead, apitokens.ScopeAdSpendWrite)
+	undo := func(id int64, rows int32) error {
+		// test writes: the callers check the undo or its refusal
+		return c.AdSpendLoadsUndo(t.Context(), &externalapi.UndoAdSpendLoadInput{ConfirmedRows: rows}, externalapi.AdSpendLoadsUndoParams{AdSpendLoadID: entityIDString(id)})
+	}
+
+	before, err := c.AdSpendLoadsList(t.Context(), externalapi.AdSpendLoadsListParams{})
+	require.NoError(t, err)
+	lines := lo.Map(before.Items, func(l externalapi.AdSpendLoadResource, _ int) string {
+		return fmt.Sprintf("%s by %s: %d given, %d left, %d replaced", l.ID, l.LoadedBy.Or("-"), l.RowCount, l.RowsLeft, l.ReplacedRows)
+	})
+	assert.Equal(t, []string{"1 by Alice: 2 given, 1 left, 1 replaced"}, lines)
+
+	err = undo(fixtures.AdSpendLoadAcmeID, 2)
+	testhelper.ExternalRefusal(t, err, http.StatusConflict)
+	err = undo(fixtures.AdSpendLoadGlobexID, 1)
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+	err = undo(fixtures.AdSpendLoadAcmeID, 1)
+	require.NoError(t, err)
+
+	ids := lo.Map(listedSpend(t, c, externalapi.AdSpendListParams{}), func(r externalapi.AdSpendResource, _ int) externalapi.EntityID { return r.ID })
+	assert.NotContains(t, ids, entityIDString(fixtures.AdSpendOfAFileID))
+	assert.Contains(t, ids, entityIDString(fixtures.AdSpendOfTheAPIID))
+	err = undo(fixtures.AdSpendLoadAcmeID, 1)
+	testhelper.ExternalRefusal(t, err, http.StatusNotFound)
 }

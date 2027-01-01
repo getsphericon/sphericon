@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
+	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/adspendreading"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/apitoken"
@@ -242,6 +243,7 @@ func checkColumn(t, c string) error {
 			adaudience.Table:                    adaudience.ValidColumn,
 			adspend.Table:                       adspend.ValidColumn,
 			adspendentry.Table:                  adspendentry.ValidColumn,
+			adspendload.Table:                   adspendload.ValidColumn,
 			adspendreading.Table:                adspendreading.ValidColumn,
 			analyticsremoval.Table:              analyticsremoval.ValidColumn,
 			attentionbaseline.Table:             attentionbaseline.ValidColumn,

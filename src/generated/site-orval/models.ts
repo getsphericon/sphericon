@@ -713,6 +713,7 @@ export const AuditAction = {
   webhook_endpointupdate: 'webhook_endpoint.update',
   webhook_endpointdelete: 'webhook_endpoint.delete',
   ad_spendimport: 'ad_spend.import',
+  ad_spendundo_import: 'ad_spend.undo_import',
   ad_spenddelete: 'ad_spend.delete',
   ad_spend_entrycreate: 'ad_spend_entry.create',
   ad_spend_entryupdate: 'ad_spend_entry.update',
@@ -14165,6 +14166,25 @@ export interface SiteAdSpendFile {
 }
 
 /**
+ * One load of a CSV file of ad spend. A row is of the load that gave it last, also when the values were
+ * the same, so a later file takes over the rows it has in common with an earlier one (ADR 0427)
+ */
+export interface SiteAdSpendLoadResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** When the file was loaded */
+  createdAt: Timestamp;
+  /** The name of the Member who loaded it; null once they left the Workspace */
+  loadedBy: string | null;
+  /** How many rows the file gave */
+  rowCount: number;
+  /** How many rows are still of this load: what an undo deletes */
+  rowsLeft: number;
+  /** How many of `rowsLeft` took the place of a row that was there before. An undo does not bring it back */
+  replacedRows: number;
+}
+
+/**
  * What becomes of ad spend given by hand, by file or through the API for the campaigns and days a Connection reads. It holds for the places of `overlap` and for every read from then on, and any other place is asked about.
  */
 export type SiteAdSpendOverlapChoice = typeof SiteAdSpendOverlapChoice[keyof typeof SiteAdSpendOverlapChoice];
@@ -23124,6 +23144,14 @@ export interface SiteTurnOnWarehouseFeedInput {
 }
 
 /**
+ * The undo of a load, as the Member confirmed it
+ */
+export interface SiteUndoAdSpendLoadInput {
+  /** The `rowsLeft` that the Member was shown */
+  confirmedRows: number;
+}
+
+/**
  * Restore the login address using the recovery link mailed to the former address.
  */
 export interface SiteUndoEmailChangeInput {
@@ -26070,6 +26098,36 @@ export type SiteAdSpendListParams = {
 export type SiteAdSpendList200 = {
   /** List of items */
   items: SiteAdSpendResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteAdSpendLoadsListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteAdSpendLoadsList200 = {
+  /** List of items */
+  items: SiteAdSpendLoadResource[];
   /** Page number (1-based) */
   page: number;
   /** Page size */

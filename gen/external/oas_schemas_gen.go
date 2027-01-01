@@ -1173,6 +1173,129 @@ func (s *AdSpendInput) SetClicks(val OptNilAdSpendCount) {
 	s.Clicks = val
 }
 
+// A page of the loads of ad spend, the latest first, with the exact totals of the list.
+// Ref: #/components/schemas/AdSpendLoadPage
+type AdSpendLoadPage struct {
+	// The items of the page, in the order of the list.
+	Items []AdSpendLoadResource `json:"items"`
+	// How many items the whole list holds, whatever the page.
+	TotalItems int32 `json:"totalItems"`
+	// How many pages the list holds at this `pageSize`; 0 for an empty list.
+	TotalPages int32 `json:"totalPages"`
+}
+
+// GetItems returns the value of Items.
+func (s *AdSpendLoadPage) GetItems() []AdSpendLoadResource {
+	return s.Items
+}
+
+// GetTotalItems returns the value of TotalItems.
+func (s *AdSpendLoadPage) GetTotalItems() int32 {
+	return s.TotalItems
+}
+
+// GetTotalPages returns the value of TotalPages.
+func (s *AdSpendLoadPage) GetTotalPages() int32 {
+	return s.TotalPages
+}
+
+// SetItems sets the value of Items.
+func (s *AdSpendLoadPage) SetItems(val []AdSpendLoadResource) {
+	s.Items = val
+}
+
+// SetTotalItems sets the value of TotalItems.
+func (s *AdSpendLoadPage) SetTotalItems(val int32) {
+	s.TotalItems = val
+}
+
+// SetTotalPages sets the value of TotalPages.
+func (s *AdSpendLoadPage) SetTotalPages(val int32) {
+	s.TotalPages = val
+}
+
+// One load of a CSV file of ad spend, which a member made in the app. A row is of the load that gave
+// it last, also when the values were the same, so a later file takes over the rows it has in common
+// with an earlier one.
+// Ref: #/components/schemas/AdSpendLoadResource
+type AdSpendLoadResource struct {
+	// Unique identifier.
+	ID EntityID `json:"id"`
+	// The name of the member who loaded the file; null once they left the workspace.
+	LoadedBy NilString `json:"loadedBy"`
+	// How many rows the file gave.
+	RowCount int32 `json:"rowCount"`
+	// How many rows are still of this load: what an undo deletes.
+	RowsLeft int32 `json:"rowsLeft"`
+	// How many of `rowsLeft` took the place of a row that was there before. An undo does not bring it back.
+	ReplacedRows int32 `json:"replacedRows"`
+	// When the file was loaded.
+	CreatedAt Timestamp `json:"createdAt"`
+}
+
+// GetID returns the value of ID.
+func (s *AdSpendLoadResource) GetID() EntityID {
+	return s.ID
+}
+
+// GetLoadedBy returns the value of LoadedBy.
+func (s *AdSpendLoadResource) GetLoadedBy() NilString {
+	return s.LoadedBy
+}
+
+// GetRowCount returns the value of RowCount.
+func (s *AdSpendLoadResource) GetRowCount() int32 {
+	return s.RowCount
+}
+
+// GetRowsLeft returns the value of RowsLeft.
+func (s *AdSpendLoadResource) GetRowsLeft() int32 {
+	return s.RowsLeft
+}
+
+// GetReplacedRows returns the value of ReplacedRows.
+func (s *AdSpendLoadResource) GetReplacedRows() int32 {
+	return s.ReplacedRows
+}
+
+// GetCreatedAt returns the value of CreatedAt.
+func (s *AdSpendLoadResource) GetCreatedAt() Timestamp {
+	return s.CreatedAt
+}
+
+// SetID sets the value of ID.
+func (s *AdSpendLoadResource) SetID(val EntityID) {
+	s.ID = val
+}
+
+// SetLoadedBy sets the value of LoadedBy.
+func (s *AdSpendLoadResource) SetLoadedBy(val NilString) {
+	s.LoadedBy = val
+}
+
+// SetRowCount sets the value of RowCount.
+func (s *AdSpendLoadResource) SetRowCount(val int32) {
+	s.RowCount = val
+}
+
+// SetRowsLeft sets the value of RowsLeft.
+func (s *AdSpendLoadResource) SetRowsLeft(val int32) {
+	s.RowsLeft = val
+}
+
+// SetReplacedRows sets the value of ReplacedRows.
+func (s *AdSpendLoadResource) SetReplacedRows(val int32) {
+	s.ReplacedRows = val
+}
+
+// SetCreatedAt sets the value of CreatedAt.
+func (s *AdSpendLoadResource) SetCreatedAt(val Timestamp) {
+	s.CreatedAt = val
+}
+
+// AdSpendLoadsUndoNoContent is response for AdSpendLoadsUndo operation.
+type AdSpendLoadsUndoNoContent struct{}
+
 // Where a row of ad spend came from.
 // Ref: #/components/schemas/AdSpendOrigin
 type AdSpendOrigin string
@@ -5880,6 +6003,7 @@ const (
 	AuditActionWebhookEndpointUpdate                      AuditAction = "webhook_endpoint.update"
 	AuditActionWebhookEndpointDelete                      AuditAction = "webhook_endpoint.delete"
 	AuditActionAdSpendImport                              AuditAction = "ad_spend.import"
+	AuditActionAdSpendUndoImport                          AuditAction = "ad_spend.undo_import"
 	AuditActionAdSpendDelete                              AuditAction = "ad_spend.delete"
 	AuditActionAdSpendEntryCreate                         AuditAction = "ad_spend_entry.create"
 	AuditActionAdSpendEntryUpdate                         AuditAction = "ad_spend_entry.update"
@@ -6051,6 +6175,7 @@ func (AuditAction) AllValues() []AuditAction {
 		AuditActionWebhookEndpointUpdate,
 		AuditActionWebhookEndpointDelete,
 		AuditActionAdSpendImport,
+		AuditActionAdSpendUndoImport,
 		AuditActionAdSpendDelete,
 		AuditActionAdSpendEntryCreate,
 		AuditActionAdSpendEntryUpdate,
@@ -6381,6 +6506,8 @@ func (s AuditAction) MarshalText() ([]byte, error) {
 	case AuditActionWebhookEndpointDelete:
 		return []byte(s), nil
 	case AuditActionAdSpendImport:
+		return []byte(s), nil
+	case AuditActionAdSpendUndoImport:
 		return []byte(s), nil
 	case AuditActionAdSpendDelete:
 		return []byte(s), nil
@@ -6880,6 +7007,9 @@ func (s *AuditAction) UnmarshalText(data []byte) error {
 		return nil
 	case AuditActionAdSpendImport:
 		*s = AuditActionAdSpendImport
+		return nil
+	case AuditActionAdSpendUndoImport:
+		*s = AuditActionAdSpendUndoImport
 		return nil
 	case AuditActionAdSpendDelete:
 		*s = AuditActionAdSpendDelete
@@ -82304,6 +82434,23 @@ func (s *TurnOnWarehouseFeedInput) GetInterval() WarehouseFeedInterval {
 // SetInterval sets the value of Interval.
 func (s *TurnOnWarehouseFeedInput) SetInterval(val WarehouseFeedInterval) {
 	s.Interval = val
+}
+
+// The undo of a load of ad spend.
+// Ref: #/components/schemas/UndoAdSpendLoadInput
+type UndoAdSpendLoadInput struct {
+	// The `rowsLeft` you read.
+	ConfirmedRows int32 `json:"confirmedRows"`
+}
+
+// GetConfirmedRows returns the value of ConfirmedRows.
+func (s *UndoAdSpendLoadInput) GetConfirmedRows() int32 {
+	return s.ConfirmedRows
+}
+
+// SetConfirmedRows sets the value of ConfirmedRows.
+func (s *UndoAdSpendLoadInput) SetConfirmedRows(val int32) {
+	s.ConfirmedRows = val
 }
 
 // A page of Unsubscribes, newest first by id, with the exact totals of the list (ADR 0342).

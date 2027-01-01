@@ -77,6 +77,25 @@ func TestSiteWarehouseFeedTakesAwayTheAdSpendThatIsRemoved(t *testing.T) {
 	assert.Equal(t, []string{"2026-03-01 Brand 10.55 USD"}, lo.Values(left))
 }
 
+// A file of more rows than one statement removes leaves the customer's database whole, and what it had replaced with it.
+func TestSiteWarehouseFeedTakesAwayAnUndoneFileOfAdSpend(t *testing.T) {
+	d := newCampaignFeedDriver(t)
+	campaigns := lo.Times(1200, func(i int) string { return fmt.Sprintf("2026-03-01,%d,Campaign %d,1", 1000+i, i) })
+	loadSpendRows(t, d.owner, append(campaigns, "2026-03-01,17,Brand,20.25")...)
+	d.started()
+	before := d.fedSpend()
+	require.Contains(t, lo.Values(before), "2026-03-01 Campaign 1199 1 USD")
+	require.Equal(t, "2026-03-01 Brand 20.25 USD", before[fixtures.AdSpendFeedFileID])
+
+	undone := undoSpendLoad(t, d.owner, fixtures.InitechID, spendLoads(t, d.owner, fixtures.InitechID)[0].ID, 1201)
+	require.NoError(t, undone)
+	d.nextLoad()
+
+	left := d.fedSpend()
+	assert.Equal(t, d.keptSpend(), left)
+	assert.ElementsMatch(t, []string{"2026-03-01 Spring sale 11.11 USD", "2026-03-02 Spring sale 11.11 USD", "2026-03-03 Spring sale 11.11 USD"}, lo.Values(left))
+}
+
 // The spend of June by campaign, in the report and in the customer's database: fixtures/ad_spend.yml, with spend of
 // "Brand" by its name alone, which two campaigns have.
 func TestSiteWarehouseFeedSumsTheSpendOfCampaignsAsTheReportDoes(t *testing.T) {

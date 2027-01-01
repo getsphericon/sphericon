@@ -9,7 +9,7 @@ import { Icon } from '../../../components/Icon.tsx'
 import { PagedTable } from '../../../components/PagedTable.tsx'
 import type { Selected } from '../../../components/PagedTable.tsx'
 import { AddSplitButton, EmptyAddLink } from '../../../components/PageHeader.tsx'
-import { MenuItemLink } from '../../../components/RouterLink.tsx'
+import { ButtonLink, MenuItemLink } from '../../../components/RouterLink.tsx'
 import { RowActionsMenu } from '../../../components/RowActionsMenu.tsx'
 import { RowLink } from '../../../components/RowLink.tsx'
 import { UnavailableAction } from '../../../components/UnavailableAction.tsx'
@@ -31,6 +31,7 @@ import {
 import { Route as entryRoute } from '../../../routes/workspaces/$workspaceId/analytics/ad-spend/entries/$entryId.tsx'
 import { Route as importRoute } from '../../../routes/workspaces/$workspaceId/analytics/ad-spend/import.tsx'
 import { Route as newEntryRoute } from '../../../routes/workspaces/$workspaceId/analytics/ad-spend/new.tsx'
+import { Route as importsRoute } from '../../../routes/workspaces/$workspaceId/analytics/ad-spend_/imports.tsx'
 import { withPage } from '../../../searchSchemas.ts'
 import { can } from '../../../utils/permissions.ts'
 import { workspaceOptions } from '../../../utils/workspace.ts'
@@ -115,6 +116,16 @@ export function AdSpendPage() {
             />
           ),
         }}
+        tableActions={
+          <ButtonLink
+            variant="default"
+            size="grid-toolbar"
+            to={importsRoute.to}
+            params={{ workspaceId }}
+          >
+            {t(($) => $.adSpend.imports.title)}
+          </ButtonLink>
+        }
         empty={{
           title: t(($) => $.adSpend.noRecords),
           description: t(($) => $.adSpend.emptyState),

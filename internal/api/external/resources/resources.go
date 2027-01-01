@@ -996,6 +996,11 @@ type Converter interface {
 	// goverter:enum:transform value
 	AdSpendOriginToResource(source adspendorigin.Origin) externalapi.AdSpendOrigin
 	AdSpendPage(source pagination.Page[*ent.AdSpend]) *externalapi.AdSpendPage
+	// goverter:map RowCount | count
+	// goverter:map RowsLeft | count
+	// goverter:map ReplacedRows | count
+	AdSpendLoadToResource(source adspend.Load) externalapi.AdSpendLoadResource
+	AdSpendLoadPage(source pagination.Page[adspend.Load]) *externalapi.AdSpendLoadPage
 	// goverter:map AccountID | adSpendText
 	AdSpendOverlapToResource(source adspend.Elsewhere) externalapi.AdSpendOverlap
 	// goverter:enum:transform value

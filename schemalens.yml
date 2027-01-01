@@ -18,6 +18,9 @@ exclusions:
     object: public.events.foreign_key:events_automation_versions_automation_version
     reason: supported by the partial index event_workspace_id_automation_version_id_automation_step_id (WHERE automation_version_id IS NOT NULL); the delete action's automation_version_id = $2 implies the predicate, and most Events reference no Automation version
   - rule: fk-without-index
+    object: public.ad_spend.foreign_key:ad_spend_ad_spend_loads_rows
+    reason: supported by the partial index ad_spend_of_load (WHERE ad_spend_load_id IS NOT NULL); the delete action's ad_spend_load_id = $2 implies the predicate, and the rows that come from no file reference no load
+  - rule: fk-without-index
     object: public.events.foreign_key:events_event_source_inputs_event_source_input
     reason: 'An input is deleted only by the erasure of its Workspace, after the Events (internal/usecase/workspacedeletion, eraseSteps), and no query looks them up by it alone. The check then finds the Workspace has no row left by any index that leads with workspace_id.'
   - rule: fk-without-index

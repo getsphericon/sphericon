@@ -97,7 +97,7 @@ const workspacesPath = "internal/domain/identity/workspaces"
 // connectionsPath is the module of the Connections and of their streams, topics and Sync runs.
 const connectionsPath = "internal/domain/sending/connections"
 
-// adSpendPath owns the rows of ad spend and the entries made by hand.
+// adSpendPath owns the rows of ad spend, the entries made by hand and the loads of files.
 const adSpendPath = "internal/domain/sending/adspend"
 
 // owners names, for each ent entity, the package that owns its table: the only one that writes it
@@ -109,6 +109,7 @@ var owners = map[string]string{
 	"AdAudience":                    "internal/domain/sending/adaudiences",
 	"AdSpend":                       adSpendPath,
 	"AdSpendEntry":                  adSpendPath,
+	"AdSpendLoad":                   adSpendPath,
 	"AdSpendReading":                "internal/domain/sending/adspendreadings",
 	"AuditEntry":                    "ee/domain/insights/auditentries",
 	"AuthAttempt":                   "internal/infra/throttle",

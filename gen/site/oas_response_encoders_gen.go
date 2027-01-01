@@ -278,6 +278,33 @@ func encodeSiteAdSpendLoadFileResponse(response *SiteAdSpendFile, w http.Respons
 	return nil
 }
 
+func encodeSiteAdSpendLoadsListResponse(response *SiteAdSpendLoadsListOK, w http.ResponseWriter, span trace.Span) error {
+	if err := func() error {
+		if err := response.Validate(); err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "validate")
+	}
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.WriteHeader(200)
+
+	e := new(jx.Encoder)
+	response.Encode(e)
+	if _, err := e.WriteTo(w); err != nil {
+		return errors.Wrap(err, "write")
+	}
+
+	return nil
+}
+
+func encodeSiteAdSpendLoadsUndoResponse(response *SiteAdSpendLoadsUndoNoContent, w http.ResponseWriter, span trace.Span) error {
+	w.WriteHeader(204)
+
+	return nil
+}
+
 func encodeSiteAdSpendPreviewFileResponse(response *SiteAdSpendFile, w http.ResponseWriter, span trace.Span) error {
 	if err := func() error {
 		if err := response.Validate(); err != nil {

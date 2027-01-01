@@ -39,11 +39,25 @@ func (h *Handlers) SiteAdSpendPreviewFile(ctx context.Context, req siteapi.SiteA
 func (h *Handlers) SiteAdSpendLoadFile(ctx context.Context, req siteapi.SiteAdSpendLoadFileReq, params siteapi.SiteAdSpendLoadFileParams) (*siteapi.SiteAdSpendFile, error) {
 	in := inputs.AdSpendFileLoad(params)
 	in.File = req
-	file, err := h.AdSpend.LoadFile(ctx, workspaceScope(ctx), in)
+	file, err := h.AdSpend.LoadFile(ctx, workspaceScope(ctx), in, callerMembership(ctx))
 	if err != nil {
 		return nil, err
 	}
 	return new(mapper.AdSpendFileToResource(file)), nil
+}
+
+// SiteAdSpendLoadsList lists the files of ad spend that were loaded.
+func (h *Handlers) SiteAdSpendLoadsList(ctx context.Context, params siteapi.SiteAdSpendLoadsListParams) (*siteapi.SiteAdSpendLoadsListOK, error) {
+	page, err := h.AdSpend.ListLoads(ctx, workspaceScope(ctx), pagination.ParamsOf(params.Page, params.PageSize))
+	if err != nil {
+		return nil, err
+	}
+	return mapper.AdSpendLoadsListPage(page), nil
+}
+
+// SiteAdSpendLoadsUndo deletes the rows that are still of a load.
+func (h *Handlers) SiteAdSpendLoadsUndo(ctx context.Context, req *siteapi.SiteUndoAdSpendLoadInput, params siteapi.SiteAdSpendLoadsUndoParams) error {
+	return h.AdSpend.UndoLoad(ctx, workspaceScope(ctx), resources.EntityKey(params.AdSpendLoadID), int(req.ConfirmedRows))
 }
 
 // SiteAdSpendEntriesCreate keeps what a Member enters by hand for a campaign and a period.
