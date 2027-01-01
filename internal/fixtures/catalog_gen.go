@@ -24187,6 +24187,30 @@ const (
 	StaffAlsoCustomerPassword = "password"
 	// StaffAlsoCustomerTotpSecret is from fixtures/staff_members.
 	StaffAlsoCustomerTotpSecret = "MFRGGZDFMZTWQ2LK"
+	// StaffAuditReaderEmail is from fixtures/staff_members.
+	StaffAuditReaderEmail = "staff-audit-reader@sphericon.test"
+	// StaffAuditReaderID is from fixtures/staff_members.
+	StaffAuditReaderID = 4780006
+	// StaffAuditReaderPassword is from fixtures/staff_members.
+	StaffAuditReaderPassword = "password"
+	// StaffAuditReaderTotpSecret is from fixtures/staff_members.
+	StaffAuditReaderTotpSecret = "GEZDGNBVGY3TQOJ2"
+	// StaffDisabledEmail is from fixtures/staff_members.
+	StaffDisabledEmail = "staff-disabled@sphericon.test"
+	// StaffDisabledID is from fixtures/staff_members.
+	StaffDisabledID = 4780002
+	// StaffDisabledManagerEmail is from fixtures/staff_members.
+	StaffDisabledManagerEmail = "staff-disabled-manager@sphericon.test"
+	// StaffDisabledManagerID is from fixtures/staff_members.
+	StaffDisabledManagerID = 4780007
+	// StaffDisabledManagerPassword is from fixtures/staff_members.
+	StaffDisabledManagerPassword = "password"
+	// StaffDisabledManagerTotpSecret is from fixtures/staff_members.
+	StaffDisabledManagerTotpSecret = "GEZDGNBVGY3TQOJ3"
+	// StaffDisabledPassword is from fixtures/staff_members.
+	StaffDisabledPassword = "password"
+	// StaffDisabledTotpSecret is from fixtures/staff_members.
+	StaffDisabledTotpSecret = "GEZDGNBVGY3TQOJW"
 	// StaffDualingEmail is from fixtures/staff_members.
 	StaffDualingEmail = "member@dualing.test"
 	// StaffDualingID is from fixtures/staff_members.
@@ -24209,6 +24233,22 @@ const (
 	StaffFreshID = 2
 	// StaffFreshPassword is from fixtures/staff_members.
 	StaffFreshPassword = "password"
+	// StaffGrantDelegateEmail is from fixtures/staff_members.
+	StaffGrantDelegateEmail = "staff-grant-delegate@sphericon.test"
+	// StaffGrantDelegateID is from fixtures/staff_members.
+	StaffGrantDelegateID = 4780004
+	// StaffGrantDelegatePassword is from fixtures/staff_members.
+	StaffGrantDelegatePassword = "password"
+	// StaffGrantDelegateTotpSecret is from fixtures/staff_members.
+	StaffGrantDelegateTotpSecret = "GEZDGNBVGY3TQOJY"
+	// StaffGrantRevokerEmail is from fixtures/staff_members.
+	StaffGrantRevokerEmail = "staff-grant-revoker@sphericon.test"
+	// StaffGrantRevokerID is from fixtures/staff_members.
+	StaffGrantRevokerID = 4780003
+	// StaffGrantRevokerPassword is from fixtures/staff_members.
+	StaffGrantRevokerPassword = "password"
+	// StaffGrantRevokerTotpSecret is from fixtures/staff_members.
+	StaffGrantRevokerTotpSecret = "GEZDGNBVGY3TQOJX"
 	// StaffInstanceSettingsEmail is from fixtures/staff_members.
 	StaffInstanceSettingsEmail = "staff-instance-settings@sphericon.test"
 	// StaffInstanceSettingsID is from fixtures/staff_members.
@@ -24217,6 +24257,26 @@ const (
 	StaffInstanceSettingsPassword = "password"
 	// StaffInstanceSettingsTotpSecret is from fixtures/staff_members.
 	StaffInstanceSettingsTotpSecret = "KRSXG5CTMVRXEZLU"
+	// StaffInvitationActivatingEmail is from fixtures/staff_invitations.
+	StaffInvitationActivatingEmail = "activating.invitee@rtstaff.test"
+	// StaffInvitationActivatingID is from fixtures/staff_invitations.
+	StaffInvitationActivatingID = 4780002
+	// StaffInvitationActivatingPassword is from fixtures/staff_invitations.
+	StaffInvitationActivatingPassword = "an activation password"
+	// StaffInvitationActivatingToken is from fixtures/staff_invitations.
+	StaffInvitationActivatingToken = "rt-staff-activating-token"
+	// StaffInvitationActivatingTotpSecret is from fixtures/staff_invitations.
+	StaffInvitationActivatingTotpSecret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+	// StaffInvitationLapsedEmail is from fixtures/staff_invitations.
+	StaffInvitationLapsedEmail = "lapsed.invitee@rtstaff.test"
+	// StaffInvitationLapsedID is from fixtures/staff_invitations.
+	StaffInvitationLapsedID = 4780003
+	// StaffInvitationLapsedPassword is from fixtures/staff_invitations.
+	StaffInvitationLapsedPassword = "an activation password"
+	// StaffInvitationLapsedToken is from fixtures/staff_invitations.
+	StaffInvitationLapsedToken = "rt-staff-lapsed-token"
+	// StaffInvitationLapsedTotpSecret is from fixtures/staff_invitations.
+	StaffInvitationLapsedTotpSecret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
 	// StaffInvitationManagerEmail is from fixtures/staff_members.
 	StaffInvitationManagerEmail = "invitation-manager@sphericon.test"
 	// StaffInvitationManagerID is from fixtures/staff_members.
@@ -24225,6 +24285,12 @@ const (
 	StaffInvitationManagerPassword = "password"
 	// StaffInvitationManagerTotpSecret is from fixtures/staff_members.
 	StaffInvitationManagerTotpSecret = "GEZDGNBVGY3TQOJU"
+	// StaffInvitationPendingEmail is from fixtures/staff_invitations.
+	StaffInvitationPendingEmail = "pending.invitee@rtstaff.test"
+	// StaffInvitationPendingID is from fixtures/staff_invitations.
+	StaffInvitationPendingID = 4780001
+	// StaffInvitationPendingToken is from fixtures/staff_invitations.
+	StaffInvitationPendingToken = "rt-staff-pending-token"
 	// StaffInvitationRotationActivationEmail is from fixtures/staff_invitations.
 	StaffInvitationRotationActivationEmail = "rotation-invite@example.com"
 	// StaffInvitationRotationActivationID is from fixtures/staff_invitations.
@@ -24241,6 +24307,12 @@ const (
 	StaffInvitationRotationQueuedID = 994001
 	// StaffInvitationRotationQueuedToken is from fixtures/staff_invitations.
 	StaffInvitationRotationQueuedToken = "queued-rotation-token"
+	// StaffInvitationUndeliveredEmail is from fixtures/staff_invitations.
+	StaffInvitationUndeliveredEmail = "undelivered.invitee@rtstaff.test"
+	// StaffInvitationUndeliveredID is from fixtures/staff_invitations.
+	StaffInvitationUndeliveredID = 4780004
+	// StaffInvitationUndeliveredToken is from fixtures/staff_invitations.
+	StaffInvitationUndeliveredToken = "rt-staff-undelivered-token"
 	// StaffJobsReaderEmail is from fixtures/staff_members.
 	StaffJobsReaderEmail = "staff-jobs-reader@sphericon.test"
 	// StaffJobsReaderID is from fixtures/staff_members.
@@ -24265,6 +24337,14 @@ const (
 	StaffNoGrantPassword = "password"
 	// StaffNoGrantTotpSecret is from fixtures/staff_members.
 	StaffNoGrantTotpSecret = "GEZDGNBVGY3TQOJQ"
+	// StaffPendingEnrolmentEmail is from fixtures/staff_members.
+	StaffPendingEnrolmentEmail = "staff-pending-enrolment@sphericon.test"
+	// StaffPendingEnrolmentID is from fixtures/staff_members.
+	StaffPendingEnrolmentID = 4780001
+	// StaffPendingEnrolmentPassword is from fixtures/staff_members.
+	StaffPendingEnrolmentPassword = "password"
+	// StaffPendingEnrolmentTotpSecret is from fixtures/staff_members.
+	StaffPendingEnrolmentTotpSecret = "GEZDGNBVGY3TQOJV"
 	// StaffSettingsWriterEmail is from fixtures/staff_members.
 	StaffSettingsWriterEmail = "staffsettingswriter@sphericon.test"
 	// StaffSettingsWriterID is from fixtures/staff_members.
@@ -24281,6 +24361,14 @@ const (
 	StaffSuspenderPassword = "password"
 	// StaffSuspenderTotpSecret is from fixtures/staff_members.
 	StaffSuspenderTotpSecret = "KRSXG5CTMVRXEZLU"
+	// StaffUnconfirmedManagerEmail is from fixtures/staff_members.
+	StaffUnconfirmedManagerEmail = "staff-unconfirmed-manager@sphericon.test"
+	// StaffUnconfirmedManagerID is from fixtures/staff_members.
+	StaffUnconfirmedManagerID = 4780005
+	// StaffUnconfirmedManagerPassword is from fixtures/staff_members.
+	StaffUnconfirmedManagerPassword = "password"
+	// StaffUnconfirmedManagerTotpSecret is from fixtures/staff_members.
+	StaffUnconfirmedManagerTotpSecret = "GEZDGNBVGY3TQOJZ"
 	// StaffWorkspaceOversightEmail is from fixtures/staff_members.
 	StaffWorkspaceOversightEmail = "staff-workspace-oversight@sphericon.test"
 	// StaffWorkspaceOversightID is from fixtures/staff_members.

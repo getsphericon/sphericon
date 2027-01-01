@@ -22,3 +22,54 @@
   expires_at: '{{daysAhead 7}}'
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Staff invitations (internal/api/staff invitations_test.go): one with a link and no activation attempt, one with
+# an attempt under way (its password and authenticator chosen), the same attempt on a link that has lapsed, and one whose
+# mail the System sender did not take.
+- id: 4780001 # fixture: StaffInvitationPending
+  email: pending.invitee@rtstaff.test
+  permissions: []
+  invited_by: 1
+  token_hash: '{{secretHash "rt-staff-pending-token"}}'
+  delivery_state: copy
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 2}}'
+  updated_at: '{{daysAgo 2}}'
+- id: 4780002 # fixture: StaffInvitationActivating
+  email: activating.invitee@rtstaff.test
+  permissions:
+    - jobs.read
+  invited_by: 1
+  token_hash: '{{secretHash "rt-staff-activating-token"}}'
+  delivery_state: copy
+  expires_at: '{{daysAhead 7}}'
+  password_hash: '{{argonHash "an activation password"}}'
+  totp_secret_encrypted: '{{encrypt "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"}}'
+  challenge_hash: '{{secretHash "rt-staff-activating-token-challenge"}}'
+  # outlives the invitation, so that the invitation's expiry alone can refuse a confirmation
+  challenge_expires_at: '{{daysAhead 8}}'
+  created_at: '{{daysAgo 3}}'
+  updated_at: '{{daysAgo 3}}'
+- id: 4780003 # fixture: StaffInvitationLapsed
+  email: lapsed.invitee@rtstaff.test
+  permissions: []
+  invited_by: 1
+  token_hash: '{{secretHash "rt-staff-lapsed-token"}}'
+  delivery_state: copy
+  expires_at: '{{daysAgo 1}}'
+  password_hash: '{{argonHash "an activation password"}}'
+  totp_secret_encrypted: '{{encrypt "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"}}'
+  challenge_hash: '{{secretHash "rt-staff-lapsed-token-challenge"}}'
+  # outlives the lapsed invitation, so that only the invitation's expiry refuses it
+  challenge_expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 4780004 # fixture: StaffInvitationUndelivered
+  email: undelivered.invitee@rtstaff.test
+  permissions: []
+  invited_by: 1
+  token_hash: '{{secretHash "rt-staff-undelivered-token"}}'
+  delivery_state: failed
+  activation_url_encrypted: '{{encrypt "https://app.example.test/console/activate#rt-staff-undelivered-token"}}'
+  expires_at: '{{daysAhead 7}}'
+  created_at: '{{daysAgo 5}}'
+  updated_at: '{{daysAgo 5}}'

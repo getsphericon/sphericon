@@ -119,6 +119,25 @@ func (env *TestEnv) EnqueueDiscardedJob(t *testing.T, args river.JobArgs) {
 	env.enqueueIn(t, args, rivertype.JobStateDiscarded)
 }
 
+// AddJobQueue puts a running queue of this name into river's table, as a worker that serves it does.
+func (env *TestEnv) AddJobQueue(t *testing.T, name string) {
+	t.Helper()
+	// Only a working river client writes a queue, through its driver.
+	_, err := riverdatabasesql.New(env.SQLDB).GetExecutor().QueueCreateOrSetUpdatedAt(t.Context(), &riverdriver.QueueCreateOrSetUpdatedAtParams{
+		Metadata: []byte("{}"),
+		Name:     name,
+	})
+	require.NoError(t, err)
+}
+
+// JobQueuePaused reports whether the queue of this name is paused.
+func (env *TestEnv) JobQueuePaused(t *testing.T, name string) bool {
+	t.Helper()
+	queue, err := env.riverClient.QueueGet(t.Context(), name)
+	require.NoError(t, err)
+	return queue.PausedAt != nil
+}
+
 // queueOf is the queue of args: its own InsertOpts', else the default.
 func queueOf(args river.JobArgs) string {
 	if withOpts, ok := args.(river.JobArgsWithInsertOpts); ok && withOpts.InsertOpts().Queue != "" {
