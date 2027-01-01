@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 )
 
@@ -53,6 +54,16 @@ func (c *Config) IsDevBuild() bool { return c.IsDev && !releaseBuild() }
 // and lets the error page run them (ADR 0033): a developer's own (IsDevBuild). Such a
 // server answers 503 until the migrations run.
 func (c *Config) MigratesFromThePage() bool { return c.IsDevBuild() }
+
+// TrackingProbeAllow is what the serving check of a Tracking domain may reach although the address is private or
+// loopback: a customer's DNS names that host, so nothing, except in a developer's own build (IsDevBuild), whose dev
+// stack has its edge on loopback.
+func (c *Config) TrackingProbeAllow() webhook.Allowlist {
+	if c.IsDevBuild() {
+		return c.OutboundAllow
+	}
+	return webhook.Allowlist{}
+}
 
 // releaseBuild reports whether the binary is a release, whose version only a release carries.
 func releaseBuild() bool { return buildinfo.IsRelease(buildinfo.Current().Version) }

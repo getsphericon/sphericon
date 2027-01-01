@@ -101,6 +101,23 @@ func TestConfigLoadEnvironmentSetsOnlyTheDevFlags(t *testing.T) {
 	}
 }
 
+// A customer's DNS names the host the probe dials, so production reaches no internal address whatever the
+// operator allows the other outbound calls.
+func TestTrackingProbeTakesTheOutboundAllowlistInADevelopmentBuildOnly(t *testing.T) {
+	t.Setenv("SPHERICON_OUTBOUND_ALLOW", "t.example.test:443")
+	named, err := webhook.ParseAllowlist("t.example.test:443")
+	require.NoError(t, err)
+	for envName, want := range map[string]webhook.Allowlist{
+		config.EnvDevelopment: named,
+		config.EnvProduction:  {},
+	} {
+		cfg, err := config.Load(envName)
+		require.NoError(t, err)
+		allow := cfg.TrackingProbeAllow()
+		require.Equal(t, want, allow, "SPHERICON_ENV=%q", envName)
+	}
+}
+
 func TestConfigLoadRefusesAMalformedSystemEmailURLWithoutRepeatingIt(t *testing.T) {
 	for _, raw := range []string{
 		"smtp.example.com:587", "smtp://u:hidden@", "smtp://u:hidden@smtp.example.com", "smtp://u:hid/den@smtp.example.com:587",

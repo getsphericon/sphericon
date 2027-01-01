@@ -1176,7 +1176,8 @@ var sendingPackage = do.Package(
 				// The same TXT lookup as the other domain proofs, and its seam.
 				TXT:    do.MustInvoke[domainname.TXTLookup](i),
 				Target: cfg.TrackingCNAMETarget,
-				HTTP:   trackingProbeClient(cfg),
+				// The SSRF-guarded client: a customer's DNS names the host the probe dials.
+				HTTP:   webhook.NewClientAllowing(trackingProbeTimeout, cfg.TrackingProbeAllow()),
 				Secret: cfg.JWTSecret,
 			}
 		}
@@ -1965,15 +1966,6 @@ var surfacesPackage = do.Package(
 
 // trackingProbeTimeout bounds one HTTPS probe of a Tracking domain.
 const trackingProbeTimeout = 10 * time.Second
-
-// trackingProbeClient is the SSRF-guarded client, since a customer's DNS names the host the probe dials. Only a
-// developer's own build also reaches the hosts of SPHERICON_OUTBOUND_ALLOW, where a dev stack's edge is on loopback.
-func trackingProbeClient(cfg *config.Config) webhook.Doer {
-	if cfg.IsDevBuild() {
-		return webhook.NewClientAllowing(trackingProbeTimeout, cfg.OutboundAllow)
-	}
-	return webhook.NewClient(trackingProbeTimeout)
-}
 
 // externalTools is the /mcp tool surface of the external contract, projected once per process:
 // parsing the document and building the tool schemas costs each Instance (each test's Setup) about
