@@ -2,7 +2,6 @@ package webhook_test
 
 import (
 	"net/http"
-	"net/http/httptest"
 	"testing"
 	"time"
 
@@ -22,13 +21,10 @@ func TestSendRejectsAnInvalidSecretWithoutCalling(t *testing.T) {
 }
 
 func TestSendReturnsTransportErrors(t *testing.T) {
-	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
-	allow, err := webhook.ParseAllowlist(srv.Listener.Addr().String())
+	allow, err := webhook.ParseAllowlist(closedPort)
 	require.NoError(t, err)
-	url := srv.URL
-	srv.Close()
 
-	err = webhook.Post(t.Context(), webhook.NewClientAllowing(2*time.Second, allow), webhook.Call{URL: url, Secret: testSecret, ID: "evt_1", Body: []byte(`{}`), At: time.Now()})
+	err = webhook.Post(t.Context(), webhook.NewClientAllowing(2*time.Second, allow), webhook.Call{URL: "http://" + closedPort, Secret: testSecret, ID: "evt_1", Body: []byte(`{}`), At: time.Now()})
 	require.ErrorContains(t, err, "connection refused")
 }
 

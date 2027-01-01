@@ -28,7 +28,6 @@ func TestATransportFailureSaysWhatFailedWithoutTheURL(t *testing.T) {
 	live := t.Context
 	canceled := func() context.Context { return canceledCtx }
 	expired := func() context.Context { return expiredCtx }
-	refusing := closedPort(t)
 	closing, untrusted := answering(t, ""), selfSigned(t)
 	echo := answering(t, "POST "+secretTarget+" HTTP/1.1\r\n\r\n")
 	echoInHeader := answering(t, "HTTP/1.1 200 OK\r\n"+secretTarget+"\r\n\r\n")
@@ -43,15 +42,15 @@ func TestATransportFailureSaysWhatFailedWithoutTheURL(t *testing.T) {
 		says            string
 	}{
 		{"a refused address", live, "http://127.0.0.1", "", webhookerror.BlockedAddress, false, "ip: 127.0.0.1 not found in allowlist"},
-		{"a deadline", expired, "http://" + refusing, refusing, webhookerror.Timeout, true, "context deadline exceeded"},
+		{"a deadline", expired, "http://" + closedPort, closedPort, webhookerror.Timeout, true, "context deadline exceeded"},
 		{"an unknown host", live, "http://receiver.invalid", "", webhookerror.DNS, true, "lookup receiver.invalid"},
-		{"a port nothing listens on", live, "http://" + refusing, refusing, webhookerror.ConnectionRefused, true, "connection refused"},
+		{"a port nothing listens on", live, "http://" + closedPort, closedPort, webhookerror.ConnectionRefused, true, "connection refused"},
 		{"a connection closed before the answer", live, "http://" + closing, closing, webhookerror.ConnectionReset, true, "EOF"},
 		{"a self-signed certificate", live, "https://" + untrusted, untrusted, webhookerror.TLS, true, "certificate"},
 		{"an answer that repeats the request", live, "http://" + echo, echo, webhookerror.Protocol, true, "malformed HTTP status code"},
 		{"a header that repeats the URL", live, "http://" + echoInHeader, echoInHeader, webhookerror.Protocol, true, "malformed MIME header"},
 		{"a redirect to a URL that does not parse", live, "http://" + brokenRedirect, brokenRedirect, webhookerror.Protocol, true, "failed to parse Location header"},
-		{"a call given up", canceled, "http://" + refusing, refusing, webhookerror.Network, true, "context canceled"},
+		{"a call given up", canceled, "http://" + closedPort, closedPort, webhookerror.Network, true, "context canceled"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			allow, err := webhook.ParseAllowlist(tc.allowed)
