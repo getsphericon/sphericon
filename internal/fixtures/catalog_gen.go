@@ -117,6 +117,10 @@ const (
 	AdSpendGlobexID = 900
 	// AdSpendLaunchFirstDayID is from fixtures/ad_spend.
 	AdSpendLaunchFirstDayID = 1
+	// AdSpendLoadAcmeID is from fixtures/ad_spend_loads.
+	AdSpendLoadAcmeID = 1
+	// AdSpendLoadGlobexID is from fixtures/ad_spend_loads.
+	AdSpendLoadGlobexID = 900
 	// AdSpendOfAFileID is from fixtures/ad_spend.
 	AdSpendOfAFileID = 4
 	// AdSpendOfTheAPIID is from fixtures/ad_spend.
@@ -2213,6 +2217,12 @@ const (
 	AutomationRepeatsAgainName = "Repeat purchase again"
 	// AutomationRepeatsAgainVersionID is from fixtures/automation_versions.
 	AutomationRepeatsAgainVersionID = 930033
+	// AutomationRereadDraftVersionID is from fixtures/automation_versions.
+	AutomationRereadDraftVersionID = 4500000
+	// AutomationRereadID is from fixtures/automations.
+	AutomationRereadID = 4500000
+	// AutomationRereadName is from fixtures/automations.
+	AutomationRereadName = "First"
 	// AutomationResealDraftVersionID is from fixtures/automation_versions.
 	AutomationResealDraftVersionID = 1130001
 	// AutomationResealID is from fixtures/automations.
@@ -4731,6 +4741,10 @@ const (
 	BroadcastRefusedNewsID = 3100010
 	// BroadcastRefusedNewsName is from fixtures/broadcasts.
 	BroadcastRefusedNewsName = "News"
+	// BroadcastRereadID is from fixtures/broadcasts.
+	BroadcastRereadID = 4500000
+	// BroadcastRereadName is from fixtures/broadcasts.
+	BroadcastRereadName = "First"
 	// BroadcastReviewAgentID is from fixtures/broadcasts.
 	BroadcastReviewAgentID = 947966
 	// BroadcastReviewAgentName is from fixtures/broadcasts.
@@ -6263,6 +6277,10 @@ const (
 	ConnectionReadersMembersID = 4411001
 	// ConnectionReadersMembersName is from fixtures/connections.
 	ConnectionReadersMembersName = "Members"
+	// ConnectionRereadID is from fixtures/connections.
+	ConnectionRereadID = 4500000
+	// ConnectionRereadName is from fixtures/connections.
+	ConnectionRereadName = "Mail account"
 	// ConnectionSendRaceID is from fixtures/connections.
 	ConnectionSendRaceID = 31000106
 	// ConnectionSendRaceName is from fixtures/connections.
@@ -8605,6 +8623,10 @@ const (
 	ContactReplace1ID = 2785031
 	// ContactReplace1Phone is from fixtures/contacts.
 	ContactReplace1Phone = "+14155572851"
+	// ContactRereadEmail is from fixtures/contacts.
+	ContactRereadEmail = "ann@reread.test"
+	// ContactRereadID is from fixtures/contacts.
+	ContactRereadID = 4500000
 	// ContactRuleBookAbeEmail is from fixtures/contacts.
 	ContactRuleBookAbeEmail = "abe@rulebook.test"
 	// ContactRuleBookAbeID is from fixtures/contacts.
@@ -9277,6 +9299,12 @@ const (
 	CustomFieldReachPlanKey = "plan"
 	// CustomFieldReachPlanName is from fixtures/custom_fields.
 	CustomFieldReachPlanName = "Plan"
+	// CustomFieldRereadID is from fixtures/custom_fields.
+	CustomFieldRereadID = 4500000
+	// CustomFieldRereadKey is from fixtures/custom_fields.
+	CustomFieldRereadKey = "plan"
+	// CustomFieldRereadName is from fixtures/custom_fields.
+	CustomFieldRereadName = "Plan"
 	// CustomFieldRuleBookCoursesCompletedID is from fixtures/custom_fields.
 	CustomFieldRuleBookCoursesCompletedID = 3700400
 	// CustomFieldRuleBookCoursesCompletedKey is from fixtures/custom_fields.
@@ -14543,6 +14571,12 @@ const (
 	IntegrationRefusedRelayIngestKey = "omik_test_integrationrefusedrelay"
 	// IntegrationRefusedRelayName is from fixtures/integrations.
 	IntegrationRefusedRelayName = "Refused Mailgun relay"
+	// IntegrationRereadID is from fixtures/integrations.
+	IntegrationRereadID = 4500000
+	// IntegrationRereadIngestKey is from fixtures/integrations.
+	IntegrationRereadIngestKey = "omik_test_integrationreread"
+	// IntegrationRereadName is from fixtures/integrations.
+	IntegrationRereadName = "First"
 	// IntegrationRestingDisabledID is from fixtures/integrations.
 	IntegrationRestingDisabledID = 930501
 	// IntegrationRestingDisabledIngestKey is from fixtures/integrations.
@@ -17927,6 +17961,22 @@ const (
 	RenewalID = 1050100
 	// RenewalName is from fixtures/workspaces.
 	RenewalName = "Renewal"
+	// RereadCollectKey is from fixtures/workspaces.
+	RereadCollectKey = "omck_test_reread_collect_key"
+	// RereadID is from fixtures/workspaces.
+	RereadID = 4500000
+	// RereadName is from fixtures/workspaces.
+	RereadName = "Reread"
+	// RereadOwnerEmail is from fixtures/users.
+	RereadOwnerEmail = "rita@reread.test"
+	// RereadOwnerID is from fixtures/users.
+	RereadOwnerID = 4500000
+	// RereadOwnerMembershipID is from fixtures/memberships.
+	RereadOwnerMembershipID = 4500000
+	// RereadOwnerName is from fixtures/users.
+	RereadOwnerName = "Rita"
+	// RereadOwnerPassword is from fixtures/users.
+	RereadOwnerPassword = "password"
 	// ResealCollectKey is from fixtures/workspaces.
 	ResealCollectKey = "omck_test_reseal_collect_key"
 	// ResealID is from fixtures/workspaces.
@@ -18323,6 +18373,12 @@ const (
 	RuleRecordOptOutID = 948100
 	// RuleRecordOptOutName is from fixtures/rules.
 	RuleRecordOptOutName = "Record an opt-out"
+	// RuleRereadDraftVersionID is from fixtures/rule_versions.
+	RuleRereadDraftVersionID = 4500000
+	// RuleRereadID is from fixtures/rules.
+	RuleRereadID = 4500000
+	// RuleRereadName is from fixtures/rules.
+	RuleRereadName = "First"
 	// RuleResealDeletedDraftVersionID is from fixtures/rule_versions.
 	RuleResealDeletedDraftVersionID = 1130002
 	// RuleResealDeletedFirstVersionID is from fixtures/rule_versions.
@@ -19339,6 +19395,10 @@ const (
 	SegmentRenewalAudienceID = 107
 	// SegmentRenewalAudienceName is from fixtures/segments.
 	SegmentRenewalAudienceName = "Renewal audience"
+	// SegmentRereadArchivedID is from fixtures/segments.
+	SegmentRereadArchivedID = 4500000
+	// SegmentRereadArchivedName is from fixtures/segments.
+	SegmentRereadArchivedName = "Archived audience"
 	// SegmentRetiredID is from fixtures/segments.
 	SegmentRetiredID = 104
 	// SegmentRetiredName is from fixtures/segments.
@@ -23413,6 +23473,10 @@ const (
 	WebhookRenewalID = 1050100
 	// WebhookRenewalURL is from fixtures/webhook_endpoints.
 	WebhookRenewalURL = "https://renewal.test/webhooks/sphericon"
+	// WebhookRereadID is from fixtures/webhook_endpoints.
+	WebhookRereadID = 4500000
+	// WebhookRereadURL is from fixtures/webhook_endpoints.
+	WebhookRereadURL = "https://hooks.reread.test/first"
 	// WebhookSqListsOneID is from fixtures/webhook_endpoints.
 	WebhookSqListsOneID = 974040
 	// WebhookSqListsOneURL is from fixtures/webhook_endpoints.
