@@ -284,6 +284,13 @@ run = [
   '''eval "set -- ${usage_go_test_args:-}"; pkg=false; for a in "$@"; do case "$a" in ./*|../*|/*|*...) pkg=true ;; esac; done; $pkg || set -- ./e2e/... "$@"; heavy -- go test -tags e2e -count=1 -p 1 -shuffle=on "$@"''',
 ]
 
+["test:journeys"]
+# The dev stack must be running (`SPHERICON_DEV_PANES=0 mise run dev`): the journeys use its frontend,
+# backend, database and Mailpit.
+description = "The journeys of a person through the running dev stack in Chromium (journeys/); Playwright flags after `--`"
+usage = 'arg "[playwright_args]" var=#true help="files and flags for playwright test"'
+run = 'eval "set -- ${usage_playwright_args:-}"; heavy -- pnpm exec playwright test --config journeys/playwright.config.ts "$@"'
+
 ["test:watch"]
 description = "Frontend tests in watch mode"
 run = "pnpm exec vitest"
@@ -322,7 +329,7 @@ description = "Update the npm dependencies, but those pinned on purpose"
 # Upgrade Playwright together with both pinned CI images (check:playwright-image).
 # The age is pnpm's own default and Mantine its exception (pnpm-workspace.yaml): pnpm refuses a younger
 # release. `pnpm update` then moves the rest and writes the lockfile the way pnpm does.
-run = "mise deps upgrade npm --bump --minimum-release-age 1d --age-exclude '@mantine/*' --exclude-package '@blocknote/*' --exclude-package playwright && pnpm update -r"
+run = "mise deps upgrade npm --bump --minimum-release-age 1d --age-exclude '@mantine/*' --exclude-package '@blocknote/*' --exclude-package playwright --exclude-package @playwright/test && pnpm update -r"
 
 ["update:actions"]
 description = "Update the pinned Actions of .github/workflows to releases at least 7 days old; not part of update, since they land in a commit of their own"

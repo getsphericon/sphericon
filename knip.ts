@@ -31,6 +31,7 @@ const config: KnipConfig = {
       // `mise run check:copies` runs.
       entry: [
         'i18next.config.ts',
+        'journeys/{playwright.config,*.spec}.ts',
         'mise/scripts/*.ts',
         'typespec/lib/decorators.ts',
         'typespec/lib/check-enum-copies.ts',
