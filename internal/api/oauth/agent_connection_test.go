@@ -415,7 +415,7 @@ func TestTheOwnerIsMailedAboutANewAgentConnection(t *testing.T) {
 	require.Equal(t, []string{fixtures.OwnerJohnEmail}, recipients)
 	assert.Equal(t, "An agent was connected to your Sphericon account", mails[0].Subject)
 	assert.Contains(t, mails[0].Text, "Fixture Connector")
-	assert.Contains(t, mails[0].Text, pagelinks.WorkspacesWorkspaceIdSettingsAiAgents(testhelper.ID(fixtures.AcmeID)).String())
+	testhelper.TextLinkTo(t, mails[0].Text, pagelinks.WorkspacesWorkspaceIdSettingsAiAgents(testhelper.ID(fixtures.AcmeID)))
 	assert.NotContains(t, mails[0].Text, tok.AccessToken)
 }
 

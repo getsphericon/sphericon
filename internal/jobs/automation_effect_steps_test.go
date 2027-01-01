@@ -125,7 +125,7 @@ func TestASetFieldStepAndANotifyStepWriteWhatTheEventSaidAndTellTheOwner(t *test
 	assert.True(t, got[0].Unsigned, "from the System sender")
 	assert.Contains(t, got[0].Subject, "Demo requests")
 	assert.Contains(t, got[0].Text, "Plan: pro")
-	assert.Contains(t, got[0].Text, pagelinks.WorkspacesWorkspaceIdContactsContactId(testhelper.ID(fixtures.AcmeID), testhelper.ID(contactID)).String())
+	testhelper.TextLinkTo(t, got[0].Text, pagelinks.WorkspacesWorkspaceIdContactsContactId(testhelper.ID(fixtures.AcmeID), testhelper.ID(contactID)))
 }
 
 // A literal sets the field and records contact.field_changed; the same value again records none; a

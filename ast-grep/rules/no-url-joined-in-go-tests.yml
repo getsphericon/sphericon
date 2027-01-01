@@ -9,6 +9,9 @@ rule:
   # The name of a subtest is no address: t.Run(mode+"/smtp", ...).
   not:
     inside:
+      stopBy:
+        not:
+          kind: binary_expression
       kind: argument_list
       inside:
         kind: call_expression
@@ -17,12 +20,15 @@ rule:
           regex: '^t\.Run$'
   any:
     - kind: binary_expression
-      regex: '\+'
-      has:
-        any:
-          - kind: interpreted_string_literal
-          - kind: raw_string_literal
-        regex: '^["`](https?://[^/"`]+)?/[A-Za-z][^ <]*["`]$'
+      all:
+        - has:
+            field: operator
+            regex: '^\+$'
+        - has:
+            any:
+              - kind: interpreted_string_literal
+              - kind: raw_string_literal
+            regex: '^["`](https?://[^/"`]+)?/[A-Za-z][^ <]*["`]$'
     - kind: call_expression
       all:
         - has:

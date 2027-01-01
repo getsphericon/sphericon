@@ -6,6 +6,10 @@ snapshots:
         style: primary
         start: 0
         end: 31
+      - source: +
+        style: secondary
+        start: 26
+        end: 27
       - source: '`[{"kind":"tag"},`'
         style: secondary
         start: 0
@@ -16,6 +20,10 @@ snapshots:
         style: primary
         start: 0
         end: 27
+      - source: +
+        style: secondary
+        start: 21
+        end: 22
       - source: '`{"email":"`'
         style: secondary
         start: 0
@@ -38,3 +46,17 @@ snapshots:
         style: secondary
         start: 12
         end: 36
+  'same := got == `{"value":"` + value + `"}`':
+    labels:
+      - source: '`{"value":"` + value + `"}`'
+        style: primary
+        start: 15
+        end: 42
+      - source: +
+        style: secondary
+        start: 36
+        end: 37
+      - source: '`{"value":"`'
+        style: secondary
+        start: 15
+        end: 27

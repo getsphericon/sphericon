@@ -8,14 +8,21 @@ files:
 rule:
   any:
     - kind: binary_expression
-      regex: '\+'
+      # Only the whole of a joined text is named, not each of its parts.
       not:
         inside:
           kind: binary_expression
-      has:
-        stopBy: end
-        kind: raw_string_literal
-        regex: '^`\s*[\[{]+\s*"'
+          has:
+            field: operator
+            regex: '^\+$'
+      all:
+        - has:
+            field: operator
+            regex: '^\+$'
+        - has:
+            stopBy: end
+            kind: raw_string_literal
+            regex: '^`\s*[\[{]+\s*"'
     - kind: call_expression
       all:
         - has:

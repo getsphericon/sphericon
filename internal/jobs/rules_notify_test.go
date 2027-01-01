@@ -103,7 +103,7 @@ func TestARulesNotifyMailsEachChosenMemberOneNotice(t *testing.T) {
 	assert.NotContains(t, n.Subject, "Lena", "a subject holds no Contact value")
 	assert.Contains(t, n.Text, "Lena")
 	assert.Contains(t, n.Text, "Wants a demo: Lena from pricing")
-	assert.Contains(t, n.Text, pagelinks.WorkspacesWorkspaceIdContactsContactId(testhelper.ID(fixtures.AcmeID), testhelper.ID(contactID)).String())
+	testhelper.TextLinkTo(t, n.Text, pagelinks.WorkspacesWorkspaceIdContactsContactId(testhelper.ID(fixtures.AcmeID), testhelper.ID(contactID)))
 }
 
 func TestWhatAContactSuppliedIsInertInTheNotice(t *testing.T) {

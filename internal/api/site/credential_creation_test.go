@@ -122,7 +122,7 @@ func TestTheOwnerIsMailedAboutANewPersonalToken(t *testing.T) {
 	subject, body := lastSystemEmail(t, env)
 	assert.Equal(t, "A personal token was created for your Sphericon account", subject)
 	assert.Contains(t, body, "import script")
-	assert.Contains(t, body, pagelinks.WorkspacesWorkspaceIdSettingsApiKeys(testhelper.ID(fixtures.AcmeID)).String())
+	testhelper.TextLinkTo(t, body, pagelinks.WorkspacesWorkspaceIdSettingsApiKeys(testhelper.ID(fixtures.AcmeID)))
 	assert.NotContains(t, body, minted.Token)
 }
 
@@ -147,7 +147,7 @@ func TestThePasswordNoticeSaysThatTokensStayAndRevokesNone(t *testing.T) {
 
 	assert.Equal(t, "Your Sphericon password changed", subject)
 	assert.Contains(t, body, "keep working")
-	assert.Contains(t, body, pagelinks.WorkspacesWorkspaceIdSettingsApiKeys(testhelper.ID(fixtures.AcmeID)).String())
+	testhelper.TextLinkTo(t, body, pagelinks.WorkspacesWorkspaceIdSettingsApiKeys(testhelper.ID(fixtures.AcmeID)))
 	works := env.ListContactsWith(t, minted.Token)
 	require.NoError(t, works)
 }

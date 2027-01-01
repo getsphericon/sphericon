@@ -8,6 +8,11 @@ valid:
     func cases() {
       t.Run(mode+"/smtp", func(t *testing.T) {})
     }
+  - |
+    func cases() {
+      t.Run(mode+"/smtp"+"/tls", func(t *testing.T) {})
+    }
+  - 'same := got == "/a+b"'
 invalid:
   - '"/api/contacts/" + id'
   - '"/api/contacts/" + id + "/tags"'
