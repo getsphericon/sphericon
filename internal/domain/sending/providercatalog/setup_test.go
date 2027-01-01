@@ -98,6 +98,20 @@ func TestSMSSenderUsesTheSchemaIdentity(t *testing.T) {
 	require.Equal(t, "Example", setup.SMS.Address(values))
 }
 
+// A topic may ask for nothing, an account may not: a schema taken for the one stays refused for the
+// other.
+func TestASchemaWithoutFieldsIsNoAccountSetup(t *testing.T) {
+	const noFields = `{"type":"object","additionalProperties":false,"title":"No fields"}`
+	require.NoError(t, providercatalog.ValidateTopicParameters(noFields, nil))
+
+	manifest := proto.CloneOf(vonage.New(nil, "").Manifest)
+	_, status := providercatalog.ManifestSetup(manifest)
+	require.Equal(t, providercatalog.SetupAccountSchema, status)
+	manifest.AccountSchemaJson = noFields
+	_, status = providercatalog.ManifestSetup(manifest)
+	require.Equal(t, providercatalog.SetupUnsupportedProvider, status)
+}
+
 func TestDiscoveryDeadlineKeepsLastCatalogVisible(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		remote := &slowCatalog{Executor: integrationexecutor.NewRegistry()}
