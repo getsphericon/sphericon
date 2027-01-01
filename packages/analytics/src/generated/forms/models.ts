@@ -336,6 +336,12 @@ export interface PublishedForm {
 
 export interface FormConfig {
   requireTrackerConsent: boolean;
+  /**
+     * The hostnames of the Workspace's own sites, each matched exactly. The tracker hands a Visitor over
+     * in an `https` link to one of them on another domain (ADR 0431). Anyone who has the collect key can
+     * read them, and it is in the page.
+     */
+  sites: string[];
   forms: PublishedForm[];
 }
 

@@ -31,6 +31,7 @@ test('checks personalized forms after grants, Identify, replacement and a succes
       HttpResponse.json(
         {
           requireTrackerConsent: true,
+          sites: [],
           forms: [{ id: '51', version, audience: 'personalized', format: 'popup', rules: {} }],
         },
         { headers: { Age: age } },

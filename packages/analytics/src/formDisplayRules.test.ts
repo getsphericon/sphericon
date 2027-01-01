@@ -46,7 +46,11 @@ test('a scheduled form uses the visit entry, opens from a touch teaser, and leav
   const challenge = vi.fn<() => Response>(() => HttpResponse.error())
   worker.use(
     http.get('/forms/config', () =>
-      HttpResponse.json({ requireTrackerConsent: false, forms: [scheduled, ready, closing] }),
+      HttpResponse.json({
+        requireTrackerConsent: false,
+        sites: [],
+        forms: [scheduled, ready, closing],
+      }),
     ),
     formDisplayHandler,
     http.get('/forms/content', ({ request }) =>

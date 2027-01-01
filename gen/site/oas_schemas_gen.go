@@ -97014,7 +97014,8 @@ type SiteLinkIdentityResource struct {
 	LinkIdentityEnabled bool `json:"linkIdentityEnabled"`
 	// The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to one of
 	// them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its own. With
-	// their subdomains they are never a source of a contact either (ADR 0425).
+	// their subdomains they are never a source of a contact either (ADR 0425), and the tracker, which
+	// anyone can read the list from, hands a Visitor over between them (ADR 0431).
 	LinkIdentityHosts []string `json:"linkIdentityHosts"`
 	// The Workspace's revision this answer shows (ADR 0119): a change of the settings may carry it, and it
 	// is ignored (ADR 0205).
@@ -120123,7 +120124,8 @@ type SiteWorkspaceResource struct {
 	LinkIdentityEnabled bool `json:"linkIdentityEnabled"`
 	// The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to one of
 	// them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its own. With
-	// their subdomains they are never a source of a contact either (ADR 0425).
+	// their subdomains they are never a source of a contact either (ADR 0425), and the tracker, which
+	// anyone can read the list from, hands a Visitor over between them (ADR 0431).
 	LinkIdentityHosts []string `json:"linkIdentityHosts"`
 	// The authenticated User's role in this Workspace (from their Membership). It rides the Workspace list
 	// so role-gated UI is known even while the Workspace's own endpoints are withheld under a Two-factor

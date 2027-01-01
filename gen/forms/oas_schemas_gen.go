@@ -315,13 +315,22 @@ func (s *FormChallengeParameters) SetData(val FormChallengeData) {
 
 // Ref: #/components/schemas/FormConfig
 type FormConfig struct {
-	RequireTrackerConsent bool            `json:"requireTrackerConsent"`
-	Forms                 []PublishedForm `json:"forms"`
+	RequireTrackerConsent bool `json:"requireTrackerConsent"`
+	// The hostnames of the Workspace's own sites, each matched exactly. The tracker hands a Visitor over
+	// in an `https` link to one of them on another domain (ADR 0431). Anyone who has the collect key can
+	// read them, and it is in the page.
+	Sites []string        `json:"sites"`
+	Forms []PublishedForm `json:"forms"`
 }
 
 // GetRequireTrackerConsent returns the value of RequireTrackerConsent.
 func (s *FormConfig) GetRequireTrackerConsent() bool {
 	return s.RequireTrackerConsent
+}
+
+// GetSites returns the value of Sites.
+func (s *FormConfig) GetSites() []string {
+	return s.Sites
 }
 
 // GetForms returns the value of Forms.
@@ -332,6 +341,11 @@ func (s *FormConfig) GetForms() []PublishedForm {
 // SetRequireTrackerConsent sets the value of RequireTrackerConsent.
 func (s *FormConfig) SetRequireTrackerConsent(val bool) {
 	s.RequireTrackerConsent = val
+}
+
+// SetSites sets the value of Sites.
+func (s *FormConfig) SetSites(val []string) {
+	s.Sites = val
 }
 
 // SetForms sets the value of Forms.

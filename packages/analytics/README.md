@@ -65,6 +65,9 @@ A plain tag can supply the same settings through its attributes:
 ></script>
 ```
 
+`window.sphericon.withVisitor(address)` writes an address for
+[another site of yours](#two-domains-of-one-company).
+
 To report consent before the script loads, queue the site's decision with
 `window._spq = window._spq || []; _spq.push(['setTrackerConsent', 'granted'])` or use `'denied'`. Once loaded,
 `window.sphericon.getTrackerConsent()` reads the effective choice and
@@ -115,6 +118,7 @@ await identify({ email: 'ada@example.com', subjectId: 'user_42', traits: { first
 | `trackPageView({ path, url, title, referrer, locale })`             | Tracks a `page.view` event. Call it on load and on every client-side navigation.                                                |
 | `identify({ email?, phone?, subjectId?, identityToken?, traits? })` | Binds the visitor to a contact. With an `identityToken` signed by your server it is proven, without one it is a claim.          |
 | `reset()`                                                           | Call on sign-out: forgets the identity token and starts a new visitor id.                                                       |
+| `withVisitor(address)`                                              | The address with the visitor in it, for a button that opens [another site of yours](#two-domains-of-one-company) from code.     |
 | `telegramStartLink()`                                               | A Telegram start link for the current visitor, or `null` when the workspace has no default Telegram bot.                        |
 
 An order event such as `Order Completed` sent from the browser is an ordinary event: it can start an
@@ -134,6 +138,34 @@ Browser calls made before `initTracking` can use the same `_spq` queue as the sc
 
 The SDK is safe to import during server-side rendering: on the server every call does nothing. Start
 it in the browser, from an effect or a client entry.
+
+## Two domains of one company
+
+A browser shares no cookie between `acme.example` and `acme-app.example`. List both under **Your sites** in
+**Settings → Data sources → Website**, and load the tracker with the same collect key on both: a person who
+follows a link from one to the other stays the same visitor, so the campaign that brought them to the first
+is their source when they sign up on the second. The list works whether link identity tokens are on or off, and
+anyone can read it, since the tracker loads it in the page.
+
+Links need no change. As one is followed, also into a new tab, the tracker adds the visitor id and the
+moment to its fragment (`#sph_vid_…`), and the tracker of the other site takes them out of the address at
+once and leaves the rest of the fragment. For a button that navigates from code, write the address as
+the person leaves:
+
+```js
+location.assign(window.sphericon.withVisitor('https://acme-app.example/signup'))
+```
+
+- Only an `https` link to a listed host gets it. Each host is matched exactly, so list `www.acme-app.example` on its
+  own. Subdomains of one site share the visitor already.
+- It is good for 2 minutes from the click. After that the address carries nothing, and a new visitor starts.
+  Whoever opens the address sooner, before the page has cleaned it, is taken for the same visitor.
+- Each site asks for its own [consent](#tracker-consent). Without it on the first site the link is unchanged. On
+  the second the visitor waits in the page until consent is given there, and a refusal or leaving the page
+  drops it. Either way the second site starts a new visitor, and the campaign of the first is not its source.
+- A browser that has a visitor on the second site keeps it.
+- A link whose click handler calls `preventDefault()` or `stopPropagation()`, "Open in new tab" of the link's menu, and a
+  form that submits to the other site hand nothing over. For the first, use `withVisitor`.
 
 ## Masking a path
 

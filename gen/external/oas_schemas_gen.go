@@ -90794,7 +90794,8 @@ type WorkspaceResource struct {
 	// `linkIdentityHosts` (ADR 0160), so the tracker there binds the anonymous visitor to the recipient's
 	// contact. Read-only: only a person changes it, in the app's tracking settings.
 	LinkIdentityEnabled bool `json:"linkIdentityEnabled"`
-	// The hostnames of the Workspace's own sites a Link identity token may be added to a link of.
+	// The hostnames of the Workspace's own sites: a Link identity token may be added to a link of one, and
+	// the tracker, which anyone can read the list from, hands a Visitor over between them (ADR 0431).
 	LinkIdentityHosts []string `json:"linkIdentityHosts"`
 	// The hostnames that are never a source of a contact, each with its subdomains, beside the common
 	// payment and sign-in pages, the visited site's own domain and `linkIdentityHosts` (ADR 0425).

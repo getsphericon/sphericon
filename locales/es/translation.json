@@ -5280,7 +5280,7 @@
       "waitingForEvents": "Esperando eventos"
     },
     "excludedReferrers": {
-      "description": "Quien vuelve de una página de pago o de inicio de sesión, o pasa de un sitio tuyo a otro, conserva la procedencia que lo trajo. Se excluyen automáticamente las páginas habituales de pago y de inicio de sesión, el dominio al que entra la persona con sus subdominios y los sitios indicados en «Tokens de identidad en enlaces». Añade cualquier otra página o sitio tuyo, como example.de junto a example.com.",
+      "description": "Quien vuelve de una página de pago o de inicio de sesión, o pasa de un sitio tuyo a otro, conserva la procedencia que lo trajo. Se excluyen automáticamente las páginas habituales de pago y de inicio de sesión, el dominio al que entra la persona con sus subdominios y los sitios indicados en «Tus sitios». Añade cualquier otra página o sitio tuyo, como example.de junto a example.com.",
       "edit": "Editar referencias excluidas",
       "errorTitle": "No se pudieron guardar las referencias excluidas",
       "hostsDescription": "Nombres de host como pay.example.com. Cada uno incluye también sus subdominios. Un cambio vuelve a buscar la procedencia de todos tus contactos.",
@@ -5444,14 +5444,13 @@
       "whatsappContactBook": "Mantén activada la libreta de contactos de tu portfolio comercial en Meta Business Suite. Sin ella, los webhooks pierden los números de las personas con nombre de usuario."
     },
     "linkIdentity": {
-      "description": "Reconoce al destinatario que sigue un enlace de un mensaje con seguimiento hacia tu propio sitio: el clic añade un token firmado que lo identifica, y el rastreador de allí vincula al visitante con su contacto en su primer clic, pulsación de tecla o toque. Nunca mueve a un visitante que ya pertenece a otro contacto, y un token se ignora 7 días después de enviarse su mensaje. Solo lo llevan los enlaces por https a los sitios indicados aquí.",
+      "description": "Reconoce al destinatario que sigue un enlace de un mensaje con seguimiento hacia tu propio sitio: el clic añade un token firmado que lo identifica, y el rastreador de allí vincula al visitante con su contacto en su primer clic, pulsación de tecla o toque. Nunca mueve a un visitante que ya pertenece a otro contacto, y un token se ignora 7 días después de enviarse su mensaje. Solo lo llevan los enlaces por https a los sitios indicados en «Tus sitios».",
       "edit": "Editar tokens de identidad en enlaces",
       "enabledLabel": "Añadir tokens de identidad a los enlaces con seguimiento",
       "errorTitle": "No se pudieron guardar los tokens de identidad en enlaces",
-      "hostsDescription": "Los nombres de host donde funciona tu rastreador, como shop.example.com. Cada uno debe coincidir exactamente: indica cada subdominio por separado. Además, tus sitios y sus subdominios nunca son la procedencia de un contacto, así que no indiques un host que compartas con otros. Un cambio vuelve a buscar la procedencia de todos tus contactos.",
-      "hostsLabel": "Tus sitios",
       "label": "Tokens en enlaces con seguimiento",
       "loadError": "No se pudieron cargar los tokens de identidad en enlaces",
+      "needsSite": "Indica primero un sitio en «Tus sitios»",
       "off": "Desactivado: los enlaces con seguimiento no llevan token de identidad",
       "on": "Activado para {{hosts, list}}",
       "title": "Tokens de identidad en enlaces"
@@ -6023,6 +6022,18 @@
       "windowsDescription": "Las horas en que sale un SMS de marketing, en la hora local del destinatario; un SMS fuera de ellas espera a que abran. La ventana de un país se aplica en su lugar a los números de ese país. Cerrar a las 00:00 significa la medianoche al final del día. El correo y Telegram salen a cualquier hora. Se aplica a los SMS y a WhatsApp, cada canal con su propia ventana.",
       "windowsLimitReached": "Has alcanzado el límite de {{limit, number}} ventanas",
       "windowsTitle": "Ventanas de envío"
+    },
+    "sites": {
+      "description": "Los sitios donde funciona tu rastreador. Un visitante que sigue un enlace de uno de ellos a otro en un dominio distinto sigue siendo el mismo visitante. Solo los enlaces a estos sitios llevan tokens de identidad, si están activados. Estos sitios y sus subdominios nunca son la procedencia de un contacto. Cualquiera puede leer esta lista, porque el rastreador la carga en la página.",
+      "edit": "Editar tus sitios",
+      "errorTitle": "No se pudieron guardar tus sitios",
+      "hostsDescription": "Nombres de host como shop.example.com. Cada uno debe coincidir exactamente: indica cada subdominio por separado. No indiques un host que compartas con otros. Un cambio vuelve a buscar la procedencia de todos tus contactos.",
+      "hostsLabel": "Nombres de host",
+      "label": "Sitios indicados",
+      "list": "{{hosts, list}}",
+      "loadError": "No se pudieron cargar tus sitios",
+      "none": "Ninguno indicado",
+      "title": "Tus sitios"
     },
     "store": {
       "accountCredentials": "Esta conexión usa credenciales configuradas para la cuenta del proveedor.",

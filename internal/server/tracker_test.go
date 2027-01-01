@@ -87,7 +87,7 @@ func TestTrackerConfigurationIsPublicOnTheFormHost(t *testing.T) {
 	require.Equal(t, http.StatusOK, result.Code)
 	assert.Equal(t, "https://customer.example.com", result.Header().Get("Access-Control-Allow-Origin"))
 	assert.Empty(t, result.Header().Get("Access-Control-Allow-Credentials"))
-	assert.JSONEq(t, `{"requireTrackerConsent":false,"forms":[]}`, result.Body.String())
+	assert.JSONEq(t, `{"requireTrackerConsent":false,"sites":[],"forms":[]}`, result.Body.String())
 	assert.Equal(t, "public, max-age=60, must-revalidate", result.Header().Get("Cache-Control"))
 	assert.Equal(t, "Age, Date", result.Header().Get("Access-Control-Expose-Headers"))
 	tag := result.Header().Get("ETag")

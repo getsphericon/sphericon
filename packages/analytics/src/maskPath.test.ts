@@ -61,7 +61,9 @@ function serve() {
   const stored = new Map<string, CollectEventInput>()
   const referrers: string[] = []
   worker.use(
-    http.get('/forms/config', () => HttpResponse.json({ requireTrackerConsent: false, forms: [] })),
+    http.get('/forms/config', () =>
+      HttpResponse.json({ requireTrackerConsent: false, sites: [], forms: [] }),
+    ),
     http.post<never, CollectEventsInput>('/collect/events', async ({ request }) => {
       referrers.push(request.referrer)
       const body = await request.json()

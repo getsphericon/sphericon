@@ -14,6 +14,7 @@ test('reports each step reached once per filling and dates a retry anew', async 
     http.get('/forms/config', () =>
       HttpResponse.json({
         requireTrackerConsent: true,
+        sites: [],
         forms: [
           {
             id: '53',

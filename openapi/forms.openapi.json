@@ -722,10 +722,17 @@
       },
       "FormConfig": {
         "type": "object",
-        "required": ["requireTrackerConsent", "forms"],
+        "required": ["requireTrackerConsent", "sites", "forms"],
         "properties": {
           "requireTrackerConsent": {
             "type": "boolean"
+          },
+          "sites": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The hostnames of the Workspace's own sites, each matched exactly. The tracker hands a Visitor over\nin an `https` link to one of them on another domain (ADR 0431). Anyone who has the collect key can\nread them, and it is in the page."
           },
           "forms": {
             "type": "array",

@@ -59,7 +59,8 @@ model WorkspaceResource {
    * recipient's contact. Read-only: only a person changes it, in the app's tracking settings. */
   linkIdentityEnabled: boolean;
 
-  /** The hostnames of the Workspace's own sites a Link identity token may be added to a link of */
+  /** The hostnames of the Workspace's own sites: a Link identity token may be added to a link of one, and
+   * the tracker, which anyone can read the list from, hands a Visitor over between them (ADR 0431) */
   linkIdentityHosts: string[];
 
   /** The hostnames that are never a source of a contact, each with its subdomains, beside the common

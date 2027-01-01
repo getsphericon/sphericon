@@ -21,7 +21,7 @@ test('counts a phone popup when its Teaser opens, and counts Escape as a dismiss
   ]
   stubPointer(false)
   const refresh = vi.fn<(cache: RequestCache) => Response>(() =>
-    HttpResponse.json({ requireTrackerConsent: true, forms }),
+    HttpResponse.json({ requireTrackerConsent: true, sites: [], forms }),
   )
   const observed: OnsiteFormObservationInput[] = []
   worker.use(

@@ -87,11 +87,13 @@ func (m *Module) LinkScope(workspaceID int64) *scoped.Scoped {
 var ErrInvalidCollectKey = validation.Unauthorized("workspaces: invalid collect key", i18n.ErrorsTokenInvalid)
 
 // CollectKeyScope is what a collect key opens: the Workspace it belongs to, the scope confined to
-// it and the Workspace's tracker consent setting, which the public On-site form config reports.
+// it, and the Workspace's tracker consent setting and sites, which the public On-site form config reports.
 type CollectKeyScope struct {
 	WorkspaceID           int64
 	Scoped                *scoped.Scoped
 	RequireTrackerConsent bool
+	// Sites are the hostnames of the Workspace's own sites, which a Visitor is handed over between (ADR 0431).
+	Sites []string
 }
 
 // ResolveCollectKey accepts the presented collect key (ADR 0017): it must be the key of a live
@@ -104,7 +106,7 @@ func (m *Module) ResolveCollectKey(ctx context.Context, key string, host int64) 
 		return CollectKeyScope{}, ErrInvalidCollectKey
 	}
 	ws, err := m.client.Workspace.Query().Where(workspace.CollectKey(key), Live()).
-		Select(workspace.FieldRequireTrackerConsent).Only(ctx)
+		Select(workspace.FieldRequireTrackerConsent, workspace.FieldLinkIdentityHosts).Only(ctx)
 	if ent.IsNotFound(err) {
 		return CollectKeyScope{}, ErrInvalidCollectKey
 	}
@@ -114,7 +116,10 @@ func (m *Module) ResolveCollectKey(ctx context.Context, key string, host int64) 
 	if host != 0 && host != ws.ID {
 		return CollectKeyScope{}, ErrInvalidCollectKey
 	}
-	return CollectKeyScope{WorkspaceID: ws.ID, Scoped: scoped.New(m.client, ws.ID), RequireTrackerConsent: ws.RequireTrackerConsent}, nil
+	return CollectKeyScope{
+		WorkspaceID: ws.ID, Scoped: scoped.New(m.client, ws.ID),
+		RequireTrackerConsent: ws.RequireTrackerConsent, Sites: ws.LinkIdentityHosts,
+	}, nil
 }
 
 // HasPostalAddress checks presence alone, so updated format data never disarms a Workspace.

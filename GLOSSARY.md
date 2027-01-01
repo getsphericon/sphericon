@@ -138,7 +138,8 @@ and then its **Retention** is the period the Workspace sets.
 One Contact owns many Visitors (the same person across devices). The tracker makes one only once it
 has **Tracker consent**; an Event source's Visitor rests on the consent its platform checked. The same
 text in two namespaces (`tracker`, `segment`, `rudderstack`) is two Visitors, so every surface that
-shows a visitor id shows its namespace beside it, and an Erasure by visitor id names it.
+shows a visitor id shows its namespace beside it, and an Erasure by visitor id names it. A link followed
+to one of the Workspace's listed sites on another domain hands the Visitor over (ADR 0431).
 _Avoid_: Tracking visitor, session, device, anonymous user
 
 **Visit**:
@@ -168,7 +169,7 @@ _Avoid_: Tracking template, UTM builder, URL tags
 
 **Excluded referrer**:
 The host of a payment or sign-in page a person passes through and returns from, or of another site of the Workspace,
-which is never a **Source**: one of the built-in list, one of the sites of its **Link identity tokens** or one it adds,
+which is never a **Source**: one of the built-in list, one of the sites it lists as its own or one it adds,
 each with its subdomains.
 _Avoid_: Ignored domain, unwanted referral
 

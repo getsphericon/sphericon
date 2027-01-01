@@ -39,7 +39,9 @@ test('respects close frequency across page views and suppresses forms after a su
     ['3', formTestDocument('Form 3', [])],
   ])
   worker.use(
-    http.get('/forms/config', () => HttpResponse.json({ requireTrackerConsent: false, forms })),
+    http.get('/forms/config', () =>
+      HttpResponse.json({ requireTrackerConsent: false, sites: [], forms }),
+    ),
     formDisplayHandler,
     http.get('/forms/challenge', formChallenge),
     http.post('/forms/submissions', () => HttpResponse.json({ outcome: 'accepted' })),

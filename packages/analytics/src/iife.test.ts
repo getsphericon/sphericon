@@ -1,20 +1,21 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 
-const { initTracking, getTrackerConsent, onTrackerConsentChange, setTrackerConsent } = vi.hoisted(
-  () => ({
+const { initTracking, getTrackerConsent, onTrackerConsentChange, setTrackerConsent, withVisitor } =
+  vi.hoisted(() => ({
     initTracking:
       vi.fn<(config?: { collectKey: string; baseUrl: string }, scriptOrigin?: string) => void>(),
     getTrackerConsent: vi.fn<typeof import('./index.ts').getTrackerConsent>(),
     onTrackerConsentChange: vi.fn<typeof import('./index.ts').onTrackerConsentChange>(),
     setTrackerConsent: vi.fn<typeof import('./index.ts').setTrackerConsent>(),
-  }),
-)
+    withVisitor: vi.fn<typeof import('./index.ts').withVisitor>(),
+  }))
 
 vi.mock('./index.ts', () => ({
   initTracking,
   getTrackerConsent,
   onTrackerConsentChange,
   setTrackerConsent,
+  withVisitor,
 }))
 
 // iife.ts runs on import, so a unique query string re-executes it for every test.
@@ -63,10 +64,11 @@ test('leaves config to the _spq queue when the script has no key', async () => {
   ])
 })
 
-test('exposes consent state and changes to sites using the script tag', async () => {
+test('exposes consent and the hand-over to sites using the script tag', async () => {
   await runIife(null)
 
   expect(window.sphericon?.setTrackerConsent).toBe(setTrackerConsent)
   expect(window.sphericon?.getTrackerConsent).toBe(getTrackerConsent)
   expect(window.sphericon?.onTrackerConsentChange).toBe(onTrackerConsentChange)
+  expect(window.sphericon?.withVisitor).toBe(withVisitor)
 })

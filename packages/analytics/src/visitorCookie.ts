@@ -10,7 +10,7 @@ export function cookieDomains(host: string): (string | undefined)[] {
   return [...parents, undefined]
 }
 
-function cookieName(collectKey: string): string {
+export function visitorCookieName(collectKey: string): string {
   return `sph_vid_${collectKey}`
 }
 
@@ -19,13 +19,13 @@ function attributes(domain: string | undefined): Cookies.CookieAttributes {
 }
 
 export function readVisitorCookie(collectKey: string): string | undefined {
-  return Cookies.get(cookieName(collectKey))
+  return Cookies.get(visitorCookieName(collectKey))
 }
 
 // The site's subdomains share the Visitor. The browser refuses a cookie for a suffix that many sites
 // share (co.uk, github.io), so the widest domain it takes is the site's own.
 export function writeVisitorCookie(collectKey: string, visitorId: string): void {
-  const name = cookieName(collectKey)
+  const name = visitorCookieName(collectKey)
   for (const domain of cookieDomains(window.location.hostname)) {
     Cookies.set(name, visitorId, { ...attributes(domain), expires: 365, sameSite: 'Lax' })
     if (Cookies.get(name) === visitorId) {
@@ -37,6 +37,6 @@ export function writeVisitorCookie(collectKey: string, visitorId: string): void 
 // Which domain took the cookie is not looked up: that needs a write, and this runs once consent is withdrawn.
 export function removeVisitorCookie(collectKey: string): void {
   for (const domain of cookieDomains(window.location.hostname)) {
-    Cookies.remove(cookieName(collectKey), attributes(domain))
+    Cookies.remove(visitorCookieName(collectKey), attributes(domain))
   }
 }

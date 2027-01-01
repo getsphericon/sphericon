@@ -81,7 +81,7 @@ function serve(requireTrackerConsent: boolean) {
   worker.use(
     http.get('/forms/config', ({ request }) => {
       configured.push(request.url)
-      return HttpResponse.json({ requireTrackerConsent, forms: [] })
+      return HttpResponse.json({ requireTrackerConsent, sites: [], forms: [] })
     }),
     http.post<never, CollectEventsInput>('/collect/events', async ({ request }) => {
       const body = await request.json()

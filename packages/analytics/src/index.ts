@@ -13,13 +13,22 @@ import type {
   EmailAddress,
   JsonObject,
 } from './generated/collect/models.ts'
+import type { FormConfig } from './generated/forms/models.ts'
 import { loadFormPreview } from './loadFormDisplay.ts'
-import { maskAddress, maskPageView } from './pageAddress.ts'
+import { isOtherSite, maskAddress, maskPageView } from './pageAddress.ts'
 import type { MaskPath } from './pageAddress.ts'
 import { read, write } from './storage.ts'
 import { forgetVisit } from './visit.ts'
 import type { PageEntry } from './visitEntry.ts'
 import { readVisitorCookie, removeVisitorCookie, writeVisitorCookie } from './visitorCookie.ts'
+import {
+  addHandOver,
+  observeFollowedLinks,
+  observeHandOvers,
+  openedAt,
+  takeHandOver,
+  withoutHandOver,
+} from './visitorHandOver.ts'
 import { formOrigin, observeWorkspaceConfig } from './workspaceConfig.ts'
 
 const FLUSH_DELAY_MS = 200
@@ -90,9 +99,7 @@ type QueueCommand =
   | DeferredCommand
   | ['setTrackerConsent', TrackerConsent]
   | ['init', Partial<TrackerConfig>?]
-interface WorkspaceConsentPolicy {
-  requireTrackerConsent: boolean
-}
+type WorkspacePolicy = Pick<FormConfig, 'requireTrackerConsent' | 'sites'>
 
 interface Runtime {
   client: CollectClient
@@ -182,20 +189,21 @@ function eventQueueKey(collectKey: string): string {
 
 // newVisitorId starts a visitor of its own on this browser: a fresh id in the cookie.
 function newVisitorId(collectKey: string): string {
-  const created = uuid()
-  writeVisitorCookie(collectKey, created)
-
-  return created
+  return keepVisitor(collectKey, uuid())
 }
 
+function keepVisitor(collectKey: string, visitorId: string): string {
+  writeVisitorCookie(collectKey, visitorId)
+
+  return visitorId
+}
+
+// The browser keeps the Visitor it has here, and one another site handed over comes before a new one.
 function getOrCreateVisitorId(collectKey: string): string {
   const existing = readVisitorCookie(collectKey)
 
-  if (existing) {
-    return existing
-  }
-
-  return newVisitorId(collectKey)
+  // An empty cookie names nobody.
+  return existing || keepVisitor(collectKey, visitorHandedOver() ?? uuid())
 }
 
 // Unsent events live in localStorage so a restart of the instance, or a page load, never loses them.
@@ -333,10 +341,10 @@ let activeRuntime: Runtime | null = null
 let trackerConfig: TrackerConfig | null = null
 let siteChoice: TrackerConsent | undefined
 let previewPage = false
-let workspacePolicy: WorkspaceConsentPolicy | null | undefined = undefined
+let workspacePolicy: WorkspacePolicy | null | undefined = undefined
 // The last policy the Form host answered. A refresh that fails is not a withdrawal, so a call made and
 // what an open form saw meanwhile are kept under it, and sent only under the next one.
-let lastPolicy: WorkspaceConsentPolicy | undefined
+let lastPolicy: WorkspacePolicy | undefined
 let policyExpiresAt = Infinity
 let configObserver: ReturnType<typeof observeWorkspaceConfig> | undefined
 let suspendedEvents: CollectEventInput[] | undefined
@@ -344,6 +352,9 @@ let initializing = false
 // The Visitor made while nothing may be stored, by a reset, a withdrawal or the first submit: the next
 // runtime starts it.
 let nextVisitorId: string | undefined
+// The Visitor another site of the Workspace handed over in the page's address. It waits here, in memory
+// only, for the grant that starts the first runtime.
+let handedOverVisitorId: string | undefined
 let discardStoredEvents = false
 let withdrawalChannel: BroadcastChannel | undefined
 let notifiedConsent: TrackerConsent = 'pending'
@@ -359,7 +370,9 @@ export function getTrackerConsent(): TrackerConsent {
   return consentUnder(workspacePolicy)
 }
 
-function consentUnder(policy: WorkspaceConsentPolicy | null | undefined): TrackerConsent {
+function consentUnder(
+  policy: Pick<WorkspacePolicy, 'requireTrackerConsent'> | null | undefined,
+): TrackerConsent {
   if (siteChoice === 'denied') {
     return 'denied'
   }
@@ -390,6 +403,13 @@ function pauseDelivery(): void {
   activeRuntime = null
 }
 
+// The next runtime starts a Visitor of its own, whoever the page's address names.
+function startNextVisitorAnew(): void {
+  nextVisitorId = uuid()
+  handedOverVisitorId = undefined
+  removeLinkIdentityParam()
+}
+
 function applySiteChoice(state: TrackerConsent): void {
   siteChoice = state
   if (state !== 'granted') {
@@ -403,8 +423,7 @@ function applySiteChoice(state: TrackerConsent): void {
     }
     identityToken = null
     linkIdentityToken = null
-    nextVisitorId = uuid()
-    removeLinkIdentityParam()
+    startNextVisitorAnew()
     if (trackerConfig) {
       removeVisitorCookie(trackerConfig.collectKey)
       discardStoredEvents = !removeStoredEvents(eventQueueKey(trackerConfig.collectKey))
@@ -424,7 +443,7 @@ function applySiteChoice(state: TrackerConsent): void {
  * could not be loaded.
  */
 export function configureTrackerConsent(
-  policy: WorkspaceConsentPolicy | null | undefined,
+  policy: WorkspacePolicy | null | undefined,
   expiresAt = Infinity,
 ): void {
   workspacePolicy = policy
@@ -494,6 +513,7 @@ function resumeDelivery(): Runtime | null {
     writeVisitorCookie(collectKey, nextVisitorId)
     nextVisitorId = undefined
   }
+  handedOverVisitorId = undefined
   suspendedEvents = undefined
   if (discardStoredEvents) {
     discardStoredEvents = !removeStoredEvents(queueKey)
@@ -508,10 +528,22 @@ function resumeDelivery(): Runtime | null {
   return runtime
 }
 
+// Anyone can write a link with a Visitor in it, so a Workspace that lists no site on this domain takes none.
+function visitorHandedOver(): string | undefined {
+  const isOurs =
+    handedOverVisitorId && lastPolicy?.sites.some((site) => !isOtherSite(`https://${site}`))
+  return isOurs ? handedOverVisitorId : undefined
+}
+
 // Whose a call, an observation or a submit is, also while the configuration is refreshed: after a reset, the
 // Visitor the next runtime starts. None is stored meanwhile.
 function visitorOfNow({ collectKey }: TrackerConfig): string | undefined {
-  return nextVisitorId ?? activeRuntime?.visitorId ?? readVisitorCookie(collectKey)
+  return (
+    nextVisitorId ??
+    activeRuntime?.visitorId ??
+    readVisitorCookie(collectKey) ??
+    visitorHandedOver()
+  )
 }
 
 // While the configuration is refreshed the observation waits for the answer.
@@ -608,10 +640,11 @@ function enqueue(command: QueueCommand): void {
 }
 
 // What the site passed, as it is now: the site may change it before it leaves, and what is not JSON
-// would hold up the rest, so it is reported to the page.
+// would hold up the rest, so it is reported to the page. An address in it may be the page's own from before
+// the Visitor handed over was taken out.
 function snapshot<T>(value: T): T | undefined {
   try {
-    const copy: T = JSON.parse(JSON.stringify(value))
+    const copy: T = JSON.parse(withoutHandOver(JSON.stringify(value)))
     return copy
   } catch (error) {
     window.reportError(error)
@@ -727,6 +760,8 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
     return
   }
 
+  // First of all, so that nothing below reads it in the address.
+  const handedOver = takeHandOver(resolved.collectKey, openedAt())
   const preview = takeFormPreview()
   if (preview) {
     previewPage = true
@@ -740,6 +775,7 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
     ...resolved,
     maskPath: resolved.maskPath ?? findMaskPathInQueue(initialQueue),
   }
+  handedOverVisitorId = handedOver
   window._spq = []
   window._spq.push = (...commands) => {
     for (const command of commands) {
@@ -764,6 +800,11 @@ export function initTracking(config?: TrackerConfig, scriptOrigin?: string): voi
   initializing = false
 
   window.addEventListener('pagehide', flushOnPageHide)
+  observeFollowedLinks(withVisitor)
+  // Before the observer of the configuration, which reads the address of each route.
+  observeHandOvers(resolved.collectKey, (visitorId) => {
+    handedOverVisitorId = visitorId
+  })
   if (workspacePolicy === undefined) {
     configObserver = observeWorkspaceConfig(trackerConfig, scriptOrigin, {
       apply: configureTrackerConsent,
@@ -891,7 +932,7 @@ async function sendIdentify(payload: IdentifyInput, moment?: CallMoment): Promis
     phone: payload.phone ?? null,
     subjectId: payload.subjectId ?? null,
     identityToken: payload.identityToken ?? null,
-    traits: payload.traits ?? null,
+    traits: snapshot(payload.traits ?? null) ?? null,
     context: browserContext(),
   }
   const landed = await new Promise<boolean>((resolve) => {
@@ -926,6 +967,8 @@ export function reset(): void {
   }
   identityToken = null
   linkIdentityToken = null
+  // Also when the reset waits for the configuration, which may drop it.
+  handedOverVisitorId = undefined
   if (!isBrowser) {
     return
   }
@@ -947,14 +990,36 @@ export function reset(): void {
     runtime.visitorId = newVisitorId(trackerConfig.collectKey)
     configObserver?.refreshAudience()
   } else {
-    nextVisitorId = uuid()
-    removeLinkIdentityParam()
+    startNextVisitorAnew()
     // A call that found no Visitor to name is not the next person's.
     const former = uuid()
     for (const { moment } of deferredCommands) {
       moment.visitorId ??= former
     }
   }
+}
+
+/**
+ * The address with the visitor of this browser in its fragment, for a button that opens another site of
+ * the Workspace from code: `location.assign(withVisitor('https://app.example.com/signup'))`. The tracker
+ * there goes on with the same visitor. Call it as the person leaves: it is good for 2 minutes. A link the
+ * browser follows by itself needs no call.
+ *
+ * @param address An absolute address. The Workspace's sites are listed under **Settings → Data sources →
+ * Website**.
+ * @returns The same address when there is nothing to add: without Tracker consent, and for an address
+ * that is not `https`, not of a listed site or on the domain of this page.
+ */
+export function withVisitor(address: string): string {
+  const runtime = resumeDelivery()
+  if (!runtime || !trackerConfig || !workspacePolicy) {
+    return address
+  }
+  return addHandOver(address, {
+    collectKey: trackerConfig.collectKey,
+    visitorId: runtime.visitorId,
+    sites: workspacePolicy.sites,
+  })
 }
 
 /**

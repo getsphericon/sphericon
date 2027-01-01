@@ -391,6 +391,23 @@ func TestAMoveBetweenTheWorkspacesOwnSitesIsNoSource(t *testing.T) {
 	assert.Equal(t, "paid_social, paid_social", again)
 }
 
+// The tracker hands the Visitor over between the Workspace's sites (ADR 0431), so the one who signs up on the
+// second came by the campaign of the first.
+func TestASignUpOnAnotherSiteOfTheWorkspaceHasTheCampaignOfTheFirst(t *testing.T) {
+	env := testhelper.Setup(t)
+	landed, moved := byAd, entry{page: "https://app.example/signup", ago: aDay, referrer: sitePage}
+	landed.visitor, moved.visitor = "v-moved", "v-moved"
+	enters(t, env, landed)
+	enters(t, env, moved)
+
+	identifyAs(t, env, visitors.Ref{VisitorID: "v-moved"})
+	findSources(t, env)
+
+	first, _ := sourcesOfAlice(t, env)
+	assert.Equal(t, externalapi.ContactSourceKindPaidSocial, first.Value.Kind)
+	assert.Equal(t, "Spring", first.Value.CampaignName.Value)
+}
+
 // leaveOut sets the excluded referrers of Acme.
 func leaveOut(t *testing.T, env *testhelper.TestEnv, hosts ...siteapi.ListedHostname) {
 	t.Helper()

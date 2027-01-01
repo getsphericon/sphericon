@@ -40,7 +40,9 @@ test('bars and placements are available beside the winning overlay', async () =>
   document.body.append(placement)
   const requested: string[] = []
   worker.use(
-    http.get('/forms/config', () => HttpResponse.json({ requireTrackerConsent: true, forms })),
+    http.get('/forms/config', () =>
+      HttpResponse.json({ requireTrackerConsent: true, sites: [], forms }),
+    ),
     formDisplayHandler,
     http.get('/forms/content', ({ request }) => {
       const query = new URL(request.url).searchParams

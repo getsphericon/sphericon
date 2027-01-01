@@ -23,6 +23,7 @@ test('loads the published popup with tracking denied and keeps its answers when 
     HttpResponse.json(
       {
         requireTrackerConsent: true,
+        sites: [],
         forms: [
           {
             id: '51',
