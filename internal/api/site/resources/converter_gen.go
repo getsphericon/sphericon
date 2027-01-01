@@ -4,7 +4,7 @@
 package resources
 
 import (
-	"encoding/json"
+	jsontext "encoding/json/jsontext"
 	"fmt"
 	ent "github.com/getsphericon/sphericon/ent"
 	site "github.com/getsphericon/sphericon/gen/site"
@@ -8825,11 +8825,11 @@ func (c *ConverterImpl) SavedTemplateToResource(source emailtemplates.Saved) sit
 	if pString4 != nil {
 		siteapiSiteEmailTemplateResource.Body = *pString4
 	}
-	var pJsonRawMessage *json.RawMessage
+	var pJsontextValue *jsontext.Value
 	if source.Template != nil {
-		pJsonRawMessage = &source.Template.Doc
+		pJsontextValue = &source.Template.Doc
 	}
-	siteapiSiteEmailTemplateResource.Doc = c.pJsonRawMessageToSiteapiEmailBlockList(pJsonRawMessage)
+	siteapiSiteEmailTemplateResource.Doc = c.pJsontextValueToSiteapiEmailBlockList(pJsontextValue)
 	siteapiSiteEmailTemplateResource.Authors = savedTemplateAuthors(c, source.Template)
 	siteapiSiteEmailTemplateResource.Warnings = c.LintFindingsToResource(source.Warnings)
 	var pInt642 *int64
@@ -12543,7 +12543,7 @@ func (c *ConverterImpl) pIntToSiteapiOpenCount(source *int) site.OpenCount {
 	}
 	return siteapiOpenCount
 }
-func (c *ConverterImpl) pJsonRawMessageToSiteapiEmailBlockList(source *json.RawMessage) []site.EmailBlock {
+func (c *ConverterImpl) pJsontextValueToSiteapiEmailBlockList(source *jsontext.Value) []site.EmailBlock {
 	var siteapiEmailBlockList []site.EmailBlock
 	if source != nil {
 		siteapiEmailBlockList = emailBlocks((*source))
