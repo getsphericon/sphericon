@@ -12,7 +12,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -307,11 +306,9 @@ func TestWarehouseFeedLoadAnewMissesNothingWrittenWhileItRuns(t *testing.T) {
 	err := testhelper.Module[*contacterasure.UseCase](env.TestEnv).Erase(t.Context(), feedlab,
 		contacterasure.Identifier{ContactID: fixtures.ContactFeedlabTheoID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken, ID: 1})
 	require.NoError(t, err)
-	erasure, err := env.Unscoped.AnalyticsRemoval.Query().Where(analyticsremoval.SubjectID(fixtures.ContactFeedlabTheoID)).Only(t.Context())
-	require.NoError(t, err)
 	erased, err := feedlab.Event().Query().Where(event.Action(systemevent.ContactErased)).OnlyID(t.Context())
 	require.NoError(t, err)
-	env.pastHorizon(t, erasure.WrittenXid)
+	env.WaitPastHorizon(t)
 	removals := env.load(t.Context(), table)
 	require.Equal(t, jobrun.Outcome{Yield: true}, removals)
 	readable := fedColumn(database, "events", "contact_id")

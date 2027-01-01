@@ -47,7 +47,9 @@ testhelper.Committed())`: the same Instance from the container, over a database 
 writes commit, with everything else of the env as it is (the modules through `Module`, the actors,
 `PerformEnqueuedJobs`, `Feed`). Such a test never builds a client or a bus of its own: the bus, its
 subscribers and consumers are production's. `env.HoldOpen` holds a write in flight on it, for a reader that
-must not miss the write once it commits. No test races transactions (review rule 12). A claim of an Outbound
+must not miss the write once it commits. A reader that stops at the horizon (`postgres.SafeHorizon`) and
+is to take what was committed is called after `env.WaitPastHorizon`, itself called once the held write is
+released. No test races transactions (review rule 12). A claim of an Outbound
 message is written in a transaction of the bus (under its Destination locks, ADR 0178): a test that
 hooks or intercepts it registers on `env.Bus` too (`Use`, `Intercept`), and a hook that writes
 writes through the mutation's own client (`m.Client()`), since the env's pool has one connection. Its database
