@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"context"
-	"fmt"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -17,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // hangingEmail is an email adapter whose service takes a send and never answers.
@@ -43,82 +43,43 @@ func (p *hangingEmail) SendEmail(ctx context.Context, _ *v1.SendEmailRequest) (*
 	return &v1.SendEmailResponse{Result: &v1.SendResult{Outcome: v1.SendOutcome_SEND_OUTCOME_UNCONFIRMED}}, nil
 }
 
+// Thirteen accounts, two calls at once each, ask for more than half of the fifty Broadcast workers, the
+// share one Provider may hold. Each of their Broadcasts goes to eight readers: every send the full share
+// turns away comes back in less than a second, ahead of the healthy one, so the healthy Broadcast waits
+// for as long as the backlog takes to be tried, which is not what is under test (ADR 0351).
+//
+// The healthy one goes through the Workspace's default sender to one Contact, so it needs one place only.
+// A longer Broadcast shares the workers with the hanging backlog, which a full share sends back about
+// every poll (ADR 0351), and does not finish within this wait on every run.
 func TestAHangingProviderLeavesWorkersForABroadcastThroughAnother(t *testing.T) {
-	const providerID, healthyID = "fixture-hanging-email", "fixture-healthy-email"
-	const senderSchema = `{"type":"object","required":["mailbox"],"x-identity":["mailbox"],"x-sender-name":"byline","properties":{"mailbox":{"type":"string"},"byline":{"type":"string"}}}`
-	ctx := t.Context()
-	adapter := &hangingEmail{Email: integrationstest.NewEmail(providerID, senderSchema, false), release: make(chan struct{})}
-	healthyAdapter := &failingEmail{Email: integrationstest.NewEmail(healthyID, senderSchema, false)}
+	adapter := &hangingEmail{Email: integrationstest.NewEmail("fixture-hanging-email", throngSchema, false), release: make(chan struct{})}
+	healthy := &failingEmail{Email: integrationstest.NewEmail("fixture-healthy-email", throngSchema, false)}
 	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithEmbeddedProvider(adapter.Provider()),
-		testhelper.WithEmbeddedProvider(healthyAdapter.Provider()), testhelper.WorkspaceMailThroughExecutor())
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	send := func(id siteapi.EntityID) {
+		testhelper.WithEmbeddedProvider(healthy.Provider()), testhelper.WorkspaceMailThroughExecutor())
+	thea := env.SiteActor(t, fixtures.ThrongOwnerEmail)
+	send := func(id int64) {
 		t.Helper()
-		// test writes: the Send of the Broadcasts whose delivery is under test.
-		_, err := owner.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, testhelper.Key(id)))},
-			siteapi.SiteBroadcastsSendParams{WorkspaceID: acme(), BroadcastID: id})
+		params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.ThrongID), BroadcastID: eid(id)}
+		// test writes: the Sends compete for the workers, in the order the rule is about
+		_, err := thea.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: 1}, params)
 		require.NoError(t, err)
 	}
-
-	connect := func(provider, mailbox string, isDefault bool) siteapi.EntityID {
-		t.Helper()
-		sender := firstSenderOf(provider, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"mailbox": mailbox, "byline": "News"})
-		sender.Value.IsDefault = siteapi.NewOptBool(isDefault)
-		// test writes: an account with its sender, which a Broadcast goes through.
-		account, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-			ProviderID: provider, Name: siteapi.Name(mailbox), Authorization: siteapi.ConnectionSettings{"key": mailbox}, Sender: sender,
-		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
-		require.NoError(t, err)
-		return senderOfAccount(ctx, t, owner, acme(), account.ID).ID
-	}
-
-	draft := func(name string, sender siteapi.OptNilEntityID, segment int64) siteapi.EntityID {
-		t.Helper()
-		// test writes: a Broadcast through that sender.
-		created, err := owner.SiteEmailBroadcastsCreate(ctx, &siteapi.SiteCreateEmailBroadcastInput{
-			Name: siteapi.Name(name), IntegrationID: sender,
-			Variants: testhelper.SiteEmailVariants(siteapi.EmailBroadcastVariantInput{
-				Subject: siteapi.NewOptString("Hello"), Doc: testhelper.ParagraphDocument[[]siteapi.EmailBlock]("Hello"),
-			}),
-			SegmentID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](segment)),
-		}, siteapi.SiteEmailBroadcastsCreateParams{WorkspaceID: acme()})
-		require.NoError(t, err)
-		return created.ID
-	}
-
-	// Thirteen accounts, two calls at once each, ask for more than half of the fifty Broadcast workers,
-	// the share one Provider may hold. Their
-	// Segment is a small one, still several recipients for each worker: every send the full share turns
-	// away comes back in less than a second, ahead of the healthy one, so the healthy Broadcast waits for
-	// as long as the backlog takes to be tried, which is not what is under test (ADR 0351).
-	hanging := make([]siteapi.EntityID, 13)
-	for i := range hanging {
-		mailbox := fmt.Sprintf("news%d@mail.acme.com", i)
-		hanging[i] = draft(mailbox, siteapi.NewOptNilEntityID(connect(providerID, mailbox, false)), fixtures.SegmentProPlanID)
-	}
-
-	connect(healthyID, "healthy@mail.acme.com", true)
-	// It goes through the Workspace's default sender, the healthy account's, to one Contact, so it
-	// needs one place only. A longer Broadcast shares the workers with the hanging backlog, which a
-	// full share sends back about every poll (ADR 0351), and does not finish within this wait on
-	// every run.
-	healthy := draft("healthy", siteapi.OptNilEntityID{}, fixtures.SegmentNewsletterReadersID)
-
 	env.StartBroadcastWorkers(t)
 	t.Cleanup(func() { close(adapter.release) })
-	for _, id := range hanging {
+	for id := int64(fixtures.BroadcastThrongHanging0ID); id <= fixtures.BroadcastThrongHanging12ID; id++ {
 		send(id)
 	}
 	require.Eventually(t, func() bool { return adapter.waiting.Load() >= 25 }, 10*time.Second, 20*time.Millisecond)
 
-	send(healthy)
+	send(fixtures.BroadcastThrongLoneID)
 
 	// A call to the hanging Provider is given up after 15 seconds, which frees its worker.
 	require.Eventually(t, func() bool {
-		sent, err := owner.SiteEmailBroadcastsGet(ctx, siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: acme(), BroadcastID: healthy})
-		return err == nil && sent.SendState == siteapi.BroadcastSendStateSent
+		sent, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastThrongLoneID)
+		return err == nil && sent.SendState == sendstate.Sent
 	}, 10*time.Second, 100*time.Millisecond, "the Broadcast is sent while the other Provider hangs")
-	assert.Equal(t, 1, healthyAdapter.sends(), "it is sent through the healthy Provider")
+	sends := healthy.sends()
+	assert.Equal(t, 1, sends, "it is sent through the healthy Provider")
 	held := adapter.waiting.Load()
 	assert.Equal(t, int32(25), held, "the hanging Provider holds half of the fifty workers")
 }

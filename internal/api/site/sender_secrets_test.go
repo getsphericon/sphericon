@@ -50,37 +50,47 @@ func (sealedSenderProvider) CheckConnection(context.Context, *integrationv1.Chec
 	}, nil
 }
 
-// A sender's secret (`writeOnly` in the use schema) is never read back, and an edit that leaves it
-// blank keeps the saved one.
-func TestSiteSenderSecretIsKeptAndNeverRead(t *testing.T) {
+// sealedSenderEnv is a test environment that runs the Provider of Courier's sealed sender.
+func sealedSenderEnv(t *testing.T) *testhelper.TestEnv {
+	t.Helper()
 	registry := integrationexecutor.NewRegistry()
 	require.NoError(t, registry.Register(sealedSenderProvider{}.Provider()))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	account, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-		ProviderID: sealedSenderProviderID, Name: "Sealed account",
-		Authorization: siteapi.ConnectionSettings{"key": "account-key"},
-		Sender: firstSenderOf(sealedSenderProviderID, siteapi.IntegrationChannelEmail,
-			siteapi.SiteSenderValues{"from": "news@mail.acme.com", "signingSecret": "saved-secret"}),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: acme()})
-	require.NoError(t, err)
-	row := senderOfAccount(ctx, t, owner, acme(), account.ID)
-	created, ok := row.Config.OneOf.GetSiteGenericConfig()
-	require.True(t, ok)
-	assert.Equal(t, siteapi.SiteSenderValues{"from": "news@mail.acme.com"}, created.Values)
+	return testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+}
 
-	edit := genericEmailSender(sealedSenderProviderID, account.ID, "news@mail.acme.com", "label", "Weekly", "signingSecret", "")
-	saved, err := owner.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{
-		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(edit)},
-	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: acme(), IntegrationID: row.ID})
-	require.NoError(t, err)
+// A sender's secret (`writeOnly` in the use schema) is never read back.
+func TestSiteSenderSecretIsNeverRead(t *testing.T) {
+	env := sealedSenderEnv(t)
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsGetParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierSealedID)}
 
-	edited, ok := saved.Config.OneOf.GetSiteGenericConfig()
-	require.True(t, ok)
-	assert.Equal(t, siteapi.SiteSenderValues{"from": "news@mail.acme.com", "label": "Weekly"}, edited.Values)
-	stored := env.Unscoped.Integration.GetX(ctx, testhelper.Key(row.ID))
-	config, err := secrets.OpenJSON[messaging.GenericSenderConfig](env.Cipher, stored.ConfigEncrypted)
+	sender, err := cora.SiteIntegrationsGet(t.Context(), params)
+
 	require.NoError(t, err)
-	assert.Equal(t, "saved-secret", config.Values["signingSecret"])
+	config, isGeneric := sender.Config.OneOf.GetSiteGenericConfig()
+	require.True(t, isGeneric)
+	assert.Equal(t, siteapi.SiteSenderValues{"from": "news@mail.courier.test"}, config.Values)
+}
+
+// An edit that leaves a sender's secret blank keeps the saved one.
+func TestSiteSenderSecretLeftBlankIsKept(t *testing.T) {
+	env := sealedSenderEnv(t)
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierSealedID)}
+	config := genericEmailSender(sealedSenderProviderID, eid(fixtures.ConnectionCourierSealedID), "news@mail.courier.test", "label", "Weekly", "signingSecret", "")
+	form := &siteapi.SiteSaveIntegrationCredentialsInput{
+		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(config)},
+	}
+
+	sender, err := cora.SiteIntegrationsSaveCredentials(t.Context(), form, params)
+
+	require.NoError(t, err)
+	saved, isGeneric := sender.Config.OneOf.GetSiteGenericConfig()
+	require.True(t, isGeneric)
+	assert.Equal(t, siteapi.SiteSenderValues{"from": "news@mail.courier.test", "label": "Weekly"}, saved.Values)
+	stored, err := env.Unscoped.Integration.Get(t.Context(), fixtures.IntegrationCourierSealedID)
+	require.NoError(t, err)
+	opened, err := secrets.OpenJSON[messaging.GenericSenderConfig](env.Cipher, stored.ConfigEncrypted)
+	require.NoError(t, err)
+	assert.Equal(t, map[string]string{"from": "news@mail.courier.test", "label": "Weekly", "signingSecret": "saved-secret"}, opened.Values)
 }

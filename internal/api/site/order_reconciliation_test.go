@@ -16,6 +16,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -87,72 +88,110 @@ func (s reconciliationStore) ReadImportPage(_ context.Context, req *v1.ReadImpor
 	return page, nil
 }
 
+// linkedStore is the app with Takings Linked's store, whose two streams of orders its one subscription keeps reconciled:
+// each stream has a window of two pages, resumed by its own opaque checkpoint, with an order the app takes on each.
+func linkedStore(t *testing.T, mode string) (*testhelper.TestEnv, *testhelper.Clock) {
+	t.Helper()
+	const provider = "fixture-reconciliation"
+	clock := testhelper.NewClock(time.Now())
+	upstream := &orderImportFixture{}
+	adapter := reconciliationStore{
+		id: provider, shopify: shopify.New(&http.Client{
+			Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) { return upstream.reply(t, req) }),
+		}),
+		occurredAt: clock.Now(),
+	}
+	env := testhelper.Setup(t, reconciliationExecutor(t, adapter, mode), testhelper.WithClock(clock.Now), testhelper.WithConfig(func(cfg *config.Config) {
+		cfg.AppURL = origin.HTTPS("app.example.com")
+		cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(provider): {ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret}}
+	}))
+	return env, clock
+}
+
+// reconcileAfterAnHour runs the reconciliations that are due an hour later.
+func reconcileAfterAnHour(t *testing.T, env *testhelper.TestEnv, clock *testhelper.Clock) {
+	t.Helper()
+	clock.Advance(time.Hour + time.Minute)
+	env.ReconcileStreams(t, jobs.OrderEventArgs{})
+}
+
+// The first reconciliation reads both pages of both streams, and the next finds nothing new.
 func TestLinkedOrderStreamsResumeTheirOwnOpaqueCheckpoints(t *testing.T) {
-	for _, mode := range []string{"embedded", "grpc"} {
-		t.Run(mode, func(t *testing.T) {
-			const provider = "fixture-reconciliation"
-			clock := testhelper.NewClock(time.Now())
-			upstream := &orderImportFixture{}
-			adapter := reconciliationStore{
-				id: provider, shopify: shopify.New(&http.Client{
-					Transport: connectionCheckTransport(func(req *http.Request) (*http.Response, error) {
-						return upstream.reply(t, req)
-					}),
-				}),
-				occurredAt: clock.Now().Add(time.Minute),
+	for name, tc := range map[string]struct {
+		mode string
+		runs int
+	}{
+		"once":                         {"embedded", 1},
+		"twice":                        {"embedded", 2},
+		"twice by the remote executor": {"grpc", 2},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env, clock := linkedStore(t, tc.mode)
+			for range tc.runs {
+				reconcileAfterAnHour(t, env, clock)
 			}
-			env := testhelper.Setup(t, reconciliationExecutor(t, adapter, mode), testhelper.WithClock(clock.Now), testhelper.WithConfig(func(cfg *config.Config) {
-				cfg.AppURL = origin.HTTPS("app.example.com")
-				cfg.ProviderOAuthApps = config.ProviderOAuthApps{providers.ID(provider): {
-					ClientID: "fixture-app", ClientSecret: shopifyFixtureSecret,
-				}}
-			}))
-			ctx := t.Context()
-			owner := env.SiteActor(t, fixtures.CappedOwnerEmail)
-			workspace := testhelper.EID[siteapi.EntityID](fixtures.CappedID)
-			account := connectShopifyImport(t, owner, workspace, provider, shopifyFixtureShop, siteapi.OptEntityID{})
-			// test writes: activate the topic these two streams reconcile and configure each reader.
-			_, err := owner.SiteConnectionsPutTopicSubscription(ctx, &siteapi.SiteTopicSubscriptionChange{
-				Active: true, Parameters: siteapi.ConnectionSettings{},
-			}, siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: workspace, ConnectionID: account.ID, TopicID: "orders"})
+			wanda := env.SiteActor(t, fixtures.TakingsOwnerWandaEmail)
+			params := siteapi.SiteAnalyticsRevenueParams{WorkspaceID: eid(fixtures.TakingsLinkedID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)}
+
+			revenue, err := wanda.SiteAnalyticsRevenue(t.Context(), params)
+
 			require.NoError(t, err)
-			for _, stream := range []string{"orders", "other-orders"} {
-				run := streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: stream}
-				// test writes: the stream declares a required parameter for its custom sync mode.
-				_, err = owner.SiteStreamImportsUpdate(ctx, &siteapi.SetStreamImportInput{
-					SyncMode: "window", Parameters: siteapi.ImportStreamParameters{},
-				}, siteapi.SiteStreamImportsUpdateParams(run))
-				testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-				// test writes: finish the empty historical run with the configuration used to reconcile.
-				saveStreamImport(t, owner, run, &siteapi.SetStreamImportInput{
-					SyncMode: "window", Parameters: siteapi.ImportStreamParameters{"region": "west"},
-				})
-				saved := runStreamImport(t, env, owner, run)
-				assert.Equal(t, siteapi.StreamImportStateComplete, saved.State)
-				assert.Equal(t, "window", saved.SyncMode)
-				assert.Equal(t, siteapi.ImportStreamParameters{"region": "west"}, saved.Parameters)
-			}
-			clock.Advance(4 * time.Minute)
-			query := siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)
-			initial := revenueOf(t, owner, workspace, query)
-			for _, want := range []int64{4, 4} {
-				env.ReconcileStreams(t, jobs.OrderEventArgs{})
-				revenue := revenueOf(t, owner, workspace, query)
-				// weak assert: the first reconciliation reads both pages of both streams, the next nothing new.
-				require.EqualValues(t, want, revenue.Current.Orders-initial.Current.Orders)
-				// weak assert: the recovered orders count once each.
-				assert.Equal(t, "36.00", moneyBetween(initial.Current.Total, revenue.Current.Total))
-			}
-			runs := syncRuns(t, owner, streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "orders"})
-			assert.Equal(t, []ran{
-				reconciliationRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Processed: 2, Skipped: 2}),
-				importRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{}),
-			}, ranOf(runs), "the two pages of the window are one run")
-			assert.Equal(t, siteapi.NewOptSyncRunSkippedRecord(siteapi.SyncRunSkippedRecord{
-				ID: "orders-second-without-currency", Reason: siteapi.SyncRunSkipReasonDataInvalid,
-			}), runs[0].LastSkipped)
+			assert.Equal(t, siteapi.MoneyAmount("36.00"), revenue.Current.Total)
+			assert.Equal(t, int32(4), revenue.Current.Orders)
 		})
 	}
+}
+
+// The two pages of the window are one run. Each has an order without a currency, which the app refuses.
+func TestTheReconciliationOfALinkedStreamIsOneRun(t *testing.T) {
+	env, clock := linkedStore(t, "embedded")
+	reconcileAfterAnHour(t, env, clock)
+	wanda := env.SiteActor(t, fixtures.TakingsOwnerWandaEmail)
+	params := siteapi.SiteStreamImportsListSyncRunsParams{WorkspaceID: eid(fixtures.TakingsLinkedID), ConnectionID: eid(fixtures.ConnectionTakingsLinkedID), StreamID: "orders"}
+
+	runs, err := wanda.SiteStreamImportsListSyncRuns(t.Context(), params)
+
+	require.NoError(t, err)
+	require.Equal(t, []ran{
+		reconciliationRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Processed: 2, Skipped: 2}),
+	}, ranOf(runs.Items))
+	assert.Equal(t, siteapi.NewOptSyncRunSkippedRecord(siteapi.SyncRunSkippedRecord{
+		ID: "orders-second-without-currency", Reason: siteapi.SyncRunSkipReasonDataInvalid,
+	}), runs.Items[0].LastSkipped)
+}
+
+// The sync mode of the linked streams reads one region, which its import has to name.
+func TestAnImportIsRefusedWithoutAParameterItsSyncModeRequires(t *testing.T) {
+	env, _ := linkedStore(t, "embedded")
+	before := env.DB.Scoped(fixtures.TakingsLinkedID).ConnectionImportStream().Query().Where(connectionimportstream.StreamID("orders")).OnlyX(t.Context())
+	wanda := env.SiteActor(t, fixtures.TakingsOwnerWandaEmail)
+	params := siteapi.SiteStreamImportsUpdateParams{WorkspaceID: eid(fixtures.TakingsLinkedID), ConnectionID: eid(fixtures.ConnectionTakingsLinkedID), StreamID: "orders"}
+	form := &siteapi.SetStreamImportInput{SyncMode: "window", Parameters: siteapi.ImportStreamParameters{}}
+
+	_, err := wanda.SiteStreamImportsUpdate(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	after := env.Unscoped.ConnectionImportStream.GetX(t.Context(), before.ID)
+	assert.Equal(t, before.Settings, after.Settings)
+	assert.Equal(t, before.Revision, after.Revision)
+}
+
+// The settings that a stream's sync mode asks for are the ones it answers with.
+func TestAnImportKeepsTheParametersOfItsSyncMode(t *testing.T) {
+	env, _ := linkedStore(t, "embedded")
+	wanda := env.SiteActor(t, fixtures.TakingsOwnerWandaEmail)
+	params := siteapi.SiteStreamImportsUpdateParams{WorkspaceID: eid(fixtures.TakingsLinkedID), ConnectionID: eid(fixtures.ConnectionTakingsLinkedID), StreamID: "orders"}
+	form := &siteapi.SetStreamImportInput{SyncMode: "window", Parameters: siteapi.ImportStreamParameters{"region": "east"}}
+
+	saved, err := wanda.SiteStreamImportsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, "window", saved.SyncMode)
+	assert.Equal(t, siteapi.ImportStreamParameters{"region": "east"}, saved.Parameters)
+	stored, err := env.Unscoped.ConnectionImportStream.Query().
+		Where(connectionimportstream.ConnectionID(fixtures.ConnectionTakingsLinkedID), connectionimportstream.StreamID("orders")).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, map[string]string{"region": "east"}, stored.Settings.Parameters)
 }
 
 func reconciliationExecutor(t *testing.T, adapter reconciliationStore, mode string) testhelper.Option {

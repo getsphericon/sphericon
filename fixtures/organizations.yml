@@ -850,3 +850,92 @@
   name: 'Slate Group'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4100000
+  revision: 1
+  name: Takings Group
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Signet's.
+- id: 3800000
+  revision: 1
+  name: 'Signet Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Courier.
+- id: 3900100
+  revision: 1
+  name: 'Courier Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Papermill.
+- id: 3901100
+  revision: 1
+  name: 'Papermill Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Joinder.
+- id: 3902100
+  revision: 1
+  name: 'Joinder Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JoinQuiet.
+- id: 3902200
+  revision: 1
+  name: 'JoinQuiet Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JoinAdminOpened.
+- id: 3902300
+  revision: 1
+  name: 'JoinAdminOpened Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JoinLostOpener.
+- id: 3902400
+  revision: 1
+  name: 'JoinLostOpener Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# JoinOff.
+- id: 3902500
+  revision: 1
+  name: 'JoinOff Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Press.
+- id: 3904100
+  revision: 1
+  name: 'Press Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Pressroom.
+- id: 3904200
+  revision: 1
+  name: 'Pressroom Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Pressroute.
+- id: 3904300
+  revision: 1
+  name: 'Pressroute Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Pressheld.
+- id: 3904700
+  revision: 1
+  name: 'Pressheld Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Throng.
+- id: 3905100
+  revision: 1
+  name: 'Throng Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Olive.
+- id: 3904500
+  revision: 1
+  name: 'Olive Group'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

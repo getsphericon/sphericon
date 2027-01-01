@@ -84,3 +84,21 @@
   workspace_id: 1040001
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 1}}'
+# Papermill.
+- id: 3901100 # fixture: SendingDomainEnvelopePapermillPaper
+  sending_domain_id: 3901100
+  integration_id: 3901100
+  state: custom
+  mail_from_domain: old.news.papermill.test
+  mail_from_status: success
+  mail_from_on_mx_failure: reject
+  record_host: old.news.papermill.test
+  mx_exchanger: mx.old.example
+  mx_preference: 5
+  recommended_txt: v=spf1 include:_spf.old.example -all
+  mail_from_mx_status: found
+  mail_from_spf_status: missing
+  checked_at: '2026-01-01 00:00:00'
+  workspace_id: 3901100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -71,3 +71,49 @@
   last_attempt_at: '{{now}}'
   created_at: '{{now}}'
   updated_at: '{{now}}'
+# The three mails of the hour SignetSpentSteve's address has had, of each kind of mail (sign-in tests).
+- id: 3800000
+  email: steve@signet.test
+  kind: email_change
+  failures: 3
+  last_attempt_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 3800001
+  email: steve@signet.test
+  kind: password_reset
+  failures: 3
+  last_attempt_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+- id: 3800002
+  email: steve@signet.test
+  kind: sign_up
+  failures: 3
+  last_attempt_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+# Two failed sign-ins of SignetSpentSteve, just now: the delay of an Instance that takes two is running.
+- id: 3800003 # fixture: SignetSteveLoginAttempt
+  email: steve@signet.test
+  kind: login
+  failures: 2
+  last_attempt_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+# An address with no account that was just mailed once: another mail waits out its minute.
+- id: 3800004 # fixture: SignetWaitingAttempt
+  email: waiting@signet.test
+  kind: sign_up
+  failures: 1
+  last_attempt_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+# Penny's address has had its three verification mails of the hour, and no reset mail.
+- id: 3800005
+  email: penny@signet.test
+  kind: sign_up
+  failures: 3
+  last_attempt_at: '{{now}}'
+  created_at: '{{now}}'
+  updated_at: '{{now}}'

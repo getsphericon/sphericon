@@ -29,3 +29,114 @@
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 0}}'
   updated_at: '{{daysAgo 0}}'
+# The sign-in tests' (site signin_pending_test.go): each waits for the Sign-up items.
+- id: 3800000 # fixture: PendingSignupInvitedIvy
+  provider: google
+  subject: google-subject-of-ivy
+  email: ivy@gmail.com
+  name: Ivy
+  mailbox_proven: true
+  invitation_id: 3800005
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+# The address of an Unverified User, whom the answers take over.
+- id: 3800001 # fixture: PendingSignupOfUlla
+  provider: google
+  subject: google-subject-of-ulla
+  email: ulla@unverified.test
+  name: Ulla at Google
+  mailbox_proven: true
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+# The address of a User who has verified it since.
+- id: 3800002 # fixture: PendingSignupOfSia
+  provider: google
+  subject: google-subject-of-sia
+  email: sia@signet.test
+  name: Sia at Google
+  mailbox_proven: true
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+# An address on the Join domain handed-over.test, whose Workspace, Globex, admits by it.
+- id: 3800003 # fixture: PendingSignupJoiner
+  provider: google
+  subject: google-subject-of-joiner
+  email: joiner@handed-over.test
+  name: Joiner
+  mailbox_proven: true
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+# GitHub sign-ins that wait for the link mailed to the address (site signin_confirmation_test.go).
+- id: 3800004 # fixture: SigninConfirmationOfSia
+  provider: github
+  subject: '3800004'
+  email: sia@signet.test
+  name: Not Sia
+  mailbox_proven: false
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+- id: 3800005 # fixture: SigninConfirmationOfSteve
+  provider: github
+  subject: '3800005'
+  email: steve@signet.test
+  name: Steve
+  mailbox_proven: false
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+- id: 3800006 # fixture: SigninConfirmationJoiner
+  provider: github
+  subject: '3800006'
+  email: newjoiner@handed-over.test
+  name: New Joiner
+  mailbox_proven: false
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+# acme.com is Acme's verified Join domain, and Acme's Domain join is off.
+- id: 3800007 # fixture: SigninConfirmationNotAdmitted
+  provider: github
+  subject: '3800007'
+  email: casey@acme.com
+  name: Casey
+  mailbox_proven: false
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+# Begun from Acme's Join link by the member Acme deactivated.
+- id: 3800008 # fixture: SigninConfirmationOfDana
+  provider: github
+  subject: '3800008'
+  email: dana-deactivated@acme.com
+  name: Dana
+  mailbox_proven: false
+  join_link_id: 986001
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+# Invited to Signet with an address on the Join domain of Globex.
+- id: 3800009 # fixture: PendingSignupInvitedJoiner
+  provider: google
+  subject: google-subject-of-invitee
+  email: invitee@handed-over.test
+  name: Invitee
+  mailbox_proven: true
+  invitation_id: 3800006
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+# At a disposable address, which a Sign-in provider proved (site sign_up_address_test.go).
+- id: 3800010 # fixture: PendingSignupDisposable
+  provider: google
+  subject: google-subject-of-dot
+  email: dot@mailinator.com
+  name: Dot
+  mailbox_proven: true
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'

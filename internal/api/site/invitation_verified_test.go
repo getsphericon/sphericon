@@ -18,12 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
-func acceptInvitation(t *testing.T, c *siteapi.Client, token string, in *siteapi.SiteAcceptInvitationInput) error {
-	t.Helper()
-	// test writes: accepting the invitation is the operation under test: every caller asserts the membership, the account setup or the refusal it answers
-	return c.SitePublicInvitationsAccept(t.Context(), in, siteapi.SitePublicInvitationsAcceptParams{Token: token})
-}
-
 func isMemberOfAcme(t *testing.T, env *testhelper.TestEnv, email string) bool {
 	t.Helper()
 	u, err := env.DB.User.Query().Where(user.Email(emailaddress.Address(email))).Only(t.Context())
@@ -129,8 +123,8 @@ func TestSitePublicInvitationsAcceptOfANewAccountReadsNoSession(t *testing.T) {
 			err := tc.client.SitePublicInvitationsAccept(t.Context(), form, params)
 
 			require.NoError(t, err)
-			member := isMemberOfAcme(t, env, tc.email)
-			assert.True(t, member)
+			role := acmeRoleOf(t, env, tc.email)
+			assert.Equal(t, "member", role)
 		})
 	}
 }

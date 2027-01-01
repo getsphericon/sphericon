@@ -103,7 +103,9 @@ func TestSiteWarehouseFeedSumsTheSpendOfCampaignsAsTheReportDoes(t *testing.T) {
 	owner := d.env.SiteActor(t, fixtures.AdstockOwnerEmail)
 	d.startFeedOf(fixtures.AdstockOwnerEmail, fixtures.AdstockID)
 
-	reported := lo.FlatMap(campaignsOfJune(t, owner, siteapi.SiteAnalyticsCampaignsParams{}).Items, func(r siteapi.SiteCampaignRow, _ int) []string {
+	report, err := owner.SiteAnalyticsCampaigns(t.Context(), adstockCampaignsOfJune(t))
+	require.NoError(t, err)
+	reported := lo.FlatMap(report.Items, func(r siteapi.SiteCampaignRow, _ int) []string {
 		return lo.Map(r.Spend, func(a siteapi.SiteCampaignAmount, _ int) string {
 			campaign := lo.Ternary(r.CampaignID.Null, r.CampaignName.Value, r.CampaignID.Value)
 			return fmt.Sprintf("%s %t %s %s", campaign, !r.CampaignID.Null, decimal.RequireFromString(string(a.Amount)), a.Currency)

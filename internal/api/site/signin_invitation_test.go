@@ -9,11 +9,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/invitation"
 	"github.com/getsphericon/sphericon/ent/membership"
 	entuser "github.com/getsphericon/sphericon/ent/user"
-	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -59,125 +59,104 @@ func acmeRoleOf(t *testing.T, env *testhelper.TestEnv, email string) string {
 	return string(m.Role)
 }
 
-// pendingInvitationIDs are the ids of the Invitations of email that are not accepted yet.
-func pendingInvitationIDs(t *testing.T, env *testhelper.TestEnv, email string) []int64 {
-	t.Helper()
-	ids, err := env.Unscoped.Invitation.Query().Where(invitation.Email(emailaddress.Address(email)), invitation.AcceptedAtIsNil()).IDs(t.Context())
-	require.NoError(t, err)
-	return ids
+// signinFromInvitation is a flow begun on the page of the Invitation with token.
+func signinFromInvitation(token string) func(*signinprovider.Flow) {
+	return func(f *signinprovider.Flow) { f.Invitation = token }
 }
 
-func TestSigninAnInvitationIsAcceptedWithTheMatchingProviderEmailWithTheInvitedRole(t *testing.T) {
-	env, fake := signinEnv(t)
-	token := fixtures.InvitationAcmeNinaToken
-	b := env.NewRedirectBrowser(t)
+// oscarWithGoogle is the Google account with Oscar's address, not linked to him yet.
+var oscarWithGoogle = testhelper.SigninIdentity{Subject: "google-subject-of-oscar", Email: fixtures.OutsiderOscarEmail, EmailVerified: true, HostedDomain: "nowhere.test"}
 
-	resp := signInToAccept(t, fake, b, newcomer, token)
+// The Invitation waits with the pending sign-up, whose answers accept it
+// (TestSubmittingTheAnswersAcceptsTheInvitationTheSignInBeganFrom). The address matches in any case.
+func TestSigninAnInvitationOfANewPersonWaitsForTheItems(t *testing.T) {
+	for name, email := range map[string]string{"the invited address": newcomer.Email, "the same in another case": "Nina@Gmail.com"} {
+		t.Run(name, func(t *testing.T) {
+			env, fake := signinEnv(t)
+			who := newcomer
+			who.Email = email
+			params := signinReturn(t, env, fake, "google", who, signinFromInvitation(fixtures.InvitationAcmeNinaToken))
 
-	assert.Equal(t, "/", resp.Header.Get("Location"))
-	status := meStatus(t, b)
-	assert.Equal(t, http.StatusOK, status)
-	role := acmeRoleOf(t, env, newcomer.Email)
-	assert.Equal(t, "admin", role, "the Membership has the invited Role")
-	pending := pendingInvitationIDs(t, env, newcomer.Email)
-	assert.Empty(t, pending, "the Invitation is accepted")
-	u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(newcomer.Email))).Only(t.Context())
-	require.NoError(t, err)
-	joined, err := u.QueryMemberships().QueryWorkspace().Select(workspace.FieldName).Strings(t.Context())
-	require.NoError(t, err)
-	assert.Equal(t, []string{fixtures.AcmeName}, joined, "the invited Workspace, and none of their own")
-}
+			held, err := env.SiteAnonymous(t).SiteAuthSignInProviderCallback(t.Context(), params)
 
-func TestSigninAnInvitationMatchesTheAddressWhateverItsCase(t *testing.T) {
-	env, fake := signinEnv(t)
-	token := inviteAdminToAcme(t, env, "Nina@Gmail.com")
-
-	resp := signInToAccept(t, fake, env.NewRedirectBrowser(t), newcomer, token)
-
-	assert.Equal(t, "/", resp.Header.Get("Location"))
-	role := acmeRoleOf(t, env, newcomer.Email)
-	assert.Equal(t, "admin", role)
+			require.NoError(t, err)
+			landing := signinLandingOf(t, held.Location)
+			assert.Equal(t, signinPendingPage, landing.Path)
+			pending, err := signinLinks(env).PendingSignup(t.Context(), landing.Query.Get("token"))
+			require.NoError(t, err)
+			require.NotNil(t, pending.InvitationID)
+			assert.Equal(t, int64(fixtures.InvitationAcmeNinaID), *pending.InvitationID)
+			invited := signinPendingInvitations(t, env, newcomer.Email)
+			assert.Equal(t, []int64{fixtures.InvitationAcmeNinaID}, invited, "nothing is accepted before the answers")
+		})
+	}
 }
 
 func TestSigninAnInvitationOfAVerifiedUserIsAcceptedThroughTheirProvider(t *testing.T) {
 	env, fake := signinEnv(t)
-	token := fixtures.InvitationAcmeOscarToken
-	oscar := testhelper.SigninIdentity{Subject: "google-subject-of-oscar", Email: fixtures.OutsiderOscarEmail, EmailVerified: true, HostedDomain: "nowhere.test"}
-	b := env.NewRedirectBrowser(t)
+	params := signinReturn(t, env, fake, "google", oscarWithGoogle, signinFromInvitation(fixtures.InvitationAcmeOscarToken))
 
-	resp := signInToAccept(t, fake, b, oscar, token)
+	landed, err := env.SiteAnonymous(t).SiteAuthSignInProviderCallback(t.Context(), params)
 
-	assert.Equal(t, "/", resp.Header.Get("Location"))
-	status := meStatus(t, b)
-	assert.Equal(t, http.StatusOK, status)
-	role := acmeRoleOf(t, env, fixtures.OutsiderOscarEmail)
-	assert.Equal(t, "admin", role)
-}
-
-func TestSigninAnInvitationForAnotherAddressIsRefusedAndCreatesNothing(t *testing.T) {
-	env, fake := signinEnv(t)
-	token := fixtures.InvitationAcmeElsewhereToken
-	b := env.NewRedirectBrowser(t)
-
-	resp := signInToAccept(t, fake, b, newcomer, token)
-
-	require.Equal(t, http.StatusFound, resp.StatusCode)
-	u, err := url.Parse(resp.Header.Get("Location"))
 	require.NoError(t, err)
-	assert.Equal(t, pagelinks.InvitationsToken(token).String(), u.Path, "the person lands back on the Invitation")
-	assert.Equal(t, string(signinreason.InvitationEmailMismatch), u.Query().Get("error"))
-	status := meStatus(t, b)
-	assert.NotEqual(t, http.StatusOK, status, "no session")
-	newcomers := userIDsWithEmail(t, env, newcomer.Email)
-	assert.Empty(t, newcomers, "no User is created")
-	invitees := userIDsWithEmail(t, env, fixtures.InvitationAcmeElsewhereEmail)
-	assert.Empty(t, invitees)
-	pending := pendingInvitationIDs(t, env, fixtures.InvitationAcmeElsewhereEmail)
-	assert.Equal(t, []int64{fixtures.InvitationAcmeElsewhereID}, pending, "the Invitation stays pending")
+	assert.Equal(t, "/", landed.Location)
+	session := signinSessionOf(t, env, landed.SetCookie.Value)
+	assert.Equal(t, int64(fixtures.OutsiderOscarID), session.UserID)
+	assert.Equal(t, sessions.MethodProvider, session.Method)
+	roles := signinRolesIn(t, env, fixtures.OutsiderOscarID, fixtures.AcmeID)
+	assert.Equal(t, []string{"admin"}, roles)
+	invited := signinPendingInvitations(t, env, fixtures.OutsiderOscarEmail)
+	assert.Empty(t, invited)
 }
 
-func TestSigninAnInvitationIsRefusedForALinkedIdentityOfAnotherAccount(t *testing.T) {
-	env, fake := signinEnv(t)
-	token := fixtures.InvitationAcmeOscarToken
-	mary := testhelper.SigninIdentity{Subject: fixtures.MaryGoogleIdentitySubject, Email: fixtures.OutsiderOscarEmail, EmailVerified: true, HostedDomain: "nowhere.test"}
-	b := env.NewRedirectBrowser(t)
+// The person lands back on the Invitation, which stays pending: no session, User or Membership.
+func TestSigninAnInvitationIsRefusedToWhoeverItIsNotFor(t *testing.T) {
+	unproven := newcomer
+	unproven.EmailVerified = false
+	samsForOscar := testhelper.SigninIdentity{Subject: fixtures.SamGoogleIdentitySubject, Email: fixtures.OutsiderOscarEmail, EmailVerified: true, HostedDomain: "nowhere.test"}
+	marysForOscar := samsForOscar
+	marysForOscar.Subject = fixtures.MaryGoogleIdentitySubject
+	for name, signin := range map[string]struct {
+		who            testhelper.SigninIdentity
+		token, invited string
+		reason         signinreason.Reason
+		pending        []int64
+	}{
+		"another address": {
+			newcomer, fixtures.InvitationAcmeElsewhereToken, fixtures.InvitationAcmeElsewhereEmail,
+			signinreason.InvitationEmailMismatch, []int64{fixtures.InvitationAcmeElsewhereID},
+		},
+		"the Linked identity of another account": {
+			marysForOscar, fixtures.InvitationAcmeOscarToken, fixtures.OutsiderOscarEmail,
+			signinreason.InvitationEmailMismatch, []int64{fixtures.InvitationAcmeOscarID},
+		},
+		"another account, before its Second factor is asked": {
+			samsForOscar, fixtures.InvitationAcmeOscarToken, fixtures.OutsiderOscarEmail,
+			signinreason.InvitationEmailMismatch, []int64{fixtures.InvitationAcmeOscarID},
+		},
+		"the address, not proven": {
+			unproven, fixtures.InvitationAcmeNinaToken, newcomer.Email,
+			signinreason.EmailUnverified, []int64{fixtures.InvitationAcmeNinaID},
+		},
+		"no such Invitation": {newcomer, "not-a-token", "nobody@example.com", signinreason.InvitationInvalid, nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env, fake := signinEnv(t)
+			params := signinReturn(t, env, fake, "google", signin.who, signinFromInvitation(signin.token))
 
-	resp := signInToAccept(t, fake, b, mary, token)
+			refused, err := env.SiteAnonymous(t).SiteAuthSignInProviderCallback(t.Context(), params)
 
-	require.Equal(t, http.StatusFound, resp.StatusCode)
-	assert.Contains(t, resp.Header.Get("Location"), "error="+string(signinreason.InvitationEmailMismatch))
-	status := meStatus(t, b)
-	assert.NotEqual(t, http.StatusOK, status, "Mary's account is not Oscar's")
-	joined, err := env.Unscoped.Membership.Query().Where(membership.UserID(fixtures.OutsiderOscarID), membership.WorkspaceID(fixtures.AcmeID)).Exist(t.Context())
-	require.NoError(t, err)
-	assert.False(t, joined, "Oscar did not join Acme")
-	pending := pendingInvitationIDs(t, env, fixtures.OutsiderOscarEmail)
-	assert.Equal(t, []int64{fixtures.InvitationAcmeOscarID}, pending)
-}
-
-func TestSigninAnUnprovenEmailCannotAcceptAnInvitation(t *testing.T) {
-	env, fake := signinEnv(t)
-	token := fixtures.InvitationAcmeNinaToken
-	unverified := newcomer
-	unverified.EmailVerified = false
-
-	resp := signInToAccept(t, fake, env.NewRedirectBrowser(t), unverified, token)
-
-	assert.Contains(t, resp.Header.Get("Location"), "error=email_unverified")
-	newcomers := userIDsWithEmail(t, env, newcomer.Email)
-	assert.Empty(t, newcomers)
-	pending := pendingInvitationIDs(t, env, newcomer.Email)
-	assert.Equal(t, []int64{fixtures.InvitationAcmeNinaID}, pending)
-}
-
-func TestSigninAnInvitationThatIsNotPendingIsRefusedAndCreatesNothing(t *testing.T) {
-	env, fake := signinEnv(t)
-	b := env.NewRedirectBrowser(t)
-
-	resp := signInToAccept(t, fake, b, newcomer, "not-a-token")
-
-	require.Equal(t, http.StatusFound, resp.StatusCode)
-	assert.Contains(t, resp.Header.Get("Location"), "error=invitation_invalid")
-	newcomers := userIDsWithEmail(t, env, newcomer.Email)
-	assert.Empty(t, newcomers)
+			require.NoError(t, err)
+			landing := signinLandingOf(t, refused.Location)
+			assert.Equal(t, signinRefusedOn(pagelinks.InvitationsToken(signin.token).String(), signin.reason), landing)
+			assertSigninNoSession(t, refused.SetCookie)
+			pending := signinPendingInvitations(t, env, signin.invited)
+			assert.Equal(t, signin.pending, pending)
+			made, err := env.DB.User.Query().Where(entuser.EmailIn(emailaddress.Address(newcomer.Email), fixtures.InvitationAcmeElsewhereEmail)).IDs(t.Context())
+			require.NoError(t, err)
+			assert.Empty(t, made)
+			joined := signinRolesIn(t, env, fixtures.OutsiderOscarID, fixtures.AcmeID)
+			assert.Empty(t, joined)
+		})
+	}
 }

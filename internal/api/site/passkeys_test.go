@@ -1,23 +1,33 @@
 package site_test
 
 import (
+	"context"
+	"encoding/base64"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
+	"github.com/descope/virtualwebauthn"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/passkey"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/identity/passkeys"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 const (
-	passkeysPath          = "/ui/me/passkeys"
 	passkeyBeginPath      = "/ui/me/passkey-challenge"
 	passkeyFinishPath     = "/ui/me/passkeys"
 	passkeyCeremonyCookie = "PASSKEY"
@@ -73,79 +83,143 @@ func finishBody(t *testing.T, password, name string, credential []byte) string {
 	return string(raw)
 }
 
-type passkeyItem struct {
-	ID         string  `json:"id"`
-	Name       string  `json:"name"`
-	LastUsedAt *string `json:"lastUsedAt"`
+// passkeyModule begins the ceremonies a test finishes: a begun ceremony is stored nowhere, it travels in
+// the ceremony cookie.
+func passkeyModule(env *testhelper.TestEnv) *passkeys.Module {
+	return testhelper.Module[*passkeys.Module](env)
 }
 
-type passkeyList struct {
-	Items              []passkeyItem `json:"items"`
-	Available          bool          `json:"available"`
-	PasswordSet        bool          `json:"passwordSet"`
-	IdentityProofFresh bool          `json:"identityProofFresh"`
-}
-
-func listPasskeys(t *testing.T, env *testhelper.TestEnv, session string) passkeyList {
+// passkeyRegistration is a registration the User has begun.
+func passkeyRegistration(t *testing.T, env *testhelper.TestEnv, userID int64) passkeys.Begun {
 	t.Helper()
-	rec := passkeyCall(t, env, http.MethodGet, passkeysPath, session, "", "")
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	var list passkeyList
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &list))
-	return list
+	begun, err := passkeyModule(env).BeginRegistration(t.Context(), env.User(t, userID))
+	require.NoError(t, err)
+	return begun
 }
 
-func names(items []passkeyItem) []string {
-	out := make([]string, len(items))
-	for i, it := range items {
-		out[i] = it.Name
+// passkeyLogin is a begun usernameless Passkey login.
+func passkeyLogin(t *testing.T, env *testhelper.TestEnv) passkeys.Begun {
+	t.Helper()
+	begun, err := passkeyModule(env).BeginLogin()
+	require.NoError(t, err)
+	return begun
+}
+
+// passkeyCheck is a Passkey check the User has begun.
+func passkeyCheck(t *testing.T, env *testhelper.TestEnv, userID int64) passkeys.Begun {
+	t.Helper()
+	begun, err := passkeyModule(env).BeginCheck(t.Context(), env.User(t, userID))
+	require.NoError(t, err)
+	return begun
+}
+
+// passkeyCredential reads the authenticator's response into the contract's type.
+func passkeyCredential[T siteapi.SitePasskeyAssertion | siteapi.SitePasskeyRegistrationResponse](t *testing.T, response []byte) T {
+	t.Helper()
+	var credential T
+	require.NoError(t, json.Unmarshal(response, &credential))
+	return credential
+}
+
+// stevePasskey answers the request options with the Passkey of SignetSpentSteve, whose key pair is Pat's.
+func stevePasskey(t *testing.T, env *testhelper.TestEnv, options []byte) []byte {
+	t.Helper()
+	app, err := url.Parse(env.AppURL)
+	require.NoError(t, err)
+	key, err := base64.StdEncoding.DecodeString(fixtures.PasskeyPatLaptopPrivateKey)
+	require.NoError(t, err)
+	id, err := base64.RawURLEncoding.DecodeString(fixtures.SignetSteveKeyCredentialID)
+	require.NoError(t, err)
+	credential := virtualwebauthn.NewCredentialWithImportedKey(virtualwebauthn.KeyTypeEC2, key)
+	credential.ID, credential.Counter = id, 1
+	parsed, err := virtualwebauthn.ParseAssertionOptions(string(options))
+	require.NoError(t, err)
+	return []byte(virtualwebauthn.CreateAssertionResponse(
+		virtualwebauthn.RelyingParty{ID: app.Hostname(), Name: users.Issuer, Origin: app.Scheme + "://" + app.Host},
+		virtualwebauthn.NewAuthenticatorWithOptions(virtualwebauthn.AuthenticatorOptions{UserHandle: passkeys.UserHandle(fixtures.SignetSpentSteveID)}),
+		credential, *parsed))
+}
+
+// passkeyNames are the names of the Passkeys stored for the User, in the order they were added.
+func passkeyNames(t *testing.T, env *testhelper.TestEnv, userID int64) []string {
+	t.Helper()
+	stored, err := env.Unscoped.Passkey.Query().Where(passkey.UserID(userID)).Order(passkey.ByID()).Select(passkey.FieldName).Strings(t.Context())
+	require.NoError(t, err)
+	return stored
+}
+
+// withProviderLogin is a session that began with a provider login at at.
+func withProviderLogin(at time.Time) func(*apiauth.SessionClaims) {
+	return func(c *apiauth.SessionClaims) { c.ProviderLogin = jwt.NewNumericDate(at) }
+}
+
+// withPasskeyCheck is a session that held a Passkey check at at.
+func withPasskeyCheck(at time.Time) func(*apiauth.SessionClaims) {
+	return func(c *apiauth.SessionClaims) { c.PasskeyCheck = jwt.NewNumericDate(at) }
+}
+
+// onAnIPAddress is an Instance served on an IP address, where a browser has no Passkeys.
+func onAnIPAddress() testhelper.Option {
+	return testhelper.WithConfig(func(c *config.Config) { c.AppURL = "http://127.0.0.1:3300" })
+}
+
+func TestPasskeysListTheOnesTheUserHolds(t *testing.T) {
+	env := testhelper.Setup(t)
+	pat := env.SiteActor(t, fixtures.PasskeyPatEmail)
+
+	list, err := pat.SitePasskeysList(t.Context())
+
+	require.NoError(t, err)
+	for i := range list.Items {
+		list.Items[i].CreatedAt = signinUTC(list.Items[i].CreatedAt)
 	}
-	return out
+	assert.Equal(t, &siteapi.SitePasskeyList{
+		Items: []siteapi.SitePasskey{{
+			ID: eid(fixtures.PasskeyPatLaptopID), Name: fixtures.PasskeyPatLaptopName,
+			CreatedAt: siteapi.Timestamp(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
+		}},
+		Available: true, PasswordSet: true,
+	}, list)
 }
 
-func patSession(t *testing.T, env *testhelper.TestEnv) string {
-	t.Helper()
-	return env.SiteToken(t, fixtures.PasskeyPatEmail, nil)
+func TestPasskeysListSaysWhetherTheSessionHoldsAFreshProof(t *testing.T) {
+	env := signinEnvAt(t, signinStep)
+	for name, session := range map[string]struct {
+		claims func(*apiauth.SessionClaims)
+		fresh  bool
+	}{
+		"none":                      {nil, false},
+		"a Passkey check just now":  {withPasskeyCheck(signinStep), true},
+		"a Passkey check long past": {withPasskeyCheck(signinStep.Add(-time.Hour)), false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			token := env.SiteToken(t, fixtures.PasskeyOnlyPegEmail, session.claims)
+
+			list, err := env.SiteWithToken(t, token).SitePasskeysList(t.Context())
+
+			require.NoError(t, err)
+			assert.False(t, list.PasswordSet)
+			assert.Equal(t, session.fresh, list.IdentityProofFresh)
+		})
+	}
 }
 
-func TestAUserListsThePasskeysTheyHold(t *testing.T) {
+func TestPasskeyRegistrationWithThePasswordStoresItAndMailsTheOwner(t *testing.T) {
 	env := testhelper.Setup(t)
+	begun := passkeyRegistration(t, env, fixtures.PasskeyPatID)
+	params := siteapi.SitePasskeysCreateParams{PASSKEY: siteapi.NewOptString(begun.Ceremony)}
+	form := fakePasskeyForm(gofakeit.New(1), fixtures.PasskeyPatPassword)
+	form.Name = "Pat's phone"
+	form.Credential = passkeyCredential[siteapi.SitePasskeyRegistrationResponse](t, env.NewAuthenticator(t).Attest(begun.Options))
 
-	list := listPasskeys(t, env, patSession(t, env))
+	registered, err := env.SiteActor(t, fixtures.PasskeyPatEmail).SitePasskeysCreate(t.Context(), form, params)
 
-	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName}, names(list.Items))
-	assert.True(t, list.PasswordSet)
-	assert.True(t, list.Available)
-}
-
-func TestAUserWithAPasswordRegistersAPasskeyAndSeesItListed(t *testing.T) {
-	env := testhelper.Setup(t)
-	session := patSession(t, env)
-	other := patSession(t, env)
-	authenticator := env.NewAuthenticator(t)
-	options, ceremony := begin(t, env, session)
-	credential := authenticator.Attest(options)
-
-	rec := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, ceremony,
-		finishBody(t, fixtures.PasskeyPatPassword, "Pat's phone", credential))
-
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	list := listPasskeys(t, env, session)
-	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName, "Pat's phone"}, names(list.Items))
-	otherStatus := workspacesStatus(t, env, other)
-	assert.Equal(t, http.StatusOK, otherStatus, "another session goes on")
-}
-
-func TestRegisteringAPasskeyMailsTheOwner(t *testing.T) {
-	env := testhelper.Setup(t)
-	session := patSession(t, env)
-	options, ceremony := begin(t, env, session)
-	credential := env.NewAuthenticator(t).Attest(options)
-
-	rec := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, ceremony,
-		finishBody(t, fixtures.PasskeyPatPassword, "Pat's phone", credential))
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.Name("Pat's phone"), registered.Name)
+	held := passkeyNames(t, env, fixtures.PasskeyPatID)
+	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName, "Pat's phone"}, held)
+	pat := env.User(t, fixtures.PasskeyPatID)
+	assert.Equal(t, int64(0), pat.SessionEpoch, "another session goes on")
 	sent := env.SystemMail.Messages()
 	recipients := testhelper.MailRecipients(sent)
 	require.Equal(t, []string{fixtures.PasskeyPatEmail}, recipients)
@@ -153,168 +227,207 @@ func TestRegisteringAPasskeyMailsTheOwner(t *testing.T) {
 	assert.Contains(t, sent[0].Text, "Pat's phone")
 }
 
-// descriptor is a credential the browser options name, as WebAuthn writes it.
-type descriptor struct {
-	Type       string   `json:"type"`
-	ID         string   `json:"id"`
-	Transports []string `json:"transports"`
-}
+// A User with no password proves themselves with a fresh provider login or a fresh Passkey check.
+func TestPasskeyRegistrationWithoutAPasswordTakesAFreshProof(t *testing.T) {
+	for name, person := range map[string]struct {
+		email  string
+		userID int64
+		proof  func(time.Time) func(*apiauth.SessionClaims)
+		held   []string
+	}{
+		"a provider login": {fixtures.ProviderOnlyPiaEmail, fixtures.ProviderOnlyPiaID, withProviderLogin, []string{"New key"}},
+		"a Passkey check":  {fixtures.PasskeyOnlyPegEmail, fixtures.PasskeyOnlyPegID, withPasskeyCheck, []string{fixtures.PasskeyPegKeyName, "New key"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := signinEnvAt(t, signinStep)
+			begun := passkeyRegistration(t, env, person.userID)
+			params := siteapi.SitePasskeysCreateParams{PASSKEY: siteapi.NewOptString(begun.Ceremony)}
+			form := fakePasskeyForm(gofakeit.New(1), "")
+			form.Name = "New key"
+			form.Credential = passkeyCredential[siteapi.SitePasskeyRegistrationResponse](t, env.NewAuthenticator(t).Attest(begun.Options))
+			token := env.SiteToken(t, person.email, person.proof(signinStep))
 
-func TestTheCreationOptionsAskForADiscoverableCredentialAndUserVerification(t *testing.T) {
-	env := testhelper.Setup(t)
+			_, err := env.SiteWithToken(t, token).SitePasskeysCreate(t.Context(), form, params)
 
-	options, _ := begin(t, env, patSession(t, env))
-
-	var parsed struct {
-		AuthenticatorSelection struct {
-			ResidentKey      string `json:"residentKey"`
-			UserVerification string `json:"userVerification"`
-		} `json:"authenticatorSelection"`
-		ExcludeCredentials []descriptor `json:"excludeCredentials"`
+			require.NoError(t, err)
+			held := passkeyNames(t, env, person.userID)
+			assert.Equal(t, person.held, held)
+		})
 	}
-	require.NoError(t, json.Unmarshal(options, &parsed))
-	assert.Equal(t, "required", parsed.AuthenticatorSelection.ResidentKey)
-	assert.Equal(t, "required", parsed.AuthenticatorSelection.UserVerification)
-	assert.Equal(t, []descriptor{{Type: "public-key", ID: fixtures.PasskeyPatLaptopCredentialID, Transports: []string{"internal", "hybrid"}}},
-		parsed.ExcludeCredentials, "the Passkey the User holds is excluded, with the transports it was registered over")
 }
 
-func TestRegistrationIsRefusedWhenTheAuthenticatorCannotVerifyTheUser(t *testing.T) {
+// A provider login proves identity for five minutes.
+func TestPasskeyRegistrationIsRefusedOnAnExpiredProviderLogin(t *testing.T) {
+	env := signinEnvAt(t, signinStep)
+	begun := passkeyRegistration(t, env, fixtures.ProviderOnlyPiaID)
+	params := siteapi.SitePasskeysCreateParams{PASSKEY: siteapi.NewOptString(begun.Ceremony)}
+	form := fakePasskeyForm(gofakeit.New(1), "")
+	form.Credential = passkeyCredential[siteapi.SitePasskeyRegistrationResponse](t, env.NewAuthenticator(t).Attest(begun.Options))
+	token := env.SiteToken(t, fixtures.ProviderOnlyPiaEmail, withProviderLogin(signinStep.Add(-6*time.Minute)))
+
+	_, err := env.SiteWithToken(t, token).SitePasskeysCreate(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	assert.Contains(t, testhelper.SiteMessage(refused), "sign in again with your provider")
+	held := passkeyNames(t, env, fixtures.ProviderOnlyPiaID)
+	assert.Empty(t, held)
+}
+
+func TestPasskeyRegistrationAsksForADiscoverableCredentialAndUserVerification(t *testing.T) {
 	env := testhelper.Setup(t)
-	session := patSession(t, env)
-	options, ceremony := begin(t, env, session)
-	credential := env.NewAuthenticator(t, testhelper.WithoutUserVerification()).Attest(options)
+	pat := env.SiteActor(t, fixtures.PasskeyPatEmail)
 
-	rec := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, ceremony,
-		finishBody(t, fixtures.PasskeyPatPassword, "A key without a PIN", credential))
+	begun, err := pat.SitePasskeysChallengeCreate(t.Context())
 
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
-	listed := listPasskeys(t, env, session)
-	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName}, names(listed.Items))
+	require.NoError(t, err)
+	selection := begun.Response.Options.AuthenticatorSelection.Value
+	assert.Equal(t, siteapi.SitePasskeyAuthenticatorSelectionResidentKeyRequired, selection.ResidentKey.Value)
+	assert.Equal(t, siteapi.SitePasskeyAuthenticatorSelectionUserVerificationRequired, selection.UserVerification.Value)
+	assert.Equal(t, []siteapi.SitePasskeyDescriptor{{
+		Type: siteapi.SitePasskeyDescriptorTypePublicKey, ID: fixtures.PasskeyPatLaptopCredentialID,
+		Transports: []siteapi.SitePasskeyDescriptorTransportsItem{
+			siteapi.SitePasskeyDescriptorTransportsItemInternal, siteapi.SitePasskeyDescriptorTransportsItemHybrid,
+		},
+	}}, begun.Response.Options.ExcludeCredentials, "the Passkey the User holds is excluded, with the transports it was registered over")
+	cookie := signinCookieOf(t, begun.SetCookie)
+	assert.Equal(t, passkeyCeremonyCookie, cookie.Name)
 }
 
-func TestAReplayedFinishIsRefused(t *testing.T) {
+// Only the Passkeys a User holds now are excluded, so a removed one may be registered again.
+func TestPasskeyRegistrationExcludesNothingForAUserWhoHoldsNone(t *testing.T) {
 	env := testhelper.Setup(t)
-	session := patSession(t, env)
-	options, ceremony := begin(t, env, session)
-	credential := env.NewAuthenticator(t).Attest(options)
-	body := finishBody(t, fixtures.PasskeyPatPassword, "Pat's phone", credential)
-	first := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, ceremony, body)
-	require.Equal(t, http.StatusOK, first.Code, first.Body.String())
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	replay := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, ceremony, body)
+	begun, err := john.SitePasskeysChallengeCreate(t.Context())
 
-	assert.Equal(t, http.StatusBadRequest, replay.Code)
-	listed := listPasskeys(t, env, session)
-	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName, "Pat's phone"}, names(listed.Items))
+	require.NoError(t, err)
+	assert.Empty(t, begun.Response.Options.ExcludeCredentials)
 }
 
-func TestAnotherUserCannotSeeOrFinishAPasskeyCeremonyOfTheFirst(t *testing.T) {
+func TestPasskeyRegistrationRefusals(t *testing.T) {
 	env := testhelper.Setup(t)
-	pat := patSession(t, env)
-	john := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	options, ceremony := begin(t, env, pat)
-	credential := env.NewAuthenticator(t).Attest(options)
+	for name, refusal := range map[string]struct {
+		edit   func(*siteapi.SitePasskeyRegistrationInput, *siteapi.SitePasskeysCreateParams)
+		device []testhelper.AuthenticatorOption
+		status int
+		fields siteapi.SiteErrorFields
+	}{
+		"without the verification of the User": {
+			func(*siteapi.SitePasskeyRegistrationInput, *siteapi.SitePasskeysCreateParams) {},
+			[]testhelper.AuthenticatorOption{testhelper.WithoutUserVerification()}, http.StatusBadRequest, siteapi.SiteErrorFields{},
+		},
+		"without the ceremony cookie": {
+			func(_ *siteapi.SitePasskeyRegistrationInput, params *siteapi.SitePasskeysCreateParams) {
+				params.PASSKEY = siteapi.OptString{}
+			},
+			nil, http.StatusBadRequest, siteapi.SiteErrorFields{},
+		},
+		"with a wrong password": {
+			func(form *siteapi.SitePasskeyRegistrationInput, _ *siteapi.SitePasskeysCreateParams) {
+				form.CurrentPassword = siteapi.NewOptString("not the password")
+			},
+			nil, http.StatusForbidden, siteapi.SiteErrorFields{},
+		},
+		"with a blank name": {
+			func(form *siteapi.SitePasskeyRegistrationInput, _ *siteapi.SitePasskeysCreateParams) {
+				form.Name = "  "
+			},
+			nil, http.StatusBadRequest, siteapi.SiteErrorFields{"name": "name must not be empty"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			begun := passkeyRegistration(t, env, fixtures.PasskeyPatID)
+			params := siteapi.SitePasskeysCreateParams{PASSKEY: siteapi.NewOptString(begun.Ceremony)}
+			form := fakePasskeyForm(gofakeit.New(1), fixtures.PasskeyPatPassword)
+			form.Credential = passkeyCredential[siteapi.SitePasskeyRegistrationResponse](t, env.NewAuthenticator(t, refusal.device...).Attest(begun.Options))
+			refusal.edit(form, &params)
 
-	rec := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, john, ceremony,
-		finishBody(t, fixtures.OwnerJohnPassword, "John's phone", credential))
+			_, err := env.SiteActor(t, fixtures.PasskeyPatEmail).SitePasskeysCreate(t.Context(), form, params)
 
-	assert.Equal(t, http.StatusBadRequest, rec.Code, "the ceremony belongs to Pat")
-	johns := listPasskeys(t, env, john)
-	assert.Empty(t, johns.Items, "John sees none of Pat's Passkeys")
-	pats := listPasskeys(t, env, pat)
-	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName}, names(pats.Items))
+			refused := testhelper.SiteRefusal(t, err, refusal.status)
+			assert.Equal(t, refusal.fields, refused.Fields)
+			held := passkeyNames(t, env, fixtures.PasskeyPatID)
+			assert.Equal(t, []string{fixtures.PasskeyPatLaptopName}, held)
+			assert.Empty(t, env.SystemMail.Messages())
+		})
+	}
 }
 
-func TestAWrongPasswordRegistersNothing(t *testing.T) {
+func TestPasskeyRegistrationBegunByOneUserIsNotFinishedByAnother(t *testing.T) {
 	env := testhelper.Setup(t)
-	session := patSession(t, env)
-	options, ceremony := begin(t, env, session)
-	credential := env.NewAuthenticator(t).Attest(options)
+	begun := passkeyRegistration(t, env, fixtures.PasskeyPatID)
+	params := siteapi.SitePasskeysCreateParams{PASSKEY: siteapi.NewOptString(begun.Ceremony)}
+	form := fakePasskeyForm(gofakeit.New(1), fixtures.OwnerJohnPassword)
+	form.Credential = passkeyCredential[siteapi.SitePasskeyRegistrationResponse](t, env.NewAuthenticator(t).Attest(begun.Options))
 
-	rec := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, ceremony,
-		finishBody(t, "not the password", "Pat's phone", credential))
+	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SitePasskeysCreate(t.Context(), form, params)
 
-	assert.Equal(t, http.StatusForbidden, rec.Code)
-	listed := listPasskeys(t, env, session)
-	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName}, names(listed.Items))
-	assert.Empty(t, env.SystemMail.Messages())
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	johns := passkeyNames(t, env, fixtures.OwnerJohnID)
+	assert.Empty(t, johns)
+	pats := passkeyNames(t, env, fixtures.PasskeyPatID)
+	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName}, pats)
 }
 
-func TestFinishWithoutACeremonyCookieIsRefused(t *testing.T) {
+func TestPasskeyRegistrationIsNotReplayed(t *testing.T) {
 	env := testhelper.Setup(t)
-	session := patSession(t, env)
-	options, _ := begin(t, env, session)
-	credential := env.NewAuthenticator(t).Attest(options)
+	begun := passkeyRegistration(t, env, fixtures.PasskeyPatID)
+	response := env.NewAuthenticator(t).Attest(begun.Options)
+	// test writes: the first use of the ceremony is part of the rule under test, that a ceremony finishes once; its random challenge is in no fixture row
+	_, err := passkeyModule(env).FinishRegistration(t.Context(), env.User(t, fixtures.PasskeyPatID), passkeys.Registration{
+		Proof: users.IdentityProof{Password: fixtures.PasskeyPatPassword}, Ceremony: begun.Ceremony, Response: response, Name: "Pat's phone",
+	})
+	require.NoError(t, err)
+	params := siteapi.SitePasskeysCreateParams{PASSKEY: siteapi.NewOptString(begun.Ceremony)}
+	form := fakePasskeyForm(gofakeit.New(1), fixtures.PasskeyPatPassword)
+	form.Credential = passkeyCredential[siteapi.SitePasskeyRegistrationResponse](t, response)
 
-	rec := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, "",
-		finishBody(t, fixtures.PasskeyPatPassword, "Pat's phone", credential))
+	_, err = env.SiteActor(t, fixtures.PasskeyPatEmail).SitePasskeysCreate(t.Context(), form, params)
 
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	held := passkeyNames(t, env, fixtures.PasskeyPatID)
+	assert.Equal(t, []string{fixtures.PasskeyPatLaptopName, "Pat's phone"}, held)
 }
 
-func TestAPasskeyNeedsAName(t *testing.T) {
+func TestPasskeysNeedASession(t *testing.T) {
 	env := testhelper.Setup(t)
-	session := patSession(t, env)
-	options, ceremony := begin(t, env, session)
-	credential := env.NewAuthenticator(t).Attest(options)
+	for name, call := range map[string]func(context.Context, *siteapi.Client) error{
+		"to be listed": func(ctx context.Context, c *siteapi.Client) error {
+			_, err := c.SitePasskeysList(ctx)
+			return err
+		},
+		"to begin a registration": func(ctx context.Context, c *siteapi.Client) error {
+			_, err := c.SitePasskeysChallengeCreate(ctx)
+			return err
+		},
+		"to begin a check": func(ctx context.Context, c *siteapi.Client) error {
+			_, err := c.SitePasskeysCheckChallengeCreate(ctx)
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			err := call(t.Context(), env.SiteAnonymous(t))
 
-	rec := passkeyCall(t, env, http.MethodPost, passkeyFinishPath, session, ceremony,
-		finishBody(t, fixtures.PasskeyPatPassword, "  ", credential))
-
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
-	assert.Contains(t, rec.Body.String(), "name")
+			testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
+		})
+	}
 }
 
-func TestPasskeyCallsNeedASession(t *testing.T) {
-	env := testhelper.Setup(t)
+func TestPasskeysAreUnavailableOnAnInstanceServedOnAnIPAddress(t *testing.T) {
+	env := testhelper.Setup(t, onAnIPAddress())
+	pat := env.SiteActor(t, fixtures.PasskeyPatEmail)
 
-	list := passkeyCall(t, env, http.MethodGet, passkeysPath, "", "", "")
-	begun := passkeyCall(t, env, http.MethodPost, passkeyBeginPath, "", "", "")
+	list, err := pat.SitePasskeysList(t.Context())
 
-	assert.Equal(t, http.StatusUnauthorized, list.Code)
-	assert.Equal(t, http.StatusUnauthorized, begun.Code)
-}
-
-func TestAnInstanceServedOnAnIPAddressOffersNoPasskeys(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.AppURL = "http://127.0.0.1:3300" }))
-	session := patSession(t, env)
-
-	list := listPasskeys(t, env, session)
-	begun := passkeyCall(t, env, http.MethodPost, passkeyBeginPath, session, "", "")
-
+	require.NoError(t, err)
 	assert.False(t, list.Available)
-	assert.Equal(t, http.StatusNotFound, begun.Code)
 }
 
-func TestAUserWithNoPasswordRegistersAPasskeyAfterAFreshProviderLogin(t *testing.T) {
-	r := newReauthEnv(t)
-	session := r.signIn(t, newcomer)
-	options, ceremony := begin(t, r.env, session)
-	credential := r.env.NewAuthenticator(t).Attest(options)
+func TestPasskeyRegistrationDoesNotBeginOnAnInstanceServedOnAnIPAddress(t *testing.T) {
+	env := testhelper.Setup(t, onAnIPAddress())
+	pat := env.SiteActor(t, fixtures.PasskeyPatEmail)
 
-	rec := passkeyCall(t, r.env, http.MethodPost, passkeyFinishPath, session, ceremony,
-		finishBody(t, "", "Nina's laptop", credential))
+	_, err := pat.SitePasskeysChallengeCreate(t.Context())
 
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	list := listPasskeys(t, r.env, session)
-	assert.Equal(t, []string{"Nina's laptop"}, names(list.Items))
-	assert.False(t, list.PasswordSet)
+	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
-
-func TestAnExpiredProviderLoginDoesNotProveAPasskeyRegistration(t *testing.T) {
-	r := newReauthEnv(t)
-	session := r.signIn(t, newcomer)
-	options, ceremony := begin(t, r.env, session)
-	credential := r.env.NewAuthenticator(t).Attest(options)
-	r.clock.Advance(providerProofWindowPassed)
-
-	rec := passkeyCall(t, r.env, http.MethodPost, passkeyFinishPath, session, ceremony,
-		finishBody(t, "", "Nina's laptop", credential))
-
-	assert.Equal(t, http.StatusForbidden, rec.Code)
-	assert.Contains(t, rec.Body.String(), "sign in again with your provider")
-}
-
-// providerProofWindowPassed is longer than the five minutes a provider login proves identity.
-const providerProofWindowPassed = 6 * time.Minute

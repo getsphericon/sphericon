@@ -185,10 +185,10 @@ func TestADeletedItemLeavesTheFormAndTheListButKeepsItsVersionsAndAnswers(t *tes
 	listed := versions(t, c, testhelper.EID[staffapi.EntityID](fixtures.ServiceTermsID))
 	assert.Equal(t, []int32{fixtures.ServiceTermsCurrentNumber, fixtures.ServiceTermsStaleNumber}, numbers(listed))
 	answers, err := h.env.DB.ConsentRecord.Query().
-		Where(consentrecord.HasVersionWith(signupitemversion.ItemID(fixtures.ServiceTermsID))).
+		Where(consentrecord.UserID(fixtures.MemberMaryID), consentrecord.HasVersionWith(signupitemversion.ItemID(fixtures.ServiceTermsID))).
 		IDs(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, []int64{fixtures.MaryTermsAcceptedID}, answers, "the Users' answers to it stay, so consent stays provable")
+	assert.Equal(t, []int64{fixtures.MaryTermsAcceptedID}, answers, "Mary's answer to it stays, so consent stays provable")
 }
 
 func TestDeletingADeletedItemKeepsTheMomentItWasDeleted(t *testing.T) {

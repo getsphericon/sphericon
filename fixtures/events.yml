@@ -10116,3 +10116,18 @@
   workspace_id: 3700450
   occurred_at: '{{daysAgo 5}}'
   created_at: '{{daysAgo 5}}'
+# Takings Ad Week: both buyers came by the ad on 5 June.
+- id: 4100000
+  contact_id: 4100000
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"1001","utm_campaign":"Spring sale"}'
+  workspace_id: 4100000
+  occurred_at: '2026-06-05 15:00:00'
+  created_at: '2026-06-05 15:00:00'
+- id: 4100001
+  contact_id: 4100001
+  action: visit.started
+  properties: '{"url":"https://shop.test/","utm_source":"google","utm_medium":"cpc","utm_id":"1001","utm_campaign":"Spring sale"}'
+  workspace_id: 4100000
+  occurred_at: '2026-06-05 15:00:00'
+  created_at: '2026-06-05 15:00:00'

@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -20,19 +21,17 @@ import (
 // The report of campaigns (ADR 0427) of Adstock over June and March 2026: fixtures/ad_spend.yml, events.yml,
 // contact_sources.yml and orders.yml say what happened.
 
-// campaignsOfJune reads the report of Adstock as its Owner.
-func campaignsOfJune(t *testing.T, c *siteapi.Client, page siteapi.SiteAnalyticsCampaignsParams) *siteapi.SiteCampaignReport {
+// adstockCampaigns are the params of Adstock's report over the days from and to.
+func adstockCampaigns(t *testing.T, from, to string) siteapi.SiteAnalyticsCampaignsParams {
 	t.Helper()
-	page.From, page.To = siteapi.NewOptDate(spendDay(t, "2026-06-01")), siteapi.NewOptDate(spendDay(t, "2026-06-30"))
-	return adstockCampaigns(t, c, page)
+	return siteapi.SiteAnalyticsCampaignsParams{
+		WorkspaceID: eid(fixtures.AdstockID), From: siteapi.NewOptDate(spendDay(t, from)), To: siteapi.NewOptDate(spendDay(t, to)),
+	}
 }
 
-func adstockCampaigns(t *testing.T, c *siteapi.Client, page siteapi.SiteAnalyticsCampaignsParams) *siteapi.SiteCampaignReport {
+func adstockCampaignsOfJune(t *testing.T) siteapi.SiteAnalyticsCampaignsParams {
 	t.Helper()
-	page.WorkspaceID = idStr(fixtures.AdstockID)
-	report, err := c.SiteAnalyticsCampaigns(t.Context(), page)
-	require.NoError(t, err)
-	return report
+	return adstockCampaigns(t, "2026-06-01", "2026-06-30")
 }
 
 func campaignSpend(amounts []siteapi.SiteCampaignAmount) string {
@@ -67,9 +66,12 @@ func campaignLines(report *siteapi.SiteCampaignReport) []string {
 // from the spend of May.
 func TestTheReportOfCampaignsPutsSpendBesideTheOrdersOfTheLastSourceBeforeThem(t *testing.T) {
 	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.AdstockOwnerEmail)
+	params := adstockCampaignsOfJune(t)
 
-	report := campaignsOfJune(t, env.SiteActor(t, fixtures.AdstockOwnerEmail), siteapi.SiteAnalyticsCampaignsParams{})
+	report, err := owner.SiteAnalyticsCampaigns(t.Context(), params)
 
+	require.NoError(t, err)
 	assert.Equal(t, []string{
 		"visits_without_campaign - - |  | 2 1 1 30.00 | - -",
 		"orders_without_source - - |  | 0 1 2 27.00 | - -",
@@ -93,14 +95,18 @@ func TestTheReportOfCampaignsPutsSpendBesideTheOrdersOfTheLastSourceBeforeThem(t
 // The Order in euros is in no figure, and each of the others in one row.
 func TestTheTotalOfTheReportOfCampaignsCountsEachOrderOnce(t *testing.T) {
 	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.AdstockOwnerEmail)
+	params := adstockCampaignsOfJune(t)
+	params.PageSize = siteapi.NewOptInt32(2)
 
-	report := campaignsOfJune(t, env.SiteActor(t, fixtures.AdstockOwnerEmail), siteapi.SiteAnalyticsCampaignsParams{PageSize: siteapi.NewOptInt32(2)})
+	report, err := owner.SiteAnalyticsCampaigns(t.Context(), params)
 
+	require.NoError(t, err)
 	kinds := lo.Map(report.Items, func(r siteapi.SiteCampaignRow, _ int) siteapi.SiteCampaignRowKind { return r.Kind })
 	assert.Equal(t, []siteapi.SiteCampaignRowKind{siteapi.SiteCampaignRowKindVisitsWithoutCampaign, siteapi.SiteCampaignRowKindOrdersWithoutSource}, kinds,
 		"the total below is of every page, not of these rows")
-	assert.EqualValues(t, 12, report.TotalItems)
-	assert.EqualValues(t, 6, report.TotalPages)
+	assert.Equal(t, int32(12), report.TotalItems)
+	assert.Equal(t, int32(6), report.TotalPages)
 	assert.True(t, report.AllVisitsRead)
 	total := report.Total
 	assert.Equal(t, "20.00 EUR + 495.00 USD", campaignSpend(total.Spend))
@@ -111,29 +117,43 @@ func TestTheTotalOfTheReportOfCampaignsCountsEachOrderOnce(t *testing.T) {
 }
 
 func TestTheReportOfCampaignsIsReadByPages(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.AdstockOwnerEmail)
+	for name, tc := range map[string]struct {
+		page int32
+		rows []string
+	}{
+		"the last page": {3, []string{
+			"campaign - Brand |  | 1 1 1 25.00 | - - shared",
+			"campaign 3001 Lookbook |  | 0 0 0 0.00 | - -",
+			"campaign 1007 May push |  | 0 0 0 0.00 | - -",
+			"campaign 1002 Too late |  | 0 0 0 0.00 | - -",
+		}},
+		"past the last page": {4, []string{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			owner := env.SiteActor(t, fixtures.AdstockOwnerEmail)
+			params := adstockCampaignsOfJune(t)
+			params.Page, params.PageSize = siteapi.NewOptInt32(tc.page), siteapi.NewOptInt32(4)
 
-	last := campaignsOfJune(t, c, siteapi.SiteAnalyticsCampaignsParams{Page: siteapi.NewOptInt32(3), PageSize: siteapi.NewOptInt32(4)})
-	past := campaignsOfJune(t, c, siteapi.SiteAnalyticsCampaignsParams{Page: siteapi.NewOptInt32(4), PageSize: siteapi.NewOptInt32(4)})
+			report, err := owner.SiteAnalyticsCampaigns(t.Context(), params)
 
-	assert.Equal(t, []string{
-		"campaign - Brand |  | 1 1 1 25.00 | - - shared",
-		"campaign 3001 Lookbook |  | 0 0 0 0.00 | - -",
-		"campaign 1007 May push |  | 0 0 0 0.00 | - -",
-		"campaign 1002 Too late |  | 0 0 0 0.00 | - -",
-	}, campaignLines(last))
-	assert.Empty(t, past.Items)
-	assert.EqualValues(t, 12, past.TotalItems)
+			require.NoError(t, err)
+			assert.Equal(t, tc.rows, campaignLines(report))
+			assert.Equal(t, int32(12), report.TotalItems)
+		})
+	}
 }
 
 // A file and the API both hold spend of "Spring sale" on the 2nd and the 3rd, the API by its name alone.
 func TestTheReportOfCampaignsNamesTheDaysSeveralOriginsHoldSpendOf(t *testing.T) {
 	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.AdstockOwnerEmail)
+	params := adstockCampaignsOfJune(t)
 
-	report := campaignsOfJune(t, env.SiteActor(t, fixtures.AdstockOwnerEmail), siteapi.SiteAnalyticsCampaignsParams{})
+	report, err := owner.SiteAnalyticsCampaigns(t.Context(), params)
 
-	assert.EqualValues(t, 1, report.OverlappingCampaigns)
+	require.NoError(t, err)
+	assert.Equal(t, int32(1), report.OverlappingCampaigns)
 	overlaps := lo.FilterMap(report.Items, func(r siteapi.SiteCampaignRow, _ int) (string, bool) {
 		overlap, ok := r.Overlap.Get()
 		return fmt.Sprint(r.CampaignID.Value, overlap.Origins, overlap.Days), ok
@@ -141,44 +161,61 @@ func TestTheReportOfCampaignsNamesTheDaysSeveralOriginsHoldSpendOf(t *testing.T)
 	assert.Equal(t, []string{"1001[api file] [{2026-06-02 2026-06-03}]"}, overlaps)
 }
 
-// Reader 6 bought 26 days after the ad and reader 8 twenty after, with only direct visits between: within the 30 days of a Workspace that has set no
-// window, and not within 7. The Orders are of long before the change.
-func TestAChangeOfTheAdWindowChangesTheWholePast(t *testing.T) {
+// Reader 6 bought 26 days after the ad and reader 8 twenty after, with only direct visits between: Adstock has set no
+// Ad window, so 30 days hold and both Orders are of their campaigns
+// (TestTheReportOfCampaignsPutsSpendBesideTheOrdersOfTheLastSourceBeforeThem).
+func TestAWorkspaceWithoutAnAdWindowIsReadByThirtyDays(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.AdstockOwnerEmail)
-	before := campaignsOfJune(t, c, siteapi.SiteAnalyticsCampaignsParams{})
-	require.EqualValues(t, 30, before.AdWindowDays)
+	owner := env.SiteActor(t, fixtures.AdstockOwnerEmail)
+	params := adstockCampaignsOfJune(t)
 
-	// test writes: the change of the window is the operation under test
-	settings, err := c.SiteWorkspacesUpdateRevenueSettings(t.Context(), &siteapi.SiteUpdateRevenueSettingsInput{AdWindowDays: siteapi.NewOptAdWindowDays(7)},
-		siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: idStr(fixtures.AdstockID)})
+	report, err := owner.SiteAnalyticsCampaigns(t.Context(), params)
+
 	require.NoError(t, err)
-	assert.EqualValues(t, 7, settings.AdWindowDays)
-
-	after := campaignsOfJune(t, c, siteapi.SiteAnalyticsCampaignsParams{})
-	assert.EqualValues(t, 7, after.AdWindowDays)
-	assert.Equal(t, []string{
-		"orders_without_source - - |  | 0 3 4 132.00 | - -",
-		"campaign 1001 Spring sale | 400.00 USD | 2 1 2 130.00 | 400.00 0.325",
-	}, campaignLines(after)[1:3])
-	assert.Equal(t, before.Total, after.Total, "the Orders are the same, in other rows")
+	assert.Equal(t, siteapi.AdWindowDays(30), report.AdWindowDays)
 }
 
-func TestAnAdWindowOutsideItsBoundsIsRefused(t *testing.T) {
+// The report is read by the window the Workspace has now, whatever it was when the Orders came: of the two buyers who came by
+// one ad on 5 June, the one of 10 June is within its 7 days and the one of 15 June is not.
+func TestTheAdWindowSetsApartTheOrdersThatCameTooLongAfterTheAd(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.AdstockOwnerEmail)
-	for _, days := range []siteapi.AdWindowDays{0, 91} {
-		_, err := c.SiteWorkspacesUpdateRevenueSettings(t.Context(), &siteapi.SiteUpdateRevenueSettingsInput{AdWindowDays: siteapi.NewOptAdWindowDays(days)},
-			siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: idStr(fixtures.AdstockID)})
-		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.Contains(t, refused.Fields, "adWindowDays", "%d days", days)
-	}
+	wanda := env.SiteActor(t, fixtures.TakingsOwnerWandaEmail)
+	params := adstockCampaignsOfJune(t)
+	params.WorkspaceID = eid(fixtures.TakingsAdWeekID)
+
+	report, err := wanda.SiteAnalyticsCampaigns(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.AdWindowDays(7), report.AdWindowDays)
+	assert.Equal(t, []string{
+		"orders_without_source - - |  | 0 1 1 40.00 | - -",
+		"campaign 1001 Spring sale | 100.00 USD | 2 1 1 60.00 | 100.00 0.6",
+	}, campaignLines(report))
+	assert.Equal(t, siteapi.MoneyAmount("100.00"), report.Total.Revenue)
+}
+
+func TestTheOwnerSetsTheAdWindow(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.AdstockOwnerEmail)
+	params := siteapi.SiteWorkspacesUpdateRevenueSettingsParams{WorkspaceID: eid(fixtures.AdstockID)}
+	form := fakeRevenueSettingsForm(gofakeit.New(1))
+	form.AdWindowDays = siteapi.NewOptAdWindowDays(7)
+
+	settings, err := owner.SiteWorkspacesUpdateRevenueSettings(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.AdWindowDays(7), settings.AdWindowDays)
+	stored, err := env.DB.Workspace.Get(t.Context(), fixtures.AdstockID)
+	require.NoError(t, err)
+	assert.Equal(t, new(7), stored.AdWindowDays)
 }
 
 func TestTheReportOfCampaignsOfAnotherWorkspaceIsNotRead(t *testing.T) {
 	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := adstockCampaignsOfJune(t)
 
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsCampaigns(t.Context(), siteapi.SiteAnalyticsCampaignsParams{WorkspaceID: idStr(fixtures.AdstockID)})
+	_, err := john.SiteAnalyticsCampaigns(t.Context(), params)
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -186,10 +223,11 @@ func TestTheReportOfCampaignsOfAnotherWorkspaceIsNotRead(t *testing.T) {
 // Acme has spend of its own, and none of its rows is Adstock's.
 func TestTheReportOfCampaignsIsOfOneWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := adstockCampaignsOfJune(t)
+	params.WorkspaceID = eid(fixtures.AcmeID)
 
-	report, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAnalyticsCampaigns(t.Context(), siteapi.SiteAnalyticsCampaignsParams{
-		WorkspaceID: idStr(fixtures.AcmeID), From: siteapi.NewOptDate(spendDay(t, "2026-06-01")), To: siteapi.NewOptDate(spendDay(t, "2026-06-30")),
-	})
+	report, err := john.SiteAnalyticsCampaigns(t.Context(), params)
 
 	require.NoError(t, err)
 	assert.Empty(t, report.Items)
@@ -204,11 +242,12 @@ func TestTheReportOfCampaignsIsOfOneWorkspace(t *testing.T) {
 // The platform of reader 16 filled neither "{campaignid}" nor "{{campaign.name}}", so that visit names no campaign.
 func TestTheReportOfCampaignsFindsTheSourceOfAnOrderByEveryWayAPersonCame(t *testing.T) {
 	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.AdstockOwnerEmail)
+	params := adstockCampaigns(t, "2026-03-01", "2026-03-31")
 
-	report := adstockCampaigns(t, env.SiteActor(t, fixtures.AdstockOwnerEmail), siteapi.SiteAnalyticsCampaignsParams{
-		From: siteapi.NewOptDate(spendDay(t, "2026-03-01")), To: siteapi.NewOptDate(spendDay(t, "2026-03-31")),
-	})
+	report, err := owner.SiteAnalyticsCampaigns(t.Context(), params)
 
+	require.NoError(t, err)
 	assert.Equal(t, []string{
 		"visits_without_campaign - - |  | 0 2 2 110.00 | - -",
 		"campaign 5002 Winter | 10.00 USD | 0 0 0 0.00 | - - shared",
@@ -233,16 +272,21 @@ func TestTheReportOfCampaignsSaysThatVisitsNameTooManyCampaigns(t *testing.T) {
 	for _, numbers := range lo.Chunk(lo.Range(10_000), 2_500) {
 		builders := make([]*ent.EventScopedCreate, len(numbers))
 		for i, n := range numbers {
-			// test writes: more campaigns than fixtures can hold
+			// test writes: a state no row can hold, 10,000 campaigns that only this report reads
 			builders[i] = events.Create().SetAction("visit.started").SetOccurredAt(spendDay(t, "2026-06-01").Add(12 * time.Hour)).
 				SetProperties(map[string]any{"url": "https://shop.test/", "utm_campaign": fmt.Sprintf("Made up %d", n)})
 		}
-		// test writes: more campaigns than fixtures can hold
+		// test writes: a state no row can hold, 10,000 campaigns that only this report reads
 		require.NoError(t, events.CreateBulk(builders...).Exec(t.Context()))
 	}
 
-	report := campaignsOfJune(t, env.SiteActor(t, fixtures.AdstockOwnerEmail), siteapi.SiteAnalyticsCampaignsParams{PageSize: siteapi.NewOptInt32(20)})
+	owner := env.SiteActor(t, fixtures.AdstockOwnerEmail)
+	params := adstockCampaignsOfJune(t)
+	params.PageSize = siteapi.NewOptInt32(20)
 
+	report, err := owner.SiteAnalyticsCampaigns(t.Context(), params)
+
+	require.NoError(t, err)
 	assert.False(t, report.AllVisitsRead)
 	assert.Equal(t, []string{"campaign 1003 Dead links | 40.00 USD | 0 0 0 0.00 | - 0"}, lo.Filter(campaignLines(report), func(line string, _ int) bool {
 		return strings.Contains(line, "Dead links")

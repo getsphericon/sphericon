@@ -1873,3 +1873,99 @@
   workspace_id: 3600600
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3901100 # fixture: SendingDomainPapermill
+  domain: news.papermill.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  workspace_id: 3901100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900100 # fixture: SendingDomainCourier
+  domain: mail.courier.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904100 # fixture: SendingDomainPress
+  domain: mail.press.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3904100
+  default_reply_to: 'help@mail.press.test'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904200 # fixture: SendingDomainPressroom
+  domain: mail.pressroom.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3904200
+  default_reply_to: 'help@mail.pressroom.test'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904300 # fixture: SendingDomainPressroute
+  domain: mail.pressroute.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3904300
+  default_reply_to: 'help@mail.pressroute.test'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904700 # fixture: SendingDomainPressheld
+  domain: mail.pressheld.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3904700
+  default_reply_to: 'help@mail.pressheld.test'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905100 # fixture: SendingDomainThrong
+  domain: mail.throng.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900102 # fixture: SendingDomainCourierUnchecked
+  domain: mail.initech.test
+  dkim_selector: 'sphericon'
+  dkim_private_key_encrypted: *sealedDKIMKey
+  dkim_public_key: *publicDKIMKey
+  last_checked_at: '2026-01-01 00:00:00'
+  verified_at: '2026-01-01 00:00:00'
+  dmarc_checked_at: '2026-01-01 00:00:00'
+  dmarc_found_at: '2026-01-01 00:00:00'
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

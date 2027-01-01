@@ -7,14 +7,15 @@ import (
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
+	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -49,247 +50,246 @@ func submitPending(t *testing.T, b *testhelper.RedirectBrowser, token string, an
 	return b.PostJSON(t, applink.At(signinPendingAPI, "accept").String(), string(body))
 }
 
-func declinePending(t *testing.T, b *testhelper.RedirectBrowser, token string) testhelper.Reply {
+// signinPendingReference is the signed reference the screen of the pending sign-up carries.
+func signinPendingReference(t *testing.T, env *testhelper.TestEnv, id int64) string {
 	t.Helper()
-	body, err := json.Marshal(siteapi.SiteSigninPendingDeclineInput{Token: token})
+	pending, err := env.DB.PendingSignup.Get(t.Context(), id)
 	require.NoError(t, err)
-	return b.PostJSON(t, applink.At(signinPendingAPI, "decline").String(), string(body))
-}
-
-func readPending(t *testing.T, b *testhelper.RedirectBrowser, token string) testhelper.Reply {
-	t.Helper()
-	return b.Get(t, applink.At(signinPendingAPI).With(url.Values{"reference": {token}}).String())
-}
-
-// providerScreenAnswers is the User's current answers, each as its key, decision and source.
-func providerScreenAnswers(t *testing.T, env *testhelper.TestEnv, email string) []string {
-	t.Helper()
-	records, err := testhelper.Module[*consentrecords.Module](env).Current(t.Context(), userByEmail(t, env, email).ID)
+	reference, err := signinLinks(env).PendingSignupReference(pending)
 	require.NoError(t, err)
-	return lo.Map(records, func(r consentrecords.Record, _ int) string {
-		return r.Key + ": " + string(r.Decision) + " (" + string(r.Source) + ")"
-	})
+	return reference
 }
 
-func TestSigninWithSignupItemsHoldsANewPersonPendingAndCreatesNoUser(t *testing.T) {
-	env, fake := signinEnv(t)
-	b := env.NewRedirectBrowser(t)
-
-	resp := signInHolding(t, fake, b, newcomer, "")
-
-	token := pendingToken(t, resp)
-	status := meStatus(t, b)
-	assert.Equal(t, http.StatusUnauthorized, status, "no session exists before the answers")
-	exists := userExists(t, env, newcomer.Email)
-	assert.False(t, exists)
-	read := readPending(t, b, token)
-	require.Equal(t, http.StatusOK, read.StatusCode, read.Body)
-	assert.JSONEq(t, `{"provider":"Google","email":"nina@gmail.com","name":"Nina"}`, read.Body)
+// screenAnswers are the answers of the provider's screen with the optional consent unticked, as recorded.
+var screenAnswers = []string{
+	fixtures.ServiceTermsKey + ": accepted (" + string(consentdecision.ProviderScreen) + ")",
+	fixtures.OperatorNewsKey + ": declined (" + string(consentdecision.ProviderScreen) + ")",
+	fixtures.DataNoticeKey + ": shown (" + string(consentdecision.ProviderScreen) + ")",
 }
 
-func TestSigninHeldPendingKeepsWhereTheFlowBegan(t *testing.T) {
-	env, fake := signinEnv(t)
-
-	resp := signInHolding(t, fake, env.NewRedirectBrowser(t), newcomer, "/w/next")
-
-	u, err := url.Parse(resp.Header.Get("Location"))
-	require.NoError(t, err)
-	assert.Equal(t, "/w/next", u.Query().Get("redirect"))
-}
-
-func TestSubmittingTheAnswersSignsThePersonInWithTheirUserIdentityAndWorkspace(t *testing.T) {
-	env, fake := signinEnv(t)
-	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInHolding(t, fake, b, newcomer, ""))
-
-	resp := submitPending(t, b, token, termsTicked, newsUnticked)
-
-	require.Equal(t, http.StatusNoContent, resp.StatusCode, resp.Body)
-	status := meStatus(t, b)
-	assert.Equal(t, http.StatusOK, status, "the answers start the session")
-	nina := userByEmail(t, env, newcomer.Email)
-	assert.NotNil(t, nina.EmailVerifiedAt)
-	assert.Equal(t, "Nina", nina.Name)
-	workspaces, err := nina.QueryMemberships().QueryWorkspace().Select(workspace.FieldName).Strings(t.Context())
-	require.NoError(t, err)
-	assert.Empty(t, workspaces, "no Workspace before the Organization is named")
-	answers := providerScreenAnswers(t, env, newcomer.Email)
-	assert.Equal(t, []string{
-		fixtures.ServiceTermsKey + ": accepted (" + string(consentdecision.ProviderScreen) + ")",
-		fixtures.OperatorNewsKey + ": declined (" + string(consentdecision.ProviderScreen) + ")",
-		fixtures.DataNoticeKey + ": shown (" + string(consentdecision.ProviderScreen) + ")",
-	}, answers)
-	again := env.NewRedirectBrowser(t)
-	next := signInHolding(t, fake, again, newcomer, "")
-	assert.Equal(t, "/", next.Header.Get("Location"), "the Linked identity signs in next time, without the items")
-}
-
-func TestAPendingSignupIsSubmittedOnce(t *testing.T) {
-	env, fake := signinEnv(t)
-	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInHolding(t, fake, b, newcomer, ""))
-	submitPending(t, b, token, termsTicked)
-
-	resp := submitPending(t, env.NewRedirectBrowser(t), token, termsTicked)
-
-	assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
-}
-
-func TestASubmitWithoutTheRequiredAcceptanceIsRefusedAndCanBeCorrected(t *testing.T) {
-	env, fake := signinEnv(t)
-	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInHolding(t, fake, b, newcomer, ""))
-
-	refused := submitPending(t, b, token, newsUnticked, termsUnticked)
-
-	require.Equal(t, http.StatusBadRequest, refused.StatusCode, refused.Body)
-	var problem siteapi.SiteError
-	require.NoError(t, json.Unmarshal([]byte(refused.Body), &problem))
-	assert.Equal(t, "tick this box to sign up", problem.Fields["signupItems[1].accepted"])
-	exists := userExists(t, env, newcomer.Email)
-	assert.False(t, exists)
-	status := meStatus(t, b)
-	assert.Equal(t, http.StatusUnauthorized, status)
-
-	corrected := submitPending(t, b, token, termsTicked, newsUnticked)
-
-	assert.Equal(t, http.StatusNoContent, corrected.StatusCode, corrected.Body)
-}
-
-func TestDecliningLeavesNoUserAndNoPendingSignup(t *testing.T) {
-	env, fake := signinEnv(t)
-	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInHolding(t, fake, b, newcomer, ""))
-
-	resp := declinePending(t, b, token)
-
-	require.Equal(t, http.StatusNoContent, resp.StatusCode, resp.Body)
-	exists := userExists(t, env, newcomer.Email)
-	assert.False(t, exists)
-	read := readPending(t, b, token)
-	assert.Equal(t, http.StatusBadRequest, read.StatusCode, "the pending sign-up is gone")
-	resubmitted := submitPending(t, b, token, termsTicked)
-	assert.Equal(t, http.StatusBadRequest, resubmitted.StatusCode)
-	declinedAgain := declinePending(t, b, token)
-	assert.Equal(t, http.StatusNoContent, declinedAgain.StatusCode, "declining again changes nothing")
-}
-
-func TestAnExpiredPendingSignupCanNoLongerBeSubmitted(t *testing.T) {
-	env, fake, clock := signinEnvOnClock(t)
-	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInHolding(t, fake, b, newcomer, ""))
-	clock.Advance(11 * time.Minute)
-
-	resp := submitPending(t, b, token, termsTicked)
-
-	assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
-	exists := userExists(t, env, newcomer.Email)
-	assert.False(t, exists)
-	read := readPending(t, b, token)
-	assert.Equal(t, http.StatusBadRequest, read.StatusCode)
-}
-
-func TestAForgedPendingReferenceIsRefused(t *testing.T) {
-	env, _ := signinEnv(t)
-	b := env.NewRedirectBrowser(t)
-
-	resp := submitPending(t, b, "not-a-reference", termsTicked)
-
-	assert.Equal(t, http.StatusBadRequest, resp.StatusCode)
-}
-
-func TestAKnownLinkedIdentitySignsInWithoutTheItems(t *testing.T) {
-	env, fake := signinEnv(t)
-	b := env.NewRedirectBrowser(t)
-	maryNow := testhelper.SigninIdentity{Subject: fixtures.MaryGoogleIdentitySubject, Email: "mary@elsewhere.test"}
-
-	resp := signInHolding(t, fake, b, maryNow, "")
-
-	assert.Equal(t, "/", resp.Header.Get("Location"))
-	status := meStatus(t, b)
-	assert.Equal(t, http.StatusOK, status)
-}
-
-func TestAnInvitationSignupWaitsForTheItemsAndAcceptsTheInvitationOnSubmit(t *testing.T) {
-	env, fake := signinEnv(t)
-	invite := fixtures.InvitationAcmeNinaToken
-	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInToAcceptHolding(t, fake, b, newcomer, invite))
-	pending := pendingInvitationIDs(t, env, newcomer.Email)
-	assert.Equal(t, []int64{fixtures.InvitationAcmeNinaID}, pending, "nothing is accepted before the answers")
-
-	resp := submitPending(t, b, token, termsTicked)
-
-	require.Equal(t, http.StatusNoContent, resp.StatusCode, resp.Body)
-	status := meStatus(t, b)
-	assert.Equal(t, http.StatusOK, status)
-	role := acmeRoleOf(t, env, newcomer.Email)
-	assert.Equal(t, "admin", role, "the Membership has the invited Role")
-	pending = pendingInvitationIDs(t, env, newcomer.Email)
-	assert.Empty(t, pending, "the Invitation is accepted")
-}
-
-// victimWithGoogle is the owner of the address VictimGmailSquatter signed up with and never
-// verified, signing in with Google. The squatter, an Unverified User with a pending password,
-// signed up before the Sign-up items the tests below put in effect.
+// victimWithGoogle is the owner of the address VictimGmailSquatter, an Unverified User with a pending
+// password, signed up with.
 var victimWithGoogle = testhelper.SigninIdentity{Subject: "google-subject-of-victim", Email: fixtures.VictimGmailSquatterEmail, EmailVerified: true, Name: "Victim"}
+
+func TestSigninHoldsANewPersonForTheItemsAndMakesNoUser(t *testing.T) {
+	fake := testhelper.NewFakeSignin(t)
+	env, at := signinEnvNow(t, testhelper.WithSignin(fake))
+	params := signinReturn(t, env, fake, "google", newcomer, func(f *signinprovider.Flow) { f.ReturnTo = "/w/next" })
+
+	held, err := env.SiteAnonymous(t).SiteAuthSignInProviderCallback(t.Context(), params)
+
+	require.NoError(t, err)
+	landing := signinLandingOf(t, held.Location)
+	assert.Equal(t, signinPendingPage, landing.Path)
+	assert.Equal(t, "/w/next", landing.Query.Get("redirect"))
+	assertSigninNoSession(t, held.SetCookie)
+	pending, err := signinLinks(env).PendingSignup(t.Context(), landing.Query.Get("token"))
+	require.NoError(t, err)
+	assert.Equal(t, newcomer.Subject, pending.Subject)
+	assert.Equal(t, newcomer.Email, pending.Email.String())
+	assert.Equal(t, "Nina", pending.Name)
+	assert.True(t, pending.MailboxProven)
+	assert.Equal(t, at.Add(10*time.Minute), pending.ExpiresAt.UTC())
+	made := signupUserIDs(t, env, newcomer.Email)
+	assert.Empty(t, made)
+	assert.Empty(t, env.SystemMail.Messages())
+}
 
 func TestATakeoverWaitsForTheItemsAndLeavesTheUnverifiedUserAsItWas(t *testing.T) {
 	env, fake := signinEnv(t)
-	b := env.NewRedirectBrowser(t)
+	params := signinReturn(t, env, fake, "google", victimWithGoogle)
 
-	pendingToken(t, signInHolding(t, fake, b, victimWithGoogle, ""))
+	held, err := env.SiteAnonymous(t).SiteAuthSignInProviderCallback(t.Context(), params)
 
-	status := meStatus(t, b)
-	assert.Equal(t, http.StatusUnauthorized, status, "no session exists before the answers")
-	squatter := userByEmail(t, env, victimWithGoogle.Email)
-	assert.Nil(t, squatter.EmailVerifiedAt, "the User is not taken over before the answers")
-	assert.NotEmpty(t, squatter.PasswordHash)
+	require.NoError(t, err)
+	landing := signinLandingOf(t, held.Location)
+	assert.Equal(t, signinPendingPage, landing.Path)
+	assertSigninNoSession(t, held.SetCookie)
+	squatter := env.User(t, fixtures.VictimGmailSquatterID)
+	assert.Nil(t, squatter.EmailVerifiedAt)
 	assert.Equal(t, fixtures.VictimGmailSquatterName, squatter.Name)
+	assertSigninPassword(t, env, fixtures.VictimGmailSquatterID, fixtures.VictimGmailSquatterPassword)
+	subjects := signinSubjectsOf(t, env, fixtures.VictimGmailSquatterID)
+	assert.Empty(t, subjects)
 }
 
-func TestSubmittingTheAnswersTakesTheUnverifiedUserOverWithItsConsentRecords(t *testing.T) {
-	env, fake := signinEnv(t)
-	squatter := userByEmail(t, env, victimWithGoogle.Email)
-	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInHolding(t, fake, b, victimWithGoogle, ""))
+func TestThePendingScreenShowsWhoTheProviderProved(t *testing.T) {
+	env, _ := signinEnv(t)
+	params := siteapi.SiteAuthPendingSignUpGetParams{Reference: signinPendingReference(t, env, fixtures.PendingSignupInvitedIvyID)}
 
-	resp := submitPending(t, b, token, termsTicked, newsUnticked)
+	shown, err := env.SiteAnonymous(t).SiteAuthPendingSignUpGet(t.Context(), params)
 
-	require.Equal(t, http.StatusNoContent, resp.StatusCode, resp.Body)
-	status := meStatus(t, b)
-	assert.Equal(t, http.StatusOK, status, "the answers start the session")
-	after := userByEmail(t, env, victimWithGoogle.Email)
-	assert.Equal(t, squatter.ID, after.ID, "the same row, no duplicate")
-	assert.NotNil(t, after.EmailVerifiedAt, "the provider's proof makes it Verified")
-	assert.Empty(t, after.PasswordHash, "the stranger's pending password is gone")
-	assert.Equal(t, "Victim", after.Name)
-	answers := providerScreenAnswers(t, env, victimWithGoogle.Email)
-	assert.Equal(t, []string{
-		fixtures.ServiceTermsKey + ": accepted (" + string(consentdecision.ProviderScreen) + ")",
-		fixtures.OperatorNewsKey + ": declined (" + string(consentdecision.ProviderScreen) + ")",
-		fixtures.DataNoticeKey + ": shown (" + string(consentdecision.ProviderScreen) + ")",
-	}, answers)
-	again := env.NewRedirectBrowser(t)
-	next := signInHolding(t, fake, again, victimWithGoogle, "")
-	assert.Equal(t, "/", next.Header.Get("Location"), "the Linked identity signs in next time, without the items")
+	require.NoError(t, err)
+	assert.Equal(t, &siteapi.SitePendingSignup{Provider: "Google", Email: "ivy@gmail.com", Name: "Ivy"}, shown)
 }
 
+// The session is a provider login of the time the provider answered, not of the answers. Next time the
+// Linked identity signs in without the items (TestSigninKnowsALinkedPersonByTheSubjectAlone).
+func TestSubmittingTheAnswersMakesTheUserAndSignsThemIn(t *testing.T) {
+	env, _ := signinEnv(t)
+	reference := signinPendingReference(t, env, fixtures.PendingSignupOpenID)
+	pending, err := env.DB.PendingSignup.Get(t.Context(), fixtures.PendingSignupOpenID)
+	require.NoError(t, err)
+	form := &siteapi.SiteSigninPendingSubmitInput{Token: reference, SignupItems: []siteapi.SiteSignupItemAnswer{termsTicked, newsUnticked}}
+
+	accepted, err := env.SiteAnonymous(t).SiteAuthPendingSignUpAccept(t.Context(), form)
+
+	require.NoError(t, err)
+	visitor := userByEmail(t, env, fixtures.PendingSignupOpenEmail)
+	session := signinSessionOf(t, env, accepted.SetCookie)
+	assert.Equal(t, signinSession{
+		UserID: visitor.ID, Epoch: visitor.SessionEpoch, Method: sessions.MethodProvider, ProviderLoginAt: pending.CreatedAt.UTC().Truncate(time.Second),
+	}, session)
+	assert.Equal(t, pending.Name, visitor.Name)
+	assert.NotNil(t, visitor.EmailVerifiedAt)
+	assert.NotNil(t, visitor.EmailProvenAt)
+	assert.NotNil(t, visitor.SignupSurveyDueAt, "the Sign-up survey is owed")
+	assert.Empty(t, visitor.PasswordHash)
+	subjects := signinSubjectsOf(t, env, visitor.ID)
+	assert.Equal(t, []string{pending.Provider + " " + pending.Subject}, subjects)
+	memberships := signupMemberships(t, env, visitor.ID)
+	assert.Empty(t, memberships, "no Workspace before the Organization is named")
+	decided := decidedBy(t, env, visitor.ID)
+	assert.Equal(t, screenAnswers, decided)
+	assert.Empty(t, env.SystemMail.Messages())
+	_, err = signinLinks(env).PendingSignup(t.Context(), reference)
+	assert.ErrorIs(t, err, users.ErrPendingSignupGone, "the answers are given once")
+}
+
+// The provider's proof wins over a Sign-up nobody proved: the stranger's pending password goes, and
+// everything before it. The Invitation to the address waits on.
+func TestSubmittingTheAnswersTakesTheUnverifiedUserOver(t *testing.T) {
+	env, _ := signinEnv(t)
+	form := &siteapi.SiteSigninPendingSubmitInput{
+		Token:       signinPendingReference(t, env, fixtures.PendingSignupOfUllaID),
+		SignupItems: []siteapi.SiteSignupItemAnswer{termsTicked, newsUnticked},
+	}
+
+	accepted, err := env.SiteAnonymous(t).SiteAuthPendingSignUpAccept(t.Context(), form)
+
+	require.NoError(t, err)
+	session := signinSessionOf(t, env, accepted.SetCookie)
+	assert.Equal(t, int64(fixtures.SignetUnverifiedUllaID), session.UserID)
+	assert.Equal(t, int64(1), session.Epoch)
+	same := signupUserIDs(t, env, fixtures.SignetUnverifiedUllaEmail)
+	assert.Equal(t, []int64{fixtures.SignetUnverifiedUllaID}, same, "the same row, no duplicate")
+	ulla := env.User(t, fixtures.SignetUnverifiedUllaID)
+	assert.NotNil(t, ulla.EmailVerifiedAt)
+	assert.NotNil(t, ulla.EmailProvenAt)
+	assert.Empty(t, ulla.PasswordHash)
+	assert.Equal(t, "Ulla at Google", ulla.Name)
+	assert.Equal(t, int64(1), ulla.SessionEpoch)
+	memberships := signupMemberships(t, env, fixtures.SignetUnverifiedUllaID)
+	assert.Empty(t, memberships, "no Workspace, as after a verify link")
+	decided := decidedBy(t, env, fixtures.SignetUnverifiedUllaID)
+	assert.Equal(t, screenAnswers, decided)
+	invited := signinPendingInvitations(t, env, fixtures.SignetUnverifiedUllaEmail)
+	assert.Equal(t, []int64{fixtures.InvitationSignetUllaID}, invited)
+	assert.Empty(t, env.SystemMail.Messages(), "the address's owner is the one signing in")
+}
+
+func TestSubmittingTheAnswersAcceptsTheInvitationTheSignInBeganFrom(t *testing.T) {
+	env, _ := signinEnv(t)
+	form := &siteapi.SiteSigninPendingSubmitInput{
+		Token: signinPendingReference(t, env, fixtures.PendingSignupInvitedIvyID), SignupItems: testhelper.RequiredSignupAnswers(),
+	}
+
+	accepted, err := env.SiteAnonymous(t).SiteAuthPendingSignUpAccept(t.Context(), form)
+
+	require.NoError(t, err)
+	ivy := userByEmail(t, env, "ivy@gmail.com")
+	session := signinSessionOf(t, env, accepted.SetCookie)
+	assert.Equal(t, ivy.ID, session.UserID)
+	roles := signinRolesIn(t, env, ivy.ID, fixtures.SignetID)
+	assert.Equal(t, []string{"admin"}, roles, "the Membership has the invited Role")
+	joined, err := env.Unscoped.Membership.Query().Where(membership.UserID(ivy.ID)).QueryWorkspace().Select(workspace.FieldName).Strings(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, []string{fixtures.SignetName}, joined, "the invited Workspace, and none of their own")
+	invited := signinPendingInvitations(t, env, "ivy@gmail.com")
+	assert.Empty(t, invited)
+	assert.Nil(t, ivy.SignupSurveyDueAt, "the Sign-up survey is never asked of an invited User")
+}
+
+// The answers can be corrected: the pending sign-up stays open.
+func TestSubmittingWithoutTheRequiredAcceptanceMakesNobody(t *testing.T) {
+	env, _ := signinEnv(t)
+	reference := signinPendingReference(t, env, fixtures.PendingSignupOpenID)
+	form := &siteapi.SiteSigninPendingSubmitInput{Token: reference, SignupItems: []siteapi.SiteSignupItemAnswer{newsUnticked, termsUnticked}}
+
+	_, err := env.SiteAnonymous(t).SiteAuthPendingSignUpAccept(t.Context(), form)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, siteapi.SiteErrorFields{"signupItems[1].accepted": "tick this box to sign up"}, refused.Fields)
+	made := signupUserIDs(t, env, fixtures.PendingSignupOpenEmail)
+	assert.Empty(t, made)
+	_, err = signinLinks(env).PendingSignup(t.Context(), reference)
+	assert.NoError(t, err)
+}
+
+func TestSubmittingAPendingSignUpThatNoLongerStandsMakesNobody(t *testing.T) {
+	env, _ := signinEnv(t)
+	for name, reference := range map[string]string{
+		"expired": signinPendingReference(t, env, fixtures.PendingSignupExpiredID),
+		"forged":  "not-a-reference",
+	} {
+		t.Run(name, func(t *testing.T) {
+			form := &siteapi.SiteSigninPendingSubmitInput{Token: reference, SignupItems: testhelper.RequiredSignupAnswers()}
+
+			_, err := env.SiteAnonymous(t).SiteAuthPendingSignUpAccept(t.Context(), form)
+
+			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			made := signupUserIDs(t, env, fixtures.PendingSignupExpiredEmail)
+			assert.Empty(t, made)
+		})
+	}
+}
+
+// Whoever verified the address while the screen waited keeps the account as it is.
 func TestATakeoverIsGoneOnceThePersonWhoSignedUpVerifiesTheAddress(t *testing.T) {
-	env, fake := signinEnv(t)
-	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInHolding(t, fake, b, victimWithGoogle, ""))
-	squatter := userByEmail(t, env, victimWithGoogle.Email)
-	env.Feed(t, func(tx *ent.Client) error {
-		// test writes: the person who signed up verifying the address while the provider sign-in waits on its pending screen is the concurrent writer the submission is tested against
-		return tx.User.UpdateOneID(squatter.ID).SetEmailVerifiedAt(time.Now()).Exec(t.Context())
-	})
+	env, _ := signinEnv(t)
+	form := &siteapi.SiteSigninPendingSubmitInput{
+		Token: signinPendingReference(t, env, fixtures.PendingSignupOfSiaID), SignupItems: testhelper.RequiredSignupAnswers(),
+	}
 
-	resp := submitPending(t, b, token, termsTicked)
+	_, err := env.SiteAnonymous(t).SiteAuthPendingSignUpAccept(t.Context(), form)
 
-	assert.Equal(t, http.StatusBadRequest, resp.StatusCode, resp.Body)
-	stillHers := userByEmail(t, env, victimWithGoogle.Email)
-	assert.NotEmpty(t, stillHers.PasswordHash, "the Verified User is left alone")
-	status := meStatus(t, b)
-	assert.Equal(t, http.StatusUnauthorized, status)
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	sia := env.User(t, fixtures.SignetOwnerSiaID)
+	assert.Equal(t, fixtures.SignetOwnerSiaName, sia.Name)
+	assert.Equal(t, int64(0), sia.SessionEpoch)
+	assertSigninPassword(t, env, fixtures.SignetOwnerSiaID, fixtures.SignetOwnerSiaPassword)
+	subjects := signinSubjectsOf(t, env, fixtures.SignetOwnerSiaID)
+	assert.Empty(t, subjects)
+}
+
+func TestThePendingScreenOfAnExpiredSignUpIsRefused(t *testing.T) {
+	env, _ := signinEnv(t)
+	params := siteapi.SiteAuthPendingSignUpGetParams{Reference: signinPendingReference(t, env, fixtures.PendingSignupExpiredID)}
+
+	_, err := env.SiteAnonymous(t).SiteAuthPendingSignUpGet(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+}
+
+func TestDecliningLeavesNoUserAndNoPendingSignup(t *testing.T) {
+	env, _ := signinEnv(t)
+	reference := signinPendingReference(t, env, fixtures.PendingSignupOpenID)
+
+	err := env.SiteAnonymous(t).SiteAuthPendingSignUpDecline(t.Context(), &siteapi.SiteSigninPendingDeclineInput{Token: reference})
+
+	require.NoError(t, err)
+	made := signupUserIDs(t, env, fixtures.PendingSignupOpenEmail)
+	assert.Empty(t, made)
+	_, err = signinLinks(env).PendingSignup(t.Context(), reference)
+	assert.ErrorIs(t, err, users.ErrPendingSignupGone)
+}
+
+// Declining again, or once it expired, changes nothing.
+func TestDecliningASignUpThatIsGoneIsNoError(t *testing.T) {
+	env, _ := signinEnv(t)
+	form := &siteapi.SiteSigninPendingDeclineInput{Token: signinPendingReference(t, env, fixtures.PendingSignupExpiredID)}
+
+	err := env.SiteAnonymous(t).SiteAuthPendingSignUpDecline(t.Context(), form)
+
+	assert.NoError(t, err)
 }

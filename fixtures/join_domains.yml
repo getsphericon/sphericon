@@ -133,3 +133,55 @@
   workspace_id: 3300000
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
+- id: 3902100 # fixture: JoinDomainJoinder
+  domain: joinder.test
+  token: 'sphericon-join=joinder.test-token'
+  verified_at: '2026-01-01 00:00:00'
+  last_checked_at: '2026-01-01 00:00:00'
+  workspace_id: 3902100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902101
+  domain: eu.joinder.test
+  token: 'sphericon-join=eu.joinder.test-token'
+  workspace_id: 3902100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902102
+  domain: handed-over.test
+  token: 'sphericon-join=handed-over.test-token'
+  workspace_id: 3902100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902200
+  domain: joinquiet.test
+  token: 'sphericon-join=joinquiet.test-token'
+  verified_at: '2026-01-01 00:00:00'
+  last_checked_at: '2026-01-01 00:00:00'
+  workspace_id: 3902200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902300
+  domain: joinadminopened.test
+  token: 'sphericon-join=joinadminopened.test-token'
+  verified_at: '2026-01-01 00:00:00'
+  last_checked_at: '2026-01-01 00:00:00'
+  workspace_id: 3902300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902400
+  domain: joinlostopener.test
+  token: 'sphericon-join=joinlostopener.test-token'
+  verified_at: '2026-01-01 00:00:00'
+  last_checked_at: '2026-01-01 00:00:00'
+  workspace_id: 3902400
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902500
+  domain: joinoff.test
+  token: 'sphericon-join=joinoff.test-token'
+  verified_at: '2026-01-01 00:00:00'
+  last_checked_at: '2026-01-01 00:00:00'
+  workspace_id: 3902500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

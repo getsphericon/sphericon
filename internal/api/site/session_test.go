@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -11,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/config"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -27,70 +28,77 @@ func workspacesStatus(t *testing.T, env *testhelper.TestEnv, session string) int
 	return rec.Code
 }
 
-func TestSiteSessionEndsAfterTheConfiguredLifetime(t *testing.T) {
-	cfg, err := config.Load(config.EnvTest)
+func TestSiteSessionOpensTheFrontendUntilItsLifetimeEnds(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	token := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
+	clock.Advance(24*time.Hour - time.Minute)
+
+	workspaces, err := env.SiteWithToken(t, token).SiteWorkspacesList(t.Context())
+
 	require.NoError(t, err)
-	require.Equal(t, 24*time.Hour, cfg.SessionTTL, "default session lifetime")
-	c := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
-
-	rec := postLogin(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
-	require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
-
-	cookie, hasCookie := lo.Find(rec.Result().Cookies(), func(ck *http.Cookie) bool { return ck.Name == "JWT" })
-	require.True(t, hasCookie)
-	assert.Equal(t, int(cfg.SessionTTL.Seconds()), cookie.MaxAge, "the cookie lives as long as the session")
-
-	c.Advance(cfg.SessionTTL - time.Minute)
-	insideStatus := workspacesStatus(t, env, cookie.Value)
-	assert.Equal(t, http.StatusOK, insideStatus, "still inside the lifetime")
-
-	c.Advance(2 * time.Minute)
-	pastStatus := workspacesStatus(t, env, cookie.Value)
-	assert.Equal(t, http.StatusUnauthorized, pastStatus, "past the lifetime")
+	names := lo.Map(workspaces, func(w siteapi.SiteWorkspaceResource, _ int) string { return w.Name })
+	assert.Equal(t, []string{fixtures.AcmeName}, names)
 }
 
-func TestSiteRejectsAnExpiredSessionToken(t *testing.T) {
+func TestSiteSessionEndsAfterItsLifetime(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	token := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
+	clock.Advance(24*time.Hour + time.Minute)
+
+	_, err := env.SiteWithToken(t, token).SiteWorkspacesList(t.Context())
+
+	testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
+}
+
+// A change that ends the sessions moves the User's epoch on, and a token of an earlier one is refused
+// (ADR 0020). Eda's stands at 2.
+func TestSiteSessionRefusesATokenOfAnEarlierEpoch(t *testing.T) {
 	env := testhelper.Setup(t)
-	expired := env.SiteToken(t, fixtures.OwnerJohnEmail, func(c *apiauth.SessionClaims) {
-		c.ExpiresAt = jwt.NewNumericDate(time.Now().Add(-time.Minute))
-	})
-	status := workspacesStatus(t, env, expired)
-	assert.Equal(t, http.StatusUnauthorized, status)
+	token := env.SiteToken(t, fixtures.SessionMovedEdaEmail, func(c *apiauth.SessionClaims) { c.Epoch = new(int64(1)) })
+
+	_, err := env.SiteWithToken(t, token).SiteWorkspacesList(t.Context())
+
+	testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
 }
 
-func TestSiteRejectsASessionTokenWithoutAnEpoch(t *testing.T) {
-	env := testhelper.Setup(t)
-	preEpoch := env.SiteToken(t, fixtures.OwnerJohnEmail, func(c *apiauth.SessionClaims) {
-		c.Epoch = nil
-	})
-	status := workspacesStatus(t, env, preEpoch)
-	assert.Equal(t, http.StatusUnauthorized, status)
-}
-
-func TestSiteBumpedEpochEndsTheUsersExistingSessions(t *testing.T) {
-	env := testhelper.Setup(t)
-	old := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	oldStatus := workspacesStatus(t, env, old)
-	require.Equal(t, http.StatusOK, oldStatus)
-
-	// The sign-out everywhere is the transition under test: it ends the sessions minted before it.
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteUserSessionsDelete(t.Context())
-	require.NoError(t, err)
-
-	bumpedStatus := workspacesStatus(t, env, old)
-	assert.Equal(t, http.StatusUnauthorized, bumpedStatus, "minted under the previous epoch")
-	currentStatus := workspacesStatus(t, env, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
-	assert.Equal(t, http.StatusOK, currentStatus, "minted under the current epoch")
-}
-
-func TestSiteRejectsASessionTokenWithoutAMethod(t *testing.T) {
+// John's session epoch stands at 0.
+func TestSiteSessionRefusesATokenThatDoesNotStand(t *testing.T) {
 	env := testhelper.Setup(t)
 	for name, edit := range map[string]func(*apiauth.SessionClaims){
-		"no method":      func(c *apiauth.SessionClaims) { c.Method = "" },
-		"unknown method": func(c *apiauth.SessionClaims) { c.Method = "telepathy" },
+		"expired":                     func(c *apiauth.SessionClaims) { c.ExpiresAt = jwt.NewNumericDate(time.Now().Add(-time.Minute)) },
+		"of an epoch not reached yet": func(c *apiauth.SessionClaims) { c.Epoch = new(int64(1)) },
+		"without an epoch":            func(c *apiauth.SessionClaims) { c.Epoch = nil },
+		"without a method":            func(c *apiauth.SessionClaims) { c.Method = "" },
+		"of an unknown method":        func(c *apiauth.SessionClaims) { c.Method = "telepathy" },
 	} {
-		status := workspacesStatus(t, env, env.SiteToken(t, fixtures.OwnerJohnEmail, edit))
-		assert.Equal(t, http.StatusUnauthorized, status, name)
+		t.Run(name, func(t *testing.T) {
+			token := env.SiteToken(t, fixtures.OwnerJohnEmail, edit)
+
+			_, err := env.SiteWithToken(t, token).SiteWorkspacesList(t.Context())
+
+			testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
+		})
+	}
+}
+
+func TestSiteSessionIsNeeded(t *testing.T) {
+	env := testhelper.Setup(t)
+	for name, call := range map[string]func(context.Context, *siteapi.Client) error{
+		"to list the Workspaces": func(ctx context.Context, c *siteapi.Client) error {
+			_, err := c.SiteWorkspacesList(ctx)
+			return err
+		},
+		"to sign out everywhere": func(ctx context.Context, c *siteapi.Client) error {
+			_, err := c.SiteUserSessionsDelete(ctx)
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			err := call(t.Context(), env.SiteAnonymous(t))
+
+			testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
+		})
 	}
 }

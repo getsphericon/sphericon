@@ -1,20 +1,21 @@
 package site_test
 
 import (
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
-	"github.com/samber/lo"
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 func genericSender(connection siteapi.EntityID, channel siteapi.IntegrationChannel, values siteapi.SiteSenderValues) siteapi.SiteGenericConfigInput {
@@ -29,127 +30,159 @@ func genericSender(connection siteapi.EntityID, channel siteapi.IntegrationChann
 // the schema annotates `x-identity`.
 func TestSiteGenericSenderOfAMadeUpProvider(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: workspace}
-	accounts := 0
-	// The Provider takes one sender per account, so each sender is saved with an account of its own.
-	create := func(channel siteapi.IntegrationChannel, values siteapi.SiteSenderValues) (*siteapi.SiteIntegrationResource, error) {
-		accounts++
-		// test writes: an account of the made-up Provider with its first sender is the operation under test.
-		account, err := c.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-			Name: siteapi.Name(fmt.Sprintf("Fixture account %d", accounts)), ProviderID: testhelper.FixtureSendingProviderID,
-			Authorization: siteapi.ConnectionSettings{"apiKey": "fixture-key"},
-			Sender:        firstSenderOf(testhelper.FixtureSendingProviderID, channel, values),
-		}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-		if err != nil {
-			return nil, err
-		}
-		row := senderOfAccount(ctx, t, c, workspace, account.ID)
-		return &row, nil
-	}
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+	form := &siteapi.SiteCreateIntegrationInput{Config: emailSenderInput(testhelper.FixtureSendingProviderID, eid(fixtures.ConnectionCourierFixtureID), " hello@example.com ")}
 
-	created, err := create(siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": " hello@example.com "})
+	created, err := cora.SiteIntegrationsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.IntegrationChannelEmail, created.Channel)
 	assert.Equal(t, testhelper.FixtureSendingProviderID, created.Provider)
 	assert.Equal(t, "hello@example.com", created.Name, "an unnamed sender is named after its address")
-	config, ok := created.Config.OneOf.GetSiteGenericConfig()
-	require.True(t, ok)
+	config := created.Config.OneOf.SiteGenericConfig
+	assert.Equal(t, siteapi.NewOptEntityID(eid(fixtures.ConnectionCourierFixtureID)), config.ConnectionID)
 	assert.Equal(t, "hello@example.com", config.Address, "the address is the x-identity field")
 	assert.Equal(t, siteapi.SiteSenderValues{"from": "hello@example.com"}, config.Values)
-	connection := config.ConnectionID.Or("")
-	require.NotEmpty(t, connection)
-
-	read, err := c.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: created.ID})
-	require.NoError(t, err)
-	assert.Equal(t, created.Config, read.Config)
-	editable, ok := read.EditableSettings.Get()
-	require.True(t, ok)
-	_, ok = editable.Config.OneOf.GetEditableGenericSenderSettings()
-	assert.True(t, ok, "the frontend reads what it writes back")
-
-	updated, err := c.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{
-		Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
-			genericSender(connection, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "news@mail.acme.com"}),
-		)},
-	}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: workspace, IntegrationID: created.ID})
-	require.NoError(t, err)
-	updatedConfig, ok := updated.Config.OneOf.GetSiteGenericConfig()
-	require.True(t, ok)
-	assert.Equal(t, "news@mail.acme.com", updatedConfig.Address)
-
-	t.Run("the identity of another Channel's schema is its own field", func(t *testing.T) {
-		telegram, err := create(siteapi.IntegrationChannelTelegram, siteapi.SiteSenderValues{"chat": "@acme"})
-		require.NoError(t, err)
-		assert.Equal(t, siteapi.IntegrationChannelTelegram, telegram.Channel)
-		assert.Equal(t, "shop_bulletin", telegram.Config.OneOf.SiteGenericConfig.Address, "the account supplies its read-only chat identity")
-	})
-
-	t.Run("a refused value comes back at its field path", func(t *testing.T) {
-		_, err := create(siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"from": "", "extra": "x"})
-		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.ElementsMatch(t, []string{"sender.config.values.from", "sender.config.values.extra"}, webhookRefusalFields(problem.Fields))
-	})
-
-	t.Run("a sender cannot move to another Channel", func(t *testing.T) {
-		_, err := c.SiteIntegrationsSaveCredentials(ctx, &siteapi.SiteSaveIntegrationCredentialsInput{
-			Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
-				genericSender(connection, siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"from": "+15555550100"}),
-			)},
-		}, siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: workspace, IntegrationID: created.ID})
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	})
-
-	t.Run("a Provider without a use schema for the Channel is refused", func(t *testing.T) {
-		_, err := c.SiteIntegrationsCreate(ctx, &siteapi.SiteCreateIntegrationInput{
-			Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-				siteapi.SiteGenericConfigInput{ProviderID: "unknown-provider", ConnectionID: siteapi.NewOptEntityID(connection), Channel: siteapi.IntegrationChannelEmail, Values: siteapi.SiteSenderValues{"from": "a@example.com"}},
-			)},
-		}, params)
-		testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	})
+	stored := integrationConfig(t, env, testhelper.Key(created.ID))
+	assert.Equal(t, map[string]string{"from": "hello@example.com"}, stored.Values)
 }
 
-// The Inbound adapter of a made-up Provider is set and read from its manifest alone, and a callback
-// reaches it through the one generic path (ADR 0254, ADR 0319): the app knows no `fixture-hook`.
-func TestSiteGenericSenderReadsCallbacksWithAnAdapterOfAMadeUpProvider(t *testing.T) {
+// The identity of another Channel's schema is its own field, which the account supplies when it is read-only.
+func TestSiteGenericSenderOfAnotherChannelIsShownByItsOwnField(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	connection := siteEmailAccount(t, c, workspace, testhelper.FixtureSendingProviderID, siteapi.ConnectionSettings{"apiKey": "fixture-key"})
-	first := senderOfAccount(t.Context(), t, c, workspace, connection)
-	const secret = "fixture-hook-secret"
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+	form := fakeIntegrationChannelForm(gofakeit.New(1), testhelper.FixtureSendingProviderID, siteapi.IntegrationChannelTelegram, fixtures.ConnectionCourierFixtureID, siteapi.SiteSenderValues{"chat": "@courier"})
 
-	// test writes: the Inbound adapter is set on the account's own sender.
-	created, err := c.SiteIntegrationsUpdate(ctx, &siteapi.SiteUpdateIntegrationInput{
-		Inbound: siteapi.NewOptNilSiteInboundInput(inboundOf("fixture-hook", map[string]string{"secret": secret})),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: first.ID})
+	created, err := cora.SiteIntegrationsCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	require.False(t, created.Inbound.Null)
-	assert.Equal(t, "fixture-hook", created.Inbound.Value.Adapter)
-	assert.Equal(t, []string{"secret"}, created.Inbound.Value.SecretsSet)
-	assert.NotContains(t, created.Inbound.Value.Values, "secret")
-	offered := lo.Map(created.InboundAdapters, func(a siteapi.SiteProviderInboundAdapter, _ int) string { return a.Name })
-	assert.Equal(t, []string{"fixture-hook"}, offered)
-	secretSchemas := lo.Map(created.InboundAdapters, func(a siteapi.SiteProviderInboundAdapter, _ int) string { return a.SecretSchema })
-	assert.Contains(t, secretSchemas, `{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","required":["secret"],"properties":{"secret":{"type":"string","title":"Secret","writeOnly":true}}}`)
+	assert.Equal(t, siteapi.IntegrationChannelTelegram, created.Channel)
+	assert.Equal(t, "shop_bulletin", created.Config.OneOf.SiteGenericConfig.Address)
+	stored := integrationConfig(t, env, testhelper.Key(created.ID))
+	assert.Equal(t, map[string]string{"chat": "shop_bulletin"}, stored.Values, "the Provider names the chat")
+}
 
-	hookPath := strings.TrimPrefix(created.HookURL, "https://"+strings.SplitN(strings.TrimPrefix(created.HookURL, "https://"), "/", 2)[0])
-	post := func(signature string) int {
-		req := httptest.NewRequestWithContext(ctx, http.MethodPost, hookPath, strings.NewReader(`{}`))
-		req.Header.Set("Content-Type", "application/json")
-		req.Header.Set(testhelper.FixtureHookSignatureHeader, signature)
-		return env.Serve(req).Code
+// The frontend reads what it writes back.
+func TestSiteGenericSenderIsReadWithItsSettingsToEdit(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsGetParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierFixtureID)}
+
+	sender, err := cora.SiteIntegrationsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteSenderValues{"from": "news@mail.courier.test"}, sender.Config.OneOf.SiteGenericConfig.Values)
+	editable, ok := sender.EditableSettings.Value.Config.OneOf.GetEditableGenericSenderSettings()
+	require.True(t, ok)
+	assert.Equal(t, siteapi.SiteSenderValues{"from": "news@mail.courier.test"}, editable.Values)
+}
+
+func TestSiteGenericSenderIsMovedToAnotherAddress(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierFixtureID)}
+	form := fakeIntegrationConfigForm(gofakeit.New(1), testhelper.FixtureSendingProviderID, fixtures.ConnectionCourierFixtureInUseID)
+
+	saved, err := cora.SiteIntegrationsSaveCredentials(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, form.Config.OneOf.SiteGenericConfigInput.Values["from"], saved.Config.OneOf.SiteGenericConfig.Address)
+	stored := integrationConfig(t, env, fixtures.IntegrationCourierFixtureID)
+	assert.Equal(t, map[string]string(form.Config.OneOf.SiteGenericConfigInput.Values), stored.Values)
+}
+
+func TestSiteGenericSenderCannotMoveToAnotherChannel(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsSaveCredentialsParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierFixtureID)}
+	form := &siteapi.SiteSaveIntegrationCredentialsInput{Config: siteapi.SiteIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteIntegrationConfigInputSum(
+		genericSender(eid(fixtures.ConnectionCourierFixtureInUseID), siteapi.IntegrationChannelSMS, siteapi.SiteSenderValues{"from": "+15555550100"}),
+	)}}
+
+	_, err := cora.SiteIntegrationsSaveCredentials(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	config := integrationConfig(t, env, fixtures.IntegrationCourierFixtureID)
+	assert.Equal(t, channels.Email, config.Channel)
+	assert.Equal(t, map[string]string{"from": "news@mail.courier.test"}, config.Values)
+}
+
+func TestSiteGenericSenderIsRefusedAtTheFieldsItsSchemaDoesNotTake(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+	form := &siteapi.SiteCreateIntegrationInput{Config: emailSenderInput(testhelper.FixtureSendingProviderID, eid(fixtures.ConnectionCourierFixtureID), "", "extra", "x")}
+
+	_, err := cora.SiteIntegrationsCreate(t.Context(), form, params)
+
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	fields := webhookRefusalFields(refusal.Fields)
+	assert.ElementsMatch(t, []string{"config.values.from", "config.values.extra"}, fields)
+	senders := integrationsOn(t, env, fixtures.ConnectionCourierFixtureID)
+	assert.Empty(t, senders)
+}
+
+func TestSiteGenericSenderOfAProviderTheInstanceDoesNotKnowIsRefused(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+	form := fakeIntegrationForm(gofakeit.New(1), "unknown-provider", fixtures.ConnectionCourierFixtureID)
+
+	_, err := cora.SiteIntegrationsCreate(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	senders := integrationsOn(t, env, fixtures.ConnectionCourierFixtureID)
+	assert.Empty(t, senders)
+}
+
+// The Inbound adapter of a made-up Provider is set and read from its manifest alone (ADR 0254, ADR
+// 0319): the app knows no `fixture-hook`.
+func TestSiteGenericSenderTakesTheAdapterOfItsProvider(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierFixtureBareID)}
+	form := &siteapi.SiteUpdateIntegrationInput{Inbound: createWith(inboundOf("fixture-hook", map[string]string{"secret": "new-hook-secret"}))}
+
+	updated, err := cora.SiteIntegrationsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.InboundResource{Adapter: "fixture-hook", Values: siteapi.InboundValues{}, SecretsSet: []string{"secret"}, SecretsRetiring: []string{}}, updated.Inbound.Value)
+	assert.Equal(t, []siteapi.SiteProviderInboundAdapter{{
+		Name: "fixture-hook", SigningScheme: "hmac-sha256",
+		SecretSchema: `{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","required":["secret"],"properties":{"secret":{"type":"string","title":"Secret","writeOnly":true}}}`,
+	}}, updated.InboundAdapters)
+	adapter, settings := storedInbound(t, env, fixtures.IntegrationCourierFixtureBareID)
+	assert.Equal(t, "fixture-hook", adapter)
+	assert.Contains(t, settings, "new-hook-secret")
+}
+
+// A callback reaches the adapter through the one generic path, which verifies it with the sender's
+// own secret: the hard bounce it reports suppresses the address.
+func TestSiteGenericSenderReadsTheCallbacksItsAdapterVerifies(t *testing.T) {
+	for name, tc := range map[string]struct {
+		signature  string
+		status     int
+		suppressed bool
+	}{
+		"signed with the sender's secret": {"fixture-hook-secret", http.StatusOK, true},
+		"signed with another":             {"not-the-secret", http.StatusForbidden, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
+			request := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(fixtures.IntegrationCourierFixtureIngestKey).String(), strings.NewReader(`{}`))
+			request.Header.Set("Content-Type", "application/json")
+			request.Header.Set(testhelper.FixtureHookSignatureHeader, tc.signature)
+
+			answer := env.Serve(request)
+
+			assert.Equal(t, tc.status, answer.Code, answer.Body.String())
+			suppressed, err := env.Unscoped.Suppression.Query().
+				Where(suppression.WorkspaceID(fixtures.CourierID), suppression.Destination(testhelper.FixtureHookDestination), suppression.LiftedAtIsNil()).
+				Exist(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, tc.suppressed, suppressed)
+		})
 	}
-	assert.Equal(t, http.StatusForbidden, post("not-the-secret"))
-	assert.Equal(t, http.StatusOK, post(secret))
-	suppressed, err := env.Unscoped.Suppression.Query().
-		Where(suppression.WorkspaceID(fixtures.AcmeID), suppression.Destination(testhelper.FixtureHookDestination), suppression.LiftedAtIsNil()).
-		Exist(ctx)
-	require.NoError(t, err)
-	assert.True(t, suppressed, "the adapter's hard bounce suppresses the address")
 }

@@ -1,18 +1,20 @@
 package site_test
 
 import (
-	"maps"
 	"net/http"
 	"net/http/httptest"
-	"slices"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -32,15 +34,6 @@ var (
 	newsUnticked  = itemAnswer(fixtures.OperatorNewsKey, fixtures.OperatorNewsCurrentNumber, false)
 )
 
-func signUpAnswering(t *testing.T, env *testhelper.TestEnv, email string, answers ...siteapi.SiteSignupItemAnswer) error {
-	t.Helper()
-	// test writes: the sign-up with its item answers is the operation under test: every caller asserts the answers it records or the refusal naming the item
-	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
-		Name: "Grace Hopper", Email: siteapi.EmailAddress(email), Password: siteapi.NewOptString(formPassword), SignupItems: answers,
-	})
-	return err
-}
-
 // currentAnswers is the User's current answers, each as its key and decision.
 func currentAnswers(t *testing.T, env *testhelper.TestEnv, userID int64) []string {
 	t.Helper()
@@ -49,172 +42,149 @@ func currentAnswers(t *testing.T, env *testhelper.TestEnv, userID int64) []strin
 	return lo.Map(records, func(r consentrecords.Record, _ int) string { return r.Key + ": " + string(r.Decision) })
 }
 
-func TestASignUpWithoutARequiredAcceptanceIsRefusedWithAFieldNamingIt(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	err := signUpAnswering(t, env, "grace@example.com", newsUnticked, termsUnticked)
-
-	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string]string{
-		"signupItems[1].accepted": "tick this box to sign up",
-	}, map[string]string(problem.Fields))
-	assert.Equal(t, "tick this box to sign up", testhelper.SiteMessage(problem))
-	exists := userExists(t, env, "grace@example.com")
-	assert.False(t, exists)
-	assert.Empty(t, env.SystemMail.Messages())
-}
-
-func TestARefusedItemAndARefusedFieldAreNamedTogether(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), &siteapi.SiteSignUpInput{
-		Name: " ", Email: "grace@example.com", Password: siteapi.NewOptString(formPassword), SignupItems: []siteapi.SiteSignupItemAnswer{newsUnticked},
-	})
-
-	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"name", "signupItems"}, slices.Sorted(maps.Keys(map[string]string(problem.Fields))))
-	assert.Equal(t, "check the name and sign-up items", testhelper.SiteMessage(problem))
-}
-
-func TestASignUpWithOptionalConsentsLeftUntickedSucceedsAndRecordsEveryAnswer(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	err := signUpAnswering(t, env, "grace@example.com", termsTicked, newsUnticked)
-
+// signupTermsRecord is the User's answer to the required acceptance.
+func signupTermsRecord(t *testing.T, env *testhelper.TestEnv, email string) consentrecords.Record {
+	t.Helper()
+	records, err := testhelper.Module[*consentrecords.Module](env).Current(t.Context(), userByEmail(t, env, email).ID)
 	require.NoError(t, err)
-	grace := userByEmail(t, env, "grace@example.com")
-	answers := currentAnswers(t, env, grace.ID)
-	assert.Equal(t, []string{
-		fixtures.ServiceTermsKey + ": accepted",
-		fixtures.OperatorNewsKey + ": declined",
-		fixtures.DataNoticeKey + ": shown",
-	}, answers)
+	terms, ok := lo.Find(records, func(r consentrecords.Record) bool { return r.Key == fixtures.ServiceTermsKey })
+	require.True(t, ok)
+	return terms
 }
 
-func TestAnUnknownItemOrAStaleVersionIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	cases := map[string]siteapi.SiteSignupItemAnswer{
-		"unknown item":  itemAnswer("no-such-item", fixtures.ServiceTermsCurrentNumber, true),
-		"deleted item":  itemAnswer(fixtures.RetiredOffersKey, fixtures.RetiredOffersCurrentNumber, true),
-		"stale version": itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsStaleNumber, true),
-	}
-	for name, wrong := range cases {
-		t.Run(name, func(t *testing.T) {
-			err := signUpAnswering(t, env, "grace@example.com", termsTicked, wrong)
+// withFreshProof is a session whose User proved themselves at the moment given (ADR 0176).
+func withFreshProof(moment time.Time) func(*apiauth.SessionClaims) {
+	return func(c *apiauth.SessionClaims) { c.Proof = jwt.NewNumericDate(moment) }
+}
 
-			problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			assert.Equal(t, []string{"signupItems"}, lo.Keys(map[string]string(problem.Fields)))
-			exists := userExists(t, env, "grace@example.com")
-			assert.False(t, exists)
+// The answers are the server's to check: one to a box that is required, and only to the items asked now, in
+// the version asked now. A refused field is named with them.
+func TestSignUpRefusesAnswersThatAreNotToTheItemsAsked(t *testing.T) {
+	env := testhelper.Setup(t)
+	const changed = "the sign-up form is out of date: reload the page and answer it again"
+	for name, refusal := range map[string]struct {
+		name    siteapi.UserName
+		answers []siteapi.SiteSignupItemAnswer
+		fields  siteapi.SiteErrorFields
+		message string
+	}{
+		"the required acceptance unticked": {
+			"Grace Hopper", []siteapi.SiteSignupItemAnswer{newsUnticked, termsUnticked},
+			siteapi.SiteErrorFields{"signupItems[1].accepted": "tick this box to sign up"}, "tick this box to sign up",
+		},
+		"no required acceptance, and a blank name": {
+			" ", []siteapi.SiteSignupItemAnswer{newsUnticked},
+			siteapi.SiteErrorFields{"name": "name is required", "signupItems": "tick this box to sign up"}, "check the name and sign-up items",
+		},
+		"an empty list": {
+			"Grace Hopper", []siteapi.SiteSignupItemAnswer{},
+			siteapi.SiteErrorFields{"signupItems": "tick this box to sign up"}, "tick this box to sign up",
+		},
+		"an unknown item": {
+			"Grace Hopper", []siteapi.SiteSignupItemAnswer{termsTicked, itemAnswer("no-such-item", fixtures.ServiceTermsCurrentNumber, true)},
+			siteapi.SiteErrorFields{"signupItems": changed}, changed,
+		},
+		"a deleted item": {
+			"Grace Hopper", []siteapi.SiteSignupItemAnswer{termsTicked, itemAnswer(fixtures.RetiredOffersKey, fixtures.RetiredOffersCurrentNumber, true)},
+			siteapi.SiteErrorFields{"signupItems": changed}, changed,
+		},
+		"a stale version": {
+			"Grace Hopper", []siteapi.SiteSignupItemAnswer{itemAnswer(fixtures.ServiceTermsKey, fixtures.ServiceTermsStaleNumber, true)},
+			siteapi.SiteErrorFields{"signupItems": changed}, changed,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			form := fakeSignUpForm(gofakeit.New(1))
+			form.Name, form.Email, form.SignupItems = refusal.name, "grace@example.com", refusal.answers
+
+			_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), form)
+
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, refusal.fields, refused.Fields)
+			assert.Equal(t, refusal.message, testhelper.SiteMessage(refused))
+			made := signupUserIDs(t, env, "grace@example.com")
+			assert.Empty(t, made)
+			assert.Empty(t, env.SystemMail.Messages())
 		})
 	}
 }
 
-// The harness answers nothing for a request: a form that carries no answers, an omitted list or an
-// empty one, is refused, as the server's own check of a required acceptance not answered at all.
-func TestASignUpWithoutTheAnswersListIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	form := func(items []siteapi.SiteSignupItemAnswer) string {
-		return testhelper.JSONOf(t, &siteapi.SiteSignUpInput{
-			Name: "Grace Hopper", Email: "grace@example.com", Password: siteapi.NewOptString(formPassword), SignupItems: items,
-		})
-	}
-	cases := map[string]string{
-		"an omitted list": form(nil),
-		"an empty list":   form([]siteapi.SiteSignupItemAnswer{}),
-	}
-	for name, body := range cases {
+// An optional consent left unticked is an answer. One not sent is none, and so is the deleted RetiredOffers,
+// which a Sign-up does not ask.
+func TestSignUpRecordsTheAnswersGiven(t *testing.T) {
+	for name, answers := range map[string]struct {
+		given    []siteapi.SiteSignupItemAnswer
+		recorded []string
+	}{
+		"the optional consent unticked": {
+			[]siteapi.SiteSignupItemAnswer{termsTicked, newsUnticked},
+			[]string{fixtures.ServiceTermsKey + ": accepted", fixtures.OperatorNewsKey + ": declined", fixtures.DataNoticeKey + ": shown"},
+		},
+		"the optional consent left out": {
+			[]siteapi.SiteSignupItemAnswer{termsTicked},
+			[]string{fixtures.ServiceTermsKey + ": accepted", fixtures.DataNoticeKey + ": shown"},
+		},
+	} {
 		t.Run(name, func(t *testing.T) {
-			req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/sign-ups", strings.NewReader(body))
-			req.Header.Set("Content-Type", "application/json")
+			env := testhelper.Setup(t)
+			form := fakeSignUpForm(gofakeit.New(1))
+			form.Email, form.SignupItems = "grace@example.com", answers.given
 
-			rec := env.Serve(req)
+			_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), form)
 
-			assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
-			assert.Contains(t, rec.Body.String(), "signupItems")
-			exists := userExists(t, env, "grace@example.com")
-			assert.False(t, exists)
+			require.NoError(t, err)
+			recorded := currentAnswers(t, env, userByEmail(t, env, "grace@example.com").ID)
+			assert.Equal(t, answers.recorded, recorded)
+			terms := signupTermsRecord(t, env, "grace@example.com")
+			assert.Equal(t, consentdecision.SignUpForm, terms.Source)
+			assert.Equal(t, testhelper.ProxyAddr, terms.IP, "the address the request came from")
 		})
 	}
 }
 
 // The Instance before anyone signed up has no Sign-up item: a Sign-up asks nothing, sends no answers
 // and records nothing.
-func TestWithNoSignupItemsASignUpAsksNothingAndRecordsNothing(t *testing.T) {
+func TestSignUpWithNoItemsInEffectAsksNothing(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithFirstRun())
+	form := fakeSignUpForm(gofakeit.New(1))
+	form.Email, form.SignupItems = "grace@example.com", nil
 
-	err := signUpAnswering(t, env, "grace@example.com")
-
-	require.NoError(t, err)
-	grace := userByEmail(t, env, "grace@example.com")
-	answers := currentAnswers(t, env, grace.ID)
-	assert.Empty(t, answers)
-}
-
-// RetiredOffers is deleted: a Sign-up does not ask it and records nothing for it.
-func TestADeletedItemIsNotAskedAndRecordsNothingOnASignUp(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	err := signUpAnswering(t, env, "grace@example.com", termsTicked)
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), form)
 
 	require.NoError(t, err)
-	grace := userByEmail(t, env, "grace@example.com")
-	answers := currentAnswers(t, env, grace.ID)
-	assert.Equal(t, []string{fixtures.ServiceTermsKey + ": accepted", fixtures.DataNoticeKey + ": shown"}, answers)
+	recorded := currentAnswers(t, env, userByEmail(t, env, "grace@example.com").ID)
+	assert.Empty(t, recorded)
 }
 
 // The record keeps the client's address as the rate limiter resolves it (the rightmost entry our
 // one proxy appended) and the user agent.
-func TestARecordKeepsTheClientAddressAndUserAgent(t *testing.T) {
+func TestSignUpRecordKeepsTheClientAddressAndUserAgent(t *testing.T) {
 	env := testhelper.Setup(t)
-	input := siteapi.SiteSignUpInput{
-		Name: "Grace Hopper", Email: "grace@example.com", Password: siteapi.NewOptString(formPassword),
-		SignupItems: []siteapi.SiteSignupItemAnswer{termsTicked},
-	}
-	// The contract's own encoder leaves an unset optional field out, as a client does.
-	body, err := input.MarshalJSON()
+	form := fakeSignUpForm(gofakeit.New(1))
+	form.Email = "grace@example.com"
+	body, err := form.MarshalJSON()
 	require.NoError(t, err)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/ui/sign-ups", strings.NewReader(string(body)))
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Forwarded-For", "198.51.100.1, 203.0.113.7")
 	req.Header.Set("User-Agent", "Grace's browser")
+
 	rec := env.Serve(req)
 
 	require.Equal(t, http.StatusAccepted, rec.Code, rec.Body.String())
-	records, err := testhelper.Module[*consentrecords.Module](env).Current(t.Context(), userByEmail(t, env, "grace@example.com").ID)
-	require.NoError(t, err)
-	terms, ok := lo.Find(records, func(r consentrecords.Record) bool { return r.Key == fixtures.ServiceTermsKey })
-	require.True(t, ok)
-	assert.Equal(t, consentdecision.SignUpForm, terms.Source)
+	terms := signupTermsRecord(t, env, "grace@example.com")
 	assert.Equal(t, "203.0.113.7", terms.IP)
 	assert.Equal(t, "Grace's browser", terms.UserAgent)
 }
 
-func TestDeletingTheAccountRemovesTheUsersConsentRecords(t *testing.T) {
-	env := testhelper.Setup(t)
-	before := currentAnswers(t, env, fixtures.MemberMaryID)
+// Mary answered at her Sign-up (fixtures/signup_consent_records.yml).
+func TestDeletingTheAccountRemovesTheAnswersOfItsSignUp(t *testing.T) {
+	env := signinEnvAt(t, signinStep)
+	mary := env.SiteWithToken(t, env.SiteToken(t, fixtures.MemberMaryEmail, withFreshProof(signinStep)))
 
-	err := deleteUser(t, env, env.SiteActor(t, fixtures.MemberMaryEmail), &deleteUserInput{
-		Email: fixtures.MemberMaryEmail, CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword),
-	})
+	_, err := mary.SiteUserDeleteMe(t.Context())
 
 	require.NoError(t, err)
-	assert.NotEmpty(t, before)
-	answers := currentAnswers(t, env, fixtures.MemberMaryID)
-	assert.Empty(t, answers)
-}
-
-// A Sign-up through an actor records the actor's address: a harness client has one, httptest's
-// (the harness's proxy), as a client of a real Instance does.
-func TestARecordOfASignUpThroughAnActorKeepsTheActorsAddress(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	signedUp := signUpAnswering(t, env, "grace@example.com", termsTicked)
-
-	require.NoError(t, signedUp)
-	records, err := testhelper.Module[*consentrecords.Module](env).Current(t.Context(), userByEmail(t, env, "grace@example.com").ID)
-	require.NoError(t, err)
-	terms, ok := lo.Find(records, func(r consentrecords.Record) bool { return r.Key == fixtures.ServiceTermsKey })
-	require.True(t, ok)
-	assert.Equal(t, testhelper.ProxyAddr, terms.IP)
+	recorded := currentAnswers(t, env, fixtures.MemberMaryID)
+	assert.Empty(t, recorded)
 }

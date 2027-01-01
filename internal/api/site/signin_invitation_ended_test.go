@@ -37,10 +37,14 @@ func TestSigninAnInvitationRevokedBeforeTheUserIsWrittenCreatesNobodyOnAClosedIn
 		testhelper.WithFirstRunKeeping("users.yml", "workspaces.yml", "memberships.yml", "invitations.yml", "invitation_workspaces.yml"))
 	env.DB.User.Use(revokeAsTheUserIsCreated(fixtures.InvitationAcmeNinaID))
 
-	resp := signInToAcceptHolding(t, fake, env.NewRedirectBrowser(t), newcomer, fixtures.InvitationAcmeNinaToken)
+	params := signinReturn(t, env, fake, "google", newcomer, signinFromInvitation(fixtures.InvitationAcmeNinaToken))
 
-	code := refusalCode(t, resp, pagelinks.InvitationsToken(fixtures.InvitationAcmeNinaToken).String())
-	assert.Equal(t, signinreason.InvitationInvalid, code)
-	exists := userExists(t, env, newcomer.Email)
-	require.False(t, exists)
+	refused, err := env.SiteAnonymous(t).SiteAuthSignInProviderCallback(t.Context(), params)
+
+	require.NoError(t, err)
+	landing := signinLandingOf(t, refused.Location)
+	assert.Equal(t, signinRefusedOn(pagelinks.InvitationsToken(fixtures.InvitationAcmeNinaToken).String(), signinreason.InvitationInvalid), landing)
+	assertSigninNoSession(t, refused.SetCookie)
+	made := signupUserIDs(t, env, newcomer.Email)
+	assert.Empty(t, made)
 }

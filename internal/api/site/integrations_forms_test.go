@@ -1,67 +1,72 @@
 package site_test
 
 import (
-	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
-func getIntegration(t *testing.T, c *siteapi.Client, workspace, id siteapi.EntityID) *siteapi.SiteIntegrationResource {
-	t.Helper()
-	row, err := c.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceID: workspace, IntegrationID: id})
-	require.NoError(t, err)
-	return row
+// The credentials stay with the Connection: a sender shows its own settings alone.
+func TestSiteIntegrationsGetShowsNoCredentials(t *testing.T) {
+	for name, tc := range map[string]struct {
+		id     int64
+		values siteapi.SiteSenderValues
+	}{
+		"a relay with a login": {fixtures.IntegrationAcmeSmtpLoginID, siteapi.SiteSenderValues{"from": "sender@acme.test"}},
+		"an SES account":       {fixtures.IntegrationAcmeSesID, siteapi.SiteSenderValues{"from": "hello@codebasics.dev"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteIntegrationsGetParams{WorkspaceID: eid(fixtures.AcmeID), IntegrationID: eid(tc.id)}
+
+			sender, err := john.SiteIntegrationsGet(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.values, sender.Config.OneOf.SiteGenericConfig.Values)
+		})
+	}
 }
 
-func TestSiteIntegrationsKeepsHistoricalReadsRedacted(t *testing.T) {
+func TestSiteIntegrationsCreateNamesAnUnnamedSenderByItsAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+	form := &siteapi.SiteCreateIntegrationInput{Config: emailSenderInput("smtp", eid(fixtures.ConnectionCourierSmtpID), "unnamed@mail.courier.test")}
 
-	relay := getIntegration(t, c, workspace, testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeSmtpLoginID))
-	smtp, ok := relay.Config.OneOf.GetSiteGenericConfig()
-	require.True(t, ok)
-	assert.NotContains(t, smtp.Values, "password", "the credentials stay with the Connection")
+	created, err := cora.SiteIntegrationsCreate(t.Context(), form, params)
 
-	account := getIntegration(t, c, workspace, testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeSesID))
-	ses, ok := account.Config.OneOf.GetSiteGenericConfig()
-	require.True(t, ok)
-	assert.Equal(t, siteapi.SiteSenderValues{"from": "hello@codebasics.dev"}, ses.Values)
-	assert.NotContains(t, ses.Values, "secretAccessKey")
+	require.NoError(t, err)
+	assert.Equal(t, "unnamed@mail.courier.test", created.Name)
+	stored, err := env.Unscoped.Integration.Get(t.Context(), testhelper.Key(created.ID))
+	require.NoError(t, err)
+	assert.Equal(t, int64(fixtures.CourierID), stored.WorkspaceID)
+	assert.Equal(t, new(int64(fixtures.ConnectionCourierSmtpID)), stored.ConnectionID)
+	assert.Equal(t, "unnamed@mail.courier.test", stored.Name)
 }
 
-// A new Integration without a name takes one from its provider, and the first of its channel
-// becomes the channel's default.
-func TestSiteIntegrationsCreateFillsInTheNameAndTheDefault(t *testing.T) {
+// The first Integration of a Channel is the Channel's default: Papermill has no SMS sender.
+func TestSiteIntegrationsCreateMakesTheFirstOfAChannelTheDefault(t *testing.T) {
 	env := testhelper.Setup(t)
+	pam := env.SiteActor(t, fixtures.PapermillOwnerEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.PapermillID)}
+	form := fakeIntegrationChannelForm(gofakeit.New(1), "vonage", siteapi.IntegrationChannelSMS, fixtures.ConnectionPapermillVonageID, siteapi.SiteSenderValues{"from": "Papermill"})
 
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	relay, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Config: smtpInput(t, c, "smtp.example.com", "pw"),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	created, err := pam.SiteIntegrationsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
-	assert.Equal(t, "noreply@acme.test", relay.Name, "a sender without a name is named by the address it is shown by")
-	assert.False(t, relay.IsDefault, "Acme's email already has its default")
-
-	// Globex has no SMS Integration yet.
-	owner := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.GlobexID)
-	connection, err := connectSMSAccount(t, owner, workspace)
+	assert.True(t, created.IsDefault)
+	stored, err := env.Unscoped.Integration.Get(t.Context(), testhelper.Key(created.ID))
 	require.NoError(t, err)
-	sms := senderOfAccount(t.Context(), t, owner, workspace, connection)
-	assert.Equal(t, connectedNumber, sms.Name, "an unnamed sender is named after its address")
-	assert.True(t, sms.IsDefault, "the first SMS Integration is the default")
-
-	t.Run("it takes callbacks signed with the account's secret", func(t *testing.T) {
-		callback := testhelper.InboundText("text-1", "+14155552671", "hello")
-		callback.Secret = testhelper.SMSAccount()["authToken"]
-		signed := env.PostSMSCallback(t, sms.HookURL, callback)
-		assert.Equal(t, http.StatusOK, signed.Code, signed.Body.String())
-	})
+	assert.Equal(t, int64(fixtures.PapermillID), stored.WorkspaceID)
+	assert.Equal(t, new(int64(fixtures.ConnectionPapermillVonageID)), stored.ConnectionID)
+	assert.Equal(t, channels.SMS, stored.Channel)
+	assert.True(t, stored.IsDefault)
 }

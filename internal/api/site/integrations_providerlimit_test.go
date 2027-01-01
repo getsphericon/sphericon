@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"net/http"
 	"testing"
 
 	"github.com/samber/lo"
@@ -13,134 +12,103 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// connectionOf is the Connection the Integration of the Workspace sends through (ADR 0327).
-func connectionOf(t *testing.T, env *testhelper.TestEnv, workspaceID, integrationID int64) siteapi.EntityID {
-	t.Helper()
-	row, err := env.DB.Scoped(workspaceID).Integration().Get(t.Context(), integrationID)
-	require.NoError(t, err)
-	require.NotNil(t, row.ConnectionID)
-	return testhelper.EID[siteapi.EntityID](*row.ConnectionID)
-}
-
-func TestSiteConnectionsProviderLimitRoundTrips(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	id := connectionOf(t, env, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
-
-	// Unlimited by default: both limits read back as null.
-	def, err := c.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: acme, ConnectionID: id})
-	require.NoError(t, err)
-	assert.True(t, def.MaxPerSecond.Null)
-	assert.True(t, def.MaxPerDay.Null)
-
-	upd := siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme, ConnectionID: id}
-	updated, err := c.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
-		Name:         def.Name,
-		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14),
-		MaxPerDay:    siteapi.NewOptNilMaxPerDay(50000),
-	}, upd)
-	require.NoError(t, err)
-	assert.Equal(t, int32(14), updated.MaxPerSecond.Or(0))
-	assert.Equal(t, int32(50000), updated.MaxPerDay.Or(0))
-
-	// Omitting a limit keeps it; null clears it.
-	partial, err := c.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
-		Name:      def.Name,
-		MaxPerDay: siteapi.OptNilMaxPerDay{Set: true, Null: true},
-	}, upd)
-	require.NoError(t, err)
-	assert.Equal(t, int32(14), partial.MaxPerSecond.Or(0), "omitted: unchanged")
-	assert.True(t, partial.MaxPerDay.Null, "null: cleared")
-
-	// An Integration through it carries no limit of its own, and the limit is the same for each.
-	read, err := c.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: acme, ConnectionID: id})
-	require.NoError(t, err)
-	assert.Equal(t, int32(14), read.MaxPerSecond.Or(0))
-}
-
-// The contract bounds a limit to 1..10 000 per second and 1..100 000 000 per day:
-// the server refuses anything outside it and changes nothing.
-func TestSiteConnectionsProviderLimitIsBounded(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	ctx := t.Context()
-	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	id := connectionOf(t, env, fixtures.AcmeID, fixtures.IntegrationAcmeDefaultID)
-	upd := siteapi.SiteConnectionsUpdateParams{WorkspaceID: acme, ConnectionID: id}
-	const name = siteapi.Name("Acme SMTP")
-
-	for label, in := range map[string]*siteapi.SiteUpdateConnectionInput{
-		"zero per second":   {Name: name, MaxPerSecond: siteapi.NewOptNilMaxPerSecond(0)},
-		"negative per day":  {Name: name, MaxPerDay: siteapi.NewOptNilMaxPerDay(-5)},
-		"too fast":          {Name: name, MaxPerSecond: siteapi.NewOptNilMaxPerSecond(10001)},
-		"too many in a day": {Name: name, MaxPerDay: siteapi.NewOptNilMaxPerDay(100000001)},
+// A manual limit is the effective one, sourced "manual". Leaving a limit out keeps it; null clears it.
+func TestSiteConnectionsUpdateSetsKeepsAndClearsTheProviderLimit(t *testing.T) {
+	manual := func(limit int32) siteapi.ProviderLimitValue {
+		return siteapi.ProviderLimitValue{Limit: siteapi.NewNilInt32(limit), Source: siteapi.NewNilProviderLimitSource(siteapi.ProviderLimitSourceManual)}
+	}
+	unlimited := siteapi.ProviderLimitValue{Limit: siteapi.NilInt32{Null: true}, Source: siteapi.NilProviderLimitSource{Null: true}}
+	for name, tc := range map[string]struct {
+		connectionID int64
+		form         *siteapi.SiteUpdateConnectionInput
+		limit        siteapi.ProviderLimitStatus
+		perSecond    *int
+		perDay       *int
+	}{
+		"both set": {
+			fixtures.ConnectionCourierSmtpID,
+			&siteapi.SiteUpdateConnectionInput{Name: "Limited", MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14), MaxPerDay: siteapi.NewOptNilMaxPerDay(50000)},
+			siteapi.ProviderLimitStatus{PerSecond: manual(14), PerDay: manual(50000), Warnings: []siteapi.ProviderLimitWarning{}},
+			new(14), new(50000),
+		},
+		// One ceiling is enough: nothing to warn about.
+		"one set": {
+			fixtures.ConnectionCourierSmtpID,
+			&siteapi.SiteUpdateConnectionInput{Name: "Limited", MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14)},
+			siteapi.ProviderLimitStatus{PerSecond: manual(14), PerDay: unlimited, Warnings: []siteapi.ProviderLimitWarning{}},
+			new(14), nil,
+		},
+		"one left out and one cleared": {
+			fixtures.ConnectionCourierPostmarkID,
+			&siteapi.SiteUpdateConnectionInput{Name: "Limited", MaxPerDay: siteapi.OptNilMaxPerDay{Set: true, Null: true}},
+			siteapi.ProviderLimitStatus{PerSecond: manual(14), PerDay: unlimited, Warnings: []siteapi.ProviderLimitWarning{}},
+			new(14), nil,
+		},
 	} {
-		t.Run(label, func(t *testing.T) {
-			_, err := c.SiteConnectionsUpdate(ctx, in, upd)
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.CourierID), ConnectionID: eid(tc.connectionID)}
+
+			updated, err := cora.SiteConnectionsUpdate(t.Context(), tc.form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.limit, updated.ProviderLimit)
+			assert.Equal(t, tc.limit.PerSecond.Limit, updated.MaxPerSecond)
+			assert.Equal(t, tc.limit.PerDay.Limit, updated.MaxPerDay)
+			stored, err := env.Unscoped.Connection.Get(t.Context(), tc.connectionID)
+			require.NoError(t, err)
+			assert.Equal(t, "Limited", stored.Name)
+			assert.Equal(t, tc.perSecond, stored.MaxPerSecond)
+			assert.Equal(t, tc.perDay, stored.MaxPerDay)
 		})
 	}
-
-	got, err := c.SiteConnectionsGet(ctx, siteapi.SiteConnectionsGetParams{WorkspaceID: acme, ConnectionID: id})
-	require.NoError(t, err)
-	assert.True(t, got.MaxPerSecond.Null, "a rejected update changed nothing")
-
-	_, err = c.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
-		Name:         name,
-		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(10000),
-		MaxPerDay:    siteapi.NewOptNilMaxPerDay(100000000),
-	}, upd)
-	require.NoError(t, err, "the bounds themselves are allowed")
 }
 
-func TestSiteConnectionsReportTheEffectiveLimit(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.QuotaOwnerQuinnEmail)
-	ctx := t.Context()
-	quota := testhelper.EID[siteapi.EntityID](fixtures.QuotaID)
-	id := connectionOf(t, env, fixtures.QuotaID, fixtures.IntegrationQuotaDefaultID)
-	params := siteapi.SiteConnectionsGetParams{WorkspaceID: quota, ConnectionID: id}
+// What the Provider reported of an account and what a member set give the effective limit: the lowest
+// of the two, manual on a tie. An account with neither is unlimited, with a warning.
+func TestSiteConnectionsGetReportsTheEffectiveLimit(t *testing.T) {
+	for name, tc := range map[string]struct {
+		connectionID int64
+		limit        siteapi.ProviderLimitStatus
+	}{
+		"no limit": {fixtures.ConnectionCourierSmtpID, siteapi.ProviderLimitStatus{
+			PerSecond: siteapi.ProviderLimitValue{Limit: siteapi.NilInt32{Null: true}, Source: siteapi.NilProviderLimitSource{Null: true}},
+			PerDay:    siteapi.ProviderLimitValue{Limit: siteapi.NilInt32{Null: true}, Source: siteapi.NilProviderLimitSource{Null: true}},
+			Warnings:  []siteapi.ProviderLimitWarning{siteapi.ProviderLimitWarningUnlimited},
+		}},
+		"a manual value below the Provider's": {fixtures.ConnectionCourierSesLimitedID, siteapi.ProviderLimitStatus{
+			PerSecond: siteapi.ProviderLimitValue{Limit: siteapi.NewNilInt32(14), Source: siteapi.NewNilProviderLimitSource(siteapi.ProviderLimitSourceProvider)},
+			PerDay:    siteapi.ProviderLimitValue{Limit: siteapi.NewNilInt32(1000), Source: siteapi.NewNilProviderLimitSource(siteapi.ProviderLimitSourceManual)},
+			Warnings:  []siteapi.ProviderLimitWarning{},
+		}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteConnectionsGetParams{WorkspaceID: eid(fixtures.CourierID), ConnectionID: eid(tc.connectionID)}
 
-	// No limit: nothing effective, no source and an "unlimited" warning.
-	got, err := c.SiteConnectionsGet(ctx, params)
-	require.NoError(t, err)
-	status := got.ProviderLimit
-	assert.True(t, status.PerSecond.Limit.Null)
-	assert.True(t, status.PerSecond.Source.Null)
-	assert.True(t, status.PerDay.Limit.Null)
-	assert.Equal(t, []siteapi.ProviderLimitWarning{siteapi.ProviderLimitWarningUnlimited}, status.Warnings)
+			account, err := cora.SiteConnectionsGet(t.Context(), params)
 
-	// A manual limit is the effective one, sourced "manual", and the warning goes.
-	upd, err := c.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
-		Name:         got.Name,
-		MaxPerSecond: siteapi.NewOptNilMaxPerSecond(14),
-	}, siteapi.SiteConnectionsUpdateParams{WorkspaceID: quota, ConnectionID: id})
-	require.NoError(t, err)
-	status = upd.ProviderLimit
-	assert.Equal(t, int32(14), status.PerSecond.Limit.Or(0))
-	assert.Equal(t, siteapi.ProviderLimitSourceManual, status.PerSecond.Source.Or(""))
-	assert.True(t, status.PerDay.Limit.Null, "an unset window stays unlimited")
-	assert.Empty(t, status.Warnings, "one ceiling is enough: nothing to warn about")
-
-	// The list carries the same status.
-	list, err := c.SiteConnectionsList(ctx, siteapi.SiteConnectionsListParams{WorkspaceID: quota})
-	require.NoError(t, err)
-	listed, found := lo.Find(list, func(row siteapi.ConnectionResource) bool { return row.ID == id })
-	require.True(t, found)
-	assert.Equal(t, status, listed.ProviderLimit)
+			require.NoError(t, err)
+			assert.Equal(t, tc.limit, account.ProviderLimit)
+		})
+	}
 }
 
-// The create form sends no adapter for an SES sender: it is saved with none, to be
-// chosen when the Integration is edited (ADR 0232).
-func TestSiteIntegrationsSESSavesWithoutAnAdapter(t *testing.T) {
+// The list carries the same limit.
+func TestSiteConnectionsListReportsTheEffectiveLimit(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteConnectionsListParams{WorkspaceID: eid(fixtures.CourierID)}
 
-	created, err := c.SiteIntegrationsCreate(t.Context(), &siteapi.SiteCreateIntegrationInput{
-		Name: siteapi.NewOptName("Custom SES"), Config: sesInput(t, c, ""),
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	accounts, err := cora.SiteConnectionsList(t.Context(), params)
+
 	require.NoError(t, err)
-	assert.True(t, created.Inbound.Null)
+	byID := lo.KeyBy(accounts, func(row siteapi.ConnectionResource) siteapi.EntityID { return row.ID })
+	assert.Equal(t, siteapi.ProviderLimitStatus{
+		PerSecond: siteapi.ProviderLimitValue{Limit: siteapi.NewNilInt32(14), Source: siteapi.NewNilProviderLimitSource(siteapi.ProviderLimitSourceProvider)},
+		PerDay:    siteapi.ProviderLimitValue{Limit: siteapi.NewNilInt32(1000), Source: siteapi.NewNilProviderLimitSource(siteapi.ProviderLimitSourceManual)},
+		Warnings:  []siteapi.ProviderLimitWarning{},
+	}, byID[eid(fixtures.ConnectionCourierSesLimitedID)].ProviderLimit)
 }

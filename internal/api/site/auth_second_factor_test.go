@@ -1,16 +1,19 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
 
-	"github.com/pquerna/otp/totp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/recoverycode"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/authtoken"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
@@ -22,147 +25,145 @@ type loginRes struct {
 	Challenge string `json:"challenge"`
 }
 
-// twoStepEnv is a test env on a clock the test moves, for Sam (an active Second factor).
-type twoStepEnv struct {
-	env   *testhelper.TestEnv
-	clock *testhelper.Clock
-}
-
-func newTwoStepEnv(t *testing.T, opts ...testhelper.Option) *twoStepEnv {
-	t.Helper()
-	c := testhelper.NewClock(time.Now())
-	return &twoStepEnv{env: testhelper.Setup(t, append([]testhelper.Option{testhelper.WithClock(c.Now)}, opts...)...), clock: c}
-}
-
-// challenge passes Sam's password step and returns the challenge it answers with.
-func (s *twoStepEnv) challenge(t *testing.T) string {
-	t.Helper()
-	rec := postLogin(t, s.env, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword)
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	var res loginRes
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &res))
-	require.Equal(t, "challenge", res.Outcome)
-	require.NotEmpty(t, res.Challenge)
-	return res.Challenge
-}
-
-// code is Sam's authenticator code at the env clock.
-func (s *twoStepEnv) code(t *testing.T) string {
-	t.Helper()
-	c, err := totp.GenerateCode(fixtures.SamSecondFactorTotpSecret, s.clock.Now())
-	require.NoError(t, err)
-	return c
-}
+const secondStepExpired = "the sign-in step expired, sign in again"
 
 func TestPasswordAloneGivesAUserWithASecondFactorAChallengeAndNoSession(t *testing.T) {
-	s := newTwoStepEnv(t)
-	rec := postLogin(t, s.env, fixtures.SecondFactorSamEmail, fixtures.SecondFactorSamPassword)
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	assert.Nil(t, sessionCookie(rec.Result()), "no session before the second step")
-	var res loginRes
-	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &res))
-	assert.Equal(t, "challenge", res.Outcome)
-	assert.NotEmpty(t, res.Challenge)
+	env := testhelper.Setup(t)
+	form := &siteapi.SiteLoginInput{Email: fixtures.SecondFactorSamEmail, Password: fixtures.SecondFactorSamPassword}
+
+	login, err := env.SiteAnonymous(t).SiteAuthSessionCreate(t.Context(), form)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteLoginOutcomeChallenge, login.Response.Outcome)
+	binding := signinChallengeBinding(t, env, fixtures.SecondFactorSamID)
+	challenged, claims, err := signer(t).Parse(login.Response.Challenge.Value, authtoken.PurposeLoginChallenge,
+		func(int64) (string, error) { return binding, nil })
+	require.NoError(t, err, "the challenge stands against what Sam's is keyed to now")
+	assert.Equal(t, int64(fixtures.SecondFactorSamID), challenged)
+	assert.Equal(t, map[string]string{"method": users.LoginPassword}, claims)
+	assert.False(t, login.SetCookie.Set, "no session before the second step")
 }
 
+// A success moves what a challenge is keyed to, so the challenge starts one session only
+// (TestTheSecondStepRefusesAChallengeThatDoesNotStand holds the refusal of one whose key moved).
 func TestTheSecondStepWithATOTPCodeStartsASessionAndIsAudited(t *testing.T) {
-	s := newTwoStepEnv(t)
-	rec := secondStepStatus(t, s.env, s.challenge(t), s.code(t))
-	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-	assert.JSONEq(t, `{"outcome":"session"}`, rec.Body.String())
-	cookie := sessionCookie(rec.Result())
-	require.NotNil(t, cookie)
-	status := workspacesStatus(t, s.env, cookie.Value)
-	assert.Equal(t, http.StatusOK, status, "the cookie authorizes /ui")
+	now := time.Now()
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	binding := signinChallengeBinding(t, env, fixtures.SecondFactorSamID)
+	form := &siteapi.SiteLoginSecondFactorInput{
+		Challenge: signinChallenge(t, env, fixtures.SecondFactorSamID),
+		Code:      testhelper.TOTPCode(t, fixtures.SamSecondFactorTotpSecret, now),
+	}
 
-	logins := s.env.AuditEntries(t, fixtures.GlobexID, auditaction.UserLogin)
-	loginTargets := auditTargetIDs(logins)
-	assert.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, loginTargets)
-}
+	login, err := env.SiteAnonymous(t).SiteAuthSessionSecondFactorCreate(t.Context(), form)
 
-func TestTheSecondStepRejectsAWrongCodeWithoutASession(t *testing.T) {
-	s := newTwoStepEnv(t)
-	rec := secondStepStatus(t, s.env, s.challenge(t), "000000")
-	assert.Equal(t, http.StatusUnauthorized, rec.Code)
-	assert.Nil(t, sessionCookie(rec.Result()))
-}
-
-func TestAReplayedTOTPCodeIsRejected(t *testing.T) {
-	s := newTwoStepEnv(t)
-	code := s.code(t)
-	first := secondStepStatus(t, s.env, s.challenge(t), code)
-	require.Equal(t, http.StatusOK, first.Code)
-
-	rec := secondStepStatus(t, s.env, s.challenge(t), code)
-	assert.Equal(t, http.StatusUnauthorized, rec.Code)
-	assert.Nil(t, sessionCookie(rec.Result()))
-}
-
-func TestARecoveryCodeWorksOnceAndIsAudited(t *testing.T) {
-	s := newTwoStepEnv(t)
-	first := secondStepStatus(t, s.env, s.challenge(t), fixtures.SecondFactorSamRecoveryCode)
-	require.Equal(t, http.StatusOK, first.Code)
-	again := secondStepStatus(t, s.env, s.challenge(t), fixtures.SecondFactorSamRecoveryCode)
-	assert.Equal(t, http.StatusUnauthorized, again.Code)
-	spent := secondStepStatus(t, s.env, s.challenge(t), fixtures.SecondFactorSamSpentRecoveryCode)
-	assert.Equal(t, http.StatusUnauthorized, spent.Code)
-
-	uses := s.env.AuditEntries(t, fixtures.GlobexID, auditaction.UserRecoveryCodeUse)
-	useTargets := auditTargetIDs(uses)
-	assert.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, useTargets)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteLoginResult{Outcome: siteapi.SiteLoginOutcomeSession}, login.Response)
+	session := signinSessionOf(t, env, login.SetCookie.Value)
+	assert.Equal(t, signinSession{UserID: fixtures.SecondFactorSamID, Method: sessions.MethodSecondFactor}, session)
+	after := signinChallengeBinding(t, env, fixtures.SecondFactorSamID)
+	assert.NotEqual(t, binding, after, "the challenge is spent")
+	logins := env.AuditEntries(t, fixtures.GlobexID, auditaction.UserLogin)
+	targets := auditTargetIDs(logins)
+	assert.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, targets)
 }
 
 // The form sends the code as typed (ADR 0206): the spaces around a pasted Recovery code are not
 // part of it.
-func TestARecoveryCodeIsTakenWithTheSpacesAroundIt(t *testing.T) {
-	s := newTwoStepEnv(t)
+func TestTheSecondStepSpendsARecoveryCodeTypedWithSpacesAroundItAndIsAudited(t *testing.T) {
+	env := testhelper.Setup(t)
+	binding := signinChallengeBinding(t, env, fixtures.SecondFactorSamID)
+	form := &siteapi.SiteLoginSecondFactorInput{
+		Challenge: signinChallenge(t, env, fixtures.SecondFactorSamID),
+		Code:      "  " + fixtures.SecondFactorSamRecoveryCode + " ",
+	}
 
-	rec := secondStepStatus(t, s.env, s.challenge(t), "  "+fixtures.SecondFactorSamRecoveryCode+" ")
+	login, err := env.SiteAnonymous(t).SiteAuthSessionSecondFactorCreate(t.Context(), form)
 
-	assert.Equal(t, http.StatusOK, rec.Code)
+	require.NoError(t, err)
+	session := signinSessionOf(t, env, login.SetCookie.Value)
+	assert.Equal(t, signinSession{UserID: fixtures.SecondFactorSamID, Method: sessions.MethodSecondFactor}, session)
+	spent, err := env.Unscoped.RecoveryCode.Query().Where(recoverycode.UserID(fixtures.SecondFactorSamID), recoverycode.UsedAtNotNil()).IDs(t.Context())
+	require.NoError(t, err)
+	assert.ElementsMatch(t, []int64{fixtures.SecondFactorSamRecoveryID, fixtures.SecondFactorSamSpentRecoveryID}, spent)
+	after := signinChallengeBinding(t, env, fixtures.SecondFactorSamID)
+	assert.NotEqual(t, binding, after, "the challenge is spent")
+	uses := env.AuditEntries(t, fixtures.GlobexID, auditaction.UserRecoveryCodeUse)
+	targets := auditTargetIDs(uses)
+	assert.Equal(t, []string{testhelper.ID(fixtures.SecondFactorSamID)}, targets)
 }
 
-func TestAnExpiredChallengeIsRejected(t *testing.T) {
-	s := newTwoStepEnv(t)
-	challenge := s.challenge(t)
-	s.clock.Advance(5*time.Minute + time.Second)
-	rec := secondStepStatus(t, s.env, challenge, s.code(t))
-	assert.Equal(t, http.StatusUnauthorized, rec.Code)
+func TestTheSecondStepRefusesACodeThatDoesNotStand(t *testing.T) {
+	env := testhelper.Setup(t)
+	for name, code := range map[string]string{
+		"wrong":                 "000000",
+		"a spent Recovery code": fixtures.SecondFactorSamSpentRecoveryCode,
+	} {
+		t.Run(name, func(t *testing.T) {
+			form := &siteapi.SiteLoginSecondFactorInput{Challenge: signinChallenge(t, env, fixtures.SecondFactorSamID), Code: code}
+
+			_, err := env.SiteAnonymous(t).SiteAuthSessionSecondFactorCreate(t.Context(), form)
+
+			refused := testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
+			assert.Equal(t, "the code is not valid", testhelper.SiteMessage(refused))
+		})
+	}
 }
 
-func TestAChallengeWorksOnlyOnce(t *testing.T) {
-	t.Run("after a TOTP success", func(t *testing.T) {
-		s := newTwoStepEnv(t)
-		challenge := s.challenge(t)
-		first := secondStepStatus(t, s.env, challenge, s.code(t))
-		require.Equal(t, http.StatusOK, first.Code)
-		s.clock.Advance(time.Minute) // a fresh, never-used code
-		again := secondStepStatus(t, s.env, challenge, s.code(t))
-		assert.Equal(t, http.StatusUnauthorized, again.Code)
-	})
-	t.Run("after a Recovery code success", func(t *testing.T) {
-		s := newTwoStepEnv(t)
-		challenge := s.challenge(t)
-		first := secondStepStatus(t, s.env, challenge, fixtures.SecondFactorSamRecoveryCode)
-		require.Equal(t, http.StatusOK, first.Code)
-		again := secondStepStatus(t, s.env, challenge, s.code(t))
-		assert.Equal(t, http.StatusUnauthorized, again.Code)
-	})
+// Steve signed in with the code of this very time step (fixtures/second_factors.yml), so the code is
+// spent though it is still current.
+func TestTheSecondStepRefusesAReplayedTOTPCode(t *testing.T) {
+	now := time.Date(2026, 3, 10, 9, 0, 0, 0, time.UTC)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	form := &siteapi.SiteLoginSecondFactorInput{
+		Challenge: signinChallenge(t, env, fixtures.SignetSpentSteveID),
+		Code:      testhelper.TOTPCode(t, fixtures.SignetSteveSecondFactorTotpSecret, now),
+	}
+
+	_, err := env.SiteAnonymous(t).SiteAuthSessionSecondFactorCreate(t.Context(), form)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
+	assert.Equal(t, "the code is not valid", testhelper.SiteMessage(refused))
 }
 
-func TestAForgedChallengeIsRejected(t *testing.T) {
-	s := newTwoStepEnv(t)
-	rec := secondStepStatus(t, s.env, "not-a-challenge", s.code(t))
-	assert.Equal(t, http.StatusUnauthorized, rec.Code)
+func TestTheSecondStepRefusesAnExpiredChallenge(t *testing.T) {
+	clock := testhelper.NewClock(time.Now())
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
+	challenge := signinChallenge(t, env, fixtures.SecondFactorSamID)
+	clock.Advance(5*time.Minute + time.Second)
+	form := &siteapi.SiteLoginSecondFactorInput{
+		Challenge: challenge, Code: testhelper.TOTPCode(t, fixtures.SamSecondFactorTotpSecret, clock.Now()),
+	}
+
+	_, err := env.SiteAnonymous(t).SiteAuthSessionSecondFactorCreate(t.Context(), form)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
+	assert.Equal(t, secondStepExpired, testhelper.SiteMessage(refused))
 }
 
-func TestUsersWithoutASecondFactorKeepTheOneStepLogin(t *testing.T) {
-	s := newTwoStepEnv(t)
-	rec := postLogin(t, s.env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
-	require.Equal(t, http.StatusOK, rec.Code)
-	assert.JSONEq(t, `{"outcome":"session"}`, rec.Body.String())
-	assert.NotNil(t, sessionCookie(rec.Result()))
-	logins := s.env.AuditEntries(t, fixtures.AcmeID, auditaction.UserLogin)
-	loginTargets := auditTargetIDs(logins)
-	assert.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, loginTargets)
+// A challenge is keyed to the binding of its password step: once that moves, a fresh, never used code starts
+// no session under it. A success moves it too (TestTheSecondStepWithATOTPCodeStartsASessionAndIsAudited,
+// TestTheSecondStepSpendsARecoveryCodeTypedWithSpacesAroundItAndIsAudited).
+func TestTheSecondStepRefusesAChallengeThatDoesNotStand(t *testing.T) {
+	now := time.Now()
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return now }))
+	formerPassword, endedSessions := env.User(t, fixtures.SecondFactorSamID), env.User(t, fixtures.SecondFactorSamID)
+	formerPassword.PasswordHash = "an-earlier-hash"
+	endedSessions.SessionEpoch = -1
+	for name, challenge := range map[string]string{
+		"forged":                                 "not-a-challenge",
+		"begun before the password was replaced": signinChallengeOf(t, env, formerPassword),
+		"begun before every session was ended":   signinChallengeOf(t, env, endedSessions),
+	} {
+		t.Run(name, func(t *testing.T) {
+			form := &siteapi.SiteLoginSecondFactorInput{
+				Challenge: challenge, Code: testhelper.TOTPCode(t, fixtures.SamSecondFactorTotpSecret, now),
+			}
+
+			_, err := env.SiteAnonymous(t).SiteAuthSessionSecondFactorCreate(t.Context(), form)
+
+			refused := testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
+			assert.Equal(t, secondStepExpired, testhelper.SiteMessage(refused))
+		})
+	}
 }

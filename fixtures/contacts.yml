@@ -8188,3 +8188,127 @@
   workspace_id: 3201400
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Takings Ad Week: its two buyers.
+- id: 4100000
+  source: manual
+  revision: 1
+  email: nora@example.com
+  first_name: Nora
+  workspace_id: 4100000
+  created_at: '2026-06-05 15:00:00'
+  updated_at: '2026-06-05 15:00:00'
+- id: 4100001
+  source: manual
+  revision: 1
+  email: omar@example.com
+  first_name: Omar
+  workspace_id: 4100000
+  created_at: '2026-06-05 15:00:00'
+  updated_at: '2026-06-05 15:00:00'
+# Takings Erasure: the buyer of its Order.
+- id: 4100010 # fixture: ContactTakingsErin
+  source: manual
+  revision: 1
+  email: erin@example.com
+  first_name: Erin
+  workspace_id: 4100003
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Takings Stores and Takings Linked: the buyer of the orders their stores answer with.
+- id: 4100020 # fixture: ContactTakingsStoresDan
+  source: manual
+  revision: 1
+  email: dan@capped.example.com
+  first_name: Dan
+  workspace_id: 4100005
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100021 # fixture: ContactTakingsLinkedDan
+  source: manual
+  revision: 1
+  email: dan@capped.example.com
+  first_name: Dan
+  workspace_id: 4100006
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Courier.
+- id: 3900100 # fixture: ContactCourierWaiting
+  source: manual
+  revision: 1
+  email: waiting@courier.test
+  first_name: Wade
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Throng.
+- id: 3905100
+  source: manual
+  revision: 1
+  email: reader0@throng.test
+  city: Lone
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Throng.
+- id: 3905101
+  source: manual
+  revision: 1
+  email: reader1@throng.test
+  city: Throng
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Throng.
+- id: 3905102
+  source: manual
+  revision: 1
+  email: reader2@throng.test
+  city: Throng
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Throng.
+- id: 3905103
+  source: manual
+  revision: 1
+  email: reader3@throng.test
+  city: Throng
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Throng.
+- id: 3905104
+  source: manual
+  revision: 1
+  email: reader4@throng.test
+  city: Throng
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Throng.
+- id: 3905105
+  source: manual
+  revision: 1
+  email: reader5@throng.test
+  city: Throng
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Throng.
+- id: 3905106
+  source: manual
+  revision: 1
+  email: reader6@throng.test
+  city: Throng
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Throng.
+- id: 3905107
+  source: manual
+  revision: 1
+  email: reader7@throng.test
+  city: Throng
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

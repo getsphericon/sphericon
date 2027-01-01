@@ -11,15 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// previewCountIn is how many Contacts of a Workspace a Condition of one leaf matches.
-func previewCountIn(t *testing.T, c *siteapi.Client, workspace int64, leaf string) int32 {
-	t.Helper()
-	// test writes: the Segment preview stores nothing: every caller asserts the count it reads
-	out, err := c.SiteSegmentsPreview(t.Context(), previewForm(t, leaf), siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(workspace)})
-	require.NoError(t, err)
-	return out.Count
-}
-
 // Vantage holds one Contact per Channel state (fixtures/contacts.yml): reachable everywhere,
 // suppressed everywhere, opted out of everything everywhere, opted out of Broadcasts by email and on
 // Telegram (no phone), opted out of one Automation alone by email and on Telegram (no phone), and an

@@ -2377,3 +2377,380 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   email_verified_at: '2026-01-01 00:00:00'
+# The Owner of the Takings Workspaces, one for each scenario of the money reports (internal/api/site).
+- id: 4100000 # fixture: TakingsOwnerWanda
+  name: Wanda
+  email: wanda@takings.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Signet's owner.
+- id: 3800000 # fixture: SignetOwnerSia
+  name: Sia
+  email: sia@signet.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Steve has spent what he can: the hour's mail budget of his address (auth_attempts.yml) and the TOTP
+# code of 2026-03-10 09:00 UTC (second_factors.yml).
+- id: 3800001 # fixture: SignetSpentSteve
+  name: Steve
+  email: steve@signet.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Ulla signed up an hour ago with a password and every box ticked (signup_consent_records.yml), owes the
+# Sign-up survey and has not followed her verification link.
+- id: 3800002 # fixture: SignetUnverifiedUlla
+  name: Ulla
+  email: ulla@unverified.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+  signup_survey_due_at: '{{hoursAgo 1}}'
+# Penny started enrolling a Second factor twice and confirmed neither (second_factors.yml).
+- id: 3800003 # fixture: SignetPendingPenny
+  name: Penny
+  email: penny@signet.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Gita has no password: she signs in through a Sign-in provider or with her Passkey.
+- id: 3800004 # fixture: SignetProviderGita
+  name: Gita
+  email: gita@signet.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Gil and Gwen have no password: a fresh provider login stands in for it. Gil started enrolling a
+# Second factor, Gwen has one (second_factors.yml).
+- id: 3800005 # fixture: SignetProviderGil
+  name: Gil
+  email: gil@signet.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+- id: 3800006 # fixture: SignetProviderGwen
+  name: Gwen
+  email: gwen@signet.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+# Jo signed up an hour ago on the Join domain handed-over.test, by which Globex admits, and has not
+# followed the verification link.
+- id: 3800007 # fixture: SignetUnverifiedJo
+  name: Jo
+  email: jo@handed-over.test
+  password_hash: '{{argonHash "password"}}'
+  signup_survey_due_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+# Cass signed up an hour ago on Acme's Join domain, whose domain join is off, and has not followed the
+# verification link.
+- id: 3800008 # fixture: SignetUnverifiedCass
+  name: Cass
+  email: cass-unverified@acme.com
+  password_hash: '{{argonHash "password"}}'
+  signup_survey_due_at: '{{hoursAgo 1}}'
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 3900100 # fixture: CourierOwner
+  name: Cora
+  email: cora@courier.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3901100 # fixture: PapermillOwner
+  name: Pam
+  email: pam@papermill.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902100 # fixture: JoinderOwner
+  name: Olga
+  email: olga@joinder.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902101 # fixture: JoinderAdmin
+  name: Andy
+  email: andy@joinder.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902102 # fixture: JoinderMember
+  name: Mel
+  email: mel@joinder.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902103 # fixture: JoinderDeactivated
+  name: Dee
+  email: dee@joinder.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902200 # fixture: JoinQuietOwner
+  name: Quentin
+  email: quentin@joinquiet.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902300 # fixture: JoinAdminOpenedOwner
+  name: Oren
+  email: oren@joinadminopened.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902301 # fixture: JoinAdminOpenedAdmin
+  name: Ana
+  email: ana@joinadminopened.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902400 # fixture: JoinLostOpenerOwner
+  name: Lena
+  email: lena@joinlostopener.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902401 # fixture: JoinLostOpenerAdmin
+  name: Abe
+  email: abe@joinlostopener.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902500 # fixture: JoinOffOwner
+  name: Omar
+  email: omar@joinoff.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902501 # fixture: JoinOffAdmin
+  name: Ada
+  email: ada@joinoff.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902110 # fixture: Newcomer
+  name: Newcomer
+  email: newcomer@joinder.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902111 # fixture: NewcomerSubdomain
+  name: Newcomer
+  email: newcomer@mail.joinder.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902112 # fixture: NewcomerPending
+  name: Newcomer
+  email: newcomer@eu.joinder.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902113 # fixture: NewcomerHandedOver
+  name: Newcomer
+  email: newcomer@handed-over.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902114 # fixture: NewcomerElsewhere
+  name: Newcomer
+  email: newcomer@elsewhere.example
+  password_hash: '{{argonHash "password"}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902115 # fixture: NewcomerJoinOff
+  name: Newcomer
+  email: newcomer@joinoff.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902116 # fixture: NewcomerHooli
+  name: Newcomer
+  email: newcomer@hooli.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902117 # fixture: NewcomerDoomed
+  name: Newcomer
+  email: newcomer@doomed.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902118 # fixture: NewcomerUmbrella
+  name: Newcomer
+  email: newcomer@join.umbrella-corp.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902119 # fixture: NewcomerJoinQuiet
+  name: Newcomer
+  email: newcomer@joinquiet.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902120 # fixture: NewcomerJoinAdminOpened
+  name: Newcomer
+  email: newcomer@joinadminopened.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902121 # fixture: NewcomerJoinLostOpener
+  name: Newcomer
+  email: newcomer@joinlostopener.test
+  password_hash: '{{argonHash "password"}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 3902130 # fixture: JoinderProven
+  name: Pru
+  email: pru@joinder.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902131 # fixture: JoinderUnproven
+  name: Una
+  email: una@joinder.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902132 # fixture: JoinOffProven
+  name: Earl
+  email: earl@joinoff.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902134 # fixture: JoinderSettled
+  name: Sid
+  email: sid@joinder.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3902133 # fixture: JoinMover
+  name: Mo
+  email: mo@elsewhere.example
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900101 # fixture: CourierAdmin
+  name: Adam
+  email: adam@courier.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900102 # fixture: CourierMember
+  name: Milo
+  email: milo@courier.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904100 # fixture: PressOwner
+  name: Pia
+  email: pia@press.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904200 # fixture: PressroomOwner
+  name: Sean
+  email: sean@pressroom.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904300 # fixture: PressrouteOwner
+  name: Rory
+  email: rory@pressroute.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904700 # fixture: PressheldOwner
+  name: Hana
+  email: hana@pressheld.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905100 # fixture: ThrongOwner
+  name: Thea
+  email: thea@throng.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904500 # fixture: OliveOwner
+  name: Olive
+  email: olive@olive.test
+  password_hash: '{{argonHash "password"}}'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Eda's sessions have been ended twice (ADR 0020). She is a member of nothing.
+- id: 4760000 # fixture: SessionMovedEda
+  name: Eda
+  email: eda@sessions.test
+  password_hash: '{{argonHash "password"}}'
+  session_epoch: 2
+  email_verified_at: '2026-01-01 00:00:00'
+  email_proven_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

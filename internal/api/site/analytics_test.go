@@ -16,38 +16,44 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestSiteAnalyticsEventsRequireOwnedWorkspace(t *testing.T) {
+func TestSiteAnalyticsEventsOfAnotherWorkspaceAreNotRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAnalyticsEventsParams{WorkspaceID: eid(fixtures.GlobexID)}
 
-	_, err := c.SiteAnalyticsEvents(t.Context(), siteapi.SiteAnalyticsEventsParams{WorkspaceID: testhelper.EID[siteapi.EntityID](999999)})
+	_, err := john.SiteAnalyticsEvents(t.Context(), params)
+
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
 func TestSiteAnalyticsEventsAreVisibleToEveryRole(t *testing.T) {
-	env := testhelper.Setup(t)
-	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {
-		c := env.SiteActor(t, email)
-		res, err := c.SiteAnalyticsEvents(t.Context(), siteapi.SiteAnalyticsEventsParams{
-			WorkspaceID: acme(),
-			Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
-		})
-		require.NoError(t, err, email)
-		report := res
+	for role, email := range analyticsReaders {
+		t.Run(role, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			reader := env.SiteActor(t, email)
+			params := siteapi.SiteAnalyticsEventsParams{
+				WorkspaceID: eid(fixtures.AcmeID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+			}
 
-		view, found := lo.Find(report.Actions, func(a siteapi.SiteAnalyticsEventAction) bool { return a.Action == "report_view" })
-		require.True(t, found, email)
-		assert.Equal(t, int32(4), view.Count, email)
-		assert.Equal(t, int32(2), view.Contacts, email)
+			report, err := reader.SiteAnalyticsEvents(t.Context(), params)
+
+			require.NoError(t, err)
+			view, found := lo.Find(report.Actions, func(a siteapi.SiteAnalyticsEventAction) bool { return a.Action == "report_view" })
+			require.True(t, found)
+			assert.Equal(t, int32(4), view.Count)
+			assert.Equal(t, int32(2), view.Contacts)
+		})
 	}
 }
 
-// A workspaceID the user does not own is a 404, not a data leak.
-func TestSiteAnalyticsRequireOwnedWorkspace(t *testing.T) {
+// A Workspace the User is no Member of is a 404, not a data leak.
+func TestSiteAnalyticsOverviewOfAnotherWorkspaceIsNotRead(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAnalyticsOverviewParams{WorkspaceID: eid(fixtures.GlobexID)}
 
-	_, err := c.SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](999999)})
+	_, err := john.SiteAnalyticsOverview(t.Context(), params)
+
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
@@ -58,18 +64,18 @@ func TestSiteAnalyticsRequireOwnedWorkspace(t *testing.T) {
 // (outbound_messages.yml): a row each, cut in the Workspace time zone, and none for email.
 func TestSiteAnalyticsOverviewMapsTheModule(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return time.Date(2026, 4, 16, 12, 0, 0, 0, time.UTC) }))
-	c := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	gus := env.SiteActor(t, fixtures.GothamOwnerGusEmail)
+	params := siteapi.SiteAnalyticsOverviewParams{
+		WorkspaceID: eid(fixtures.GothamID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+	}
 
-	ov, err := c.SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.GothamID),
-		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
-	})
+	overview, err := gus.SiteAnalyticsOverview(t.Context(), params)
+
 	require.NoError(t, err)
-
-	assert.Equal(t, siteapi.SiteAnalyticsPeriod{From: "2026-04-10", To: "2026-04-16"}, ov.Current)
-	assert.Equal(t, siteapi.SiteAnalyticsPeriod{From: "2026-04-03", To: "2026-04-09"}, ov.Previous)
-	assert.Equal(t, siteapi.SiteAnalyticsAutomations{Total: 1, RunsActive: 1, RunsCompleted: 3}, ov.Automations)
-	figures := lo.Map(ov.Channels, func(r siteapi.SiteAnalyticsOverviewChannel, _ int) siteapi.SiteAnalyticsOverviewChannel {
+	assert.Equal(t, siteapi.SiteAnalyticsPeriod{From: "2026-04-10", To: "2026-04-16"}, overview.Current)
+	assert.Equal(t, siteapi.SiteAnalyticsPeriod{From: "2026-04-03", To: "2026-04-09"}, overview.Previous)
+	assert.Equal(t, siteapi.SiteAnalyticsAutomations{Total: 1, RunsActive: 1, RunsCompleted: 3}, overview.Automations)
+	figures := lo.Map(overview.Channels, func(r siteapi.SiteAnalyticsOverviewChannel, _ int) siteapi.SiteAnalyticsOverviewChannel {
 		r.Timeseries = nil
 		return r
 	})
@@ -84,10 +90,10 @@ func TestSiteAnalyticsOverviewMapsTheModule(t *testing.T) {
 		{Channel: siteapi.SiteAnalyticsChannelTelegram, Current: sent(2), Previous: sent(0)},
 		{Channel: siteapi.SiteAnalyticsChannelSMS, Current: sent(2), Previous: sent(0)},
 	}, figures)
-	assert.Equal(t, siteapi.SiteAnalyticsOverviewTotals{Current: siteapi.SiteAnalyticsTotalFigures{Sent: 4}}, ov.Totals)
-	smsDays := sentDays(ov.Channels[1].Timeseries)
+	assert.Equal(t, siteapi.SiteAnalyticsOverviewTotals{Current: siteapi.SiteAnalyticsTotalFigures{Sent: 4}}, overview.Totals)
+	smsDays := sentDays(overview.Channels[1].Timeseries)
 	assert.Equal(t, map[string]int32{"2026-04-14": 1, "2026-04-15": 1}, smsDays)
-	dates := lo.Map(ov.Channels[0].Timeseries, func(p siteapi.SiteAnalyticsChannelPoint, _ int) string { return p.From })
+	dates := lo.Map(overview.Channels[0].Timeseries, func(p siteapi.SiteAnalyticsChannelPoint, _ int) string { return p.From })
 	assert.Equal(t, testhelper.TrailingDays(time.Date(2026, 4, 16, 0, 0, 0, 0, time.UTC), 7), dates, "a point per Report day")
 }
 
@@ -125,16 +131,22 @@ func TestSiteAnalyticsOverviewAnswersNoEmailBlockAndNoDeliverability(t *testing.
 // Every Member reads the overview, and a request that names no window reads the last 7 days.
 // Acme has a live Integration of every Channel (integrations.yml), so each has a row.
 func TestSiteAnalyticsOverviewIsOpenToEveryRole(t *testing.T) {
-	env := testhelper.SetupAtFixturesNow(t)
-	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {
-		ov, err := env.SiteActor(t, email).SiteAnalyticsOverview(t.Context(), siteapi.SiteAnalyticsOverviewParams{WorkspaceID: acme()})
-		require.NoError(t, err, email)
-		rows := lo.Map(ov.Channels, func(r siteapi.SiteAnalyticsOverviewChannel, _ int) siteapi.SiteAnalyticsChannel { return r.Channel })
-		dates := lo.Map(ov.Channels[0].Timeseries, func(p siteapi.SiteAnalyticsChannelPoint, _ int) string { return p.From })
-		assert.Equal(t, []siteapi.SiteAnalyticsChannel{
-			siteapi.SiteAnalyticsChannelEmail, siteapi.SiteAnalyticsChannelTelegram, siteapi.SiteAnalyticsChannelSMS,
-		}, rows, email)
-		assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), dates, email)
+	for role, email := range analyticsReaders {
+		t.Run(role, func(t *testing.T) {
+			env := testhelper.SetupAtFixturesNow(t)
+			reader := env.SiteActor(t, email)
+			params := siteapi.SiteAnalyticsOverviewParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+			overview, err := reader.SiteAnalyticsOverview(t.Context(), params)
+
+			require.NoError(t, err)
+			rows := lo.Map(overview.Channels, func(r siteapi.SiteAnalyticsOverviewChannel, _ int) siteapi.SiteAnalyticsChannel { return r.Channel })
+			dates := lo.Map(overview.Channels[0].Timeseries, func(p siteapi.SiteAnalyticsChannelPoint, _ int) string { return p.From })
+			assert.Equal(t, []siteapi.SiteAnalyticsChannel{
+				siteapi.SiteAnalyticsChannelEmail, siteapi.SiteAnalyticsChannelTelegram, siteapi.SiteAnalyticsChannelSMS,
+			}, rows)
+			assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), dates)
+		})
 	}
 }
 
@@ -145,18 +157,18 @@ func TestSiteAnalyticsOverviewIsOpenToEveryRole(t *testing.T) {
 func TestSubscribedPeopleMapsTheModulePerChannel(t *testing.T) {
 	// The report runs on the instant the fixtures count from, so its days are known.
 	env := testhelper.SetupAtFixturesNow(t)
-	c := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
+	lena := env.SiteActor(t, fixtures.LacunaOwnerLenaEmail)
+	params := siteapi.SiteAnalyticsSubscribedPeopleParams{
+		WorkspaceID: eid(fixtures.LacunaID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+	}
 
-	res, err := c.SiteAnalyticsSubscribedPeople(t.Context(), siteapi.SiteAnalyticsSubscribedPeopleParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.LacunaID),
-		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
-	})
+	report, err := lena.SiteAnalyticsSubscribedPeople(t.Context(), params)
+
 	require.NoError(t, err)
-
-	current := lo.Map(res.Channels, func(c siteapi.SiteAnalyticsChannelSubscribers, _ int) lo.Tuple2[siteapi.SiteAnalyticsChannel, int32] {
+	current := lo.Map(report.Channels, func(c siteapi.SiteAnalyticsChannelSubscribers, _ int) lo.Tuple2[siteapi.SiteAnalyticsChannel, int32] {
 		return lo.T2(c.Channel, c.Current)
 	})
-	dates := lo.Map(res.Channels, func(c siteapi.SiteAnalyticsChannelSubscribers, _ int) []string {
+	dates := lo.Map(report.Channels, func(c siteapi.SiteAnalyticsChannelSubscribers, _ int) []string {
 		return lo.Map(c.Series, func(p siteapi.SiteAnalyticsSubscribedPoint, _ int) string { return p.From })
 	})
 	days := testhelper.TrailingDays(env.FixturesNow().UTC(), 7)
@@ -173,26 +185,25 @@ func TestSubscribedPeopleMapsTheModulePerChannel(t *testing.T) {
 // owners, a Broadcast with its Channel (rules are tested in internal/usecase/analyticsreport).
 func TestSiteAnalyticsClicksByLinkIsReadByAMember(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteAnalyticsClicksByLinkParams{
+		WorkspaceID: eid(fixtures.AcmeID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+	}
 
-	res, err := c.SiteAnalyticsClicksByLink(t.Context(), siteapi.SiteAnalyticsClicksByLinkParams{
-		WorkspaceID: acme(),
-		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
-	})
+	report, err := mary.SiteAnalyticsClicksByLink(t.Context(), params)
+
 	require.NoError(t, err)
-	report := res
-
 	urls := lo.Map(report.Links, func(link siteapi.SiteAnalyticsLink, _ int) string { return link.URL })
 	require.Equal(t, []string{"https://codebasics.dev/pricing"}, urls)
 	assert.Equal(t, "https://codebasics.dev/pricing", report.Links[0].URL)
 	assert.Equal(t, int32(3), report.Links[0].Clicks)
 	assert.Equal(t, []siteapi.SiteAnalyticsLinkOwner{
 		{OneOf: siteapi.NewSiteAnalyticsBroadcastLinkOwnerSiteAnalyticsLinkOwnerSum(siteapi.SiteAnalyticsBroadcastLinkOwner{
-			Kind: siteapi.SiteAnalyticsBroadcastLinkOwnerKindBroadcast, ID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastSentID), Name: "Python crash course is here",
+			Kind: siteapi.SiteAnalyticsBroadcastLinkOwnerKindBroadcast, ID: eid(fixtures.BroadcastSentID), Name: "Python crash course is here",
 			Channel: siteapi.BroadcastChannelEmail, Clicks: 2,
 		})},
 		{OneOf: siteapi.NewSiteAnalyticsAutomationLinkOwnerSiteAnalyticsLinkOwnerSum(siteapi.SiteAnalyticsAutomationLinkOwner{
-			Kind: siteapi.SiteAnalyticsAutomationLinkOwnerKindAutomation, ID: testhelper.EID[siteapi.EntityID](fixtures.AutomationWinBackID), Name: "Win-back lapsed learners", Clicks: 1,
+			Kind: siteapi.SiteAnalyticsAutomationLinkOwnerKindAutomation, ID: eid(fixtures.AutomationWinBackID), Name: "Win-back lapsed learners", Clicks: 1,
 		})},
 	}, report.Links[0].Owners)
 }
@@ -201,19 +212,19 @@ func TestSiteAnalyticsClicksByLinkIsReadByAMember(t *testing.T) {
 // clock 497 days back, the 7-day window holds the old click on Broadcast 201 and none of today's.
 func TestSiteAnalyticsClicksByLinkCountsAClick500DaysOld(t *testing.T) {
 	env := testhelper.SetupAtFixturesDaysAgo(t, 497)
-	c := env.SiteActor(t, fixtures.MemberMaryEmail)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteAnalyticsClicksByLinkParams{
+		WorkspaceID: eid(fixtures.AcmeID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+	}
 
-	report, err := c.SiteAnalyticsClicksByLink(t.Context(), siteapi.SiteAnalyticsClicksByLinkParams{
-		WorkspaceID: acme(),
-		Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
-	})
+	report, err := mary.SiteAnalyticsClicksByLink(t.Context(), params)
+
 	require.NoError(t, err)
-
 	assert.Equal(t, []siteapi.SiteAnalyticsLink{{
 		URL: "https://codebasics.dev/archive", Clicks: 1,
 		Owners: []siteapi.SiteAnalyticsLinkOwner{
 			{OneOf: siteapi.NewSiteAnalyticsBroadcastLinkOwnerSiteAnalyticsLinkOwnerSum(siteapi.SiteAnalyticsBroadcastLinkOwner{
-				Kind: siteapi.SiteAnalyticsBroadcastLinkOwnerKindBroadcast, ID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastSentNineDaysAgoID),
+				Kind: siteapi.SiteAnalyticsBroadcastLinkOwnerKindBroadcast, ID: eid(fixtures.BroadcastSentNineDaysAgoID),
 				Name: "Top 5 SQL mistakes to avoid", Channel: siteapi.BroadcastChannelEmail, Clicks: 1,
 			})},
 		},

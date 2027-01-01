@@ -7375,3 +7375,383 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
+# Takings: a Workspace for each scenario of the money reports (internal/api/site), so that each figure counts the rows of one
+# scenario. Takings Ad Week set its Ad window to 7 days: of two buyers who came by one ad, one bought within it.
+- id: 4100000 # fixture: TakingsAdWeek
+  revision: 1
+  name: Takings Ad Week
+  organization_id: 4100000
+  collect_key: omck_test_takings_ad_week_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  ad_window_days: 7
+  reporting_currency: USD
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Takings Ginza: it reports in yen and sold in dollars too.
+- id: 4100001 # fixture: TakingsGinza
+  revision: 1
+  name: Takings Ginza
+  organization_id: 4100000
+  collect_key: omck_test_takings_ginza_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  reporting_currency: JPY
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Takings Tokyo: its days are of Tokyo, nine hours ahead of UTC.
+- id: 4100002 # fixture: TakingsTokyo
+  revision: 1
+  name: Takings Tokyo
+  organization_id: 4100000
+  collect_key: omck_test_takings_tokyo_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  reporting_currency: USD
+  timezone: Asia/Tokyo
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Takings Erasure: a buyer who asks to be erased.
+- id: 4100003 # fixture: TakingsErasure
+  revision: 1
+  name: Takings Erasure
+  organization_id: 4100000
+  collect_key: omck_test_takings_erasure_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  reporting_currency: USD
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Takings Feeds: of the two stores of its system, one is counted by its own reports and one by the forwarded copy.
+- id: 4100004 # fixture: TakingsFeeds
+  revision: 1
+  name: Takings Feeds
+  organization_id: 4100000
+  collect_key: omck_test_takings_feeds_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  reporting_currency: USD
+  authoritative_order_feeds: '[{"system":"storefront","store":"alpine","feed":"direct"},{"system":"storefront","store":"coast","feed":"forwarded"}]'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Takings Stores: two stores whose past orders are to be imported. The first tells of its new orders too.
+- id: 4100005 # fixture: TakingsStores
+  revision: 1
+  name: Takings Stores
+  organization_id: 4100000
+  collect_key: omck_test_takings_stores_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Takings Linked: a store with two streams of orders, both kept reconciled by its one subscription.
+- id: 4100006 # fixture: TakingsLinked
+  revision: 1
+  name: Takings Linked
+  organization_id: 4100000
+  collect_key: omck_test_takings_linked_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Takings Desk: a support desk with a past order of a customer it does not know.
+- id: 4100007 # fixture: TakingsDesk
+  revision: 1
+  name: Takings Desk
+  organization_id: 4100000
+  collect_key: omck_test_takings_desk_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Signet: the Workspace of the sign-in tests (internal/api/site/sign*_test.go, auth*_test.go, passkey*_test.go
+# and second_factor*_test.go). Its people stand at the steps of a sign-in that no request may prepare: an
+# address with its mail budget spent, a code used in its own time step, an account not verified yet.
+- id: 3800000 # fixture: Signet
+  revision: 1
+  name: Signet
+  organization_id: 3800000
+  collect_key: omck_test_signet_collect_key
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Courier: a stopped Broadcast, accounts and senders already in the state one API test starts from
+# (internal/api/site: sending*, integrations*, provider*).
+- id: 3900100 # fixture: Courier
+  revision: 1
+  name: Courier
+  organization_id: 3900100
+  collect_key: omck_test_courier_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Papermill: two accounts of Providers that only the envelope tests register (sending_domains_envelopes_test.go), and
+# what the last check of its Sending domain read of each.
+- id: 3901100 # fixture: Papermill
+  revision: 1
+  name: Papermill
+  organization_id: 3901100
+  collect_key: omck_test_papermill_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Joinder and the four Workspaces after it: domain join (domain_join*_test.go). Joinder has it on, and tells its owner who
+# joined. It holds joinder.test verified and claims eu.joinder.test and Globex's handed-over.test.
+- id: 3902100 # fixture: Joinder
+  revision: 1
+  name: Joinder
+  organization_id: 3902100
+  collect_key: omck_test_joinder_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  domain_join_enabled: true
+  domain_join_opener_id: 3902100
+  domain_join_notify: true
+# JoinQuiet: domain join is on, and its owner did not ask to be told.
+- id: 3902200 # fixture: JoinQuiet
+  revision: 1
+  name: JoinQuiet
+  organization_id: 3902200
+  collect_key: omck_test_joinquiet_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  domain_join_enabled: true
+  domain_join_opener_id: 3902200
+  domain_join_notify: false
+# JoinAdminOpened: its admin turned domain join on, and asked to be told.
+- id: 3902300 # fixture: JoinAdminOpened
+  revision: 1
+  name: JoinAdminOpened
+  organization_id: 3902300
+  collect_key: omck_test_joinadminopened_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  domain_join_enabled: true
+  domain_join_opener_id: 3902301
+  domain_join_notify: true
+# JoinLostOpener: the admin who turned domain join on, and asked to be told, was deactivated since.
+- id: 3902400 # fixture: JoinLostOpener
+  revision: 1
+  name: JoinLostOpener
+  organization_id: 3902400
+  collect_key: omck_test_joinlostopener_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  domain_join_enabled: true
+  domain_join_opener_id: 3902401
+  domain_join_notify: true
+# JoinOff: its owner turned domain join on and asked to be told, and it is off again. It holds joinoff.test verified.
+- id: 3902500 # fixture: JoinOff
+  revision: 1
+  name: JoinOff
+  organization_id: 3902500
+  collect_key: omck_test_joinoff_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  domain_join_enabled: false
+  domain_join_opener_id: 3902500
+  domain_join_notify: true
+# Press: accounts of two Providers that only a test registers, each with a sender under field names of its own, and the
+# Sent message a delivery report of the first is about (internal/api/site/provider_email_journey_test.go).
+- id: 3904100 # fixture: Press
+  revision: 1
+  name: Press
+  organization_id: 3904100
+  collect_key: omck_test_press_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Pressroom: its default sender goes through an SES account, which a test answers for
+# (internal/api/site/provider_email_adapters_test.go).
+- id: 3904200 # fixture: Pressroom
+  revision: 1
+  name: Pressroom
+  organization_id: 3904200
+  collect_key: omck_test_pressroom_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Pressroute: its default sender goes through a relay, whose address a test sets to the one its own relay listens at
+# (internal/api/site/provider_email_adapters_test.go).
+- id: 3904300 # fixture: Pressroute
+  revision: 1
+  name: Pressroute
+  organization_id: 3904300
+  collect_key: omck_test_pressroute_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Pressheld: the Provider of its default sender refused the account's authorization, which holds its mail
+# (internal/api/site/provider_email_journey_test.go).
+- id: 3904700 # fixture: Pressheld
+  revision: 1
+  name: Pressheld
+  organization_id: 3904700
+  collect_key: omck_test_pressheld_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Throng: Broadcasts through accounts of a Provider that hangs and through one of another, both registered by a test
+# only (internal/api/site/provider_share_test.go, provider_pause_test.go).
+- id: 3905100 # fixture: Throng
+  revision: 1
+  name: Throng
+  organization_id: 3905100
+  collect_key: omck_test_throng_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# Olive: a Workspace whose one sender is its Test inbox, which is not the default (internal/api/site/provider_flow_test.go).
+- id: 3904500 # fixture: Olive
+  revision: 1
+  name: Olive
+  organization_id: 3904500
+  collect_key: omck_test_olive_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

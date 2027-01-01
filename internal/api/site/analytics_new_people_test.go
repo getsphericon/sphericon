@@ -3,7 +3,6 @@ package site_test
 import (
 	"net/http"
 	"testing"
-	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -16,29 +15,29 @@ import (
 
 func TestSiteAnalyticsNewPeopleIsRefusedForAForeignWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAnalyticsNewPeopleParams{WorkspaceID: eid(fixtures.GlobexID)}
 
-	_, err := c.SiteAnalyticsNewPeople(t.Context(), siteapi.SiteAnalyticsNewPeopleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](999999)})
+	_, err := john.SiteAnalyticsNewPeople(t.Context(), params)
+
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
 
 func TestEveryRoleReadsTheNewPeopleReport(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	// The report runs on the instant the fixtures count from, so its days are known.
-	clock.Set(env.FixturesNow())
-	days := testhelper.TrailingDays(env.FixturesNow().UTC(), 7)
-	ctx := t.Context()
+	for role, email := range analyticsReaders {
+		t.Run(role, func(t *testing.T) {
+			// The report runs on the instant the fixtures count from, so its days are known.
+			env := testhelper.SetupAtFixturesNow(t)
+			reader := env.SiteActor(t, email)
+			params := siteapi.SiteAnalyticsNewPeopleParams{
+				WorkspaceID: eid(fixtures.AcmeID), Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+			}
 
-	for _, email := range []string{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.MemberMaryEmail} {
-		c := env.SiteActor(t, email)
-		res, err := c.SiteAnalyticsNewPeople(ctx, siteapi.SiteAnalyticsNewPeopleParams{
-			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-			Range:       siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d),
+			report, err := reader.SiteAnalyticsNewPeople(t.Context(), params)
+
+			require.NoError(t, err)
+			dates := lo.Map(report.Timeseries, func(p siteapi.SiteNewPeoplePoint, _ int) string { return p.From })
+			assert.Equal(t, testhelper.TrailingDays(env.FixturesNow().UTC(), 7), dates)
 		})
-		require.NoError(t, err, email)
-		report := res
-		dates := lo.Map(report.Timeseries, func(p siteapi.SiteNewPeoplePoint, _ int) string { return p.From })
-		assert.Equal(t, days, dates, email)
 	}
 }

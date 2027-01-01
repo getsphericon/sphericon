@@ -144,3 +144,75 @@
   reconcile_at: '{{hoursAhead 1}}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Takings Stores: configured, and never run.
+- id: 4100000
+  workspace_id: 4100005
+  connection_id: 4100000
+  stream_id: orders
+  display_name: Orders
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: idle
+  progress: '{}'
+  revision: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100001
+  workspace_id: 4100005
+  connection_id: 4100000
+  stream_id: customers
+  display_name: Customers
+  settings: '{"Mode":"all","SyncMode":"all","Parameters":{}}'
+  import_state: idle
+  progress: '{}'
+  revision: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100002
+  workspace_id: 4100005
+  connection_id: 4100001
+  stream_id: orders
+  display_name: Orders
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: idle
+  progress: '{}'
+  revision: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Takings Linked: both streams follow the one subscription.
+- id: 4100003
+  workspace_id: 4100006
+  connection_id: 4100002
+  stream_id: orders
+  display_name: Orders
+  settings: '{"SyncMode":"window","Parameters":{"region":"west"}}'
+  import_state: idle
+  progress: '{}'
+  revision: 1
+  reconciliation: '{"Topic":"orders","From":"2026-01-01T00:00:00Z"}'
+  reconcile_at: '{{hoursAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100004
+  workspace_id: 4100006
+  connection_id: 4100002
+  stream_id: other-orders
+  display_name: Other orders
+  settings: '{"SyncMode":"window","Parameters":{"region":"west"}}'
+  import_state: idle
+  progress: '{}'
+  revision: 1
+  reconciliation: '{"Topic":"orders","From":"2026-01-01T00:00:00Z"}'
+  reconcile_at: '{{hoursAhead 1}}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4100005
+  workspace_id: 4100007
+  connection_id: 4100003
+  stream_id: orders
+  display_name: Support orders
+  settings: '{"SyncMode":"backfill","Parameters":{}}'
+  import_state: idle
+  progress: '{}'
+  revision: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

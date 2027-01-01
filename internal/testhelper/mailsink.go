@@ -119,18 +119,29 @@ func (s *sinkSession) Data(r io.Reader) error {
 	if err != nil {
 		return err
 	}
-	msg, err := mail.ReadMessage(bytes.NewReader(raw))
+	sunk, err := ReadMail(raw)
 	if err != nil {
 		return err
+	}
+	sunk.Rcpt = s.rcpt
+	s.sink.mu.Lock()
+	s.sink.messages = append(s.sink.messages, sunk)
+	s.sink.mu.Unlock()
+	return nil
+}
+
+// ReadMail is the headers and the decoded bodies of a raw message, with no envelope recipients: what
+// a test looks for in a body may be broken across lines in the encoded bytes.
+func ReadMail(raw []byte) (SunkMail, error) {
+	msg, err := mail.ReadMessage(bytes.NewReader(raw))
+	if err != nil {
+		return SunkMail{}, err
 	}
 	text, html, err := bodiesOf(raw)
 	if err != nil {
-		return err
+		return SunkMail{}, err
 	}
-	s.sink.mu.Lock()
-	s.sink.messages = append(s.sink.messages, SunkMail{Rcpt: s.rcpt, Header: msg.Header, Text: text, HTML: html})
-	s.sink.mu.Unlock()
-	return nil
+	return SunkMail{Header: msg.Header, Text: text, HTML: html}, nil
 }
 
 // bodiesOf decodes the text and HTML parts of a raw message, "" for a part it lacks.

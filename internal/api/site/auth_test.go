@@ -5,14 +5,19 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
 const loginPath = "/ui/session"
@@ -43,103 +48,80 @@ func sessionCookie(resp *http.Response) *http.Cookie {
 	return nil
 }
 
-func TestSiteLoginStartsASessionThatAuthorizes(t *testing.T) {
+func TestSiteLoginStartsASession(t *testing.T) {
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 	env := testhelper.Setup(t)
+	form := &siteapi.SiteLoginInput{Email: fixtures.OwnerJohnEmail, Password: fixtures.OwnerJohnPassword}
 
-	rec := postLogin(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
-	require.Equal(t, http.StatusOK, rec.Code, "body: %s", rec.Body.String())
-	assert.JSONEq(t, `{"outcome":"session"}`, rec.Body.String())
+	login, err := env.SiteAnonymous(t).SiteAuthSessionCreate(t.Context(), form)
 
-	cookie := sessionCookie(rec.Result())
-	require.NotNil(t, cookie, "login sets the session cookie")
-	assert.NotEmpty(t, cookie.Value)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.SiteLoginResult{Outcome: siteapi.SiteLoginOutcomeSession}, login.Response)
+	session := signinSessionOf(t, env, login.SetCookie.Value)
+	assert.Equal(t, signinSession{UserID: fixtures.OwnerJohnID, Method: sessions.MethodPassword}, session)
+	cookie := signinCookieOf(t, login.SetCookie.Value)
 	assert.Equal(t, "/", cookie.Path)
 	assert.True(t, cookie.HttpOnly)
 	assert.Equal(t, http.SameSiteLaxMode, cookie.SameSite)
 	assert.Equal(t, cfg.SecureCookies(), cookie.Secure, "Secure whenever the instance is served over HTTPS")
-	assert.Equal(t, int(cfg.SessionTTL.Seconds()), cookie.MaxAge, "the cookie lives as long as the session")
-
-	status := workspacesStatus(t, env, cookie.Value)
-	assert.Equal(t, http.StatusOK, status, "the cookie authorizes /ui")
+	assert.Equal(t, 86400, cookie.MaxAge, "the cookie lives as long as the session, a day by default")
+	logins := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserLogin)
+	targets := auditTargetIDs(logins)
+	assert.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, targets)
 }
 
-// Unknown email and wrong password must not be told apart: same status, same body,
-// same headers, and no cookie either way.
-func TestSiteLoginAnswersUnknownEmailAndWrongPasswordIdentically(t *testing.T) {
-	env := testhelper.Setup(t)
+// The cookie and the session in it both end after the lifetime the operator sets, not after the default day.
+func TestSiteLoginSessionEndsAfterTheConfiguredLifetime(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return signinStep }),
+		testhelper.WithConfig(func(c *config.Config) { c.SessionTTL = 3 * time.Hour }))
+	form := &siteapi.SiteLoginInput{Email: fixtures.OwnerJohnEmail, Password: fixtures.OwnerJohnPassword}
 
-	wrong := postLogin(t, env, fixtures.OwnerJohnEmail, "wrong-password")
-	unknown := postLogin(t, env, "nobody@nowhere.test", "wrong-password")
-	malformed := postLogin(t, env, "not-an-email", "wrong-password")
+	login, err := env.SiteAnonymous(t).SiteAuthSessionCreate(t.Context(), form)
 
-	require.Equal(t, http.StatusUnauthorized, wrong.Code, wrong.Body.String())
-	for name, rec := range map[string]*httptest.ResponseRecorder{"unknown": unknown, "malformed": malformed} {
-		assert.Equal(t, wrong.Code, rec.Code, name)
-		assert.Equal(t, wrong.Body.String(), rec.Body.String(), name)
-		w, u := wrong.Header().Clone(), rec.Header().Clone()
-		w.Del("X-Request-ID")
-		u.Del("X-Request-ID")
-		assert.Equal(t, w, u, name)
-		assert.Empty(t, rec.Result().Cookies(), name)
-	}
-	assert.Empty(t, wrong.Result().Cookies())
-}
-
-func TestSiteLoginThroughTheGeneratedClient(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.SiteAnonymous(t)
-
-	res, err := c.SiteAuthSessionCreate(t.Context(), &siteapi.SiteLoginInput{Email: fixtures.OwnerJohnEmail, Password: fixtures.OwnerJohnPassword})
 	require.NoError(t, err)
-	ok := res
-	assert.Equal(t, siteapi.SiteLoginOutcomeSession, ok.Response.Outcome)
-	assert.True(t, ok.SetCookie.Set)
+	cookie := signinCookieOf(t, login.SetCookie.Value)
+	assert.Equal(t, 10800, cookie.MaxAge)
+	var claims apiauth.SessionClaims
+	_, _, err = jwt.NewParser().ParseUnverified(cookie.Value, &claims)
+	require.NoError(t, err)
+	assert.Equal(t, time.Date(2026, 3, 10, 12, 0, 0, 0, time.UTC), claims.ExpiresAt.UTC())
+}
 
-	_, err = c.SiteAuthSessionCreate(t.Context(), &siteapi.SiteLoginInput{Email: fixtures.OwnerJohnEmail, Password: "wrong"})
-	testhelper.SiteRefusal(t, err, http.StatusUnauthorized)
+// An unknown email, a wrong password and an account with no password must not be told apart: the
+// status, the body and the headers are the same, and there is no cookie.
+func TestSiteLoginAnswersEveryFailureIdentically(t *testing.T) {
+	env := testhelper.Setup(t)
+	for name, email := range map[string]string{
+		"a wrong password":            fixtures.OwnerJohnEmail,
+		"an unknown email":            "nobody@nowhere.test",
+		"what is no email":            "not-an-email",
+		"an account with no password": fixtures.ProviderOnlyPiaEmail,
+	} {
+		t.Run(name, func(t *testing.T) {
+			refused := postLogin(t, env, email, "wrong-password")
+
+			assert.Equal(t, http.StatusUnauthorized, refused.Code)
+			assert.JSONEq(t, `{"form":"invalid email or password","fields":{}}`, refused.Body.String())
+			headers := refused.Header().Clone()
+			headers.Del("X-Request-ID")
+			assert.Equal(t, http.Header{
+				"Access-Control-Expose-Headers": {"Ratelimit,Ratelimit-Policy,Retry-After"},
+				"Content-Type":                  {"application/json; charset=utf-8"},
+			}, headers, "no cookie, and nothing that tells one failure from another")
+		})
+	}
 }
 
 func TestSiteLogoutClearsTheSessionCookie(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	rec := httptest.NewRecorder()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodDelete, "/ui/session", nil)
-	env.Server.ServeHTTP(rec, req)
+	loggedOut, err := env.SiteAnonymous(t).SiteAuthSessionDelete(t.Context())
 
-	require.Equal(t, http.StatusNoContent, rec.Code, rec.Body.String())
-	cookie := sessionCookie(rec.Result())
-	require.NotNil(t, cookie, "logout overwrites the session cookie")
+	require.NoError(t, err)
+	cookie := signinCookieOf(t, loggedOut.SetCookie)
+	assert.Equal(t, "JWT", cookie.Name)
 	assert.Empty(t, cookie.Value)
 	assert.Negative(t, cookie.MaxAge, "the cookie is expired")
 	assert.Equal(t, "/", cookie.Path)
-}
-
-func TestSiteLoginRefusesAUserWithoutAPassword(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	rec := postLogin(t, env, fixtures.ProviderOnlyPiaEmail, "")
-	assert.Equal(t, http.StatusBadRequest, rec.Code, "an empty password is refused before the account is looked up")
-	assert.Nil(t, sessionCookie(rec.Result()))
-}
-
-func TestSiteLoginRefusesABlankEmailUnderItsField(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	rec := postLogin(t, env, "", fixtures.OwnerJohnPassword)
-
-	assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
-	assert.Contains(t, rec.Body.String(), `"fields":{"email":`)
-}
-
-// TestSiteWorkspacesRequireAuth brackets the guard: no cookie => 401.
-func TestSiteWorkspacesRequireAuth(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	rec := httptest.NewRecorder()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/ui/workspaces", nil)
-	env.Server.ServeHTTP(rec, req)
-
-	assert.Equal(t, http.StatusUnauthorized, rec.Code)
 }

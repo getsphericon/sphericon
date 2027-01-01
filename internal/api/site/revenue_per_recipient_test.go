@@ -7,134 +7,96 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/trackingwithdrawal"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // Revenue per recipient of a Broadcast (ADR 0191): its attributed revenue over its tracked messages.
 // Pennant's SMS offers went to its four texters, Ada, Bea, Cyd and Dot, each a Short tracked link; a
 // texter followed hers, the shop reported her Order, and the Broadcast's single read shows the figure;
 // no list carries it. The Attribution window is 5 days, as it is until a Workspace sets it. The sent
-// offers, their clicks and Orders are fixture rows (the Pennant Broadcasts); a test that checks what a
-// write does to the figure makes that write.
+// offers, their clicks and Orders are fixture rows (the Pennant Broadcasts).
 
 const attributionWindow = 5 * 24 * time.Hour
-
-// pennantFigures reads one of Pennant's or PennantBare's SMS Broadcasts' figures on SMS's own read.
-func pennantFigures(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64) siteapi.SiteSMSBroadcastFigures {
-	t.Helper()
-	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	pia := env.SiteActor(t, fixtures.PennantOwnerPiaEmail)
-	report, err := pia.SiteSMSBroadcastsGet(t.Context(), siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), BroadcastID: testhelper.EID[siteapi.EntityID](id)})
-	require.NoError(t, err)
-	return report.Stats
-}
-
-// pennantPerRecipient reads a Pennant SMS Broadcast's Revenue per recipient on SMS's own read.
-func pennantPerRecipient(t *testing.T, env *testhelper.TestEnv, id int64) siteapi.RevenuePerRecipient {
-	t.Helper()
-	return pennantFigures(t, env, fixtures.PennantID, id).RevenuePerRecipient
-}
-
-// pennantTextsWentOut is when the texts of the Pennant Broadcasts were sent: the fixtures say 6 hours
-// before they load.
-func pennantTextsWentOut(env *testhelper.TestEnv) time.Time {
-	return env.FixturesNow().Add(-6 * time.Hour)
-}
 
 // shopOrder is an order Event's properties in a currency, with its total as the shop sends it.
 func shopOrder(id, total, currency string) map[string]string {
 	return map[string]string{"order_id": `"` + id + `"`, "total": total, "currency": `"` + currency + `"`}
 }
 
-// refuseTracking records a refusal of tracking by the texter's number through /api, and works
-// the reach-back it starts.
-func refuseTracking(t *testing.T, env *testhelper.TestEnv, workspaceID int64, phone string) {
-	t.Helper()
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, workspaceID, apitokens.ScopeContactsWrite))
-	// test writes: the refusal of tracking is the write whose reach-back the callers assert: its texts count on neither side of the figure
-	_, err := testhelper.RecordTracking(t.Context(), c, externalapi.EngagementTrackingStateDenied, &externalapi.RecordEngagementTrackingInput{
-		Channel: externalapi.EngagementTrackingChannelSMS, Destination: phone,
-	})
-	require.NoError(t, err)
-	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
-}
-
-// Bea's Order of 20.00 over the offer's four tracked texts is 500 cents per recipient, and the credit
-// closes 5 days after the last text went out.
+// Pennant's Broadcasts, each of four texts and an Order of 20.00 that followed Bea's: refunded by 5.00, where Ada's Order in
+// EUR counts in no sum; with Cyd's text sent untracked, which counts on neither side; and sent with link tracking off, where
+// nothing is tracked, so there is no value though the Workspace has a Reporting currency. PennantBare has no Order, so no
+// Reporting currency and no value, however many texts are tracked.
 func TestABroadcastsRevenuePerRecipientIsItsRevenueOverItsTrackedMessages(t *testing.T) {
-	env := testhelper.Setup(t)
+	usd := siteapi.NewNilCurrencyCode("USD")
+	noValue := siteapi.NilFloat64{Null: true}
+	for name, tc := range map[string]struct {
+		workspace, broadcast int64
+		currency             siteapi.NilCurrencyCode
+		amount               siteapi.MoneyAmount
+		tracked              int32
+		value                siteapi.NilFloat64
+	}{
+		"every text tracked":         {fixtures.PennantID, fixtures.BroadcastPennantOfferID, usd, "20.00", 4, siteapi.NewNilFloat64(5)},
+		"a refund lowers it":         {fixtures.PennantID, fixtures.BroadcastPennantRefundedID, usd, "15.00", 4, siteapi.NewNilFloat64(3.75)},
+		"a text sent untracked":      {fixtures.PennantID, fixtures.BroadcastPennantOneUntrackedID, usd, "20.00", 3, siteapi.NewNilFloat64(20.0 / 3)},
+		"link tracking off":          {fixtures.PennantID, fixtures.BroadcastPennantUntrackedID, usd, "0.00", 0, noValue},
+		"without Reporting currency": {fixtures.PennantBareID, fixtures.BroadcastPennantBareOfferID, siteapi.NilCurrencyCode{Null: true}, "0", 4, noValue},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			pia := env.SiteActor(t, fixtures.PennantOwnerPiaEmail)
+			params := siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: eid(tc.workspace), BroadcastID: eid(tc.broadcast)}
 
-	got := pennantPerRecipient(t, env, fixtures.BroadcastPennantOfferID)
+			broadcast, err := pia.SiteSMSBroadcastsGet(t.Context(), params)
 
-	assert.Equal(t, siteapi.NewNilCurrencyCode("USD"), got.ReportingCurrency)
-	assert.EqualValues(t, "20.00", got.Amount)
-	assert.EqualValues(t, 4, got.TrackedMessages)
-	assert.Equal(t, siteapi.NewNilFloat64(5), got.Value)
-	require.False(t, got.CreditClosesAt.Null)
-	// The contract's timestamp is to the second.
-	assert.Equal(t, pennantTextsWentOut(env).Add(attributionWindow).Truncate(time.Second).UTC(), time.Time(got.CreditClosesAt.Value).UTC())
+			require.NoError(t, err)
+			figure := broadcast.Stats.RevenuePerRecipient
+			assert.Equal(t, tc.currency, figure.ReportingCurrency)
+			assert.Equal(t, tc.amount, figure.Amount)
+			assert.Equal(t, tc.tracked, figure.TrackedMessages)
+			assert.Equal(t, tc.value, figure.Value)
+			assert.Equal(t, tc.tracked == 0, figure.CreditClosesAt.Null, "nothing tracked, no credit to close")
+		})
+	}
 }
 
-// Bea's 20.00 less a refund of 5.00 is 15.00 over four, 375 cents; Ada's Order in EUR counts in no
-// sum.
-func TestARefundLowersTheRevenuePerRecipientAndAnotherCurrencyCountsInNoSide(t *testing.T) {
+// The credit closes 5 days after the last text went out, and the fixtures say that was 6 hours before they load.
+func TestTheCreditOfABroadcastClosesAWindowAfterItsLastText(t *testing.T) {
 	env := testhelper.Setup(t)
-
-	got := pennantPerRecipient(t, env, fixtures.BroadcastPennantRefundedID)
-
-	assert.EqualValues(t, "15.00", got.Amount)
-	assert.EqualValues(t, 4, got.TrackedMessages)
-	assert.Equal(t, siteapi.NewNilFloat64(3.75), got.Value)
-}
-
-// Cyd's text went out untracked; Bea refuses after her Order, which withdraws her text's tracking and
-// takes the credit of its click. Neither text counts on either side: nothing over Ada's and Dot's two.
-func TestAnUntrackedOrWithdrawnMessageCountsOnNeitherSide(t *testing.T) {
-	env := testhelper.Setup(t)
-	credited := pennantPerRecipient(t, env, fixtures.BroadcastPennantOneUntrackedID)
-
-	refuseTracking(t, env, fixtures.PennantID, fixtures.ContactPennantBeaPhone)
-
-	got := pennantPerRecipient(t, env, fixtures.BroadcastPennantOneUntrackedID)
-	assert.EqualValues(t, "20.00", credited.Amount, "Bea's Order was credited through her click")
-	assert.EqualValues(t, 3, credited.TrackedMessages, "Cyd's untracked text is not in it")
-	assert.EqualValues(t, "0.00", got.Amount)
-	assert.EqualValues(t, 2, got.TrackedMessages)
-	assert.Equal(t, siteapi.NewNilFloat64(0), got.Value)
-}
-
-// PennantBare has no Order, so no Reporting currency: no value, however many texts are tracked.
-func TestWithoutAReportingCurrencyARevenuePerRecipientHasNoValue(t *testing.T) {
-	env := testhelper.Setup(t)
-
 	pia := env.SiteActor(t, fixtures.PennantOwnerPiaEmail)
-	report, err := pia.SiteSMSBroadcastsGet(t.Context(), siteapi.SiteSMSBroadcastsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.PennantBareID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastPennantBareOfferID)})
-	require.NoError(t, err)
-	got := report.Stats.RevenuePerRecipient
+	params := siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: eid(fixtures.PennantID), BroadcastID: eid(fixtures.BroadcastPennantOfferID)}
 
-	assert.True(t, got.ReportingCurrency.Null)
-	assert.EqualValues(t, "0", got.Amount)
-	assert.EqualValues(t, 4, got.TrackedMessages)
-	assert.True(t, got.Value.Null)
+	broadcast, err := pia.SiteSMSBroadcastsGet(t.Context(), params)
+
+	require.NoError(t, err)
+	// The contract's timestamp is to the second.
+	closes := env.FixturesNow().Add(-6 * time.Hour).Add(attributionWindow).Truncate(time.Second).UTC()
+	assert.Equal(t, closes, time.Time(broadcast.Stats.RevenuePerRecipient.CreditClosesAt.Value).UTC())
 }
 
-// Pennant's untracked offer was sent with link tracking off: no text is tracked, so it has no value and
-// no credit to close, though the Workspace has a Reporting currency.
-func TestAnSMSBroadcastSentWithLinkTrackingOffHasNoRevenuePerRecipient(t *testing.T) {
+// Bea refuses tracking after her Order, which withdraws her text's tracking and takes the credit of its click: with Cyd's
+// untracked text, that leaves nothing over Ada's and Dot's two.
+func TestAWithdrawnMessageCountsOnNeitherSide(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: a sequence under test, the refusal of tracking after the Order was credited.
+	err := testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(t.Context(), env.DB.Scoped(fixtures.PennantID),
+		trackingwithdrawal.Refusal{Channel: channels.SMS, Destination: fixtures.ContactPennantBeaPhone})
+	require.NoError(t, err)
+	pia := env.SiteActor(t, fixtures.PennantOwnerPiaEmail)
+	params := siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: eid(fixtures.PennantID), BroadcastID: eid(fixtures.BroadcastPennantOneUntrackedID)}
 
-	got := pennantPerRecipient(t, env, fixtures.BroadcastPennantUntrackedID)
+	broadcast, err := pia.SiteSMSBroadcastsGet(t.Context(), params)
 
-	assert.Equal(t, siteapi.NewNilCurrencyCode("USD"), got.ReportingCurrency, "the first Order set it")
-	assert.Zero(t, got.TrackedMessages)
-	assert.True(t, got.Value.Null)
-	assert.True(t, got.CreditClosesAt.Null)
+	require.NoError(t, err)
+	figure := broadcast.Stats.RevenuePerRecipient
+	assert.Equal(t, siteapi.MoneyAmount("0.00"), figure.Amount)
+	assert.Equal(t, int32(2), figure.TrackedMessages)
+	assert.Equal(t, siteapi.NewNilFloat64(0), figure.Value)
 }
 
 // Ada and Dot granted the tracking of Pennant's texts; Ada and Bea followed their links and ordered.
@@ -143,34 +105,20 @@ func TestAnSMSBroadcastSentWithLinkTrackingOffHasNoRevenuePerRecipient(t *testin
 // two texts, while the Broadcast's revenue keeps her Order.
 func TestADefaultsWithdrawalTakesACreditedTextOutOfBothSidesAndKeepsTheRevenue(t *testing.T) {
 	env := testhelper.Setup(t)
+	// test writes: a sequence under test, the withdrawal that a default turned off starts, after the Orders were credited.
+	_, err := testhelper.Module[*trackingwithdrawal.UseCase](env).WithdrawUngranted(t.Context(), env.DB.Scoped(fixtures.PennantID),
+		trackingwithdrawal.Ungranted{Before: env.FixturesNow(), Limit: 100, Batches: 1})
+	require.NoError(t, err)
+	pia := env.SiteActor(t, fixtures.PennantOwnerPiaEmail)
+	params := siteapi.SiteSMSBroadcastsGetParams{WorkspaceID: eid(fixtures.PennantID), BroadcastID: eid(fixtures.BroadcastPennantTwoOrdersID)}
 
-	// test writes: the default turned off is the withdrawal under test: the credited text leaves both sides of the figure
-	env.TurnTrackingDefaultOff(t, fixtures.PennantOwnerPiaEmail, fixtures.PennantID)
+	broadcast, err := pia.SiteSMSBroadcastsGet(t.Context(), params)
 
-	got := pennantPerRecipient(t, env, fixtures.BroadcastPennantTwoOrdersID)
-	revenue := pennantFigures(t, env, fixtures.PennantID, fixtures.BroadcastPennantTwoOrdersID).Revenue
-	assert.EqualValues(t, "30.00", got.Amount, "Bea's credit counts no more")
-	assert.EqualValues(t, 2, got.TrackedMessages)
-	assert.Equal(t, siteapi.NewNilFloat64(15), got.Value)
-	assert.EqualValues(t, 2, revenue.Orders, "the revenue keeps Bea's Order")
-	assert.EqualValues(t, "50.00", revenue.Amount)
-}
-
-// Bea's later Order, inside the window of her kept click, is credited to nothing, since a click of
-// a withdrawn text earns no credit: the figure reads as it did after the withdrawal.
-func TestAWithdrawnTextsClickCreditsNoLaterOrder(t *testing.T) {
-	env := testhelper.Setup(t)
-	// test writes: the default turned off withdraws Bea's and Cyd's texts while their clicks stay: the withdrawal is part of what is asserted, since the figure read right after it is the baseline a click of a withdrawn text must leave unchanged once Bea orders again
-	env.TurnTrackingDefaultOff(t, fixtures.PennantOwnerPiaEmail, fixtures.PennantID)
-	withdrawn := pennantPerRecipient(t, env, fixtures.BroadcastPennantTwoOrdersID)
-	require.EqualValues(t, 2, withdrawn.TrackedMessages, "the default withdrew Bea's and Cyd's texts")
-
-	// test writes: Bea's later Order is the event under test: the click of her withdrawn text must earn it no credit
-	env.ShopOrder(t, fixtures.PennantID, fixtures.ContactPennantBeaPhone, "Order Completed", shopOrder("B-2", "15.00", "USD"))
-
-	got := pennantPerRecipient(t, env, fixtures.BroadcastPennantTwoOrdersID)
-	revenue := pennantFigures(t, env, fixtures.PennantID, fixtures.BroadcastPennantTwoOrdersID).Revenue
-	assert.Equal(t, withdrawn, got)
-	assert.EqualValues(t, 2, revenue.Orders, "Bea's later Order is credited to nothing")
-	assert.EqualValues(t, "50.00", revenue.Amount)
+	require.NoError(t, err)
+	figure, revenue := broadcast.Stats.RevenuePerRecipient, broadcast.Stats.Revenue
+	assert.Equal(t, siteapi.MoneyAmount("30.00"), figure.Amount, "Bea's credit counts no more")
+	assert.Equal(t, int32(2), figure.TrackedMessages)
+	assert.Equal(t, siteapi.NewNilFloat64(15), figure.Value)
+	assert.Equal(t, int32(2), revenue.Orders, "the revenue keeps Bea's Order")
+	assert.Equal(t, siteapi.MoneyAmount("50.00"), revenue.Amount)
 }

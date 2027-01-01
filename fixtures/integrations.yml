@@ -4473,3 +4473,578 @@
   workspace_id: 3600600
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 3900100 # fixture: IntegrationCourierSealed
+  revision: 1
+  ingest_key: omik_test_integrationcouriersealed
+  name: Sealed sender
+  channel: email
+  connection_id: 3900100
+  config_encrypted: '{{ encrypt "{\"providerId\":\"sealed-sender-mail\",\"channel\":\"email\",\"values\":{\"from\":\"news@mail.courier.test\",\"signingSecret\":\"saved-secret\"},\"address\":\"news@mail.courier.test\",\"displayName\":\"Sealed Sender Mail\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3901100 # fixture: IntegrationPapermillPaper
+  revision: 1
+  ingest_key: omik_test_integrationpapermillpaper
+  name: Paper sender
+  channel: email
+  connection_id: 3901100
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-paper\",\"channel\":\"email\",\"values\":{\"mailbox\":\"news@news.papermill.test\"},\"address\":\"news@news.papermill.test\",\"displayName\":\"Paper\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3901100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3901101 # fixture: IntegrationPapermillJournal
+  revision: 1
+  ingest_key: omik_test_integrationpapermilljournal
+  name: Journal sender
+  channel: email
+  connection_id: 3901101
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-journal\",\"channel\":\"email\",\"values\":{\"mailbox\":\"news@news.papermill.test\"},\"address\":\"news@news.papermill.test\",\"displayName\":\"Journal\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3901100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3901102 # fixture: IntegrationPapermillInbox
+  revision: 1
+  ingest_key: omik_test_integrationpapermillinbox
+  name: Test inbox
+  channel: email
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3901100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3901103 # fixture: IntegrationPapermillDeleted
+  revision: 1
+  ingest_key: omik_test_integrationpapermilldeleted
+  name: Old paper sender
+  channel: email
+  connection_id: 3901100
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-paper\",\"channel\":\"email\",\"values\":{\"mailbox\":\"old@news.papermill.test\"},\"address\":\"old@news.papermill.test\",\"displayName\":\"Paper\"}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 3901100
+  discarded_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900101 # fixture: IntegrationCourierDefault
+  revision: 1
+  ingest_key: omik_test_integrationcourierdefault
+  name: Courier relay
+  channel: email
+  connection_id: 3900101
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.courier.test\"},\"address\":\"hello@mail.courier.test\",\"displayName\":\"SMTP\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900103 # fixture: IntegrationCourierPostmark
+  revision: 1
+  ingest_key: omik_test_integrationcourierpostmark
+  name: Courier Postmark
+  channel: email
+  connection_id: 3900103
+  config_encrypted: '{{ encrypt "{\"providerId\":\"postmark\",\"channel\":\"email\",\"values\":{\"from\":\"postmark@mail.courier.test\"},\"address\":\"postmark@mail.courier.test\",\"displayName\":\"Postmark\"}" }}'
+  inbound_adapter: postmark
+  inbound_settings_encrypted: '{{ encrypt "{\"values\":{\"user\":\"pm-user\"},\"secrets\":{\"password\":{\"current\":\"pm-password\"}}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900104 # fixture: IntegrationCourierSes
+  revision: 1
+  ingest_key: omik_test_integrationcourierses
+  name: Courier SES
+  channel: email
+  connection_id: 3900104
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"ses@mail.courier.test\"},\"address\":\"ses@mail.courier.test\",\"displayName\":\"Amazon SES\"}" }}'
+  inbound_adapter: sns
+  inbound_settings_encrypted: '{{ encrypt "{\"values\":{\"topic\":\"arn:aws:sns:eu-west-1:123456789012:courier-ses-events\"}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900114 # fixture: IntegrationCourierSesEvents
+  revision: 1
+  ingest_key: omik_test_integrationcouriersesevents
+  name: Courier SES events
+  channel: email
+  connection_id: 3900104
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"events@mail.courier.test\"},\"address\":\"events@mail.courier.test\",\"displayName\":\"Amazon SES\"}" }}'
+  inbound_adapter: eventPublishing
+  inbound_settings_encrypted: '{{ encrypt "{\"values\":{\"user\":\"hook\"},\"secrets\":{\"password\":{\"current\":\"events-password\"}}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900124 # fixture: IntegrationCourierSesUnverified
+  revision: 1
+  ingest_key: omik_test_integrationcouriersesunverified
+  name: Courier SES elsewhere
+  channel: email
+  connection_id: 3900104
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"ses@elsewhere.example\"},\"address\":\"ses@elsewhere.example\",\"displayName\":\"Amazon SES\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900121 # fixture: IntegrationCourierRelay
+  revision: 1
+  ingest_key: omik_test_integrationcourierrelay
+  name: Courier relay with Postmark
+  channel: email
+  connection_id: 3900101
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"relay@mail.courier.test\"},\"address\":\"relay@mail.courier.test\",\"displayName\":\"SMTP\"}" }}'
+  inbound_adapter: postmark
+  inbound_settings_encrypted: '{{ encrypt "{\"values\":{\"user\":\"pm-user\"},\"secrets\":{\"password\":{\"current\":\"pm-password\"}}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900120 # fixture: IntegrationCourierDeleted
+  revision: 1
+  ingest_key: omik_test_integrationcourierdeleted
+  name: Courier relay before
+  channel: email
+  connection_id: 3900101
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"old@mail.courier.test\"},\"address\":\"old@mail.courier.test\",\"displayName\":\"SMTP\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  discarded_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900106 # fixture: IntegrationCourierFixture
+  revision: 1
+  ingest_key: omik_test_integrationcourierfixture
+  name: Courier made-up sender
+  channel: email
+  connection_id: 3900106
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-sender\",\"channel\":\"email\",\"values\":{\"from\":\"news@mail.courier.test\"},\"address\":\"news@mail.courier.test\",\"displayName\":\"Fixture Sender\"}" }}'
+  inbound_adapter: fixture-hook
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-hook-secret\"}}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900116 # fixture: IntegrationCourierFixtureBare
+  revision: 1
+  ingest_key: omik_test_integrationcourierfixturebare
+  name: Courier made-up sender without callbacks
+  channel: email
+  connection_id: 3900116
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-sender\",\"channel\":\"email\",\"values\":{\"from\":\"bare@mail.courier.test\"},\"address\":\"bare@mail.courier.test\",\"displayName\":\"Fixture Sender\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900107 # fixture: IntegrationCourierHooked
+  revision: 1
+  ingest_key: omik_test_integrationcourierhooked
+  name: Courier Hooked
+  channel: email
+  connection_id: 3900107
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hooked\",\"channel\":\"email\",\"values\":{\"username\":\"hooked@example.com\"},\"address\":\"hooked@example.com\",\"displayName\":\"Fixture Hooked\"}" }}'
+  inbound_adapter: fixture-hook
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-hook-secret\"}}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900117 # fixture: IntegrationCourierUnhooked
+  revision: 1
+  ingest_key: omik_test_integrationcourierunhooked
+  name: Courier Unhooked
+  channel: email
+  connection_id: 3900117
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hooked\",\"channel\":\"email\",\"values\":{\"username\":\"unhooked@example.com\"},\"address\":\"unhooked@example.com\",\"displayName\":\"Fixture Hooked\"}" }}'
+  inbound_adapter: fixture-hook
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-hook-secret\"}}}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900108 # fixture: IntegrationCourierSmsHooked
+  revision: 1
+  ingest_key: omik_test_integrationcouriersmshooked
+  name: Courier SmsHooked
+  channel: sms
+  connection_id: 3900108
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-sms-hook\",\"channel\":\"sms\",\"values\":{\"from\":\"COURIER1\"},\"address\":\"COURIER1\",\"displayName\":\"Fixture SMS Hook\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900118 # fixture: IntegrationCourierSmsManual
+  revision: 1
+  ingest_key: omik_test_integrationcouriersmsmanual
+  name: Courier SmsManual
+  channel: sms
+  connection_id: 3900118
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-sms-hook\",\"channel\":\"sms\",\"values\":{\"from\":\"COURIER2\"},\"address\":\"COURIER2\",\"displayName\":\"Fixture SMS Hook\",\"callbackSetup\":\"manual\",\"claimed\":true}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900109 # fixture: IntegrationCourierTwilio
+  revision: 1
+  ingest_key: omik_test_integrationcouriertwilio
+  name: Courier number
+  channel: sms
+  connection_id: 3900109
+  config_encrypted: '{{ encrypt "{\"providerId\":\"twilio\",\"channel\":\"sms\",\"values\":{\"from\":\"+12025550157\",\"senderKind\":\"number\"},\"address\":\"+12025550157\",\"displayName\":\"Twilio\",\"callbackSetup\":\"registered\",\"claimed\":true}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900110 # fixture: IntegrationCourierVonage
+  revision: 1
+  ingest_key: omik_test_integrationcouriervonage
+  name: Courier
+  channel: sms
+  connection_id: 3900110
+  config_encrypted: '{{ encrypt "{\"providerId\":\"vonage\",\"channel\":\"sms\",\"values\":{\"from\":\"Courier\"},\"address\":\"Courier\",\"displayName\":\"Vonage\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900111 # fixture: IntegrationCourierBot
+  revision: 1
+  ingest_key: omik_test_integrationcourierbot
+  name: Courier Bot
+  channel: telegram
+  connection_id: 3900111
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"courier_bot\"},\"address\":\"courier_bot\",\"displayName\":\"Telegram\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-courier-webhook-secret\"}}}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900113 # fixture: IntegrationCourierBotDeleted
+  revision: 1
+  ingest_key: omik_test_integrationcourierbotdeleted
+  name: Courier BotDeleted
+  channel: telegram
+  connection_id: 3900113
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"courier_old_bot\"},\"address\":\"courier_old_bot\",\"displayName\":\"Telegram\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-courier-webhook-secret\"}}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  discarded_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900115 # fixture: IntegrationCourierBotDisabled
+  revision: 1
+  ingest_key: omik_test_integrationcourierbotdisabled
+  name: Courier BotDisabled
+  channel: telegram
+  connection_id: 3900115
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"courier_idle_bot\"},\"address\":\"courier_idle_bot\",\"displayName\":\"Telegram\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-courier-webhook-secret\"}}}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900126 # fixture: IntegrationCourierSesStopped
+  revision: 1
+  ingest_key: omik_test_integrationcouriersesstopped
+  name: Courier SES stopped
+  channel: email
+  connection_id: 3900126
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"stopped@mail.courier.test\"},\"address\":\"stopped@mail.courier.test\",\"displayName\":\"Amazon SES\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3900125 # fixture: IntegrationCourierSesBlip
+  revision: 1
+  ingest_key: omik_test_integrationcouriersesblip
+  name: Courier SES not read again
+  channel: email
+  connection_id: 3900125
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"blip@mail.courier.test\"},\"address\":\"blip@mail.courier.test\",\"displayName\":\"Amazon SES\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904100 # fixture: IntegrationPressPaper
+  revision: 1
+  ingest_key: omik_test_integrationpresspaper
+  name: Press paper
+  channel: email
+  connection_id: 3904100
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-paper\",\"channel\":\"email\",\"values\":{\"alias\":\"news@mail.press.test\",\"label\":\"Press Gazette\"},\"address\":\"news@mail.press.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"Press Gazette\"}" }}'
+  inbound_adapter: delivery-report
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-hook-secret\"}}}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3904100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904101 # fixture: IntegrationPressJournal
+  revision: 1
+  ingest_key: omik_test_integrationpressjournal
+  name: Press journal
+  channel: email
+  connection_id: 3904101
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-journal\",\"channel\":\"email\",\"values\":{\"mailbox\":\"news@mail.press.test\",\"byline\":\"Press Gazette\"},\"address\":\"news@mail.press.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"Press Gazette\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3904100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904200 # fixture: IntegrationPressroomSes
+  revision: 1
+  ingest_key: omik_test_integrationpressroomses
+  name: Pressroom SES
+  channel: email
+  connection_id: 3904200
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"news@mail.pressroom.test\",\"fromName\":\"Press Gazette\"},\"address\":\"news@mail.pressroom.test\",\"displayName\":\"Amazon SES\",\"fromName\":\"Press Gazette\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3904200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904300 # fixture: IntegrationPressrouteRelay
+  revision: 1
+  ingest_key: omik_test_integrationpressrouterelay
+  name: Pressroute relay
+  channel: email
+  connection_id: 3904300
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"news@mail.pressroute.test\",\"fromName\":\"Press Gazette\"},\"address\":\"news@mail.pressroute.test\",\"displayName\":\"SMTP\",\"fromName\":\"Press Gazette\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3904300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904700 # fixture: IntegrationPressheldPaper
+  revision: 1
+  ingest_key: omik_test_integrationpressheldpaper
+  name: Pressheld paper
+  channel: email
+  connection_id: 3904700
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-paper\",\"channel\":\"email\",\"values\":{\"alias\":\"news@mail.pressheld.test\",\"label\":\"Press Gazette\"},\"address\":\"news@mail.pressheld.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"Press Gazette\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3904700
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905100 # fixture: IntegrationThrongHealthy
+  revision: 1
+  ingest_key: omik_test_integrationthronghealthy
+  name: Throng healthy
+  channel: email
+  connection_id: 3905100
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-healthy-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"healthy@mail.throng.test\",\"byline\":\"News\"},\"address\":\"healthy@mail.throng.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"News\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905120 # fixture: IntegrationThrongHanging0
+  revision: 1
+  ingest_key: omik_test_integrationthronghanging0
+  name: Throng hanging0
+  channel: email
+  connection_id: 3905120
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hanging-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"hanging0@mail.throng.test\",\"byline\":\"News\"},\"address\":\"hanging0@mail.throng.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"News\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905121 # fixture: IntegrationThrongHanging1
+  revision: 1
+  ingest_key: omik_test_integrationthronghanging1
+  name: Throng hanging1
+  channel: email
+  connection_id: 3905121
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hanging-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"hanging1@mail.throng.test\",\"byline\":\"News\"},\"address\":\"hanging1@mail.throng.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"News\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905122 # fixture: IntegrationThrongHanging2
+  revision: 1
+  ingest_key: omik_test_integrationthronghanging2
+  name: Throng hanging2
+  channel: email
+  connection_id: 3905122
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hanging-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"hanging2@mail.throng.test\",\"byline\":\"News\"},\"address\":\"hanging2@mail.throng.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"News\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905123 # fixture: IntegrationThrongHanging3
+  revision: 1
+  ingest_key: omik_test_integrationthronghanging3
+  name: Throng hanging3
+  channel: email
+  connection_id: 3905123
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hanging-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"hanging3@mail.throng.test\",\"byline\":\"News\"},\"address\":\"hanging3@mail.throng.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"News\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905124 # fixture: IntegrationThrongHanging4
+  revision: 1
+  ingest_key: omik_test_integrationthronghanging4
+  name: Throng hanging4
+  channel: email
+  connection_id: 3905124
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hanging-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"hanging4@mail.throng.test\",\"byline\":\"News\"},\"address\":\"hanging4@mail.throng.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"News\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905125 # fixture: IntegrationThrongHanging5
+  revision: 1
+  ingest_key: omik_test_integrationthronghanging5
+  name: Throng hanging5
+  channel: email
+  connection_id: 3905125
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hanging-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"hanging5@mail.throng.test\",\"byline\":\"News\"},\"address\":\"hanging5@mail.throng.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"News\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905126 # fixture: IntegrationThrongHanging6
+  revision: 1
+  ingest_key: omik_test_integrationthronghanging6
+  name: Throng hanging6
+  channel: email
+  connection_id: 3905126
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hanging-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"hanging6@mail.throng.test\",\"byline\":\"News\"},\"address\":\"hanging6@mail.throng.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"News\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905127 # fixture: IntegrationThrongHanging7
+  revision: 1
+  ingest_key: omik_test_integrationthronghanging7
+  name: Throng hanging7
+  channel: email
+  connection_id: 3905127
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hanging-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"hanging7@mail.throng.test\",\"byline\":\"News\"},\"address\":\"hanging7@mail.throng.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"News\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905128 # fixture: IntegrationThrongHanging8
+  revision: 1
+  ingest_key: omik_test_integrationthronghanging8
+  name: Throng hanging8
+  channel: email
+  connection_id: 3905128
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hanging-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"hanging8@mail.throng.test\",\"byline\":\"News\"},\"address\":\"hanging8@mail.throng.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"News\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905129 # fixture: IntegrationThrongHanging9
+  revision: 1
+  ingest_key: omik_test_integrationthronghanging9
+  name: Throng hanging9
+  channel: email
+  connection_id: 3905129
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hanging-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"hanging9@mail.throng.test\",\"byline\":\"News\"},\"address\":\"hanging9@mail.throng.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"News\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905130 # fixture: IntegrationThrongHanging10
+  revision: 1
+  ingest_key: omik_test_integrationthronghanging10
+  name: Throng hanging10
+  channel: email
+  connection_id: 3905130
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hanging-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"hanging10@mail.throng.test\",\"byline\":\"News\"},\"address\":\"hanging10@mail.throng.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"News\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905131 # fixture: IntegrationThrongHanging11
+  revision: 1
+  ingest_key: omik_test_integrationthronghanging11
+  name: Throng hanging11
+  channel: email
+  connection_id: 3905131
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hanging-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"hanging11@mail.throng.test\",\"byline\":\"News\"},\"address\":\"hanging11@mail.throng.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"News\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3905132 # fixture: IntegrationThrongHanging12
+  revision: 1
+  ingest_key: omik_test_integrationthronghanging12
+  name: Throng hanging12
+  channel: email
+  connection_id: 3905132
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-hanging-email\",\"channel\":\"email\",\"values\":{\"mailbox\":\"hanging12@mail.throng.test\",\"byline\":\"News\"},\"address\":\"hanging12@mail.throng.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"News\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3905100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904500 # fixture: IntegrationOliveInbox
+  revision: 1
+  ingest_key: omik_test_integrationoliveinbox
+  name: Test inbox
+  channel: email
+  config_encrypted: '{{ encrypt "{\"providerId\":\"inbox\",\"channel\":\"email\",\"values\":{},\"address\":\"\",\"displayName\":\"Test inbox\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3904500
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3904102 # fixture: IntegrationPressInstalled
+  revision: 1
+  ingest_key: omik_test_integrationpressinstalled
+  name: Press installed
+  channel: email
+  connection_id: 3904102
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-installation-mail\",\"channel\":\"email\",\"values\":{\"mailbox\":\"news@mail.press.test\",\"byline\":\"Press Gazette\"},\"address\":\"news@mail.press.test\",\"displayName\":\"Fixture mail\",\"fromName\":\"Press Gazette\"}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 3904100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

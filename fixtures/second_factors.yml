@@ -85,3 +85,32 @@
   generation: 1
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# SignetSpentSteve's: last_step is the time step of 2026-03-10 09:00 UTC, whose code he has used.
+- id: 3800001 # fixture: SignetSteveSecondFactor
+  user_id: 3800001
+  secret_encrypted: '{{encrypt "JBSWY3DPEHPK3PXP"}}'
+  generation: 1
+  last_step: 59104440
+  confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# SignetPendingPenny's second enrollment, not confirmed: the first one's id was 1.
+- id: 3800003 # fixture: SignetPennySecondFactor
+  user_id: 3800003
+  secret_encrypted: '{{encrypt "JBSWY3DPEHPK3PXP"}}'
+  generation: 2
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3800005 # fixture: SignetGilSecondFactor
+  user_id: 3800005
+  secret_encrypted: '{{encrypt "JBSWY3DPEHPK3PXP"}}'
+  generation: 1
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3800006 # fixture: SignetGwenSecondFactor
+  user_id: 3800006
+  secret_encrypted: '{{encrypt "JBSWY3DPEHPK3PXP"}}'
+  generation: 1
+  confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
