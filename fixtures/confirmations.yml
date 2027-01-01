@@ -1398,3 +1398,244 @@
   workspace_id: 4400000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Letterbox.
+- id: 4600200
+  channel: email
+  destination: plain@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600200
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600201
+  channel: email
+  destination: captured@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600201
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600202
+  channel: email
+  destination: server@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600202
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600203
+  channel: email
+  destination: passed@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600206
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600204
+  channel: email
+  destination: clicktakenback@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600207
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600205
+  channel: email
+  destination: next@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600208
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600206
+  channel: email
+  destination: nextatthestore@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600209
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600207
+  channel: email
+  destination: word@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600210
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600208
+  channel: email
+  destination: wordtakenback@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600211
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600209
+  channel: email
+  destination: promised@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600213
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600210
+  channel: email
+  destination: promisedcaptured@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600214
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600211
+  channel: email
+  destination: promisedserver@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600215
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600212
+  channel: email
+  destination: promisedmoved@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600217
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600213
+  channel: email
+  destination: promisedelsewhere@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600218
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600214
+  channel: email
+  destination: ended@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600219
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600215
+  channel: email
+  destination: endedserver@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600220
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600216
+  channel: email
+  destination: endedcleared@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600221
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600217
+  channel: email
+  destination: endedshared@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600222
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600218
+  channel: email
+  destination: endedleft@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600223
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600219
+  channel: email
+  destination: endedperson@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600224
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600220
+  channel: email
+  destination: parting@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600225
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600221
+  channel: email
+  destination: partingserver@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600226
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Letterbox: more subscribers than one batch of the job.
+# {{range $i := seq 4600400 4600500}}
+- id: '{{$i}}'
+  channel: email
+  destination: 'reader-{{$i}}@letterbox.test'
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: '{{$i}}'
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}
+# Letterbox: more subscribers than one batch of the job.
+# {{range $i := seq 4600600 4600700}}
+- id: '{{$i}}'
+  channel: email
+  destination: 'reader-{{$i}}@letterbox.test'
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: '{{$i}}'
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}
+- id: 4600850
+  channel: email
+  destination: deleted@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600850
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600851
+  channel: email
+  destination: clicked@letterbox.test
+  provenance: imported
+  source: fixture-customer-feed
+  contact_id: 4600851
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

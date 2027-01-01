@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"encoding/json"
 	"strconv"
 	"testing"
 
@@ -8,6 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -20,90 +23,102 @@ import (
 // it, as the Event resource shows them; a Broadcast's text names the Broadcast and neither of the
 // others.
 
-// followTextOf follows the one tracked link of the fixture text with the id, as its reader did, so the
-// click is recorded now.
-func followTextOf(t *testing.T, env *testhelper.TestEnv, messageID int64) {
+// textLink is the token of the one tracked link of the fixture text with the id.
+func textLink(t *testing.T, env *testhelper.TestEnv, messageID int64) string {
 	t.Helper()
-	link := env.Unscoped.TrackedLink.Query().Where(trackedlink.OutboundMessageID(messageID)).OnlyX(t.Context())
-	env.FollowShortLink(t, link.Token)
+	link, err := env.Unscoped.TrackedLink.Query().Where(trackedlink.OutboundMessageID(messageID)).Only(t.Context())
+	require.NoError(t, err)
+	return link.Token
 }
 
-// textClickOf is the one message.clicked Event of the Contact in the Workspace, as its Owner's Event list
-// shows it.
-func textClickOf(t *testing.T, env *testhelper.TestEnv, owner string, workspaceID, contactID, messageID int64) siteapi.JSONObject {
+// textClick is the properties of the one message.clicked Event the Contact has of the text with the id, each as
+// its JSON.
+func textClick(t *testing.T, env *testhelper.TestEnv, contactID, messageID int64) map[string]string {
 	t.Helper()
-	lena := env.SiteActor(t, owner)
-	page, err := lena.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), Action: siteapi.NewOptString(systemevent.MessageClicked),
-		ContactID: siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](contactID)),
-	})
+	recorded, err := env.Unscoped.Event.Query().Where(event.ContactID(contactID), event.Action(systemevent.MessageClicked)).All(t.Context())
 	require.NoError(t, err)
-	clicks := lo.FilterMap(page.Items, func(e siteapi.SiteEventResource, _ int) (siteapi.JSONObject, bool) {
-		return e.Properties.Value, !e.Properties.Null && isClickOfText(e.Properties.Value, messageID)
+	about := testhelper.ID(messageID)
+	clicks := lo.FilterMap(recorded, func(e *ent.Event, _ int) (map[string]string, bool) {
+		encoded, err := json.Marshal(e.Properties)
+		require.NoError(t, err)
+		var properties map[string]json.RawMessage
+		err = json.Unmarshal(encoded, &properties)
+		require.NoError(t, err)
+		return lo.MapValues(properties, func(raw json.RawMessage, _ string) string { return string(raw) }), string(properties["outboundMessageId"]) == about
 	})
-	require.NotEmpty(t, clicks)
-	require.Equal(t, clicks[:1], clicks, "the one click of the text")
+	messages := lo.Map(clicks, func(c map[string]string, _ int) string { return c["outboundMessageId"] })
+	require.Equal(t, []string{about}, messages, "the one click of the text")
 	return clicks[0]
 }
 
-// isClickOfText is whether the properties of a click Event name the text with the id.
-func isClickOfText(properties siteapi.JSONObject, messageID int64) bool {
-	return string(properties["outboundMessageId"]) == strconv.FormatInt(messageID, 10)
-}
-
-// The fixture texts nobody followed yet (fixtures/outbound_messages.yml): Ada's text of the Cartwheel
-// cart Automation and of the Pennant offer.
-const (
-	cartwheelAdaCartText = fixtures.OutboundMessageCartwheelAdaCartID
-	pennantAdaOfferText  = fixtures.OutboundMessagePennantAdaOfferID
-)
-
-// quoted is a property's value as JSON text.
-func quoted(s string) string { return `"` + s + `"` }
-
-// exportedTextClickOf is the one message.clicked Event of the Contact in the Workspace, as the Contact's
-// export shows it.
-func exportedTextClickOf(t *testing.T, env *testhelper.TestEnv, owner string, workspaceID, contactID, messageID int64) siteapi.JSONObject {
-	t.Helper()
-	lena := env.SiteActor(t, owner)
-	// test writes: the Contact export is the operation under test: the caller asserts the version and step a text click names
-	res, err := lena.SiteContactDataExportsCreate(t.Context(), siteapi.SiteContactDataExportsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), ContactID: testhelper.EID[siteapi.EntityID](contactID)})
-	require.NoError(t, err)
-	doc := readSiteExport(t, res)
-	clicks := lo.Filter(doc.Events, func(e siteapi.ContactExportEvent, _ int) bool { return e.Action == systemevent.MessageClicked })
-	clicks = lo.Filter(clicks, func(e siteapi.ContactExportEvent, _ int) bool {
-		return !e.Properties.Null && isClickOfText(e.Properties.Value, messageID)
-	})
-	require.NotEmpty(t, clicks)
-	require.Equal(t, clicks[:1], clicks, "the one click of the text")
-	return clicks[0].Properties.Value
-}
-
+// The fixture text of the Cartwheel cart Automation nobody followed yet is Ada's.
 func TestAClickOfAnAutomationTextNamesItsVersionAndStep(t *testing.T) {
 	env := testhelper.Setup(t)
-	// Ada's cart text of the Cartwheel cart Automation was not followed yet: she follows it now.
-	followTextOf(t, env, cartwheelAdaCartText)
+	token := textLink(t, env, fixtures.OutboundMessageCartwheelAdaCartID)
 
-	listed := textClickOf(t, env, fixtures.CartwheelOwnerCleoEmail, fixtures.CartwheelID, fixtures.ContactCartwheelAdaID, cartwheelAdaCartText)
-	exported := exportedTextClickOf(t, env, fixtures.CartwheelOwnerCleoEmail, fixtures.CartwheelID, fixtures.ContactCartwheelAdaID, cartwheelAdaCartText)
+	env.FollowShortLink(t, token)
 
-	assert.JSONEq(t, strconv.FormatInt(fixtures.AutomationCartwheelCartID, 10), string(listed[systemevent.AutomationIDProperty]))
-	assert.JSONEq(t, `"sms"`, string(listed["channel"]))
-	assert.JSONEq(t, `false`, string(listed["machine"]))
-	assert.JSONEq(t, `1`, string(listed[systemevent.AutomationVersionProperty]), "the version by its number")
-	step := testhelper.LatestSteps(t.Context(), t, env.Unscoped, fixtures.AutomationCartwheelCartID).Steps[0].ID
-	assert.JSONEq(t, quoted(step.String()), string(listed[systemevent.AutomationStepIDProperty]), "the Step that texted Ada, the cart Automation's only one")
-	assert.Equal(t, listed, exported, "the export shows the Event as the list does")
+	click := textClick(t, env, fixtures.ContactCartwheelAdaID, fixtures.OutboundMessageCartwheelAdaCartID)
+	assert.Equal(t, testhelper.ID(fixtures.AutomationCartwheelCartID), click[systemevent.AutomationIDProperty])
+	assert.Equal(t, `"sms"`, click["channel"])
+	assert.Equal(t, "false", click["machine"])
+	assert.Equal(t, "1", click[systemevent.AutomationVersionProperty], "the version by its number")
+	assert.Equal(t, `"000f3304-a000-4000-8000-000000000001"`, click[systemevent.AutomationStepIDProperty], "the Step that texted Ada, the cart Automation's only one")
 }
 
+// Ada's text of the Pennant offer was not followed yet.
 func TestAClickOfABroadcastTextNamesNoVersionOrStep(t *testing.T) {
 	env := testhelper.Setup(t)
-	// Ada's text of the Pennant offer was not followed yet: she follows it now.
-	followTextOf(t, env, pennantAdaOfferText)
+	token := textLink(t, env, fixtures.OutboundMessagePennantAdaOfferID)
 
-	click := textClickOf(t, env, fixtures.PennantOwnerPiaEmail, fixtures.PennantID, fixtures.ContactPennantAdaID, pennantAdaOfferText)
+	env.FollowShortLink(t, token)
 
-	assert.JSONEq(t, strconv.FormatInt(fixtures.BroadcastPennantOfferID, 10), string(click[systemevent.BroadcastIDProperty]))
-	assert.NotContains(t, lo.Keys(click), systemevent.AutomationVersionProperty)
-	assert.NotContains(t, lo.Keys(click), systemevent.AutomationStepIDProperty)
+	click := textClick(t, env, fixtures.ContactPennantAdaID, fixtures.OutboundMessagePennantAdaOfferID)
+	assert.Equal(t, testhelper.ID(fixtures.BroadcastPennantOfferID), click[systemevent.BroadcastIDProperty])
+	assert.NotContains(t, click, systemevent.AutomationVersionProperty)
+	assert.NotContains(t, click, systemevent.AutomationStepIDProperty)
+}
+
+// beaCartClick is the click of Bea's text of the Cartwheel cart Automation, a fixture Event, as the Event list
+// and the Contact's export both show it.
+func beaCartClick(t *testing.T, properties []siteapi.JSONObject) {
+	t.Helper()
+	about := testhelper.ID(fixtures.OutboundMessageCartwheelBeaCartID)
+	clicks := lo.Filter(properties, func(p siteapi.JSONObject, _ int) bool { return string(p["outboundMessageId"]) == about })
+	messages := lo.Map(clicks, func(p siteapi.JSONObject, _ int) string { return string(p["outboundMessageId"]) })
+	require.Equal(t, []string{about}, messages, "the one click of the text")
+	assert.JSONEq(t, `"sms"`, string(clicks[0]["channel"]))
+	assert.JSONEq(t, `false`, string(clicks[0]["machine"]))
+	assert.JSONEq(t, strconv.Itoa(fixtures.AutomationCartwheelCartID), string(clicks[0][systemevent.AutomationIDProperty]))
+	assert.JSONEq(t, `1`, string(clicks[0][systemevent.AutomationVersionProperty]))
+	assert.JSONEq(t, `"000f3304-a000-4000-8000-000000000001"`, string(clicks[0][systemevent.AutomationStepIDProperty]))
+}
+
+func TestTheEventListShowsTheVersionAndStepOfATextClick(t *testing.T) {
+	env := testhelper.Setup(t)
+	cleo := env.SiteActor(t, fixtures.CartwheelOwnerCleoEmail)
+	params := siteapi.SiteEventsListParams{
+		WorkspaceID: eid(fixtures.CartwheelID), Action: siteapi.NewOptString(systemevent.MessageClicked), ContactID: siteapi.NewOptEntityID(eid(fixtures.ContactCartwheelBeaID)),
+	}
+
+	page, err := cleo.SiteEventsList(t.Context(), params)
+
+	require.NoError(t, err)
+	properties := lo.Map(page.Items, func(e siteapi.SiteEventResource, _ int) siteapi.JSONObject { return e.Properties.Value })
+	beaCartClick(t, properties)
+}
+
+// The Contact's export shows the Event as the list does.
+func TestTheContactExportShowsTheVersionAndStepOfATextClick(t *testing.T) {
+	env := testhelper.Setup(t)
+	cleo := env.SiteActor(t, fixtures.CartwheelOwnerCleoEmail)
+	params := siteapi.SiteContactDataExportsCreateParams{WorkspaceID: eid(fixtures.CartwheelID), ContactID: eid(fixtures.ContactCartwheelBeaID)}
+
+	export, err := cleo.SiteContactDataExportsCreate(t.Context(), params)
+
+	require.NoError(t, err)
+	document := readSiteExport(t, export)
+	clicks := lo.Filter(document.Events, func(e siteapi.ContactExportEvent, _ int) bool { return e.Action == systemevent.MessageClicked })
+	properties := lo.Map(clicks, func(e siteapi.ContactExportEvent, _ int) siteapi.JSONObject { return e.Properties.Value })
+	beaCartClick(t, properties)
 }

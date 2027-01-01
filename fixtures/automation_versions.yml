@@ -5292,3 +5292,269 @@
   cooldown_seconds: 3600
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4650000
+  automation_id: 4650000
+  trigger_action: 'cart_left'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"7a1c3e5f-2b4d-4f60-8a1b-000000000001","steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000a1","conversionWindowDays":7,"paths":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b1","weight":34,"steps":[]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b2","weight":33,"steps":[]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b3","weight":33,"steps":[]}],"type":"split"}]}'
+  goal: '{"action": "bought"}'
+  workspace_id: 4650000
+  entry_policy: 'once'
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650001
+  automation_id: 4650001
+  trigger_action: 'cart_left'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"7a1c3e5f-2b4d-4f60-8a1b-000000000001","steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000a1","conversionWindowDays":7,"paths":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b1","weight":50,"steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000c1","type":"email","subject":"Your cart waits","body":"<p>Your cart waits</p>","doc":[{"type":"paragraph","content":[{"type":"text","text":"Your cart waits","styles":{}}]}],"style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}}]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b2","weight":50,"steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000c2","type":"email","subject":"Your cart waits","body":"<p>Your cart waits</p>","doc":[{"type":"paragraph","content":[{"type":"text","text":"Your cart waits","styles":{}}]}],"style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}}]}],"type":"split"}]}'
+  goal: '{"action": "Order Completed"}'
+  workspace_id: 4650000
+  entry_policy: 'once'
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650002
+  automation_id: 4650002
+  trigger_action: 'cart_left'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"7a1c3e5f-2b4d-4f60-8a1b-000000000001","steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000a1","conversionWindowDays":7,"paths":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b1","weight":50,"steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000c1","type":"email","subject":"Your cart waits","body":"<p>Your cart waits</p>","doc":[{"type":"paragraph","content":[{"type":"text","text":"Your cart waits","styles":{}}]}],"style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}}]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b2","weight":50,"steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000c2","type":"email","subject":"Your cart waits","body":"<p>Your cart waits</p>","doc":[{"type":"paragraph","content":[{"type":"text","text":"Your cart waits","styles":{}}]}],"style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}}]}],"type":"split"}]}'
+  goal: '{"action": "bought"}'
+  workspace_id: 4650000
+  entry_policy: 'once'
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650003
+  automation_id: 4650003
+  trigger_action: 'cart_left'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"7a1c3e5f-2b4d-4f60-8a1b-000000000001","steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000a1","conversionWindowDays":7,"paths":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b1","weight":50,"steps":[]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b2","weight":50,"steps":[]}],"type":"split"}]}'
+  goal: '{"action": "bought"}'
+  workspace_id: 4650000
+  entry_policy: 'once'
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650004
+  automation_id: 4650004
+  trigger_action: 'cart_left'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"7a1c3e5f-2b4d-4f60-8a1b-000000000001","steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000a1","conversionWindowDays":7,"paths":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b1","weight":50,"steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000d1","type":"wait","seconds":2592000}]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b2","weight":50,"steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000d2","type":"wait","seconds":2592000}]}],"type":"split"}]}'
+  goal: '{"action": "bought"}'
+  workspace_id: 4650000
+  entry_policy: 'once'
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650005
+  automation_id: 4650005
+  trigger_action: 'cart_left'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"7a1c3e5f-2b4d-4f60-8a1b-000000000001","steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000a1","conversionWindowDays":7,"paths":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b1","weight":50,"steps":[]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b2","weight":50,"steps":[]}],"type":"split"}]}'
+  goal: '{"action": "Order Completed"}'
+  workspace_id: 4650000
+  entry_policy: 'once'
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650006
+  automation_id: 4650006
+  trigger_action: 'cart_left'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"7a1c3e5f-2b4d-4f60-8a1b-000000000001","steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000a1","conversionWindowDays":7,"paths":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b1","weight":34,"steps":[]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b2","weight":33,"steps":[]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b3","weight":33,"steps":[]}],"type":"split"}]}'
+  workspace_id: 4650000
+  entry_policy: 'once'
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650007
+  automation_id: 4650007
+  trigger_action: 'cart_left'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"7a1c3e5f-2b4d-4f60-8a1b-000000000001","steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000a1","conversionWindowDays":7,"paths":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b1","weight":50,"steps":[]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b2","weight":50,"steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000c2","type":"email","subject":"Your cart waits","body":"<p>Your cart waits</p>","doc":[{"type":"paragraph","content":[{"type":"text","text":"Your cart waits","styles":{}}]}],"style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}}]}],"type":"split"}]}'
+  goal: '{"action": "Order Completed"}'
+  workspace_id: 4650000
+  entry_policy: 'once'
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650008
+  automation_id: 4650008
+  trigger_action: 'cart_left'
+  version: 1
+  publication_state: 'superseded'
+  steps: '{"id":"7a1c3e5f-2b4d-4f60-8a1b-000000000001","steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000a1","conversionWindowDays":7,"paths":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b1","weight":50,"steps":[]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b2","weight":50,"steps":[]}],"type":"split"}]}'
+  goal: '{"action": "bought"}'
+  workspace_id: 4650000
+  entry_policy: 'once'
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650020
+  automation_id: 4650008
+  trigger_action: 'cart_left'
+  version: 2
+  publication_state: 'live'
+  steps: '{"id":"7a1c3e5f-2b4d-4f60-8a1b-000000000001","steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000a1","conversionWindowDays":7,"paths":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b1","weight":50,"steps":[]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b2","weight":50,"steps":[]}],"type":"split"}]}'
+  goal: '{"action": "bought"}'
+  workspace_id: 4650000
+  entry_policy: 'once'
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650009
+  automation_id: 4650009
+  trigger_action: 'cart_left'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"7a1c3e5f-2b4d-4f60-8a1b-000000000001","steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000a1","conversionWindowDays":7,"paths":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b1","weight":50,"steps":[]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b2","weight":50,"steps":[]}],"type":"split"}]}'
+  goal: '{"action": "bought"}'
+  workspace_id: 4650000
+  entry_policy: 'once'
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650010
+  automation_id: 4650010
+  trigger_action: 'cart_left'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"7a1c3e5f-2b4d-4f60-8a1b-000000000001","steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000a1","conversionWindowDays":7,"paths":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b1","weight":50,"steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000c1","type":"email","subject":"Your cart waits","body":"<p>Your cart waits</p>","doc":[{"type":"paragraph","content":[{"type":"text","text":"Your cart waits","styles":{}}]}],"style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}}]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b2","weight":50,"steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000c2","type":"email","subject":"Your cart waits","body":"<p>Your cart waits</p>","doc":[{"type":"paragraph","content":[{"type":"text","text":"Your cart waits","styles":{}}]}],"style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}}]}],"type":"split"}]}'
+  goal: '{"action": "Order Completed"}'
+  workspace_id: 4650000
+  entry_policy: 'once'
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650011
+  automation_id: 4650011
+  trigger_action: 'cart_left'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"7a1c3e5f-2b4d-4f60-8a1b-000000000001","steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000a1","conversionWindowDays":7,"paths":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b1","weight":50,"steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000c1","type":"email","subject":"Your cart waits","body":"<p>Your cart waits</p>","doc":[{"type":"paragraph","content":[{"type":"text","text":"Your cart waits","styles":{}}]}],"style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}}]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b2","weight":50,"steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000c2","type":"email","subject":"Your cart waits","body":"<p>Your cart waits</p>","doc":[{"type":"paragraph","content":[{"type":"text","text":"Your cart waits","styles":{}}]}],"style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4}}]}],"type":"split"}]}'
+  goal: '{"action": "Order Completed"}'
+  workspace_id: 4650000
+  entry_policy: 'once'
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650030
+  automation_id: 4650030
+  trigger_action: 'cart_left'
+  version: 1
+  publication_state: 'live'
+  steps: '{"id":"7a1c3e5f-2b4d-4f60-8a1b-000000000001","steps":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000a1","conversionWindowDays":7,"paths":[{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b1","weight":50,"steps":[]},{"id":"7a1c3e5f-2b4d-4f60-8a1b-0000000000b2","weight":50,"steps":[]}],"type":"split"}]}'
+  goal: '{"action": "bought"}'
+  workspace_id: 4650001
+  entry_policy: 'once'
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4659000 # fixture: AutomationFirsthailVersion
+  automation_id: 4659000
+  trigger_action: first_hail
+  version: 1
+  publication_state: live
+  steps: '{"id":"1b49b1ff-ae25-5de2-97d2-2cb1ae6577e6","steps":[{"id":"1c7f087b-436d-5b5a-b11e-da4433bba846","type":"email","subject":"Hello from the hold demo","body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Hello there.</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"doc":[{"type":"paragraph","content":[{"type":"text","text":"Hello there.","styles":{}}]}]}]}'
+  workspace_id: 4659000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+  entry_policy: once
+  cooldown_seconds: 3600
+- id: 4600820
+  automation_id: 4600820
+  trigger_action: source_onboarding
+  version: 1
+  publication_state: live
+  workspace_id: 4600820
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000004600820","steps":[]}'
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 4600821
+  automation_id: 4600821
+  trigger_action: source_onboarding
+  version: 1
+  publication_state: live
+  workspace_id: 4600820
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000004600821","steps":[]}'
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 4600922
+  automation_id: 4600822
+  trigger_action: kept_onboarding
+  version: 1
+  publication_state: superseded
+  workspace_id: 4600820
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000004600922","steps":[]}'
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 4600822
+  automation_id: 4600822
+  trigger_action: kept_onboarding
+  version: 2
+  publication_state: live
+  workspace_id: 4600820
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000004600822","steps":[]}'
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 4600923
+  automation_id: 4600823
+  trigger_action: earlier_onboarding
+  version: 1
+  publication_state: superseded
+  workspace_id: 4600820
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000004600923","steps":[]}'
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 4600823
+  automation_id: 4600823
+  trigger_action: replacement_onboarding
+  version: 2
+  publication_state: live
+  workspace_id: 4600820
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000004600823","steps":[]}'
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 4600830
+  automation_id: 4600830
+  trigger_action: source_onboarding
+  version: 1
+  publication_state: live
+  workspace_id: 4600830
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000004600830","steps":[]}'
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 4600831
+  automation_id: 4600831
+  trigger_action: source_onboarding
+  version: 1
+  publication_state: live
+  workspace_id: 4600830
+  entry_policy: once
+  cooldown_seconds: 3600
+  steps: '{"id":"83e22f4f-2d81-4000-8000-000004600831","steps":[]}'
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'

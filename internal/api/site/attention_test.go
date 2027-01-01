@@ -12,85 +12,54 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
 
 // What each item of the report is and when it is one is the use case's
 // (internal/usecase/needsattentionreport); these tests hold who reads it and how an item reads.
 
-// attentionOf is what needs attention in the Workspace, as the member c reads it.
-func attentionOf(t *testing.T, c *siteapi.Client, workspaceID siteapi.EntityID) []siteapi.SiteAttentionItem {
-	t.Helper()
-	res, err := c.SiteAttentionGet(t.Context(), siteapi.SiteAttentionGetParams{WorkspaceID: workspaceID})
-	require.NoError(t, err)
-	return res.Items
-}
-
-// reportOf is what needs attention in the Workspace as the use case reads it, for a test of how the
-// response reads its items.
-func reportOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []needsattentionreport.Item {
-	t.Helper()
-	items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(t.Context(), env.DB.Scoped(workspaceID))
-	require.NoError(t, err)
-	return items
-}
-
-// kinds is the kind of every item, in the order the list gives them.
-func kinds(items []siteapi.SiteAttentionItem) []siteapi.AttentionKind {
-	return lo.Map(items, func(i siteapi.SiteAttentionItem, _ int) siteapi.AttentionKind { return i.Kind })
-}
-
-// Fixtures: Acme's Sending domain lost.acme.com lost its DKIM record. A plain member reads the
-// report as it is, in its order, as an Owner does.
+// Fixtures: Acme's Sending domain lost.acme.com lost its DKIM record. A plain member reads the report as an
+// Owner does.
 func TestEveryMemberReadsWhatNeedsAttention(t *testing.T) {
 	env := testhelper.Setup(t)
-	report := lo.Map(reportOf(t, env, fixtures.AcmeID), func(i needsattentionreport.Item, _ int) siteapi.AttentionKind {
-		return siteapi.AttentionKind(i.Kind)
-	})
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.MemberMaryEmail), testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
+	attention, err := mary.SiteAttentionGet(t.Context(), params)
 
-	assert.Equal(t, report, kinds(items))
-	lost, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindSendingDomainVerificationLost, fixtures.SendingDomainLostID)
+	require.NoError(t, err)
+	lost, ok := testhelper.AttentionItemAbout(attention.Items, siteapi.AttentionKindSendingDomainVerificationLost, fixtures.SendingDomainLostID)
 	require.True(t, ok)
 	assert.Equal(t, siteapi.AttentionSeverityBlocked, lost.Severity)
 	assert.Equal(t, siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionSendingDomainSubjectSiteAttentionSubjectSum(siteapi.SiteAttentionSendingDomainSubject{
-		Type: siteapi.SiteAttentionSendingDomainSubjectTypeSendingDomain, ID: testhelper.EID[siteapi.EntityID](fixtures.SendingDomainLostID), Name: fixtures.SendingDomainLostDomain,
+		Type: siteapi.SiteAttentionSendingDomainSubjectTypeSendingDomain, ID: eid(fixtures.SendingDomainLostID), Name: fixtures.SendingDomainLostDomain,
 	})}, lost.Subject.Value)
-	assert.EqualValues(t, 1, lost.Count)
+	assert.Equal(t, int32(1), lost.Count)
 	assert.False(t, lost.Since.Null, "the moment the record was found gone")
 	assert.True(t, lost.HoldReason.Null)
 	assert.True(t, lost.EstimatedCompletionAt.Null)
 }
 
-// Fixtures: Acme's default Integration is an enabled SMTP one that names no Inbound adapter. A member sets
-// one on the Integration as the inbound form does, and the item is gone (ADR 0232).
-func TestAnIntegrationWithoutAnInboundAdapterNeedsAttentionUntilAMemberSetsOne(t *testing.T) {
+// Fixtures: Acme's default Integration is an enabled SMTP one that names no Inbound adapter (ADR 0232).
+func TestAnIntegrationWithoutAnInboundAdapterNeedsAttention(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	items := attentionOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
+	attention, err := john.SiteAttentionGet(t.Context(), params)
 
-	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindIntegrationNoInboundAdapter, fixtures.IntegrationAcmeDefaultID)
+	require.NoError(t, err)
+	item, ok := testhelper.AttentionItemAbout(attention.Items, siteapi.AttentionKindIntegrationNoInboundAdapter, fixtures.IntegrationAcmeDefaultID)
 	require.True(t, ok)
 	assert.Equal(t, siteapi.AttentionSeverityDegraded, item.Severity)
-
-	_, err := c.SiteIntegrationsUpdate(t.Context(), &siteapi.SiteUpdateIntegrationInput{
-		Inbound: postmarkInbound("hook", "feedback-secret"),
-	}, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), IntegrationID: testhelper.EID[siteapi.EntityID](fixtures.IntegrationAcmeDefaultID)})
-	require.NoError(t, err)
-
-	items = attentionOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
-	_, ok = testhelper.AttentionItemAbout(items, siteapi.AttentionKindIntegrationNoInboundAdapter, fixtures.IntegrationAcmeDefaultID)
-	assert.False(t, ok)
 }
 
 // A User who is no member of the Workspace finds no report there.
 func TestAnOutsiderReadsNoReport(t *testing.T) {
 	env := testhelper.Setup(t)
+	oscar := env.SiteActor(t, fixtures.OutsiderOscarEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	_, err := env.SiteActor(t, fixtures.OutsiderOscarEmail).SiteAttentionGet(t.Context(),
-		siteapi.SiteAttentionGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	_, err := oscar.SiteAttentionGet(t.Context(), params)
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
@@ -99,10 +68,13 @@ func TestAnOutsiderReadsNoReport(t *testing.T) {
 // Spent's cap of one a day is used up by a message sent two hours ago.
 func TestAnItemOfTheWorkspaceItselfReadsWithoutASubjectOrAStart(t *testing.T) {
 	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.SpentOwnerEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.SpentID)}
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.SpentOwnerEmail), testhelper.EID[siteapi.EntityID](fixtures.SpentID))
+	attention, err := owner.SiteAttentionGet(t.Context(), params)
 
-	capped, ok := lo.Find(items, func(i siteapi.SiteAttentionItem) bool { return i.Kind == siteapi.AttentionKindSendCapSpent })
+	require.NoError(t, err)
+	capped, ok := lo.Find(attention.Items, func(i siteapi.SiteAttentionItem) bool { return i.Kind == siteapi.AttentionKindSendCapSpent })
 	require.True(t, ok)
 	assert.Equal(t, siteapi.AttentionSeverityDegraded, capped.Severity)
 	assert.True(t, capped.Subject.Null)
@@ -112,10 +84,13 @@ func TestAnItemOfTheWorkspaceItselfReadsWithoutASubjectOrAStart(t *testing.T) {
 // Fixtures: Meridian's scheduled Broadcast from news.meridian.test is held for that unverified domain.
 func TestAHeldBroadcastReadsWithItsHoldReason(t *testing.T) {
 	env := testhelper.Setup(t)
+	mona := env.SiteActor(t, fixtures.MeridianOwnerMonaEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.MeridianID)}
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.MeridianOwnerMonaEmail), testhelper.EID[siteapi.EntityID](fixtures.MeridianID))
+	attention, err := mona.SiteAttentionGet(t.Context(), params)
 
-	held, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastMeridianFromNewsID)
+	require.NoError(t, err)
+	held, ok := testhelper.AttentionItemAbout(attention.Items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastMeridianFromNewsID)
 	require.True(t, ok)
 	assert.Equal(t, siteapi.HoldReasonUnverifiedDomain, held.HoldReason.Value)
 	assert.Equal(t, broadcastSubject(fixtures.BroadcastMeridianFromNewsID, fixtures.BroadcastMeridianFromNewsName, siteapi.BroadcastChannelEmail), held.Subject.Value)
@@ -124,7 +99,7 @@ func TestAHeldBroadcastReadsWithItsHoldReason(t *testing.T) {
 // broadcastSubject is a Broadcast an item is about, with the Channel whose pages open it.
 func broadcastSubject(id int64, name string, channel siteapi.BroadcastChannel) siteapi.SiteAttentionSubject {
 	return siteapi.SiteAttentionSubject{OneOf: siteapi.NewSiteAttentionBroadcastSubjectSiteAttentionSubjectSum(siteapi.SiteAttentionBroadcastSubject{
-		Type: siteapi.SiteAttentionBroadcastSubjectTypeBroadcast, ID: testhelper.EID[siteapi.EntityID](id), Name: name, Channel: channel,
+		Type: siteapi.SiteAttentionBroadcastSubjectTypeBroadcast, ID: eid(id), Name: name, Channel: channel,
 	})}
 }
 
@@ -132,31 +107,37 @@ func broadcastSubject(id int64, name string, channel siteapi.BroadcastChannel) s
 // of an Integration.
 func TestAHeldTelegramBroadcastReadsWithItsChannel(t *testing.T) {
 	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.UnroutedOwnerEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.UnroutedID)}
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.UnroutedOwnerEmail), testhelper.EID[siteapi.EntityID](fixtures.UnroutedID))
+	attention, err := owner.SiteAttentionGet(t.Context(), params)
 
-	held, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastUnroutedTelegramID)
+	require.NoError(t, err)
+	held, ok := testhelper.AttentionItemAbout(attention.Items, siteapi.AttentionKindBroadcastHeld, fixtures.BroadcastUnroutedTelegramID)
 	require.True(t, ok)
 	assert.Equal(t, broadcastSubject(fixtures.BroadcastUnroutedTelegramID, fixtures.BroadcastUnroutedTelegramName, siteapi.BroadcastChannelTelegram), held.Subject.Value)
 }
 
 // Fixtures: Overcap's sooner Broadcast goes to three Contacts, more than its Send cap of 2 lets out
-// at its start. The item reads with the report's audience and finish, the finish in whole seconds.
+// at its start. The item reads with its audience and its finish.
 func TestABroadcastOverTheSendCapReadsWithItsAudienceAndItsFinish(t *testing.T) {
 	env := testhelper.Setup(t)
-	held, ok := lo.Find(reportOf(t, env, fixtures.OvercapID), func(i needsattentionreport.Item) bool {
-		return i.Kind == needsattentionreport.KindScheduledBroadcastOverSendCap
-	})
-	require.True(t, ok)
+	owner := env.SiteActor(t, fixtures.OvercapOwnerEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.OvercapID)}
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.OvercapOwnerEmail), testhelper.EID[siteapi.EntityID](fixtures.OvercapID))
+	attention, err := owner.SiteAttentionGet(t.Context(), params)
 
-	item, ok := testhelper.AttentionItemAbout(items, siteapi.AttentionKindScheduledBroadcastOverSendCap, fixtures.BroadcastOvercapSoonerID)
+	require.NoError(t, err)
+	item, ok := testhelper.AttentionItemAbout(attention.Items, siteapi.AttentionKindScheduledBroadcastOverSendCap, fixtures.BroadcastOvercapSoonerID)
 	require.True(t, ok)
-	assert.EqualValues(t, held.Count, item.Count)
+	assert.Equal(t, int32(3), item.Count)
 	assert.Equal(t, broadcastSubject(fixtures.BroadcastOvercapSoonerID, fixtures.BroadcastOvercapSoonerName, siteapi.BroadcastChannelEmail), item.Subject.Value)
-	got := time.Time(item.EstimatedCompletionAt.Value)
-	assert.True(t, held.EstimatedCompletionAt.Truncate(time.Second).Equal(got), "expected %v in whole seconds, got %v", *held.EstimatedCompletionAt, got)
+	broadcast, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastOvercapSoonerID)
+	require.NoError(t, err)
+	// Two go out in the hour it starts in, and the third when all of that hour is a day old.
+	finish := broadcast.ScheduledAt.UTC().Truncate(time.Hour).Add(25 * time.Hour)
+	estimated := time.Time(item.EstimatedCompletionAt.Value).UTC()
+	assert.Equal(t, finish, estimated)
 }
 
 // Severity is what happens to sending now (ADR 0209): a Workspace without a postal address sends no
@@ -167,14 +148,17 @@ func TestABroadcastOverTheSendCapReadsWithItsAudienceAndItsFinish(t *testing.T) 
 // without the address and its default Integration names no Inbound adapter.
 func TestAMissingPostalAddressBlocksAndADomainWithoutDMARCDegrades(t *testing.T) {
 	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.PostlessOwnerEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.PostlessID)}
 
-	items := attentionOf(t, env.SiteActor(t, fixtures.PostlessOwnerEmail), testhelper.EID[siteapi.EntityID](fixtures.PostlessID))
+	attention, err := owner.SiteAttentionGet(t.Context(), params)
 
+	require.NoError(t, err)
 	type graded struct {
 		Kind     siteapi.AttentionKind
 		Severity siteapi.AttentionSeverity
 	}
-	got := lo.Map(items, func(i siteapi.SiteAttentionItem, _ int) graded { return graded{i.Kind, i.Severity} })
+	got := lo.Map(attention.Items, func(i siteapi.SiteAttentionItem, _ int) graded { return graded{i.Kind, i.Severity} })
 	assert.Equal(t, []graded{
 		{siteapi.AttentionKindAutomationCannotSend, siteapi.AttentionSeverityBlocked},
 		{siteapi.AttentionKindPostalAddressMissing, siteapi.AttentionSeverityBlocked},

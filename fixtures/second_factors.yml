@@ -114,3 +114,11 @@
   confirmed_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Enrolled in Sid's account before he proved his address.
+- id: 4300000 # fixture: AlderSquatterSecondFactor
+  user_id: 4300006
+  secret_encrypted: '{{encrypt "JBSWY3DPEHPK3PXP"}}'
+  generation: 1
+  confirmed_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -2019,3 +2019,46 @@
   workspace_id: 4400700
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Bouncegate.
+- id: 4655000
+  integration_id: 4655000
+  workspace_id: 4655000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Greenlight.
+- id: 4657000
+  integration_id: 4657000
+  workspace_id: 4657000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Kickoff.
+- id: 4658000
+  integration_id: 4658000
+  workspace_id: 4658000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4658001
+  integration_id: 4658001
+  workspace_id: 4658000
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 4658002
+  integration_id: 4658002
+  workspace_id: 4658000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4659000
+  integration_id: 4659000
+  workspace_id: 4659000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600010
+  integration_id: 4600010
+  workspace_id: 4600000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600100
+  integration_id: 4600100
+  workspace_id: 4600100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

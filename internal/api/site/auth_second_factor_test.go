@@ -18,13 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
-const secondStepPath = "/ui/session/second-factor"
-
-type loginRes struct {
-	Outcome   string `json:"outcome"`
-	Challenge string `json:"challenge"`
-}
-
 const secondStepExpired = "the sign-in step expired, sign in again"
 
 func TestPasswordAloneGivesAUserWithASecondFactorAChallengeAndNoSession(t *testing.T) {

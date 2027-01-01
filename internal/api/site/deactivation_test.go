@@ -4,10 +4,12 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/membership"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -15,121 +17,176 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
-func deactivateParams(workspace, membership int64) siteapi.SiteMembershipsDeactivateParams {
-	return siteapi.SiteMembershipsDeactivateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspace), MembershipID: idStr(membership)}
+// Deactivating a member (ADR 0318) keeps their Membership and takes the Workspace out of their access and list at
+// once; Reactivation returns it with the Role it had. In Larch Rowan, an Owner, and Sage, a member, are Deactivated.
+
+// deactivationTrail is who did action to which Membership of the Workspace, by name.
+func deactivationTrail(t *testing.T, env *testhelper.TestEnv, workspaceID int64, action auditaction.Action) map[string]string {
+	t.Helper()
+	return lo.SliceToMap(env.AuditEntries(t, workspaceID, action), func(e *events.AuditEntry) (string, string) { return e.TargetID, e.Actor.Name })
 }
 
-// Deactivating a member (ADR 0318) keeps their Membership, lists it after the active ones and takes
-// the Workspace out of their access and list at once; Reactivation returns it with the Role it had.
-func TestDeactivatingAMemberTakesTheirAccessAndReactivationReturnsIt(t *testing.T) {
+func TestSiteMembershipsDeactivateIsRecorded(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	before := workspaceIDs(t, mary)
-	require.Contains(t, before, acme)
+	lea := env.SiteActor(t, fixtures.LarchOwnerLeaEmail)
+	params := siteapi.SiteMembershipsDeactivateParams{WorkspaceID: eid(fixtures.LarchID), MembershipID: eid(fixtures.LarchMemberMembershipID)}
 
-	// test writes: the Deactivation and the Reactivation are the operations under test
-	deactivated, err := owner.SiteMembershipsDeactivate(t.Context(), deactivateParams(fixtures.AcmeID, fixtures.AcmeMemberMembershipID))
+	neil, err := lea.SiteMembershipsDeactivate(t.Context(), params)
+
 	require.NoError(t, err)
-	assert.False(t, deactivated.DeactivatedAt.IsNull())
+	assert.False(t, neil.DeactivatedAt.IsNull())
+	stored := standingOfMember(t, env, fixtures.LarchMemberMembershipID)
+	assert.Equal(t, "member, deactivated", stored)
+	trail := deactivationTrail(t, env, fixtures.LarchID, auditaction.MembershipDeactivate)
+	assert.Equal(t, map[string]string{testhelper.ID(fixtures.LarchMemberMembershipID): fixtures.LarchOwnerLeaName}, trail)
+}
 
-	during := workspaceIDs(t, mary)
-	assert.NotContains(t, during, acme, "the Workspace left their list")
-	_, err = mary.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceID: acme})
+// The earlier Deactivation comes first.
+func TestSiteMembershipsListPutsTheDeactivatedMembersLast(t *testing.T) {
+	env := testhelper.Setup(t)
+	lea := env.SiteActor(t, fixtures.LarchOwnerLeaEmail)
+	params := siteapi.SiteMembershipsListParams{WorkspaceID: eid(fixtures.LarchID)}
+
+	members, err := lea.SiteMembershipsList(t.Context(), params)
+
+	require.NoError(t, err)
+	emails := lo.Map(members, func(m siteapi.SiteMembershipResource, _ int) string { return string(m.Email) })
+	assert.Equal(t, []string{
+		fixtures.LarchOwnerLeaEmail, fixtures.LarchMemberNeilEmail, fixtures.LarchAdminAshEmail,
+		fixtures.LarchFormerOwnerRowanEmail, fixtures.LarchFormerSageEmail,
+	}, emails)
+}
+
+func TestSiteWorkspacesListOfADeactivatedMemberLeavesTheWorkspaceOut(t *testing.T) {
+	env := testhelper.Setup(t)
+	rowan := env.SiteActor(t, fixtures.LarchFormerOwnerRowanEmail)
+
+	workspaces, err := rowan.SiteWorkspacesList(t.Context())
+
+	require.NoError(t, err)
+	assert.Empty(t, workspaces)
+}
+
+func TestADeactivatedMemberDoesNotFindTheWorkspace(t *testing.T) {
+	env := testhelper.Setup(t)
+	rowan := env.SiteActor(t, fixtures.LarchFormerOwnerRowanEmail)
+	params := siteapi.SiteMembershipsListParams{WorkspaceID: eid(fixtures.LarchID)}
+
+	_, err := rowan.SiteMembershipsList(t.Context(), params)
+
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
 
-	members := acmeMembers(t, owner)
-	listed := lo.Map(members, func(m siteapi.SiteMembershipResource, _ int) siteapi.EmailAddress { return m.Email })
-	assert.Equal(t, []siteapi.EmailAddress{fixtures.OwnerJohnEmail, fixtures.AdminAliceEmail, fixtures.AcmeDomainJoinerDeactivatedEmail, fixtures.MemberMaryEmail}, listed, "Deactivated members are listed last, the earlier Deactivation first")
+func TestSiteMembershipsUpdateOfADeactivatedMemberIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	lea := env.SiteActor(t, fixtures.LarchOwnerLeaEmail)
+	params := siteapi.SiteMembershipsUpdateParams{WorkspaceID: eid(fixtures.LarchID), MembershipID: eid(fixtures.LarchSageMembershipID)}
+	form := &siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin}
 
-	entries := env.AuditEntries(t, testhelper.Key(acme), auditaction.MembershipDeactivate)
-	assert.Equal(t, []string{testhelper.ID(fixtures.AcmeMemberMembershipID)}, auditTargetIDs(entries))
-	assert.Equal(t, []string{fixtures.OwnerJohnName}, lo.Map(entries, func(e *events.AuditEntry, _ int) string { return e.Actor.Name }))
+	_, err := lea.SiteMembershipsUpdate(t.Context(), form, params)
 
-	// A Deactivated member's Role cannot be changed.
-	_, err = owner.SiteMembershipsUpdate(t.Context(), &siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceID: acme, MembershipID: idStr(fixtures.AcmeMemberMembershipID)})
 	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	stored := standingOfMember(t, env, fixtures.LarchSageMembershipID)
+	assert.Equal(t, "member, deactivated", stored)
+}
 
-	reactivated, err := owner.SiteMembershipsReactivate(t.Context(), siteapi.SiteMembershipsReactivateParams(deactivateParams(fixtures.AcmeID, fixtures.AcmeMemberMembershipID)))
+func TestSiteMembershipsReactivateReturnsTheRoleTheMemberHad(t *testing.T) {
+	env := testhelper.Setup(t)
+	lea := env.SiteActor(t, fixtures.LarchOwnerLeaEmail)
+	params := siteapi.SiteMembershipsReactivateParams{WorkspaceID: eid(fixtures.LarchID), MembershipID: eid(fixtures.LarchRowanMembershipID)}
+
+	rowan, err := lea.SiteMembershipsReactivate(t.Context(), params)
+
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.SiteMembershipRoleMember, reactivated.Role)
-	assert.True(t, reactivated.DeactivatedAt.IsNull())
-	after := workspaceIDs(t, mary)
-	assert.Contains(t, after, acme)
-	reactivations := env.AuditEntries(t, testhelper.Key(acme), auditaction.MembershipReactivate)
-	assert.Equal(t, []string{testhelper.ID(fixtures.AcmeMemberMembershipID)}, auditTargetIDs(reactivations))
+	assert.Equal(t, siteapi.SiteMembershipRoleOwner, rowan.Role)
+	assert.True(t, rowan.DeactivatedAt.IsNull())
+	stored := standingOfMember(t, env, fixtures.LarchRowanMembershipID)
+	assert.Equal(t, "owner", stored)
+	trail := deactivationTrail(t, env, fixtures.LarchID, auditaction.MembershipReactivate)
+	assert.Equal(t, map[string]string{testhelper.ID(fixtures.LarchRowanMembershipID): fixtures.LarchOwnerLeaName}, trail)
+}
+
+// Bringing an Owner back needs owners:manage.
+func TestSiteMembershipsReactivateOfAnOwnerIsRefusedToAnAdmin(t *testing.T) {
+	env := testhelper.Setup(t)
+	ash := env.SiteActor(t, fixtures.LarchAdminAshEmail)
+	params := siteapi.SiteMembershipsReactivateParams{WorkspaceID: eid(fixtures.LarchID), MembershipID: eid(fixtures.LarchRowanMembershipID)}
+
+	_, err := ash.SiteMembershipsReactivate(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	stored := standingOfMember(t, env, fixtures.LarchRowanMembershipID)
+	assert.Equal(t, "owner, deactivated", stored)
+}
+
+// A Deactivated Owner counts as no Owner: beside Rowan, Lea is the last one.
+func TestSiteMembershipsDeactivateOfTheOnlyOwnerBesideADeactivatedOneIsRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	lea := env.SiteActor(t, fixtures.LarchOwnerLeaEmail)
+	params := siteapi.SiteMembershipsDeactivateParams{WorkspaceID: eid(fixtures.LarchID), MembershipID: eid(fixtures.LarchOwnerMembershipID)}
+
+	_, err := lea.SiteMembershipsDeactivate(t.Context(), params)
+
+	testhelper.SiteRefusal(t, err, http.StatusConflict)
+	stored := standingOfMember(t, env, fixtures.LarchOwnerMembershipID)
+	assert.Equal(t, "owner", stored)
+}
+
+func TestSiteMembershipsDeactivateOfOneOfTwoOwnersSucceeds(t *testing.T) {
+	env := testhelper.Setup(t)
+	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	params := siteapi.SiteMembershipsDeactivateParams{WorkspaceID: eid(fixtures.InitechID), MembershipID: eid(fixtures.InitechOwnerMembershipID)}
+
+	_, err := olga.SiteMembershipsDeactivate(t.Context(), params)
+
+	require.NoError(t, err)
+	stored := standingOfMember(t, env, fixtures.InitechOwnerMembershipID)
+	assert.Equal(t, "owner, deactivated", stored)
 }
 
 // Delete for good deletes the Deactivated Membership, so the person is a stranger again, and is
 // recorded as `membership.delete`.
-func TestDeleteForGoodDeletesADeactivatedMember(t *testing.T) {
+func TestSiteMembershipsDeleteDeletesADeactivatedMemberForGood(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	lea := env.SiteActor(t, fixtures.LarchOwnerLeaEmail)
+	params := siteapi.SiteMembershipsDeleteParams{WorkspaceID: eid(fixtures.LarchID), MembershipID: eid(fixtures.LarchSageMembershipID)}
 
-	// test writes: the Deactivation and Delete for good are the operations under test
-	_, err := owner.SiteMembershipsDeactivate(t.Context(), deactivateParams(fixtures.AcmeID, fixtures.AcmeMemberMembershipID))
+	err := lea.SiteMembershipsDelete(t.Context(), params)
+
 	require.NoError(t, err)
-	err = owner.SiteMembershipsDelete(t.Context(), siteapi.SiteMembershipsDeleteParams(deactivateParams(fixtures.AcmeID, fixtures.AcmeMemberMembershipID)))
+	kept, err := env.Unscoped.Membership.Query().Where(membership.ID(fixtures.LarchSageMembershipID)).Exist(t.Context())
 	require.NoError(t, err)
-
-	emails := lo.Map(acmeMembers(t, owner), func(m siteapi.SiteMembershipResource, _ int) siteapi.EmailAddress { return m.Email })
-	assert.NotContains(t, emails, siteapi.EmailAddress(fixtures.MemberMaryEmail))
-	deletions := env.AuditEntries(t, testhelper.Key(acme), auditaction.MembershipDelete)
-	assert.Equal(t, []string{testhelper.ID(fixtures.AcmeMemberMembershipID)}, auditTargetIDs(deletions))
-}
-
-// A Deactivated Owner counts as no Owner: the remaining Owner is the last one, and bringing the
-// other back needs owners:manage.
-func TestADeactivatedOwnerCountsAsNoOwner(t *testing.T) {
-	env := testhelper.Setup(t)
-	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	admin := env.SiteActor(t, fixtures.InitechAdminAdaEmail)
-
-	// test writes: the Deactivations and the Reactivations are the operations under test
-	_, err := olga.SiteMembershipsDeactivate(t.Context(), deactivateParams(fixtures.InitechID, fixtures.InitechCoOwnerMembershipID))
-	require.NoError(t, err)
-
-	_, err = olga.SiteMembershipsDeactivate(t.Context(), deactivateParams(fixtures.InitechID, fixtures.InitechOwnerMembershipID))
-	testhelper.SiteRefusal(t, err, http.StatusConflict)
-	_, err = admin.SiteMembershipsReactivate(t.Context(), siteapi.SiteMembershipsReactivateParams(deactivateParams(fixtures.InitechID, fixtures.InitechCoOwnerMembershipID)))
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
-
-	_, err = olga.SiteMembershipsReactivate(t.Context(), siteapi.SiteMembershipsReactivateParams(deactivateParams(fixtures.InitechID, fixtures.InitechCoOwnerMembershipID)))
-	require.NoError(t, err)
-	_, err = olga.SiteMembershipsDeactivate(t.Context(), deactivateParams(fixtures.InitechID, fixtures.InitechOwnerMembershipID))
-	require.NoError(t, err, "two Owners again")
+	assert.False(t, kept)
+	trail := deactivationTrail(t, env, fixtures.LarchID, auditaction.MembershipDelete)
+	assert.Equal(t, map[string]string{testhelper.ID(fixtures.LarchSageMembershipID): fixtures.LarchOwnerLeaName}, trail)
 }
 
 // The invite operation never invites a Deactivated member's address: it skips and names it.
-func TestInvitingADeactivatedMembersAddressIsSkipped(t *testing.T) {
+func TestSiteInvitationsCreateSkipsADeactivatedMember(t *testing.T) {
 	env := testhelper.Setup(t)
-	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
-	initech := testhelper.EID[siteapi.EntityID](fixtures.InitechID)
+	lea := env.SiteActor(t, fixtures.LarchOwnerLeaEmail)
+	params := siteapi.SiteInvitationsCreateParams{WorkspaceID: eid(fixtures.LarchID)}
+	form := fakeInvitationForm(gofakeit.New(1))
+	form.Emails = []siteapi.SiteInvitationAddress{fixtures.LarchFormerSageEmail}
 
-	res, err := olga.SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{fixtures.InitechLapsedLouEmail}, Role: siteapi.SiteInvitableRoleMember},
-		siteapi.SiteInvitationsCreateParams{WorkspaceID: initech})
+	res, err := lea.SiteInvitationsCreate(t.Context(), form, params)
+
 	require.NoError(t, err)
 	assert.Empty(t, res.Invitations)
-	assert.Equal(t, []siteapi.SiteSkippedInvitation{{Email: fixtures.InitechLapsedLouEmail, Reason: siteapi.SiteInvitationSkipReasonDeactivatedMember}}, res.Skipped)
+	assert.Equal(t, []siteapi.SiteSkippedInvitation{{Email: fixtures.LarchFormerSageEmail, Reason: siteapi.SiteInvitationSkipReasonDeactivatedMember}}, res.Skipped)
+	pending := pendingInvitationsOf(t, env, fixtures.LarchOrganizationID)
+	assert.Equal(t, []int64{fixtures.InvitationLarchIrisID}, pending)
 }
 
 // User deletion deletes every Membership of the User, a Deactivated one included.
-func TestUserDeletionDeletesADeactivatedMembership(t *testing.T) {
+func TestSiteUserDeleteMeDeletesADeactivatedMembership(t *testing.T) {
 	env := testhelper.Setup(t)
-	olga := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
+	sage := env.SiteActorProven(t, fixtures.LarchFormerSageEmail)
 
-	// test writes: the user deletion is the operation under test
-	err := deleteUser(t, env, env.SiteActor(t, fixtures.InitechLapsedLouEmail), &deleteUserInput{
-		Email: fixtures.InitechLapsedLouEmail, CurrentPassword: siteapi.NewOptString(fixtures.InitechLapsedLouPassword),
-	})
-	require.NoError(t, err)
+	_, err := sage.SiteUserDeleteMe(t.Context())
 
-	list, err := olga.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.InitechID)})
 	require.NoError(t, err)
-	emails := lo.Map(list, func(m siteapi.SiteMembershipResource, _ int) siteapi.EmailAddress { return m.Email })
-	assert.NotContains(t, emails, siteapi.EmailAddress(fixtures.InitechLapsedLouEmail))
+	kept, err := env.Unscoped.Membership.Query().Where(membership.ID(fixtures.LarchSageMembershipID)).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, kept)
 }

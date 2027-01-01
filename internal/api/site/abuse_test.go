@@ -10,10 +10,8 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
 )
 
 // The traffic the dashboard judges is in fixtures/events.yml (the Needs attention tests name it too):
@@ -25,48 +23,46 @@ func daysAgo(days int) func() time.Time {
 	return func() time.Time { return time.Now().Add(-time.Duration(days) * 24 * time.Hour) }
 }
 
-// warning is the deliverability warning among what needs attention in the Workspace, nil when
-// there is none.
-func warning(t *testing.T, env *testhelper.TestEnv, email string, workspaceID siteapi.EntityID) *siteapi.SiteAttentionItem {
-	t.Helper()
-	items := attentionOf(t, env.SiteActor(t, email), workspaceID)
-	found, ok := lo.Find(items, func(i siteapi.SiteAttentionItem) bool {
-		return i.Kind == siteapi.AttentionKindDeliverabilityWarning
-	})
-	return lo.Ternary(ok, &found, nil)
-}
-
-// The warning the report reads is the use case's (internal/usecase/needsattentionreport); the
-// dashboard shows its rate as the report holds it.
+// The warning is the use case's (internal/usecase/needsattentionreport); the dashboard shows its rate as
+// the report holds it.
 func TestTheDashboardShowsTheDeliverabilityWarningLiveWithNoLicense(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutLicense(), testhelper.WithClock(daysAgo(warningDay)))
-	held, ok := lo.Find(reportOf(t, env, fixtures.VandelayID), func(i needsattentionreport.Item) bool {
-		return i.Kind == needsattentionreport.KindDeliverabilityWarning
+	art := env.SiteActor(t, fixtures.VandelayOwnerArtEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.VandelayID)}
+
+	attention, err := art.SiteAttentionGet(t.Context(), params)
+
+	require.NoError(t, err)
+	warnings := lo.Filter(attention.Items, func(i siteapi.SiteAttentionItem, _ int) bool {
+		return i.Kind == siteapi.AttentionKindDeliverabilityWarning
 	})
-	require.True(t, ok)
-
-	item := warning(t, env, fixtures.VandelayOwnerArtEmail, testhelper.EID[siteapi.EntityID](fixtures.VandelayID))
-
-	require.NotNil(t, item)
-	assert.Equal(t, siteapi.AttentionSeverityDegraded, item.Severity)
-	abuse := item.Abuse.Value
-	assert.Equal(t, held.Abuse.Domain, abuse.Domain)
-	assert.Equal(t, siteapi.AbuseMetricBounce, abuse.Metric)
-	assert.InDelta(t, held.Abuse.Rate(), abuse.Rate, 1e-9)
-	assert.EqualValues(t, 10, abuse.Count)
-	assert.EqualValues(t, 200, abuse.Total)
+	domains := lo.Map(warnings, func(i siteapi.SiteAttentionItem, _ int) string { return i.Abuse.Value.Domain })
+	require.Equal(t, []string{"mail.vandelay.test"}, domains)
+	assert.Equal(t, siteapi.AttentionSeverityDegraded, warnings[0].Severity)
+	assert.Equal(t, siteapi.AbuseWarning{
+		Domain: "mail.vandelay.test", Metric: siteapi.AbuseMetricBounce, Rate: 0.05, Count: 10, Total: 200,
+	}, warnings[0].Abuse.Value)
 }
 
-func TestASuspendedWorkspaceCarriesTheSupportContactForItsBanner(t *testing.T) {
+func TestSiteWorkspacesGetCarriesTheSupportContactOfASuspendedWorkspace(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.SupportEmail = "support@sphericon.test" }))
-	c := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	active := workspaceOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
-	// test writes: the suspension is the transition under test: the banner contact is read before and after it
-	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "complaint rate"})
-	require.NoError(t, err)
-	suspended := workspaceOf(t, c, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
+	for name, tc := range map[string]struct {
+		email       string
+		workspaceID int64
+		contact     siteapi.NilString
+	}{
+		"for its banner":                     {fixtures.FrozenOwnerEmail, fixtures.FrozenID, siteapi.NewNilString("support@sphericon.test")},
+		"and none of a Workspace that sends": {fixtures.OwnerJohnEmail, fixtures.AcmeID, siteapi.NilString{Null: true}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			owner := env.SiteActor(t, tc.email)
+			params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(tc.workspaceID)}
 
-	assert.True(t, active.SupportEmail.Null, "a Workspace that can send needs no appeal address")
-	assert.Equal(t, "support@sphericon.test", suspended.SupportEmail.Value)
+			workspace, err := owner.SiteWorkspacesGet(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.contact, workspace.SupportEmail)
+		})
+	}
 }

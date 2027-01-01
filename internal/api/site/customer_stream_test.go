@@ -3,14 +3,12 @@ package site_test
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"net/http"
-	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	providerexec "github.com/getsphericon/integrations"
-	integrationexecutor "github.com/getsphericon/integrations/executor"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/samber/lo"
@@ -18,142 +16,133 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/consentstamp"
+	"github.com/getsphericon/sphericon/ent/contact"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 )
 
-type interruptedCustomerFeed struct {
-	integrationstest.CustomerFeed
+// consentingFeed is the directory whose first person, and no other, agreed to the emails of its service.
+type consentingFeed struct{ integrationstest.CustomerFeed }
 
-	interrupted atomic.Bool
-}
+var agreedAt = time.Date(2026, 5, 1, 10, 0, 0, 0, time.UTC)
 
-func (f *interruptedCustomerFeed) Provider() providerexec.Provider {
+func (f consentingFeed) Provider() providerexec.Provider {
 	provider := f.CustomerFeed.Provider()
 	provider.ImportStreams = f
 	return provider
 }
 
-func (f *interruptedCustomerFeed) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
-	if len(req.GetCheckpoint()) != 0 && !f.interrupted.Swap(true) {
-		return nil, errors.New("fixture outage")
-	}
+func (f consentingFeed) ReadImportPage(ctx context.Context, req *v1.ReadImportPageRequest) (*v1.ReadImportPageResponse, error) {
 	reply, err := f.CustomerFeed.ReadImportPage(ctx, req)
 	if err == nil && len(req.GetCheckpoint()) == 0 {
 		reply.GetOperations()[0].GetCustomer().EmailSubscription = &v1.EmailSubscription{
-			State:      v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_SUBSCRIBED,
-			RecordedAt: timestamppb.New(time.Date(2026, 5, 1, 10, 0, 0, 0, time.UTC)),
+			State: v1.EmailSubscriptionState_EMAIL_SUBSCRIPTION_STATE_SUBSCRIBED, RecordedAt: timestamppb.New(agreedAt),
 		}
 	}
 	return reply, err
 }
 
-func TestSiteCustomerStreamResumes(t *testing.T) {
-	for name, remote := range map[string]bool{"embedded": false, "remote": true} {
-		t.Run(name, func(t *testing.T) {
-			registry := integrationexecutor.NewRegistry()
-			require.NoError(t, registry.Register((&interruptedCustomerFeed{}).Provider()))
-			env := testhelper.Setup(t, testhelper.WithProviderExecutor(accountCapabilityExecutor(t, registry, remote)))
-			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-			ctx := t.Context()
-			window := siteapi.SiteAnalyticsNewPeopleParams{WorkspaceID: workspace, Range: siteapi.NewOptSiteAnalyticsRange(siteapi.SiteAnalyticsRange7d)}
-			before, err := owner.SiteAnalyticsNewPeople(ctx, window)
-			require.NoError(t, err)
-			// test writes: authorizes a customer-only source and imports its Contacts through saved progress.
-			account, err := owner.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-				Name: "Customer directory", ProviderID: "fixture-customer-feed",
-				Authorization: map[string]string{"team": "example-team", "apiKey": "fixture-key"},
-			}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-			require.NoError(t, err)
-			settings := &siteapi.SetStreamImportInput{
-				Mode: siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll), SyncMode: "undeclared",
-				Parameters: siteapi.ImportStreamParameters{"group": "members"},
-			}
-			at := streamImportAt{WorkspaceID: workspace, ConnectionID: account.ID, StreamID: "people"}
-			configure := siteapi.SiteStreamImportsUpdateParams(at)
-			_, err = owner.SiteStreamImportsUpdate(ctx, settings, configure)
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			settings.SyncMode = "backfill"
-			settings.Parameters["group"] = "unknown"
-			_, err = owner.SiteStreamImportsUpdate(ctx, settings, configure)
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-			settings.Parameters["group"] = "members"
-			saveStreamImport(t, owner, at, settings)
-			saveStreamImport(t, owner, at, settings)
-			changes := env.AuditEntries(t, testhelper.Key(workspace), "connection.configure")
-			require.Equal(t, []string{string(account.ID)}, auditTargetIDs(changes))
-			diff, err := json.Marshal(changes[0].Diff)
-			require.NoError(t, err)
-			assert.JSONEq(t, `{"import_stream":{"to":"people"},"import_settings":{"from":null,
-				"to":{"mode":"all","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}}}}`, string(diff))
-			settings.Mode = siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeManual)
-			saveStreamImport(t, owner, at, settings)
-			rechanges := env.AuditEntries(t, testhelper.Key(workspace), "connection.configure")
-			require.Equal(t, []string{string(account.ID), string(account.ID)}, auditTargetIDs(rechanges))
-			rediff, err := json.Marshal(rechanges[1].Diff)
-			require.NoError(t, err)
-			assert.JSONEq(t, `{"import_settings":{
-				"from":{"mode":"all","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}},
-				"to":{"mode":"manual","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}}},
-				"import_stream":{"to":"people"}}`, string(rediff))
-			assert.Equal(t, "Customer directory", rechanges[1].TargetName)
-			settings.Mode = siteapi.NewOptCustomerImportMode(siteapi.CustomerImportModeAll)
-			saveStreamImport(t, owner, at, settings)
-			member := env.SiteActor(t, fixtures.MemberMaryEmail)
-			_, err = member.SiteStreamImportsStart(ctx, siteapi.SiteStreamImportsStartParams(at))
-			testhelper.SiteRefusal(t, err, http.StatusForbidden)
-			waiting := runStreamImport(t, env, owner, at)
-			require.Equal(t, siteapi.StreamImportStateRunning, waiting.State)
-			require.Equal(t, siteapi.StreamImportProgress{Created: 1}, waiting.Progress)
-			page := retryStreamImport(t, env, owner, at)
-			require.Equal(t, siteapi.StreamImportStateComplete, page.State)
-			require.Equal(t, siteapi.StreamImportProgress{Created: 2}, page.Progress)
-			after, err := owner.SiteAnalyticsNewPeople(ctx, window)
-			require.NoError(t, err)
-			assert.Equal(t, before.Total, after.Total)
-			sourceCount := func(point siteapi.SiteNewPeoplePoint) int64 { return int64(point.DataSource) }
-			assert.Equal(t, lo.SumBy(before.Timeseries, sourceCount)+page.Progress.Created, lo.SumBy(after.Timeseries, sourceCount))
-			const subscribed = "reader-one@example.com"
-			const withoutConsent = "reader-two@example.com"
-			proofs := make(map[string]siteapi.NilDestinationConfirmation)
-			for _, email := range []string{subscribed, withoutConsent} {
-				contacts, err := owner.SiteContactsList(ctx, siteapi.SiteContactsListParams{
-					WorkspaceID: workspace, Search: siteapi.NewOptString(email),
-				})
-				require.NoError(t, err)
-				var emails []string
-				for _, contact := range contacts.Items {
-					emails = append(emails, contact.Email)
-				}
-				require.Equal(t, []string{email}, emails)
-				// test writes: export the Contact created by the selected customer stream.
-				exported, err := owner.SiteContactDataExportsCreate(ctx, siteapi.SiteContactDataExportsCreateParams{
-					WorkspaceID: workspace, ContactID: contacts.Items[0].ID,
-				})
-				require.NoError(t, err)
-				doc := readSiteExport(t, exported)
-				assert.Equal(t, siteapi.ContactCreatedVia("data_source"), doc.Contact.CreatedVia)
-				consents, err := owner.SiteContactConsentsGet(ctx, siteapi.SiteContactConsentsGetParams{
-					WorkspaceID: workspace, ContactID: contacts.Items[0].ID,
-				})
-				require.NoError(t, err)
-				emailConsent, found := lo.Find(consents.Channels, func(channel siteapi.ChannelConsent) bool {
-					return channel.Destination.Value == email
-				})
-				require.True(t, found)
+func directoryAt(connectionID int64) siteapi.SiteStreamImportsUpdateParams {
+	return siteapi.SiteStreamImportsUpdateParams{WorkspaceID: eid(fixtures.TidewaterID), ConnectionID: eid(connectionID), StreamID: "people"}
+}
 
-				proofs[email] = emailConsent.Confirmation
-			}
-			assert.True(t, proofs[withoutConsent].Null)
-			require.False(t, proofs[subscribed].Null)
-			proof := proofs[subscribed].Value
-			assert.Equal(t, siteapi.ConfirmationProvenanceImported, proof.Provenance)
-			assert.Equal(t, siteapi.NewNilString(account.ProviderID), proof.Source)
-			assert.Equal(t, time.Date(2026, 5, 1, 10, 0, 0, 0, time.UTC), time.Time(proof.ConfirmedAt).UTC())
-			assert.True(t, proof.Wording.Null)
-			assert.True(t, proof.Brand.Null)
+// The people of a directory become Contacts of the Data source, and a consent the service recorded is their proof.
+func TestACustomerImportCreatesTheContactsWithTheirConsent(t *testing.T) {
+	for _, mode := range executionModes {
+		t.Run(mode, func(t *testing.T) {
+			env := newTideEnv(t, adapterExecution(t, consentingFeed{}.Provider(), mode))
+
+			outcome := env.work(t.Context(), fixtures.ConnectionTidewaterReadingDirectoryID, "people")
+
+			assert.Equal(t, jobrun.Outcome{}, outcome)
+			row := env.streamRow(t, fixtures.ConnectionTidewaterReadingDirectoryID, "people")
+			assert.Equal(t, importstream.Complete, row.ImportState)
+			assert.Equal(t, int64(2), row.Progress.Created)
+			people, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.TidewaterID), contact.EmailHasPrefix("reader-")).All(t.Context())
+			require.NoError(t, err)
+			vias := lo.SliceToMap(people, func(person *ent.Contact) (string, createdvia.Via) {
+				return string(lo.FromPtr(person.Email)), person.CreatedVia
+			})
+			assert.Equal(t, map[string]createdvia.Via{"reader-one@example.com": createdvia.DataSource, "reader-two@example.com": createdvia.DataSource}, vias)
+			proofs, err := env.Unscoped.Confirmation.Query().Where(confirmation.WorkspaceID(fixtures.TidewaterID)).All(t.Context())
+			require.NoError(t, err)
+			destinations := lo.Map(proofs, func(proof *ent.Confirmation, _ int) string { return proof.Destination })
+			require.Equal(t, []string{"reader-one@example.com"}, destinations)
+			assert.Equal(t, provenance.ImportedConfirmation, proofs[0].Provenance)
+			assert.Equal(t, new("fixture-customer-feed"), proofs[0].Source)
+			assert.Nil(t, proofs[0].Wording)
+			assert.Nil(t, proofs[0].Brand)
+			stamp, err := env.Unscoped.ConsentStamp.Query().Where(consentstamp.WorkspaceID(fixtures.TidewaterID)).Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, "reader-one@example.com", stamp.Destination)
+			assert.Equal(t, agreedAt, stamp.ConfirmationOccurredAt.UTC(), "the time the service recorded, not the time of the import")
+		})
+	}
+}
+
+// What is configured is what the stream declares.
+func TestSiteStreamImportsUpdateRefusesWhatTheStreamDoesNotDeclare(t *testing.T) {
+	for name, change := range map[string]func(*siteapi.SetStreamImportInput){
+		"a sync mode": func(form *siteapi.SetStreamImportInput) { form.SyncMode = "undeclared" },
+		"a group":     func(form *siteapi.SetStreamImportInput) { form.Parameters["group"] = "unknown" },
+	} {
+		for _, mode := range executionModes {
+			t.Run(name+" "+mode, func(t *testing.T) {
+				env := newTideEnv(t, adapterExecution(t, integrationstest.CustomerFeed{}.Provider(), mode))
+				owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+				form := fakeDirectoryImportForm(gofakeit.New(1))
+				change(form)
+
+				_, err := owner.SiteStreamImportsUpdate(t.Context(), form, directoryAt(fixtures.ConnectionTidewaterNewDirectoryID))
+
+				testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+				saved := env.streamsOf(t, fixtures.ConnectionTidewaterNewDirectoryID)
+				assert.Empty(t, saved)
+			})
+		}
+	}
+}
+
+func TestSiteStreamImportsUpdateIsAuditedWithItsSettings(t *testing.T) {
+	for name, tc := range map[string]struct {
+		connectionID int64
+		mode         siteapi.CustomerImportMode
+		targets      []string
+		diffs        string
+	}{
+		"the first settings": {fixtures.ConnectionTidewaterNewDirectoryID, siteapi.CustomerImportModeAll, []string{"4600062"},
+			`[{"import_stream":{"to":"people"},"import_settings":{"from":null,
+				"to":{"mode":"all","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}}}}]`},
+		"another mode": {fixtures.ConnectionTidewaterDirectoryID, siteapi.CustomerImportModeManual, []string{"4600060"},
+			`[{"import_stream":{"to":"people"},"import_settings":{
+				"from":{"mode":"all","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}},
+				"to":{"mode":"manual","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}}}}]`},
+		"the same settings": {fixtures.ConnectionTidewaterDirectoryID, siteapi.CustomerImportModeAll, []string{}, `[]`},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := newTideEnv(t, testhelper.WithEmbeddedProvider(integrationstest.CustomerFeed{}.Provider()))
+			owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+			form := fakeDirectoryImportForm(gofakeit.New(1))
+			form.Mode, form.Parameters["group"] = siteapi.NewOptCustomerImportMode(tc.mode), "members"
+
+			_, err := owner.SiteStreamImportsUpdate(t.Context(), form, directoryAt(tc.connectionID))
+
+			require.NoError(t, err)
+			entries := env.AuditEntries(t, fixtures.TidewaterID, "connection.configure")
+			targets := auditTargetIDs(entries)
+			assert.Equal(t, tc.targets, targets)
+			diffs, err := json.Marshal(lo.Map(entries, func(entry *events.AuditEntry, _ int) any { return entry.Diff }))
+			require.NoError(t, err)
+			assert.JSONEq(t, tc.diffs, string(diffs))
 		})
 	}
 }

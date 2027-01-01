@@ -35,38 +35,6 @@ func emailFirstSender(provider string) siteapi.OptFirstSenderInput {
 	})
 }
 
-// siteEmailAccount saves an account of an email Provider with its first sender, as the Site API
-// takes one.
-func siteEmailAccount(t *testing.T, c *siteapi.Client, workspace siteapi.EntityID, provider string, settings siteapi.ConnectionSettings) siteapi.EntityID {
-	t.Helper()
-	// test writes: authorize the Connection used by the sender under test.
-	row, err := c.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
-		Name: siteapi.Name(provider), ProviderID: provider, Authorization: settings, Sender: emailFirstSender(provider),
-	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
-	require.NoError(t, err)
-	return row.ID
-}
-
-func smtpInputAt(t *testing.T, c *siteapi.Client, workspace siteapi.EntityID, provider, host, password string) siteapi.SiteCreateIntegrationConfigInput {
-	t.Helper()
-	id := siteEmailAccount(t, c, workspace, provider, smtpAccountSettings(provider, host, password))
-	return emailSenderInput(provider, id, "noreply@acme.test")
-}
-
-// smtpAccountSettings names the relay as the provider's own form does: only plain SMTP takes a host.
-func smtpAccountSettings(provider, host, password string) siteapi.ConnectionSettings {
-	settings := siteapi.ConnectionSettings{"port": "587", "username": "mailer", "password": password}
-	switch provider {
-	case "mailgun":
-		settings["region"] = "eu"
-	case "postmark":
-		settings["messageType"] = "broadcast"
-	default:
-		settings["host"] = host
-	}
-	return settings
-}
-
 // genericEmailSender is a generic email sender of the Provider provider, sending through the
 // Connection id with the from address and the extra values (name, value, ...) of the use schema.
 func genericEmailSender(provider string, id siteapi.EntityID, from string, extra ...string) siteapi.SiteGenericConfigInput {

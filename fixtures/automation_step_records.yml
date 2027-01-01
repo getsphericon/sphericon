@@ -2432,3 +2432,626 @@
   workspace_id: 3500000
   created_at: '{{daysAgo 10}}'
   updated_at: '{{daysAgo 10}}'
+# Forkton: 110 Enrollments on each of three paths; 25, 60 and 26 of them bought a day later.
+# {{range $i := seq 4650100 4650209}}
+- id: '{{$i}}'
+  run_id: '{{$i}}'
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+# {{end}}
+# {{range $i := seq 4650210 4650319}}
+- id: '{{$i}}'
+  run_id: '{{$i}}'
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+# {{end}}
+# {{range $i := seq 4650320 4650429}}
+- id: '{{$i}}'
+  run_id: '{{$i}}'
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b3'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+# {{end}}
+# Forkton: 110 tracked emails on each of two paths; 12 and 60 of them clicked, with 10 and 45 Orders credited.
+# {{range $i := seq 4650500 4650609}}
+- id: '{{$i}}'
+  run_id: '{{$i}}'
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+# {{end}}
+# {{range $i := seq 4650610 4650719}}
+- id: '{{$i}}'
+  run_id: '{{$i}}'
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+# {{end}}
+# Forkton: the few Enrollments of each of its other Splits.
+- id: 4650800
+  run_id: 4650800
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650801
+  run_id: 4650801
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650802
+  run_id: 4650802
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650803
+  run_id: 4650803
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 120}}'
+  left_at: '{{hoursAgo 120}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 120}}'
+  updated_at: '{{hoursAgo 120}}'
+- id: 4650804
+  run_id: 4650804
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650805
+  run_id: 4650805
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650806
+  run_id: 4650806
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650807
+  run_id: 4650807
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 120}}'
+  left_at: '{{hoursAgo 120}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 120}}'
+  updated_at: '{{hoursAgo 120}}'
+- id: 4650808
+  run_id: 4650808
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4700008
+  run_id: 4650808
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'skipped'
+  skip_reason: 'no_destination'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650809
+  run_id: 4650809
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650810
+  run_id: 4650810
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650811
+  run_id: 4650811
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650812
+  run_id: 4650812
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650813
+  run_id: 4650813
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650814
+  run_id: 4650814
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650815
+  run_id: 4650815
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650816
+  run_id: 4650816
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650817
+  run_id: 4650817
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650818
+  run_id: 4650818
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650819
+  run_id: 4650819
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650820
+  run_id: 4650820
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650821
+  run_id: 4650821
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650822
+  run_id: 4650822
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b3'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650823
+  run_id: 4650823
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b3'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650824
+  run_id: 4650824
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b3'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650825
+  run_id: 4650825
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b3'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650826
+  run_id: 4650826
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650827
+  run_id: 4650827
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650828
+  run_id: 4650828
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650829
+  run_id: 4650829
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650830
+  run_id: 4650830
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650831
+  run_id: 4650831
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650832
+  run_id: 4650832
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650833
+  run_id: 4650833
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650834
+  run_id: 4650834
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650835
+  run_id: 4650835
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650836
+  run_id: 4650836
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650837
+  run_id: 4650837
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650838
+  run_id: 4650838
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650839
+  run_id: 4650839
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 120}}'
+  left_at: '{{hoursAgo 120}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 120}}'
+  updated_at: '{{hoursAgo 120}}'
+- id: 4650840
+  run_id: 4650840
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650841
+  run_id: 4650841
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650842
+  run_id: 4650842
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650843
+  run_id: 4650843
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650844
+  run_id: 4650844
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650845
+  run_id: 4650845
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650846
+  run_id: 4650846
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650847
+  run_id: 4650847
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650848
+  run_id: 4650848
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650849
+  run_id: 4650849
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650850
+  run_id: 4650850
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650851
+  run_id: 4650851
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b1'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650852
+  run_id: 4650852
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650853
+  run_id: 4650853
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650854
+  run_id: 4650854
+  step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000a1'
+  reached_at: '{{hoursAgo 192}}'
+  left_at: '{{hoursAgo 192}}'
+  outcome: 'path'
+  path_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000b2'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'

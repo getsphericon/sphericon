@@ -18,13 +18,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
-func createTopic(t *testing.T, c *siteapi.Client, name string) (*siteapi.SiteCreatedTopic, error) {
-	t.Helper()
-	// test writes: the callers check the Topic this creates, or the refusal of its name
-	return c.SiteTopicsCreate(t.Context(), &siteapi.SiteCreateTopicInput{Name: siteapi.Name(name)},
-		siteapi.SiteTopicsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-}
-
 func topicParams(id int64) siteapi.SiteTopicsUpdateParams {
 	return siteapi.SiteTopicsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), TopicID: idStr(id)}
 }

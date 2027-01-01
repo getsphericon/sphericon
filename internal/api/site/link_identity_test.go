@@ -4,99 +4,125 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func setLinkIdentity(t *testing.T, c *siteapi.Client, enabled bool, hosts ...string) (*siteapi.SiteLinkIdentityResource, error) {
-	t.Helper()
-	// test writes: the Link identity switch is the operation under test: every caller asserts what it sets, keeps or refuses
-	return c.SiteWorkspacesSetLinkIdentity(t.Context(),
-		&siteapi.SiteSetLinkIdentityInput{LinkIdentityEnabled: enabled, LinkIdentityHosts: toLinkIdentityHosts(hosts)},
-		siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-}
-
-func toLinkIdentityHosts(hosts []string) []siteapi.ListedHostname {
-	out := make([]siteapi.ListedHostname, 0, len(hosts))
-	for _, h := range hosts {
-		out = append(out, siteapi.ListedHostname(h))
-	}
-	return out
-}
+// larchSite is the one site of Larch, whose Link identity tokens are on (fixtures/workspaces.yml).
+const larchSite = "shop.larch.test"
 
 // Link identity tokens are off, with no site listed, until the Workspace turns them on (ADR 0160).
 func TestLinkIdentityTokensAreOffUntilTurnedOn(t *testing.T) {
 	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	got, err := env.SiteActor(t, fixtures.MemberMaryEmail).SiteWorkspacesGet(t.Context(), siteapi.SiteWorkspacesGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	workspace, err := mary.SiteWorkspacesGet(t.Context(), params)
 
 	require.NoError(t, err)
-	assert.False(t, got.LinkIdentityEnabled)
-	assert.Empty(t, got.LinkIdentityHosts)
+	assert.False(t, workspace.LinkIdentityEnabled)
+	assert.Empty(t, workspace.LinkIdentityHosts)
 }
 
-// An Owner turns them on for the Workspace's sites, each host normalized as a Sending domain is, and
-// the Workspace reads them on /ui and /api.
-func TestAnOwnerTurnsOnLinkIdentityTokensForTheWorkspacesSites(t *testing.T) {
+func TestSiteWorkspacesGetShowsTheSitesOfTheLinkIdentityTokens(t *testing.T) {
 	env := testhelper.Setup(t)
+	neil := env.SiteActor(t, fixtures.LarchMemberNeilEmail)
+	params := siteapi.SiteWorkspacesGetParams{WorkspaceID: eid(fixtures.LarchID)}
 
-	set, err := setLinkIdentity(t, env.SiteActor(t, fixtures.OwnerJohnEmail), true, " Shop.Example.COM. ", "example.com", "shop.example.com")
+	workspace, err := neil.SiteWorkspacesGet(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.True(t, workspace.LinkIdentityEnabled)
+	assert.Equal(t, []string{larchSite}, workspace.LinkIdentityHosts)
+}
+
+func TestWorkspaceGetOfTheAPIShowsTheSitesOfTheLinkIdentityTokens(t *testing.T) {
+	env := testhelper.Setup(t)
+	reader := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.LarchTokenPrefix, fixtures.LarchTokenSecret))
+
+	workspace, err := reader.WorkspaceGet(t.Context())
+
+	require.NoError(t, err)
+	assert.True(t, workspace.Response.LinkIdentityEnabled)
+	assert.Equal(t, []string{larchSite}, workspace.Response.LinkIdentityHosts)
+}
+
+// Each host is normalized as a Sending domain is, and a repeated one is listed once.
+func TestSiteWorkspacesSetLinkIdentityListsTheSitesNormalized(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeLinkIdentityForm(gofakeit.New(1))
+	form.LinkIdentityHosts = []siteapi.ListedHostname{" Shop.Example.COM. ", "example.com", "shop.example.com"}
+
+	set, err := john.SiteWorkspacesSetLinkIdentity(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.True(t, set.LinkIdentityEnabled)
 	assert.Equal(t, []string{"shop.example.com", "example.com"}, set.LinkIdentityHosts)
-	read, err := env.ExternalScoped(t, apitokens.ScopeContactsRead).WorkspaceGet(t.Context())
+	stored, err := env.Unscoped.Workspace.Get(t.Context(), fixtures.AcmeID)
 	require.NoError(t, err)
-	assert.True(t, read.Response.LinkIdentityEnabled)
-	assert.Equal(t, []string{"shop.example.com", "example.com"}, read.Response.LinkIdentityHosts)
+	assert.True(t, stored.LinkIdentityEnabled)
+	assert.Equal(t, []string{"shop.example.com", "example.com"}, stored.LinkIdentityHosts)
 }
 
-// Turning them off keeps the list.
-func TestTurningLinkIdentityTokensOffKeepsTheSites(t *testing.T) {
+func TestSiteWorkspacesSetLinkIdentityTurnsTheTokensOffWithTheSitesSent(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	_, err := setLinkIdentity(t, owner, true, "example.com")
-	require.NoError(t, err)
+	lea := env.SiteActor(t, fixtures.LarchOwnerLeaEmail)
+	params := siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceID: eid(fixtures.LarchID)}
+	form := fakeLinkIdentityForm(gofakeit.New(1))
+	form.LinkIdentityEnabled = false
+	form.LinkIdentityHosts = []siteapi.ListedHostname{"blog.larch.test"}
 
-	set, err := setLinkIdentity(t, owner, false, "example.com")
+	set, err := lea.SiteWorkspacesSetLinkIdentity(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.False(t, set.LinkIdentityEnabled)
-	assert.Equal(t, []string{"example.com"}, set.LinkIdentityHosts)
+	assert.Equal(t, []string{"blog.larch.test"}, set.LinkIdentityHosts)
+	stored, err := env.Unscoped.Workspace.Get(t.Context(), fixtures.LarchID)
+	require.NoError(t, err)
+	assert.False(t, stored.LinkIdentityEnabled)
+	assert.Equal(t, []string{"blog.larch.test"}, stored.LinkIdentityHosts)
 }
 
-// The switch cannot be on with no site listed.
-func TestLinkIdentityTokensCannotBeOnWithoutASite(t *testing.T) {
+// They cannot be on with no site listed, a site is a domain name, and a member does not change them.
+func TestSiteWorkspacesSetLinkIdentityIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
+	params := siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceID: eid(fixtures.LarchID)}
 
-	_, err := setLinkIdentity(t, env.SiteActor(t, fixtures.OwnerJohnEmail), true)
+	for name, tc := range map[string]struct {
+		email  string
+		hosts  []siteapi.ListedHostname
+		status int
+		fields []string
+	}{
+		"without a site":  {fixtures.LarchOwnerLeaEmail, []siteapi.ListedHostname{}, http.StatusBadRequest, []string{"linkIdentityHosts"}},
+		"for a bare host": {fixtures.LarchOwnerLeaEmail, []siteapi.ListedHostname{"localhost"}, http.StatusBadRequest, []string{"linkIdentityHosts"}},
+		"for an address":  {fixtures.LarchOwnerLeaEmail, []siteapi.ListedHostname{"203.0.113.7"}, http.StatusBadRequest, []string{"linkIdentityHosts"}},
+		"for a link":      {fixtures.LarchOwnerLeaEmail, []siteapi.ListedHostname{"https://example.com/"}, http.StatusBadRequest, []string{"linkIdentityHosts"}},
+		"to a member":     {fixtures.LarchMemberNeilEmail, []siteapi.ListedHostname{"example.com"}, http.StatusForbidden, []string{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			actor := env.SiteActor(t, tc.email)
+			form := fakeLinkIdentityForm(gofakeit.New(1))
+			form.LinkIdentityHosts = tc.hosts
 
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-}
+			_, err := actor.SiteWorkspacesSetLinkIdentity(t.Context(), form, params)
 
-// A host that is not a domain name is refused.
-func TestALinkIdentityHostMustBeADomainName(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	for _, host := range []string{"localhost", "203.0.113.7", "https://example.com/"} {
-		t.Run(host, func(t *testing.T) {
-			_, err := setLinkIdentity(t, env.SiteActor(t, fixtures.OwnerJohnEmail), true, host)
-
-			testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			refused := testhelper.SiteRefusal(t, err, tc.status)
+			fields := lo.Keys(refused.Fields)
+			assert.Equal(t, tc.fields, fields)
+			stored, err := env.Unscoped.Workspace.Get(t.Context(), fixtures.LarchID)
+			require.NoError(t, err)
+			assert.True(t, stored.LinkIdentityEnabled)
+			assert.Equal(t, []string{larchSite}, stored.LinkIdentityHosts)
 		})
 	}
-}
-
-// A Member may not change them.
-func TestAMemberCannotSetLinkIdentityTokens(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	_, err := setLinkIdentity(t, env.SiteActor(t, fixtures.MemberMaryEmail), true, "example.com")
-
-	testhelper.SiteRefusal(t, err, http.StatusForbidden)
 }

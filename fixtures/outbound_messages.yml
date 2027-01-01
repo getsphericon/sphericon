@@ -8003,7 +8003,7 @@
   workspace_id: 996100
   created_at: '{{hoursAgo 6}}'
   updated_at: '{{hoursAgo 6}}'
-- id: 996101
+- id: 996101 # fixture: OutboundMessageCartwheelBeaCart
   kind: 'automation'
   idempotency_key: 'automation:996101:000f3304-a000-4000-8000-000000000001'
   channel: 'sms'
@@ -11162,3 +11162,339 @@
   workspace_id: 4400200
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Forkton: 110 tracked emails on each of two paths; 12 and 60 of them clicked, with 10 and 45 Orders credited.
+# {{range $i := seq 4650500 4650511}}
+- id: '{{$i}}'
+  kind: 'automation'
+  idempotency_key: 'automation:{{$i}}:7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  channel: 'email'
+  destination: 'shopper-{{$i}}@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: true
+  clicked_at: '{{hoursAgo 191}}'
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  automation_id: 4650001
+  automation_version_id: 4650001
+  automation_run_id: '{{$i}}'
+  contact_id: '{{$i}}'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+# {{end}}
+# {{range $i := seq 4650512 4650609}}
+- id: '{{$i}}'
+  kind: 'automation'
+  idempotency_key: 'automation:{{$i}}:7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  channel: 'email'
+  destination: 'shopper-{{$i}}@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: true
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  automation_id: 4650001
+  automation_version_id: 4650001
+  automation_run_id: '{{$i}}'
+  contact_id: '{{$i}}'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+# {{end}}
+# {{range $i := seq 4650610 4650669}}
+- id: '{{$i}}'
+  kind: 'automation'
+  idempotency_key: 'automation:{{$i}}:7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  channel: 'email'
+  destination: 'shopper-{{$i}}@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: true
+  clicked_at: '{{hoursAgo 191}}'
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  automation_id: 4650001
+  automation_version_id: 4650001
+  automation_run_id: '{{$i}}'
+  contact_id: '{{$i}}'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+# {{end}}
+# {{range $i := seq 4650670 4650719}}
+- id: '{{$i}}'
+  kind: 'automation'
+  idempotency_key: 'automation:{{$i}}:7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  channel: 'email'
+  destination: 'shopper-{{$i}}@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: true
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  automation_id: 4650001
+  automation_version_id: 4650001
+  automation_run_id: '{{$i}}'
+  contact_id: '{{$i}}'
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+# {{end}}
+- id: 4650843
+  kind: 'automation'
+  idempotency_key: 'automation:4650843:7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  channel: 'email'
+  destination: 'shopper-4650843@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: true
+  clicked_at: '{{hoursAgo 191}}'
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  automation_id: 4650010
+  automation_version_id: 4650010
+  automation_run_id: 4650843
+  contact_id: 4650843
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650844
+  kind: 'automation'
+  idempotency_key: 'automation:4650844:7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  channel: 'email'
+  destination: 'shopper-4650844@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: true
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  automation_id: 4650010
+  automation_version_id: 4650010
+  automation_run_id: 4650844
+  contact_id: 4650844
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650845
+  kind: 'automation'
+  idempotency_key: 'automation:4650845:7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  channel: 'email'
+  destination: 'shopper-4650845@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: true
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  automation_id: 4650010
+  automation_version_id: 4650010
+  automation_run_id: 4650845
+  contact_id: 4650845
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650846
+  kind: 'automation'
+  idempotency_key: 'automation:4650846:7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  channel: 'email'
+  destination: 'shopper-4650846@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: true
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  automation_id: 4650010
+  automation_version_id: 4650010
+  automation_run_id: 4650846
+  contact_id: 4650846
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650847
+  kind: 'automation'
+  idempotency_key: 'automation:4650847:7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  channel: 'email'
+  destination: 'shopper-4650847@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: true
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  automation_id: 4650010
+  automation_version_id: 4650010
+  automation_run_id: 4650847
+  contact_id: 4650847
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650848
+  kind: 'automation'
+  idempotency_key: 'automation:4650848:7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  channel: 'email'
+  destination: 'shopper-4650848@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: true
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  automation_id: 4650010
+  automation_version_id: 4650010
+  automation_run_id: 4650848
+  contact_id: 4650848
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650849
+  kind: 'automation'
+  idempotency_key: 'automation:4650849:7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  channel: 'email'
+  destination: 'shopper-4650849@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: false
+  clicked_at: '{{hoursAgo 191}}'
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  automation_id: 4650011
+  automation_version_id: 4650011
+  automation_run_id: 4650849
+  contact_id: 4650849
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650850
+  kind: 'automation'
+  idempotency_key: 'automation:4650850:7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  channel: 'email'
+  destination: 'shopper-4650850@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: false
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  automation_id: 4650011
+  automation_version_id: 4650011
+  automation_run_id: 4650850
+  contact_id: 4650850
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650851
+  kind: 'automation'
+  idempotency_key: 'automation:4650851:7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  channel: 'email'
+  destination: 'shopper-4650851@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: false
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c1'
+  automation_id: 4650011
+  automation_version_id: 4650011
+  automation_run_id: 4650851
+  contact_id: 4650851
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650852
+  kind: 'automation'
+  idempotency_key: 'automation:4650852:7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  channel: 'email'
+  destination: 'shopper-4650852@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: false
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  automation_id: 4650011
+  automation_version_id: 4650011
+  automation_run_id: 4650852
+  contact_id: 4650852
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650853
+  kind: 'automation'
+  idempotency_key: 'automation:4650853:7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  channel: 'email'
+  destination: 'shopper-4650853@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: false
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  automation_id: 4650011
+  automation_version_id: 4650011
+  automation_run_id: 4650853
+  contact_id: 4650853
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+- id: 4650854
+  kind: 'automation'
+  idempotency_key: 'automation:4650854:7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  channel: 'email'
+  destination: 'shopper-4650854@forkton.test'
+  sending_source: 'automation'
+  delivery_state: 'sent'
+  claimed_at: '{{hoursAgo 192}}'
+  sent_at: '{{hoursAgo 192}}'
+  tracked: false
+  automation_version_number: 1
+  automation_step_id: '7a1c3e5f-2b4d-4f60-8a1b-0000000000c2'
+  automation_id: 4650011
+  automation_version_id: 4650011
+  automation_run_id: 4650854
+  contact_id: 4650854
+  workspace_id: 4650000
+  created_at: '{{hoursAgo 192}}'
+  updated_at: '{{hoursAgo 192}}'
+# Kickoff.
+- id: 4658000 # fixture: OutboundMessageKickoffBea
+  kind: 'transactional'
+  idempotency_key: 'transactional:kickoff-bea'
+  channel: 'email'
+  subject: 'Hello'
+  destination: 'bea@kickoff.test'
+  contact_id: 4658000
+  template_id: 4658000
+  integration_id: 4658001
+  delivery_state: 'sent'
+  tracked: true
+  sending_domain: 'mail.kickoff.test'
+  provider_message_id: '<kickoff-bea@mail.kickoff.test>'
+  sent_at: '{{daysAgo 1}}'
+  claimed_at: '{{daysAgo 1}}'
+  workspace_id: 4658000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

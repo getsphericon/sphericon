@@ -47,35 +47,6 @@ type signedUp struct {
 	landing siteapi.NilEntityID
 }
 
-func acmeMembers(t *testing.T, owner *siteapi.Client) []siteapi.SiteMembershipResource {
-	t.Helper()
-	list, err := owner.SiteMembershipsList(t.Context(), siteapi.SiteMembershipsListParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	return list
-}
-
-func acmeMembersNamed(members []siteapi.SiteMembershipResource, email string) []siteapi.SiteMembershipResource {
-	return lo.Filter(members, func(m siteapi.SiteMembershipResource, _ int) bool { return string(m.Email) == email })
-}
-
-// memberFacts is who a Membership is for, its role and how it was made.
-type memberFacts struct {
-	Email  string
-	Role   siteapi.SiteMembershipRole
-	Source siteapi.SiteMembershipSource
-}
-
-func membershipFacts(members []siteapi.SiteMembershipResource) []memberFacts {
-	return lo.Map(members, func(m siteapi.SiteMembershipResource, _ int) memberFacts {
-		return memberFacts{Email: string(m.Email), Role: m.Role, Source: m.Source}
-	})
-}
-
-// domainJoiner is the Membership a person who joined through the address domain holds.
-func domainJoiner(email string) memberFacts {
-	return memberFacts{Email: email, Role: siteapi.SiteMembershipRoleMember, Source: siteapi.SiteMembershipSourceDomain}
-}
-
 // joinedPlace is a Workspace a User is in, their Role there and how they came to it.
 type joinedPlace struct {
 	WorkspaceID int64

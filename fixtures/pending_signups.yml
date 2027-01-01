@@ -140,3 +140,24 @@
   expires_at: '{{daysAhead 1}}'
   created_at: '{{daysAgo 0}}'
   updated_at: '{{daysAgo 0}}'
+# Still open, of an address on Globex's Join domain, whose Domain join is on.
+- id: 4300000 # fixture: PendingSignupHandedOver
+  provider: google
+  subject: google-subject-of-hanna-over
+  email: hanna@handed-over.test
+  name: Hanna Over
+  mailbox_proven: true
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'
+# Still open, begun from an Invitation to Larch.
+- id: 4300001 # fixture: PendingSignupLarchIris
+  provider: google
+  subject: google-subject-of-iris-larch
+  email: iris.larch@gmail.com
+  name: Iris Larch
+  mailbox_proven: true
+  invitation_id: 4300000
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'

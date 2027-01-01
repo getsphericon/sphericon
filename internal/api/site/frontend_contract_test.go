@@ -79,3 +79,10 @@ func TestSiteFrontendContract(t *testing.T) {
 	output, err := cmd.CombinedOutput()
 	require.NoError(t, err, "%s", output)
 }
+
+func createTopic(t *testing.T, c *siteapi.Client, name string) (*siteapi.SiteCreatedTopic, error) {
+	t.Helper()
+	// test writes: the callers check the Topic this creates, or the refusal of its name
+	return c.SiteTopicsCreate(t.Context(), &siteapi.SiteCreateTopicInput{Name: siteapi.Name(name)},
+		siteapi.SiteTopicsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+}

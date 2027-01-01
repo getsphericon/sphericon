@@ -136,7 +136,7 @@
   workspace_id: 1
   created_at: '{{daysAgo 18}}'
   updated_at: '{{daysAgo 18}}'
-- id: 107
+- id: 107 # fixture: ContactIsabella
   source: manual
   revision: 1
   email: isabella.js@codebasics.dev
@@ -8448,5 +8448,831 @@
   email: 'theo@feedlab.test'
   workspace_id: 4202000
   written_xid: '100'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# The Internal Contacts of the Users whose Instance activity is recorded (ADR 0231): no subject id and no address.
+- id: 4300000 # fixture: ContactActivityAvery
+  source: instance
+  revision: 1
+  user_id: 4300007
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4300001 # fixture: ContactActivityAveryLarch
+  source: instance
+  revision: 1
+  user_id: 4300007
+  workspace_id: 4300000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4300002 # fixture: ContactActivityAveryAlder
+  source: instance
+  revision: 1
+  user_id: 4300007
+  workspace_id: 4300001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4300003 # fixture: ContactActivityUmaLarch
+  source: instance
+  revision: 1
+  user_id: 4300008
+  workspace_id: 4300000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4300004 # fixture: ContactLarchOrdinary
+  source: manual
+  revision: 1
+  subject_id: '4300007'
+  email: ordinary@larch.test
+  workspace_id: 4300000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# ActivityDestination: an ordinary Contact whose subject id is the id of a User, Grace: it is not her Internal Contact.
+- id: 4300005 # fixture: ContactActivityGraceAlias
+  source: manual
+  revision: 1
+  subject_id: '4300010'
+  email: alias@activitydestination.test
+  workspace_id: 922300
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Forkton: 110 Enrollments on each of three paths; 25, 60 and 26 of them bought a day later.
+# {{range $i := seq 4650100 4650429}}
+- id: '{{$i}}'
+  source: 'manual'
+  revision: 1
+  email: 'shopper-{{$i}}@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+# {{end}}
+# Forkton: 110 tracked emails on each of two paths; 12 and 60 of them clicked, with 10 and 45 Orders credited.
+# {{range $i := seq 4650500 4650719}}
+- id: '{{$i}}'
+  source: 'manual'
+  revision: 1
+  email: 'shopper-{{$i}}@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+# {{end}}
+# Forkton: the few Enrollments of each of its other Splits.
+- id: 4650800
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650800@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650801
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650801@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650802
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650802@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650803
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650803@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650804
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650804@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650805
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650805@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650806
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650806@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650807
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650807@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650808
+  source: 'manual'
+  revision: 1
+  phone: '+14155550808'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650809
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650809@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650810
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650810@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650811
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650811@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650812
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650812@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650813
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650813@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650814
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650814@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650815
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650815@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650816
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650816@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650817
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650817@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650818
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650818@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650819
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650819@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650820
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650820@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650821
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650821@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650822
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650822@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650823
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650823@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650824
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650824@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650825
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650825@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650826
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650826@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650827
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650827@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650828
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650828@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650829
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650829@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650830
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650830@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650831
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650831@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650832
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650832@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650833
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650833@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650834
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650834@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650835
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650835@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650836
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650836@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650837
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650837@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650838
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650838@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650839
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650839@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650840
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650840@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650841
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650841@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650842
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650842@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650843
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650843@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650844
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650844@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650845
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650845@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650846
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650846@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650847
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650847@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650848
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650848@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650849
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650849@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650850
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650850@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650851
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650851@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650852
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650852@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650853
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650853@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4650854
+  source: 'manual'
+  revision: 1
+  email: 'shopper-4650854@forkton.test'
+  workspace_id: 4650000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4653000 # fixture: ContactHalfheldMember
+  source: manual
+  revision: 1
+  email: member@halfheld.test
+  workspace_id: 4653000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4653001 # fixture: ContactHalfheldOutsider
+  source: manual
+  revision: 1
+  email: outsider@halfheld.test
+  workspace_id: 4653000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+# Bouncegate.
+- id: 4655000
+  source: 'manual'
+  revision: 1
+  email: 'reader@bouncegate.test'
+  email_verified_at: '2026-01-01 00:00:00'
+  email_verified_via: 'server'
+  workspace_id: 4655000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Greenlight.
+- id: 4657000 # fixture: ContactGreenlightZoe
+  email: 'zoe@greenlight.test'
+  source: 'manual'
+  revision: 1
+  workspace_id: 4657000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Deskside: the person the desk's closed tickets are about.
+- id: 4656000 # fixture: ContactDesksideCora
+  source: 'manual'
+  revision: 1
+  email: 'closed@deskside.test'
+  subject_id: 'notification-person'
+  workspace_id: 4656000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Kickoff.
+- id: 4658000 # fixture: ContactKickoffBea
+  source: 'manual'
+  revision: 1
+  email: 'bea@kickoff.test'
+  workspace_id: 4658000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: the person its services name.
+- id: 4600000 # fixture: ContactTidewaterReader
+  source: manual
+  revision: 1
+  subject_id: user:reader
+  email: reader@tidewater.test
+  first_name: Rhea
+  workspace_id: 4600000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: a customer of its stores whose mail bounced.
+- id: 4600001 # fixture: ContactTidewaterSuppressed
+  source: manual
+  revision: 1
+  email: bounced@tidewater.test
+  workspace_id: 4600000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Bindery.
+- id: 4600100 # fixture: ContactBinderyAda
+  source: manual
+  revision: 1
+  email: ada@bindery.test
+  first_name: Ada
+  workspace_id: 4600100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600101 # fixture: ContactBinderyBen
+  source: manual
+  revision: 1
+  email: ben@bindery.test
+  first_name: Ben
+  workspace_id: 4600100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Letterbox.
+- id: 4600200 # fixture: ContactLetterboxPlain
+  source: data_source
+  revision: 1
+  email: plain@letterbox.test
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600201 # fixture: ContactLetterboxCaptured
+  source: data_source
+  revision: 1
+  email: captured@letterbox.test
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: person
+  email_verified_captured: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600202 # fixture: ContactLetterboxServer
+  source: data_source
+  revision: 1
+  email: server@letterbox.test
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: server
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600203 # fixture: ContactLetterboxWithdrawn
+  source: data_source
+  revision: 1
+  email: withdrawn@letterbox.test
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600204 # fixture: ContactLetterboxSilent
+  source: data_source
+  revision: 1
+  email: silent@letterbox.test
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600205 # fixture: ContactLetterboxPrevious
+  source: data_source
+  revision: 1
+  email: previous@letterbox.test
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600206 # fixture: ContactLetterboxPassed
+  source: data_source
+  revision: 1
+  email: passed@letterbox.test
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600207 # fixture: ContactLetterboxClickTakenBack
+  source: data_source
+  revision: 1
+  email: clicktakenback@letterbox.test
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600208 # fixture: ContactLetterboxNext
+  source: data_source
+  revision: 1
+  email: next@letterbox.test
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600209 # fixture: ContactLetterboxNextAtTheStore
+  source: data_source
+  revision: 1
+  email: nextatthestore@letterbox.test
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600210 # fixture: ContactLetterboxWord
+  source: data_source
+  revision: 1
+  email: word@letterbox.test
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: connection
+  email_verified_connection_id: 4600211
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600211 # fixture: ContactLetterboxWordTakenBack
+  source: data_source
+  revision: 1
+  email: wordtakenback@letterbox.test
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600212 # fixture: ContactLetterboxWordWithdrawn
+  source: data_source
+  revision: 1
+  email: wordwithdrawn@letterbox.test
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600213 # fixture: ContactLetterboxPromised
+  source: data_source
+  revision: 1
+  email: promised@letterbox.test
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600214 # fixture: ContactLetterboxPromisedCaptured
+  source: data_source
+  revision: 1
+  email: promisedcaptured@letterbox.test
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: person
+  email_verified_captured: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600215 # fixture: ContactLetterboxPromisedServer
+  source: data_source
+  revision: 1
+  email: promisedserver@letterbox.test
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: server
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600216 # fixture: ContactLetterboxPromisedWithdrawn
+  source: data_source
+  revision: 1
+  email: promisedwithdrawn@letterbox.test
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600217 # fixture: ContactLetterboxPromisedMoved
+  source: data_source
+  revision: 1
+  email: promisedmoved@letterbox.test
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600218 # fixture: ContactLetterboxPromisedElsewhere
+  source: data_source
+  revision: 1
+  email: promisedelsewhere@letterbox.test
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600219 # fixture: ContactLetterboxEnded
+  source: data_source
+  revision: 1
+  email: ended@letterbox.test
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: connection
+  email_verified_connection_id: 4600213
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600220 # fixture: ContactLetterboxEndedServer
+  source: data_source
+  revision: 1
+  email: endedserver@letterbox.test
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: server
+  email_verified_connection_id: 4600213
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600221 # fixture: ContactLetterboxEndedCleared
+  source: data_source
+  revision: 1
+  email: endedcleared@letterbox.test
+  workspace_id: 4600200
+  email_verified_connection_id: 4600213
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600222 # fixture: ContactLetterboxEndedShared
+  source: data_source
+  revision: 1
+  email: endedshared@letterbox.test
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: connection
+  email_verified_connection_id: 4600213
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600223 # fixture: ContactLetterboxEndedLeft
+  source: data_source
+  revision: 1
+  email: endedleft@letterbox.test
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: connection
+  email_verified_connection_id: 4600213
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600224 # fixture: ContactLetterboxEndedPerson
+  source: data_source
+  revision: 1
+  email: endedperson@letterbox.test
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: person
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600225 # fixture: ContactLetterboxParting
+  source: data_source
+  revision: 1
+  email: parting@letterbox.test
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: connection
+  email_verified_connection_id: 4600215
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600226 # fixture: ContactLetterboxPartingServer
+  source: data_source
+  revision: 1
+  email: partingserver@letterbox.test
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: server
+  email_verified_connection_id: 4600215
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Letterbox: more subscribers than one batch of the job.
+# {{range $i := seq 4600400 4600500}}
+- id: '{{$i}}'
+  source: data_source
+  revision: 1
+  email: 'reader-{{$i}}@letterbox.test'
+  workspace_id: 4600200
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}
+# Letterbox: more subscribers than one batch of the job.
+# {{range $i := seq 4600600 4600700}}
+- id: '{{$i}}'
+  source: data_source
+  revision: 1
+  email: 'reader-{{$i}}@letterbox.test'
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: connection
+  email_verified_connection_id: 4600217
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}
+# Ledgerline: the person its desks name.
+- id: 4600800 # fixture: ContactLedgerlineReader
+  source: manual
+  revision: 1
+  subject_id: user:ledger
+  email: reader@ledgerline.test
+  workspace_id: 4600800
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600820
+  source: manual
+  revision: 1
+  subject_id: quiet-muffled
+  workspace_id: 4600820
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600830
+  source: manual
+  revision: 1
+  subject_id: quiet-stirred
+  workspace_id: 4600830
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Letterbox: verified on the word for the deleted Connection, and by a click Unvouched told of.
+- id: 4600850 # fixture: ContactLetterboxDeleted
+  source: data_source
+  revision: 1
+  email: deleted@letterbox.test
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: connection
+  email_verified_connection_id: 4600850
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600851 # fixture: ContactLetterboxClicked
+  source: data_source
+  revision: 1
+  email: clicked@letterbox.test
+  workspace_id: 4600200
+  email_verified_at: '{{daysAgo 8}}'
+  email_verified_via: person
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

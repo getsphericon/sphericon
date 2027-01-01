@@ -14,9 +14,11 @@ import (
 )
 
 // The Workspace list is the frontend's most frequent read: it runs the same number of queries for a User of one
-// Workspace and of several, each with a Hold, a Send cap and a serving Tracking domain. The rule is about two
-// reads, so the test makes both. Pru belongs to Cyberdyne alone and Dora to Pied Piper and Aviato; each has a
-// fixture Hold, active inside the window of the fixtures' Staff holds the Instance clock stands in.
+// Workspace and of several, each with a Hold, a Send cap and a serving Tracking domain. Pru belongs to Cyberdyne
+// alone and Dora to Pied Piper and Aviato; each has a fixture Hold, active inside the window of the fixtures'
+// Staff holds the Instance clock stands in.
+//
+// request sequence: the rule compares the queries of two reads.
 func TestSiteWorkspacesListRunsTheSameQueriesForOneWorkspaceAndSeveral(t *testing.T) {
 	env, _ := testhelper.SetupInStaffHoldWindow(t)
 	pru := env.SiteActor(t, fixtures.ProviderOnlyOwnerPruEmail)

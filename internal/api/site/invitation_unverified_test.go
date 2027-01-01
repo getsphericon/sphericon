@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"net/http"
-	"strings"
 	"testing"
 
 	"github.com/brianvoe/gofakeit/v7"
@@ -16,17 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
-
-// inviteToAcme has Acme's Owner invite the address and returns the accept token.
-func inviteToAcme(t *testing.T, env *testhelper.TestEnv, email string) string {
-	t.Helper()
-	// test writes: the invitation is the operation under test: the caller asserts that its address is stored lower-cased
-	created, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{siteapi.SiteInvitationAddress(email)}, Role: siteapi.SiteInvitableRoleMember},
-		siteapi.SiteInvitationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)})
-	require.NoError(t, err)
-	return created.Invitations[0].InviteURL[strings.LastIndex(created.Invitations[0].InviteURL, "/")+1:]
-}
 
 func TestSitePublicInvitationsLookupNamesTheInvitedAddress(t *testing.T) {
 	env := testhelper.Setup(t)

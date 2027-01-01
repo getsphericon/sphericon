@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"net/http"
 	"testing"
 	"time"
 
@@ -15,78 +14,36 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestSiteDataSourcesReportsQuietInputsAlongsideRecentDelivery(t *testing.T) {
-	clock := testhelper.NewClock(time.Now().Truncate(time.Second))
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	ctx := t.Context()
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteEventSourcesAddInputParams{WorkspaceID: acme(), Platform: "segment"}
-	// test writes: the summary must follow live deliveries, pausing and archiving as they happen.
-	const body = `{"type":"track","anonymousId":"a","event":"Viewed pricing","messageId":"summary"}`
-	quiet, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Quiet"}, params)
-	require.NoError(t, err)
-	postEventSourceInput(t, env, quiet.Key, body, http.StatusOK)
-	clock.Advance(2 * 24 * time.Hour)
-
-	healthy, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Website"}, params)
-	require.NoError(t, err)
-	paused, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Paused"}, params)
-	require.NoError(t, err)
-	require.NoError(t, owner.SiteEventSourcesDisable(ctx, siteapi.SiteEventSourcesDisableParams{
-		WorkspaceID: acme(), InputID: paused.Resource.InputID,
-	}))
-
-	latest := clock.Now()
-	postEventSourceInput(t, env, healthy.Key, body, http.StatusOK)
-	clock.Advance(time.Minute)
-	archived, err := owner.SiteEventSourcesAddInput(ctx, &siteapi.SiteCreateEventSourceInput{Name: "Archived"}, params)
-	require.NoError(t, err)
-	postEventSourceInput(t, env, archived.Key, body, http.StatusOK)
-	require.NoError(t, owner.SiteEventSourcesArchive(ctx, siteapi.SiteEventSourcesArchiveParams{
-		WorkspaceID: acme(), InputID: archived.Resource.InputID,
-	}))
-
-	read := func() siteapi.SiteDataSourceSummary {
-		t.Helper()
-		rows, err := owner.SiteDataSourcesList(ctx, siteapi.SiteDataSourcesListParams{WorkspaceID: acme()})
-		require.NoError(t, err)
-		result := lo.Filter(rows, func(s siteapi.SiteDataSourceSummary, _ int) bool { return s.ProviderID == "segment" })
-		require.Equal(t, []string{"segment"}, lo.Map(result, dataSourceProviderID))
-		return result[0]
+// The summary of an Event source counts its inputs but the archived ones. An input that is
+// quiet or has no Key asks for attention while it is on, next to one that received lately too, and a source whose every input is paused is off.
+func TestSiteDataSourcesSummarizeTheInputsOfAnEventSource(t *testing.T) {
+	type summary struct {
+		connections, enabled, attention int32
+		disabled                        bool
 	}
-	summary := read()
-	assert.EqualValues(t, 3, summary.ConnectionCount)
-	assert.EqualValues(t, 2, summary.EnabledCount)
-	assert.EqualValues(t, 1, summary.AttentionCount)
-	assert.False(t, summary.Disabled)
-	assert.WithinDuration(t, latest, time.Time(summary.LastActivityAt.Value), 0)
+	for name, tc := range map[string]struct {
+		owner       string
+		workspaceID int64
+		want        summary
+		last        time.Duration
+	}{
+		"a quiet input and one without a Key beside a recent one": {fixtures.EventInputsOwnerEmail, fixtures.EventInputsID, summary{connections: 7, enabled: 5, attention: 2}, 2 * time.Hour},
+		"inputs quiet for longer than the notice stays":           {fixtures.HushedOwnerEmail, fixtures.HushedID, summary{connections: 3, enabled: 3, attention: 2}, 3 * 24 * time.Hour},
+		"every input paused, one archived later":                  {fixtures.TidewaterOwnerEmail, fixtures.TidewaterID, summary{connections: 1, disabled: true}, 3 * 24 * time.Hour},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.SetupAtFixturesNow(t)
+			owner := env.SiteActor(t, tc.owner)
 
-	for _, inputID := range []siteapi.EntityID{healthy.Resource.InputID, quiet.Resource.InputID} {
-		require.NoError(t, owner.SiteEventSourcesDisable(ctx, siteapi.SiteEventSourcesDisableParams{
-			WorkspaceID: acme(), InputID: inputID,
-		}))
+			rows, err := owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: eid(tc.workspaceID)})
+
+			require.NoError(t, err)
+			segment, found := lo.Find(rows, func(s siteapi.SiteDataSourceSummary) bool { return s.ProviderID == "segment" })
+			require.True(t, found)
+			assert.Equal(t, tc.want, summary{segment.ConnectionCount, segment.EnabledCount, segment.AttentionCount, segment.Disabled})
+			assert.WithinDuration(t, env.FixturesNow().Add(-tc.last), time.Time(segment.LastActivityAt.Value), time.Second)
+		})
 	}
-	summary = read()
-	assert.True(t, summary.Disabled)
-	assert.Zero(t, summary.AttentionCount)
-	assert.EqualValues(t, 3, summary.ConnectionCount)
-	assert.WithinDuration(t, latest, time.Time(summary.LastActivityAt.Value), 0)
-}
-
-func TestSiteDataSourcesCountsStalledInputsAfterTheQuietNoticeExpires(t *testing.T) {
-	env := testhelper.SetupAtFixturesNow(t)
-	owner := env.SiteActor(t, fixtures.HushedOwnerEmail)
-	workspaceID := testhelper.EID[siteapi.EntityID](fixtures.HushedID)
-
-	rows, err := owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: workspaceID})
-
-	require.NoError(t, err)
-	segment, found := lo.Find(rows, func(s siteapi.SiteDataSourceSummary) bool { return s.ProviderID == "segment" })
-	require.True(t, found)
-	assert.EqualValues(t, 3, segment.ConnectionCount)
-	assert.EqualValues(t, 3, segment.EnabledCount)
-	assert.EqualValues(t, 2, segment.AttentionCount)
-	assert.WithinDuration(t, env.FixturesNow().AddDate(0, 0, -3), time.Time(segment.LastActivityAt.Value), time.Second)
 }
 
 func dataSourceProviderID(summary siteapi.SiteDataSourceSummary, _ int) string {
@@ -95,28 +52,54 @@ func dataSourceProviderID(summary siteapi.SiteDataSourceSummary, _ int) string {
 
 // An ad service shows Ad audiences while one is on, and nothing while none is.
 func TestSiteDataSourcesSayAdAudiencesOnlyWhileOneIsOn(t *testing.T) {
-	d := newAdDriver(t)
-	connection := d.connect()
-	uses := func() []siteapi.ServiceUse {
-		t.Helper()
-		rows, err := d.owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: d.acme})
-		require.NoError(t, err)
-		row, found := lo.Find(rows, func(s siteapi.SiteDataSourceSummary) bool { return s.ProviderID == integrationstest.AdPlatformID })
-		require.True(t, found)
-		return row.Uses
+	for name, tc := range map[string]struct {
+		owner       string
+		workspaceID int64
+		want        []siteapi.ServiceUse
+	}{
+		"one is on":             {fixtures.AdreachOwnerRoseEmail, fixtures.AdreachID, []siteapi.ServiceUse{siteapi.ServiceUseAdAudiences}},
+		"its one is turned off": {fixtures.TidewaterOwnerEmail, fixtures.TidewaterID, []siteapi.ServiceUse{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithEmbeddedProvider((&integrationstest.AdPlatform{}).Provider()))
+			owner := env.SiteActor(t, tc.owner)
+
+			rows, err := owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: eid(tc.workspaceID)})
+
+			require.NoError(t, err)
+			platform, found := lo.Find(rows, func(s siteapi.SiteDataSourceSummary) bool { return s.ProviderID == integrationstest.AdPlatformID })
+			require.True(t, found)
+			assert.Equal(t, tc.want, platform.Uses)
+		})
 	}
-	connected := uses()
-	assert.Empty(t, connected)
+}
 
-	// test writes: turning an Ad audience on and off is what the list follows.
-	turned, err := d.turnOn(fixtures.SegmentActiveID, connection)
-	require.NoError(t, err)
-	on := uses()
-	assert.Equal(t, []siteapi.ServiceUse{siteapi.ServiceUseAdAudiences}, on)
+// A desk whose callbacks nobody can verify yet waits for its settings: it is off and asks for no attention.
+func TestSiteDataSourcesCountTheDesksThatNeedSetup(t *testing.T) {
+	type summary struct {
+		connections, enabled, attention, needsSetup int32
+		disabled                                    bool
+	}
+	for name, tc := range map[string]struct {
+		owner       string
+		workspaceID int64
+		want        summary
+	}{
+		"without settings": {fixtures.DoorbellOwnerEmail, fixtures.DoorbellID, summary{connections: 1, needsSetup: 1, disabled: true}},
+		"with settings":    {fixtures.LetterboxOwnerEmail, fixtures.LetterboxID, summary{connections: 2, enabled: 2}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithEmbeddedProvider(integrationstest.SupportDesk{}.Provider()))
+			owner := env.SiteActor(t, tc.owner)
 
-	workspace, segmentID, id := key(d, fixtures.SegmentActiveID, turned.ID)
-	require.NoError(t, d.owner.SiteAdAudiencesTurnOff(t.Context(),
-		siteapi.SiteAdAudiencesTurnOffParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: id}))
-	off := uses()
-	assert.Empty(t, off)
+			rows, err := owner.SiteDataSourcesList(t.Context(), siteapi.SiteDataSourcesListParams{WorkspaceID: eid(tc.workspaceID)})
+
+			require.NoError(t, err)
+			desk, found := lo.Find(rows, func(s siteapi.SiteDataSourceSummary) bool {
+				return s.ProviderID == integrationstest.SupportDeskProviderID
+			})
+			require.True(t, found)
+			assert.Equal(t, tc.want, summary{desk.ConnectionCount, desk.EnabledCount, desk.AttentionCount, desk.NeedsSetupCount, desk.Disabled})
+		})
+	}
 }

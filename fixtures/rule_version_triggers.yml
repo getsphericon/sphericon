@@ -455,3 +455,9 @@
   workspace_id: 4400700
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4650000
+  version_id: 4650000
+  action: checkout
+  workspace_id: 4650000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

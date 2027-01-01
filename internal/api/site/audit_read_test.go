@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/samber/do/v2"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -50,55 +51,85 @@ func (a storedAudit) Export(context.Context, *ent.Scoped, events.AuditFilter) (i
 // withStoredAudit is an Instance whose Edition stores the entry of a Staff member's suspension.
 func withStoredAudit(t *testing.T) *testhelper.TestEnv {
 	t.Helper()
-	entry := testhelper.Setup(t).Unscoped.AuditEntry.GetX(t.Context(), fixtures.InitechAuditStaffSuspendID)
+	entry, err := testhelper.Setup(t).Unscoped.AuditEntry.Get(t.Context(), fixtures.InitechAuditStaffSuspendID)
+	require.NoError(t, err)
 	return testhelper.Setup(t, testhelper.WithEdition(func(i do.Injector) {
 		do.OverrideValue(i, app.EditionGrant{Licensed: true, Features: []instancestates.LicenseFeature{instancestates.LicenseAudit, instancestates.LicenseStaff}})
 		do.OverrideValue(i, app.EditionParts{Audit: storedAudit{entry: entry}})
 	}))
 }
 
-func TestTheAuditLogOfAnEditionIsListedWithTheStaffMasked(t *testing.T) {
+// maskedStaff is a Staff member as a customer sees them: that staff acted, and never who.
+var maskedStaff = siteapi.AuditActor{Kind: siteapi.AuditActorKindStaff, ID: siteapi.NilString{Null: true}, Name: siteapi.NewNilString(events.StaffLabel)}
+
+func TestSiteAuditListShowsTheEntriesOfAnEditionWithTheStaffMasked(t *testing.T) {
 	env := withStoredAudit(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAuditListParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	page, err := owner.SiteAuditList(t.Context(), siteapi.SiteAuditListParams{WorkspaceID: acme})
-	require.NoError(t, err)
-	facets, err := owner.SiteAuditFacets(t.Context(), siteapi.SiteAuditFacetsParams{WorkspaceID: acme})
-	require.NoError(t, err)
+	page, err := john.SiteAuditList(t.Context(), params)
 
-	staff := siteapi.AuditActor{Kind: siteapi.AuditActorKindStaff, ID: siteapi.NilString{Null: true}, Name: siteapi.NewNilString(events.StaffLabel)}
+	require.NoError(t, err)
+	ids := lo.Map(page.Items, func(e siteapi.AuditEntryResource, _ int) siteapi.EntityID { return e.ID })
+	require.Equal(t, []siteapi.EntityID{eid(fixtures.InitechAuditStaffSuspendID)}, ids)
 	entry := page.Items[0]
-	assert.Equal(t, staff, entry.Actor)
-	assert.Equal(t, fixtures.InitechAuditStaffSuspendAction, string(entry.Action))
+	assert.Equal(t, maskedStaff, entry.Actor)
+	assert.Equal(t, siteapi.AuditAction(fixtures.InitechAuditStaffSuspendAction), entry.Action)
 	assert.True(t, entry.IP.Null, "no address")
 	assert.True(t, entry.UserAgent.Null, "no user agent")
-	assert.Equal(t, siteapi.SiteAuditFacets{Actors: []siteapi.AuditActor{staff}, Actions: []siteapi.AuditAction{entry.Action}, TargetTypes: []string{"workspace"}}, *facets)
 }
 
-func TestTheAuditLogOfAnEditionIsDownloadedAsAFile(t *testing.T) {
+func TestSiteAuditFacetsAnswersWithTheStaffMasked(t *testing.T) {
 	env := withStoredAudit(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAuditFacetsParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	file, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteAuditExport(t.Context(), siteapi.SiteAuditExportParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	facets, err := john.SiteAuditFacets(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, &siteapi.SiteAuditFacets{
+		Actors:      []siteapi.AuditActor{maskedStaff},
+		Actions:     []siteapi.AuditAction{siteapi.AuditAction(fixtures.InitechAuditStaffSuspendAction)},
+		TargetTypes: []string{"workspace"},
+	}, facets)
+}
+
+func TestSiteAuditExportAnswersTheAuditLogAsAFile(t *testing.T) {
+	env := withStoredAudit(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAuditExportParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+	file, err := john.SiteAuditExport(t.Context(), params)
+
 	require.NoError(t, err)
 	content, err := io.ReadAll(file.Response)
 	require.NoError(t, err)
-
 	assert.Contains(t, file.ContentDisposition, "audit-log-")
 	assert.Equal(t, "action\nworkspace.suspend\n", string(content))
 }
 
-func TestTheAuditRetentionWindowIsSetAndRead(t *testing.T) {
+func TestSiteAuditSetRetentionSetsTheWindow(t *testing.T) {
 	env := withStoredAudit(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	acme := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAuditSetRetentionParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SiteAuditRetentionInput{RetentionDays: siteapi.NewNilRetentionDays(90)}
 
-	// test writes: the set is the operation under test.
-	set, err := owner.SiteAuditSetRetention(t.Context(), &siteapi.SiteAuditRetentionInput{RetentionDays: siteapi.NewNilRetentionDays(90)}, siteapi.SiteAuditSetRetentionParams{WorkspaceID: acme})
-	require.NoError(t, err)
-	read, err := owner.SiteAuditGetRetention(t.Context(), siteapi.SiteAuditGetRetentionParams{WorkspaceID: acme})
-	require.NoError(t, err)
+	set, err := john.SiteAuditSetRetention(t.Context(), form, params)
 
-	assert.Equal(t, siteapi.NewNilRetentionDays(90), read.RetentionDays)
-	assert.Equal(t, set, read)
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewNilRetentionDays(90), set.RetentionDays)
+	acme, err := env.DB.Workspace.Get(t.Context(), fixtures.AcmeID)
+	require.NoError(t, err)
+	assert.Equal(t, new(90), acme.RetentionDays)
+}
+
+func TestSiteAuditGetRetentionAnswersTheWindow(t *testing.T) {
+	env := withStoredAudit(t)
+	lea := env.SiteActor(t, fixtures.LarchOwnerLeaEmail)
+	params := siteapi.SiteAuditGetRetentionParams{WorkspaceID: eid(fixtures.LarchID)}
+
+	read, err := lea.SiteAuditGetRetention(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewNilRetentionDays(30), read.RetentionDays)
 }

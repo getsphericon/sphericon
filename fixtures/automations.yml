@@ -3716,3 +3716,159 @@
   archived_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4650000 # fixture: AutomationForktonHoldouts
+  name: 'Three holdouts'
+  revision: 1
+  public_name: 'Experiment updates'
+  activity_state: 'active'
+  workspace_id: 4650000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650001 # fixture: AutomationForktonEmails
+  name: 'Two emails'
+  revision: 1
+  public_name: 'Experiment updates'
+  activity_state: 'active'
+  workspace_id: 4650000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650002 # fixture: AutomationForktonWindow
+  name: 'The Conversion window'
+  revision: 1
+  public_name: 'Experiment updates'
+  activity_state: 'active'
+  workspace_id: 4650000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650003 # fixture: AutomationForktonHistory
+  name: 'Loaded history'
+  revision: 1
+  public_name: 'Experiment updates'
+  activity_state: 'active'
+  workspace_id: 4650000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650004 # fixture: AutomationForktonExited
+  name: 'Exited while waiting'
+  revision: 1
+  public_name: 'Experiment updates'
+  activity_state: 'active'
+  workspace_id: 4650000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650005 # fixture: AutomationForktonTracker
+  name: 'Events of the tracker'
+  revision: 1
+  public_name: 'Experiment updates'
+  activity_state: 'active'
+  workspace_id: 4650000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650006 # fixture: AutomationForktonNoGoal
+  name: 'No goal'
+  revision: 1
+  public_name: 'Experiment updates'
+  activity_state: 'active'
+  workspace_id: 4650000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650007 # fixture: AutomationForktonUnlike
+  name: 'A holdout beside an email'
+  revision: 1
+  public_name: 'Experiment updates'
+  activity_state: 'active'
+  workspace_id: 4650000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650008 # fixture: AutomationForktonRepublished
+  name: 'Republished'
+  revision: 1
+  public_name: 'Experiment updates'
+  activity_state: 'active'
+  workspace_id: 4650000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650009 # fixture: AutomationForktonCounting
+  name: 'What a Result counts'
+  revision: 1
+  public_name: 'Experiment updates'
+  activity_state: 'active'
+  workspace_id: 4650000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650010 # fixture: AutomationForktonFew
+  name: 'Three tracked emails a path'
+  revision: 1
+  public_name: 'Experiment updates'
+  activity_state: 'active'
+  workspace_id: 4650000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650011 # fixture: AutomationForktonUntracked
+  name: 'Three untracked emails a path'
+  revision: 1
+  public_name: 'Experiment updates'
+  activity_state: 'active'
+  workspace_id: 4650000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650030 # fixture: AutomationForklessSplit
+  name: 'A Split with no Result'
+  revision: 1
+  public_name: 'Experiment updates'
+  activity_state: 'active'
+  workspace_id: 4650001
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4659000 # fixture: AutomationFirsthail
+  revision: 1
+  name: Active email
+  public_name: Messages about your account
+  activity_state: active
+  workspace_id: 4659000
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# Muffled: Automations named after where their ten matches came from, and after what the last publication did to their Trigger.
+- id: 4600820 # fixture: AutomationMuffledSegmentOnly
+  revision: 1
+  name: Segment onboarding
+  activity_state: active
+  workspace_id: 4600820
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 4600821 # fixture: AutomationMuffledMixed
+  revision: 1
+  name: Mixed-source onboarding
+  activity_state: active
+  workspace_id: 4600820
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 4600822 # fixture: AutomationMuffledRepublished
+  revision: 1
+  name: Republished onboarding
+  activity_state: active
+  workspace_id: 4600820
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 4600823 # fixture: AutomationMuffledReplaced
+  revision: 1
+  name: Replaced onboarding
+  activity_state: active
+  workspace_id: 4600820
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+# Stirred: an Automation that still waits for its next match, and one that had it.
+- id: 4600830 # fixture: AutomationStirredWaiting
+  revision: 1
+  name: Segment onboarding
+  activity_state: active
+  workspace_id: 4600830
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'
+- id: 4600831 # fixture: AutomationStirredMatched
+  revision: 1
+  name: Matched onboarding
+  activity_state: active
+  workspace_id: 4600830
+  created_at: '{{daysAgo 60}}'
+  updated_at: '{{daysAgo 60}}'

@@ -18,24 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
-// colleague is a person whose provider vouches for an address on Acme's verified Join domain.
-var colleague = testhelper.SigninIdentity{Subject: "771204", Login: "colleague", Email: "colleague@acme.com", EmailVerified: true, Name: "Colleague"}
-
 func verificationOff(c *config.Config) { c.RequireEmailVerification = false }
-
-// requireDomainJoined asserts that email is a `member` of Acme with source `domain` and that
-// the one `membership.domain_join` entry has the system as its actor.
-func requireDomainJoined(t *testing.T, env *testhelper.TestEnv, email string) {
-	t.Helper()
-	members := acmeMembers(t, env.SiteActor(t, fixtures.OwnerJohnEmail))
-	joined := membershipFacts(acmeMembersNamed(members, email))
-	require.Equal(t, []memberFacts{domainJoiner(email)}, joined, "%s is a member of Acme", email)
-	joiner := userByEmail(t, env, email)
-	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.MembershipDomainJoin)
-	targets := auditTargetIDs(got)
-	require.Equal(t, []string{testhelper.ID(joiner.ID)}, targets)
-	assert.Equal(t, "system", got[0].Actor.Kind)
-}
 
 // The address a Sign-in provider vouches for joins a User who never proved it before: one the sign-in
 // creates, also on a self-hosted Instance (ADR 0237: with sign-up open the Mode does not stop a new
@@ -133,15 +116,6 @@ func TestADeactivatedMemberDoesNotRejoinByLoggingIn(t *testing.T) {
 	assert.Empty(t, places)
 }
 
-func acceptAnonymously(t *testing.T, env *testhelper.TestEnv, token string) {
-	t.Helper()
-	// test writes: accepting the invitation anonymously is the proof under test: every caller asserts which Workspace it joins and the account it creates
-	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Colleague"), Password: siteapi.NewOptString(joinerPassword), SignupItems: testhelper.RequiredSignupAnswers()},
-		siteapi.SitePublicInvitationsAcceptParams{Token: token})
-	require.NoError(t, err)
-}
-
 // Accepting an Invitation proves no address (ADR 0158): the inviter holds the copy link too, and could
 // invite an address on another Workspace's Join domain and accept the link themselves. A new address on
 // Joinder's domain invited to JoinOff joins JoinOff only; Joinder admits it at its first real proof
@@ -202,18 +176,6 @@ func TestAnAdminInvitationRaisesADomainJoinedMember(t *testing.T) {
 	require.NoError(t, err)
 	places := joinedPlaces(t, env, fixtures.JoinderMemberID)
 	assert.Equal(t, []joinedPlace{{fixtures.JoinderID, memberrole.Admin, membershipsource.Domain}}, places)
-}
-
-func resetPassword(t *testing.T, env *testhelper.TestEnv, email string) {
-	t.Helper()
-	c := env.SiteAnonymous(t)
-	// test writes: the password reset is the proof under test: every caller asserts whether the proven address joins and what the reset keeps of the account
-	err := c.SiteAuthPasswordResetsCreate(t.Context(), &siteapi.SiteForgotPasswordInput{Email: siteapi.EmailAddress(email)})
-	require.NoError(t, err)
-	_, body := lastSystemEmail(t, env)
-	// test writes: the password reset is the proof under test: every caller asserts whether the proven address joins and what the reset keeps of the account
-	err = c.SiteAuthPasswordUpdate(t.Context(), &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "brandnewpass1", SignupItems: testhelper.RequiredSignupAnswers()}, siteapi.SiteAuthPasswordUpdateParams{})
-	require.NoError(t, err)
 }
 
 // A followed reset link proves the address: it joins a User who never proved it, and nobody who did.

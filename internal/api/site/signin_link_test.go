@@ -31,15 +31,6 @@ var siaWithGoogle = testhelper.SigninIdentity{
 	Subject: "google-subject-of-sia", Email: fixtures.SignetOwnerSiaEmail, EmailVerified: true, HostedDomain: "signet.test", Name: "Sia at Google",
 }
 
-// notMeLink is the token of the "this was not me" link in the newest system mail.
-func notMeLink(t *testing.T, env *testhelper.TestEnv) string {
-	t.Helper()
-	subject, body := lastSystemEmail(t, env)
-	require.Contains(t, subject, "provider was linked")
-	require.Contains(t, body, "/sign-in-not-me?token=")
-	return tokenFromEmail(t, body)
-}
-
 // signinNotMeToken is the token of the "this was not me" link mailed when the identity was linked to the User.
 func signinNotMeToken(t *testing.T, env *testhelper.TestEnv, userID, identityID int64) string {
 	t.Helper()

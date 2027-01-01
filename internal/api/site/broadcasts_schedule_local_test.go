@@ -137,15 +137,3 @@ func TestSiteOutsideWindowWithoutATimeIsAskedAboutNow(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, int32(4), forecast.Held)
 }
-
-// scheduleAcmeDraftAt schedules Acme's draft at a local date and time, on the revision it holds.
-func scheduleAcmeDraftAt(t *testing.T, env *testhelper.TestEnv, c *siteapi.Client, at siteapi.LocalDateTime) (*siteapi.SiteBroadcastSummary, error) {
-	t.Helper()
-	ctx := t.Context()
-	// test writes: the local-time schedule is the operation under test: every caller asserts the Instance activity it records
-	return c.SiteBroadcastsSchedule(ctx, &siteapi.SiteScheduleBroadcastInput{
-		Revision: siteapi.Revision(env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftID)),
-		Schedule: siteapi.SiteBroadcastScheduleInput{OneOf: siteapi.NewSiteMomentScheduleInputSiteBroadcastScheduleInputSum(
-			siteapi.SiteMomentScheduleInput{Kind: siteapi.SiteMomentScheduleInputKindMoment, At: at})},
-	}, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftID)})
-}

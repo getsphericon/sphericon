@@ -283,6 +283,13 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
   query's `Count` are `no-go-quantity-assertions`'s (ast-grep), and a fuzz target is not read. An `Error` or
   `Errorf`, which any failure passes, needs the same comment with why no particular error is the fact, or
   becomes `ErrorIs`, `ErrorAs` or `ErrorContains`.
+- **Rule 10, `onerequest`.** In a `_test.go` file of a handler listed in `packages`
+  (`tools/analyzers/onerequest`), a test sends one request through a generated client, and each of its subtests
+  one; those its parent sends outside of subtests count for every subtest. A request in a helper of the package or
+  of the harness, in a closure or in a loop counts too; the functions of a table are alternatives, one per case. A
+  request built by hand over `net/http` is not read. Where the sequence is itself the rule under test (the second
+  use of a spent link), the comment of the test function says why: `// request sequence: <why>`; an empty reason is
+  still a finding. A handler joins `packages` in the change that gives its tests this shape.
 - **Rule 5, `entityaccess`.** Only the owner writes a table (ADR 0102): `owners` in
   `tools/analyzers/entityaccess` names, for every ent entity, the package that owns its table, and a write
   to the entity from any other package is a finding, as is a write to an entity the map does not name (a

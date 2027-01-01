@@ -2,13 +2,10 @@ package site_test
 
 import (
 	"net/http"
-	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
-	"time"
 
-	"github.com/pquerna/otp/totp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -31,14 +28,6 @@ func signinEnv(t *testing.T, opts ...testhelper.Option) (*testhelper.TestEnv, *t
 	t.Helper()
 	fake := testhelper.NewFakeSignin(t)
 	return testhelper.Setup(t, append([]testhelper.Option{testhelper.WithSignin(fake)}, opts...)...), fake
-}
-
-// signinEnvOnClock is signinEnv on a clock the test owns, for the code a Second factor asks for.
-func signinEnvOnClock(t *testing.T, opts ...testhelper.Option) (*testhelper.TestEnv, *testhelper.FakeSignin, *testhelper.Clock) {
-	t.Helper()
-	c := testhelper.NewClock(time.Now())
-	env, fake := signinEnv(t, append([]testhelper.Option{testhelper.WithClock(c.Now)}, opts...)...)
-	return env, fake, c
 }
 
 // startSignin is the first hop: the browser asks `start` and is sent to the provider.
@@ -79,41 +68,8 @@ func refusalCode(t *testing.T, resp testhelper.Reply, page string) signinreason.
 	return signinreason.Reason(u.Query().Get("error"))
 }
 
-// meStatus is what /ui/me answers the browser: 200 when its session is live.
-func meStatus(t *testing.T, b *testhelper.RedirectBrowser) int {
-	t.Helper()
-	return b.Get(t, "/ui/me").StatusCode
-}
-
 // samIdentity is Sam, whose account has a Linked identity and an enrolled Second factor.
 var samIdentity = testhelper.SigninIdentity{Subject: fixtures.SamGoogleIdentitySubject}
-
-// challengeOf is the login challenge the callback put on the second-factor page's address.
-func challengeOf(t *testing.T, resp testhelper.Reply) string {
-	t.Helper()
-	require.Equal(t, http.StatusFound, resp.StatusCode)
-	u, err := url.Parse(resp.Header.Get("Location"))
-	require.NoError(t, err)
-	require.Equal(t, "/sign-in/second-factor", u.Path)
-	require.Empty(t, u.Query().Get("error"))
-	challenge := u.Query().Get("challenge")
-	require.NotEmpty(t, challenge)
-	return challenge
-}
-
-func secondStepStatus(t *testing.T, env *testhelper.TestEnv, challenge, code string) *httptest.ResponseRecorder {
-	t.Helper()
-	return sendWithSession(t, env, http.MethodPost, secondStepPath, "",
-		testhelper.JSONOf(t, &siteapi.SiteLoginSecondFactorInput{Challenge: challenge, Code: code}))
-}
-
-// samTOTP is the authenticator app's current code for SecondFactorSam, on the env's clock.
-func samTOTP(t *testing.T, clock *testhelper.Clock) string {
-	t.Helper()
-	c, err := totp.GenerateCode(fixtures.SamSecondFactorTotpSecret, clock.Now())
-	require.NoError(t, err)
-	return c
-}
 
 // maryElsewhere is Mary's Linked identity, whose email at the provider is another one and not verified.
 var maryElsewhere = testhelper.SigninIdentity{Subject: fixtures.MaryGoogleIdentitySubject, Email: "mary@elsewhere.test"}

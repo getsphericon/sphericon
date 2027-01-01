@@ -31,13 +31,13 @@ func tokenFromEmail(t *testing.T, body string) string {
 	return tok
 }
 
-// lastSystemEmail returns the most recent captured platform email.
-func lastSystemEmail(t *testing.T, env *testhelper.TestEnv) (subject, body string) {
+// lastSystemEmail returns the text of the most recent captured platform email.
+func lastSystemEmail(t *testing.T, env *testhelper.TestEnv) string {
 	t.Helper()
 	msgs := env.SystemMail.Messages()
 	require.NotEmpty(t, msgs, "expected a system email to be sent")
 	last := msgs[len(msgs)-1]
-	return last.Subject, last.Text
+	return last.Text
 }
 
 // The mailed link is John's: it resets his password and nobody else's (what following it does is
@@ -55,6 +55,22 @@ func TestForgotPasswordMailsAResetLink(t *testing.T) {
 	link, err := signinLinks(env).PasswordReset(t.Context(), users.PasswordResetInput{Token: tokenFromEmail(t, messages[0].Text), Password: "brandnewpass1"})
 	require.NoError(t, err)
 	assert.Equal(t, int64(fixtures.OwnerJohnID), link.UserID)
+}
+
+// Pia has no password, as the undo of an email change leaves an account (ADR 0198): the link is how she gets one.
+func TestForgotPasswordMailsAResetLinkToAUserWithoutAPassword(t *testing.T) {
+	env := testhelper.Setup(t)
+	form := &siteapi.SiteForgotPasswordInput{Email: fixtures.ProviderOnlyPiaEmail}
+
+	err := env.SiteAnonymous(t).SiteAuthPasswordResetsCreate(t.Context(), form)
+
+	require.NoError(t, err)
+	messages := env.SystemMail.Messages()
+	recipients := testhelper.MailRecipients(messages)
+	require.Equal(t, []string{fixtures.ProviderOnlyPiaEmail}, recipients)
+	link, err := signinLinks(env).PasswordReset(t.Context(), users.PasswordResetInput{Token: tokenFromEmail(t, messages[0].Text), Password: "brandnewpass1"})
+	require.NoError(t, err)
+	assert.Equal(t, int64(fixtures.ProviderOnlyPiaID), link.UserID)
 }
 
 func TestForgotPasswordUnknownEmailIsSilent(t *testing.T) {

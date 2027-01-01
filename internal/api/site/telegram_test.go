@@ -12,42 +12,46 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// Fixtures: Liam has a chat of his own; Emma has none of her own but her phone (a Visitor of
-// hers) does, and a Binding of a Visitor reaches its Contact.
-// A Contact's card lists its own chats, never one of its Visitor's (ADR 0171): Emma's only chat is
-// her phone Visitor's.
-func TestContactBindingsAreItsOwn(t *testing.T) {
+// Fixtures: Liam has a chat of his own with Acme's bot.
+func TestContactBindingsListItsChats(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	list := func(contactID int64) []siteapi.SiteBindingResource {
-		bound, err := owner.SiteTelegramListBindings(t.Context(), siteapi.SiteTelegramListBindingsParams{
-			WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](contactID),
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteTelegramListBindingsParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactLiamID)}
+
+	bindings, err := john.SiteTelegramListBindings(t.Context(), params)
+
+	require.NoError(t, err)
+	ids := lo.Map(bindings, func(b siteapi.SiteBindingResource, _ int) siteapi.EntityID { return b.ID })
+	require.Equal(t, []siteapi.EntityID{eid(fixtures.BindingLiamID)}, ids)
+	assert.Equal(t, "acme_fixture_bot", bindings[0].BotUsername.Value)
+	assert.Equal(t, "Acme bot", bindings[0].IntegrationName)
+}
+
+// A Contact's card lists its own chats, never one of its Visitor's (ADR 0171): Emma's only chat is
+// her phone Visitor's, though a Binding of a Visitor reaches its Contact. Bob has none at all.
+func TestContactBindingsAreItsOwn(t *testing.T) {
+	for name, contactID := range map[string]int64{"a chat of its Visitor": fixtures.ContactEmmaID, "no chat": fixtures.ContactBobID} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteTelegramListBindingsParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(contactID)}
+
+			bindings, err := john.SiteTelegramListBindings(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Empty(t, bindings)
 		})
-		require.NoError(t, err)
-		return bound
 	}
-
-	liams := list(fixtures.ContactLiamID)
-	emmas := list(101)
-	noones := list(fixtures.ContactBobID)
-
-	liamBindingIDs := lo.Map(liams, func(b siteapi.SiteBindingResource, _ int) siteapi.EntityID { return b.ID })
-	require.Equal(t, []siteapi.EntityID{testhelper.EID[siteapi.EntityID](fixtures.BindingLiamID)}, liamBindingIDs)
-	assert.Equal(t, "acme_fixture_bot", liams[0].BotUsername.Or(""))
-	assert.Equal(t, "Acme bot", liams[0].IntegrationName)
-	assert.Empty(t, emmas)
-	assert.Empty(t, noones)
 }
 
 func TestTheSiteIssuesAStartLinkForAContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	id := bot.Integration.ID
+	env.Telegram.AddBotToken(testhelper.AcmeTelegramBotID, testhelper.AcmeTelegramUsername, testhelper.AcmeTelegramToken)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteTelegramCreateStartLinkParams{WorkspaceID: eid(fixtures.AcmeID), ContactID: eid(fixtures.ContactBobID)}
+	form := &siteapi.IssueTelegramStartLinkInput{IntegrationID: siteapi.NewOptNilEntityID(eid(fixtures.IntegrationAcmeTelegramID))}
 
-	link, err := owner.SiteTelegramCreateStartLink(t.Context(),
-		&siteapi.IssueTelegramStartLinkInput{IntegrationID: siteapi.NewOptNilEntityID(id)},
-		siteapi.SiteTelegramCreateStartLinkParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactBobID)})
+	link, err := john.SiteTelegramCreateStartLink(t.Context(), form, params)
 
 	require.NoError(t, err)
 	assert.Contains(t, link.URL, "https://t.me/"+testhelper.AcmeTelegramUsername+"?start=")

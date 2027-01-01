@@ -175,3 +175,76 @@
   expires_at: '2026-01-01 01:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4659000
+  event_source_input_id: 4659000
+  workspace_id: 4659000
+  prefix: 'firsthailseg'
+  hash: '{{secretHash "firsthail-segment-secret-000000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: the keys of its feed, omes_<prefix>_<prefix>-secret-000000000000000000000.
+- id: 4600002
+  event_source_input_id: 4600002
+  workspace_id: 4600000
+  prefix: tidefeedsite
+  hash: '{{secretHash "event-inputs-tidefeedsite-secret00000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600003
+  event_source_input_id: 4600003
+  workspace_id: 4600000
+  prefix: tidefeedback
+  hash: '{{secretHash "event-inputs-tidefeedback-secret00000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600004
+  event_source_input_id: 4600004
+  workspace_id: 4600000
+  prefix: tidefeedrest
+  hash: '{{secretHash "event-inputs-tidefeedrest-secret00000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600820
+  event_source_input_id: 4600820
+  workspace_id: 4600820
+  prefix: muffleddefau
+  hash: '{{secretHash "muffled-default-test-secret-00000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600821
+  event_source_input_id: 4600821
+  workspace_id: 4600820
+  prefix: muffledserve
+  hash: '{{secretHash "muffled-server-test-secret-00000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600822
+  event_source_input_id: 4600822
+  workspace_id: 4600820
+  prefix: muffledmobil
+  hash: '{{secretHash "muffled-mobile-test-secret-00000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600830
+  event_source_input_id: 4600830
+  workspace_id: 4600830
+  prefix: stirreddefau
+  hash: '{{secretHash "stirred-default-test-secret-00000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600831
+  event_source_input_id: 4600831
+  workspace_id: 4600830
+  prefix: stirredserve
+  hash: '{{secretHash "stirred-server-test-secret-00000000000000"}}'
+  issued_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

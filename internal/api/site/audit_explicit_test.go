@@ -1,12 +1,12 @@
 package site_test
 
 import (
-	"encoding/json"
-	"net/http"
+	"path"
 	"slices"
 	"testing"
 	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/getsphericon/integrations"
 	"github.com/getsphericon/integrations/integrationstest"
 	"github.com/pquerna/otp/totp"
@@ -38,160 +38,153 @@ func auditActions(entries []*events.AuditEntry) []auditaction.Action {
 	return lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
 }
 
+func TestSiteInvitationsCreateIsAudited(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteInvitationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := fakeInvitationForm(gofakeit.New(1))
+	form.Emails = []siteapi.SiteInvitationAddress{"newbie@acme.test"}
+	form.Role = siteapi.SiteInvitableRoleAdmin
+
+	res, err := john.SiteInvitationsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	invited := lo.Map(res.Invitations, func(i siteapi.SiteIssuedInvitation, _ int) siteapi.EmailAddress { return i.Resource.Email })
+	require.Equal(t, []siteapi.EmailAddress{"newbie@acme.test"}, invited)
+	entry := onlyAuditEntry(t, env, fixtures.AcmeID, auditaction.InvitationCreate)
+	assert.Equal(t, events.ActorUser, entry.Actor.Kind)
+	assert.Equal(t, fixtures.OwnerJohnName, entry.Actor.Name)
+	assert.Equal(t, "invitation", entry.TargetType)
+	assert.Equal(t, string(res.Invitations[0].Resource.ID), entry.TargetID)
+	assert.Empty(t, entry.TargetName, "an Invitation is named by nothing: its only name is the address (ADR 0050)")
+	diff := diffOf(t, entry)
+	assert.JSONEq(t, `{"role":{"to":"admin"}}`, diff)
+	log := auditedText(t, env)
+	assert.NotContains(t, log, path.Base(res.Invitations[0].InviteURL), "the link is a credential and never logged")
+}
+
+func TestSiteInvitationsDeleteIsAudited(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteInvitationsDeleteParams{WorkspaceID: eid(fixtures.AcmeID), InvitationID: eid(fixtures.InvitationAcmePendingID)}
+
+	err := john.SiteInvitationsDelete(t.Context(), params)
+
+	require.NoError(t, err)
+	entry := onlyAuditEntry(t, env, fixtures.AcmeID, auditaction.InvitationRevoke)
+	assert.Equal(t, testhelper.ID(fixtures.InvitationAcmePendingID), entry.TargetID)
+	assert.Empty(t, entry.TargetName)
+}
+
+// The entry is of the inviting Workspace alone, and names the new member by the name they gave, not by the address.
+func TestSitePublicInvitationsAcceptIsAuditedUnderTheNewMember(t *testing.T) {
+	env := testhelper.Setup(t)
+	params := siteapi.SitePublicInvitationsAcceptParams{Token: fixtures.InvitationAcmePendingToken}
+	form := fakeAcceptInvitationForm(gofakeit.New(1))
+	form.Name = siteapi.NewOptUserName("Ivy")
+
+	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(), form, params)
+
+	require.NoError(t, err)
+	entry := onlyAuditEntry(t, env, fixtures.AcmeID, auditaction.InvitationAccept)
+	assert.Equal(t, testhelper.ID(fixtures.InvitationAcmePendingID), entry.TargetID)
+	assert.Equal(t, events.ActorUser, entry.Actor.Kind)
+	assert.Equal(t, "Ivy", entry.Actor.Name)
+	assert.Equal(t, "Ivy", entry.TargetName)
+	globex := env.AuditEntries(t, fixtures.GlobexID, auditaction.InvitationAccept)
+	assert.Empty(t, globex)
+}
+
+// A secret records only that it changed.
+func TestSiteUserUpdateMeOfThePasswordIsAuditedInEachOfTheUsersWorkspaces(t *testing.T) {
+	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	form := fakeProfilePasswordForm(gofakeit.New(1), fixtures.MemberMaryPassword)
+
+	_, err := mary.SiteUserUpdateMe(t.Context(), form)
+
+	require.NoError(t, err)
+	audited := auditedOfUsers(t, env, auditaction.UserPasswordChange)
+	assert.ElementsMatch(t, ofMaryWith(`{"password":"changed"}`), audited)
+}
+
+// A name-only edit is not a password change.
+func TestSiteUserUpdateMeOfTheNameIsNotAuditedAsAPasswordChange(t *testing.T) {
+	env := testhelper.Setup(t)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	form := fakeProfileForm(gofakeit.New(1))
+
+	_, err := mary.SiteUserUpdateMe(t.Context(), form)
+
+	require.NoError(t, err)
+	audited := auditedOfUsers(t, env, auditaction.UserPasswordChange)
+	assert.Empty(t, audited)
+}
+
+func TestSiteAuthPasswordUpdateIsAuditedInEachOfTheUsersWorkspaces(t *testing.T) {
+	env := testhelper.Setup(t)
+	form := fakeJoinerResetForm(gofakeit.New(1), resetLinkOf(t, env, fixtures.MemberMaryID))
+
+	err := env.SiteAnonymous(t).SiteAuthPasswordUpdate(t.Context(), form, siteapi.SiteAuthPasswordUpdateParams{})
+
+	require.NoError(t, err)
+	audited := auditedOfUsers(t, env, auditaction.UserPasswordChange)
+	assert.ElementsMatch(t, ofMaryWith(`{"password":"changed"}`), audited)
+}
+
+// Frozen is Suspended already: suspending it again changes nothing, and records nothing.
+func TestSuspendOfASuspendedWorkspaceIsNotAudited(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	// test writes: the repeated suspension is the operation under test: it must record nothing
+	changed, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.FrozenID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "second"})
+
+	require.NoError(t, err)
+	assert.False(t, changed)
+	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	assert.Empty(t, entries)
+}
+
+func TestSuspendByTheSystemIsAudited(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	// test writes: the suspension is the operation under test: its entry is asserted
+	changed, err := testhelper.Module[*suspension.Suspender](env).Suspend(t.Context(), fixtures.LarchID, suspension.SuspendInput{By: suspension.System, Reason: "first"})
+
+	require.NoError(t, err)
+	assert.True(t, changed)
+	entry := onlyAuditEntry(t, env, fixtures.LarchID, auditaction.WorkspaceSuspend)
+	assert.Equal(t, testhelper.ID(fixtures.LarchID), entry.TargetID)
+	assert.Equal(t, events.ActorSystem, entry.Actor.Kind)
+}
+
 // promoteMary makes Mary an admin of Acme as its owner.
 func promoteMary(t *testing.T, env *testhelper.TestEnv) {
 	t.Helper()
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	// test writes: the membership role change is the audited seam under test: every caller asserts the membership.update audit entry it records
+	// test writes: the Role change is one of the explicit audit paths the test walks
 	_, err := owner.SiteMembershipsUpdate(t.Context(),
 		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleAdmin},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), MembershipID: idStr(fixtures.AcmeMemberMembershipID)})
+		siteapi.SiteMembershipsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), MembershipID: eid(fixtures.AcmeMemberMembershipID)})
 	require.NoError(t, err)
 }
 
-func TestAuditInvitationCreateAndRevokeAreRecorded(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-
-	res, err := owner.SiteInvitationsCreate(ctx,
-		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{"newbie@acme.test"}, Role: siteapi.SiteInvitableRoleAdmin},
-		siteapi.SiteInvitationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+// walkIdentities signs Mary in by a provider, links a second account to her and unlinks her first one, three
+// explicit audit paths. The flows are minted: a browser would come back from the provider with them.
+func walkIdentities(t *testing.T, env *testhelper.TestEnv, fake *testhelper.FakeSignin) {
+	t.Helper()
+	anonymous := env.SiteAnonymous(t)
+	_, err := anonymous.SiteAuthSignInProviderCallback(t.Context(), peopleProviderReturn(t, env, fake, mary)) // user.login by a provider
 	require.NoError(t, err)
-	created := res.Invitations[0]
-
-	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.InvitationCreate)
-	gotTargets := auditTargetIDs(got)
-	require.Equal(t, []string{string(created.Resource.ID)}, gotTargets)
-	e := got[0]
-	assert.Equal(t, events.ActorUser, e.Actor.Kind)
-	assert.Equal(t, "John", e.Actor.Name)
-	assert.Equal(t, "invitation", e.TargetType)
-	assert.Equal(t, string(created.Resource.ID), e.TargetID)
-	assert.Empty(t, e.TargetName, "an Invitation is named by nothing: its only name is the address (ADR 0050)")
-	diff, err := json.Marshal(e.Diff)
+	back := peopleProviderReturn(t, env, fake, maryAtWork, linkingTo(fixtures.MemberMaryID))
+	back.JWT = siteapi.NewOptString(env.SiteToken(t, fixtures.MemberMaryEmail, nil))
+	_, err = anonymous.SiteAuthSignInProviderCallback(t.Context(), back) // user.identity_link
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"role":{"to":"admin"}}`, string(diff))
-	assert.NotContains(t, string(diff), created.InviteURL, "the link is a credential and never logged")
-
-	err = owner.SiteInvitationsDelete(ctx, siteapi.SiteInvitationsDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), InvitationID: created.Resource.ID})
+	// test writes: the unlink is one of the explicit audit paths the test walks
+	_, err = env.SiteActor(t, fixtures.MemberMaryEmail).SiteIdentitiesUnlink(t.Context(), // user.identity_unlink
+		&siteapi.SiteIdentityUnlinkInput{CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword)},
+		siteapi.SiteIdentitiesUnlinkParams{IdentityID: eid(fixtures.MaryGoogleIdentityID)})
 	require.NoError(t, err)
-
-	revoked := env.AuditEntries(t, fixtures.AcmeID, auditaction.InvitationRevoke)
-	revokedTargets := auditTargetIDs(revoked)
-	require.Equal(t, []string{string(created.Resource.ID)}, revokedTargets)
-	assert.Empty(t, revoked[0].TargetName)
-	assert.Equal(t, string(created.Resource.ID), revoked[0].TargetID)
-}
-
-func TestAuditInvitationAcceptIsAttributedToTheNewMember(t *testing.T) {
-	env := testhelper.Setup(t)
-	err := env.SiteAnonymous(t).SitePublicInvitationsAccept(t.Context(),
-		&siteapi.SiteAcceptInvitationInput{Name: siteapi.NewOptUserName("Ivy"), Password: siteapi.NewOptString("ivy-password-1"), SignupItems: testhelper.RequiredSignupAnswers()},
-		siteapi.SitePublicInvitationsAcceptParams{Token: "inv_fixture_token_acme"})
-	require.NoError(t, err)
-
-	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.InvitationAccept)
-	gotTargets := auditTargetIDs(got)
-	require.Equal(t, []string{testhelper.ID(fixtures.InvitationAcmePendingID)}, gotTargets)
-	assert.Equal(t, events.ActorUser, got[0].Actor.Kind)
-	assert.Equal(t, "Ivy", got[0].Actor.Name)
-	assert.Equal(t, "Ivy", got[0].TargetName, "named by the name the new member gave, not the address")
-	globex := env.AuditEntries(t, fixtures.GlobexID, auditaction.InvitationAccept)
-	assert.Empty(t, globex, "only the inviting Workspace")
-}
-
-func TestAuditLoginDuplicatesIntoEachOfTheUsersWorkspacesOnly(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	// Mary belongs to Acme and Globex; John to Acme only.
-	maryLogin := loginStatus(t, env, fixtures.MemberMaryEmail, fixtures.MemberMaryPassword)
-	require.Equal(t, 200, maryLogin)
-	failedLogin := loginStatus(t, env, fixtures.OwnerJohnEmail, "wrong")
-	require.Equal(t, 401, failedLogin, "a failed login is not recorded")
-
-	acme := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserLogin)
-	globex := env.AuditEntries(t, fixtures.GlobexID, auditaction.UserLogin)
-	acmeTargets := auditTargetIDs(acme)
-	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, acmeTargets)
-	globexTargets := auditTargetIDs(globex)
-	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, globexTargets)
-	for _, e := range []*events.AuditEntry{acme[0], globex[0]} {
-		assert.Equal(t, events.ActorUser, e.Actor.Kind)
-		assert.Equal(t, "Mary", e.Actor.Name)
-	}
-
-	// John's login lands in Acme, never in Globex.
-	signUpAndVerify(t, env, "Grace Hopper", "grace@example.com", "grace-password-1") // user.email_verify
-	johnLogin := loginStatus(t, env, fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword)
-	require.Equal(t, 200, johnLogin)
-	acmeAfter := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserLogin)
-	acmeAfterTargets := auditTargetIDs(acmeAfter)
-	assert.ElementsMatch(t, []string{testhelper.ID(fixtures.OwnerJohnID), testhelper.ID(fixtures.MemberMaryID)}, acmeAfterTargets)
-	globexAfter := env.AuditEntries(t, fixtures.GlobexID, auditaction.UserLogin)
-	assert.Equal(t, globex, globexAfter)
-}
-
-func TestAuditPasswordChangeDuplicatesIntoEachOfTheUsersWorkspaces(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
-
-	_, err := mary.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{
-		CurrentPassword: siteapi.NewOptString(fixtures.MemberMaryPassword),
-		NewPassword:     siteapi.NewOptString("brand-new-pass-1"),
-	})
-	require.NoError(t, err)
-
-	acme := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserPasswordChange)
-	globex := env.AuditEntries(t, fixtures.GlobexID, auditaction.UserPasswordChange)
-	acmeTargets := auditTargetIDs(acme)
-	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, acmeTargets)
-	globexTargets := auditTargetIDs(globex)
-	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, globexTargets)
-	diff, err := json.Marshal(acme[0].Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"password":"changed"}`, string(diff), "a secret records only that it changed")
-	assert.NotContains(t, string(diff), "brand-new-pass-1")
-
-	// A name-only edit is not a password change.
-	_, err = mary.SiteUserUpdateMe(ctx, &siteapi.SiteUpdateMeInput{Name: siteapi.NewOptUserName("Maria")})
-	require.NoError(t, err)
-	afterRename := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserPasswordChange)
-	assert.Equal(t, acme, afterRename)
-}
-
-func TestAuditPasswordResetIsRecorded(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.SiteAnonymous(t)
-	err := c.SiteAuthPasswordResetsCreate(ctx, &siteapi.SiteForgotPasswordInput{Email: fixtures.MemberMaryEmail})
-	require.NoError(t, err)
-	_, body := lastSystemEmail(t, env)
-	err = c.SiteAuthPasswordUpdate(ctx, &siteapi.SiteResetPasswordInput{Token: tokenFromEmail(t, body), Password: "reset-pass-123"}, siteapi.SiteAuthPasswordUpdateParams{})
-	require.NoError(t, err)
-
-	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserPasswordChange)
-	gotTargets := auditTargetIDs(got)
-	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, gotTargets)
-	assert.Equal(t, "Mary", got[0].Actor.Name)
-}
-
-func TestAuditSuspensionNoOpRecordsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	// test writes: the first suspension is the one whose entry stays the only one: its System actor is what the test reads after the repeat
-	_, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.System, Reason: "first"})
-	require.NoError(t, err)
-	// test writes: the repeated suspension is the no-op under test: it must record nothing
-	changed, err := testhelper.Module[*suspension.Suspender](env).Suspend(ctx, fixtures.AcmeID, suspension.SuspendInput{By: suspension.StaffMember(4242), Reason: "second"})
-	require.NoError(t, err)
-	require.False(t, changed)
-
-	entries := env.AuditEntries(t, fixtures.AcmeID, auditaction.WorkspaceSuspend)
-	targets := auditTargetIDs(entries)
-	require.Equal(t, []string{testhelper.ID(fixtures.AcmeID)}, targets)
-	assert.Equal(t, events.ActorSystem, entries[0].Actor.Kind)
 }
 
 // walkJoinLink walks the explicit audit paths of a Join link: its creation, a person's join by it
@@ -262,7 +255,11 @@ func importContactsAndAdSpend(t *testing.T, env *testhelper.TestEnv, owner *site
 }
 
 // Every explicit path is driven here, and the actions that reached the log are exactly
-// events.ExplicitAuditActions.
+// events.ExplicitAuditActions. The walk is the rule: one Instance on which every path has been taken, compared
+// with the list as a whole, so a path added without listing it fails here. What each entry says is tested where
+// its operation is.
+//
+// request sequence: the rule compares the list with every path taken on one Instance.
 func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	platform := &integrationstest.AdPlatform{}
 	registry := checkRotationRegistry(t)
@@ -391,11 +388,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 		siteapi.SiteWebhooksTestParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), WebhookID: idStr(fixtures.WebhookCodebasicsID)})
 	require.NoError(t, err)
 
-	b := signedIn(t, env, fake, mary)                         // user.login by a provider
-	link(t, fake, b, maryAtWork, fixtures.MemberMaryPassword) // user.identity_link
-	identities := listIdentities(t, b)
-	unlinked := unlink(t, b, identities.Items[0].ID, fixtures.MemberMaryPassword) // user.identity_unlink
-	require.Equal(t, http.StatusNoContent, unlinked.StatusCode)
+	walkIdentities(t, env, fake) // user.login, user.identity_link, user.identity_unlink
 
 	_, err = owner.SiteUserSessionsDelete(ctx) // user.sign_out_everywhere
 	require.NoError(t, err)
@@ -451,21 +444,19 @@ func configureStreamImport(t *testing.T, owner *siteapi.Client, workspace siteap
 }
 
 // The entry of the bootstrap says what made the token: no login, the token it minted and its scopes.
-func TestAuditBootstrapIsRecorded(t *testing.T) {
+func TestInitialTokensCreateIsAudited(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BootstrapToken = "bootstrap-secret" }))
+	bootstrap := env.ExternalWithBootstrapToken(t, "bootstrap-secret")
+	form := &externalapi.CreateAPITokenInput{Name: "first", Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeTokensWrite}}
 
-	// test writes: the bootstrap is the operation under test
-	created, err := env.ExternalWithBootstrapToken(t, "bootstrap-secret").InitialTokensCreate(t.Context(),
-		&externalapi.CreateAPITokenInput{Name: "first", Scopes: []externalapi.APITokenScope{externalapi.APITokenScopeTokensWrite}})
-	require.NoError(t, err)
+	// test writes: the bootstrap is the operation under test: its entry is asserted
+	created, err := bootstrap.InitialTokensCreate(t.Context(), form)
 
-	got := env.AuditEntries(t, fixtures.AcmeID, auditaction.APITokenBootstrap)
-	gotTargets := auditTargetIDs(got)
-	require.Equal(t, []string{string(created.Response.TokenInfo.ID)}, gotTargets)
-	e := got[0]
-	assert.Equal(t, events.ActorSystem, e.Actor.Kind)
-	assert.Equal(t, "first", e.TargetName)
-	diff, err := json.Marshal(e.Diff)
 	require.NoError(t, err)
-	assert.JSONEq(t, `{"scopes":{"to":["tokens:write"]}}`, string(diff))
+	entry := onlyAuditEntry(t, env, fixtures.AcmeID, auditaction.APITokenBootstrap)
+	assert.Equal(t, string(created.Response.TokenInfo.ID), entry.TargetID)
+	assert.Equal(t, events.ActorSystem, entry.Actor.Kind)
+	assert.Equal(t, "first", entry.TargetName)
+	diff := diffOf(t, entry)
+	assert.JSONEq(t, `{"scopes":{"to":["tokens:write"]}}`, diff)
 }

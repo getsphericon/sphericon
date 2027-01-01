@@ -2904,3 +2904,220 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4300000 # fixture: LarchOwnerMembership
+  source: creator
+  user_id: 4300000
+  workspace_id: 4300000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4300001 # fixture: LarchMemberMembership
+  source: invitation
+  user_id: 4300001
+  workspace_id: 4300000
+  role: member
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 4300002 # fixture: LarchAdminMembership
+  source: invitation
+  user_id: 4300002
+  workspace_id: 4300000
+  role: admin
+  created_at: '2026-01-03 00:00:00'
+  updated_at: '2026-01-03 00:00:00'
+- id: 4300003 # fixture: LarchRowanMembership
+  source: invitation
+  user_id: 4300003
+  workspace_id: 4300000
+  role: owner
+  deactivated_at: '{{daysAgo 5}}'
+  deactivated_by: 4300000
+  created_at: '2026-01-04 00:00:00'
+  updated_at: '2026-01-04 00:00:00'
+- id: 4300004 # fixture: LarchSageMembership
+  source: invitation
+  user_id: 4300004
+  workspace_id: 4300000
+  role: member
+  deactivated_at: '{{daysAgo 2}}'
+  deactivated_by: 4300000
+  created_at: '2026-01-05 00:00:00'
+  updated_at: '2026-01-05 00:00:00'
+- id: 4300020 # fixture: ArmedBearerKitMembership
+  source: invitation
+  user_id: 4300020
+  workspace_id: 900830
+  role: member
+  second_factor_reminded_at: '2026-03-07 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+  updated_at: '2026-01-02 00:00:00'
+- id: 4300006 # fixture: AlderOwnerMembership
+  source: creator
+  user_id: 4300006
+  workspace_id: 4300001
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650000
+  source: 'creator'
+  user_id: 4650000
+  workspace_id: 4650000
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4650001
+  source: 'creator'
+  user_id: 4650000
+  workspace_id: 4650001
+  role: 'owner'
+  setup_dismissed_at: '2026-01-03 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4653000
+  source: 'creator'
+  user_id: 4650000
+  workspace_id: 4653000
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4654000
+  source: 'creator'
+  user_id: 4650000
+  workspace_id: 4654000
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4655000
+  source: 'creator'
+  user_id: 4650000
+  workspace_id: 4655000
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4657000
+  source: 'creator'
+  user_id: 4650000
+  workspace_id: 4657000
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4656000
+  source: 'creator'
+  user_id: 4650000
+  workspace_id: 4656000
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4658000
+  source: 'creator'
+  user_id: 4650000
+  workspace_id: 4658000
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Forkless: Fern dismissed its Setup checklist, and Finn did not.
+- id: 4650002
+  source: 'creator'
+  user_id: 4650001
+  workspace_id: 4650001
+  role: 'member'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4659000
+  source: 'creator'
+  user_id: 4650000
+  workspace_id: 4659000
+  role: 'owner'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600000 # fixture: TidewaterOwnerMembership
+  source: creator
+  user_id: 4600000
+  workspace_id: 4600000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600001 # fixture: TidewaterAdminMembership
+  source: invitation
+  user_id: 4600001
+  workspace_id: 4600000
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600002 # fixture: TidewaterMemberMembership
+  source: invitation
+  user_id: 4600002
+  workspace_id: 4600000
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600100 # fixture: BinderyOwnerMembership
+  source: creator
+  user_id: 4600100
+  workspace_id: 4600100
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600200 # fixture: LetterboxOwnerMembership
+  source: creator
+  user_id: 4600200
+  workspace_id: 4600200
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600201 # fixture: LetterboxAdminMembership
+  source: invitation
+  user_id: 4600201
+  workspace_id: 4600200
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600202 # fixture: LetterboxMemberMembership
+  source: invitation
+  user_id: 4600202
+  workspace_id: 4600200
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600800 # fixture: LedgerlineOwnerMembership
+  source: creator
+  user_id: 4600800
+  workspace_id: 4600800
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600801 # fixture: LedgerlineAdminMembership
+  source: invitation
+  user_id: 4600801
+  workspace_id: 4600800
+  role: admin
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600802 # fixture: LedgerlineMemberMembership
+  source: invitation
+  user_id: 4600802
+  workspace_id: 4600800
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600820 # fixture: MuffledOwnerMembership
+  source: creator
+  user_id: 4600820
+  workspace_id: 4600820
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600830 # fixture: StirredOwnerMembership
+  source: creator
+  user_id: 4600830
+  workspace_id: 4600830
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600860 # fixture: DoorbellOwnerMembership
+  source: creator
+  user_id: 4600860
+  workspace_id: 4600860
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

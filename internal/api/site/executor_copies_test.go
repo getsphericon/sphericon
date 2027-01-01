@@ -12,7 +12,6 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	"github.com/getsphericon/integrations/integrationstest"
-	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -91,18 +90,16 @@ func (c *executorCopies) client() providerexec.Executor {
 	return integrationexecutor.NewRemote(conn)
 }
 
-// Copies of a remote executor restarted one after the other may leave a moment with no copy to take
-// a send. Such a send waits, and none becomes Unconfirmed or goes out twice (ADR 0351).
-func TestSendsWaitOutCopiesRestartedOneAfterTheOther(t *testing.T) {
-	apps := newVersionedApps(t, false)
-	adapter := integrationstest.NewVersionedMail(1)
-	copies := &executorCopies{t: t, registry: integrationexecutor.NewRegistry(), listeners: map[string]*bufconn.Listener{}, servers: map[string]*grpc.Server{}}
+// stoppedCopies is Bindery behind two copies of the executor, both stopped. later moves the clock of the
+// breakers, whose pauses a test passes at once.
+func stoppedCopies(t *testing.T) (copies *executorCopies, env *testhelper.TestEnv, adapter *integrationstest.VersionedMail, later *atomic.Int64) {
+	t.Helper()
+	adapter, later = integrationstest.NewVersionedMail(1), &atomic.Int64{}
+	copies = &executorCopies{t: t, registry: integrationexecutor.NewRegistry(), listeners: map[string]*bufconn.Listener{}, servers: map[string]*grpc.Server{}}
 	require.NoError(t, copies.registry.Register(adapter.Provider()))
 	for _, name := range copyNames {
 		copies.start(name)
 	}
-	// The pauses of the breakers run on a clock the test moves past them.
-	var later atomic.Int64
 	router, err := providerexecutor.New(integrationexecutor.NewRegistry(), map[string]providerexec.Executor{"remote": copies.client()},
 		providerexecutor.Policy{
 			Routes: map[string]string{integrationstest.VersionedMailProviderID: "remote"},
@@ -111,29 +108,41 @@ func TestSendsWaitOutCopiesRestartedOneAfterTheOther(t *testing.T) {
 	require.NoError(t, err)
 	_, err = router.ListProviders(t.Context())
 	require.NoError(t, err)
-	apps.active.Router = router
-	apps.connect("Gazette account")
-	api := apps.env.ExternalScoped(t, apitokens.ScopeEmailsSend)
-	transactional := func() (*externalapi.MessageResource, error) {
-		// test writes: observe what goes out while no copy is there.
-		return api.EmailsSend(t.Context(), &externalapi.SendTransactionalEmailInput{
-			TemplateID: testhelper.EID[externalapi.EntityID](fixtures.TemplateWithVariablesID), Destination: "reader@example.com",
-			Variables: externalapi.NewOptJSONObject(externalapi.JSONObject{"name": jx.Raw(`"Ada"`)}),
-		}, externalapi.EmailsSendParams{})
+	env = testhelper.Setup(t, testhelper.Committed(), testhelper.WithProviderExecutor(router), testhelper.WorkspaceMailThroughExecutor())
+	for _, name := range copyNames {
+		copies.stop(name)
 	}
-	broadcast := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: acme(), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastScheduledID)}
+	return copies, env, adapter, later
+}
 
-	copies.stop("a")
-	copies.stop("b")
-	_, err = transactional()
-	problem := testhelper.ExternalRefusal(t, err, http.StatusServiceUnavailable, "refused as not sent, not left unconfirmed")
+// A send nobody is there to take is refused as not sent, and is not left Unconfirmed (ADR 0351).
+func TestATransactionalEmailIsRefusedWhileNoCopyIsThere(t *testing.T) {
+	_, env, adapter, _ := stoppedCopies(t)
+	client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.BinderyID, apitokens.ScopeEmailsSend))
+	form := &externalapi.SendTransactionalEmailInput{
+		TemplateID: testhelper.EID[externalapi.EntityID](fixtures.TemplateBinderyReceiptID), Destination: fixtures.ContactBinderyAdaEmail,
+	}
+
+	// test writes: the write is the operation under test
+	_, err := client.EmailsSend(t.Context(), form, externalapi.EmailsSendParams{})
+
+	problem := testhelper.ExternalRefusal(t, err, http.StatusServiceUnavailable)
 	assert.Contains(t, problem.Detail.Or(""), "nothing was sent")
-	// test writes: the send of a Broadcast through the executor is the operation under test.
-	err = apps.env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](apps.env), fixtures.BroadcastScheduledID)
-	require.ErrorIs(t, err, testhelper.ErrBroadcastWaits)
 	sent := adapter.Deliveries()
-	require.Empty(t, sent)
+	assert.Empty(t, sent)
+}
 
+// Copies of a remote executor restarted one after the other may leave a moment with no copy to take
+// a send. Such a send waits, and none becomes Unconfirmed or goes out twice (ADR 0351).
+func TestSendsWaitOutCopiesRestartedOneAfterTheOther(t *testing.T) {
+	copies, env, adapter, later := stoppedCopies(t)
+	owner := env.SiteActor(t, fixtures.BinderyOwnerEmail)
+	params := siteapi.SiteEmailBroadcastsGetParams{WorkspaceID: eid(fixtures.BinderyID), BroadcastID: eid(fixtures.BroadcastBinderyDraftID)}
+	// test writes: a sequence under test, the Broadcast waits while no copy is there and goes out through the restarted ones.
+	waits := env.SendBroadcastThrough(t, testhelper.Module[*outboundmessages.Module](env), fixtures.BroadcastBinderyDraftID)
+	require.ErrorIs(t, waits, testhelper.ErrBroadcastWaits)
+	waiting := adapter.Deliveries()
+	require.Empty(t, waiting)
 	for _, name := range copyNames {
 		copies.start(name)
 	}
@@ -148,16 +157,16 @@ func TestSendsWaitOutCopiesRestartedOneAfterTheOther(t *testing.T) {
 	}()
 	require.EventuallyWithT(t, func(collect *assert.CollectT) {
 		later.Add(int64(time.Minute))
-		delivered := apps.env.DeliverQueuedBroadcastsThrough(t, testhelper.Module[*outboundmessages.Module](apps.env))
+		delivered := env.DeliverQueuedBroadcastsThrough(t, testhelper.Module[*outboundmessages.Module](env))
 		assert.NoError(collect, delivered)
 	}, 30*time.Second, 100*time.Millisecond)
 	<-restarted
 
-	report, err := apps.owner.SiteEmailBroadcastsGet(t.Context(), broadcast)
+	report, err := owner.SiteEmailBroadcastsGet(t.Context(), params)
+
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.BroadcastSendStateSent, report.SendState)
+	assert.Equal(t, int32(0), report.Stats.UnconfirmedCount)
 	recipients := lo.Map(adapter.Deliveries(), func(d integrationstest.VersionedDelivery, _ int) string { return d.To })
-	assert.NotEmpty(t, recipients)
-	assert.ElementsMatch(t, lo.Uniq(recipients), recipients, "no recipient is sent to twice")
-	assert.Zero(t, report.Stats.UnconfirmedCount)
+	assert.ElementsMatch(t, []string{fixtures.ContactBinderyAdaEmail, fixtures.ContactBinderyBenEmail}, recipients, "each is sent to once")
 }

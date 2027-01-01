@@ -19,15 +19,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 )
 
-func deleteWorkspace(t *testing.T, c *siteapi.Client, id int64) *siteapi.SiteDeletedWorkspaceResource {
-	t.Helper()
-	// test writes: the Workspace delete is the operation under test: every caller asserts its result, its audit entry or what it leaves of the other Workspaces
-	res, err := c.SiteWorkspacesDelete(t.Context(),
-		siteapi.SiteWorkspacesDeleteParams{WorkspaceID: eid(id)})
-	require.NoError(t, err)
-	return res
-}
-
 // deletedWorkspacesIn are the ids of the Organization's Workspaces that are deleted.
 func deletedWorkspacesIn(t *testing.T, env *testhelper.TestEnv, organizationID int64) []int64 {
 	t.Helper()

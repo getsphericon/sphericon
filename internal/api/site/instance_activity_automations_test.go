@@ -2,17 +2,16 @@ package site_test
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
-	"strconv"
 	"testing"
-	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/hook"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -21,113 +20,81 @@ import (
 
 func TestInstanceActivityRecordsAutomationCreatedWithAnUnpublishedDraft(t *testing.T) {
 	env := testhelper.Setup(t)
-	author := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-	const action = "instance_activity.automation_created"
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAutomationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	input := &siteapi.CreateAutomationInput{Name: "First draft", Trigger: testhelper.SiteTrigger("order.placed")}
-	params := siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	failDraft := true
-	env.DB.Use(hook.If(hook.FixedError(errors.New("failed to write the initial draft")), func(_ context.Context, m ent.Mutation) bool {
-		return failDraft && m.Type() == ent.TypeAutomationVersion && m.Op().Is(ent.OpCreate)
-	}))
-	_, err := author.SiteAutomationsCreate(t.Context(), input, params)
-	testhelper.SiteRefusal(t, err, http.StatusInternalServerError)
-	afterRollback := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, action)
-	assert.Empty(t, afterRollback)
+	draft, err := john.SiteAutomationsCreate(t.Context(), fakeNewAutomationForm(gofakeit.New(1)), params)
 
-	failDraft = false
-	draft, err := author.SiteAutomationsCreate(t.Context(), input, params)
 	require.NoError(t, err)
-	require.True(t, draft.Live.IsNull())
-
-	record := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, action)
-	requireInternalContact(t, reader, fixtures.ActivityDestinationID, &record)
-	assert.True(t, record.Email.IsNull())
-	assert.Equal(t, draft.CreatedAt, record.OccurredAt)
-	assert.Equal(t, strconv.Quote(strconv.FormatInt(testhelper.Key(draft.ID), 10)), string(record.Properties.Value["automationId"]))
-	source := activitySourceWorkspace(t, &record)
-	assert.Equal(t, strconv.FormatInt(fixtures.AcmeID, 10), source)
-
-	selection := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"instanceActivity","action":"instance_activity.automation_created"},"operator":"atLeast","times":1}]}`)
-	count, err := reader.SiteSegmentsPreview(t.Context(), &siteapi.SitePreviewSegmentInput{
-		Condition: siteapi.NewOptSegmentConditionInput(selection),
-	}, siteapi.SiteSegmentsPreviewParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ActivityDestinationID)})
+	assert.True(t, draft.Live.IsNull())
+	stored, err := env.Unscoped.Automation.Get(t.Context(), testhelper.Key(draft.ID))
 	require.NoError(t, err)
-	assert.Equal(t, int32(1), count.Count)
-
-	inSource := env.ActivityEvents(t, author, fixtures.AcmeID, action)
-	assert.Empty(t, inSource)
+	recorded := recordedActivity(t, env)
+	assert.Equal(t, []activityFact{{
+		Action: "instance_activity.automation_created", UserID: fixtures.OwnerJohnID, At: stored.CreatedAt.UTC(),
+		Properties: map[string]any{"sourceWorkspaceId": string(eid(fixtures.AcmeID)), "automationId": string(draft.ID)},
+	}}, recorded)
 }
 
+// An Automation whose draft fails to be written is not created, and no fact says it was.
+func TestInstanceActivityRecordsNoAutomationWhoseCreationFailed(t *testing.T) {
+	env := testhelper.Setup(t)
+	env.DB.Use(hook.If(hook.FixedError(errors.New("failed to write the initial draft")), func(_ context.Context, m ent.Mutation) bool {
+		return m.Type() == ent.TypeAutomationVersion && m.Op().Is(ent.OpCreate)
+	}))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAutomationsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+
+	form := fakeNewAutomationForm(gofakeit.New(1))
+
+	_, err := john.SiteAutomationsCreate(t.Context(), form, params)
+
+	testhelper.SiteRefusal(t, err, http.StatusInternalServerError)
+	created, err := env.Unscoped.Automation.Query().
+		Where(automation.WorkspaceID(fixtures.AcmeID), automation.Name(string(form.Name))).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, created)
+	recorded := recordedActivity(t, env)
+	assert.Empty(t, recorded)
+}
+
+// Each publish that changes what runs is a fact, and says whether the Automation ran before it.
 func TestInstanceActivityRecordsEachSuccessfulAutomationPublish(t *testing.T) {
-	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	author := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-	const action = "instance_activity.automation_published"
+	for name, tc := range map[string]struct {
+		automationID int64
+		wasActive    bool
+	}{
+		"of its first version":                 {fixtures.AutomationWinBackID, false},
+		"of a deactivated one, unchanged":      {fixtures.AutomationNotifySlackID, false},
+		"of the next version of one that runs": {fixtures.AutomationWelcomeSeriesID, true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env, clock := activityEnv(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteAutomationsPublishParams{WorkspaceID: eid(fixtures.AcmeID), AutomationID: eid(tc.automationID)}
 
-	draft, err := author.SiteAutomationsCreate(t.Context(), &siteapi.CreateAutomationInput{
-		Name: "Order workflow", Trigger: testhelper.SiteTrigger("order.placed"),
-	}, siteapi.SiteAutomationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	publish := func(revision siteapi.Revision) *siteapi.SiteAutomationResource {
-		t.Helper()
-		res, err := author.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: revision},
-			siteapi.SiteAutomationsPublishParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: draft.ID})
-		require.NoError(t, err)
-		return res
+			published, err := john.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: 1}, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.AutomationActivityStateActive, published.ActivityState)
+			recorded := recordedActivity(t, env)
+			assert.Equal(t, []activityFact{{
+				Action: "instance_activity.automation_published", UserID: fixtures.OwnerJohnID, At: clock.Now(),
+				Properties: map[string]any{"sourceWorkspaceId": string(eid(fixtures.AcmeID)), "automationId": string(eid(tc.automationID)), "wasActive": tc.wasActive},
+			}}, recorded)
+		})
 	}
+}
 
-	firstAt := clock.Now()
-	first := publish(draft.Revision)
-	require.Equal(t, draft.Draft.Value, first.Live.Value)
-	off, err := author.SiteAutomationsDeactivate(t.Context(), siteapi.SiteAutomationsDeactivateParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: draft.ID,
-	})
+func TestInstanceActivityRecordsNoPublishThatChangesNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAutomationsPublishParams{WorkspaceID: eid(fixtures.AcmeID), AutomationID: eid(fixtures.AutomationCourseCompletionID)}
+
+	unchanged, err := john.SiteAutomationsPublish(t.Context(), &siteapi.RevisionInput{Revision: 1}, params)
+
 	require.NoError(t, err)
-	clock.Advance(time.Minute)
-	resumedAt := clock.Now()
-	resumed := publish(off.Revision)
-	assert.Equal(t, siteapi.AutomationActivityStateActive, resumed.ActivityState)
-	assert.Equal(t, first.Live.Value, resumed.Live.Value)
-
-	clock.Advance(time.Minute)
-	unchanged := publish(resumed.Revision)
-	assert.Equal(t, resumed.Revision, unchanged.Revision)
-
-	edited, err := author.SiteAutomationsUpdate(t.Context(), &siteapi.SiteUpdateAutomationInput{
-		Trigger: siteapi.NewOptAutomationTriggerInput(testhelper.SiteTrigger("order.completed")),
-	}, siteapi.SiteAutomationsUpdateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), AutomationID: draft.ID})
-	require.NoError(t, err)
-	clock.Advance(time.Minute)
-	newestAt := clock.Now()
-	newest := publish(edited.Revision)
-	assert.Equal(t, edited.Draft.Value, newest.Live.Value)
-
-	type occurrence struct {
-		at        time.Time
-		wasActive bool
-	}
-	records := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, action)
-	occurrences := make([]occurrence, 0, len(records))
-	automationID := strconv.Quote(strconv.FormatInt(testhelper.Key(draft.ID), 10))
-	workspaceID := strconv.FormatInt(fixtures.AcmeID, 10)
-	for _, record := range records {
-		var wasActive *bool
-		err := json.Unmarshal(record.Properties.Value["wasActive"], &wasActive)
-		require.NoError(t, err)
-		require.NotNil(t, wasActive)
-		source := activitySourceWorkspace(t, &record)
-		assert.Equal(t, workspaceID, source)
-		assert.Equal(t, automationID, string(record.Properties.Value["automationId"]))
-		assert.Empty(t, record.SubjectID)
-		at := time.Time(record.OccurredAt).UTC()
-		occurrences = append(occurrences, occurrence{at, *wasActive})
-	}
-	assert.ElementsMatch(t, []occurrence{
-		{firstAt, false},
-		{resumedAt, false},
-		{newestAt, true},
-	}, occurrences)
+	assert.Equal(t, siteapi.Revision(1), unchanged.Revision)
+	recorded := recordedActivity(t, env)
+	assert.Empty(t, recorded)
 }

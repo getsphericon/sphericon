@@ -3,7 +3,6 @@ package site_test
 import (
 	"context"
 	"encoding/json"
-	"maps"
 	"net/http"
 	"net/url"
 	"slices"
@@ -696,28 +695,12 @@ func TestSiteConnectionsDeleteAuthorizationOfAPlatformThatCannotRevoke(t *testin
 	assert.Empty(t, row.AuthorizationEncrypted)
 }
 
-// adDriver is Acme with a new Connection to the Ad platform, for the tests of other files that connect one.
+// adDriver is Acme with a new Connection to the Ad platform, for the walk over the audited changes.
 type adDriver struct {
-	t        *testing.T
-	env      *testhelper.TestEnv
-	clock    *testhelper.Clock
-	platform *processingPlatform
-	owner    *siteapi.Client
-	acme     siteapi.EntityID
-}
-
-func newAdDriver(t *testing.T) *adDriver {
-	t.Helper()
-	d := &adDriver{
-		t: t, clock: testhelper.NewClock(time.Now()),
-		platform: &processingPlatform{AdPlatform: &integrationstest.AdPlatform{}},
-		acme:     testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
-	}
-	d.env = testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(d.clock.Now),
-		testhelper.WithEmbeddedProvider(d.platform.Provider()),
-		testhelper.WithConfig(func(cfg *config.Config) { cfg.ProviderOAuthApps = adPlatformApps() }))
-	d.owner = d.env.SiteActor(t, fixtures.OwnerJohnEmail)
-	return d
+	t     *testing.T
+	env   *testhelper.TestEnv
+	owner *siteapi.Client
+	acme  siteapi.EntityID
 }
 
 // connect authorizes a new Connection of Acme at the platform.
@@ -779,64 +762,4 @@ func walkAdAudience(t *testing.T, env *testhelper.TestEnv, owner *siteapi.Client
 	require.NoError(t, err)
 	// test writes: the audit test walks every audited operation
 	require.NoError(t, owner.SiteAdAudiencesLeave(t.Context(), siteapi.SiteAdAudiencesLeaveParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: again.ID}))
-}
-
-func (d *adDriver) list(segment int64) *siteapi.SiteAdAudienceList {
-	d.t.Helper()
-	listing, err := d.owner.SiteAdAudiencesList(d.t.Context(), siteapi.SiteAdAudiencesListParams{WorkspaceID: d.acme, SegmentID: testhelper.EID[siteapi.EntityID](segment)})
-	require.NoError(d.t, err)
-	return listing
-}
-
-func (d *adDriver) only(segment int64) siteapi.SiteAdAudienceResource {
-	d.t.Helper()
-	items := d.list(segment).Items
-	require.NotEmpty(d.t, items)
-	require.Empty(d.t, items[1:])
-	return items[0]
-}
-
-// work runs the calls queued.
-func (d *adDriver) work() { d.env.PerformEnqueuedJobs(d.t, adaudiences.SyncArgs{}) }
-
-// syncDue lets after pass, and makes the call then due for the one audience of the Segment.
-func (d *adDriver) syncDue(segmentID int64, after time.Duration) {
-	d.t.Helper()
-	d.clock.Advance(after)
-	id, err := d.env.Unscoped.AdAudience.Query().Where(adaudience.WorkspaceID(fixtures.AcmeID), adaudience.SegmentID(segmentID)).OnlyID(d.t.Context())
-	require.NoError(d.t, err)
-	d.env.EnqueueJob(d.t, adaudiences.SyncArgs{WorkspaceID: fixtures.AcmeID, AdAudienceID: id})
-	d.work()
-}
-
-// standing are the platform's ids of the lists that stand there.
-func (d *adDriver) standing() []string { return slices.Sorted(maps.Keys(d.platform.Audiences())) }
-
-// emails are those of the people of the platform's one audience.
-func (d *adDriver) emails() []string {
-	d.t.Helper()
-	var emails []string
-	for _, id := range d.standing() {
-		for _, member := range d.platform.Audiences()[id].Members {
-			emails = append(emails, member.GetEmail())
-		}
-	}
-	return emails
-}
-
-func (d *adDriver) turnOff(id siteapi.EntityID) {
-	d.t.Helper()
-	workspace, segmentID, audienceID := key(d, int64(fixtures.SegmentActiveID), id)
-	// test writes: turning off is the operation under test
-	require.NoError(d.t, d.owner.SiteAdAudiencesTurnOff(d.t.Context(),
-		siteapi.SiteAdAudiencesTurnOffParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: audienceID}))
-}
-
-func (d *adDriver) syncNow(id siteapi.EntityID) {
-	d.t.Helper()
-	workspace, segmentID, audienceID := key(d, int64(fixtures.SegmentActiveID), id)
-	// test writes: syncing now is the operation under test
-	_, err := d.owner.SiteAdAudiencesSync(d.t.Context(),
-		siteapi.SiteAdAudiencesSyncParams{WorkspaceID: workspace, SegmentID: segmentID, AdAudienceID: audienceID})
-	require.NoError(d.t, err)
 }

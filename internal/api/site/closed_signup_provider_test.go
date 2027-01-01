@@ -2,128 +2,166 @@ package site_test
 
 import (
 	"net/http"
+	"net/url"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/pendingsignup"
+	entuser "github.com/getsphericon/sphericon/ent/user"
+	siteapi "github.com/getsphericon/sphericon/gen/site"
+	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
 
 // A closed sign-up still admits a Sign-in provider's address on a verified Join domain whose
-// Workspace has Domain join on, and refuses every other new address (ADR 0237).
+// Workspace has Domain join on, and refuses every other new address (ADR 0237). Globex has it on and holds
+// handed-over.test verified; Acme holds acme.com verified with Domain join off.
 
-func closedGitHubEnv(t *testing.T) (*testhelper.TestEnv, *testhelper.FakeSignin) {
+// closedPendingForm is the screen's answer for the pending sign-up with the required items accepted. Its signed
+// reference is minted here, as the callback that held it does.
+func closedPendingForm(t *testing.T, env *testhelper.TestEnv, pendingID int64) *siteapi.SiteSigninPendingSubmitInput {
 	t.Helper()
-	env, fake := githubEnv(t, testhelper.WithMode(config.ModeSelfHosted))
-	return env, fake
+	pending, err := env.DB.PendingSignup.Get(t.Context(), pendingID)
+	require.NoError(t, err)
+	reference, err := testhelper.Module[*users.Links](env).PendingSignupReference(pending)
+	require.NoError(t, err)
+	return &siteapi.SiteSigninPendingSubmitInput{Token: reference, SignupItems: testhelper.RequiredSignupAnswers()}
 }
 
-func TestAClosedInstanceAdmitsAProviderAddressOnAJoinDomainIntoThatWorkspace(t *testing.T) {
-	env, fake := closedGitHubEnv(t)
-	enableAcmeJoin(t, env)
-
-	signInWithGitHubByMail(t, env, fake, env.NewRedirectBrowser(t), colleague)
-
-	requireDomainJoined(t, env, colleague.Email)
+// closedMembershipsOf are the Workspaces the User of an address is in, with the Role there.
+func closedMembershipsOf(t *testing.T, env *testhelper.TestEnv, email string) map[int64]memberrole.Role {
+	t.Helper()
+	held, err := env.Unscoped.Membership.Query().Where(membership.HasUserWith(entuser.Email(emailaddress.Address(email)))).All(t.Context())
+	require.NoError(t, err)
+	return lo.SliceToMap(held, func(m *ent.Membership) (int64, memberrole.Role) { return m.WorkspaceID, m.Role })
 }
 
-func TestAClosedInstanceRefusesAProviderAddressOutsideEveryJoinDomain(t *testing.T) {
+// The callback holds the person for the Sign-up items instead of refusing them.
+func TestAClosedInstanceAdmitsAProviderAddressOnAJoinDomain(t *testing.T) {
 	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted))
+	nora := testhelper.SigninIdentity{Subject: "google-subject-of-nora", Email: "nora@handed-over.test", EmailVerified: true, HostedDomain: "handed-over.test", Name: "Nora"}
+	params := peopleProviderReturn(t, env, fake, nora)
 
-	resp := signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
+	held, err := env.SiteAnonymous(t).SiteAuthSignInProviderCallback(t.Context(), params)
 
-	reason := refusalCode(t, resp, "/sign-in")
-	assert.Equal(t, signinreason.SignupClosed, reason)
-	exists := userExists(t, env, newcomer.Email)
-	assert.False(t, exists)
+	require.NoError(t, err)
+	landing := signinLandingOf(t, held.Location)
+	assert.Equal(t, signinPendingPage, landing.Path)
+	pending, err := signinLinks(env).PendingSignup(t.Context(), landing.Query.Get("token"))
+	require.NoError(t, err)
+	assert.Equal(t, "google", pending.Provider)
+	assert.Equal(t, nora.Subject, pending.Subject)
+	assert.Equal(t, nora.Email, pending.Email.String())
+	made := signupUserIDs(t, env, nora.Email)
+	assert.Empty(t, made)
 }
 
-func TestAClosedInstanceRefusesAJoinDomainAddressWhileDomainJoinIsOff(t *testing.T) {
-	env, fake := closedGitHubEnv(t)
+func TestAClosedInstanceRefusesAProviderAddress(t *testing.T) {
+	for name, who := range map[string]testhelper.SigninIdentity{
+		"outside every Join domain":             {Subject: "google-subject-of-nora", Email: "nora@gmail.com", EmailVerified: true, Name: "Nora"},
+		"on a Join domain with the join off":    {Subject: "google-subject-of-nora", Email: "nora@acme.com", EmailVerified: true, HostedDomain: "acme.com", Name: "Nora"},
+		"on a Join domain that is not verified": {Subject: "google-subject-of-nora", Email: "nora@globex.test", EmailVerified: true, HostedDomain: "globex.test", Name: "Nora"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted))
+			params := peopleProviderReturn(t, env, fake, who)
 
-	resp := signInWithGitHub(t, fake, env.NewRedirectBrowser(t), colleague)
+			refused, err := env.SiteAnonymous(t).SiteAuthSignInProviderCallback(t.Context(), params)
 
-	reason := refusalCode(t, resp, "/sign-in")
-	assert.Equal(t, signinreason.SignupClosed, reason)
-	exists := userExists(t, env, colleague.Email)
-	assert.False(t, exists)
+			require.NoError(t, err)
+			assert.Equal(t, pagelinks.SignIn().With(url.Values{"error": {string(signinreason.SignupClosed)}}).String(), refused.Location)
+			made := userExists(t, env, who.Email)
+			assert.False(t, made)
+			held, err := env.DB.PendingSignup.Query().Where(pendingsignup.Email(emailaddress.Address(who.Email))).Exist(t.Context())
+			require.NoError(t, err)
+			assert.False(t, held)
+		})
+	}
 }
 
-func TestAnOpenInstanceStillCreatesAProviderUserOutsideEveryJoinDomain(t *testing.T) {
+func TestAnOpenInstanceAdmitsAProviderAddressOutsideEveryJoinDomain(t *testing.T) {
 	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
+	nora := testhelper.SigninIdentity{Subject: "google-subject-of-nora", Email: "nora@gmail.com", EmailVerified: true, Name: "Nora"}
+	params := peopleProviderReturn(t, env, fake, nora)
 
-	resp := signInWith(t, fake, env.NewRedirectBrowser(t), newcomer, "")
+	held, err := env.SiteAnonymous(t).SiteAuthSignInProviderCallback(t.Context(), params)
 
-	assert.Equal(t, "/", resp.Header.Get("Location"))
-	exists := userExists(t, env, newcomer.Email)
-	assert.True(t, exists)
+	require.NoError(t, err)
+	landing := signinLandingOf(t, held.Location)
+	assert.Equal(t, signinPendingPage, landing.Path)
+	pending, err := signinLinks(env).PendingSignup(t.Context(), landing.Query.Get("token"))
+	require.NoError(t, err)
+	assert.Equal(t, "google", pending.Provider)
+	assert.Equal(t, nora.Subject, pending.Subject)
+	assert.Equal(t, nora.Email, pending.Email.String())
+	made := signupUserIDs(t, env, nora.Email)
+	assert.Empty(t, made)
 }
 
-func TestAClosedInstanceStillSignsInAndLinksExistingUsers(t *testing.T) {
+// Mary's Linked identity signs her in: only a new person meets the closed sign-up.
+func TestAClosedInstanceStillSignsInExistingUsers(t *testing.T) {
 	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted))
-	b := env.NewRedirectBrowser(t)
+	params := peopleProviderReturn(t, env, fake, mary)
 
-	resp := signInWith(t, fake, b, samIdentity, "")
+	landed, err := env.SiteAnonymous(t).SiteAuthSignInProviderCallback(t.Context(), params)
 
-	require.Equal(t, http.StatusFound, resp.StatusCode)
-	assert.Contains(t, resp.Header.Get("Location"), "/sign-in/second-factor", "the Linked identity of an existing User signs in")
+	require.NoError(t, err)
+	assert.Equal(t, "/", landed.Location)
+	assert.True(t, landed.SetCookie.Set)
 }
 
-func TestAPendingSignUpCompletedAfterTheSwitchClosedIsRefusedUnlessAJoinDomainAdmitsIt(t *testing.T) {
-	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
-	b := env.NewRedirectBrowser(t)
-	token := pendingToken(t, signInHolding(t, fake, b, newcomer, ""))
-	setSignUpSwitch(t, env, false)
+// The pending sign-up began while sign-up was open; the Instance is closed when its answers come.
+func TestSiteAuthPendingSignUpAcceptIsRefusedOnceTheSignUpClosed(t *testing.T) {
+	env := selfHosted(t)
+	form := closedPendingForm(t, env, fixtures.PendingSignupOpenID)
 
-	resp := submitPending(t, b, token, termsTicked, newsUnticked)
+	_, err := env.SiteAnonymous(t).SiteAuthPendingSignUpAccept(t.Context(), form)
 
-	require.Equal(t, http.StatusForbidden, resp.StatusCode, resp.Body)
-	exists := userExists(t, env, newcomer.Email)
-	assert.False(t, exists)
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	made := userExists(t, env, fixtures.PendingSignupOpenEmail)
+	assert.False(t, made)
+	kept, err := env.DB.PendingSignup.Query().Where(pendingsignup.ID(fixtures.PendingSignupOpenID)).Exist(t.Context())
+	require.NoError(t, err)
+	assert.True(t, kept)
 }
 
-func TestAPendingSignUpOfAJoinDomainAddressCompletesOnAClosedInstance(t *testing.T) {
-	env, fake := githubEnv(t, testhelper.WithMode(config.ModeSelfHosted), testhelper.WithSignUpOpen())
-	enableAcmeJoin(t, env)
-	b := env.NewRedirectBrowser(t)
-	held := signInGitHubHolding(t, fake, b, colleague)
-	require.Equal(t, confirmationPage, held.Header.Get("Location"))
-	token := pendingToken(t, confirmationLanding(t, postConfirmation(t, b, mailedToken(t, env))))
-	setSignUpSwitch(t, env, false)
+// A Join domain and an Invitation each admit a person whatever the switch, into the Workspace they name.
+func TestSiteAuthPendingSignUpAcceptOnAClosedInstance(t *testing.T) {
+	for name, tc := range map[string]struct {
+		pendingID int64
+		email     string
+		joined    map[int64]memberrole.Role
+	}{
+		"of an address on a Join domain": {fixtures.PendingSignupHandedOverID, fixtures.PendingSignupHandedOverEmail, map[int64]memberrole.Role{fixtures.GlobexID: memberrole.Member}},
+		"begun from an Invitation":       {fixtures.PendingSignupLarchIrisID, fixtures.PendingSignupLarchIrisEmail, map[int64]memberrole.Role{fixtures.LarchID: memberrole.Admin}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := selfHosted(t)
+			form := closedPendingForm(t, env, tc.pendingID)
 
-	resp := submitPending(t, b, token, termsTicked, newsUnticked)
+			accepted, err := env.SiteAnonymous(t).SiteAuthPendingSignUpAccept(t.Context(), form)
 
-	require.Equal(t, http.StatusNoContent, resp.StatusCode, resp.Body)
-	requireDomainJoined(t, env, colleague.Email)
-}
-
-func TestAClosedInstanceRefusesAProviderAddressOnAJoinDomainThatIsNotVerified(t *testing.T) {
-	env, fake := closedGitHubEnv(t)
-	enableAcmeJoin(t, env)
-	euColleague := testhelper.SigninIdentity{Subject: "771205", Login: "eu", Email: "eu@" + fixtures.JoinDomainPendingDomain, EmailVerified: true, Name: "Eu Colleague"}
-
-	resp := signInWithGitHub(t, fake, env.NewRedirectBrowser(t), euColleague)
-
-	reason := refusalCode(t, resp, "/sign-in")
-	assert.Equal(t, signinreason.SignupClosed, reason)
-	exists := userExists(t, env, euColleague.Email)
-	assert.False(t, exists)
-}
-
-func TestAClosedInstanceCreatesTheUserOfAProviderSigninThatAcceptsAnInvitation(t *testing.T) {
-	env, fake := signinEnv(t, testhelper.WithMode(config.ModeSelfHosted))
-	token := inviteAdminToAcme(t, env, newcomer.Email)
-	b := env.NewRedirectBrowser(t)
-
-	resp := signInToAccept(t, fake, b, newcomer, token)
-
-	assert.Equal(t, "/", resp.Header.Get("Location"))
-	status := meStatus(t, b)
-	assert.Equal(t, http.StatusOK, status)
-	role := acmeRoleOf(t, env, newcomer.Email)
-	assert.Equal(t, "admin", role)
+			require.NoError(t, err)
+			cookie, err := http.ParseSetCookie(accepted.SetCookie)
+			require.NoError(t, err)
+			holder, _, stands := testhelper.Module[*apiauth.Sessions](env).Holder(cookie.Value)
+			assert.True(t, stands)
+			made := signupUserIDs(t, env, tc.email)
+			assert.Equal(t, []int64{holder}, made)
+			joined := closedMembershipsOf(t, env, tc.email)
+			assert.Equal(t, tc.joined, joined)
+		})
+	}
 }

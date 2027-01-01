@@ -22,11 +22,6 @@ import (
 
 const attributionWindow = 5 * 24 * time.Hour
 
-// shopOrder is an order Event's properties in a currency, with its total as the shop sends it.
-func shopOrder(id, total, currency string) map[string]string {
-	return map[string]string{"order_id": `"` + id + `"`, "total": total, "currency": `"` + currency + `"`}
-}
-
 // Pennant's Broadcasts, each of four texts and an Order of 20.00 that followed Bea's: refunded by 5.00, where Ada's Order in
 // EUR counts in no sum; with Cyd's text sent untracked, which counts on neither side; and sent with link tracking off, where
 // nothing is tracked, so there is no value though the Workspace has a Reporting currency. PennantBare has no Order, so no

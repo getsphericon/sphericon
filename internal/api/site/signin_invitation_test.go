@@ -3,15 +3,12 @@ package site_test
 import (
 	"net/http"
 	"net/url"
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/membership"
 	entuser "github.com/getsphericon/sphericon/ent/user"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signinprovider"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -20,18 +17,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signinreason"
 )
-
-// inviteAdminToAcme invites email to Acme as an Admin and returns the raw link token.
-func inviteAdminToAcme(t *testing.T, env *testhelper.TestEnv, email string) string {
-	t.Helper()
-	// test writes: the invitation is the operation under test: every caller asserts that an address of any case or form accepts it
-	res, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteInvitationsCreate(t.Context(),
-		&siteapi.SiteCreateInvitationInput{Emails: []siteapi.SiteInvitationAddress{siteapi.SiteInvitationAddress(email)}, Role: siteapi.SiteInvitableRoleAdmin},
-		siteapi.SiteInvitationsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	created := res.Invitations[0]
-	return created.InviteURL[strings.LastIndex(created.InviteURL, "/")+1:]
-}
 
 // signInToAcceptHolding is the round trip of a person who follows an Invitation link and chooses the
 // provider (`start` carries the link's token), answered by the callback itself: for a new person of
@@ -47,16 +32,6 @@ func signInToAcceptHolding(t *testing.T, fake *testhelper.FakeSignin, b *testhel
 func signInToAccept(t *testing.T, fake *testhelper.FakeSignin, b *testhelper.RedirectBrowser, who testhelper.SigninIdentity, token string) testhelper.Reply {
 	t.Helper()
 	return b.AnswerPending(t, signInToAcceptHolding(t, fake, b, who, token))
-}
-
-// acmeRoleOf is the role email holds in Acme; the test fails when the User or the Membership is missing.
-func acmeRoleOf(t *testing.T, env *testhelper.TestEnv, email string) string {
-	t.Helper()
-	u, err := env.DB.User.Query().Where(entuser.Email(emailaddress.Address(email))).Only(t.Context())
-	require.NoError(t, err)
-	m, err := env.Unscoped.Membership.Query().Where(membership.UserID(u.ID), membership.WorkspaceID(fixtures.AcmeID)).Only(t.Context())
-	require.NoError(t, err)
-	return string(m.Role)
 }
 
 // signinFromInvitation is a flow begun on the page of the Invitation with token.

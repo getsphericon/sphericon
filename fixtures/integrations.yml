@@ -5148,3 +5148,107 @@
   workspace_id: 4400700
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Bouncegate.
+- id: 4655000 # fixture: IntegrationBouncegateSes
+  revision: 1
+  ingest_key: omik_test_integrationbouncegateses
+  name: Bouncegate SES
+  channel: email
+  connection_id: 4655000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"ses\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.bouncegate.test\"},\"address\":\"hello@mail.bouncegate.test\"}" }}'
+  inbound_adapter: sns
+  inbound_settings_encrypted: '{{ encrypt "{}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4655000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Greenlight.
+- id: 4657000 # fixture: IntegrationGreenlightEmail
+  revision: 1
+  ingest_key: omik_test_integrationgreenlightemail
+  name: Greenlight SMTP
+  channel: email
+  connection_id: 4657000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.greenlight.test\",\"fromName\":\"Greenlight\"},\"address\":\"hello@mail.greenlight.test\",\"fromName\":\"Greenlight\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4657000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Kickoff.
+- id: 4658000 # fixture: IntegrationKickoffEmail
+  revision: 1
+  ingest_key: omik_test_integrationkickoffemail
+  name: Kickoff SMTP
+  channel: email
+  connection_id: 4658000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.kickoff.test\",\"fromName\":\"Kickoff\"},\"address\":\"hello@mail.kickoff.test\",\"fromName\":\"Kickoff\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4658000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4658001 # fixture: IntegrationKickoffPostmark
+  revision: 1
+  ingest_key: omik_test_integrationkickoffpostmark
+  name: Postmark relay
+  channel: email
+  connection_id: 4658001
+  config_encrypted: '{{ encrypt "{\"providerId\":\"postmark\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.kickoff.test\"},\"address\":\"hello@mail.kickoff.test\"}" }}'
+  inbound_adapter: postmark
+  inbound_settings_encrypted: '{{ encrypt "{\"values\":{\"user\":\"postmark-user\"},\"secrets\":{\"password\":{\"current\":\"postmark-test-token-0123456789\"}}}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 4658000
+  created_at: '{{daysAgo 20}}'
+  updated_at: '{{daysAgo 20}}'
+- id: 4658002 # fixture: IntegrationKickoffSms
+  revision: 1
+  ingest_key: omik_test_integrationkickoffsms
+  name: Kickoff SMS
+  channel: sms
+  connection_id: 4658002
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-sms-hook\",\"channel\":\"sms\",\"values\":{\"from\":\"KICKOFF\"},\"address\":\"KICKOFF\",\"displayName\":\"Fixture SMS Hook\",\"callbackSetup\":\"none\",\"claimed\":true}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 4658000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4659000 # fixture: IntegrationFirsthailEmail
+  revision: 1
+  ingest_key: omik_test_integrationfirsthailemail
+  name: Firsthail SMTP
+  channel: email
+  connection_id: 4659000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@mail.firsthail.test\",\"fromName\":\"Firsthail\"},\"address\":\"hello@mail.firsthail.test\",\"fromName\":\"Firsthail\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4659000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Tidewater: the sender of the Dropping desk.
+- id: 4600010 # fixture: IntegrationTidewaterDesk
+  revision: 1
+  ingest_key: omik_test_integrationtidewater
+  name: Desk mail
+  channel: email
+  connection_id: 4600010
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-support-desk\",\"channel\":\"email\",\"values\":{\"mailbox\":\"news@mail.tidewater.test\",\"byline\":\"Tidewater\"},\"address\":\"news@mail.tidewater.test\",\"fromName\":\"Tidewater\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4600000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4600100 # fixture: IntegrationBindery
+  revision: 1
+  ingest_key: omik_test_integrationbindery
+  name: Bindery
+  channel: email
+  connection_id: 4600100
+  config_encrypted: '{{ encrypt "{\"providerId\":\"fixture-versioned-mail\",\"channel\":\"email\",\"values\":{\"from\":\"news@mail.bindery.test\",\"byline\":\"Bindery\",\"pool\":\"shared\"},\"address\":\"news@mail.bindery.test\",\"fromName\":\"Bindery\",\"settingsVersion\":1}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4600100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

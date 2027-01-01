@@ -92,3 +92,14 @@
   backup_state: false
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Kit's Passkey meets the Two-factor requirement of ArmedBearer. It shares Pat's key pair, which no test asserts with.
+- id: 4300020
+  user_id: 4300020
+  name: Kit's key
+  credential_id: '{{passkeyCredentialID "QzAwAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"}}'
+  public_key: '{{passkeyPublicKey "MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQguowMP4wuJ9ofK0aijK+GXVmDX4/derRRvLf8WgO1wrOhRANCAATfabl10uHErPKsk8Ao9GEtTJNeofsEXz2DLGpS58oqCc1WMieN2JR+ji0ukpyQSHewMb0/b5Bbv7rSeQeA7keK"}}'
+  sign_count: 0
+  backup_eligible: false
+  backup_state: false
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

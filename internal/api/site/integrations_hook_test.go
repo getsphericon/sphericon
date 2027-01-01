@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"context"
 	"net/http"
 	"testing"
 
@@ -370,15 +369,4 @@ func TestSiteHookRepairWhoseAnswerIsLostIsUnknown(t *testing.T) {
 			assert.Equal(t, env.AppURL+sender.hookPath, held)
 		})
 	}
-}
-
-// rotateIntegrationKey rotates an Integration's hook key and answers the Integration under its new key.
-func rotateIntegrationKey(ctx context.Context, t *testing.T, c *siteapi.Client, params siteapi.SiteIntegrationsCreateKeyRotationParams) (*siteapi.SiteIntegrationResource, error) {
-	t.Helper()
-	// test writes: the rotation is what every caller of this helper checks
-	rotation, err := c.SiteIntegrationsCreateKeyRotation(ctx, params)
-	if err != nil {
-		return nil, err
-	}
-	return &rotation.Integration, nil
 }

@@ -2,468 +2,407 @@ package site_test
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"net/http"
 	"strconv"
 	"testing"
 	"time"
 
-	"github.com/go-faster/jx"
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/hook"
 	"github.com/getsphericon/sphericon/ent/user"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	staffapi "github.com/getsphericon/sphericon/gen/staff"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/unverifieduserprune"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
-	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func activityStaff(t *testing.T, env *testhelper.TestEnv) *staffapi.Client {
-	t.Helper()
-	session := env.StaffSessionFor(t, fixtures.StaffEnrolledEmail)
-	return env.StaffWithToken(t, session.Value)
+// The Instance activity (ADR 0225, ADR 0231) is recorded by a job: a request publishes a fact, and the job writes it
+// as an Event in the Activity Workspace, on the Internal Contact of the User who did it. Avery has an Internal
+// Contact there, and in Larch and Alder, which the activity went to before.
+
+// activityFact is one Event of the Instance activity: the User of its Internal Contact, 0 for none, and the address
+// and subject id an Event of a customer's Contact would carry, which this one never has.
+type activityFact struct {
+	Action     string
+	UserID     int64
+	At         time.Time
+	Properties map[string]any
+	Address    string
 }
 
-// requireInternalContact asserts that the Event's Contact is the Internal Contact of a User, which has
-// no subject id and no email, in the Workspace, and returns its id.
-func requireInternalContact(t *testing.T, reader *siteapi.Client, workspaceID int64, recorded *siteapi.SiteEventResource) siteapi.EntityID {
+// recordedActivity is what the Activity Workspace holds once the jobs of the Instance activity ran, oldest first.
+func recordedActivity(t *testing.T, env *testhelper.TestEnv) []activityFact {
 	t.Helper()
-	assert.Empty(t, recorded.SubjectID, "the Internal Contact has no subject id")
-	id, linked := recorded.ContactID.Get()
-	require.True(t, linked)
-	projected, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), ContactID: id})
-	require.NoError(t, err)
-	assert.Empty(t, projected.SubjectID.Or(""))
-	assert.Empty(t, projected.Email)
-	return id
+	env.PerformEnqueuedJobs(t, jobs.InstanceActivityEventArgs{})
+	return storedActivity(t, env)
 }
 
-func soleActivityEvent(t *testing.T, env *testhelper.TestEnv, reader *siteapi.Client, workspaceID int64, action string) siteapi.SiteEventResource {
+// storedActivity is recordedActivity without working a job.
+func storedActivity(t *testing.T, env *testhelper.TestEnv) []activityFact {
 	t.Helper()
-	list := env.ActivityEvents(t, reader, workspaceID, action)
-	// The projection records each tested occurrence exactly once.
-	// ast-grep-ignore: no-go-quantity-assertions
-	require.Len(t, list, 1)
-	return list[0]
+	recorded, err := env.Unscoped.Event.Query().
+		Where(event.WorkspaceID(fixtures.ActivityDestinationID), event.ActionHasPrefix("instance_activity.")).
+		WithContact().Order(ent.Asc(event.FieldID)).All(t.Context())
+	require.NoError(t, err)
+	return lo.Map(recorded, func(e *ent.Event, _ int) activityFact {
+		fact := activityFact{Action: e.Action, At: e.OccurredAt.UTC(), Properties: e.Properties, Address: e.SubjectID + lo.FromPtr(e.Email).String()}
+		if e.Edges.Contact != nil {
+			fact.UserID = lo.FromPtr(e.Edges.Contact.UserID)
+			fact.Address += lo.FromPtr(e.Edges.Contact.SubjectID) + lo.FromPtr(e.Edges.Contact.Email).String()
+		}
+		return fact
+	})
 }
 
-func activitySourceWorkspace(t *testing.T, recorded *siteapi.SiteEventResource) string {
+// activityEnv is an Instance on a clock that stands at a whole second, the precision of an Event's time.
+func activityEnv(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock) {
 	t.Helper()
-	var id string
-	err := json.Unmarshal(recorded.Properties.Value["sourceWorkspaceId"], &id)
-	require.NoError(t, err)
-	return id
+	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
+	return testhelper.Setup(t, testhelper.WithClock(clock.Now)), clock
 }
 
-func TestInstanceActivityRecordsSignUpStartOnlyOnce(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-	const address = "new-subscriber@example.com"
-	const action = "instance_activity.signup_started"
-	verification := noticeHeader{address, "Verify your Sphericon email"}
-
-	signUpLink(t, env, "New Subscriber", address)
-	usr := userByEmail(t, env, address)
-	start := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, action)
-	id := requireInternalContact(t, reader, fixtures.ActivityDestinationID, &start)
-	row, err := env.Unscoped.Contact.Get(t.Context(), testhelper.Key(id))
+// internalContactsOf are the Internal Contacts of a User, in every Workspace.
+func internalContactsOf(t *testing.T, env *testhelper.TestEnv, userID int64) []int64 {
+	t.Helper()
+	ids, err := env.Unscoped.Contact.Query().Where(contact.UserID(userID)).Order(ent.Asc(contact.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
-	assert.Equal(t, usr.ID, lo.FromPtr(row.UserID), "the Internal Contact refers to its User")
-	assert.Equal(t, createdvia.Instance, row.CreatedVia)
-	assert.Nil(t, row.SubjectID)
-	assert.True(t, start.Email.IsNull())
-	assert.True(t, usr.CreatedAt.Truncate(time.Second).Equal(time.Time(start.OccurredAt)))
-	assert.Empty(t, start.Properties.Value)
+	return ids
+}
 
-	clock.Advance(time.Minute)
-	err = resend(t, env, address)
+// leftOfEvents are those of the Events that are still stored.
+func leftOfEvents(t *testing.T, env *testhelper.TestEnv, eventIDs ...int64) []int64 {
+	t.Helper()
+	ids, err := env.Unscoped.Event.Query().Where(event.IDIn(eventIDs...)).Order(ent.Asc(event.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
-	resent := noticeHeaders(env.SystemMail.Messages())
-	assert.Equal(t, []noticeHeader{verification, verification}, resent)
-	clock.Advance(time.Minute)
-	signUpLink(t, env, "New Subscriber", address)
-	notices := noticeHeaders(env.SystemMail.Messages())
-	assert.Equal(t, []noticeHeader{verification, verification, verification}, notices)
-	after := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, action)
-	assert.Equal(t, []siteapi.SiteEventResource{start}, after, "one start for the User")
+	return ids
+}
+
+func TestSiteEventsListShowsTheInstanceActivityWithoutTheUsersAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	lea := env.SiteActor(t, fixtures.LarchOwnerLeaEmail)
+	params := siteapi.SiteEventsListParams{
+		WorkspaceID: eid(fixtures.LarchID), Action: siteapi.NewOptString("instance_activity.signup_started"),
+		ContactID: siteapi.NewOptEntityID(eid(fixtures.ContactActivityAveryLarchID)),
+	}
+
+	list, err := lea.SiteEventsList(t.Context(), params)
+
+	require.NoError(t, err)
+	ids := lo.Map(list.Items, func(e siteapi.SiteEventResource, _ int) siteapi.EntityID { return e.ID })
+	require.Equal(t, []siteapi.EntityID{eid(fixtures.EventActivityAveryStartedID)}, ids)
+	started := list.Items[0]
+	assert.Empty(t, started.SubjectID)
+	assert.True(t, started.Email.IsNull())
+	assert.True(t, started.EmailSubject.IsNull())
+}
+
+func TestSiteSegmentsPreviewCountsByAnInstanceActivity(t *testing.T) {
+	env := testhelper.Setup(t)
+	lea := env.SiteActor(t, fixtures.LarchOwnerLeaEmail)
+	condition := testhelper.ConditionInput[siteapi.SegmentConditionInput](t, `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"instanceActivity","action":"instance_activity.signup_started"},"operator":"atLeast","times":1}]}`)
+	form := &siteapi.SitePreviewSegmentInput{Condition: siteapi.NewOptSegmentConditionInput(condition)}
+
+	count, err := lea.SiteSegmentsPreview(t.Context(), form, siteapi.SiteSegmentsPreviewParams{WorkspaceID: eid(fixtures.LarchID)})
+
+	require.NoError(t, err)
+	assert.Equal(t, int32(2), count.Count)
+}
+
+func TestInstanceActivityRecordsTheStartOfASignUp(t *testing.T) {
+	env := testhelper.Setup(t)
+	form := fakePeopleSignUpForm(gofakeit.New(1))
+
+	_, err := env.SiteAnonymous(t).SiteAuthSignUpsCreate(t.Context(), form)
+
+	require.NoError(t, err)
+	usr := userByEmail(t, env, string(form.Email))
+	recorded := recordedActivity(t, env)
+	assert.Equal(t, []activityFact{{Action: "instance_activity.signup_started", UserID: usr.ID, At: usr.CreatedAt.UTC()}}, recorded)
+	made, err := env.Unscoped.Contact.Query().Where(contact.UserID(usr.ID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, createdvia.Instance, made.CreatedVia)
+}
+
+// A Sign-up starts once for a User: asking for the mail again starts nothing.
+func TestInstanceActivityRecordsNoSecondStartOfASignUp(t *testing.T) {
+	for name, ask := range map[string]func(context.Context, *siteapi.Client) error{
+		"for a repeated Sign-up": func(ctx context.Context, anonymous *siteapi.Client) error {
+			form := fakePeopleSignUpForm(gofakeit.New(1))
+			form.Email = fixtures.FreshUnverifiedUserEmail
+			_, err := anonymous.SiteAuthSignUpsCreate(ctx, form)
+			return err
+		},
+		"for a resend": func(ctx context.Context, anonymous *siteapi.Client) error {
+			_, err := anonymous.SiteAuthVerificationEmailsCreate(ctx, &siteapi.SiteResendVerificationInput{Email: fixtures.FreshUnverifiedUserEmail})
+			return err
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+
+			// test writes: the request is the operation under test: it asks for the mail of a Sign-up already started
+			err := ask(t.Context(), env.SiteAnonymous(t))
+
+			require.NoError(t, err)
+			mail := env.SystemMail.Messages()
+			recipients := testhelper.MailRecipients(mail)
+			assert.Equal(t, []string{fixtures.FreshUnverifiedUserEmail}, recipients)
+			recorded := recordedActivity(t, env)
+			assert.Empty(t, recorded)
+		})
+	}
 }
 
 // The start of a Sign-up is a fact of the User's creation, not of the mail asked for after it: a
 // request for the link that never reaches the bus loses nothing.
 func TestInstanceActivityRecordsSignUpStartWithoutTheLinkRequest(t *testing.T) {
 	env := testhelper.Setup(t)
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
 
 	// test writes: CreateUnverified is the operation under test: the start of a Sign-up is a fact of the User's creation
-	_, err := testhelper.Module[*users.Module](env).CreateUnverified(t.Context(), users.NewUser{Name: "Lost Link", Email: "lost-link@example.com", PasswordHash: "hash"})
-	require.NoError(t, err)
+	usr, err := testhelper.Module[*users.Module](env).CreateUnverified(t.Context(), users.NewUser{Name: "Lost Link", Email: "lost-link@example.com", PasswordHash: "hash"})
 
-	soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, "instance_activity.signup_started")
+	require.NoError(t, err)
+	recorded := recordedActivity(t, env)
+	assert.Equal(t, []activityFact{{Action: "instance_activity.signup_started", UserID: usr.ID, At: usr.CreatedAt.UTC()}}, recorded)
 }
 
-// A member of the Activity Workspace names the client event id of a fact before it happens, as the
-// external API lets them: the fact is still recorded, since the Instance's ids are not theirs.
-func TestAClientEventIdOfTheActivityWorkspaceDoesNotPreemptAFact(t *testing.T) {
+func TestInstanceActivityRecordsTheProofOfAnAddress(t *testing.T) {
+	env, clock := activityEnv(t)
+	form := fakeJoinerVerificationForm(gofakeit.New(1), verificationLinkOf(t, env, fixtures.FreshUnverifiedUserID))
+
+	_, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), form, siteapi.SiteAuthEmailVerificationsCreateParams{})
+
+	require.NoError(t, err)
+	recorded := recordedActivity(t, env)
+	assert.Equal(t, []activityFact{{Action: "instance_activity.email_confirmed", UserID: fixtures.FreshUnverifiedUserID, At: clock.Now()}}, recorded)
+}
+
+// Another Workspace's fact joins the Internal Contact Avery has in the Activity Workspace already.
+func TestInstanceActivityRecordsTheWorkspaceAUserCreates(t *testing.T) {
 	env := testhelper.Setup(t)
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-	const address = "preempted@example.com"
-	// test writes: CreateUnverified is the operation under test: the fact is recorded whatever client event id was named before it
-	usr, err := testhelper.Module[*users.Module](env).CreateUnverified(t.Context(), users.NewUser{Name: "Preempted", Email: address, PasswordHash: "hash"})
-	require.NoError(t, err)
-	forged := []string{
-		"instance:instance_activity.signup_started:" + strconv.FormatInt(usr.ID, 10),
-		"instance_activity.signup_started:" + strconv.FormatInt(usr.ID, 10),
-	}
-	for _, id := range forged {
-		// test writes: the recorded event is the one whose client id the activity fact must not be displaced by
-		require.NoError(t, testhelper.Module[*eventrecording.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.ActivityDestinationID),
-			[]eventrecording.Input{{SubjectID: "someone", Action: "custom", ClientEventID: id}}))
-	}
+	avery := env.SiteActor(t, fixtures.ActivityAveryEmail)
+	form := fakeWorkspaceForm(gofakeit.New(1))
+	form.OrganizationName = siteapi.NewOptName("Avery Works")
 
-	soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, "instance_activity.signup_started")
+	created, err := avery.SiteWorkspacesCreate(t.Context(), form)
+
+	require.NoError(t, err)
+	stored, err := env.Unscoped.Workspace.Get(t.Context(), testhelper.Key(created.ID))
+	require.NoError(t, err)
+	recorded := recordedActivity(t, env)
+	assert.Equal(t, []activityFact{{
+		Action: "instance_activity.workspace_created", UserID: fixtures.ActivityAveryID, At: stored.CreatedAt.UTC(),
+		Properties: map[string]any{"sourceWorkspaceId": string(created.ID)},
+	}}, recorded)
+	contacts := internalContactsOf(t, env, fixtures.ActivityAveryID)
+	assert.Equal(t, []int64{fixtures.ContactActivityAveryID, fixtures.ContactActivityAveryLarchID, fixtures.ContactActivityAveryAlderID}, contacts)
 }
 
-func TestInstanceActivityRecordsEmailProofAndWorkspaceCreation(t *testing.T) {
-	clock := testhelper.NewClock(time.Now().Truncate(time.Second))
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-	const address = "new-owner@example.com"
-	const proofAction = "instance_activity.email_confirmed"
-	const workspaceAction = "instance_activity.workspace_created"
+// The Activity Workspace has an ordinary Contact whose subject id is Grace's id: the fact is not that Contact's.
+func TestInstanceActivityRecordsTheFirstWorkspaceBesideAnOrdinaryContactOfTheSameId(t *testing.T) {
+	env := testhelper.Setup(t)
+	grace := env.SiteActor(t, fixtures.UnnamedGraceEmail)
 
-	token := signUpLink(t, env, "New Owner", address)
-	start := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, "instance_activity.signup_started")
-	noProof := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, proofAction)
-	noWorkspace := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, workspaceAction)
-	assert.Empty(t, noProof)
-	assert.Empty(t, noWorkspace)
+	first, err := grace.SiteFirstOrganizationCreate(t.Context(), fakeOrganizationNameForm(gofakeit.New(1)))
 
-	clock.Advance(time.Second)
-	verify(t, env, token, formPassword)
-	first := nameOrganization(t, env.SiteActor(t, address), "New Owner's")
-	proof := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, proofAction)
-	assert.True(t, clock.Now().Equal(time.Time(proof.OccurredAt)))
-	assert.Empty(t, proof.SubjectID)
-	assert.Equal(t, start.ContactID, proof.ContactID)
-	assert.True(t, proof.Email.IsNull())
-
-	const changedAddress = "new-address@example.com"
-	changeLoginEmail(t, env, address, formPassword, changedAddress)
-	owner := env.SiteActor(t, changedAddress)
-	created, err := owner.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "Second Workspace"})
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.SiteMembershipRoleOwner, created.Role)
-	_, err = owner.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: " "})
-	testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-
-	workspaces := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, workspaceAction)
-	sources := make([]string, 0, len(workspaces))
-	for i := range workspaces {
-		recorded := &workspaces[i]
-		assert.Empty(t, recorded.SubjectID)
-		assert.Equal(t, start.ContactID, recorded.ContactID)
-		assert.True(t, recorded.Email.IsNull())
-		assert.WithinDuration(t, time.Now(), time.Time(recorded.OccurredAt), time.Minute)
-		sources = append(sources, activitySourceWorkspace(t, recorded))
-	}
-	assert.ElementsMatch(t, []string{string(first), string(created.ID)}, sources)
+	stored, err := env.Unscoped.Workspace.Get(t.Context(), testhelper.Key(first.WorkspaceID))
+	require.NoError(t, err)
+	recorded := recordedActivity(t, env)
+	assert.Equal(t, []activityFact{{
+		Action: "instance_activity.workspace_created", UserID: fixtures.UnnamedGraceID, At: stored.CreatedAt.UTC(),
+		Properties: map[string]any{"sourceWorkspaceId": string(first.WorkspaceID)},
+	}}, recorded)
+	ordinary, err := env.Unscoped.Contact.Get(t.Context(), fixtures.ContactActivityGraceAliasID)
+	require.NoError(t, err)
+	assert.Nil(t, ordinary.UserID)
+	assert.Equal(t, fixtures.ContactActivityGraceAliasEmail, ordinary.Email.String())
 }
 
-func TestPruningUnverifiedUsersScrubsInstanceActivity(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-	const address = "unverified-activity@example.com"
-	const action = "instance_activity.signup_started"
+// Nor does a customer's upsert by that subject id reach the Internal Contact.
+func TestContactsBatchUpsertByAUsersIdReachesTheOrdinaryContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	larch := env.ExternalWithToken(t, credentials.APIToken.Value(fixtures.LarchWriterTokenPrefix, fixtures.LarchWriterTokenSecret))
+	form := &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{{
+		SubjectID: externalapi.NewOptNilString(strconv.FormatInt(fixtures.ActivityAveryID, 10)),
+		FirstName: externalapi.NewOptNilContactName("Ordinary"),
+	}}}
 
-	signUpLink(t, env, "Unverified User", address)
-	start := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, action)
+	// test writes: the upsert is the operation under test: which Contact it reaches is asserted
+	result, err := larch.ContactsBatchUpsert(t.Context(), form, externalapi.ContactsBatchUpsertParams{})
 
-	clock.Advance(8 * 24 * time.Hour)
-	// test writes: the prune is the operation under test: it scrubs the Instance activity of the unverified Users
-	_, err := testhelper.Module[*unverifieduserprune.UseCase](env).Prune(t.Context(), 7*24*time.Hour, 1)
 	require.NoError(t, err)
-
-	assertActivityErased(t, env, reader, fixtures.ActivityDestinationID, &start)
+	reached := lo.Map(result.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.EntityID { return r.ContactID.Value })
+	assert.Equal(t, []externalapi.EntityID{testhelper.EID[externalapi.EntityID](fixtures.ContactLarchOrdinaryID)}, reached)
 }
 
-func TestAFailingInstanceActivityJobDoesNotUndoVerificationAndIsRetried(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-	const startAction = "instance_activity.signup_started"
-	const proofAction = "instance_activity.email_confirmed"
+// A member of the Activity Workspace named the client event ids of Uma's proof before it happened
+// (fixtures/events.yml), as the external API lets them: the fact is still recorded, since the Instance's ids are not
+// theirs.
+func TestAClientEventIdOfTheActivityWorkspaceDoesNotPreemptAFact(t *testing.T) {
+	env, clock := activityEnv(t)
 
-	token := signUpLink(t, env, "Unverified User", "verify-again@example.com")
-	start := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, startAction)
+	err := env.Bus.Publish(t.Context(), &identityevents.UserEmailConfirmed{UserID: fixtures.ActivityUnverifiedUmaID, OccurredAt: clock.Now()})
 
-	failProof := true
-	env.DB.Use(hook.If(hook.FixedError(errors.New("failed to write proof Event")), func(_ context.Context, m ent.Mutation) bool {
-		action, _ := m.Field(event.FieldAction)
-		return failProof && m.Type() == ent.TypeEvent && action == proofAction
-	}))
-	verify(t, env, token, formPassword)
-	nameOrganization(t, env.SiteActor(t, "verify-again@example.com"), "Verified")
-	env.TryPerformEnqueuedJobs(t, jobs.InstanceActivityEventArgs{})
-
-	noProof := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, proofAction)
-	assert.Empty(t, noProof, "the job that failed recorded nothing")
-
-	failProof = false
-	env.TryPerformEnqueuedJobs(t, jobs.InstanceActivityEventArgs{})
-	env.RetryJobs(t, jobs.InstanceActivityEventArgs{})
-	proof := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, proofAction)
-	workspace := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, "instance_activity.workspace_created")
-	assert.Equal(t, start.ContactID, proof.ContactID)
-	assert.Equal(t, start.ContactID, workspace.ContactID)
-}
-
-func TestUserDeletionScrubsInstanceActivityAcrossDestinations(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	staff := activityStaff(t, env)
-	fixtureDestination := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-	globex := env.SiteActor(t, fixtures.OwnerJaneEmail)
-	const address = "departing-owner@example.com"
-	const startAction = "instance_activity.signup_started"
-	const proofAction = "instance_activity.email_confirmed"
-	const workspaceAction = "instance_activity.workspace_created"
-
-	// The fixture destination receives the start; the switch below sends the later facts to Globex.
-	token := signUpLink(t, env, "Departing Owner", address)
-	start := soleActivityEvent(t, env, fixtureDestination, fixtures.ActivityDestinationID, startAction)
-	userID := userByEmail(t, env, address).ID
-
-	// test writes: the change of destination after the start: the later facts go to Globex and the earlier ones stay where they were recorded
-	testhelper.SetActivityDestination(t, staff, fixtures.GlobexID)
-	verify(t, env, token, formPassword)
-	first := nameOrganization(t, env.SiteActor(t, address), "New Owner's")
-	proof := soleActivityEvent(t, env, globex, fixtures.GlobexID, proofAction)
-	created := soleActivityEvent(t, env, globex, fixtures.GlobexID, workspaceAction)
-	assert.Empty(t, proof.SubjectID)
-	assert.Equal(t, proof.ContactID, created.ContactID)
-	assert.NotEqual(t, start.ContactID, created.ContactID)
-
-	owner := env.SiteActor(t, address)
-	deleteWorkspace(t, owner, testhelper.Key(first))
-	// test writes: without a second Organization Owner the deletion is refused by another rule than the one under test
-	env.AddOrganizationOwner(t, testhelper.Key(first), fixtures.OwnerJaneID)
-	err := deleteUser(t, env, owner, &deleteUserInput{
-		Email: address, CurrentPassword: siteapi.NewOptString(formPassword),
-	})
 	require.NoError(t, err)
-
-	assertActivityErased(t, env, fixtureDestination, fixtures.ActivityDestinationID, &start)
-	assertActivityErased(t, env, globex, fixtures.GlobexID, &proof)
-	assertActivityErased(t, env, globex, fixtures.GlobexID, &created)
-	ordinary, err := fixtureDestination.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ActivityDestinationID), ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactActivityOrdinaryID),
-	})
-	require.NoError(t, err)
-	assert.Equal(t, fixtures.ContactActivityOrdinaryEmail, ordinary.Email)
-
-	err = env.Bus.Publish(t.Context(), &orchestrationevents.BroadcastCreated{WorkspaceID: testhelper.Key(first), BroadcastID: 1, UserID: userID, OccurredAt: clock.Now()})
-	require.NoError(t, err)
-	after := env.ActivityEvents(t, globex, fixtures.GlobexID, "instance_activity.broadcast_created")
-	// The delayed occurrence is recorded exactly once, with no Contact: the original one went with
-	// its Internal Contact.
-	// ast-grep-ignore: no-go-quantity-assertions
-	require.Len(t, after, 1)
-	for i := range after {
-		recorded := &after[i]
-		assert.Empty(t, recorded.SubjectID)
-		assert.True(t, recorded.ContactID.IsNull())
-		source := activitySourceWorkspace(t, recorded)
-		assert.Equal(t, string(first), source)
-	}
+	recorded := recordedActivity(t, env)
+	assert.Equal(t, []activityFact{{Action: "instance_activity.email_confirmed", UserID: fixtures.ActivityUnverifiedUmaID, At: clock.Now()}}, recorded)
 }
 
 func TestARepeatedDeliveryOfAFactAddsNoCopy(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-	token := signUpLink(t, env, "Repeated User", "repeated-delivery@example.com")
-	verify(t, env, token, formPassword)
-	_, err := reader.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "Delivered Twice"})
-	require.NoError(t, err)
-	kinds := []string{
-		string(systemevent.InstanceActivitySignupStarted), string(systemevent.InstanceActivityEmailConfirmed),
-		string(systemevent.InstanceActivityWorkspaceCreated),
-	}
-	before := make([][]siteapi.SiteEventResource, len(kinds))
-	for i, kind := range kinds {
-		before[i] = env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, kind)
-		assert.NotEmpty(t, before[i], kind)
-	}
+	now := time.Now().UTC().Truncate(time.Second)
 
-	env.RetryJobs(t, jobs.InstanceActivityEventArgs{})
-	env.PerformEnqueuedJobs(t, jobs.InstanceActivityEventArgs{})
-
-	for i, kind := range kinds {
-		after := env.ActivityEvents(t, reader, fixtures.ActivityDestinationID, kind)
-		assert.Equal(t, before[i], after, kind)
-	}
-}
-
-func TestInstanceActivityKeepsTheUserAndOrdinaryAliasSeparate(t *testing.T) {
-	for _, order := range []struct {
-		name          string
-		ordinaryFirst bool
-	}{{"ordinary first", true}, {"projection first", false}} {
-		t.Run(order.name, func(t *testing.T) {
-			clock := testhelper.NewClock(time.Now())
-			env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-			destination := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-			external := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ActivityDestinationID, apitokens.ScopeContactsWrite))
-			const address = "instance-user@example.com"
-			const ordinaryAddress = "workspace-contact@example.com"
-
-			token := signUpLink(t, env, "Instance User", address)
-			alias := strconv.FormatInt(userByEmail(t, env, address).ID, 10)
-			upsert := func() externalapi.EntityID {
-				// test writes: the batch upsert under the User's alias, before or after the projection, reaches the same ordinary Contact, which outlives the User's deletion
-				result, err := external.ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{
-					Contacts: []externalapi.UpsertContactInput{{
-						SubjectID: externalapi.NewOptNilString(alias),
-						Email:     externalapi.NewOptNilEmailAddress(ordinaryAddress),
-					}},
-				}, externalapi.ContactsBatchUpsertParams{})
-				require.NoError(t, err)
-				id, ok := result.Results[0].ContactID.Get()
-				require.True(t, ok, "ordinary Contact upsert succeeded")
-				return id
-			}
-			project := func() siteapi.SiteEventResource {
-				verify(t, env, token, formPassword)
-				return soleActivityEvent(t, env, destination, fixtures.ActivityDestinationID, "instance_activity.email_confirmed")
-			}
-			ordinary, proof := createContactsInOrder(order.ordinaryFirst, upsert, project)
-			id := requireInternalContact(t, destination, fixtures.ActivityDestinationID, &proof)
-
-			upserted := upsert()
-			assert.Equal(t, ordinary, upserted)
-			assert.NotEqual(t, id, siteapi.EntityID(upserted))
-			deleteActivityUser(t, env, address)
-			assertActivityErased(t, env, destination, fixtures.ActivityDestinationID, &proof)
-
-			preserved, err := destination.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-				WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ActivityDestinationID), ContactID: siteapi.EntityID(upserted),
-			})
+	for name, tc := range map[string]struct {
+		action string
+		fact   events.DomainEvent
+	}{
+		"of a start":     {"signup_started", &identityevents.UserSignUpStarted{UserID: fixtures.ActivityAveryID, OccurredAt: now}},
+		"of a proof":     {"email_confirmed", &identityevents.UserEmailConfirmed{UserID: fixtures.ActivityAveryID, OccurredAt: now}},
+		"of a Workspace": {"workspace_created", &identityevents.WorkspaceCreated{UserID: fixtures.ActivityAveryID, WorkspaceID: fixtures.LarchID, OccurredAt: now}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			err := env.Bus.Publish(t.Context(), tc.fact)
 			require.NoError(t, err)
-			assert.Equal(t, ordinaryAddress, preserved.Email)
-			assert.Equal(t, alias, preserved.SubjectID.Or(""))
+			once := recordedActivity(t, env)
+			actions := lo.Map(once, func(f activityFact, _ int) string { return f.Action })
+			require.Equal(t, []string{"instance_activity." + tc.action}, actions)
+
+			env.RetryJobs(t, jobs.InstanceActivityEventArgs{})
+			again := recordedActivity(t, env)
+
+			assert.Equal(t, once, again)
 		})
 	}
 }
 
-func createContactsInOrder(ordinaryFirst bool, upsert func() externalapi.EntityID, project func() siteapi.SiteEventResource) (externalapi.EntityID, siteapi.SiteEventResource) {
-	if ordinaryFirst {
-		ordinary := upsert()
-		return ordinary, project()
+// The fact is an occurrence of its own job: a failure of it undoes nothing of the verification, and its next attempt
+// records it.
+func TestAFailingInstanceActivityJobDoesNotUndoVerificationAndIsRetried(t *testing.T) {
+	env, clock := activityEnv(t)
+	failing := true
+	env.DB.Use(hook.If(hook.FixedError(errors.New("failed to write proof Event")), func(_ context.Context, m ent.Mutation) bool {
+		return failing && m.Type() == ent.TypeEvent
+	}))
+	form := fakeJoinerVerificationForm(gofakeit.New(1), verificationLinkOf(t, env, fixtures.FreshUnverifiedUserID))
+
+	_, err := env.SiteAnonymous(t).SiteAuthEmailVerificationsCreate(t.Context(), form, siteapi.SiteAuthEmailVerificationsCreateParams{})
+
+	require.NoError(t, err)
+	env.TryPerformEnqueuedJobs(t, jobs.InstanceActivityEventArgs{})
+	missed := storedActivity(t, env)
+	assert.Empty(t, missed)
+	stored := env.User(t, fixtures.FreshUnverifiedUserID)
+	assert.NotNil(t, stored.EmailVerifiedAt)
+	failing = false
+	env.RetryJobs(t, jobs.InstanceActivityEventArgs{})
+	recorded := recordedActivity(t, env)
+	assert.Equal(t, []activityFact{{Action: "instance_activity.email_confirmed", UserID: fixtures.FreshUnverifiedUserID, At: clock.Now()}}, recorded)
+}
+
+// The Instance's record of a User is erased as any Contact is (ADR 0231), with everything on their Internal Contacts,
+// in every Workspace the activity went to. An ordinary Contact stays, one whose subject id is the User's id included.
+func TestSiteUserDeleteMeErasesTheInstanceActivityInEveryWorkspace(t *testing.T) {
+	env := testhelper.Setup(t)
+	avery := env.SiteActorProven(t, fixtures.ActivityAveryEmail)
+
+	_, err := avery.SiteUserDeleteMe(t.Context())
+
+	require.NoError(t, err)
+	contacts := internalContactsOf(t, env, fixtures.ActivityAveryID)
+	assert.Empty(t, contacts)
+	left := leftOfEvents(t, env, fixtures.EventActivityAveryStartedID, fixtures.EventActivityAveryFieldChangedID, fixtures.EventActivityAveryConfirmedID, fixtures.EventActivityUmaStartedID, fixtures.EventLarchOrdinaryID)
+	assert.Equal(t, []int64{fixtures.EventActivityUmaStartedID, fixtures.EventLarchOrdinaryID}, left)
+	ordinary, err := env.Unscoped.Contact.Get(t.Context(), fixtures.ContactLarchOrdinaryID)
+	require.NoError(t, err)
+	assert.Equal(t, fixtures.ContactLarchOrdinaryEmail, ordinary.Email.String())
+	assert.Equal(t, strconv.FormatInt(fixtures.ActivityAveryID, 10), lo.FromPtr(ordinary.SubjectID))
+}
+
+// A fact that comes late, when its User is gone: what they did in a Workspace is recorded with no Contact, and what
+// is about them alone is dropped.
+func TestInstanceActivityOfAUserAlreadyDeleted(t *testing.T) {
+	const gone = 4309999
+	now := time.Now().UTC().Truncate(time.Second)
+
+	for name, tc := range map[string]struct {
+		fact     events.DomainEvent
+		recorded []activityFact
+	}{
+		"in a Workspace": {
+			&orchestrationevents.BroadcastCreated{WorkspaceID: fixtures.LarchID, BroadcastID: 1, UserID: gone, OccurredAt: now},
+			[]activityFact{{Action: "instance_activity.broadcast_created", At: now, Properties: map[string]any{"sourceWorkspaceId": strconv.FormatInt(fixtures.LarchID, 10), "broadcastId": "1"}}},
+		},
+		"of themselves": {&identityevents.UserSignUpStarted{UserID: gone, OccurredAt: now}, []activityFact{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+
+			err := env.Bus.Publish(t.Context(), tc.fact)
+
+			require.NoError(t, err)
+			recorded := recordedActivity(t, env)
+			assert.Equal(t, tc.recorded, recorded)
+		})
 	}
-	proof := project()
-	return upsert(), proof
 }
 
-func TestUserDeletionErasesOrdinaryEventsOfItsProjectedContact(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	destination := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-	const address = "instance-user-with-events@example.com"
-	token := signUpLink(t, env, "Instance User", address)
-	verify(t, env, token, formPassword)
-	proof := soleActivityEvent(t, env, destination, fixtures.ActivityDestinationID, "instance_activity.email_confirmed")
-	id, linked := proof.ContactID.Get()
-	require.True(t, linked)
+func TestPruningUnverifiedUsersErasesTheirInstanceActivity(t *testing.T) {
+	env, clock := activityEnv(t)
+	clock.Advance(8 * 24 * time.Hour)
 
-	const fieldAction = "contact.field_changed"
-	before := env.ActivityEvents(t, destination, fixtures.ActivityDestinationID, fieldAction)
-	// test writes: the Contact update puts an ordinary contact.field_changed Event on the Internal Contact this very sign-up projects; no fixture row can name a Contact the test itself creates, and the erasure of that Event with the User is what is asserted
-	_, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ActivityDestinationID, apitokens.ScopeContactsWrite)).ContactsUpdate(t.Context(), &externalapi.UpdateContactInput{
+	// test writes: the prune is the operation under test: it erases the Instance activity of the unverified Users
+	_, err := testhelper.Module[*unverifieduserprune.UseCase](env).Prune(t.Context(), 7*24*time.Hour, 1)
 
-		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{"plan": jx.Raw(`"private value"`)}),
-	}, externalapi.ContactsUpdateParams{ContactID: externalapi.EntityID(id), IfMatch: testhelper.ETag(env.ContactRevision(t.Context(), t, testhelper.Key(id)))})
 	require.NoError(t, err)
-	recorded, err := destination.SiteEventsList(t.Context(), siteapi.SiteEventsListParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ActivityDestinationID), Action: siteapi.NewOptString(fieldAction), ContactID: siteapi.NewOptEntityID(id),
-	})
-	require.NoError(t, err)
-	require.NotEmpty(t, recorded.Items)
-
-	deleteActivityUser(t, env, address)
-	assertActivityErased(t, env, destination, fixtures.ActivityDestinationID, &proof)
-	after := env.ActivityEvents(t, destination, fixtures.ActivityDestinationID, fieldAction)
-	assert.Equal(t, before, after)
+	contacts := internalContactsOf(t, env, fixtures.ActivityUnverifiedUmaID)
+	assert.Empty(t, contacts)
+	left := leftOfEvents(t, env, fixtures.EventActivityAveryStartedID, fixtures.EventActivityUmaStartedID)
+	assert.Equal(t, []int64{fixtures.EventActivityAveryStartedID}, left)
 }
 
-func deleteActivityUser(t *testing.T, env *testhelper.TestEnv, address string) {
-	t.Helper()
-	owner := env.SiteActor(t, address)
-	err := deleteUser(t, env, owner, &deleteUserInput{
-		Email: address, CurrentPassword: siteapi.NewOptString(formPassword),
-	})
+func TestSiteContactsDeleteOfAnInternalContactErasesItsInstanceActivity(t *testing.T) {
+	env := testhelper.Setup(t)
+	lea := env.SiteActor(t, fixtures.LarchOwnerLeaEmail)
+	params := siteapi.SiteContactsDeleteParams{WorkspaceID: eid(fixtures.LarchID), ContactID: eid(fixtures.ContactActivityAveryLarchID)}
+
+	err := lea.SiteContactsDelete(t.Context(), params)
+
 	require.NoError(t, err)
+	contacts := internalContactsOf(t, env, fixtures.ActivityAveryID)
+	assert.Equal(t, []int64{fixtures.ContactActivityAveryID, fixtures.ContactActivityAveryAlderID}, contacts)
+	left := leftOfEvents(t, env, fixtures.EventActivityAveryStartedID, fixtures.EventActivityAveryFieldChangedID, fixtures.EventActivityAveryConfirmedID)
+	assert.Equal(t, []int64{fixtures.EventActivityAveryConfirmedID}, left)
 }
 
-// assertActivityErased asserts that the Event's Internal Contact is gone and its activity Events
-// with it (ADR 0231): the Instance's record of a User is erased as any Contact is.
-func assertActivityErased(t *testing.T, env *testhelper.TestEnv, reader *siteapi.Client, workspaceID int64, before *siteapi.SiteEventResource) {
-	t.Helper()
-	id, linked := before.ContactID.Get()
-	require.True(t, linked)
-	_, err := reader.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID), ContactID: id,
-	})
-	testhelper.SiteRefusal(t, err, http.StatusNotFound)
-	left := env.ActivityEvents(t, reader, workspaceID, before.Action)
-	assert.Empty(t, left, "the Contact's activity Events go with it")
-}
-
-func TestContactErasureDeletesTheInstanceActivityFacts(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	reader := env.SiteActor(t, fixtures.ActivityDestinationOwnerEmail)
-	_, err := reader.SiteWorkspacesCreate(t.Context(), &siteapi.SiteCreateWorkspaceInput{Name: "Tracked Workspace"})
-	require.NoError(t, err)
-	created := soleActivityEvent(t, env, reader, fixtures.ActivityDestinationID, "instance_activity.workspace_created")
-	id, linked := created.ContactID.Get()
-	require.True(t, linked)
-
-	err = reader.SiteContactsDelete(t.Context(), siteapi.SiteContactsDeleteParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.ActivityDestinationID), ContactID: id})
-	require.NoError(t, err)
-	assertActivityErased(t, env, reader, fixtures.ActivityDestinationID, &created)
-}
-
+// The foreign key of the Internal Contact refuses the User's deletion; only the Erasure that
+// comes first lets it through.
 func TestAUserWithAnInternalContactIsNotDeletedBeforeItsErasure(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	const address = "unerased-activity@example.com"
-	signUpLink(t, env, "Unerased User", address)
-	usr := userByEmail(t, env, address)
-	env.PerformEnqueuedJobs(t, jobs.InstanceActivityEventArgs{})
+	env := testhelper.Setup(t)
 
-	// The foreign key of the Internal Contact refuses the User's deletion; only the Erasure that
-	// comes first lets it through.
 	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
 		// test writes: the deletion is what the test checks, the database refuses it while the Internal Contact stands
-		return tx.User.DeleteOneID(usr.ID).Exec(t.Context())
+		return tx.User.DeleteOneID(fixtures.ActivityUnverifiedUmaID).Exec(t.Context())
 	})
-	assert.True(t, ent.IsConstraintError(err), "the database refuses it: %v", err)
-	assert.True(t, env.DB.User.Query().Where(user.ID(usr.ID)).ExistX(t.Context()))
+
+	refused := ent.IsConstraintError(err)
+	assert.True(t, refused, "the database refuses it: %v", err)
+	stands, err := env.DB.User.Query().Where(user.ID(fixtures.ActivityUnverifiedUmaID)).Exist(t.Context())
+	require.NoError(t, err)
+	assert.True(t, stands)
 }

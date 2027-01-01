@@ -3,6 +3,7 @@ package site_test
 import (
 	"net/http"
 	"testing"
+	"time"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -16,23 +17,17 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
-
-func setVerifiedAddressRule(t *testing.T, c *siteapi.Client, workspaceID int64, on bool) (*siteapi.SiteVerifiedAddressRuleResource, error) {
-	t.Helper()
-	// test writes: the switch is the operation under test: every caller asserts what it changes or refuses
-	return c.SiteWorkspacesSetVerifiedAddressRule(t.Context(), &siteapi.SiteSetVerifiedAddressRuleInput{RequireVerifiedAddress: on},
-		siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](workspaceID)})
-}
 
 // emailAudienceOf is the Contacts an email Broadcast of the Workspace reaches now.
 func emailAudienceOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []int64 {
 	t.Helper()
-	s := env.DB.Scoped(workspaceID)
 	audience, err := eligibility.BroadcastAudience(channels.Email, 0, 0, false)
 	require.NoError(t, err)
-	ids, err := s.Contact().Query().Where(audience).IDs(t.Context())
+	ids, err := env.DB.Scoped(workspaceID).Contact().Query().Where(audience).IDs(t.Context())
 	require.NoError(t, err)
 	return ids
 }
@@ -46,128 +41,163 @@ func verifiedOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []int6
 }
 
 // Turning the rule on verifies nobody (ADR 0428) and needs no confirmation email where no live form asks
-// for an email: FormsMessage has none set up, and its next Broadcast reaches only the address verified
-// already. The change is one Audit entry.
+// for an email: FormsMessage has none set up, and of its two Contacts the next Broadcast reaches only the
+// one whose address was verified already. The change is one Audit entry.
 func TestAnOwnerTurnsTheVerifiedAddressRuleOnAndNobodyBecomesVerified(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
-	before := emailAudienceOf(t, env, fixtures.FormsMessageID)
+	params := siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: eid(fixtures.FormsMessageID)}
+	form := &siteapi.SiteSetVerifiedAddressRuleInput{RequireVerifiedAddress: true}
 
-	set, err := setVerifiedAddressRule(t, owner, fixtures.FormsMessageID, true)
+	rule, err := owner.SiteWorkspacesSetVerifiedAddressRule(t.Context(), form, params)
+
 	require.NoError(t, err)
-
-	after, verified := emailAudienceOf(t, env, fixtures.FormsMessageID), verifiedOf(t, env, fixtures.FormsMessageID)
-	confirmations := env.DB.Scoped(fixtures.FormsMessageID).Confirmation().Query().IDsX(t.Context())
-	verifications := env.QueuedMessages(t, systemevent.EmailVerified)
-	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-	assert.True(t, set.RequireVerifiedAddress)
-	assert.ElementsMatch(t, []int64{fixtures.ContactFormsMessageVerifiedID, fixtures.ContactFormsMessageUnverifiedID}, before)
-	assert.Equal(t, []int64{fixtures.ContactFormsMessageVerifiedID}, after)
+	assert.True(t, rule.RequireVerifiedAddress)
+	workspace := env.DB.Scoped(fixtures.FormsMessageID)
+	unverified, err := eligibility.New().Check(t.Context(), workspace, eligibility.CheckInput{
+		Channel: channels.Email, Destination: fixtures.ContactFormsMessageUnverifiedEmail, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
+	})
+	require.NoError(t, err)
+	assert.Equal(t, eligibility.Decision{Reason: skipreason.AddressNotVerified}, unverified)
+	audience, verified := emailAudienceOf(t, env, fixtures.FormsMessageID), verifiedOf(t, env, fixtures.FormsMessageID)
+	assert.Equal(t, []int64{fixtures.ContactFormsMessageVerifiedID}, audience)
 	assert.Equal(t, []int64{fixtures.ContactFormsMessageVerifiedID}, verified, "nobody is verified by it")
+	confirmations, err := workspace.Confirmation().Query().IDs(t.Context())
+	require.NoError(t, err)
 	assert.Empty(t, confirmations, "and no consent is recorded")
+	verifications := env.QueuedMessages(t, systemevent.EmailVerified)
 	assert.Empty(t, verifications)
-	assert.Equal(t, []auditaction.Action{auditaction.WorkspaceUpdate}, auditActions(entries))
+	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
+	actions := auditActions(entries)
+	require.Equal(t, []auditaction.Action{auditaction.WorkspaceUpdate}, actions)
 	assert.Equal(t, map[string]any{"from": false, "to": true}, entries[0].Diff["require_verified_address"])
 }
 
-// Off, an address its server says is not verified is mailed as before.
+// Off, an address nothing verified is mailed: Vantage's unconfirmed Contact joins the two that were reached
+// with the rule on.
 func TestTurningTheVerifiedAddressRuleOffHoldsNobodyBackForIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
-	before := emailAudienceOf(t, env, fixtures.VantageID)
+	vera := env.SiteActor(t, fixtures.VantageOwnerVeraEmail)
+	params := siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: eid(fixtures.VantageID)}
+	form := &siteapi.SiteSetVerifiedAddressRuleInput{RequireVerifiedAddress: false}
 
-	set, err := setVerifiedAddressRule(t, owner, fixtures.VantageID, false)
+	rule, err := vera.SiteWorkspacesSetVerifiedAddressRule(t.Context(), form, params)
+
 	require.NoError(t, err)
-
-	after := emailAudienceOf(t, env, fixtures.VantageID)
-	assert.False(t, set.RequireVerifiedAddress)
-	assert.ElementsMatch(t, []int64{fixtures.VantageReachableID, fixtures.VantageOptedOutAutomationID}, before)
-	assert.ElementsMatch(t, []int64{fixtures.VantageReachableID, fixtures.VantageOptedOutAutomationID, fixtures.VantageUnconfirmedID}, after)
+	assert.False(t, rule.RequireVerifiedAddress)
+	audience := emailAudienceOf(t, env, fixtures.VantageID)
+	assert.ElementsMatch(t, []int64{fixtures.VantageReachableID, fixtures.VantageOptedOutAutomationID, fixtures.VantageUnconfirmedID}, audience)
 }
 
 func TestSettingTheVerifiedAddressRuleItHasRecordsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SiteSetVerifiedAddressRuleInput{RequireVerifiedAddress: true}
 
-	_, err := setVerifiedAddressRule(t, env.SiteActor(t, fixtures.OwnerJohnEmail), fixtures.AcmeID, true)
+	rule, err := john.SiteWorkspacesSetVerifiedAddressRule(t.Context(), form, params)
+
 	require.NoError(t, err)
+	assert.True(t, rule.RequireVerifiedAddress)
 	entries := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
-
 	assert.Empty(t, entries)
 }
 
-func TestAMemberReadsTheVerifiedAddressRuleAndCannotChangeIt(t *testing.T) {
+func TestAMemberReadsTheVerifiedAddressRule(t *testing.T) {
 	env := testhelper.Setup(t)
-	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteWorkspacesGetVerifiedAddressRuleParams{WorkspaceID: eid(fixtures.AcmeID)}
 
-	read, err := member.SiteWorkspacesGetVerifiedAddressRule(t.Context(),
-		siteapi.SiteWorkspacesGetVerifiedAddressRuleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	rule, err := mary.SiteWorkspacesGetVerifiedAddressRule(t.Context(), params)
+
 	require.NoError(t, err)
-	_, refused := setVerifiedAddressRule(t, member, fixtures.AcmeID, false)
-
-	assert.True(t, read.RequireVerifiedAddress)
-	testhelper.SiteRefusal(t, refused, http.StatusForbidden)
-	assert.True(t, env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).RequireVerifiedAddress)
+	assert.True(t, rule.RequireVerifiedAddress)
+	assert.True(t, rule.HeldBackAt.Null)
 }
 
-// heldBackItem is the item of the rule an upgrade left off, if the Workspace has one.
-func heldBackItem(t *testing.T, c *siteapi.Client, workspaceID int64) (siteapi.SiteAttentionItem, bool) {
-	t.Helper()
-	return lo.Find(attentionOf(t, c, testhelper.EID[siteapi.EntityID](workspaceID)), func(i siteapi.SiteAttentionItem) bool {
-		return i.Kind == siteapi.AttentionKindVerifiedAddressRuleHeldBack
-	})
-}
-
-// A Workspace whose rule the upgrade left off, FormsHeldBack, reads it in Needs attention and beside the
-// switch until someone decides: the confirmation email is the first step and the switch the second.
-func TestAWorkspaceTheUpgradeHeldBackIsToldUntilItTurnsTheRuleOn(t *testing.T) {
+func TestAMemberCannotChangeTheVerifiedAddressRule(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
-	params := siteapi.SiteWorkspacesGetVerifiedAddressRuleParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.FormsHeldBackID)}
+	mary := env.SiteActor(t, fixtures.MemberMaryEmail)
+	params := siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: eid(fixtures.AcmeID)}
+	form := &siteapi.SiteSetVerifiedAddressRuleInput{RequireVerifiedAddress: false}
 
-	told, found := heldBackItem(t, owner, fixtures.FormsHeldBackID)
-	read, err := owner.SiteWorkspacesGetVerifiedAddressRule(t.Context(), params)
-	require.NoError(t, err)
-	_, err = setUpConfirmationEmailIn(t, owner, fixtures.FormsHeldBackID, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: "hello@formsheldback.test"})
-	require.NoError(t, err)
-	_, foundWithEmail := heldBackItem(t, owner, fixtures.FormsHeldBackID)
-	decided, err := setVerifiedAddressRule(t, owner, fixtures.FormsHeldBackID, true)
-	require.NoError(t, err)
-	_, foundWithRule := heldBackItem(t, owner, fixtures.FormsHeldBackID)
+	_, err := mary.SiteWorkspacesSetVerifiedAddressRule(t.Context(), form, params)
 
-	assert.True(t, found)
-	assert.Equal(t, siteapi.AttentionSeverityNotice, told.Severity)
-	assert.False(t, read.RequireVerifiedAddress)
-	assert.False(t, read.HeldBackAt.Null)
-	assert.True(t, foundWithEmail, "the switch is the second step")
-	assert.True(t, decided.RequireVerifiedAddress)
-	assert.True(t, decided.HeldBackAt.Null)
-	assert.False(t, foundWithRule)
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	workspace, err := env.DB.Workspace.Get(t.Context(), fixtures.AcmeID)
+	require.NoError(t, err)
+	assert.True(t, workspace.RequireVerifiedAddress)
 }
 
-// A save that keeps the rule off is a decision too.
-func TestAWorkspaceTheUpgradeHeldBackMayKeepTheRuleOff(t *testing.T) {
+// A Workspace whose rule the upgrade left off reads it beside the switch until someone decides.
+func TestAWorkspaceTheUpgradeHeldBackReadsItBesideTheSwitch(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	params := siteapi.SiteWorkspacesGetVerifiedAddressRuleParams{WorkspaceID: eid(fixtures.FormsHeldBackID)}
 
-	_, before := heldBackItem(t, owner, fixtures.FormsHeldBackID)
-	decided, err := setVerifiedAddressRule(t, owner, fixtures.FormsHeldBackID, false)
+	rule, err := owner.SiteWorkspacesGetVerifiedAddressRule(t.Context(), params)
+
 	require.NoError(t, err)
-	_, after := heldBackItem(t, owner, fixtures.FormsHeldBackID)
-
-	assert.True(t, before)
-	assert.False(t, decided.RequireVerifiedAddress)
-	assert.True(t, decided.HeldBackAt.Null)
-	assert.False(t, after)
+	assert.False(t, rule.RequireVerifiedAddress)
+	heldBackAt := time.Time(rule.HeldBackAt.Value).UTC()
+	assert.Equal(t, time.Date(2026, 2, 1, 0, 0, 0, 0, time.UTC), heldBackAt)
 }
 
-// A Workspace that turned the rule off itself is told nothing, nor is one with the rule on: FormsMessage and
+// Needs attention tells a Workspace the upgrade held back, FormsHeldBack, and still does once its
+// confirmation email is set up, as Heldready's is: the email is the first step and the switch the second. A
+// Workspace that turned the rule off itself is told nothing, nor is one with the rule on: FormsMessage and
 // FormsReady have it off without the mark of the upgrade, FormsUnset has the mark and the rule on.
-func TestAWorkspaceThatTurnedTheRuleOffItselfOrHasItOnIsNotTold(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+func TestOnlyAWorkspaceTheUpgradeHeldBackIsToldToTurnTheRuleOn(t *testing.T) {
+	told := []siteapi.AttentionSeverity{siteapi.AttentionSeverityNotice}
+	for name, tc := range map[string]struct {
+		email       string
+		workspaceID int64
+		want        []siteapi.AttentionSeverity
+	}{
+		"held back": {fixtures.SqOwnerEmail, fixtures.FormsHeldBackID, told},
+		"held back, with the confirmation email set up": {fixtures.ForktonOwnerFernEmail, fixtures.HeldreadyID, told},
+		"off by its own choice":                         {fixtures.SqOwnerEmail, fixtures.FormsMessageID, []siteapi.AttentionSeverity{}},
+		"off, with the confirmation email set up":       {fixtures.SqOwnerEmail, fixtures.FormsReadyID, []siteapi.AttentionSeverity{}},
+		"on, with the mark left":                        {fixtures.SqOwnerEmail, fixtures.FormsUnsetID, []siteapi.AttentionSeverity{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			owner := env.SiteActor(t, tc.email)
+			params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(tc.workspaceID)}
 
-	for _, id := range []int64{fixtures.FormsMessageID, fixtures.FormsReadyID, fixtures.FormsUnsetID} {
-		_, found := heldBackItem(t, owner, id)
-		assert.False(t, found, id)
+			attention, err := owner.SiteAttentionGet(t.Context(), params)
+
+			require.NoError(t, err)
+			heldBack := lo.FilterMap(attention.Items, func(i siteapi.SiteAttentionItem, _ int) (siteapi.AttentionSeverity, bool) {
+				return i.Severity, i.Kind == siteapi.AttentionKindVerifiedAddressRuleHeldBack
+			})
+			assert.Equal(t, tc.want, heldBack)
+		})
+	}
+}
+
+// Turning the rule on decides what the upgrade left open, and so does a save that keeps it off: the mark
+// Needs attention reads is gone.
+func TestSettingTheVerifiedAddressRuleTheUpgradeHeldBackDecidesIt(t *testing.T) {
+	for name, tc := range map[string]struct {
+		email       string
+		workspaceID int64
+		on          bool
+	}{
+		"turned on": {fixtures.ForktonOwnerFernEmail, fixtures.HeldreadyID, true},
+		"kept off":  {fixtures.SqOwnerEmail, fixtures.FormsHeldBackID, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			owner := env.SiteActor(t, tc.email)
+			params := siteapi.SiteWorkspacesSetVerifiedAddressRuleParams{WorkspaceID: eid(tc.workspaceID)}
+			form := &siteapi.SiteSetVerifiedAddressRuleInput{RequireVerifiedAddress: tc.on}
+
+			rule, err := owner.SiteWorkspacesSetVerifiedAddressRule(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.on, rule.RequireVerifiedAddress)
+			assert.True(t, rule.HeldBackAt.Null)
+		})
 	}
 }

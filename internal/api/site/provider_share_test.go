@@ -15,6 +15,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
@@ -51,6 +52,8 @@ func (p *hangingEmail) SendEmail(ctx context.Context, _ *v1.SendEmailRequest) (*
 // The healthy one goes through the Workspace's default sender to one Contact, so it needs one place only.
 // A longer Broadcast shares the workers with the hanging backlog, which a full share sends back about
 // every poll (ADR 0351), and does not finish within this wait on every run.
+//
+// request sequence: the Broadcasts compete for the workers in the order they were sent.
 func TestAHangingProviderLeavesWorkersForABroadcastThroughAnother(t *testing.T) {
 	adapter := &hangingEmail{Email: integrationstest.NewEmail("fixture-hanging-email", throngSchema, false), release: make(chan struct{})}
 	healthy := &failingEmail{Email: integrationstest.NewEmail("fixture-healthy-email", throngSchema, false)}
@@ -85,44 +88,38 @@ func TestAHangingProviderLeavesWorkersForABroadcastThroughAnother(t *testing.T) 
 }
 
 func TestAnImportOverTheShareWaitsAndCountsNoFailure(t *testing.T) {
-	d := setupDeskImport(t, "embedded")
-	free := d.env.OccupyProvider(t, integrationstest.SupportDeskProviderID, connections.StreamReadArgs{})
-	_, err := d.start(t.Context(), d.owner)
-	require.NoError(t, err, "a Member's start takes none of the share")
+	desk := newClosureDesk()
+	env := newTideEnv(t, testhelper.WithEmbeddedProvider(desk.Provider()))
+	env.OccupyProvider(t, integrationstest.SupportDeskProviderID, connections.StreamReadArgs{})
 
-	// More tries than a run has failures to spend.
-	for range 10 {
-		d.work(t)
-		d.env.RunScheduledJobs(t, connections.StreamReadArgs{})
-	}
-	waiting := d.read(t, d.owner)
-	assert.Equal(t, siteapi.StreamImportStateRunning, waiting.State)
+	outcome := env.work(t.Context(), fixtures.ConnectionTidewaterFailingDeskID, "closures")
 
-	free()
-	d.work(t)
-	done := d.read(t, d.owner)
-	assert.Equal(t, siteapi.StreamImportStateComplete, done.State)
-	d.assertRecordedOnce(t)
+	env.assertPutOff(t, outcome, fixtures.ConnectionTidewaterFailingDeskID)
+	assert.Empty(t, desk.reads)
 }
 
+// A Member's start takes none of the share, which is that of the workers.
+func TestAnImportStartsWhileTheShareIsTaken(t *testing.T) {
+	env := newTideEnv(t, testhelper.WithEmbeddedProvider(newClosureDesk().Provider()))
+	env.OccupyProvider(t, integrationstest.SupportDeskProviderID, connections.StreamReadArgs{})
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+
+	started, err := owner.SiteStreamImportsStart(t.Context(), siteapi.SiteStreamImportsStartParams(closuresOf(fixtures.ConnectionTidewaterIdleDeskID)))
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.StreamImportStateRunning, started.State)
+}
+
+// The window stays due, so the next sweep reads it: no pause of a failure is waited out.
 func TestAReconciliationOverTheShareWaitsAndCountsNoFailure(t *testing.T) {
-	f := setupFeed(t, "embedded", time.Hour)
-	people := f.stream(integrationstest.ChangingFeedPeople)
-	f.importAll(t, integrationstest.ChangingFeedPeople)
-	f.changed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer}, -50*time.Minute)
-	before := syncRuns(t, f.owner, people)
+	env, feed := newChangingFeedEnv(t, "embedded")
+	env.OccupyProvider(t, integrationstest.ChangingFeedID, connections.StreamReadArgs{})
+	before := env.streamRow(t, fixtures.ConnectionTidewaterFeedID, integrationstest.ChangingFeedPeople)
 
-	free := f.env.OccupyProvider(t, integrationstest.ChangingFeedID, connections.StreamReadArgs{})
-	for range 3 {
-		f.later(t, time.Hour)
-	}
-	waiting := syncRuns(t, f.owner, people)
-	assert.Equal(t, before, waiting)
+	outcome := env.work(t.Context(), fixtures.ConnectionTidewaterFeedID, integrationstest.ChangingFeedPeople)
 
-	free()
-	// The window stayed due, so the next sweep reads it: no pause of a failure is waited out.
-	f.later(t, time.Second)
-	f.assertContact(t, feedCustomer)
-	read := syncRuns(t, f.owner, people)
-	assert.Equal(t, reconciliationRun(siteapi.SyncRunStateSucceeded, siteapi.StreamImportProgress{Created: 1}), ranOf(read)[0])
+	assert.Equal(t, jobrun.Outcome{}, outcome)
+	env.assertStillDue(t, before)
+	reads := feed.reads.Load()
+	assert.Equal(t, int32(0), reads)
 }

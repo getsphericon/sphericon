@@ -50,10 +50,6 @@ func attemptLines(attempts []*ent.TrackingAttempt) []string {
 	return lo.Map(attempts, func(a *ent.TrackingAttempt, _ int) string { return a.Action + " " + a.Outcome })
 }
 
-func attemptOutcomes(items []siteapi.SiteTrackingAttempt) []string {
-	return lo.Map(items, func(r siteapi.SiteTrackingAttempt, _ int) string { return string(r.Outcome) })
-}
-
 // A backfill sent again is a second attempt, a duplicate, of one Event, which keeps its own moment.
 // request sequence: a retry is the second delivery of the same batch.
 func TestARetriedBackfillIsTwoAttemptsAndOneEvent(t *testing.T) {

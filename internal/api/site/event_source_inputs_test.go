@@ -21,14 +21,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func postEventSourceInput(t *testing.T, env *testhelper.TestEnv, key, message string, wantStatus int) {
-	t.Helper()
-	req := httptest.NewRequestWithContext(t.Context(), http.MethodPost, "/sources/segment", strings.NewReader(message))
-	req.Header.Set("Authorization", "Bearer "+key)
-	rec := env.Serve(req)
-	require.Equal(t, wantStatus, rec.Code, rec.Body.String())
-}
-
 // fixtureInputMessage is the recorded message of the platform with some of its fields replaced.
 func fixtureInputMessage(t *testing.T, platform, name string, replacements map[string]any) string {
 	t.Helper()

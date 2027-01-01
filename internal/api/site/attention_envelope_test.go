@@ -1,52 +1,60 @@
 package site_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/dnstest"
-	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
+	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
-// The daily check reads SES's reject policy. The Workspace sees the broken envelope while its
-// signed Broadcast can still send through that Integration.
-func TestBrokenEnvelopeNeverHoldsABroadcast(t *testing.T) {
-	zone := dnstest.NewZone(t)
-	env := testhelper.Setup(t, testhelper.WithTXTLookup(zone.LookupTXT))
-	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
-	domain, err := s.SendingDomain().Get(ctx, fixtures.SendingDomainVerifiedID)
-	require.NoError(t, err)
-	zone.PublishTXT(t, domain.DkimSelector+"._domainkey."+domain.Domain, domain.DkimPublicKey)
-	env.SES.SetMailFrom(domain.Domain, messaging.MailFrom{
-		Domain: "bounce.mail.acme.com", Status: providers.MailFromFailed, OnMXFailure: providers.MXFailureReject,
-	})
-	// test writes: the recheck is the daily check under test: it records the broken envelope the Workspace then sees
-	err = testhelper.Module[*sendingdomains.Module](env).Recheck(ctx, s, domain.ID)
-	require.NoError(t, err)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	items := attentionOf(t, john, testhelper.EID[siteapi.EntityID](fixtures.AcmeID))
-	item, ok := lo.Find(items, func(i siteapi.SiteAttentionItem) bool {
-		return i.Kind == siteapi.AttentionKindSendingDomainEnvelopeBroken && strings.Contains(testhelper.AttentionSubjectOf(i.Subject.Value).Name, fixtures.IntegrationAcmeSesLiveName)
-	})
-	require.True(t, ok)
-	assert.Equal(t, siteapi.AttentionSeverityBlocked, item.Severity)
+// SES rejects the mail of Bouncegate's domain: the daily check found its MAIL FROM failed, with the reject
+// policy.
 
-	revision := env.BroadcastRevision(ctx, t, fixtures.BroadcastDraftOnSesID)
-	_, err = john.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: siteapi.Revision(revision)}, siteapi.SiteBroadcastsSendParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftOnSesID)})
+// The Workspace sees the broken envelope, named by its MAIL FROM domain and its Integration.
+func TestABrokenEnvelopeNeedsAttention(t *testing.T) {
+	env := testhelper.Setup(t)
+	fern := env.SiteActor(t, fixtures.ForktonOwnerFernEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.BouncegateID)}
+
+	attention, err := fern.SiteAttentionGet(t.Context(), params)
+
+	require.NoError(t, err)
+	broken := lo.Filter(attention.Items, func(i siteapi.SiteAttentionItem, _ int) bool {
+		return i.Kind == siteapi.AttentionKindSendingDomainEnvelopeBroken
+	})
+	subjects := lo.Map(broken, func(i siteapi.SiteAttentionItem, _ int) testhelper.AttentionSubjectRef {
+		return testhelper.AttentionSubjectOf(i.Subject.Value)
+	})
+	require.Equal(t, []testhelper.AttentionSubjectRef{{
+		ID: eid(fixtures.SendingDomainEnvelopeBouncegateID), Name: "bounce.mail.bouncegate.test (" + fixtures.IntegrationBouncegateSesName + ")",
+	}}, subjects)
+	assert.Equal(t, siteapi.AttentionSeverityBlocked, broken[0].Severity)
+}
+
+// A broken envelope holds no Broadcast: the signed one still goes out through that Integration.
+func TestABrokenEnvelopeNeverHoldsABroadcast(t *testing.T) {
+	env := testhelper.Setup(t)
+	fern := env.SiteActor(t, fixtures.ForktonOwnerFernEmail)
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.BouncegateID), BroadcastID: eid(fixtures.BroadcastBouncegateDraftID)}
+
+	_, err := fern.SiteBroadcastsSend(t.Context(), &siteapi.RevisionInput{Revision: 1}, params)
+
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
-	sent, err := john.SiteBroadcastsGet(ctx, siteapi.SiteBroadcastsGetParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), BroadcastID: testhelper.EID[siteapi.EntityID](fixtures.BroadcastDraftOnSesID)})
+	broadcast, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastBouncegateDraftID)
 	require.NoError(t, err)
-	assert.Equal(t, siteapi.BroadcastSendStateSent, sent.SendState)
-	assert.Positive(t, sent.Stats.SentCount)
+	assert.Equal(t, sendstate.Sent, broadcast.SendState)
+	message, err := env.DB.Scoped(fixtures.BouncegateID).OutboundMessage().Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastBouncegateDraftID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, "reader@bouncegate.test", message.Destination)
+	assert.Equal(t, deliverystate.Sent, message.DeliveryState)
+	assert.Equal(t, int64(fixtures.IntegrationBouncegateSesID), *message.IntegrationID)
 }

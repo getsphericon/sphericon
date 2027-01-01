@@ -66,49 +66,75 @@ func TestAnAdminSetsUpTheConfirmationEmailAndABlankTextGoesBackToItsDefault(t *t
 	assert.Equal(t, []auditaction.Action{auditaction.WorkspaceUpdate}, entryActions)
 }
 
-func TestClearingTheButtonLabelAndClosingLineBringsTheirDefaultsBack(t *testing.T) {
+func TestTheButtonLabelAndClosingLineAreSavedWithoutTheSpacesAroundThem(t *testing.T) {
 	env := testhelper.Setup(t)
 	admin := env.SiteActor(t, fixtures.AdminAliceEmail)
-
-	set, err := setUpConfirmationEmail(t, admin, siteapi.SiteUpdateConfirmationEmailInput{
+	form := siteapi.SiteUpdateConfirmationEmailInput{
 		FromEmail: verifiedFrom, ButtonLabel: siteapi.NewOptString("  Yes, sign me up ☃ "), Closing: siteapi.NewOptString("Not you, Zoé? "),
-	})
-	require.NoError(t, err)
-	cleared, err := setUpConfirmationEmail(t, admin, siteapi.SiteUpdateConfirmationEmailInput{
-		FromEmail: verifiedFrom, ButtonLabel: siteapi.NewOptString(" "),
-	})
-	require.NoError(t, err)
+	}
 
+	set, err := setUpConfirmationEmail(t, admin, form)
+
+	require.NoError(t, err)
 	assert.Equal(t, "Yes, sign me up ☃", set.ButtonLabel)
 	assert.Equal(t, "Not you, Zoé?", set.Closing)
+	acme := env.Unscoped.Workspace.GetX(t.Context(), fixtures.AcmeID)
+	assert.Equal(t, new("Yes, sign me up ☃"), acme.ConfirmationButtonLabel)
+	assert.Equal(t, new("Not you, Zoé?"), acme.ConfirmationClosing)
+}
+
+// Greenlight has both texts of its own. A blank label and an absent closing line bring the defaults back.
+func TestClearingTheButtonLabelAndClosingLineBringsTheirDefaultsBack(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.ForktonOwnerFernEmail)
+	form := siteapi.SiteUpdateConfirmationEmailInput{FromEmail: "hello@mail.greenlight.test", ButtonLabel: siteapi.NewOptString(" ")}
+
+	cleared, err := setUpConfirmationEmailIn(t, owner, fixtures.GreenlightID, form)
+
+	require.NoError(t, err)
 	assert.Empty(t, cleared.ButtonLabel)
 	assert.Empty(t, cleared.Closing)
+	greenlight := env.Unscoped.Workspace.GetX(t.Context(), fixtures.GreenlightID)
+	assert.Nil(t, greenlight.ConfirmationButtonLabel)
+	assert.Nil(t, greenlight.ConfirmationClosing)
 }
 
 func TestAConfirmationFromOutsideAVerifiedSendingDomainIsRefusedOnSave(t *testing.T) {
-	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	for name, from := range map[string]siteapi.EmailAddress{
+		"a domain still unverified":   "hello@news.acme.com",
+		"a domain that was not added": "hello@elsewhere.example",
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 
-	for _, from := range []string{"hello@news.acme.com", "hello@elsewhere.example"} {
-		_, err := setUpConfirmationEmail(t, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: siteapi.EmailAddress(from)})
+			_, err := setUpConfirmationEmail(t, owner, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: from})
 
-		refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		assert.Contains(t, map[string]string(refused.Fields), "fromEmail", from)
+			refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, map[string]string(refused.Fields), "fromEmail")
+			acme := env.Unscoped.Workspace.GetX(t.Context(), fixtures.AcmeID)
+			assert.Equal(t, verifiedFrom, acme.ConfirmationFromEmail.String())
+		})
 	}
-	got, err := owner.SiteWorkspacesGetConfirmationEmail(t.Context(),
-		siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	assert.Equal(t, verifiedFrom, got.FromEmail, "as it was")
 }
 
-func TestAMemberNeitherReadsNorSetsUpTheConfirmationEmail(t *testing.T) {
+func TestAMemberDoesNotReadTheConfirmationEmail(t *testing.T) {
 	env := testhelper.Setup(t)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
 
-	_, read := member.SiteWorkspacesGetConfirmationEmail(t.Context(),
-		siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	_, saved := setUpConfirmationEmail(t, member, siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom})
+	_, err := member.SiteWorkspacesGetConfirmationEmail(t.Context(), siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceID: eid(fixtures.AcmeID)})
 
-	testhelper.SiteRefusal(t, read, http.StatusForbidden)
-	testhelper.SiteRefusal(t, saved, http.StatusForbidden)
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+}
+
+func TestAMemberDoesNotSetUpTheConfirmationEmail(t *testing.T) {
+	env := testhelper.Setup(t)
+	member := env.SiteActor(t, fixtures.MemberMaryEmail)
+	form := siteapi.SiteUpdateConfirmationEmailInput{FromEmail: verifiedFrom, Subject: siteapi.NewOptString("Please confirm")}
+
+	_, err := setUpConfirmationEmail(t, member, form)
+
+	testhelper.SiteRefusal(t, err, http.StatusForbidden)
+	acme := env.Unscoped.Workspace.GetX(t.Context(), fixtures.AcmeID)
+	assert.Nil(t, acme.ConfirmationSubject)
 }

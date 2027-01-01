@@ -42,7 +42,7 @@ func TestSiteAutomationsArchiveRefusedWithActiveEnrollments(t *testing.T) {
 }
 
 // An Automation is archived, never deleted (ADR 0100), whether it was ever published or has sent mail,
-// and archiving deactivates it. The Slack one's only Enrollment has failed.
+// and archiving deactivates it. The Slack one has a failed Enrollment and none that is active.
 func TestSiteAutomationsArchive(t *testing.T) {
 	for name, id := range map[string]int64{
 		"active with no Enrollment": fixtures.AutomationHoldDemoID,

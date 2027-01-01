@@ -4,10 +4,9 @@ import (
 	"context"
 	"net/http"
 	"strings"
-	"sync"
 	"testing"
-	"time"
 
+	"github.com/brianvoe/gofakeit/v7"
 	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
@@ -15,10 +14,69 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/integration"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
+
+// answeredHooks is a Provider that answers every change of a callback the same way.
+type answeredHooks struct {
+	providerexec.Executor
+
+	reply *integrationv1.ConfigureHookResponse
+}
+
+func (a answeredHooks) ConfigureHook(context.Context, *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
+	return a.reply, nil
+}
+
+// withHookAnswer runs the made-up SMS Provider with the answer. The recorder keeps what the Provider holds.
+func withHookAnswer(t *testing.T, reply *integrationv1.ConfigureHookResponse) (testhelper.Option, *testhelper.FixtureHookRecorder) {
+	t.Helper()
+	executor, hooks := testhelper.FixtureSMSHookExecutor(t, false)
+	return testhelper.WithProviderExecutor(answeredHooks{Executor: executor, reply: reply}), hooks
+}
+
+func hookIssue(kind integrationv1.IssueKind, code int32) *integrationv1.ConfigureHookResponse {
+	return &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: kind, ErrorCode: code}}
+}
+
+// newSMSSenderForm is a new sender on the free SMS account of Courier.
+func newSMSSenderForm() *siteapi.SiteCreateIntegrationInput {
+	return fakeIntegrationChannelForm(gofakeit.New(1), testhelper.FixtureSMSHookProviderID, siteapi.IntegrationChannelSMS,
+		fixtures.ConnectionCourierSmsFreeID, siteapi.SiteSenderValues{"from": "COURIER3"})
+}
+
+// UNSUPPORTED is a sender with no callback. A write the Provider forbids leaves the callback to the user, one with
+// an error code of its own too.
+func TestSiteSMSCallbackSetupFollowsTheAnswerOfTheProvider(t *testing.T) {
+	for name, tc := range map[string]struct {
+		reply *integrationv1.ConfigureHookResponse
+		want  siteapi.CallbackSetup
+	}{
+		"the sender takes no callback":   {hookIssue(integrationv1.IssueKind_ISSUE_KIND_UNSUPPORTED, 0), siteapi.CallbackSetupNone},
+		"nothing was registered":         {&integrationv1.ConfigureHookResponse{}, siteapi.CallbackSetupManual},
+		"the Provider refuses":           {hookIssue(integrationv1.IssueKind_ISSUE_KIND_REQUEST_REFUSED, 0), siteapi.CallbackSetupManual},
+		"an issue this release misreads": {hookIssue(integrationv1.IssueKind(99), 20003), siteapi.CallbackSetupManual},
+	} {
+		t.Run(name, func(t *testing.T) {
+			provider, _ := withHookAnswer(t, tc.reply)
+			env := testhelper.Setup(t, provider)
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+			form := newSMSSenderForm()
+
+			created, err := cora.SiteIntegrationsCreate(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.NewOptCallbackSetup(tc.want), created.Config.OneOf.SiteGenericConfig.CallbackSetup)
+			stored, err := env.Unscoped.Integration.Query().Where(integration.ConnectionID(fixtures.ConnectionCourierSmsFreeID)).Only(t.Context())
+			require.NoError(t, err)
+			assert.Equal(t, hookURLOf(env, stored.IngestKey), created.HookURL)
+		})
+	}
+}
 
 // plainSMSProvider is an SMS Provider whose sender is an exclusive resource and whose adapter
 // does not declare Callback setup.
@@ -48,109 +106,109 @@ func (plainSMSProvider) ListOptions(_ context.Context, req *integrationv1.ListOp
 	return &integrationv1.ListOptionsResponse{Options: []*integrationv1.ResourceOption{{Value: req.GetSelectedValue(), Label: req.GetSelectedValue()}}}, nil
 }
 
-// callbackSMSProvider declares Callback setup and records what it was asked and what it holds.
-type callbackSMSProvider struct {
-	plainSMSProvider
+// An adapter that does not declare the capability is never asked: the user pastes the hook URL.
+func TestSiteSMSCallbackOfAProviderThatSetsNoneIsManual(t *testing.T) {
+	registry := integrationexecutor.NewRegistry()
+	err := registry.Register(plainSMSProvider{id: "plivo"}.Provider())
+	require.NoError(t, err)
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: acme()}
+	form := fakeIntegrationChannelForm(gofakeit.New(1), "plivo", siteapi.IntegrationChannelSMS, fixtures.ConnectionAcmeCallbackPlainID, siteapi.SiteSenderValues{"senderAlias": "SENDER1"})
 
-	mu sync.Mutex
-	// urls is the callback address the Provider holds for each sender.
-	urls map[string]string
-	// answers is what the write answers for a sender; a sender with none is registered.
-	answers map[string]*integrationv1.ConfigureHookResponse
+	created, err := john.SiteIntegrationsCreate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.NewOptCallbackSetup(siteapi.CallbackSetupManual), created.Config.OneOf.SiteGenericConfig.CallbackSetup)
+	stored, err := env.Unscoped.Integration.Query().Where(integration.ConnectionID(fixtures.ConnectionAcmeCallbackPlainID)).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, hookURLOf(env, stored.IngestKey), created.HookURL)
 }
 
-func newCallbackSMSProvider(id string) *callbackSMSProvider {
-	return &callbackSMSProvider{
-		plainSMSProvider: plainSMSProvider{id},
-		urls:             map[string]string{},
-		answers:          map[string]*integrationv1.ConfigureHookResponse{},
+func TestSiteSMSCallbackSetupRefusalsNameTheProviderAndTheField(t *testing.T) {
+	for name, tc := range map[string]struct {
+		issue integrationv1.IssueKind
+		field string
+		text  string
+	}{
+		"the account": {integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS, "config.connectionId", "Fixture SMS Hook does not accept"},
+		"the sender":  {integrationv1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, "config.values.from", "Fixture SMS Hook account has no COURIER3"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			provider, _ := withHookAnswer(t, hookIssue(tc.issue, 0))
+			env := testhelper.Setup(t, provider)
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteIntegrationsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
+			form := newSMSSenderForm()
+
+			_, err := cora.SiteIntegrationsCreate(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, refusal.Fields[tc.field], tc.text)
+			saved, err := env.Unscoped.Integration.Query().Where(integration.ConnectionID(fixtures.ConnectionCourierSmsFreeID)).Exist(t.Context())
+			require.NoError(t, err)
+			assert.False(t, saved)
+		})
 	}
 }
 
-func (p *callbackSMSProvider) Provider() providerexec.Provider {
-	provider := p.plainSMSProvider.Provider()
-	provider.Manifest = p.Manifest()
-	provider.Hooks = p
-	return provider
-}
+// A new hook key leaves alone the callback the user sets, and a sender that has none. The registered one is moved
+// (TestSiteSMSSenderMovesItsCallbackToANewKey).
+func TestSiteSMSSenderTheAppDoesNotRegisterKeepsItsCallbackOnANewKey(t *testing.T) {
+	for name, tc := range map[string]struct {
+		email                  string
+		workspace, integration int64
+		key                    string
+		setup                  siteapi.CallbackSetup
+	}{
+		"manual": {fixtures.CourierOwnerEmail, fixtures.CourierID, fixtures.IntegrationCourierSmsManualID, fixtures.IntegrationCourierSmsManualIngestKey, siteapi.CallbackSetupManual},
+		"none":   {fixtures.ForktonOwnerFernEmail, fixtures.KickoffID, fixtures.IntegrationKickoffSmsID, fixtures.IntegrationKickoffSmsIngestKey, siteapi.CallbackSetupNone},
+	} {
+		t.Run(name, func(t *testing.T) {
+			executor, hooks := testhelper.FixtureSMSHookExecutor(t, true)
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(executor))
+			owner := env.SiteActor(t, tc.email)
+			params := siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: eid(tc.workspace), IntegrationID: eid(tc.integration)}
 
-func (p *callbackSMSProvider) Manifest() *integrationv1.ProviderManifest {
-	manifest := p.plainSMSProvider.Manifest()
-	manifest.Capabilities = append(manifest.Capabilities, integrationv1.Capability_CAPABILITY_HOOK_SETUP)
-	return manifest
-}
+			rotation, err := owner.SiteIntegrationsCreateKeyRotation(t.Context(), params)
 
-func (p *callbackSMSProvider) answer(from string, reply *integrationv1.ConfigureHookResponse) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	p.answers[from] = reply
-}
-
-// held is the callback address the Provider holds for the sender.
-func (p *callbackSMSProvider) held(from string) string {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	return p.urls[from]
-}
-
-func (p *callbackSMSProvider) ConfigureHook(_ context.Context, req *integrationv1.ConfigureHookRequest) (*integrationv1.ConfigureHookResponse, error) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	from := req.GetSettings()["senderAlias"]
-	if reply, ok := p.answers[from]; ok {
-		return reply, nil
+			require.NoError(t, err)
+			assert.Equal(t, siteapi.NewOptCallbackSetup(tc.setup), rotation.Integration.Config.OneOf.SiteGenericConfig.CallbackSetup)
+			stored, err := env.Unscoped.Integration.Get(t.Context(), tc.integration)
+			require.NoError(t, err)
+			assert.NotEqual(t, tc.key, stored.IngestKey)
+			assert.Equal(t, hookURLOf(env, stored.IngestKey), rotation.Integration.HookURL)
+			received := hooks.Received()
+			assert.Empty(t, received)
+		})
 	}
-	p.urls[from] = req.GetUrl()
-	return &integrationv1.ConfigureHookResponse{Registered: true}, nil
 }
 
-// InspectHook answers what the Provider holds for the sender: the interface asks every adapter
-// that sets a callback to read one.
-func (p *callbackSMSProvider) InspectHook(_ context.Context, req *integrationv1.InspectHookRequest) (*integrationv1.InspectHookResponse, error) {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	return &integrationv1.InspectHookResponse{Url: p.urls[req.GetSettings()["senderAlias"]]}, nil
-}
+// A move of the callback the Provider refuses keeps the key.
+func TestSiteSMSSenderKeepsItsKeyWhenTheProviderRefusesTheMove(t *testing.T) {
+	for name, tc := range map[string]struct {
+		reply *integrationv1.ConfigureHookResponse
+		field string
+		text  string
+	}{
+		"the account": {hookIssue(integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS, 0), "config.connectionId", "Fixture SMS Hook"},
+		"the move":    {hookIssue(integrationv1.IssueKind_ISSUE_KIND_REQUEST_REFUSED, 20003), "config", "error 20003"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			provider, _ := withHookAnswer(t, tc.reply)
+			env := testhelper.Setup(t, provider)
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierSmsHookedID)}
 
-// The senders go on the fixture Connections of Acme: the capable fake Provider takes the place of
-// the one of ConnectionAcmeVonage, and the one without the capability of ConnectionAcmeCallbackPlain.
-const (
-	capableProvider = "vonage"
-	plainProvider   = "plivo"
-)
+			_, err := cora.SiteIntegrationsCreateKeyRotation(t.Context(), params)
 
-var (
-	capableAccount = testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID)
-	plainAccount   = testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeCallbackPlainID)
-)
-
-type callbackSetupFixture struct {
-	owner     *siteapi.Client
-	workspace siteapi.EntityID
-}
-
-func (f callbackSetupFixture) sender(connection siteapi.EntityID, from string) (*siteapi.SiteIntegrationResource, error) {
-	// test writes: a sender on the Connection, whose callbacks the app sets or leaves to the user.
-	return f.owner.SiteIntegrationsCreate(context.Background(), &siteapi.SiteCreateIntegrationInput{
-		Config: siteapi.SiteCreateIntegrationConfigInput{OneOf: siteapi.NewSiteGenericConfigInputSiteCreateIntegrationConfigInputSum(
-			smsSender(providerOf(connection), connection, siteapi.SiteSenderValues{"senderAlias": from}),
-		)},
-	}, siteapi.SiteIntegrationsCreateParams{WorkspaceID: f.workspace})
-}
-
-// providerOf is the Provider of the fixture Connection.
-func providerOf(connection siteapi.EntityID) string {
-	if connection == plainAccount {
-		return plainProvider
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Contains(t, refusal.Fields[tc.field], tc.text)
+			kept, err := env.Unscoped.Integration.Get(t.Context(), fixtures.IntegrationCourierSmsHookedID)
+			require.NoError(t, err)
+			assert.Equal(t, fixtures.IntegrationCourierSmsHookedIngestKey, kept.IngestKey)
+		})
 	}
-	return capableProvider
-}
-
-func callbackSetupOf(t *testing.T, row *siteapi.SiteIntegrationResource) siteapi.CallbackSetup {
-	t.Helper()
-	cfg, ok := row.Config.OneOf.GetSiteGenericConfig()
-	require.True(t, ok)
-	return cfg.CallbackSetup.Or("")
 }
 
 // A refusal is the account's own matter, so the log of the application holds only a missing answer.
@@ -163,120 +221,20 @@ func TestOnlyACallbackChangeTheProviderDidNotAnswerIsLogged(t *testing.T) {
 		"the provider does not answer":     {integrationv1.IssueKind_ISSUE_KIND_TEMPORARILY_UNAVAILABLE, true},
 	} {
 		t.Run(name, func(t *testing.T) {
-			capable := newCallbackSMSProvider(capableProvider)
-			registry := integrationexecutor.NewRegistry()
-			require.NoError(t, registry.Register(capable.Provider()))
-			env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
-			f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-			sender, err := f.sender(capableAccount, "SENDER1")
-			require.NoError(t, err)
-			capable.answer("SENDER1", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: tc.issue}})
+			provider, hooks := withHookAnswer(t, hookIssue(tc.issue, 0))
+			env := testhelper.Setup(t, provider)
+			hooks.HoldURL("courier-smshooked", "COURIER1", hookURLOf(env, fixtures.IntegrationCourierSmsHookedIngestKey))
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteIntegrationsConfigureHookParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierSmsHookedID)}
+			form := &siteapi.HookActionInput{Action: siteapi.HookActionInputActionRelease}
 			logs := captureLogs(t)
 
-			_, err = f.owner.SiteIntegrationsConfigureHook(t.Context(), &siteapi.HookActionInput{Action: siteapi.HookActionInputActionRelease},
-				siteapi.SiteIntegrationsConfigureHookParams{WorkspaceID: f.workspace, IntegrationID: sender.ID})
+			_, err := cora.SiteIntegrationsConfigureHook(t.Context(), form, params)
 
 			require.NoError(t, err)
-			assert.NotEmpty(t, capable.held("SENDER1"), "the Provider changed nothing")
-			assert.Equal(t, tc.logged, strings.Contains(logs.String(), "level=WARN"), logs.String())
+			logged := logs.String()
+			warned := strings.Contains(logged, "level=WARN")
+			assert.Equal(t, tc.logged, warned, logged)
 		})
-	}
-}
-
-func TestSiteSMSCallbackSetupFollowsTheManifestForAnyProvider(t *testing.T) {
-	capable, plain := newCallbackSMSProvider(capableProvider), plainSMSProvider{id: plainProvider}
-	registry := integrationexecutor.NewRegistry()
-	require.NoError(t, registry.Register(capable.Provider()))
-	require.NoError(t, registry.Register(plain.Provider()))
-	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry), testhelper.WithClock(clock.Now))
-	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-
-	// A sender on a Provider that declares the capability is registered on save.
-	registered, err := f.sender(capableAccount, "SENDER1")
-	require.NoError(t, err)
-	state := callbackSetupOf(t, registered)
-	assert.Equal(t, siteapi.CallbackSetupRegistered, state)
-	assert.Equal(t, registered.HookURL, capable.held("SENDER1"))
-
-	// The same adapter without the capability is never asked: the user pastes the hook URL.
-	manual, err := f.sender(plainAccount, "SENDER1")
-	require.NoError(t, err)
-	state = callbackSetupOf(t, manual)
-	assert.Equal(t, siteapi.CallbackSetupManual, state)
-	assert.NotEmpty(t, manual.HookURL)
-
-	// UNSUPPORTED is a sender with no callback; a write the Provider forbids is manual.
-	capable.answer("ALPHA", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_UNSUPPORTED}})
-	capable.answer("FORBIDDEN", &integrationv1.ConfigureHookResponse{})
-	none, err := f.sender(capableAccount, "ALPHA")
-	require.NoError(t, err)
-	state = callbackSetupOf(t, none)
-	assert.Equal(t, siteapi.CallbackSetupNone, state)
-	capable.answer("REFUSED", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_REQUEST_REFUSED}})
-	capable.answer("CODED", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind(99), ErrorCode: 20003}})
-	for _, from := range []string{"REFUSED", "CODED"} {
-		refused, err := f.sender(capableAccount, from)
-		require.NoError(t, err)
-		setup := callbackSetupOf(t, refused)
-		assert.Equal(t, siteapi.CallbackSetupManual, setup, from)
-	}
-	forbidden, err := f.sender(capableAccount, "FORBIDDEN")
-	require.NoError(t, err)
-	state = callbackSetupOf(t, forbidden)
-	assert.Equal(t, siteapi.CallbackSetupManual, state)
-
-	// A new hook key moves a registered sender first; a manual or a callback-less sender is left alone.
-	before := capable.held("ALPHA")
-	moved, err := rotateIntegrationKey(t.Context(), t, f.owner, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
-	require.NoError(t, err)
-	require.NotEqual(t, registered.HookURL, moved.HookURL)
-	assert.Equal(t, moved.HookURL, capable.held("SENDER1"))
-	state = callbackSetupOf(t, moved)
-	assert.Equal(t, siteapi.CallbackSetupRegistered, state)
-	_, err = rotateIntegrationKey(t.Context(), t, f.owner, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: f.workspace, IntegrationID: none.ID})
-	require.NoError(t, err)
-	assert.Equal(t, before, capable.held("ALPHA"))
-
-	// A move the Provider refuses keeps the old key; the overlap of the rotation above is over.
-	clock.Advance(25 * time.Hour)
-	capable.answer("SENDER1", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS}})
-	_, err = rotateIntegrationKey(t.Context(), t, f.owner, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
-	problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(problem.Fields), "config.connectionId")
-	assert.Contains(t, map[string]string(problem.Fields)["config.connectionId"], "Fixture SMS vonage")
-	capable.answer("SENDER1", &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: integrationv1.IssueKind_ISSUE_KIND_REQUEST_REFUSED, ErrorCode: 20003}})
-	_, err = rotateIntegrationKey(t.Context(), t, f.owner, siteapi.SiteIntegrationsCreateKeyRotationParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
-	problem = testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, map[string]string(problem.Fields)["config"], "error 20003")
-	kept, err := f.owner.SiteIntegrationsGet(t.Context(), siteapi.SiteIntegrationsGetParams{WorkspaceID: f.workspace, IntegrationID: registered.ID})
-	require.NoError(t, err)
-	assert.Equal(t, moved.HookURL, kept.HookURL)
-}
-
-func TestSiteSMSCallbackSetupRefusalsNameTheProviderAndTheField(t *testing.T) {
-	capable := newCallbackSMSProvider(capableProvider)
-	registry := integrationexecutor.NewRegistry()
-	require.NoError(t, registry.Register(capable.Provider()))
-	env := testhelper.Setup(t, testhelper.WithProviderExecutor(registry))
-	f := callbackSetupFixture{owner: env.SiteActor(t, fixtures.OwnerJohnEmail), workspace: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)}
-	account := capableAccount
-
-	for _, want := range []struct {
-		from  string
-		issue integrationv1.IssueKind
-		field string
-		text  string
-	}{
-		{"BADKEY", integrationv1.IssueKind_ISSUE_KIND_INVALID_CREDENTIALS, "config.connectionId", "Fixture SMS vonage does not accept"},
-		{"NOSENDER", integrationv1.IssueKind_ISSUE_KIND_SETUP_REQUIRED, "config.values.senderAlias", "Fixture SMS vonage account has no NOSENDER"},
-	} {
-		from := want.from
-		capable.answer(from, &integrationv1.ConfigureHookResponse{Issue: &integrationv1.Issue{Kind: want.issue}})
-		_, err := f.sender(account, from)
-		problem := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-		details := map[string]string(problem.Fields)
-		require.Contains(t, details, want.field, from)
-		assert.Contains(t, details[want.field], want.text, from)
 	}
 }

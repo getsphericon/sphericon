@@ -29,3 +29,232 @@
   email: left@unheld.test
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
+# Letterbox.
+- id: 4600200
+  workspace_id: 4600200
+  connection_id: 4600210
+  contact_id: 4600200
+  email: plain@letterbox.test
+  record: plain@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600201
+  workspace_id: 4600200
+  connection_id: 4600210
+  contact_id: 4600201
+  email: captured@letterbox.test
+  record: captured@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600202
+  workspace_id: 4600200
+  connection_id: 4600210
+  contact_id: 4600202
+  email: server@letterbox.test
+  record: server@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600203
+  workspace_id: 4600200
+  connection_id: 4600210
+  contact_id: 4600203
+  email: withdrawn@letterbox.test
+  record: withdrawn@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600204
+  workspace_id: 4600200
+  connection_id: 4600210
+  contact_id: 4600205
+  email: passed@letterbox.test
+  record: previous
+  email_proven_at: '{{hoursAgo 5}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600205
+  workspace_id: 4600200
+  connection_id: 4600210
+  contact_id: 4600207
+  email: clicktakenback@letterbox.test
+  record: clicktakenback@letterbox.test
+  email_proven_at: '{{hoursAgo 5}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600206
+  workspace_id: 4600200
+  connection_id: 4600210
+  contact_id: 4600208
+  email: before-next@letterbox.test
+  record: '42'
+  email_proven_at: '{{hoursAgo 5}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600207
+  workspace_id: 4600200
+  connection_id: 4600210
+  contact_id: 4600209
+  email: nextatthestore@letterbox.test
+  record: '43'
+  email_proven_at: '{{hoursAgo 5}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600208
+  workspace_id: 4600200
+  connection_id: 4600211
+  contact_id: 4600210
+  email: word@letterbox.test
+  record: word@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600209
+  workspace_id: 4600200
+  connection_id: 4600211
+  contact_id: 4600211
+  email: wordtakenback@letterbox.test
+  record: wordtakenback@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600210
+  workspace_id: 4600200
+  connection_id: 4600211
+  contact_id: 4600212
+  email: wordwithdrawn@letterbox.test
+  record: wordwithdrawn@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600211
+  workspace_id: 4600200
+  connection_id: 4600214
+  contact_id: 4600213
+  email: promised@letterbox.test
+  record: promised@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600212
+  workspace_id: 4600200
+  connection_id: 4600214
+  contact_id: 4600214
+  email: promisedcaptured@letterbox.test
+  record: promisedcaptured@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600213
+  workspace_id: 4600200
+  connection_id: 4600214
+  contact_id: 4600215
+  email: promisedserver@letterbox.test
+  record: promisedserver@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600214
+  workspace_id: 4600200
+  connection_id: 4600214
+  contact_id: 4600216
+  email: promisedwithdrawn@letterbox.test
+  record: promisedwithdrawn@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600215
+  workspace_id: 4600200
+  connection_id: 4600214
+  contact_id: 4600217
+  email: before-promised@letterbox.test
+  record: before-promised@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600216
+  workspace_id: 4600200
+  connection_id: 4600213
+  contact_id: 4600219
+  email: ended@letterbox.test
+  record: ended@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600217
+  workspace_id: 4600200
+  connection_id: 4600213
+  contact_id: 4600220
+  email: endedserver@letterbox.test
+  record: endedserver@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600218
+  workspace_id: 4600200
+  connection_id: 4600213
+  contact_id: 4600221
+  email: endedcleared@letterbox.test
+  record: endedcleared@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600219
+  workspace_id: 4600200
+  connection_id: 4600213
+  contact_id: 4600222
+  email: endedshared@letterbox.test
+  record: endedshared@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600220
+  workspace_id: 4600200
+  connection_id: 4600212
+  contact_id: 4600222
+  email: endedshared@letterbox.test
+  record: endedshared@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600221
+  workspace_id: 4600200
+  connection_id: 4600213
+  contact_id: 4600224
+  email: endedperson@letterbox.test
+  record: endedperson@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600222
+  workspace_id: 4600200
+  connection_id: 4600215
+  contact_id: 4600225
+  email: parting@letterbox.test
+  record: parting@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+- id: 4600223
+  workspace_id: 4600200
+  connection_id: 4600215
+  contact_id: 4600226
+  email: partingserver@letterbox.test
+  record: partingserver@letterbox.test
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
+# Letterbox: more subscribers than one batch of the job.
+# {{range $i := seq 4600400 4600500}}
+- id: '{{$i}}'
+  workspace_id: 4600200
+  connection_id: 4600216
+  contact_id: '{{$i}}'
+  email: 'reader-{{$i}}@letterbox.test'
+  record: 'reader-{{$i}}@letterbox.test'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}
+# Letterbox: more subscribers than one batch of the job.
+# {{range $i := seq 4600600 4600700}}
+- id: '{{$i}}'
+  workspace_id: 4600200
+  connection_id: 4600217
+  contact_id: '{{$i}}'
+  email: 'reader-{{$i}}@letterbox.test'
+  record: 'reader-{{$i}}@letterbox.test'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# {{end}}
+# Letterbox.
+- id: 4600851
+  workspace_id: 4600200
+  connection_id: 4600210
+  contact_id: 4600851
+  email: clicked@letterbox.test
+  record: clicked@letterbox.test
+  email_proven_at: '{{hoursAgo 5}}'
+  created_at: '{{daysAgo 10}}'
+  updated_at: '{{daysAgo 10}}'
