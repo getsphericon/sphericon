@@ -2,81 +2,86 @@ package collect_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
-	"github.com/samber/lo"
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/binding"
-	entcontact "github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/visitor"
-	collectapi "github.com/getsphericon/sphericon/gen/collect"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func startLink(t *testing.T, env *testhelper.TestEnv, visitorID string) *collectapi.CollectTelegramStartLink {
-	t.Helper()
-	// test writes: the Visitor's Telegram start link is the operation under test of the callers: they start the chat from it and assert the Binding it makes to the Visitor and what a later Identify does with that chat
-	link, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{VisitorID: visitorID})
-	require.NoError(t, err)
-	return link
+// collectAcmeBot is the bot of Acme's fixture Telegram Integration, known to the fake Bot API. It reads
+// nothing through the Site API, so a test that uses it sends its own request only.
+func collectAcmeBot(env *testhelper.TestEnv) testhelper.TelegramBot {
+	env.Telegram.AddBotToken(testhelper.AcmeTelegramBotID, testhelper.AcmeTelegramUsername, testhelper.AcmeTelegramToken)
+	return testhelper.TelegramBot{
+		ID: testhelper.AcmeTelegramBotID, Username: testhelper.AcmeTelegramUsername, Token: testhelper.AcmeTelegramToken,
+		HookPath: paths.Hooks + fixtures.IntegrationAcmeTelegramIngestKey, Secret: testhelper.AcmeTelegramSecret,
+	}
 }
 
-// contactChats is the Telegram chats the Contact with the email is reached through, as its card
-// lists them.
-func contactChats(t *testing.T, env *testhelper.TestEnv, email string) []siteapi.SiteBindingResource {
-	t.Helper()
-	contact := env.Unscoped.Contact.Query().Where(entcontact.WorkspaceID(fixtures.AcmeID), entcontact.Email(emailaddress.Address(email))).OnlyX(t.Context())
-	chats, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteTelegramListBindings(t.Context(), siteapi.SiteTelegramListBindingsParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), ContactID: testhelper.EID[siteapi.EntityID](contact.ID),
-	})
-	require.NoError(t, err)
-	return chats
-}
-
-// The tracker's link binds the chat that starts the bot to the Visitor, with no Event. An Identify
-// through the public collect key proves nothing (ADR 0171), so the chat stays the Visitor's and
-// reaches no Contact.
-func TestAVisitorStartLinkBindsTheChatToTheVisitorAndAClaimedIdentifyLeavesItThere(t *testing.T) {
+// The tracker's link is the Visitor's: it names the Visitor and no Contact.
+func TestAVisitorStartLinkIsIssuedForTheVisitor(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
+	collectAcmeBot(env)
+	form := fakeCollectStartLinkForm(gofakeit.New(1))
+	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
-	link := startLink(t, env, "dev-tg")
-	env.StartTelegram(t, bot, 1, 6001, link.URL)
-	// test writes: the claimed Identify is the step under test: the chat stays the Visitor's after it
-	env.IdentifyVisitor(t, "dev-tg", "tracker.person@example.com")
+	// test writes: the Visitor's Telegram start link is the operation under test
+	link, err := env.CollectAcme(t).CollectTelegramStartLinksCreate(t.Context(), form)
 
-	assert.Contains(t, link.URL, "https://t.me/"+testhelper.AcmeTelegramUsername+"?start=")
-	vis := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-tg")).OnlyX(t.Context())
-	owned := env.Unscoped.Binding.Query().Where(binding.Destination("6001")).OnlyX(t.Context())
-	require.NotNil(t, owned.VisitorID)
-	assert.Equal(t, vis.ID, *owned.VisitorID, "the chat is the Visitor's")
+	require.NoError(t, err)
+	token, ours := strings.CutPrefix(link.URL, "https://t.me/"+testhelper.AcmeTelegramUsername+"?start=")
+	require.True(t, ours, link.URL)
+	vis := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID(form.VisitorID)).OnlyX(t.Context())
+	issued := env.Unscoped.StartToken.Query().Where(starttoken.IDNotIn(before...)).OnlyX(t.Context())
+	assert.Equal(t, credentials.HashSecret(token), issued.TokenHash, "the returned link works")
+	assert.Equal(t, &vis.ID, issued.VisitorID)
+	assert.Nil(t, issued.ContactID)
+}
+
+// The chat that starts the bot with a Visitor's link is the Visitor's, with no Event. Emma's phone is a
+// Visitor a claim made Emma's, and an Identify through the public collect key proves nothing (ADR 0171),
+// so the chat started after it reaches no Contact either.
+func TestAChatStartedFromAClaimedVisitorsLinkIsTheVisitors(t *testing.T) {
+	env := testhelper.Setup(t)
+	bot := collectAcmeBot(env)
+	update := testhelper.TelegramMessage(2, 6002, "/start "+fixtures.StartTokenEmmaPhoneOpenToken)
+
+	rec := env.PostTelegramUpdate(t, bot, update)
+
+	require.Equal(t, http.StatusOK, rec.Code)
+	owned := env.Unscoped.Binding.Query().Where(binding.Destination("6002")).OnlyX(t.Context())
+	assert.Equal(t, new(int64(101)), owned.VisitorID)
 	assert.Nil(t, owned.ContactID)
 	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
 	assert.Empty(t, bound, "a Visitor's Binding records no Event")
-	chats := contactChats(t, env, "tracker.person@example.com")
-	assert.Empty(t, chats, "the claimed Contact is not reached")
 }
 
-// The order does not matter: a chat started after the claimed Identify is the Visitor's as well.
-func TestAChatStartedAfterAClaimedIdentifyIsTheVisitors(t *testing.T) {
+// A claimed Identify of a Visitor leaves its chat the Visitor's: the claimed Contact is not reached. The
+// fixture Visitor holds a chat and is anonymous.
+func TestAClaimedIdentifyLeavesTheVisitorsChat(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
+	form := fakeCollectIdentifyForm(gofakeit.New(1))
+	form.VisitorID = fixtures.VisitorAcmeChatSameVisitorID
 
-	// test writes: the claimed Identify is the step under test: the chat stays the Visitor's after it
-	env.IdentifyVisitor(t, "dev-after", "after.person@example.com")
-	env.StartTelegram(t, bot, 2, 6002, startLink(t, env, "dev-after").URL)
+	err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), form)
 
-	owned := env.Unscoped.Binding.Query().Where(binding.Destination("6002")).OnlyX(t.Context())
-	assert.Nil(t, owned.ContactID)
-	chats := contactChats(t, env, "after.person@example.com")
-	assert.Empty(t, chats)
+	require.NoError(t, err)
+	claimed := visitorContact(t, env, fixtures.AcmeID, fixtures.VisitorAcmeChatSameVisitorID)
+	assert.NotZero(t, claimed)
+	chat := env.Unscoped.Binding.Query().Where(binding.Destination("6005")).OnlyX(t.Context())
+	assert.Equal(t, new(int64(fixtures.VisitorAcmeChatSameID)), chat.VisitorID)
+	assert.Nil(t, chat.ContactID)
 	bound := env.QueuedMatching(t, systemevent.TelegramBound, nil)
 	assert.Empty(t, bound)
 }
@@ -84,47 +89,49 @@ func TestAChatStartedAfterAClaimedIdentifyIsTheVisitors(t *testing.T) {
 // Nobot has a Telegram bot and no default one.
 func TestAVisitorStartLinkIsRefusedWithoutAnEnabledDefaultBot(t *testing.T) {
 	env := testhelper.Setup(t)
-
+	form := fakeCollectStartLinkForm(gofakeit.New(1))
 	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
-	_, err := env.CollectWithKey(t, fixtures.NobotCollectKey).CollectTelegramStartLinksCreate(t.Context(), &collectapi.CollectTelegramStartLinkInput{VisitorID: "dev-nobot"})
+	// test writes: the start link is the operation under test: its refusal is asserted
+	_, err := env.CollectWithKey(t, fixtures.NobotCollectKey).CollectTelegramStartLinksCreate(t.Context(), form)
 
 	testhelper.CollectRefusal(t, err, http.StatusBadRequest)
 	issued := env.Unscoped.StartToken.Query().Where(starttoken.IDNotIn(before...)).IDsX(t.Context())
 	assert.Empty(t, issued, "no token is issued")
 }
 
-// A message from a Visitor's chat is nobody's, before a claimed Identify and after it: no
-// telegram.received is recorded.
-func TestAMessageFromAVisitorsChatIsNobodysEvenAfterAClaimedIdentify(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
+// A message from a Visitor's chat is nobody's, whether the Visitor is anonymous or a claim made it a
+// Contact's (as Emma's phone): no telegram.received is recorded.
+func TestAMessageFromAVisitorsChatIsNobodys(t *testing.T) {
+	for name, from := range map[string]int64{"of an anonymous Visitor": 6003, "of a claimed Visitor": 70002} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			bot := collectAcmeBot(env)
+			update := testhelper.TelegramMessage(5, from, "hello")
 
-	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(4, 6003, "before"))
-	// test writes: the claimed Identify is the step under test: the chat stays the Visitor's after it
-	env.IdentifyVisitor(t, "dev-received", "received.person@example.com")
-	env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(5, 6003, "after"))
+			rec := env.PostTelegramUpdate(t, bot, update)
 
-	received := env.QueuedMatching(t, systemevent.TelegramReceived, nil)
-	assert.Empty(t, received)
+			require.Equal(t, http.StatusOK, rec.Code)
+			received := env.QueuedMatching(t, systemevent.TelegramReceived, nil)
+			assert.Empty(t, received)
+		})
+	}
 }
 
 // A Visitor's chat that a link issued for a Contact starts again becomes that Contact's: it is
 // announced as bound to it, and nobody lost it.
 func TestAVisitorsChatStartedAgainByAContactsLinkBecomesTheContacts(t *testing.T) {
 	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	contact := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
+	bot := collectAcmeBot(env)
+	update := testhelper.TelegramMessage(9, 6005, "/start "+fixtures.StartTokenAcmeOpenToken)
 
-	// test writes: the Contact link starting the chat again is the operation under test
-	env.BindTelegram(t, bot, contact.ID, 6005, 9)
+	rec := env.PostTelegramUpdate(t, bot, update)
 
+	require.Equal(t, http.StatusOK, rec.Code)
 	unbound := env.QueuedMatching(t, systemevent.TelegramUnbound, nil)
 	assert.Empty(t, unbound)
-	env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": contact.ID})
+	env.QueuedOne(t, systemevent.TelegramBound, map[string]any{"contactId": fixtures.ContactLiamID})
 	chat := env.Unscoped.Binding.Query().Where(binding.Destination("6005")).OnlyX(t.Context())
-	assert.Equal(t, contact.ID, lo.FromPtr(chat.ContactID))
-	chats := contactChats(t, env, fixtures.ContactAliceEmail)
-	chatIDs := lo.Map(chats, func(c siteapi.SiteBindingResource, _ int) int64 { return testhelper.Key(c.ID) })
-	assert.Equal(t, []int64{chat.ID}, chatIDs)
+	assert.Equal(t, new(int64(fixtures.ContactLiamID)), chat.ContactID)
+	assert.Nil(t, chat.VisitorID)
 }

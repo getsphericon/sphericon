@@ -3,8 +3,8 @@ package collect_test
 import (
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/go-faster/jx"
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -17,54 +17,53 @@ import (
 )
 
 // ADR 0072: a trait named after a core attribute writes the attribute, and the browser's context
-// fills only what the Contact has none of. An Identify through the public collect key is a claim
-// (ADR 0171): on a Contact that exists it fills what is empty and never replaces or clears.
+// fills only what the Contact has none of.
 func TestIdentifyWritesCoreAttributesFromTraitsAndFillsFromTheBrowser(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := env.CollectAcme(t)
-	ctx := t.Context()
-
-	err := c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorID: "v-core",
-		Email:     collectapi.NewOptNilEmailAddress("core.traits@example.com"),
-		Traits: collectapi.NewOptNilJSONObject(collectapi.JSONObject{
-			fieldname.FirstName: jx.Raw(`"Ada"`),
-			fieldname.Country:   jx.Raw(`"gb"`),
-			fieldname.TimeZone:  jx.Raw(`"Mars/Olympus"`),
-		}),
-		Context: collectapi.NewOptNilCollectIdentifyContext(collectapi.CollectIdentifyContext{
-			TimeZone: collectapi.NewOptNilBrowserTimeZone(collectapi.BrowserTimeZone("Europe/London")),
-			Locale:   collectapi.NewOptNilBrowserLocale(collectapi.BrowserLocale("en-GB")),
-		}),
+	form := fakeCollectIdentifyForm(gofakeit.New(1))
+	form.Email = collectapi.NewOptNilEmailAddress("core.traits@example.com")
+	form.Traits = collectapi.NewOptNilJSONObject(collectapi.JSONObject{
+		fieldname.FirstName: jx.Raw(`"Ada"`),
+		fieldname.Country:   jx.Raw(`"gb"`),
+		fieldname.TimeZone:  jx.Raw(`"Mars/Olympus"`),
 	})
-	require.NoError(t, err)
+	form.Context = collectapi.NewOptNilCollectIdentifyContext(collectapi.CollectIdentifyContext{
+		TimeZone: collectapi.NewOptNilBrowserTimeZone("Europe/London"),
+		Locale:   collectapi.NewOptNilBrowserLocale("en-GB"),
+	})
 
-	ct, err := env.Unscoped.Contact.Query().Where(contact.Email("core.traits@example.com")).Only(ctx)
-	require.NoError(t, err)
-	assert.Equal(t, "Ada", lo.FromPtr(ct.FirstName))
-	assert.Equal(t, "GB", lo.FromPtr(ct.Country))
-	assert.Equal(t, "Europe/London", lo.FromPtr(ct.TimeZone), "an invalid trait is dropped, so the browser's zone fills")
-	assert.Equal(t, "en-GB", lo.FromPtr(ct.Locale))
-	assert.Empty(t, ct.CustomFields, "no trait became a Custom field")
+	err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), form)
 
+	require.NoError(t, err)
+	created, err := env.Unscoped.Contact.Query().Where(contact.Email("core.traits@example.com")).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, new("Ada"), created.FirstName)
+	assert.Equal(t, new("GB"), created.Country)
+	assert.Equal(t, new("Europe/London"), created.TimeZone, "an invalid trait is dropped, so the browser's zone fills")
+	assert.Equal(t, new("en-GB"), created.Locale)
+	assert.Empty(t, created.CustomFields, "no trait became a Custom field")
 	exists, err := env.Unscoped.CustomField.Query().
-		Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.KeyIn("firstName", "country", "timeZone")).Exist(ctx)
+		Where(customfield.WorkspaceID(fixtures.AcmeID), customfield.KeyIn("firstName", "country", "timeZone")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, exists)
+}
 
-	err = c.CollectIdentifyCreate(ctx, &collectapi.CollectIdentifyInput{
-		VisitorID: "v-core",
-		Email:     collectapi.NewOptNilEmailAddress("core.traits@example.com"),
-		Traits:    collectapi.NewOptNilJSONObject(collectapi.JSONObject{"firstName": jx.Raw(`"Augusta"`), "country": jx.Raw(`null`)}),
-		Context: collectapi.NewOptNilCollectIdentifyContext(collectapi.CollectIdentifyContext{
-			TimeZone: collectapi.NewOptNilBrowserTimeZone(collectapi.BrowserTimeZone("Asia/Tokyo")),
-		}),
+// An Identify through the public collect key is a claim (ADR 0171): on a Contact that exists it fills
+// what is empty and never replaces or clears. Liam has a name, a country and a time zone.
+func TestAClaimedIdentifyReplacesAndClearsNoCoreAttribute(t *testing.T) {
+	env := testhelper.Setup(t)
+	form := fakeCollectIdentifyForm(gofakeit.New(1))
+	form.Email = collectapi.NewOptNilEmailAddress(fixtures.ContactLiamEmail)
+	form.Traits = collectapi.NewOptNilJSONObject(collectapi.JSONObject{"firstName": jx.Raw(`"Augusta"`), "country": jx.Raw(`null`)})
+	form.Context = collectapi.NewOptNilCollectIdentifyContext(collectapi.CollectIdentifyContext{
+		TimeZone: collectapi.NewOptNilBrowserTimeZone("Asia/Tokyo"),
 	})
-	require.NoError(t, err)
 
-	again, err := env.Unscoped.Contact.Get(ctx, ct.ID)
+	err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), form)
+
 	require.NoError(t, err)
-	assert.Equal(t, "Ada", lo.FromPtr(again.FirstName), "a claim never replaces")
-	assert.Equal(t, "GB", lo.FromPtr(again.Country), "a claim never clears")
-	assert.Equal(t, "Europe/London", lo.FromPtr(again.TimeZone), "the browser never replaces a stored zone")
+	liam := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactLiamID)
+	assert.Equal(t, new("Liam"), liam.FirstName, "a claim never replaces")
+	assert.Equal(t, new("US"), liam.Country, "a claim never clears")
+	assert.Equal(t, new("America/New_York"), liam.TimeZone, "the browser never replaces a stored zone")
 }

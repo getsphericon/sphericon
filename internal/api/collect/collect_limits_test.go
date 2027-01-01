@@ -5,88 +5,83 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 func eventBatch(n int) *collectapi.CollectEventsInput {
+	f := gofakeit.New(1)
 	batch := make([]collectapi.CollectEventInput, n)
 	for i := range batch {
-		batch[i] = collectapi.CollectEventInput{VisitorID: "dev-batch", Action: "view"}
+		batch[i] = fakeCollectEvent(f)
 	}
-	return &collectapi.CollectEventsInput{Events: batch}
+	return fakeCollectEventsForm(batch...)
 }
 
-func TestCollectEventsBatchIsCappedAt100(t *testing.T) {
+func TestCollectAcceptsABatchOf100Events(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
+	form := eventBatch(100)
 
 	// test writes: collecting a batch at the limit is the operation under test: it is asserted to be accepted
-	err := testhelper.CollectEvents(ctx, env.CollectAcme(t), eventBatch(100))
-	require.NoError(t, err)
+	_, err := env.CollectAcme(t).CollectEventsCreate(t.Context(), form)
 
-	// ogen validates the decoded body and answers the contract's 400 before a handler runs.
+	require.NoError(t, err)
+	published := testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
+	sent := lo.Map(form.Events, func(e collectapi.CollectEventInput, _ int) string { return e.VisitorID })
+	collected := lo.Map(published, func(e *events.CollectedEvent, _ int) string { return e.VisitorID })
+	assert.ElementsMatch(t, sent, collected)
+}
+
+// ogen validates the decoded body and answers the contract's 400 before a handler runs.
+func TestCollectRefusesABatchOver100Events(t *testing.T) {
+	env := testhelper.Setup(t)
+	form := eventBatch(101)
+
 	// test writes: collecting a batch over the limit is the operation under test: its refusal is asserted
-	err = testhelper.CollectEvents(ctx, env.CollectAcme(t), eventBatch(101))
+	_, err := env.CollectAcme(t).CollectEventsCreate(t.Context(), form)
+
 	testhelper.CollectRefusal(t, err, http.StatusBadRequest)
+	published := env.QueuedEnvelopes(t)
+	assert.Empty(t, published)
 }
 
-func TestCollectEventFieldsAreBoundedInLength(t *testing.T) {
+func TestCollectAcceptsAnEventWhoseFieldsAreAtTheirLimits(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.CollectAcme(t)
+	tracked := fakeCollectEvent(gofakeit.New(1))
+	tracked.VisitorID = strings.Repeat("v", 255)
+	tracked.Action = strings.Repeat("a", 255)
+	form := fakeCollectEventsForm(tracked)
 
-	send := func(visitorID, action string) error {
-		// test writes: collecting the Event is the operation under test: the bounds of its fields are asserted
-		return testhelper.CollectEvents(ctx, c, &collectapi.CollectEventsInput{
-			Events: []collectapi.CollectEventInput{{VisitorID: visitorID, Action: action}},
-		})
-	}
-	rejected := func(err error) { t.Helper(); testhelper.CollectRefusal(t, err, http.StatusBadRequest) }
+	// test writes: collecting an Event at the limits is the operation under test
+	err := testhelper.CollectEvents(t.Context(), env.CollectAcme(t), form)
 
-	require.NoError(t, send(strings.Repeat("v", 255), strings.Repeat("a", 255)), "at the limit")
-	rejected(send(strings.Repeat("v", 256), "view"))
-	rejected(send("dev-1", strings.Repeat("a", 256)))
-	rejected(send("", "view"))
-	rejected(send("dev-1", ""))
-}
-
-func TestCollectIdentifyFieldsAreBoundedInLength(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := env.CollectAcme(t)
-
-	identify := func(in collectapi.CollectIdentifyInput) error {
-		err := c.CollectIdentifyCreate(ctx, &in)
-		return err
-	}
-	rejected := func(err error) { t.Helper(); testhelper.CollectRefusal(t, err, http.StatusBadRequest) }
-	require.NoError(t, identify(collectapi.CollectIdentifyInput{
-		VisitorID: strings.Repeat("v", 255),
-		// 32 characters: a valid number, its digits spaced out.
-		Phone:     collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("+1" + strings.Repeat(" ", 18) + "415 555 0118")),
-		SubjectID: collectapi.NewOptNilIdentifySubjectID(collectapi.IdentifySubjectID(strings.Repeat("s", 255))),
-	}), "at the limit")
-
-	rejected(identify(collectapi.CollectIdentifyInput{
-		VisitorID: strings.Repeat("v", 256),
-		SubjectID: collectapi.NewOptNilIdentifySubjectID(collectapi.IdentifySubjectID("crm-1")),
-	}))
-	rejected(identify(collectapi.CollectIdentifyInput{
-		VisitorID: "dev-id", Phone: collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone(strings.Repeat("1", 33))),
-	}))
-	rejected(identify(collectapi.CollectIdentifyInput{
-		VisitorID: "dev-id", SubjectID: collectapi.NewOptNilIdentifySubjectID(collectapi.IdentifySubjectID(strings.Repeat("s", 256))),
-	}))
-	rejected(identify(collectapi.CollectIdentifyInput{
-		VisitorID: "dev-id", Email: collectapi.NewOptNilEmailAddress(collectapi.EmailAddress(strings.Repeat("a", 321-len("@example.com")+1) + "@example.com")),
-	}))
-
-	created, err := env.Unscoped.Contact.Query().Where(contact.Phone(strings.Repeat("1", 33))).IDs(ctx)
 	require.NoError(t, err)
-	assert.Empty(t, created, "a rejected identify creates no contact")
+	published := testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
+	collected := lo.Map(published, func(e *events.CollectedEvent, _ int) string { return e.VisitorID })
+	assert.Equal(t, []string{tracked.VisitorID}, collected)
+}
+
+func TestCollectAcceptsAnIdentifyWhoseFieldsAreAtTheirLimits(t *testing.T) {
+	env := testhelper.Setup(t)
+	form := fakeCollectIdentifyForm(gofakeit.New(1))
+	form.VisitorID = strings.Repeat("v", 255)
+	// 32 characters: a valid number, its digits spaced out.
+	form.Phone = collectapi.NewOptNilIdentifyPhone(collectapi.IdentifyPhone("+1" + strings.Repeat(" ", 18) + "415 555 0118"))
+	form.SubjectID = collectapi.NewOptNilIdentifySubjectID(collectapi.IdentifySubjectID(strings.Repeat("s", 255)))
+
+	err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), form)
+
+	require.NoError(t, err)
+	created, err := env.Unscoped.Contact.Query().
+		Where(contact.WorkspaceID(fixtures.AcmeID), contact.SubjectID(strings.Repeat("s", 255))).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, new("+14155550118"), created.Phone)
 }

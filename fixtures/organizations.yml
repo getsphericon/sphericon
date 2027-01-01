@@ -1021,3 +1021,14 @@
   name: Relayworks Group
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Trailhead (workspaces.yml): Orla and Otto own Trailhead Group, Orla alone Trailhead Spare, which has no Workspace.
+- id: 4790000
+  revision: 1
+  name: Trailhead Group
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4790001
+  revision: 1
+  name: Trailhead Spare
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

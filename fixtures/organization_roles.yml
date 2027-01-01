@@ -1262,3 +1262,22 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Trailhead: Orla owns both of its Organizations, Otto the first one beside her.
+- id: 4790000
+  organization_id: 4790000
+  user_id: 4790003
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4790001
+  organization_id: 4790000
+  user_id: 4790004
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4790002
+  organization_id: 4790001
+  user_id: 4790003
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

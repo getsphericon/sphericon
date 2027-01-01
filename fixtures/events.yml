@@ -11699,3 +11699,26 @@
   workspace_id: 87
   occurred_at: '2026-12-01 00:00:00'
   created_at: '2026-12-01 00:00:00'
+# Trailhead: what its two anonymous devices did before anyone identified them.
+- id: 4790000 # fixture: EventTrailheadAnonymousVisit
+  visitor_id: dev-trail-anonymous
+  action: visit.started
+  properties: '{"url":"https://linked.test/"}'
+  workspace_id: 4790000
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+- id: 4790001 # fixture: EventTrailheadSecondPage
+  visitor_id: dev-trail-second
+  action: page_view
+  properties: '{"path":"/pricing"}'
+  workspace_id: 4790000
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+# Trailhead: the tracker's Event of an order its shop's server has not reported yet.
+- id: 4790002 # fixture: EventTrailheadTrackerOrder
+  visitor_id: dev-trail-shop
+  action: Order Completed
+  properties: '{"order_id":"T-1","total":9.99,"currency":"USD"}'
+  workspace_id: 4790000
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'

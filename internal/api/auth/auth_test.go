@@ -1,6 +1,7 @@
 package auth_test
 
 import (
+	"cmp"
 	"context"
 	"testing"
 	"time"
@@ -60,47 +61,61 @@ func TestAuthContextsRoundTrip(t *testing.T) {
 	assert.Nil(t, auth.GetSiteAuth(withCollect))
 }
 
+func externalSecurity(env *testhelper.TestEnv) *auth.ExternalSecurityHandler {
+	return auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Ent: env.Unscoped, Bus: env.Bus, Tokens: testhelper.Module[*apitokens.Module](env)})
+}
+
 func TestBearerAuthResolvesAValidTokenToItsWorkspaceAndScopes(t *testing.T) {
 	env := testhelper.Setup(t)
-	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Ent: env.Unscoped, Bus: env.Bus, Tokens: testhelper.Module[*apitokens.Module](env)})
+	h := externalSecurity(env)
+	token := credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret)
 
-	ctx, err := h.Authenticate(t.Context(), credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret))
+	ctx, err := h.Authenticate(t.Context(), token)
+
 	require.NoError(t, err)
 	got := auth.GetTokenAuth(ctx)
 	require.NotNil(t, got)
 	assert.EqualValues(t, fixtures.AnchorTokenID, got.TokenID)
 	assert.EqualValues(t, fixtures.AcmeID, got.WorkspaceID)
 	assert.Contains(t, got.Scopes, "contacts:read")
+}
 
+// The Workspace is the token's own, whichever it is.
+func TestBearerAuthResolvesAnotherWorkspacesToken(t *testing.T) {
+	env := testhelper.Setup(t)
+	h := externalSecurity(env)
 	scoped := env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeEventsRead)
-	ctx, err = h.Authenticate(t.Context(), scoped)
+
+	ctx, err := h.Authenticate(t.Context(), scoped)
+
 	require.NoError(t, err)
-	assert.EqualValues(t, fixtures.GlobexID, auth.GetTokenAuth(ctx).WorkspaceID, "the token's own workspace, whichever it is")
-	assert.Equal(t, []string{"events:read"}, auth.GetTokenAuth(ctx).Scopes)
+	got := auth.GetTokenAuth(ctx)
+	require.NotNil(t, got)
+	assert.EqualValues(t, fixtures.GlobexID, got.WorkspaceID)
+	assert.Equal(t, []string{"events:read"}, got.Scopes)
 }
 
 func TestBearerAuthRejectsEveryUnusableToken(t *testing.T) {
-	env := testhelper.Setup(t)
-	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Ent: env.Unscoped, Bus: env.Bus, Tokens: testhelper.Module[*apitokens.Module](env)})
-	ctx := t.Context()
 	valid := credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret)
-
-	revoked := credentials.APIToken.Value(fixtures.RevokedTokenPrefix, fixtures.RevokedTokenSecret)
-	expired := credentials.APIToken.Value(fixtures.ExpiredTokenPrefix, fixtures.ExpiredTokenSecret)
-
 	for name, token := range map[string]string{
 		"empty":            "",
 		"malformed":        "not-a-token",
 		"unknown prefix":   credentials.APIToken.Value("nosuchprefix", fixtures.AnchorTokenSecret),
 		"wrong secret":     credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.ContractTokenSecret),
 		"short secret":     credentials.APIToken.Value(fixtures.AnchorTokenPrefix, fixtures.AnchorTokenSecret[1:]),
-		"revoked":          revoked,
-		"expired":          expired,
+		"revoked":          credentials.APIToken.Value(fixtures.RevokedTokenPrefix, fixtures.RevokedTokenSecret),
+		"expired":          credentials.APIToken.Value(fixtures.ExpiredTokenPrefix, fixtures.ExpiredTokenSecret),
 		"valid prefix cut": valid[:len(valid)-len(fixtures.AnchorTokenSecret)-1],
 	} {
-		got, err := h.Authenticate(ctx, token)
-		require.ErrorIs(t, err, auth.ErrUnauthorized, name)
-		assert.Nil(t, auth.GetTokenAuth(got), name)
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			h := externalSecurity(env)
+
+			got, err := h.Authenticate(t.Context(), token)
+
+			require.ErrorIs(t, err, auth.ErrUnauthorized)
+			assert.Nil(t, auth.GetTokenAuth(got))
+		})
 	}
 }
 
@@ -108,25 +123,27 @@ func TestBearerAuthRejectsEveryUnusableToken(t *testing.T) {
 // operation the table does not list is refused to every token. Neither refusal is an
 // unauthorized credential.
 func TestBearerAuthLetsATokenCallOnlyWhatItsScopesCover(t *testing.T) {
-	env := testhelper.Setup(t)
-	h := auth.NewExternalSecurityHandler(auth.ExternalSecurityDeps{Ent: env.Unscoped, Bus: env.Bus, Tokens: testhelper.Module[*apitokens.Module](env)})
-	security := external.Security{Tokens: h}
-	reader := externalapi.BearerAuth{Token: env.ScopedBearer(t, apitokens.ScopeContactsRead)}
+	for name, tc := range map[string]struct {
+		operation externalapi.OperationName
+		refused   error
+	}{
+		"a covered operation": {operation: externalapi.ContactsListOperation},
+		"an operation that declares no scope is open to any valid token": {operation: externalapi.MeGetOperation},
+		"an uncovered operation":  {operation: externalapi.ContactsCreateOperation, refused: auth.ErrScopeRequired},
+		"an operation not listed": {operation: "NotListed", refused: external.ErrClosedToTokens},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			security := external.Security{Tokens: externalSecurity(env)}
+			reader := externalapi.BearerAuth{Token: env.ScopedBearer(t, apitokens.ScopeContactsRead)}
 
-	ctx, err := security.HandleBearerAuth(t.Context(), externalapi.ContactsListOperation, reader)
-	require.NoError(t, err)
-	assert.NotNil(t, auth.GetTokenAuth(ctx))
+			ctx, err := security.HandleBearerAuth(t.Context(), tc.operation, reader)
 
-	_, err = security.HandleBearerAuth(t.Context(), externalapi.MeGetOperation, reader)
-	require.NoError(t, err, "an operation that declares no scope is open to any valid token")
-
-	_, err = security.HandleBearerAuth(t.Context(), externalapi.ContactsCreateOperation, reader)
-	require.ErrorIs(t, err, auth.ErrScopeRequired)
-	require.NotErrorIs(t, err, auth.ErrUnauthorized)
-
-	_, err = security.HandleBearerAuth(t.Context(), "NotListed", reader)
-	require.ErrorIs(t, err, external.ErrClosedToTokens)
-	require.NotErrorIs(t, err, auth.ErrUnauthorized)
+			require.ErrorIs(t, err, tc.refused)
+			require.NotErrorIs(t, err, auth.ErrUnauthorized)
+			assert.Equal(t, tc.refused == nil, auth.GetTokenAuth(ctx) != nil)
+		})
+	}
 }
 
 func TestBearerAuthStorageFailureIsNotAnUnauthorizedAnswer(t *testing.T) {
@@ -139,24 +156,40 @@ func TestBearerAuthStorageFailureIsNotAnUnauthorizedAnswer(t *testing.T) {
 }
 
 func TestCollectKeyResolvesTheOwningWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	h := auth.NewCollectSecurityHandler(testhelper.Module[*workspaces.Module](env))
-
 	for key, ws := range map[string]int64{fixtures.AcmeCollectKey: fixtures.AcmeID, fixtures.GlobexCollectKey: fixtures.GlobexID} {
-		ctx, err := h.Authenticate(t.Context(), key)
-		require.NoError(t, err)
-		assert.Equal(t, ws, collectWorkspaceID(ctx))
-	}
+		t.Run(key, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			h := auth.NewCollectSecurityHandler(testhelper.Module[*workspaces.Module](env))
 
+			ctx, err := h.Authenticate(t.Context(), key)
+
+			require.NoError(t, err)
+			assert.Equal(t, ws, collectWorkspaceID(ctx))
+		})
+	}
+}
+
+func TestCollectKeyRefusesWhatIsNoCollectKey(t *testing.T) {
 	for name, key := range map[string]string{"empty": "", "unknown": "omck_nope", "ingest key is not a collect key": fixtures.IntegrationAcmeGenericAIngestKey} {
-		ctx, err := h.Authenticate(t.Context(), key)
-		require.ErrorIs(t, err, auth.ErrUnauthorized, name)
-		assert.Zero(t, collectWorkspaceID(ctx), name)
-	}
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			h := auth.NewCollectSecurityHandler(testhelper.Module[*workspaces.Module](env))
 
-	_, err := auth.NewCollectSecurityHandler(workspaces.New(testhelper.ClosedClient(t), nil, time.Now)).Authenticate(t.Context(), fixtures.AcmeCollectKey)
+			ctx, err := h.Authenticate(t.Context(), key)
+
+			require.ErrorIs(t, err, auth.ErrUnauthorized)
+			assert.Zero(t, collectWorkspaceID(ctx))
+		})
+	}
+}
+
+func TestCollectKeyStorageFailureIsNotAnUnauthorizedAnswer(t *testing.T) {
+	h := auth.NewCollectSecurityHandler(workspaces.New(testhelper.ClosedClient(t), nil, time.Now))
+
+	_, err := h.Authenticate(t.Context(), fixtures.AcmeCollectKey)
+
 	require.ErrorContains(t, err, "database is closed")
-	require.NotErrorIs(t, err, auth.ErrUnauthorized)
+	assert.NotErrorIs(t, err, auth.ErrUnauthorized)
 }
 
 func TestSiteAuthResolvesTheDashboardUserByTheIDInTheToken(t *testing.T) {
@@ -174,39 +207,61 @@ func TestSiteAuthResolvesTheDashboardUserByTheIDInTheToken(t *testing.T) {
 }
 
 func TestSiteAuthRejectsEveryUnusableCredential(t *testing.T) {
+	cfg, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	// edited is a session token of John's with its claims edited.
+	edited := func(edit func(*auth.SessionClaims)) func(*testing.T, *testhelper.TestEnv) string {
+		return func(t *testing.T, env *testhelper.TestEnv) string {
+			t.Helper()
+			return env.SiteToken(t, fixtures.OwnerJohnEmail, edit)
+		}
+	}
+
+	for name, tc := range map[string]struct {
+		secret string
+		token  func(*testing.T, *testhelper.TestEnv) string
+	}{
+		"empty":            {token: func(*testing.T, *testhelper.TestEnv) string { return "" }},
+		"garbage":          {token: func(*testing.T, *testhelper.TestEnv) string { return "not.a.jwt" }},
+		"signed elsewhere": {secret: "a-different-secret", token: edited(nil)},
+		"unknown login": {token: func(t *testing.T, env *testhelper.TestEnv) string {
+			t.Helper()
+			return env.SiteToken(t, "ghost@nowhere.test", nil)
+		}},
+		"unknown user id":  {token: edited(func(c *auth.SessionClaims) { c.UserID = 999999999 })},
+		"no user id":       {token: edited(func(c *auth.SessionClaims) { c.UserID = 0 })},
+		"no epoch":         {token: edited(func(c *auth.SessionClaims) { c.Epoch = nil })},
+		"other epoch":      {token: edited(func(c *auth.SessionClaims) { c.Epoch = new(int64(7)) })},
+		"expired":          {token: edited(func(c *auth.SessionClaims) { c.ExpiresAt = jwt.NewNumericDate(time.Now().Add(-time.Second)) })},
+		"no expiry":        {token: edited(func(c *auth.SessionClaims) { c.ExpiresAt = nil })},
+		"another issuer":   {token: edited(func(c *auth.SessionClaims) { c.Issuer = "sphericon-staff" })},
+		"another audience": {token: edited(func(c *auth.SessionClaims) { c.Audience = jwt.ClaimStrings{"sphericon-staff"} })},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			secret := cmp.Or(tc.secret, cfg.JWTSecret)
+			h := auth.NewSiteSecurityHandler(secret, testhelper.Module[*users.Module](env), time.Now)
+			token := tc.token(t, env)
+
+			ctx, err := h.Authenticate(t.Context(), token)
+
+			require.ErrorIs(t, err, auth.ErrUnauthorized)
+			assert.Nil(t, auth.GetSiteAuth(ctx))
+		})
+	}
+}
+
+func TestSiteAuthStorageFailureIsNotAnUnauthorizedAnswer(t *testing.T) {
 	env := testhelper.Setup(t)
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
-	h := auth.NewSiteSecurityHandler(cfg.JWTSecret, testhelper.Module[*users.Module](env), time.Now)
-	other := auth.NewSiteSecurityHandler("a-different-secret", testhelper.Module[*users.Module](env), time.Now)
 	good := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	edited := func(edit func(*auth.SessionClaims)) string { return env.SiteToken(t, fixtures.OwnerJohnEmail, edit) }
+	store := users.New(testhelper.ClosedClient(t), env.Bus, testhelper.Passwords(), testhelper.ConsentRecords(env.DB, env.Bus), testhelper.Module[*users.Joining](env), time.Now)
 
-	for name, tc := range map[string]struct {
-		handler *auth.SiteSecurityHandler
-		token   string
-	}{
-		"empty":            {h, ""},
-		"garbage":          {h, "not.a.jwt"},
-		"signed elsewhere": {other, good},
-		"unknown login":    {h, env.SiteToken(t, "ghost@nowhere.test", nil)},
-		"unknown user id":  {h, edited(func(c *auth.SessionClaims) { c.UserID = 999999999 })},
-		"no user id":       {h, edited(func(c *auth.SessionClaims) { c.UserID = 0 })},
-		"no epoch":         {h, edited(func(c *auth.SessionClaims) { c.Epoch = nil })},
-		"other epoch":      {h, edited(func(c *auth.SessionClaims) { c.Epoch = new(int64(7)) })},
-		"expired":          {h, edited(func(c *auth.SessionClaims) { c.ExpiresAt = jwt.NewNumericDate(time.Now().Add(-time.Second)) })},
-		"no expiry":        {h, edited(func(c *auth.SessionClaims) { c.ExpiresAt = nil })},
-		"another issuer":   {h, edited(func(c *auth.SessionClaims) { c.Issuer = "sphericon-staff" })},
-		"another audience": {h, edited(func(c *auth.SessionClaims) { c.Audience = jwt.ClaimStrings{"sphericon-staff"} })},
-	} {
-		ctx, err := tc.handler.Authenticate(t.Context(), tc.token)
-		require.ErrorIs(t, err, auth.ErrUnauthorized, name)
-		assert.Nil(t, auth.GetSiteAuth(ctx), name)
-	}
+	_, err = auth.NewSiteSecurityHandler(cfg.JWTSecret, store, time.Now).Authenticate(t.Context(), good)
 
-	_, err = auth.NewSiteSecurityHandler(cfg.JWTSecret, users.New(testhelper.ClosedClient(t), env.Bus, testhelper.Passwords(), testhelper.ConsentRecords(env.DB, env.Bus), testhelper.Module[*users.Joining](env), time.Now), time.Now).Authenticate(t.Context(), good)
 	require.ErrorContains(t, err, "database is closed")
-	require.NotErrorIs(t, err, auth.ErrUnauthorized)
+	assert.NotErrorIs(t, err, auth.ErrUnauthorized)
 }
 
 // collectWorkspaceID is the resolved collect key's Workspace id, 0 when unauthenticated.
@@ -217,27 +272,43 @@ func collectWorkspaceID(ctx context.Context) int64 {
 	return 0
 }
 
+const rotatedSecret = "the-new-secret-the-new-secret-0123"
+
 // A rotation: sessions signed with the old secret keep working while it is the secondary key, and
 // stop once it is removed.
 func TestSiteAuthAcceptsASessionSignedWithTheSecondarySecretOnlyWhileItIsConfigured(t *testing.T) {
+	cfg, err := config.Load(config.EnvTest)
+	require.NoError(t, err)
+	for name, tc := range map[string]struct {
+		secondary []string
+		refused   error
+	}{
+		"while it is the secondary key": {secondary: []string{cfg.JWTSecret}},
+		"once it is removed":            {refused: auth.ErrUnauthorized},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			old := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
+			h := auth.NewSiteSecurityHandler(rotatedSecret, testhelper.Module[*users.Module](env), time.Now, tc.secondary...)
+
+			_, err := h.Authenticate(t.Context(), old)
+
+			require.ErrorIs(t, err, tc.refused)
+		})
+	}
+}
+
+// New sessions are signed with the primary secret and verify without the secondary one.
+func TestSiteAuthSignsNewSessionsWithThePrimarySecret(t *testing.T) {
 	env := testhelper.Setup(t)
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
-	old := env.SiteToken(t, fixtures.OwnerJohnEmail, nil)
-	const rotated = "the-new-secret-the-new-secret-0123"
-
-	during := auth.NewSiteSecurityHandler(rotated, testhelper.Module[*users.Module](env), time.Now, cfg.JWTSecret)
-	_, err = during.Authenticate(t.Context(), old)
+	cookie, err := auth.NewSessions(rotatedSecret, time.Hour, false, time.Now, cfg.JWTSecret).Issue(&ent.User{ID: fixtures.OwnerJohnID}, sessions.Session{Method: sessions.MethodPassword})
 	require.NoError(t, err)
+	h := auth.NewSiteSecurityHandler(rotatedSecret, testhelper.Module[*users.Module](env), time.Now)
 
-	after := auth.NewSiteSecurityHandler(rotated, testhelper.Module[*users.Module](env), time.Now)
-	_, err = after.Authenticate(t.Context(), old)
-	require.ErrorIs(t, err, auth.ErrUnauthorized)
+	_, err = h.Authenticate(t.Context(), cookie.Value)
 
-	// New sessions are signed with the primary secret and verify without the secondary one.
-	cookie, err := auth.NewSessions(rotated, time.Hour, false, time.Now, cfg.JWTSecret).Issue(&ent.User{ID: fixtures.OwnerJohnID}, sessions.Session{Method: sessions.MethodPassword})
-	require.NoError(t, err)
-	_, err = after.Authenticate(t.Context(), cookie.Value)
 	require.NoError(t, err)
 }
 
@@ -245,12 +316,22 @@ func TestSessionsHolderAcceptsTheSecondarySecret(t *testing.T) {
 	user := &ent.User{ID: 7, SessionEpoch: 3}
 	cookie, err := auth.NewSessions("old-secret-old-secret-old-secret-0", time.Hour, false, time.Now).Issue(user, sessions.Session{Method: sessions.MethodPassword})
 	require.NoError(t, err)
+	holder := auth.NewSessions("new-secret-new-secret-new-secret-0", time.Hour, false, time.Now, "old-secret-old-secret-old-secret-0")
 
-	id, epoch, ok := auth.NewSessions("new-secret-new-secret-new-secret-0", time.Hour, false, time.Now, "old-secret-old-secret-old-secret-0").Holder(cookie.Value)
+	id, epoch, ok := holder.Holder(cookie.Value)
+
 	require.True(t, ok)
 	assert.EqualValues(t, 7, id)
 	assert.EqualValues(t, 3, epoch)
+}
 
-	_, _, ok = auth.NewSessions("new-secret-new-secret-new-secret-0", time.Hour, false, time.Now).Holder(cookie.Value)
+func TestSessionsHolderRefusesASecretThatIsNotConfigured(t *testing.T) {
+	user := &ent.User{ID: 7, SessionEpoch: 3}
+	cookie, err := auth.NewSessions("old-secret-old-secret-old-secret-0", time.Hour, false, time.Now).Issue(user, sessions.Session{Method: sessions.MethodPassword})
+	require.NoError(t, err)
+	holder := auth.NewSessions("new-secret-new-secret-new-secret-0", time.Hour, false, time.Now)
+
+	_, _, ok := holder.Holder(cookie.Value)
+
 	assert.False(t, ok)
 }

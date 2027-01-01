@@ -3,6 +3,7 @@ package collect_test
 import (
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -52,23 +53,34 @@ func TestARefusedTrackerEventIsCountedWithItsReason(t *testing.T) {
 	assert.InDelta(t, 1, value("ingest_refusals_total", reserved), 0)
 }
 
-// An Identify is an event of the tracker too: stored, it is written and counts the Contact it
-// creates; refused, it counts as refused and creates nothing.
-func TestTrackerIdentifyIsCountedWrittenRefusedAndAsAContactWrite(t *testing.T) {
+// An Identify is an event of the tracker too: stored, it is written and counts the Contact it creates.
+func TestTrackerIdentifyIsCountedWrittenAndAsAContactWrite(t *testing.T) {
 	env := testhelper.Setup(t)
 	metricstest.StartMetrics(t)
-	c := env.CollectAcme(t)
+	form := fakeCollectIdentifyForm(gofakeit.New(1))
 
-	err := c.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{
-		VisitorID: "dev-1", Email: collectapi.NewOptNilEmailAddress("new-visitor@example.com"),
-	})
+	err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), form)
+
 	require.NoError(t, err)
-	err = c.CollectIdentifyCreate(t.Context(), &collectapi.CollectIdentifyInput{VisitorID: "dev-2"})
-	require.ErrorContains(t, err, "subject_id, email or phone is required")
-
 	value := metricstest.ScrapeMetrics(t).Reader(t)
-	assert.InDelta(t, 2, value("ingest_events_received_total", trackerDoor), 0)
+	assert.InDelta(t, 1, value("ingest_events_received_total", trackerDoor), 0)
 	assert.InDelta(t, 1, value("ingest_events_written_total", trackerDoor), 0)
-	assert.InDelta(t, 1, value("ingest_refusals_total", map[string]string{"channel": "tracker", "platform": "none", "reason": "invalid"}), 0)
 	assert.InDelta(t, 1, value("contacts_writes_total", map[string]string{"op": "created", "origin": "tracker"}), 0)
+}
+
+// A refused Identify counts as refused and creates nothing.
+func TestTrackerIdentifyIsCountedRefused(t *testing.T) {
+	env := testhelper.Setup(t)
+	metricstest.StartMetrics(t)
+	form := fakeCollectIdentifyForm(gofakeit.New(1))
+	form.Email = collectapi.OptNilEmailAddress{}
+
+	err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), form)
+
+	require.ErrorContains(t, err, "subject_id, email or phone is required")
+	value := metricstest.ScrapeMetrics(t).Reader(t)
+	assert.InDelta(t, 1, value("ingest_events_received_total", trackerDoor), 0)
+	assert.Zero(t, value("ingest_events_written_total", trackerDoor))
+	assert.InDelta(t, 1, value("ingest_refusals_total", map[string]string{"channel": "tracker", "platform": "none", "reason": "invalid"}), 0)
+	assert.Zero(t, value("contacts_writes_total", map[string]string{"op": "created", "origin": "tracker"}))
 }

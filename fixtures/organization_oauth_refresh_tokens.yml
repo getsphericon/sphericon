@@ -1,0 +1,27 @@
+# The refresh tokens of Trailhead's agent connections to its Organizations (organization_tokens.yml).
+- id: 4790000 # fixture: OrganizationRefreshOrla
+  token_hash: '{{secretHash "trailhead-orla-organization-refresh-token"}}'
+  organization_token_id: 4790000
+  expires_at: '{{daysAhead 30}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4790001 # fixture: OrganizationRefreshRevoked
+  token_hash: '{{secretHash "trailhead-revoked-organization-refresh-token"}}'
+  organization_token_id: 4790002
+  expires_at: '{{daysAhead 30}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# One of Orla's rotated away already, and the unused one of the connection with no User.
+- id: 4790002 # fixture: OrganizationRefreshUsed
+  token_hash: '{{secretHash "trailhead-used-organization-refresh-token"}}'
+  organization_token_id: 4790000
+  used_at: '{{daysAgo 1}}'
+  expires_at: '{{daysAhead 30}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4790003 # fixture: OrganizationRefreshOrphan
+  token_hash: '{{secretHash "trailhead-orphan-organization-refresh-token"}}'
+  organization_token_id: 4790004
+  expires_at: '{{daysAhead 30}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

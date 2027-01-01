@@ -8570,3 +8570,22 @@
   attribution_window_days: 5
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Trailhead: Link identity on for linked.test, its Visitors, and the OAuth grants, agent connections and authorization
+# codes the one-request tests of internal/api/collect and internal/api/oauth start from.
+- id: 4790000 # fixture: Trailhead
+  revision: 1
+  name: Trailhead
+  organization_id: 4790000
+  collect_key: omck_test_trailhead_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  link_identity_enabled: true
+  link_identity_hosts: '["linked.test"]'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

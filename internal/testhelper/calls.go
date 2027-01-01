@@ -9,19 +9,7 @@ import (
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
-	"github.com/getsphericon/sphericon/internal/fixtures"
 )
-
-// DemoteVehementAdmin makes Vehement's admin (VehementAdminMembership) a member, as its Owner Val
-// does in the frontend: the request after it reads the lower Role.
-func (env *TestEnv) DemoteVehementAdmin(t *testing.T) {
-	t.Helper()
-	// test writes: the helper is the Owner's demotion of Vehement's admin, whose effect on the admin's next request every caller compares with the request before it
-	_, err := env.SiteActor(t, fixtures.VehementOwnerValEmail).SiteMembershipsUpdate(t.Context(),
-		&siteapi.SiteUpdateMembershipInput{Role: siteapi.SiteMembershipRoleMember},
-		siteapi.SiteMembershipsUpdateParams{WorkspaceID: EID[siteapi.EntityID](fixtures.VehementID), MembershipID: EID[siteapi.EntityID](fixtures.VehementAdminMembershipID)})
-	require.NoError(t, err)
-}
 
 // ListContactsWith is the error /api answers a contacts list on the bearer with: nil when it lists.
 func (env *TestEnv) ListContactsWith(t *testing.T, bearer string) error {

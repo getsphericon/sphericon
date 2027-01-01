@@ -1,10 +1,12 @@
 package collect_test
 
 import (
+	"context"
+	"net/http"
 	"testing"
 	"time"
 
-	"github.com/golang-jwt/jwt/v5"
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -14,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -27,38 +28,24 @@ import (
 // A Link identity token (ADR 0160) binds the Visitor the tracker presents it with to the recipient's
 // Contact as a claim binds (ADR 0171): only an anonymous Visitor or one already that Contact's, its
 // anonymous Events stitched, none of its Bindings handed over. The collect call answers 204
-// whatever it binds.
+// whatever it binds. Trailhead has the Link identity tokens on, Acme has them off.
 
-// setLinkIdentity turns Acme's Link identity tokens on or off, as its Owner does.
-func setLinkIdentity(t *testing.T, env *testhelper.TestEnv, enabled bool) {
+// linkToken is the Link identity token a tracked link's click gives the Contact, for a message sent at sentAt.
+func linkToken(t *testing.T, env *testhelper.TestEnv, workspaceID, contactID int64, sentAt time.Time) string {
 	t.Helper()
-	// test writes: the switch decides whether the token presented after it binds, which the callers assert
-	_, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesSetLinkIdentity(t.Context(),
-		&siteapi.SiteSetLinkIdentityInput{LinkIdentityEnabled: enabled, LinkIdentityHosts: []siteapi.ListedHostname{"acme.example"}},
-		siteapi.SiteWorkspacesSetLinkIdentityParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-}
-
-// linkToken is the Link identity token a tracked link's click gives contactID of Acme, for a message
-// sent now, the Workspace's switch turned on as it is when such a token is signed.
-func linkToken(t *testing.T, env *testhelper.TestEnv, contactID int64) string {
-	t.Helper()
-	setLinkIdentity(t, env, true)
-	token, err := env.Tracker.LinkIdentityToken(messagetoken.LinkIdentity{WorkspaceID: fixtures.AcmeID, ContactID: contactID}, time.Now())
+	token, err := env.Tracker.LinkIdentityToken(messagetoken.LinkIdentity{WorkspaceID: workspaceID, ContactID: contactID}, sentAt)
 	require.NoError(t, err)
 	return token
 }
 
-func presentToken(t *testing.T, c *collectapi.Client, visitorID, token string) {
-	t.Helper()
-	// test writes: presenting a Link identity token to the collect call is the operation under test of every caller: they assert the Visitor it binds or the nothing it binds
-	require.NoError(t, c.CollectLinkIdentitiesCreate(t.Context(), &collectapi.CollectLinkIdentityInput{VisitorID: visitorID, Token: token}))
+func fakeLinkIdentityForm(_ *gofakeit.Faker, visitorID, token string) *collectapi.CollectLinkIdentityInput {
+	return &collectapi.CollectLinkIdentityInput{VisitorID: visitorID, Token: token}
 }
 
-// visitorContact is the Contact Acme's Visitor is bound to, 0 while it is anonymous or not seen.
-func visitorContact(t *testing.T, env *testhelper.TestEnv, visitorID string) int64 {
+// visitorContact is the Contact the Workspace's Visitor is bound to, 0 while it is anonymous or not seen.
+func visitorContact(t *testing.T, env *testhelper.TestEnv, workspaceID int64, visitorID string) int64 {
 	t.Helper()
-	vis, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID(visitorID)).Only(t.Context())
+	vis, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(workspaceID), visitor.VisitorID(visitorID)).Only(t.Context())
 	if ent.IsNotFound(err) {
 		return 0
 	}
@@ -70,111 +57,132 @@ func visitorContact(t *testing.T, env *testhelper.TestEnv, visitorID string) int
 // anonymous page views become the Contact's.
 func TestALinkIdentityTokenBindsAnAnonymousVisitorAndStitchesItsPageViews(t *testing.T) {
 	env := testhelper.Setup(t)
-	const device = fixtures.EventAnonymousFirstVisitorID
+	token := linkToken(t, env, fixtures.TrailheadID, fixtures.ContactTrailheadReaderID, time.Now())
+	form := fakeLinkIdentityForm(gofakeit.New(1), fixtures.VisitorTrailheadAnonymousVisitorID, token)
 
-	presentToken(t, env.CollectAcme(t), device, linkToken(t, env, fixtures.ContactBobID))
+	err := env.CollectWithKey(t, fixtures.TrailheadCollectKey).CollectLinkIdentitiesCreate(t.Context(), form)
 
-	bound := visitorContact(t, env, device)
-	stitched := env.Unscoped.Event.Query().Where(event.VisitorID(device)).OnlyX(t.Context())
-	other := env.Unscoped.Event.Query().Where(event.VisitorID(fixtures.EventAnonymousSecondVisitorID)).OnlyX(t.Context())
-	assert.EqualValues(t, fixtures.ContactBobID, bound)
-	assert.EqualValues(t, fixtures.ContactBobID, lo.FromPtr(stitched.ContactID))
+	require.NoError(t, err)
+	bound := visitorContact(t, env, fixtures.TrailheadID, fixtures.VisitorTrailheadAnonymousVisitorID)
+	assert.Equal(t, int64(fixtures.ContactTrailheadReaderID), bound)
+	stitched := env.Unscoped.Event.GetX(t.Context(), fixtures.EventTrailheadAnonymousVisitID)
+	assert.Equal(t, new(int64(fixtures.ContactTrailheadReaderID)), stitched.ContactID)
+	other := env.Unscoped.Event.Query().Where(event.VisitorID(fixtures.VisitorTrailheadSecondVisitorID)).OnlyX(t.Context())
 	assert.Nil(t, other.ContactID, "another device stays anonymous")
 }
 
-// A token signed while the switch was on binds nobody once the Workspace turns it off.
-func TestALinkIdentityTokenBindsNothingOnceTheWorkspaceTurnsThemOff(t *testing.T) {
+// A token that stands binds nobody in a Workspace whose Link identity tokens are off, as after it turns
+// them off.
+func TestALinkIdentityTokenBindsNothingWhereTheWorkspaceHasThemOff(t *testing.T) {
 	env := testhelper.Setup(t)
-	const device = fixtures.EventAnonymousFirstVisitorID
-	token := linkToken(t, env, fixtures.ContactBobID)
-	setLinkIdentity(t, env, false)
+	token := linkToken(t, env, fixtures.AcmeID, fixtures.ContactBobID, time.Now())
+	form := fakeLinkIdentityForm(gofakeit.New(1), fixtures.EventAnonymousFirstVisitorID, token)
 
-	presentToken(t, env.CollectAcme(t), device, token)
+	err := env.CollectAcme(t).CollectLinkIdentitiesCreate(t.Context(), form)
 
-	bound := visitorContact(t, env, device)
+	require.NoError(t, err)
+	bound := visitorContact(t, env, fixtures.AcmeID, fixtures.EventAnonymousFirstVisitorID)
 	assert.Zero(t, bound)
 }
 
 // A Visitor of another Contact stays where it is.
 func TestALinkIdentityTokenLeavesAVisitorOfAnotherContact(t *testing.T) {
 	env := testhelper.Setup(t)
+	token := linkToken(t, env, fixtures.TrailheadID, fixtures.ContactTrailheadReaderID, time.Now())
+	form := fakeLinkIdentityForm(gofakeit.New(1), fixtures.VisitorTrailheadOtherVisitorID, token)
 
-	presentToken(t, env.CollectAcme(t), fixtures.VisitorLiamVisitorID, linkToken(t, env, fixtures.ContactBobID))
+	err := env.CollectWithKey(t, fixtures.TrailheadCollectKey).CollectLinkIdentitiesCreate(t.Context(), form)
 
-	bound := visitorContact(t, env, fixtures.VisitorLiamVisitorID)
-	assert.EqualValues(t, fixtures.ContactLiamID, bound)
+	require.NoError(t, err)
+	bound := visitorContact(t, env, fixtures.TrailheadID, fixtures.VisitorTrailheadOtherVisitorID)
+	assert.Equal(t, int64(fixtures.ContactTrailheadOtherID), bound)
+}
+
+// A claimed Identify leaves a Visitor of another Contact where it is too: a wrong binding (a forwarded
+// message) is corrected only by a proven Identify.
+func TestAClaimedIdentifyLeavesAVisitorOfAnotherContact(t *testing.T) {
+	env := testhelper.Setup(t)
+	form := fakeCollectIdentifyForm(gofakeit.New(1))
+	form.VisitorID = fixtures.VisitorTrailheadOtherVisitorID
+	form.Email = collectapi.NewOptNilEmailAddress(fixtures.ContactTrailheadReaderEmail)
+
+	err := env.CollectWithKey(t, fixtures.TrailheadCollectKey).CollectIdentifyCreate(t.Context(), form)
+
+	require.NoError(t, err)
+	bound := visitorContact(t, env, fixtures.TrailheadID, fixtures.VisitorTrailheadOtherVisitorID)
+	assert.Equal(t, int64(fixtures.ContactTrailheadOtherID), bound)
 }
 
 // A Telegram chat started from the Visitor before the token binds it stays out of the Contact's
-// Bindings: no telegram.bound is recorded and the Contact's card lists no chat.
+// Bindings: no telegram.bound is recorded.
 func TestALinkIdentityTokenHandsTheContactNoneOfTheVisitorsChats(t *testing.T) {
 	env := testhelper.Setup(t)
+	token := linkToken(t, env, fixtures.TrailheadID, fixtures.ContactTrailheadReaderID, time.Now())
+	form := fakeLinkIdentityForm(gofakeit.New(1), fixtures.VisitorTrailheadChatVisitorID, token)
 
-	presentToken(t, env.CollectAcme(t), "dev-chat", linkToken(t, env, fixtures.ContactBobID))
+	err := env.CollectWithKey(t, fixtures.TrailheadCollectKey).CollectLinkIdentitiesCreate(t.Context(), form)
 
-	bound := visitorContact(t, env, "dev-chat")
-	chat := env.Unscoped.Binding.Query().Where(binding.Destination(fixtures.BindingAcmeChatLinkIdentityDestination)).OnlyX(t.Context())
-	bobsChats := contactChats(t, env, fixtures.ContactBobEmail)
-	boundEvents := env.QueuedMatching(t, systemevent.TelegramBound, nil)
-	assert.EqualValues(t, fixtures.ContactBobID, bound)
-	assert.Nil(t, chat.ContactID, "the chat stays the Visitor's")
-	assert.Empty(t, bobsChats)
-	assert.Empty(t, boundEvents)
-}
-
-// A wrong binding (a forwarded message) is corrected only by a proven Identify: a claim for another
-// Contact leaves the Visitor where the token bound it, a proven one moves it.
-func TestOnlyAProvenIdentifyMovesAVisitorATokenBound(t *testing.T) {
-	env := testhelper.Setup(t)
-	secret := fixtures.IdentitySecretAcmeSecret
-	presentToken(t, env.CollectAcme(t), "dev-forwarded", linkToken(t, env, fixtures.ContactBobID))
-
-	// test writes: the claimed Identify is the step the test checks: a claim leaves the Visitor where the token bound it
-	env.IdentifyVisitor(t, "dev-forwarded", fixtures.ContactAliceEmail)
-	claimed := visitorContact(t, env, "dev-forwarded")
-	token := signed(t, secret, jwt.MapClaims{"email": fixtures.ContactAliceEmail, "exp": time.Now().Add(time.Hour).Unix()})
-	err := identifyProven(t, env, collectapi.CollectIdentifyInput{
-		VisitorID:     "dev-forwarded",
-		IdentityToken: collectapi.NewOptNilIdentityToken(collectapi.IdentityToken(token)),
-	})
 	require.NoError(t, err)
-	proven := visitorContact(t, env, "dev-forwarded")
-
-	assert.EqualValues(t, fixtures.ContactBobID, claimed, "a claim leaves it")
-	assert.EqualValues(t, fixtures.ContactAliceID, proven, "a proven Identify moves it")
+	bound := visitorContact(t, env, fixtures.TrailheadID, fixtures.VisitorTrailheadChatVisitorID)
+	assert.Equal(t, int64(fixtures.ContactTrailheadReaderID), bound)
+	chat := env.Unscoped.Binding.GetX(t.Context(), fixtures.BindingTrailheadVisitorChatID)
+	assert.Nil(t, chat.ContactID, "the chat stays the Visitor's")
+	readers := env.Unscoped.Binding.Query().Where(binding.ContactID(fixtures.ContactTrailheadReaderID)).IDsX(t.Context())
+	assert.Empty(t, readers)
+	boundEvents := env.QueuedMatching(t, systemevent.TelegramBound, nil)
+	assert.Empty(t, boundEvents)
 }
 
 // A token that does not stand binds nothing, and the call answers as for one that does.
 func TestATokenThatDoesNotStandBindsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	bob := messagetoken.LinkIdentity{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID}
-	expired, err := env.Tracker.LinkIdentityToken(bob, time.Now().Add(-8*24*time.Hour))
-	require.NoError(t, err)
-	globex, err := env.Tracker.LinkIdentityToken(messagetoken.LinkIdentity{WorkspaceID: fixtures.GlobexID, ContactID: fixtures.ContactGlobexReaderID}, time.Now())
-	require.NoError(t, err)
-	forged, err := messagetoken.New(env.Cipher, "another-secret", "https://app.test", time.Now).LinkIdentityToken(bob, time.Now())
-	require.NoError(t, err)
-	unsubscribe, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
-		Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactBobEmail, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID,
-	})
-	require.NoError(t, err)
-	confirm, err := env.Tracker.ConfirmURL(linktarget.Confirmation{Destination: fixtures.ContactBobEmail, WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID})
-	require.NoError(t, err)
-	origin := len(env.Tracker.Origin())
-
-	for name, token := range map[string]string{
-		"expired":          expired,
-		"another's":        globex,
-		"a bad signature":  forged,
-		"an unsubscribe":   unsubscribe[origin+len("/e/u/"):],
-		"a confirmation":   confirm[origin+len("/e/confirm/"):],
-		"a gone Contact's": linkToken(t, env, 999999),
-		"not a token":      "garbage",
+	reader := messagetoken.LinkIdentity{WorkspaceID: fixtures.TrailheadID, ContactID: fixtures.ContactTrailheadReaderID}
+	for name, token := range map[string]func(t *testing.T, env *testhelper.TestEnv) string{
+		"expired": func(t *testing.T, env *testhelper.TestEnv) string {
+			t.Helper()
+			return linkToken(t, env, reader.WorkspaceID, reader.ContactID, time.Now().Add(-8*24*time.Hour))
+		},
+		// Another Workspace's signature over this Workspace's Contact.
+		"another's": func(t *testing.T, env *testhelper.TestEnv) string {
+			t.Helper()
+			return linkToken(t, env, fixtures.GlobexID, reader.ContactID, time.Now())
+		},
+		"a bad signature": func(t *testing.T, env *testhelper.TestEnv) string {
+			t.Helper()
+			forged, err := messagetoken.New(env.Cipher, "another-secret", "https://app.test", time.Now).LinkIdentityToken(reader, time.Now())
+			require.NoError(t, err)
+			return forged
+		},
+		"an unsubscribe": func(t *testing.T, env *testhelper.TestEnv) string {
+			t.Helper()
+			unsubscribe, err := env.Tracker.UnsubscribeURL(linktarget.Unsubscribe{
+				Channel: channels.Email, Source: sendingsource.Broadcasts(), Destination: fixtures.ContactTrailheadReaderEmail,
+				WorkspaceID: reader.WorkspaceID, ContactID: reader.ContactID,
+			})
+			require.NoError(t, err)
+			return unsubscribe[len(env.Tracker.Origin())+len("/e/u/"):]
+		},
+		"a confirmation": func(t *testing.T, env *testhelper.TestEnv) string {
+			t.Helper()
+			confirm, err := env.Tracker.ConfirmURL(linktarget.Confirmation{
+				Destination: fixtures.ContactTrailheadReaderEmail, WorkspaceID: reader.WorkspaceID, ContactID: reader.ContactID,
+			})
+			require.NoError(t, err)
+			return confirm[len(env.Tracker.Origin())+len("/e/confirm/"):]
+		},
+		"a gone Contact's": func(t *testing.T, env *testhelper.TestEnv) string {
+			t.Helper()
+			return linkToken(t, env, reader.WorkspaceID, 999999, time.Now())
+		},
+		"not a token": func(*testing.T, *testhelper.TestEnv) string { return "garbage" },
 	} {
 		t.Run(name, func(t *testing.T) {
-			presentToken(t, env.CollectAcme(t), fixtures.EventAnonymousFirstVisitorID, token)
+			env := testhelper.Setup(t)
+			form := fakeLinkIdentityForm(gofakeit.New(1), fixtures.VisitorTrailheadAnonymousVisitorID, token(t, env))
 
-			bound := visitorContact(t, env, fixtures.EventAnonymousFirstVisitorID)
+			err := env.CollectWithKey(t, fixtures.TrailheadCollectKey).CollectLinkIdentitiesCreate(t.Context(), form)
+
+			require.NoError(t, err)
+			bound := visitorContact(t, env, fixtures.TrailheadID, fixtures.VisitorTrailheadAnonymousVisitorID)
 			assert.Zero(t, bound)
 		})
 	}
@@ -183,10 +191,17 @@ func TestATokenThatDoesNotStandBindsNothing(t *testing.T) {
 // A request whose User-Agent names a known crawler binds nothing.
 func TestALinkIdentityTokenFromACrawlerBindsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	crawler := env.CollectVia(t, collectapi.WithRequestEditor(testhelper.WithUserAgent("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")))
+	// CollectVia carries Acme's key, which the editor replaces with Trailhead's.
+	crawler := env.CollectVia(t, collectapi.WithRequestEditor(func(ctx context.Context, req *http.Request) error {
+		req.Header.Set("X-Collect-Key", fixtures.TrailheadCollectKey)
+		return testhelper.WithUserAgent("Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)")(ctx, req)
+	}))
+	token := linkToken(t, env, fixtures.TrailheadID, fixtures.ContactTrailheadReaderID, time.Now())
+	form := fakeLinkIdentityForm(gofakeit.New(1), fixtures.VisitorTrailheadAnonymousVisitorID, token)
 
-	presentToken(t, crawler, fixtures.EventAnonymousFirstVisitorID, linkToken(t, env, fixtures.ContactBobID))
+	err := crawler.CollectLinkIdentitiesCreate(t.Context(), form)
 
-	bound := visitorContact(t, env, fixtures.EventAnonymousFirstVisitorID)
+	require.NoError(t, err)
+	bound := visitorContact(t, env, fixtures.TrailheadID, fixtures.VisitorTrailheadAnonymousVisitorID)
 	assert.Zero(t, bound)
 }

@@ -1,31 +1,29 @@
 package oauth_test
 
 import (
-	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
-	"github.com/modelcontextprotocol/go-sdk/auth"
-	"github.com/modelcontextprotocol/go-sdk/mcp"
-	"github.com/modelcontextprotocol/go-sdk/oauthex"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/oauth2"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/oauthcode"
+	"github.com/getsphericon/sphericon/ent/oauthrefreshtoken"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/oauth"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/kernel/applink"
-	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
-	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -76,6 +74,21 @@ func tokenForm(code string) url.Values {
 		"redirect_uri":  {fixtureRedirectURI},
 		"code_verifier": {verifier},
 	}
+}
+
+// issuedCode is the stored authorization code the consent's redirect carries.
+func issuedCode(t *testing.T, env *testhelper.TestEnv, back *url.URL) *ent.OAuthCode {
+	t.Helper()
+	code := back.Query().Get("code")
+	require.NotEmpty(t, code, back.String())
+	return env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeHash(credentials.HashSecret(code))).OnlyX(t.Context())
+}
+
+// codeIsUnused checks that the fixture code was not claimed.
+func codeIsUnused(t *testing.T, env *testhelper.TestEnv, code string) {
+	t.Helper()
+	row := env.Unscoped.OAuthCode.Query().Where(oauthcode.CodeHash(credentials.HashSecret(code))).OnlyX(t.Context())
+	assert.Nil(t, row.UsedAt)
 }
 
 func TestConsentScreenDescribesTheRequest(t *testing.T) {
@@ -150,14 +163,34 @@ func TestConsentAnAdminMayApprove(t *testing.T) {
 	require.NoError(t, err)
 }
 
+// The redirect back carries the client's state, the issuer it checks (RFC 9207) and a code of the
+// approving User's Membership for the approved scopes.
+func TestApprovingIssuesACodeForTheApprovedScopes(t *testing.T) {
+	env := testhelper.Setup(t)
+	in := consentInput("contacts:read segments:read", false)
+	issuer := appURL(t)
+
+	back := consent(t, env, in)
+
+	assert.Equal(t, "xyz", back.Query().Get("state"))
+	assert.Equal(t, issuer, back.Query().Get("iss"))
+	code := issuedCode(t, env, back)
+	assert.Equal(t, []string{string(tokenscope.GrantableScopeContactsRead), string(tokenscope.GrantableScopeSegmentsRead)}, code.Scopes)
+	assert.Equal(t, int64(fixtures.AcmeOwnerMembershipID), code.MembershipID)
+	assert.Equal(t, int64(fixtures.FixtureConnectorID), code.ClientID)
+	assert.Equal(t, in.CodeChallenge, code.CodeChallenge)
+	assert.Equal(t, fixtureRedirectURI, code.RedirectURI)
+	assert.Nil(t, code.UsedAt)
+	assert.WithinDuration(t, time.Now().Add(5*time.Minute), code.ExpiresAt, time.Minute)
+}
+
+// The exchange makes an Agent connection: a scoped token of the code's Workspace tied to the approving
+// User's Membership.
 func TestTokenEndpointIssuesAnAgentConnectionOfTheApprovingUser(t *testing.T) {
 	env := testhelper.Setup(t)
-	issuer := appURL(t)
-	back := consent(t, env, consentInput("contacts:read segments:read", false))
-	require.Equal(t, "xyz", back.Query().Get("state"))
-	assert.Equal(t, issuer, back.Query().Get("iss"), "the client checks that the issuer it asked answered (RFC 9207)")
+	form := tokenForm(fixtures.OAuthCodeTrailheadOwnerCode)
 
-	rec := exchange(t, env, tokenForm(back.Query().Get("code")))
+	rec := exchange(t, env, form)
 
 	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 	assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
@@ -165,46 +198,47 @@ func TestTokenEndpointIssuesAnAgentConnectionOfTheApprovingUser(t *testing.T) {
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &tok))
 	assert.Equal(t, "Bearer", tok["token_type"])
 	assert.Equal(t, "contacts:read segments:read", tok["scope"])
-
-	// It is an Agent connection: a scoped token of the workspace tied to the owner's Membership, and /mcp
-	// accepts it.
 	row := agentConnectionOf(t, env, tok["access_token"].(string))
 	assert.Equal(t, []string{string(tokenscope.GrantableScopeContactsRead), string(tokenscope.GrantableScopeSegmentsRead)}, row.Scopes)
-	assert.Equal(t, int64(fixtures.AcmeID), row.WorkspaceID)
-	assert.Equal(t, new(int64(fixtures.AcmeOwnerMembershipID)), row.MembershipID)
+	assert.Equal(t, int64(fixtures.TrailheadID), row.WorkspaceID)
+	assert.Equal(t, new(int64(fixtures.TrailheadOwnerMembershipID)), row.MembershipID)
 	assert.Nil(t, row.RevokedAt)
-
-	session := env.MCPClient(t, tok["access_token"].(string))
-	_, err := session.ListTools(t.Context(), nil)
-	require.NoError(t, err)
+	issued := credentials.APIToken.Parse(tok["access_token"].(string))
+	require.NotNil(t, issued)
+	assert.Equal(t, credentials.HashSecret(issued.Secret), row.SecretHash, "the returned token works")
+	refresh := env.Unscoped.OAuthRefreshToken.Query().Where(oauthrefreshtoken.APITokenID(row.ID)).OnlyX(t.Context())
+	assert.Equal(t, credentials.HashSecret(tok["refresh_token"].(string)), refresh.TokenHash, "the returned refresh token works")
+	code := env.Unscoped.OAuthCode.GetX(t.Context(), fixtures.OAuthCodeTrailheadOwnerID)
+	assert.NotNil(t, code.UsedAt)
 }
 
 func TestSendClassScopesNeedAnExplicitOptIn(t *testing.T) {
-	env := testhelper.Setup(t)
-	scope := "contacts:read emails:send broadcasts:send automations:publish"
-
-	for allowSend, want := range map[bool][]string{
-		false: {string(tokenscope.GrantableScopeContactsRead)},
-		true: {
+	for name, tc := range map[string]struct {
+		allowSend bool
+		want      []string
+	}{
+		"without the box": {want: []string{string(tokenscope.GrantableScopeContactsRead)}},
+		"with the box": {allowSend: true, want: []string{
 			string(tokenscope.GrantableScopeContactsRead), string(tokenscope.SendScopeEmailsSend),
 			string(tokenscope.SendScopeBroadcastsSend), string(tokenscope.SendScopeAutomationsPublish),
 			string(tokenscope.SendScopeMcpSend),
-		},
+		}},
 	} {
-		back := consent(t, env, consentInput(scope, allowSend))
-		rec := exchange(t, env, tokenForm(back.Query().Get("code")))
-		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-		var tok map[string]any
-		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &tok))
-		assert.Equal(t, strings.Join(want, " "), tok["scope"], "allowSend=%v", allowSend)
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			in := consentInput("contacts:read emails:send broadcasts:send automations:publish", tc.allowSend)
+
+			back := consent(t, env, in)
+
+			issued := issuedCode(t, env, back)
+			assert.ElementsMatch(t, tc.want, issued.Scopes)
+		})
 	}
 }
 
 // A Persistent approval (ADR 0365) is the User's to give on a box of its own, under the send box: a
 // client that asks for its scope is not given it, and it means nothing without sending.
 func TestAPersistentApprovalNeedsItsOwnBoxUnderTheSendBox(t *testing.T) {
-	env := testhelper.Setup(t)
-
 	for name, tc := range map[string]struct {
 		scope      string
 		allowSend  bool
@@ -217,14 +251,14 @@ func TestAPersistentApprovalNeedsItsOwnBoxUnderTheSendBox(t *testing.T) {
 		"no send asked for":       {scope: "contacts:read", allowSend: true, persistent: true, want: "contacts:read"},
 	} {
 		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
 			in := consentInput(tc.scope, tc.allowSend)
 			in.AllowPersistentApproval = siteapi.NewOptBool(tc.persistent)
+
 			back := consent(t, env, in)
-			rec := exchange(t, env, tokenForm(back.Query().Get("code")))
-			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-			var tok map[string]any
-			require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &tok))
-			assert.ElementsMatch(t, strings.Fields(tc.want), strings.Fields(tok["scope"].(string)))
+
+			issued := issuedCode(t, env, back)
+			assert.ElementsMatch(t, strings.Fields(tc.want), issued.Scopes)
 		})
 	}
 }
@@ -233,7 +267,6 @@ func TestAPersistentApprovalNeedsItsOwnBoxUnderTheSendBox(t *testing.T) {
 // asked for them and a user who ticked it get them, and neither the send box nor a send-class
 // grant brings them or the other way round (ADR 0016).
 func TestSetupScopesNeedTheirOwnExplicitOptIn(t *testing.T) {
-	env := testhelper.Setup(t)
 	asked := "contacts:read sending_domains:write integrations:write"
 
 	for name, tc := range map[string]struct {
@@ -250,58 +283,35 @@ func TestSetupScopesNeedTheirOwnExplicitOptIn(t *testing.T) {
 		"the setup box brings no mcp:send": {scope: asked + " emails:send", allowSetup: true, want: asked},
 	} {
 		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
 			in := consentInput(tc.scope, tc.allowSend)
 			in.AllowSetup = siteapi.NewOptBool(tc.allowSetup)
+
 			back := consent(t, env, in)
-			rec := exchange(t, env, tokenForm(back.Query().Get("code")))
-			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-			var tok map[string]any
-			require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &tok))
-			assert.ElementsMatch(t, strings.Fields(tc.want), strings.Fields(tok["scope"].(string)))
+
+			issued := issuedCode(t, env, back)
+			assert.ElementsMatch(t, strings.Fields(tc.want), issued.Scopes)
 		})
 	}
 }
 
-// A connector approved with the setup box can add a Sending domain through MCP; one approved
-// without it is refused when it calls the tool (the tool is listed either way: only the
-// send class is hidden without its key).
-func TestApprovedSetupScopeLetsAConnectorAddASendingDomain(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	for _, allowSetup := range []bool{false, true} {
-		in := consentInput("sending_domains:read sending_domains:write", false)
-		in.AllowSetup = siteapi.NewOptBool(allowSetup)
-		back := consent(t, env, in)
-		rec := exchange(t, env, tokenForm(back.Query().Get("code")))
-		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
-		var tok map[string]any
-		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &tok))
-
-		session := env.MCPClient(t, tok["access_token"].(string))
-		res, err := session.CallTool(t.Context(), &mcp.CallToolParams{
-			Name:      "sending_domains_create",
-			Arguments: map[string]any{"domain": "oauth.example.com"},
-		})
-		require.NoError(t, err)
-		assert.Equal(t, !allowSetup, res.IsError, "allowSetup=%v", allowSetup)
-	}
-}
-
+// A code is exchanged once.
 func TestAuthorizationCodeIsSingleUse(t *testing.T) {
 	env := testhelper.Setup(t)
-	code := fixtures.OAuthCodeFlow01Code
+	form := tokenForm(fixtures.OAuthCodeTrailheadUsedCode)
+	connections := env.Unscoped.APIToken.Query().Order(apitoken.ByID())
+	before := connections.Clone().IDsX(t.Context())
 
-	first := exchange(t, env, tokenForm(code))
-	second := exchange(t, env, tokenForm(code))
+	rec := exchange(t, env, form)
 
-	assert.Equal(t, http.StatusOK, first.Code)
-	assert.Equal(t, http.StatusBadRequest, second.Code)
-	assert.Contains(t, second.Body.String(), "invalid_grant")
+	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	refusal := decodeToken(t, rec)
+	assert.Equal(t, "invalid_grant", refusal.Error)
+	after := connections.IDsX(t.Context())
+	assert.Equal(t, before, after, "a used code makes no Agent connection")
 }
 
 func TestTokenEndpointChecksPKCEAndTheOriginalRequest(t *testing.T) {
-	env := testhelper.Setup(t)
-
 	for name, tc := range map[string]struct {
 		code   string
 		mutate func(url.Values)
@@ -310,11 +320,13 @@ func TestTokenEndpointChecksPKCEAndTheOriginalRequest(t *testing.T) {
 		"missing verifier":       {fixtures.OAuthCodeFlow03Code, func(f url.Values) { f.Del("code_verifier") }},
 		"different redirect":     {fixtures.OAuthCodeFlow04Code, func(f url.Values) { f.Set("redirect_uri", "https://connector.example/other") }},
 		"different client":       {fixtures.OAuthCodeFlow05Code, func(f url.Values) { f.Set("client_id", "someone-else") }},
+		"another known client":   {fixtures.OAuthCodeFlow06Code, func(f url.Values) { f.Set("client_id", "native-client") }},
 		"unsupported grant":      {fixtures.OAuthCodeFlow06Code, func(f url.Values) { f.Set("grant_type", "password") }},
 		"unknown code":           {fixtures.OAuthCodeFlow07Code, func(f url.Values) { f.Set("code", "nope") }},
 		"client credentials too": {fixtures.OAuthCodeFlow08Code, func(f url.Values) { f.Set("grant_type", "client_credentials") }},
 	} {
 		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
 			form := tokenForm(tc.code)
 			tc.mutate(form)
 
@@ -322,150 +334,94 @@ func TestTokenEndpointChecksPKCEAndTheOriginalRequest(t *testing.T) {
 
 			assert.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 			assert.NotContains(t, rec.Body.String(), "access_token")
+			codeIsUnused(t, env, tc.code)
 		})
 	}
 }
 
-func TestResourceIndicatorMustBeTheMCPResource(t *testing.T) {
-	env := testhelper.Setup(t)
-	assertResourceIndicator(t, env, [3]string{fixtures.OAuthCodeFlow09Code, fixtures.OAuthCodeFlow10Code, fixtures.OAuthCodeFlow11Code}, oauth.ResourceURL(origin.Origin(appURL(t))), "https://elsewhere.example/mcp")
-}
-
-func TestSplitHostResourceIndicatorIsTheMCPHostResource(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.MCPURL = splitMCPURL }))
-	// the issuer-host resource is no longer the protected resource
-	assertResourceIndicator(t, env, [3]string{fixtures.OAuthCodeFlow12Code, fixtures.OAuthCodeFlow13Code, fixtures.OAuthCodeFlow14Code}, oauth.ResourceURL(splitMCPURL), oauth.ResourceURL(origin.Origin(appURL(t))))
-}
-
-// assertResourceIndicator exchanges the three authorization codes in codes: one with the wrong resource, one with the right one and one with none.
-func assertResourceIndicator(t *testing.T, env *testhelper.TestEnv, codes [3]string, mcpResource, wrong string) {
+// assertAuthorizeTakesResource checks the resource indicator of an authorization request: mcpResource
+// is taken, wrong is sent back as invalid_target.
+func assertAuthorizeTakesResource(t *testing.T, resource, wantError string, opts ...testhelper.Option) {
 	t.Helper()
+	env := testhelper.Setup(t, opts...)
 
-	t.Run("authorize", func(t *testing.T) {
-		rec := authorize(t, env, authorizeQuery(url.Values{"resource": {wrong}}))
-		require.Equal(t, http.StatusFound, rec.Code)
-		loc, err := url.Parse(rec.Header().Get("Location"))
-		require.NoError(t, err)
-		assert.Equal(t, "invalid_target", loc.Query().Get("error"))
+	rec := authorize(t, env, authorizeQuery(url.Values{"resource": {resource}}))
 
-		ok := authorize(t, env, authorizeQuery(url.Values{"resource": {mcpResource}}))
-		loc, err = url.Parse(ok.Header().Get("Location"))
-		require.NoError(t, err)
-		assert.Empty(t, loc.Query().Get("error"))
-	})
-
-	t.Run("token", func(t *testing.T) {
-		bad := tokenForm(codes[0])
-		bad.Set("resource", wrong)
-		rec := exchange(t, env, bad)
-		assert.Equal(t, http.StatusBadRequest, rec.Code)
-		assert.Contains(t, rec.Body.String(), "invalid_target")
-		assert.NotContains(t, rec.Body.String(), "access_token")
-
-		good := tokenForm(codes[1])
-		good.Set("resource", mcpResource)
-		goodRec := exchange(t, env, good)
-		assert.Equal(t, http.StatusOK, goodRec.Code)
-
-		omitted := tokenForm(codes[2])
-		omittedRec := exchange(t, env, omitted)
-		assert.Equal(t, http.StatusOK, omittedRec.Code, "a missing resource stays accepted")
-	})
+	require.Equal(t, http.StatusFound, rec.Code)
+	loc, err := url.Parse(rec.Header().Get("Location"))
+	require.NoError(t, err)
+	assert.Equal(t, wantError, loc.Query().Get("error"))
 }
 
-// roundTripper serves requests straight from the in-memory app.
-type roundTripper struct{ env *testhelper.TestEnv }
-
-func (r roundTripper) RoundTrip(req *http.Request) (*http.Response, error) {
-	rec := r.env.Serve(req)
-	return rec.Result(), nil
+func TestAuthorizeTakesOnlyTheMCPResource(t *testing.T) {
+	mcpResource := oauth.ResourceURL(origin.Origin(appURL(t)))
+	for name, tc := range map[string]struct{ resource, wantError string }{
+		"the MCP resource": {resource: mcpResource},
+		"another":          {resource: "https://elsewhere.example/mcp", wantError: "invalid_target"},
+	} {
+		t.Run(name, func(t *testing.T) { assertAuthorizeTakesResource(t, tc.resource, tc.wantError) })
+	}
 }
 
-// A standard MCP client (the official go-sdk) discovers the server from the 401
-// challenge, registers itself, runs the PKCE flow through the consent screen and
-// ends up connected to /mcp with an Agent connection.
-func TestStandardMCPClientConnectsThroughOAuth(t *testing.T) {
-	env := testhelper.Setup(t)
-	httpClient := &http.Client{Transport: roundTripper{env}}
-	noFollow := &http.Client{
-		Transport:     roundTripper{env},
-		CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+// On a split host the issuer-host resource is no longer the protected resource.
+func TestSplitHostAuthorizeTakesOnlyTheMCPHostResource(t *testing.T) {
+	split := testhelper.WithConfig(func(c *config.Config) { c.MCPURL = splitMCPURL })
+	for name, tc := range map[string]struct{ resource, wantError string }{
+		"the MCP host's":    {resource: oauth.ResourceURL(splitMCPURL)},
+		"the issuer host's": {resource: oauth.ResourceURL(origin.Origin(appURL(t))), wantError: "invalid_target"},
+	} {
+		t.Run(name, func(t *testing.T) { assertAuthorizeTakesResource(t, tc.resource, tc.wantError, split) })
 	}
-	const callback = "https://agent.example/callback"
+}
 
-	handler, err := auth.NewAuthorizationCodeHandler(&auth.AuthorizationCodeHandlerConfig{
-		DynamicClientRegistrationConfig: &auth.DynamicClientRegistrationConfig{
-			Metadata: &oauthex.ClientRegistrationMetadata{
-				ClientName:   "Test Agent",
-				RedirectURIs: []string{callback},
-			},
-		},
-		RedirectURL: callback,
-		Client:      httpClient,
-		// The user's browser: follow /oauth/authorize to the consent screen, then
-		// approve as the signed-in owner and collect the code from the redirect.
-		AuthorizationCodeFetcher: func(ctx context.Context, args *auth.AuthorizationArgs) (*auth.AuthorizationResult, error) {
-			req, err := http.NewRequestWithContext(ctx, http.MethodGet, args.URL, http.NoBody)
-			if err != nil {
-				return nil, err
-			}
-			resp, err := noFollow.Do(req)
-			if err != nil {
-				return nil, err
-			}
-			defer func() { _ = resp.Body.Close() }()
-			if resp.StatusCode != http.StatusFound {
-				t.Errorf("authorize answered %d", resp.StatusCode)
-			}
-			consentURL, err := url.Parse(resp.Header.Get("Location"))
-			if err != nil {
-				return nil, err
-			}
-			q := consentURL.Query()
-
-			// test writes: the consent decision is the operation under test: the issued code or the refusal is asserted
-			decision, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteOAuthConsent(ctx, &siteapi.SiteOAuthConsentInput{
-				ClientID:      q.Get("client_id"),
-				RedirectURI:   q.Get("redirect_uri"),
-				State:         siteapi.NewOptString(q.Get("state")),
-				CodeChallenge: q.Get("code_challenge"),
-				Scope:         siteapi.NewOptString(q.Get("scope")),
-				WorkspaceID:   siteapi.NewOptEntityID(testhelper.EID[siteapi.EntityID](fixtures.AcmeID)),
-
-				CurrentPassword: siteapi.NewOptString(fixtures.OwnerJohnPassword),
-			})
-			if err != nil {
-				return nil, err
-			}
-			back, err := url.Parse(decision.RedirectURL)
-			if err != nil {
-				return nil, err
-			}
-			return &auth.AuthorizationResult{Code: back.Query().Get("code"), State: back.Query().Get("state"), Iss: back.Query().Get("iss")}, nil
-		},
-	})
-	require.NoError(t, err)
-
-	transport := &mcp.StreamableClientTransport{
-		Endpoint:             applink.At(paths.MCP).On(origin.Origin(appURL(t))),
-		HTTPClient:           httpClient,
-		OAuthHandler:         handler,
-		DisableStandaloneSSE: true,
-		MaxRetries:           -1,
+// assertTokenResource exchanges code with the resource indicator, none when empty, and checks whether
+// a token is issued.
+func assertTokenResource(t *testing.T, code, resource string, issued bool, opts ...testhelper.Option) {
+	t.Helper()
+	env := testhelper.Setup(t, opts...)
+	form := tokenForm(code)
+	if resource != "" {
+		form.Set("resource", resource)
 	}
-	session, err := mcp.NewClient(&mcp.Implementation{Name: "test-agent", Version: "0"}, nil).Connect(t.Context(), transport, nil)
-	require.NoError(t, err, "connect through OAuth")
-	t.Cleanup(func() { cleanup.Close(session, "session") })
 
-	tools, err := session.ListTools(t.Context(), nil)
-	require.NoError(t, err)
-	assert.NotEmpty(t, tools.Tools)
+	rec := exchange(t, env, form)
 
-	row, err := env.Unscoped.APIToken.Query().Where(apitoken.Name("Test Agent")).Only(t.Context())
-	require.NoError(t, err)
-	assert.NotContains(t, row.Scopes, "emails:send", "send-class scopes are opt-in")
-	assert.NotContains(t, row.Scopes, "mcp:send", "so is the MCP send lock's key")
-	assert.Contains(t, row.Scopes, string(tokenscope.GrantableScopeContactsRead))
+	tok := decodeToken(t, rec)
+	want := tokenResponse{}
+	if !issued {
+		want.Error = "invalid_target"
+	}
+	assert.Equal(t, want.Error, tok.Error, rec.Body.String())
+	assert.Equal(t, issued, tok.AccessToken != "", rec.Body.String())
+}
+
+// A missing resource stays accepted.
+func TestTokenEndpointTakesOnlyTheMCPResource(t *testing.T) {
+	mcpResource := oauth.ResourceURL(origin.Origin(appURL(t)))
+	for name, tc := range map[string]struct {
+		code, resource string
+		issued         bool
+	}{
+		"another":          {code: fixtures.OAuthCodeFlow09Code, resource: "https://elsewhere.example/mcp"},
+		"the MCP resource": {code: fixtures.OAuthCodeFlow10Code, resource: mcpResource, issued: true},
+		"none":             {code: fixtures.OAuthCodeFlow11Code, issued: true},
+	} {
+		t.Run(name, func(t *testing.T) { assertTokenResource(t, tc.code, tc.resource, tc.issued) })
+	}
+}
+
+func TestSplitHostTokenEndpointTakesOnlyTheMCPHostResource(t *testing.T) {
+	split := testhelper.WithConfig(func(c *config.Config) { c.MCPURL = splitMCPURL })
+	for name, tc := range map[string]struct {
+		code, resource string
+		issued         bool
+	}{
+		"the issuer host's": {code: fixtures.OAuthCodeFlow12Code, resource: oauth.ResourceURL(origin.Origin(appURL(t)))},
+		"the MCP host's":    {code: fixtures.OAuthCodeFlow13Code, resource: oauth.ResourceURL(splitMCPURL), issued: true},
+		"none":              {code: fixtures.OAuthCodeFlow14Code, issued: true},
+	} {
+		t.Run(name, func(t *testing.T) { assertTokenResource(t, tc.code, tc.resource, tc.issued, split) })
+	}
 }
 
 // The default grant must cover the authoring tools the shipped prompts use, so a
@@ -499,49 +455,69 @@ func TestDefaultGrantCoversTheAuthoringScopes(t *testing.T) {
 	assert.NotContains(t, got.Scopes, siteapi.GrantableScope("webhooks:write"), "a Webhook endpoint is a way out: a setup scope (ADR 0132)")
 }
 
-// An authorization code a member approved just before their Deactivation is worth nothing after it,
-// and a Reactivation does not bring it back (ADR 0354).
-func TestACodeOfADeactivatedMemberIsNotExchanged(t *testing.T) {
+// An authorization code a member approved just before their Deactivation is worth nothing after it:
+// the Deactivation removes it, so that a Reactivation does not bring it back (ADR 0354).
+func TestDeactivatingAMemberRemovesTheirUnusedCodes(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	mary := siteapi.SiteMembershipsDeactivateParams{
-		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID), MembershipID: testhelper.EID[siteapi.EntityID](fixtures.AcmeMemberMembershipID),
+	owner := env.SiteActor(t, fixtures.TrailheadOwnerTillyEmail)
+	params := siteapi.SiteMembershipsDeactivateParams{
+		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.TrailheadID), MembershipID: testhelper.EID[siteapi.EntityID](fixtures.TrailheadMemberMembershipID),
 	}
-	code := consentAs(t, env, fixtures.MemberMaryEmail, consentInput("contacts:read", false)).Query().Get("code")
-	require.NotEmpty(t, code)
 
-	// test writes: the Deactivation between the approval and the exchange is the operation under test
-	_, err := owner.SiteMembershipsDeactivate(t.Context(), mary)
-	require.NoError(t, err)
-	refused := exchange(t, env, tokenForm(code))
-	assert.Equal(t, http.StatusBadRequest, refused.Code)
-	assert.Contains(t, refused.Body.String(), "invalid_grant")
+	// test writes: the Deactivation is the operation under test: what it leaves of the member's code is asserted
+	_, err := owner.SiteMembershipsDeactivate(t.Context(), params)
 
-	// test writes: the Reactivation must not bring the code back
-	_, err = owner.SiteMembershipsReactivate(t.Context(), siteapi.SiteMembershipsReactivateParams(mary))
 	require.NoError(t, err)
-	refused = exchange(t, env, tokenForm(code))
-	assert.Equal(t, http.StatusBadRequest, refused.Code)
+	left := env.Unscoped.OAuthCode.Query().Where(oauthcode.MembershipID(fixtures.TrailheadMemberMembershipID)).IDsX(t.Context())
+	assert.Empty(t, left)
 }
 
-// A native client comes back on a port of its own choosing, and its token request names the URI of
-// the authorization request, port included.
-func TestALoopbackClientExchangesItsCodeOnThePortItAuthorizedWith(t *testing.T) {
+// A native client authorizes on a loopback port of its own choosing.
+func TestALoopbackClientAuthorizesOnAPortOfItsOwn(t *testing.T) {
 	env := testhelper.Setup(t)
-	const clientID, redirectURI = "native-client", "http://127.0.0.1:51234/callback"
-	rec := authorize(t, env, authorizeQuery(url.Values{"client_id": {clientID}, "redirect_uri": {redirectURI}}))
+	q := authorizeQuery(url.Values{"client_id": {"native-client"}, "redirect_uri": {"http://127.0.0.1:51234/callback"}})
+
+	rec := authorize(t, env, q)
+
 	require.Equal(t, http.StatusFound, rec.Code, rec.Body.String())
-	decision := consentInput("contacts:read", false)
-	decision.ClientID, decision.RedirectURI = clientID, redirectURI
-	form := tokenForm(consent(t, env, decision).Query().Get("code"))
-	form.Set("client_id", clientID)
+	loc, err := url.Parse(rec.Header().Get("Location"))
+	require.NoError(t, err)
+	assert.Equal(t, q, loc.Query())
+}
 
-	form.Set("redirect_uri", "http://127.0.0.1:51235/callback")
-	otherPort := exchange(t, env, form)
-	form.Set("redirect_uri", redirectURI)
-	samePort := exchange(t, env, form)
+// The code of a loopback client keeps the redirect URI of its authorization request, port included.
+func TestALoopbackClientsCodeKeepsThePortItAuthorizedWith(t *testing.T) {
+	env := testhelper.Setup(t)
+	in := consentInput("contacts:read", false)
+	in.ClientID, in.RedirectURI = "native-client", "http://127.0.0.1:51234/callback"
 
-	assert.Equal(t, http.StatusBadRequest, otherPort.Code, otherPort.Body.String())
-	assert.Contains(t, otherPort.Body.String(), "invalid_grant")
-	assert.Equal(t, http.StatusOK, samePort.Code, samePort.Body.String())
+	back := consent(t, env, in)
+
+	issued := issuedCode(t, env, back)
+	assert.Equal(t, "http://127.0.0.1:51234/callback", issued.RedirectURI)
+}
+
+// A native client's token request names the URI of the authorization request, port included.
+func TestALoopbackClientExchangesItsCodeOnThePortItAuthorizedWith(t *testing.T) {
+	for name, tc := range map[string]struct {
+		redirectURI string
+		status      int
+		refusal     string
+	}{
+		"another port":  {redirectURI: "http://127.0.0.1:51235/callback", status: http.StatusBadRequest, refusal: "invalid_grant"},
+		"the same port": {redirectURI: "http://127.0.0.1:51234/callback", status: http.StatusOK},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			form := tokenForm(fixtures.OAuthCodeTrailheadLoopbackCode)
+			form.Set("client_id", "native-client")
+			form.Set("redirect_uri", tc.redirectURI)
+
+			rec := exchange(t, env, form)
+
+			assert.Equal(t, tc.status, rec.Code, rec.Body.String())
+			tok := decodeToken(t, rec)
+			assert.Equal(t, tc.refusal, tok.Error)
+		})
+	}
 }

@@ -4095,6 +4095,16 @@ const (
 	BindingTrackErasureLiaDestination = "995010"
 	// BindingTrackErasureLiaID is from fixtures/bindings.
 	BindingTrackErasureLiaID = 995010
+	// BindingTrailheadBoundChatDestination is from fixtures/bindings.
+	BindingTrailheadBoundChatDestination = "6902"
+	// BindingTrailheadBoundChatID is from fixtures/bindings.
+	BindingTrailheadBoundChatID = 4790001
+	// BindingTrailheadVisitorChatDestination is from fixtures/bindings.
+	BindingTrailheadVisitorChatDestination = "6901"
+	// BindingTrailheadVisitorChatID is from fixtures/bindings.
+	BindingTrailheadVisitorChatID = 4790000
+	// BindingTrailheadVisitorChatVisitorID is from fixtures/bindings.
+	BindingTrailheadVisitorChatVisitorID = "4790003"
 	// BluthAuditEntryAction is from fixtures/audit_entries.
 	BluthAuditEntryAction = "workspace.update"
 	// BluthAuditEntryID is from fixtures/audit_entries.
@@ -10905,6 +10915,18 @@ const (
 	ContactTrackConsentTomEmail = "tom@trackconsent.example"
 	// ContactTrackConsentTomID is from fixtures/contacts.
 	ContactTrackConsentTomID = 1020001
+	// ContactTrailheadBoundEmail is from fixtures/contacts.
+	ContactTrailheadBoundEmail = "bound@trailhead.test"
+	// ContactTrailheadBoundID is from fixtures/contacts.
+	ContactTrailheadBoundID = 4790002
+	// ContactTrailheadOtherEmail is from fixtures/contacts.
+	ContactTrailheadOtherEmail = "other@trailhead.test"
+	// ContactTrailheadOtherID is from fixtures/contacts.
+	ContactTrailheadOtherID = 4790001
+	// ContactTrailheadReaderEmail is from fixtures/contacts.
+	ContactTrailheadReaderEmail = "reader@trailhead.test"
+	// ContactTrailheadReaderID is from fixtures/contacts.
+	ContactTrailheadReaderID = 4790000
 	// ContactTwinrouteAnnEmail is from fixtures/contacts.
 	ContactTwinrouteAnnEmail = "ann@twinroute.example.com"
 	// ContactTwinrouteAnnID is from fixtures/contacts.
@@ -13539,6 +13561,24 @@ const (
 	EventTelegramErasableSentEmail = "mason.sql@codebasics.dev"
 	// EventTelegramErasableSentID is from fixtures/events.
 	EventTelegramErasableSentID = 20430
+	// EventTrailheadAnonymousVisitAction is from fixtures/events.
+	EventTrailheadAnonymousVisitAction = "visit.started"
+	// EventTrailheadAnonymousVisitID is from fixtures/events.
+	EventTrailheadAnonymousVisitID = 4790000
+	// EventTrailheadAnonymousVisitVisitorID is from fixtures/events.
+	EventTrailheadAnonymousVisitVisitorID = "dev-trail-anonymous"
+	// EventTrailheadSecondPageAction is from fixtures/events.
+	EventTrailheadSecondPageAction = "page_view"
+	// EventTrailheadSecondPageID is from fixtures/events.
+	EventTrailheadSecondPageID = 4790001
+	// EventTrailheadSecondPageVisitorID is from fixtures/events.
+	EventTrailheadSecondPageVisitorID = "dev-trail-second"
+	// EventTrailheadTrackerOrderAction is from fixtures/events.
+	EventTrailheadTrackerOrderAction = "Order Completed"
+	// EventTrailheadTrackerOrderID is from fixtures/events.
+	EventTrailheadTrackerOrderID = 4790002
+	// EventTrailheadTrackerOrderVisitorID is from fixtures/events.
+	EventTrailheadTrackerOrderVisitorID = "dev-trail-shop"
 	// EventTurnedHumanOpenAction is from fixtures/events.
 	EventTurnedHumanOpenAction = "email.opened"
 	// EventTurnedHumanOpenEmail is from fixtures/events.
@@ -15009,6 +15049,10 @@ const (
 	IdentitySecretStarkID = 2785000
 	// IdentitySecretStarkSecret is from fixtures/identity_secrets.
 	IdentitySecretStarkSecret = "idsec_stark-fixture-identity-secret"
+	// IdentitySecretTrailheadID is from fixtures/identity_secrets.
+	IdentitySecretTrailheadID = 4790000
+	// IdentitySecretTrailheadSecret is from fixtures/identity_secrets.
+	IdentitySecretTrailheadSecret = "idsec_trailhead-fixture-identity-secret"
 	// ImageAcmeLogoID is from fixtures/images.
 	ImageAcmeLogoID = 3
 	// ImageAcmeLogoKey is from fixtures/images.
@@ -17553,6 +17597,12 @@ const (
 	IntegrationTradingOldIngestKey = "omik_test_integrationtradingold"
 	// IntegrationTradingOldName is from fixtures/integrations.
 	IntegrationTradingOldName = "Trading old"
+	// IntegrationTrailheadTelegramID is from fixtures/integrations.
+	IntegrationTrailheadTelegramID = 4790000
+	// IntegrationTrailheadTelegramIngestKey is from fixtures/integrations.
+	IntegrationTrailheadTelegramIngestKey = "omik_test_integrationtrailheadtelegram"
+	// IntegrationTrailheadTelegramName is from fixtures/integrations.
+	IntegrationTrailheadTelegramName = "Trailhead bot"
 	// IntegrationTwinrouteID is from fixtures/integrations.
 	IntegrationTwinrouteID = 977501
 	// IntegrationTwinrouteIngestKey is from fixtures/integrations.
@@ -19575,6 +19625,26 @@ const (
 	OAuthCodeGlobexCode = "globex-oauth-code"
 	// OAuthCodeGlobexID is from fixtures/oauth_codes.
 	OAuthCodeGlobexID = 7701
+	// OAuthCodeTrailheadLoopbackCode is from fixtures/oauth_codes.
+	OAuthCodeTrailheadLoopbackCode = "trailhead-loopback-oauth-code"
+	// OAuthCodeTrailheadLoopbackID is from fixtures/oauth_codes.
+	OAuthCodeTrailheadLoopbackID = 4790003
+	// OAuthCodeTrailheadMemberCode is from fixtures/oauth_codes.
+	OAuthCodeTrailheadMemberCode = "trailhead-member-oauth-code"
+	// OAuthCodeTrailheadMemberID is from fixtures/oauth_codes.
+	OAuthCodeTrailheadMemberID = 4790001
+	// OAuthCodeTrailheadMetadataCode is from fixtures/oauth_codes.
+	OAuthCodeTrailheadMetadataCode = "trailhead-metadata-oauth-code"
+	// OAuthCodeTrailheadMetadataID is from fixtures/oauth_codes.
+	OAuthCodeTrailheadMetadataID = 4790002
+	// OAuthCodeTrailheadOwnerCode is from fixtures/oauth_codes.
+	OAuthCodeTrailheadOwnerCode = "trailhead-owner-oauth-code"
+	// OAuthCodeTrailheadOwnerID is from fixtures/oauth_codes.
+	OAuthCodeTrailheadOwnerID = 4790000
+	// OAuthCodeTrailheadUsedCode is from fixtures/oauth_codes.
+	OAuthCodeTrailheadUsedCode = "trailhead-used-oauth-code"
+	// OAuthCodeTrailheadUsedID is from fixtures/oauth_codes.
+	OAuthCodeTrailheadUsedID = 4790004
 	// OccurrenceCursorBirthdayGreetingID is from fixtures/automation_occurrence_cursors.
 	OccurrenceCursorBirthdayGreetingID = 1
 	// OceanicCollectKey is from fixtures/workspaces.
@@ -19855,6 +19925,46 @@ const (
 	OrderSegLinesErasureID = 1110010
 	// OrderSegRevenueID is from fixtures/orders.
 	OrderSegRevenueID = 1110021
+	// OrganizationAgentConnectionOrlaID is from fixtures/organization_tokens.
+	OrganizationAgentConnectionOrlaID = 4790000
+	// OrganizationAgentConnectionOrlaName is from fixtures/organization_tokens.
+	OrganizationAgentConnectionOrlaName = "Fixture Connector"
+	// OrganizationAgentConnectionOrlaPrefix is from fixtures/organization_tokens.
+	OrganizationAgentConnectionOrlaPrefix = "ot0004790000"
+	// OrganizationAgentConnectionOrlaSecret is from fixtures/organization_tokens.
+	OrganizationAgentConnectionOrlaSecret = "trailhead-orla-agent-connection-secret00"
+	// OrganizationAgentConnectionOrphanID is from fixtures/organization_tokens.
+	OrganizationAgentConnectionOrphanID = 4790004
+	// OrganizationAgentConnectionOrphanName is from fixtures/organization_tokens.
+	OrganizationAgentConnectionOrphanName = "Fixture Connector"
+	// OrganizationAgentConnectionOrphanPrefix is from fixtures/organization_tokens.
+	OrganizationAgentConnectionOrphanPrefix = "ot0004790004"
+	// OrganizationAgentConnectionOrphanSecret is from fixtures/organization_tokens.
+	OrganizationAgentConnectionOrphanSecret = "trailhead-orphan-agent-connection-secret"
+	// OrganizationAgentConnectionOttoID is from fixtures/organization_tokens.
+	OrganizationAgentConnectionOttoID = 4790001
+	// OrganizationAgentConnectionOttoName is from fixtures/organization_tokens.
+	OrganizationAgentConnectionOttoName = "Fixture Connector"
+	// OrganizationAgentConnectionOttoPrefix is from fixtures/organization_tokens.
+	OrganizationAgentConnectionOttoPrefix = "ot0004790001"
+	// OrganizationAgentConnectionOttoSecret is from fixtures/organization_tokens.
+	OrganizationAgentConnectionOttoSecret = "trailhead-otto-agent-connection-secret00"
+	// OrganizationAgentConnectionRevokedID is from fixtures/organization_tokens.
+	OrganizationAgentConnectionRevokedID = 4790002
+	// OrganizationAgentConnectionRevokedName is from fixtures/organization_tokens.
+	OrganizationAgentConnectionRevokedName = "Fixture Connector"
+	// OrganizationAgentConnectionRevokedPrefix is from fixtures/organization_tokens.
+	OrganizationAgentConnectionRevokedPrefix = "ot0004790002"
+	// OrganizationAgentConnectionRevokedSecret is from fixtures/organization_tokens.
+	OrganizationAgentConnectionRevokedSecret = "trailhead-revoked-agent-connection-secre"
+	// OrganizationAgentConnectionSpareID is from fixtures/organization_tokens.
+	OrganizationAgentConnectionSpareID = 4790003
+	// OrganizationAgentConnectionSpareName is from fixtures/organization_tokens.
+	OrganizationAgentConnectionSpareName = "Fixture Connector"
+	// OrganizationAgentConnectionSparePrefix is from fixtures/organization_tokens.
+	OrganizationAgentConnectionSparePrefix = "ot0004790003"
+	// OrganizationAgentConnectionSpareSecret is from fixtures/organization_tokens.
+	OrganizationAgentConnectionSpareSecret = "trailhead-spare-agent-connection-secret0"
 	// OrganizationDeletionBlockCinderID is from fixtures/organization_deletion_blocks.
 	OrganizationDeletionBlockCinderID = 3600300
 	// OrganizationDeletionBlockCinderKey is from fixtures/organization_deletion_blocks.
@@ -19871,6 +19981,30 @@ const (
 	OrganizationHoldTidewaterID = 3600000
 	// OrganizationHoldTidewaterKey is from fixtures/organization_holds.
 	OrganizationHoldTidewaterKey = "review"
+	// OrganizationOAuthCodeOrlaCode is from fixtures/organization_oauth_codes.
+	OrganizationOAuthCodeOrlaCode = "trailhead-organization-oauth-code"
+	// OrganizationOAuthCodeOrlaID is from fixtures/organization_oauth_codes.
+	OrganizationOAuthCodeOrlaID = 4790000
+	// OrganizationOAuthCodeUsedCode is from fixtures/organization_oauth_codes.
+	OrganizationOAuthCodeUsedCode = "trailhead-used-organization-oauth-code"
+	// OrganizationOAuthCodeUsedID is from fixtures/organization_oauth_codes.
+	OrganizationOAuthCodeUsedID = 4790001
+	// OrganizationRefreshOrlaID is from fixtures/organization_oauth_refresh_tokens.
+	OrganizationRefreshOrlaID = 4790000
+	// OrganizationRefreshOrlaToken is from fixtures/organization_oauth_refresh_tokens.
+	OrganizationRefreshOrlaToken = "trailhead-orla-organization-refresh-token"
+	// OrganizationRefreshOrphanID is from fixtures/organization_oauth_refresh_tokens.
+	OrganizationRefreshOrphanID = 4790003
+	// OrganizationRefreshOrphanToken is from fixtures/organization_oauth_refresh_tokens.
+	OrganizationRefreshOrphanToken = "trailhead-orphan-organization-refresh-token"
+	// OrganizationRefreshRevokedID is from fixtures/organization_oauth_refresh_tokens.
+	OrganizationRefreshRevokedID = 4790001
+	// OrganizationRefreshRevokedToken is from fixtures/organization_oauth_refresh_tokens.
+	OrganizationRefreshRevokedToken = "trailhead-revoked-organization-refresh-token"
+	// OrganizationRefreshUsedID is from fixtures/organization_oauth_refresh_tokens.
+	OrganizationRefreshUsedID = 4790002
+	// OrganizationRefreshUsedToken is from fixtures/organization_oauth_refresh_tokens.
+	OrganizationRefreshUsedToken = "trailhead-used-organization-refresh-token"
 	// OrganizationTokenMarshID is from fixtures/organization_tokens.
 	OrganizationTokenMarshID = 3600100
 	// OrganizationTokenMarshName is from fixtures/organization_tokens.
@@ -24869,6 +25003,10 @@ const (
 	StaleLoginAttemptEmail = "stale@attempts.test"
 	// StaleLoginAttemptID is from fixtures/auth_attempts.
 	StaleLoginAttemptID = 100
+	// StaleMetadataClientID is from fixtures/oauth_clients.
+	StaleMetadataClientID = 4790000
+	// StaleMetadataClientName is from fixtures/oauth_clients.
+	StaleMetadataClientName = "Claude as it was"
 	// StaleUnverifiedBulkOneEmail is from fixtures/users.
 	StaleUnverifiedBulkOneEmail = "bulk-one@unverified.test"
 	// StaleUnverifiedBulkOneID is from fixtures/users.
@@ -26971,6 +27109,92 @@ const (
 	TrailOwnerTessPassword = "password"
 	// TrailTessMembershipID is from fixtures/memberships.
 	TrailTessMembershipID = 975010
+	// TrailheadCollectKey is from fixtures/workspaces.
+	TrailheadCollectKey = "omck_test_trailhead_collect_key"
+	// TrailheadEventsTokenID is from fixtures/api_tokens.
+	TrailheadEventsTokenID = 4790002
+	// TrailheadEventsTokenName is from fixtures/api_tokens.
+	TrailheadEventsTokenName = "Shop server"
+	// TrailheadEventsTokenPrefix is from fixtures/api_tokens.
+	TrailheadEventsTokenPrefix = "trlevents001"
+	// TrailheadEventsTokenSecret is from fixtures/api_tokens.
+	TrailheadEventsTokenSecret = "trailhead-events-write-token-00000000000"
+	// TrailheadID is from fixtures/workspaces.
+	TrailheadID = 4790000
+	// TrailheadMemberMartyEmail is from fixtures/users.
+	TrailheadMemberMartyEmail = "marty@trailhead.test"
+	// TrailheadMemberMartyID is from fixtures/users.
+	TrailheadMemberMartyID = 4790002
+	// TrailheadMemberMartyName is from fixtures/users.
+	TrailheadMemberMartyName = "Marty Quinn"
+	// TrailheadMemberMartyPassword is from fixtures/users.
+	TrailheadMemberMartyPassword = "password"
+	// TrailheadMemberMembershipID is from fixtures/memberships.
+	TrailheadMemberMembershipID = 4790002
+	// TrailheadName is from fixtures/workspaces.
+	TrailheadName = "Trailhead"
+	// TrailheadNarrowedAgentConnectionID is from fixtures/api_tokens.
+	TrailheadNarrowedAgentConnectionID = 4790003
+	// TrailheadNarrowedAgentConnectionName is from fixtures/api_tokens.
+	TrailheadNarrowedAgentConnectionName = "Fixture Connector"
+	// TrailheadNarrowedAgentConnectionPrefix is from fixtures/api_tokens.
+	TrailheadNarrowedAgentConnectionPrefix = "trlnarrow001"
+	// TrailheadNarrowedAgentConnectionSecret is from fixtures/api_tokens.
+	TrailheadNarrowedAgentConnectionSecret = "trailhead-narrowed-agent-connection-0000"
+	// TrailheadNarrowedRefreshID is from fixtures/oauth_refresh_tokens.
+	TrailheadNarrowedRefreshID = 4790003
+	// TrailheadNarrowedRefreshToken is from fixtures/oauth_refresh_tokens.
+	TrailheadNarrowedRefreshToken = "trailhead-narrowed-refresh-token"
+	// TrailheadOrgOwnerOrlaEmail is from fixtures/users.
+	TrailheadOrgOwnerOrlaEmail = "orla@trailhead.test"
+	// TrailheadOrgOwnerOrlaID is from fixtures/users.
+	TrailheadOrgOwnerOrlaID = 4790003
+	// TrailheadOrgOwnerOrlaName is from fixtures/users.
+	TrailheadOrgOwnerOrlaName = "Orla Bennett"
+	// TrailheadOrgOwnerOrlaPassword is from fixtures/users.
+	TrailheadOrgOwnerOrlaPassword = "password"
+	// TrailheadOrgOwnerOttoEmail is from fixtures/users.
+	TrailheadOrgOwnerOttoEmail = "otto@trailhead.test"
+	// TrailheadOrgOwnerOttoID is from fixtures/users.
+	TrailheadOrgOwnerOttoID = 4790004
+	// TrailheadOrgOwnerOttoName is from fixtures/users.
+	TrailheadOrgOwnerOttoName = "Otto Reyes"
+	// TrailheadOrgOwnerOttoPassword is from fixtures/users.
+	TrailheadOrgOwnerOttoPassword = "password"
+	// TrailheadOwnerAgentConnectionID is from fixtures/api_tokens.
+	TrailheadOwnerAgentConnectionID = 4790001
+	// TrailheadOwnerAgentConnectionName is from fixtures/api_tokens.
+	TrailheadOwnerAgentConnectionName = "Fixture Connector"
+	// TrailheadOwnerAgentConnectionPrefix is from fixtures/api_tokens.
+	TrailheadOwnerAgentConnectionPrefix = "trlowner0001"
+	// TrailheadOwnerAgentConnectionSecret is from fixtures/api_tokens.
+	TrailheadOwnerAgentConnectionSecret = "trailhead-owner-agent-connection-0000000"
+	// TrailheadOwnerMembershipID is from fixtures/memberships.
+	TrailheadOwnerMembershipID = 4790000
+	// TrailheadOwnerTillyEmail is from fixtures/users.
+	TrailheadOwnerTillyEmail = "tilly@trailhead.test"
+	// TrailheadOwnerTillyID is from fixtures/users.
+	TrailheadOwnerTillyID = 4790000
+	// TrailheadOwnerTillyName is from fixtures/users.
+	TrailheadOwnerTillyName = "Tilly Moreno"
+	// TrailheadOwnerTillyPassword is from fixtures/users.
+	TrailheadOwnerTillyPassword = "password"
+	// TrailheadRevokedAgentConnectionID is from fixtures/api_tokens.
+	TrailheadRevokedAgentConnectionID = 4790000
+	// TrailheadRevokedAgentConnectionName is from fixtures/api_tokens.
+	TrailheadRevokedAgentConnectionName = "Fixture Connector"
+	// TrailheadRevokedAgentConnectionPrefix is from fixtures/api_tokens.
+	TrailheadRevokedAgentConnectionPrefix = "trlrevoked01"
+	// TrailheadRevokedAgentConnectionSecret is from fixtures/api_tokens.
+	TrailheadRevokedAgentConnectionSecret = "trailhead-revoked-agent-connection-00000"
+	// TrailheadRevokedRefreshID is from fixtures/oauth_refresh_tokens.
+	TrailheadRevokedRefreshID = 4790000
+	// TrailheadRevokedRefreshToken is from fixtures/oauth_refresh_tokens.
+	TrailheadRevokedRefreshToken = "trailhead-revoked-refresh-token"
+	// TrailheadUsedRefreshID is from fixtures/oauth_refresh_tokens.
+	TrailheadUsedRefreshID = 4790001
+	// TrailheadUsedRefreshToken is from fixtures/oauth_refresh_tokens.
+	TrailheadUsedRefreshToken = "trailhead-used-refresh-token"
 	// TurnedBackCollectKey is from fixtures/workspaces.
 	TurnedBackCollectKey = "omck_test_turnedback_collect_key"
 	// TurnedBackID is from fixtures/workspaces.
@@ -27727,6 +27951,26 @@ const (
 	VisitorStarkVanishedID = 7500
 	// VisitorStarkVanishedVisitorID is from fixtures/visitors.
 	VisitorStarkVanishedVisitorID = "dev-gone"
+	// VisitorTrailheadAnonymousID is from fixtures/visitors.
+	VisitorTrailheadAnonymousID = 4790000
+	// VisitorTrailheadAnonymousVisitorID is from fixtures/visitors.
+	VisitorTrailheadAnonymousVisitorID = "dev-trail-anonymous"
+	// VisitorTrailheadBoundID is from fixtures/visitors.
+	VisitorTrailheadBoundID = 4790004
+	// VisitorTrailheadBoundVisitorID is from fixtures/visitors.
+	VisitorTrailheadBoundVisitorID = "dev-trail-bound"
+	// VisitorTrailheadChatID is from fixtures/visitors.
+	VisitorTrailheadChatID = 4790003
+	// VisitorTrailheadChatVisitorID is from fixtures/visitors.
+	VisitorTrailheadChatVisitorID = "dev-trail-chat"
+	// VisitorTrailheadOtherID is from fixtures/visitors.
+	VisitorTrailheadOtherID = 4790002
+	// VisitorTrailheadOtherVisitorID is from fixtures/visitors.
+	VisitorTrailheadOtherVisitorID = "dev-trail-other"
+	// VisitorTrailheadSecondID is from fixtures/visitors.
+	VisitorTrailheadSecondID = 4790001
+	// VisitorTrailheadSecondVisitorID is from fixtures/visitors.
+	VisitorTrailheadSecondVisitorID = "dev-trail-second"
 	// VisitorVisitorNamespacesRudderStackID is from fixtures/visitors.
 	VisitorVisitorNamespacesRudderStackID = 993001
 	// VisitorVisitorNamespacesRudderStackOtherID is from fixtures/visitors.

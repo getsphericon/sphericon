@@ -3178,3 +3178,18 @@
   role: 'owner'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Trailhead: the Memberships.
+- id: 4790000 # fixture: TrailheadOwnerMembership
+  source: creator
+  user_id: 4790000
+  workspace_id: 4790000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4790002 # fixture: TrailheadMemberMembership
+  source: creator
+  user_id: 4790002
+  workspace_id: 4790000
+  role: member
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

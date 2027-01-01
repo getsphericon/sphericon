@@ -214,3 +214,62 @@
   membership_id: 946700
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
+# Trailhead: unused codes whose challenge is the S256 of the test verifier of internal/api/oauth, approved by its Owner and its
+# member, for the fixture client, the metadata document client and the native client on a loopback port.
+- id: 4790000 # fixture: OAuthCodeTrailheadOwner
+  code_hash: '{{secretHash "trailhead-owner-oauth-code"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read","segments:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 4790000
+  membership_id: 4790000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4790001 # fixture: OAuthCodeTrailheadMember
+  code_hash: '{{secretHash "trailhead-member-oauth-code"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read","contacts:write"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 1
+  workspace_id: 4790000
+  membership_id: 4790002
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4790002 # fixture: OAuthCodeTrailheadMetadata
+  code_hash: '{{secretHash "trailhead-metadata-oauth-code"}}'
+  redirect_uri: https://agent.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 2
+  workspace_id: 4790000
+  membership_id: 4790000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4790003 # fixture: OAuthCodeTrailheadLoopback
+  code_hash: '{{secretHash "trailhead-loopback-oauth-code"}}'
+  redirect_uri: http://127.0.0.1:51234/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  client_id: 3
+  workspace_id: 4790000
+  membership_id: 4790000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+# Trailhead: a code exchanged already.
+- id: 4790004 # fixture: OAuthCodeTrailheadUsed
+  code_hash: '{{secretHash "trailhead-used-oauth-code"}}'
+  redirect_uri: https://connector.example/callback
+  code_challenge: _RpfHqw8pAZIomzVUE7sjRmHSM543WVdC4o-Kc4_3C0
+  scopes: '["contacts:read"]'
+  expires_at: '{{daysAhead 1}}'
+  used_at: '{{daysAgo 1}}'
+  client_id: 1
+  workspace_id: 4790000
+  membership_id: 4790000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'

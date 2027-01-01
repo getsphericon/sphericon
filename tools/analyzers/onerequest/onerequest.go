@@ -57,7 +57,10 @@ const harness = tier.Module + "internal/testhelper"
 // packages are the import paths of the handlers whose tests the analyzer reads. A handler joins the list in the
 // change that gives its tests one request each.
 var packages = []string{
+	tier.Module + "internal/api/auth",
+	tier.Module + "internal/api/collect",
 	tier.Module + "internal/api/hooks",
+	tier.Module + "internal/api/oauth",
 	tier.Module + "internal/api/site",
 	tier.Module + "internal/api/sources",
 	tier.Module + "internal/api/staff",
