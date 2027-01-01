@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contactdate"
 	"github.com/getsphericon/sphericon/ent/contacttag"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -24,7 +25,7 @@ type Merge struct {
 // with the time of the answer applied from them (ADR 0231), of which the pair holds at most one. The
 // other Contact must go before updating the survivor because the alias indexes and that of the reference
 // are unique.
-func (m *Module) MergeIn(ctx context.Context, s *ent.Scoped, pair Merge) error {
+func (m *Module) MergeIn(ctx context.Context, s *scoped.Scoped, pair Merge) error {
 	a, b := pair.Survivor, pair.Other
 	var held []int64
 	err := s.ContactTag().Query().Where(contacttag.ContactID(a.ID)).Select(contacttag.FieldTagID).Scan(ctx, &held)

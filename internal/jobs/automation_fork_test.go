@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -95,7 +96,7 @@ func TestABranchDeliveredAgainKeepsThePathTaken(t *testing.T) {
 	tagContact(t, env, fixtures.JcTrackID, fixtures.ContactJcTrackAliceID, "redelivered")
 
 	// test writes: the redelivered Branch job is the operation under test: the test asserts the record, the place and the queue stay as they were though the Tag now holds
-	require.NoError(t, stepper.Step(t.Context(), env.DB.Scoped(fixtures.JcTrackID), alice, branch.ID))
+	require.NoError(t, stepper.Step(t.Context(), scoped.New(env.DB, fixtures.JcTrackID), alice, branch.ID))
 
 	after := placeOf(t, env, alice)
 	assert.Equal(t, before, after)
@@ -118,7 +119,7 @@ func TestASplitDeliveredAgainKeepsThePathTaken(t *testing.T) {
 	require.Equal(t, variant, tookPath(rec))
 
 	// test writes: the redelivered Split job is the operation under test: the test asserts it draws nothing again and leaves the record, the place and the queue as they were
-	require.NoError(t, stepper.Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), alice, split.ID))
+	require.NoError(t, stepper.Step(t.Context(), scoped.New(env.DB, fixtures.AcmeID), alice, split.ID))
 
 	after := placeOf(t, env, alice)
 	assert.Equal(t, before, after)

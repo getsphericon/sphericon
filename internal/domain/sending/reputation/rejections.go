@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -38,7 +39,7 @@ type Rejections struct {
 // there, the most frequent code and the latest answer. A recipient domain not yet looked up is at no provider and
 // counts nowhere (ADR 0185); an archived Sending domain is left out. The rows are in the order of
 // the domains' ids, then of the providers.
-func (m *Module) RejectedBy(ctx context.Context, s *ent.Scoped, w Window, accepts func(rejected, sent int) bool) ([]Rejections, error) {
+func (m *Module) RejectedBy(ctx context.Context, s *scoped.Scoped, w Window, accepts func(rejected, sent int) bool) ([]Rejections, error) {
 	domains, err := s.SendingDomain().Query().Order(ent.Asc(sendingdomain.FieldID)).All(ctx)
 	if err != nil || len(domains) == 0 {
 		return nil, err
@@ -87,7 +88,7 @@ type groupKey struct {
 // countByDomainAndProvider counts the Events where selects by the Sending domain each names, the
 // Mailbox provider of its recipient domain and its status code (the empty code for an Event with
 // none); Events at no provider are left out.
-func countByDomainAndProvider(ctx context.Context, s *ent.Scoped, where predicate.Event) (map[groupKey]map[string]int, error) {
+func countByDomainAndProvider(ctx context.Context, s *scoped.Scoped, where predicate.Event) (map[groupKey]map[string]int, error) {
 	var rows []struct {
 		Domain   string                     `sql:"domain"`
 		Provider *mailboxproviders.Provider `sql:"provider"`
@@ -133,7 +134,7 @@ func mostFrequent(byCode map[string]int) string {
 }
 
 // latestAnswer is the reason of the latest Event where selects.
-func (m *Module) latestAnswer(ctx context.Context, s *ent.Scoped, where predicate.Event) (string, error) {
+func (m *Module) latestAnswer(ctx context.Context, s *scoped.Scoped, where predicate.Event) (string, error) {
 	latest, err := s.Event().Query().Where(where).
 		Order(ent.Desc(event.FieldOccurredAt), ent.Desc(event.FieldID)).First(ctx)
 	if ent.IsNotFound(err) {

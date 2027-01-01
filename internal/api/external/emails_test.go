@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -26,7 +27,7 @@ import (
 )
 
 // variablesTemplate is the fixture template whose subject and body take the variables name and code.
-func variablesTemplate(db *ent.Unscoped) *ent.EmailTemplate {
+func variablesTemplate(db *scoped.Unscoped) *ent.EmailTemplate {
 	return db.EmailTemplate.GetX(context.Background(), fixtures.TemplateWithVariablesID)
 }
 
@@ -196,7 +197,7 @@ func TestExternalEmailsSendRecordsTrace(t *testing.T) {
 	}, externalapi.EmailsSendParams{})
 	require.NoError(t, err)
 
-	rec, err := env.DB.Scoped(fixtures.AcmeID).OutboundMessage().Get(ctx, testhelper.Key(sentMessage.ID))
+	rec, err := scoped.New(env.DB, fixtures.AcmeID).OutboundMessage().Get(ctx, testhelper.Key(sentMessage.ID))
 	require.NoError(t, err)
 	assert.Equal(t, deliverystate.Sent, rec.DeliveryState)
 	assert.Equal(t, messagekind.Transactional, rec.Kind)

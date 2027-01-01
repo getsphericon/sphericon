@@ -24,6 +24,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	entimage "github.com/getsphericon/sphericon/ent/image"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/content/images"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -80,7 +81,7 @@ func storedImage(t *testing.T, env *testhelper.TestEnv, address string) (mime st
 // upload stores another.
 func acmeImages(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	keys, err := env.DB.Scoped(fixtures.AcmeID).Image().Query().Select(entimage.FieldKey).Strings(t.Context())
+	keys, err := scoped.New(env.DB, fixtures.AcmeID).Image().Query().Select(entimage.FieldKey).Strings(t.Context())
 	require.NoError(t, err)
 	return keys
 }

@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entbinding "github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -103,7 +104,7 @@ var broadcastMode = Marketing(sendingsource.Broadcasts())
 // hash). The read is set-based: its queries are as many for a page of thousands as for one Contact.
 // On Telegram a Contact is reached at each of its Bindings, and its Destination and state are those
 // of the Binding that fares best.
-func (m *Module) ChannelStates(ctx context.Context, s *ent.Scoped, contacts []*ent.Contact) (map[int64]ContactStates, error) {
+func (m *Module) ChannelStates(ctx context.Context, s *scoped.Scoped, contacts []*ent.Contact) (map[int64]ContactStates, error) {
 	sel, err := m.Select(ctx, s, contacts)
 	if err != nil {
 		return nil, err
@@ -124,7 +125,7 @@ type Selected struct {
 
 // Select selects the Destination and the State of each of contacts on email, sms, WhatsApp and Telegram, in
 // one query. On Telegram both are those of the Binding that fares best.
-func (m *Module) Select(ctx context.Context, s *ent.Scoped, contacts []*ent.Contact) (Selected, error) {
+func (m *Module) Select(ctx context.Context, s *scoped.Scoped, contacts []*ent.Contact) (Selected, error) {
 	if len(contacts) == 0 {
 		return Selected{}, nil
 	}
@@ -192,7 +193,7 @@ func byContact[M ~map[channels.Channel]T, T any](contacts []*ent.Contact, rows [
 
 // States reads the State of each of contacts on email, sms, WhatsApp and Telegram, keyed by Contact id, as
 // ChannelStates does but without the rows behind it, in one query: what a list of Contacts shows.
-func (m *Module) States(ctx context.Context, s *ent.Scoped, contacts []*ent.Contact) (map[int64]map[channels.Channel]State, error) {
+func (m *Module) States(ctx context.Context, s *scoped.Scoped, contacts []*ent.Contact) (map[int64]map[channels.Channel]State, error) {
 	sel, err := m.Select(ctx, s, contacts)
 	if err != nil {
 		return nil, err
@@ -240,7 +241,7 @@ func (r contactRow) byChannel() map[channels.Channel]stateRow {
 
 // contactStates reads each Contact's Destination and State on email, sms, WhatsApp and Telegram, in one query.
 // On Telegram both come from the one Binding that fares best (bestBinding's order), joined once.
-func contactStates(ctx context.Context, s *ent.Scoped, ids []int64) ([]contactRow, error) {
+func contactStates(ctx context.Context, s *scoped.Scoped, ids []int64) ([]contactRow, error) {
 	var rows []contactRow
 	err := s.Contact().Query().
 		Where(contact.IDIn(ids...)).

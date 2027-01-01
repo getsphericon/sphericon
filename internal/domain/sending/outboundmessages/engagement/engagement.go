@@ -21,6 +21,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
@@ -58,18 +59,18 @@ type Hit struct {
 
 // Recorder resolves tracking links and records opens and clicks of Outbound messages.
 type Recorder struct {
-	client    *ent.Unscoped
+	client    *scoped.Unscoped
 	tracker   *messagetoken.Tracker
 	recording *Recording
 }
 
-func New(client *ent.Unscoped, tracker *messagetoken.Tracker, recording *Recording) *Recorder {
+func New(client *scoped.Unscoped, tracker *messagetoken.Tracker, recording *Recording) *Recorder {
 	return &Recorder{client: client, tracker: tracker, recording: recording}
 }
 
 // Recording checks tracking eligibility and publishes engagement events.
 type Recording struct {
-	client   *ent.Unscoped
+	client   *scoped.Unscoped
 	bus      *events.Bus
 	contacts *contacts.Module
 	consents *engagementtracking.Module
@@ -79,7 +80,7 @@ type Recording struct {
 
 // NewRecording builds the engagement event recording. people reads the Contact a message went to and consents whether its
 // Destination is tracked; now is the Instance clock a hit is observed at.
-func NewRecording(client *ent.Unscoped, bus *events.Bus, people *contacts.Module, consents *engagementtracking.Module, detector *privaterelayranges.Detector, now func() time.Time) *Recording {
+func NewRecording(client *scoped.Unscoped, bus *events.Bus, people *contacts.Module, consents *engagementtracking.Module, detector *privaterelayranges.Detector, now func() time.Time) *Recording {
 	return &Recording{client: client, bus: bus, contacts: people, consents: consents, detector: detector, now: now}
 }
 
@@ -202,7 +203,7 @@ func (r *Recording) record(ctx context.Context, m messagetoken.Message, hit Hit,
 	}
 	// Judged before the transaction: the detector reads its ranges through a connection of its own.
 	machine := r.detector.IsMachine(ctx, privaterelayranges.IsMachineInput{Kind: kind, UserAgent: hit.UserAgent, ClientAddr: hit.Address})
-	err = r.bus.WithinScopedTx(ctx, r.client.Scoped(m.WorkspaceID), func(ts *ent.Scoped) error {
+	err = r.bus.WithinScopedTx(ctx, r.client.Scoped(m.WorkspaceID), func(ts *scoped.Scoped) error {
 		read, ok, err := r.engagedOf(ctx, ts, m.ID)
 		if err != nil || !ok {
 			return err
@@ -234,7 +235,7 @@ type engaged struct {
 // that its Contact is there, and says whether a hit on it may be recorded: the message is there and
 // tracked, it has a Destination whose effective consent is to track, and its Contact, when it has
 // one, is still there. Not found anywhere is no failure.
-func (r *Recording) engagedOf(ctx context.Context, ts *ent.Scoped, id int64) (engaged, bool, error) {
+func (r *Recording) engagedOf(ctx context.Context, ts *scoped.Scoped, id int64) (engaged, bool, error) {
 	msg, err := ts.OutboundMessage().Query().Where(outboundmessage.ID(id)).ForShare().Only(ctx)
 	if ent.IsNotFound(err) {
 		return engaged{}, false, nil

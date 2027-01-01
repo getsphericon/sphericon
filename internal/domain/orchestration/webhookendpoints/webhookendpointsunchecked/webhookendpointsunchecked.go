@@ -11,8 +11,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 )
 
@@ -34,7 +34,7 @@ type EraseInput struct {
 // EraseNaming deletes the kept Webhook deliveries whose body names one of the subject's Destinations
 // and that are about no Contact or about one of the Holders. The deliveries about the erased Contact
 // go with its row. One still queued is then not sent. Run it inside the Erasure's transaction.
-func (m *Module) EraseNaming(ctx context.Context, s *ent.Scoped, in EraseInput) error {
+func (m *Module) EraseNaming(ctx context.Context, s *scoped.Scoped, in EraseInput) error {
 	if len(in.Destinations) == 0 {
 		return nil
 	}

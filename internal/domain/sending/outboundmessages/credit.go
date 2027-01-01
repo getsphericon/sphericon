@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/lastclick"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -47,7 +48,7 @@ type EarnedClick struct {
 // message's row for its update) either commits first, and the click is passed over for the one
 // before it, or waits for what the caller credits and then clears or marks that credit. The withdrawal stays on
 // the message, which is kept at any age (ADR 0215).
-func (m *Messages) LastClick(ctx context.Context, s *ent.Scoped, in LastClickInput) (*EarnedClick, error) {
+func (m *Messages) LastClick(ctx context.Context, s *scoped.Scoped, in LastClickInput) (*EarnedClick, error) {
 	var withdrawn []int64
 	for {
 		which := []predicate.Event{
@@ -154,7 +155,7 @@ type ClickedLinkInput struct {
 // credit found before (an Order's) and copied beside it: the clicked message is read FOR SHARE in the
 // caller's transaction, as LastClick reads it, so a withdrawal of its tracking either commits first,
 // and the caller reads the credit it left, or waits for the copy and then clears or marks it.
-func (m *Messages) ClickedLink(ctx context.Context, s *ent.Scoped, in ClickedLinkInput) (string, error) {
+func (m *Messages) ClickedLink(ctx context.Context, s *scoped.Scoped, in ClickedLinkInput) (string, error) {
 	if _, err := heldMessage(ctx, s, in.MessageID); err != nil {
 		return "", err
 	}
@@ -193,7 +194,7 @@ func sourceOf(e *ent.Event) (lastclick.Source, error) {
 // heldMessage reads the clicked Outbound message id, nil when it is not there, and holds its row FOR
 // SHARE until the caller's transaction ends. A click was recorded only while its message was tracked,
 // so a message that is no longer tracked (IsTracked) was withdrawn since.
-func heldMessage(ctx context.Context, s *ent.Scoped, id int64) (*ent.OutboundMessage, error) {
+func heldMessage(ctx context.Context, s *scoped.Scoped, id int64) (*ent.OutboundMessage, error) {
 	msgs, err := s.OutboundMessage().Query().
 		Where(outboundmessage.ID(id)).
 		Select(outboundmessage.FieldID, outboundmessage.FieldTracked, outboundmessage.FieldTrackingWithdrawnAt).

@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -20,7 +21,7 @@ func TestTheUpdateOfAUsersContactThatIsGoneCreatesNone(t *testing.T) {
 
 	err := env.Bus.WithinTx(t.Context(), func(tx *ent.Client) error {
 		// test writes: the update of a Contact that is gone is the operation under test
-		_, err := module.UpdateUserIn(t.Context(), tx.Scoped(fixtures.AcmeID), gone, contacts.UserContact{UserID: fixtures.OwnerJohnID, Name: "John"})
+		_, err := module.UpdateUserIn(t.Context(), scoped.New(tx, fixtures.AcmeID), gone, contacts.UserContact{UserID: fixtures.OwnerJohnID, Name: "John"})
 		return err
 	})
 

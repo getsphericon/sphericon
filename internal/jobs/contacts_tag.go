@@ -5,7 +5,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 )
 
@@ -13,11 +13,11 @@ import (
 type TagBatchWorker struct {
 	river.WorkerDefaults[contacts.TagBatchArgs]
 
-	ent      *ent.Unscoped
+	ent      *scoped.Unscoped
 	contacts *contacts.Module
 }
 
-func NewTagBatchWorker(unscoped *ent.Unscoped, module *contacts.Module) *TagBatchWorker {
+func NewTagBatchWorker(unscoped *scoped.Unscoped, module *contacts.Module) *TagBatchWorker {
 	return &TagBatchWorker{ent: unscoped, contacts: module}
 }
 

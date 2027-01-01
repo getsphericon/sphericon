@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -51,7 +52,7 @@ func waiting(t *testing.T) (env *testhelper.TestEnv, during *func()) {
 func sendNow(t *testing.T, env *testhelper.TestEnv, ws int64, req outboundmessages.Request) outboundmessages.Result {
 	t.Helper()
 	// test writes: Send is the operation under test: every caller asserts what the send came to
-	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(ws), req)
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), scoped.New(env.DB, ws), req)
 	require.NoError(t, err)
 	return res
 }
@@ -60,7 +61,7 @@ func sendNow(t *testing.T, env *testhelper.TestEnv, ws int64, req outboundmessag
 func optOut(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Channel, dest string) {
 	t.Helper()
 	// test writes: the opt-out recorded while the send waits is the scenario under test
-	_, err := testhelper.Module[*unsubscribes.Module](env).Add(t.Context(), env.DB.Scoped(ws), unsubscribes.OptOut{
+	_, err := testhelper.Module[*unsubscribes.Module](env).Add(t.Context(), scoped.New(env.DB, ws), unsubscribes.OptOut{
 		Channel: ch, Destination: dest, Source: sendingsource.Everything(), Via: unsubscribevia.Manual, At: consentorder.At(time.Now()),
 	})
 	require.NoError(t, err)
@@ -69,7 +70,7 @@ func optOut(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Channel
 func suppress(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Channel, dest string) {
 	t.Helper()
 	// test writes: the Suppression recorded while the send waits is the scenario under test
-	err := testhelper.Module[*suppressions.Module](env).Add(t.Context(), env.DB.Scoped(ws), suppressions.Entry{
+	err := testhelper.Module[*suppressions.Module](env).Add(t.Context(), scoped.New(env.DB, ws), suppressions.Entry{
 		Channel: ch, Destination: dest, Reason: suppressionfact.Manual,
 	})
 	require.NoError(t, err)
@@ -206,7 +207,7 @@ func TestAMessageSkippedAfterItsWaitGivesBackWhatItSpent(t *testing.T) {
 			}})
 			send := func(key string) outboundmessages.Result {
 				// test writes: Send is the operation under test.
-				res, err := m.Send(t.Context(), env.DB.Scoped(c.ws), named(marketing(t, env, key, c.contact), c.integration))
+				res, err := m.Send(t.Context(), scoped.New(env.DB, c.ws), named(marketing(t, env, key, c.contact), c.integration))
 				require.NoError(t, err)
 				return res
 			}

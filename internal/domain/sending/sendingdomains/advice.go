@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
@@ -25,7 +26,7 @@ type Detail struct {
 }
 
 // GetDetail reads a Sending domain with its separate marketing domain recommendation.
-func (m *Module) GetDetail(ctx context.Context, s *ent.Scoped, id int64) (Detail, error) {
+func (m *Module) GetDetail(ctx context.Context, s *scoped.Scoped, id int64) (Detail, error) {
 	view, err := m.Get(ctx, s, id)
 	if err != nil {
 		return Detail{}, err
@@ -38,7 +39,7 @@ func (m *Module) GetDetail(ctx context.Context, s *ent.Scoped, id int64) (Detail
 }
 
 // One Outbound message records each send. Delivery notices only update its delivery history.
-func (m *Module) recommendSeparateMarketingDomain(ctx context.Context, s *ent.Scoped, domain string) (bool, error) {
+func (m *Module) recommendSeparateMarketingDomain(ctx context.Context, s *scoped.Scoped, domain string) (bool, error) {
 	now := m.now()
 	var counts []struct {
 		Kind  messagekind.Kind `json:"kind"`

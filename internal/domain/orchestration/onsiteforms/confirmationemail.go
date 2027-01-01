@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -42,7 +43,7 @@ type confirmationSender struct {
 }
 
 // readConfirmationSender reads it by the check of the Sending domain that every send makes.
-func readConfirmationSender(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (confirmationSender, error) {
+func readConfirmationSender(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace) (confirmationSender, error) {
 	if !workspaces.HasConfirmationEmail(ws) {
 		return confirmationSender{}, nil
 	}
@@ -54,7 +55,7 @@ func readConfirmationSender(ctx context.Context, s *ent.Scoped, ws *ent.Workspac
 // requireConfirmationEmail refuses with ErrConfirmationEmailRequired a version that asks for an email
 // while the Workspace holds marketing email to a Verified address and has no confirmation email set up, and
 // with ErrConfirmationDomainNotVerified while that email cannot go out from its domain.
-func requireConfirmationEmail(ctx context.Context, l *ent.WorkspaceLocked, version *ent.OnsiteFormVersion) error {
+func requireConfirmationEmail(ctx context.Context, l *scoped.WorkspaceLocked, version *ent.OnsiteFormVersion) error {
 	answers, err := version.Content.Answers()
 	if err != nil || !answers.Email {
 		return err
@@ -79,7 +80,7 @@ func requireConfirmationEmail(ctx context.Context, l *ent.WorkspaceLocked, versi
 // CheckVerifiedAddressRule refuses with ErrLiveFormAsksForEmail to turn the verified address rule on
 // while a live form asks for an email and the Workspace has no confirmation email set up, and with
 // ErrLiveFormDomainNotVerified while that email cannot go out from its domain.
-func (*Module) CheckVerifiedAddressRule(ctx context.Context, l *ent.WorkspaceLocked) error {
+func (*Module) CheckVerifiedAddressRule(ctx context.Context, l *scoped.WorkspaceLocked) error {
 	ws, err := l.Scope().Workspace(ctx)
 	if err != nil {
 		return err
@@ -107,7 +108,7 @@ func NewLiveForms() *LiveForms { return &LiveForms{} }
 
 // AskingForEmail returns the Workspace's live forms that ask for an email, in id order, each with its id and
 // name.
-func (*LiveForms) AskingForEmail(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.OnsiteForm, error) {
+func (*LiveForms) AskingForEmail(ctx context.Context, l *scoped.WorkspaceLocked) ([]*ent.OnsiteForm, error) {
 	versions, err := liveVersions(l.Scope()).Select(onsiteformversion.FieldOnsiteFormID, onsiteformversion.FieldContent).
 		WithOnsiteForm(func(q *ent.OnsiteFormQuery) { q.Select(onsiteform.FieldID, onsiteform.FieldName) }).
 		Order(onsiteformversion.ByOnsiteFormID()).All(ctx)
@@ -138,7 +139,7 @@ type AfterSubmit struct {
 	CheckInbox bool
 }
 
-func afterSubmit(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content) (*AfterSubmit, error) {
+func afterSubmit(ctx context.Context, s *scoped.Scoped, content onsiteformdef.Content) (*AfterSubmit, error) {
 	answers, err := content.Answers()
 	if err != nil || !answers.Email {
 		return nil, err

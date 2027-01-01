@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contacttag"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -21,7 +22,7 @@ import (
 
 func dryRun(t *testing.T, env *testhelper.TestEnv, ruleID, eventID int64) rules.DryRun {
 	t.Helper()
-	res, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now).DryRun(t.Context(), env.DB.Scoped(fixtures.AcmeID), ruleID, eventID)
+	res, err := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now).DryRun(t.Context(), scoped.New(env.DB, fixtures.AcmeID), ruleID, eventID)
 	require.NoError(t, err)
 	return res
 }
@@ -126,7 +127,7 @@ func TestDryRunTestsAnInactiveRuleWithoutLookingAtActivation(t *testing.T) {
 func TestDryRunRefusesAnotherWorkspacesEventOrRule(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	_, err := m.DryRun(t.Context(), s, fixtures.RuleTagClickedID, fixtures.EventGlobexID)
 	require.ErrorIs(t, err, rules.ErrEventNotFound)

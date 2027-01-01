@@ -5,7 +5,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers"
 )
 
@@ -14,11 +14,11 @@ import (
 type SettleSubscribersWorker struct {
 	river.WorkerDefaults[connectionsubscribers.SettleArgs]
 
-	ent         *ent.Unscoped
+	ent         *scoped.Unscoped
 	subscribers *connectionsubscribers.Module
 }
 
-func NewSettleSubscribersWorker(unscoped *ent.Unscoped, module *connectionsubscribers.Module) *SettleSubscribersWorker {
+func NewSettleSubscribersWorker(unscoped *scoped.Unscoped, module *connectionsubscribers.Module) *SettleSubscribersWorker {
 	return &SettleSubscribersWorker{ent: unscoped, subscribers: module}
 }
 

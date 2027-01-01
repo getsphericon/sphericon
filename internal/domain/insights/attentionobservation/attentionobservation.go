@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/orchestrationevents"
@@ -51,7 +52,7 @@ func New(bus *events.Bus, now func() time.Time) *Module { return &Module{bus: bu
 // Forget drops the previous observation, so that the next one is a silent baseline again. A use
 // case runs it while no endpoint subscribes: an observation made by an earlier subscription is none
 // for a later one, even if the gap fell between two observations.
-func (*Module) Forget(ctx context.Context, l *ent.WorkspaceLocked) error {
+func (*Module) Forget(ctx context.Context, l *scoped.WorkspaceLocked) error {
 	if _, err := l.AttentionItem().Delete().Exec(ctx); err != nil {
 		return err
 	}
@@ -61,7 +62,7 @@ func (*Module) Forget(ctx context.Context, l *ent.WorkspaceLocked) error {
 
 // Record compares this observation with the previous one. The first observation
 // establishes the baseline silently, including when it has no items.
-func (m *Module) Record(ctx context.Context, l *ent.WorkspaceLocked, blocked []BlockedItem) error {
+func (m *Module) Record(ctx context.Context, l *scoped.WorkspaceLocked, blocked []BlockedItem) error {
 	baseline, err := l.AttentionBaseline().Query().Exist(ctx)
 	if err != nil {
 		return err

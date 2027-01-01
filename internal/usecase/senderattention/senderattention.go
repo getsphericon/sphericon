@@ -6,7 +6,7 @@ package senderattention
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 )
@@ -24,7 +24,7 @@ func New(senders *integrations.Module, outbound *outboundmessages.Module) *UseCa
 }
 
 // List reads the senders of the Workspace.
-func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]integrations.View, error) {
+func (u *UseCase) List(ctx context.Context, s *scoped.Scoped) ([]integrations.View, error) {
 	views, err := u.senders.All(ctx, s)
 	if err != nil {
 		return nil, err
@@ -33,7 +33,7 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]integrations.View,
 }
 
 // Get reads one sender.
-func (u *UseCase) Get(ctx context.Context, s *ent.Scoped, id int64) (integrations.View, error) {
+func (u *UseCase) Get(ctx context.Context, s *scoped.Scoped, id int64) (integrations.View, error) {
 	view, err := u.senders.View(ctx, s, id)
 	if err != nil {
 		return integrations.View{}, err
@@ -42,7 +42,7 @@ func (u *UseCase) Get(ctx context.Context, s *ent.Scoped, id int64) (integration
 }
 
 // Create saves a sender.
-func (u *UseCase) Create(ctx context.Context, s *ent.Scoped, in integrations.CreateInput) (integrations.View, error) {
+func (u *UseCase) Create(ctx context.Context, s *scoped.Scoped, in integrations.CreateInput) (integrations.View, error) {
 	view, err := u.senders.Create(ctx, s, in)
 	if err != nil {
 		return integrations.View{}, err
@@ -51,7 +51,7 @@ func (u *UseCase) Create(ctx context.Context, s *ent.Scoped, in integrations.Cre
 }
 
 // Update changes a sender, its settings or its account.
-func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, id int64, in integrations.UpdateInput) (integrations.View, error) {
+func (u *UseCase) Update(ctx context.Context, s *scoped.Scoped, id int64, in integrations.UpdateInput) (integrations.View, error) {
 	view, err := u.senders.Update(ctx, s, id, in)
 	if err != nil {
 		return integrations.View{}, err
@@ -60,7 +60,7 @@ func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, id int64, in integr
 }
 
 // RotateKey gives a sender a new hook key, the previous one keeping its overlap.
-func (u *UseCase) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (integrations.KeyRotation, error) {
+func (u *UseCase) RotateKey(ctx context.Context, s *scoped.Scoped, id int64) (integrations.KeyRotation, error) {
 	rotation, err := u.senders.RotateKey(ctx, s, id)
 	if err != nil {
 		return integrations.KeyRotation{}, err
@@ -69,7 +69,7 @@ func (u *UseCase) RotateKey(ctx context.Context, s *ent.Scoped, id int64) (integ
 	return rotation, err
 }
 
-func (u *UseCase) marked(ctx context.Context, s *ent.Scoped, view integrations.View) (integrations.View, error) {
+func (u *UseCase) marked(ctx context.Context, s *scoped.Scoped, view integrations.View) (integrations.View, error) {
 	views := []integrations.View{view}
 	if err := u.outbound.MarkSetupAttention(ctx, s, views); err != nil {
 		return integrations.View{}, err

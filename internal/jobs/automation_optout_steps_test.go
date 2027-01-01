@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -33,7 +34,7 @@ func optOutStep(channel channels.Channel, source sendingsource.Source) automatio
 func selfOptOutAutomation(t *testing.T, env *testhelper.TestEnv, after ...automationstep.Step) int64 {
 	t.Helper()
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	// test writes: the Automation under test is made first, since the step names its id
 	created, err := m.Create(ctx, s, automations.CreateInput{
@@ -101,7 +102,7 @@ func TestARecordOptOutStepOfItsOwnAutomationCompletesAndAdvancesTheEnrollment(t 
 func optedOutByHand(t *testing.T, env *testhelper.TestEnv, address string, source sendingsource.Source) {
 	t.Helper()
 	// test writes: an opt-out that stands before the step runs
-	_, err := testhelper.Module[*unsubscriberecording.Hand](env).OptOut(t.Context(), env.DB.Scoped(fixtures.AcmeID), unsubscriberecording.OptOutInput{
+	_, err := testhelper.Module[*unsubscriberecording.Hand](env).OptOut(t.Context(), scoped.New(env.DB, fixtures.AcmeID), unsubscriberecording.OptOutInput{
 		Channel: channels.Email, Destination: address, Source: source,
 	})
 	require.NoError(t, err)
@@ -163,7 +164,7 @@ func TestARecordOptOutStepPublishesItsEventOnlyWhenTheOptOutIsNew(t *testing.T) 
 func TestARecordOptOutStepIsRefusedForASourceTheChannelDoesNotTake(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	create := func(st automationstep.Step) error {
 		// test writes: the save under test of an Automation with a Record opt-out

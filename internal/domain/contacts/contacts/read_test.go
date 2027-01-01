@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -14,7 +15,7 @@ import (
 
 func TestCustomFieldsListTheWorkspaceCatalogueAscendingByKey(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	fields, err := testhelper.Module[*contacts.Module](env).CustomFields(t.Context(), s)
 	require.NoError(t, err)
@@ -31,7 +32,7 @@ func TestCustomFieldsListTheWorkspaceCatalogueAscendingByKey(t *testing.T) {
 func TestGetLoadsTheContactTagsSortedByName(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	c, err := m.Get(t.Context(), s, fixtures.ContactAliceID)
 	require.NoError(t, err)
@@ -46,7 +47,7 @@ func TestGetLoadsTheContactTagsSortedByName(t *testing.T) {
 func TestGetReportsAContactOfAnotherWorkspaceAsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
-	other := env.DB.Scoped(fixtures.GlobexID)
+	other := scoped.New(env.DB, fixtures.GlobexID)
 
 	_, err := m.Get(t.Context(), other, fixtures.ContactAliceID)
 	assert.ErrorIs(t, err, contacts.ErrNotFound)

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -133,7 +134,7 @@ func TestAnEmailRendersAnImportedField(t *testing.T) {
 			req.Contact = &ent.Contact{CustomFields: map[string]any{"stripe.custom.name": "Ada of Stark", "stripe.custom.page": "welcome"}}
 
 			// test writes: the send is the operation under test, and the message it delivers is what the test checks
-			res, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+			res, err := newModule(env).Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), req)
 
 			require.NoError(t, err)
 			require.Equal(t, outboundmessages.Sent, res.Outcome)

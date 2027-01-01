@@ -9,7 +9,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
@@ -17,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
 	"github.com/getsphericon/sphericon/ent/emailtemplate"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/ent/segmentversion"
 	"github.com/getsphericon/sphericon/ent/topic"
@@ -70,35 +70,35 @@ type sharedPage struct {
 
 // acmeTotals counts the rows each list holds, from the fixtures as they stand: a row that another test
 // adds to Acme changes no expectation here.
-var acmeTotals = map[string]func(ctx context.Context, db *ent.Unscoped) (int, error){
-	"Segments": func(ctx context.Context, db *ent.Unscoped) (int, error) {
+var acmeTotals = map[string]func(ctx context.Context, db *scoped.Unscoped) (int, error){
+	"Segments": func(ctx context.Context, db *scoped.Unscoped) (int, error) {
 		return db.Segment.Query().Where(segment.WorkspaceID(fixtures.AcmeID), segment.ArchivedAtIsNil()).Count(ctx)
 	},
-	"Segment versions": func(ctx context.Context, db *ent.Unscoped) (int, error) {
+	"Segment versions": func(ctx context.Context, db *scoped.Unscoped) (int, error) {
 		return db.SegmentVersion.Query().Where(segmentversion.SegmentID(fixtures.SegmentProPlanID)).Count(ctx)
 	},
-	"Templates": func(ctx context.Context, db *ent.Unscoped) (int, error) {
+	"Templates": func(ctx context.Context, db *scoped.Unscoped) (int, error) {
 		return db.EmailTemplate.Query().Where(emailtemplate.WorkspaceID(fixtures.AcmeID)).Count(ctx)
 	},
-	"Topics": func(ctx context.Context, db *ent.Unscoped) (int, error) {
+	"Topics": func(ctx context.Context, db *scoped.Unscoped) (int, error) {
 		return db.Topic.Query().Where(topic.WorkspaceID(fixtures.AcmeID), topic.ArchivedAtIsNil()).Count(ctx)
 	},
-	"Captured messages": func(ctx context.Context, db *ent.Unscoped) (int, error) {
+	"Captured messages": func(ctx context.Context, db *scoped.Unscoped) (int, error) {
 		return db.CapturedMessage.Query().Where(capturedmessage.WorkspaceID(fixtures.AcmeID)).Count(ctx)
 	},
-	"Automations": func(ctx context.Context, db *ent.Unscoped) (int, error) {
+	"Automations": func(ctx context.Context, db *scoped.Unscoped) (int, error) {
 		return db.Automation.Query().Where(automation.WorkspaceID(fixtures.AcmeID), automation.ArchivedAtIsNil()).Count(ctx)
 	},
-	"Rules": func(ctx context.Context, db *ent.Unscoped) (int, error) {
+	"Rules": func(ctx context.Context, db *scoped.Unscoped) (int, error) {
 		return db.Rule.Query().Where(rule.WorkspaceID(fixtures.AcmeID), rule.DiscardedAtIsNil()).Count(ctx)
 	},
-	"Broadcasts": func(ctx context.Context, db *ent.Unscoped) (int, error) {
+	"Broadcasts": func(ctx context.Context, db *scoped.Unscoped) (int, error) {
 		return db.Broadcast.Query().Where(broadcast.WorkspaceID(fixtures.AcmeID), broadcast.ArchivedAtIsNil()).Count(ctx)
 	},
-	"Enrollments": func(ctx context.Context, db *ent.Unscoped) (int, error) {
+	"Enrollments": func(ctx context.Context, db *scoped.Unscoped) (int, error) {
 		return db.AutomationRun.Query().Where(automationrun.AutomationID(fixtures.AutomationWelcomeSeriesID)).Count(ctx)
 	},
-	"Skipped entries": func(ctx context.Context, db *ent.Unscoped) (int, error) {
+	"Skipped entries": func(ctx context.Context, db *scoped.Unscoped) (int, error) {
 		return db.AutomationSkippedEntry.Query().Where(automationskippedentry.AutomationID(fixtures.AutomationWelcomeSeriesID)).Count(ctx)
 	},
 }

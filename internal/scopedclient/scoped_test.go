@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -27,14 +28,14 @@ func TestScopedOverTransaction(t *testing.T) {
 		tx, err := env.DB.Tx(ctx)
 		require.NoError(t, err)
 		// test writes: the scoped create over a transaction committing with it is the subject
-		created, err := tx.Client().Scoped(acme).Tag().Create().
+		created, err := scoped.New(tx.Client(), acme).Tag().Create().
 			SetName("via-tx").SetNameKey("via-tx").
 			Save(ctx)
 		require.NoError(t, err)
 		assert.Equal(t, acme, created.WorkspaceID)
 		require.NoError(t, tx.Commit())
 
-		got, err := env.DB.Scoped(acme).Tag().Get(ctx, created.ID)
+		got, err := scoped.New(env.DB, acme).Tag().Get(ctx, created.ID)
 		require.NoError(t, err)
 		assert.Equal(t, "via-tx", got.Name)
 	})
@@ -43,11 +44,11 @@ func TestScopedOverTransaction(t *testing.T) {
 		tx, err := env.DB.Tx(ctx)
 		require.NoError(t, err)
 		// test writes: the scoped create refusing a foreign reference inside a transaction is the subject
-		_, err = tx.Client().Scoped(acme).ContactTag().Create().
+		_, err = scoped.New(tx.Client(), acme).ContactTag().Create().
 			SetContactID(fixtures.ContactGlobexID).
 			SetTagID(fixtures.TagVipID).
 			Save(ctx)
-		require.ErrorIs(t, err, ent.ErrNotInWorkspace)
+		require.ErrorIs(t, err, scoped.ErrNotInWorkspace)
 		require.NoError(t, tx.Rollback())
 	})
 
@@ -55,11 +56,11 @@ func TestScopedOverTransaction(t *testing.T) {
 		tx, err := env.DB.Tx(ctx)
 		require.NoError(t, err)
 		// test writes: the scoped create over a transaction rolled back with it is the subject
-		_, err = tx.Client().Scoped(acme).Tag().Create().SetName("via-tx-rolled-back").SetNameKey("via-tx-rolled-back").Save(ctx)
+		_, err = scoped.New(tx.Client(), acme).Tag().Create().SetName("via-tx-rolled-back").SetNameKey("via-tx-rolled-back").Save(ctx)
 		require.NoError(t, err)
 		require.NoError(t, tx.Rollback())
 
-		exists, err := env.DB.Scoped(acme).Tag().Query().Where(tag.Name("via-tx-rolled-back")).Exist(ctx)
+		exists, err := scoped.New(env.DB, acme).Tag().Query().Where(tag.Name("via-tx-rolled-back")).Exist(ctx)
 		require.NoError(t, err)
 		assert.False(t, exists)
 	})
@@ -71,29 +72,29 @@ func TestScopedOverEventsBusTx(t *testing.T) {
 
 	err := env.Bus.WithinTx(ctx, func(c *ent.Client) error {
 		// test writes: the scoped create over the bus transaction is the subject
-		_, err := c.Scoped(acme).Tag().Create().
+		_, err := scoped.New(c, acme).Tag().Create().
 			SetName("via-bus").SetNameKey("via-bus").
 			Save(ctx)
 		return err
 	})
 	require.NoError(t, err)
-	exists, err := env.DB.Scoped(acme).Tag().Query().Where(tag.Name("via-bus")).Exist(ctx)
+	exists, err := scoped.New(env.DB, acme).Tag().Query().Where(tag.Name("via-bus")).Exist(ctx)
 	require.NoError(t, err)
 	assert.True(t, exists)
 
 	err = env.Bus.WithinTx(ctx, func(c *ent.Client) error {
 		// test writes: the scoped create refusing a foreign reference over the bus transaction is the subject
-		_, err := c.Scoped(acme).ContactTag().Create().
+		_, err := scoped.New(c, acme).ContactTag().Create().
 			SetContactID(fixtures.ContactGlobexID).
 			SetTagID(fixtures.TagVipID).
 			Save(ctx)
 		return err
 	})
-	require.ErrorIs(t, err, ent.ErrNotInWorkspace)
+	require.ErrorIs(t, err, scoped.ErrNotInWorkspace)
 
 	// The scoped read over the bus's client is confined too.
 	err = env.Bus.WithinTx(ctx, func(c *ent.Client) error {
-		_, err := c.Scoped(acme).Tag().Get(ctx, fixtures.TagGlobexID)
+		_, err := scoped.New(c, acme).Tag().Get(ctx, fixtures.TagGlobexID)
 		require.True(t, ent.IsNotFound(err))
 		return nil
 	})
@@ -103,7 +104,7 @@ func TestScopedOverEventsBusTx(t *testing.T) {
 func TestScopedConditionalBulkUpdate(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acmeScope := env.DB.Scoped(acme)
+	acmeScope := scoped.New(env.DB, acme)
 
 	t.Run("a claim wins once", func(t *testing.T) {
 		claim := func() int {
@@ -144,14 +145,14 @@ func TestScopedConditionalBulkUpdate(t *testing.T) {
 
 	t.Run("a reference set by a bulk update is refused naming the edge", func(t *testing.T) {
 		// A refused write aborts the transaction it runs in, so it runs in one of its own.
-		err := inAcme(ctx, env, func(s *ent.Scoped) error {
+		err := inAcme(ctx, env, func(s *scoped.Scoped) error {
 			// test writes: the scoped bulk update verifying a reference it sets is the subject
 			return s.Broadcast().Update().
 				Where(broadcast.ID(fixtures.BroadcastDraftID)).
 				SetSegmentID(fixtures.SegmentGlobexID).
 				Exec(ctx)
 		})
-		require.ErrorIs(t, err, ent.ErrNotInWorkspace)
+		require.ErrorIs(t, err, scoped.ErrNotInWorkspace)
 		assert.ErrorContains(t, err, "segment: Segment")
 	})
 }
@@ -161,7 +162,7 @@ func TestScopedConditionalBulkDelete(t *testing.T) {
 	ctx := t.Context()
 
 	// test writes: the scoped conditional bulk delete confined to its Workspace is the subject
-	n, err := env.DB.Scoped(acme).Tag().Delete().Where(tag.NameNEQ("")).Exec(ctx)
+	n, err := scoped.New(env.DB, acme).Tag().Delete().Where(tag.NameNEQ("")).Exec(ctx)
 	require.NoError(t, err)
 	assert.Positive(t, n)
 
@@ -176,7 +177,7 @@ func TestScopedConditionalBulkDelete(t *testing.T) {
 func TestScopedUpsert(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acmeScope := env.DB.Scoped(acme)
+	acmeScope := scoped.New(env.DB, acme)
 
 	t.Run("ignore converges on one row", func(t *testing.T) {
 		for range 2 {
@@ -196,7 +197,7 @@ func TestScopedUpsert(t *testing.T) {
 		// test writes: the scoped upsert updating new values on the unique key is the subject
 		id, err := acmeScope.Tag().Create().SetName("Very important").SetNameKey(vip.NameKey).
 			OnConflictColumns(tag.FieldNameKey, tag.FieldWorkspaceID).
-			Update(func(u *ent.TagScopedUpsert) { u.UpdateName() }).
+			Update(func(u *scoped.TagScopedUpsert) { u.UpdateName() }).
 			ID(ctx)
 		require.NoError(t, err)
 		assert.Equal(t, int64(fixtures.TagVipID), id)
@@ -206,7 +207,7 @@ func TestScopedUpsert(t *testing.T) {
 	})
 
 	t.Run("a foreign reference is refused", func(t *testing.T) {
-		err := inAcme(ctx, env, func(s *ent.Scoped) error {
+		err := inAcme(ctx, env, func(s *scoped.Scoped) error {
 			// test writes: the scoped upsert refusing a foreign reference is the subject
 			return s.BroadcastRecipient().Create().
 				SetBroadcastID(fixtures.BroadcastDraftID).
@@ -215,7 +216,7 @@ func TestScopedUpsert(t *testing.T) {
 				Ignore().
 				Exec(ctx)
 		})
-		require.ErrorIs(t, err, ent.ErrNotInWorkspace)
+		require.ErrorIs(t, err, scoped.ErrNotInWorkspace)
 		assert.ErrorContains(t, err, "contact: Contact")
 	})
 
@@ -224,11 +225,11 @@ func TestScopedUpsert(t *testing.T) {
 		foreign, err := env.Unscoped.TrackedLink.Get(ctx, fixtures.TrackedLinkGlobexID)
 		require.NoError(t, err)
 		// test writes: the scoped upsert leaving the conflicting row of another Workspace alone is the subject
-		err = env.DB.Scoped(acme).TrackedLink().Create().
+		err = scoped.New(env.DB, acme).TrackedLink().Create().
 			SetToken(foreign.Token).
 			SetURL("https://example.com/hijack").
 			OnConflictColumns(trackedlink.FieldToken).
-			Update(func(u *ent.TrackedLinkScopedUpsert) { u.UpdateUpdatedAt() }).
+			Update(func(u *scoped.TrackedLinkScopedUpsert) { u.UpdateUpdatedAt() }).
 			Exec(ctx)
 		// Whether the database reports the unmatched row as an error is its business;
 		// the foreign row must be exactly as it was.
@@ -244,25 +245,25 @@ func TestScopedUpsert(t *testing.T) {
 func TestScopedCreateBulk(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acmeScope := env.DB.Scoped(acme)
+	acmeScope := scoped.New(env.DB, acme)
 	br := acmeScope.BroadcastRecipient()
 
-	newRecipient := func(contactID int64) *ent.BroadcastRecipientScopedCreate {
+	newRecipient := func(contactID int64) *scoped.BroadcastRecipientScopedCreate {
 		// test writes: the scoped bulk create builder is the subject
 		return br.Create().SetBroadcastID(fixtures.BroadcastDraftID).SetContactID(contactID)
 	}
 
 	t.Run("one foreign reference refuses the whole batch", func(t *testing.T) {
-		err := inAcme(ctx, env, func(s *ent.Scoped) error {
+		err := inAcme(ctx, env, func(s *scoped.Scoped) error {
 			tbr := s.BroadcastRecipient()
-			create := func(contactID int64) *ent.BroadcastRecipientScopedCreate {
+			create := func(contactID int64) *scoped.BroadcastRecipientScopedCreate {
 				// test writes: the scoped bulk create refusing a batch with one foreign reference is the subject
 				return tbr.Create().SetBroadcastID(fixtures.BroadcastDraftID).SetContactID(contactID)
 			}
 			// test writes: the scoped bulk create refusing a batch with one foreign reference is the subject
 			return tbr.CreateBulk(create(fixtures.ContactAliceID), create(fixtures.ContactGlobexID)).Exec(ctx)
 		})
-		require.ErrorIs(t, err, ent.ErrNotInWorkspace)
+		require.ErrorIs(t, err, scoped.ErrNotInWorkspace)
 		require.ErrorContains(t, err, "contact: Contact")
 		rows, err := br.Query().Where(broadcastrecipient.BroadcastID(fixtures.BroadcastDraftID)).All(ctx)
 		require.NoError(t, err)
@@ -288,7 +289,7 @@ func TestScopedCreateBulk(t *testing.T) {
 
 	t.Run("creates a batch of references to own rows", func(t *testing.T) {
 		contacts := []int64{fixtures.ContactAliceID, fixtures.ContactBobID, fixtures.ContactCarolID}
-		builders := make([]*ent.BroadcastRecipientScopedCreate, len(contacts))
+		builders := make([]*scoped.BroadcastRecipientScopedCreate, len(contacts))
 		for i, id := range contacts {
 			// test writes: the scoped create builders of a batch are the subject
 			builders[i] = br.Create().SetBroadcastID(fixtures.BroadcastAuthoredID).SetContactID(id)
@@ -302,11 +303,11 @@ func TestScopedCreateBulk(t *testing.T) {
 
 	t.Run("a builder of another scope is refused", func(t *testing.T) {
 		// test writes: the scoped create builder of another scope is the subject
-		other := env.DB.Scoped(globex).BroadcastRecipient().Create().
+		other := scoped.New(env.DB, globex).BroadcastRecipient().Create().
 			SetBroadcastID(fixtures.BroadcastGlobexID).SetContactID(fixtures.ContactGlobexID)
 		// test writes: the scoped bulk create refusing a builder of another scope is the subject
 		err := br.CreateBulk(other).Exec(ctx)
-		assert.ErrorIs(t, err, ent.ErrNotInWorkspace)
+		assert.ErrorIs(t, err, scoped.ErrNotInWorkspace)
 	})
 }
 
@@ -314,12 +315,12 @@ func TestScopedGroupBy(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	actions, err := env.DB.Scoped(acme).Event().Query().GroupBy(event.FieldAction).Strings(ctx)
+	actions, err := scoped.New(env.DB, acme).Event().Query().GroupBy(event.FieldAction).Strings(ctx)
 	require.NoError(t, err)
 	assert.NotEmpty(t, actions)
 	assert.NotContains(t, actions, fixtures.EventGlobexAction)
 
-	foreign, err := env.DB.Scoped(globex).Event().Query().GroupBy(event.FieldAction).Strings(ctx)
+	foreign, err := scoped.New(env.DB, globex).Event().Query().GroupBy(event.FieldAction).Strings(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, []string{fixtures.EventGlobexAction}, foreign)
 }
@@ -327,7 +328,7 @@ func TestScopedGroupBy(t *testing.T) {
 func TestScopedWorkspaceIsTheOwnRow(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	ws, err := env.DB.Scoped(fixtures.GlobexID).Workspace(t.Context())
+	ws, err := scoped.New(env.DB, fixtures.GlobexID).Workspace(t.Context())
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.GlobexID, ws.ID)
 	assert.EqualValues(t, fixtures.GlobexID, ws.ID)
@@ -338,20 +339,20 @@ func TestScopedWorkspaceIsTheOwnRow(t *testing.T) {
 func TestScopedUpdateModifyCannotAssignTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(acme)
+	s := scoped.New(env.DB, acme)
 
 	// test writes: the scoped update's computed assignment on a regular column is the subject
 	n, err := s.ConnectionLimiter().Update().
-		Modify(func(a *ent.ScopedAssign) { a.Set("second_tokens", 0.5) }).
+		Modify(func(a *scoped.ScopedAssign) { a.Set("second_tokens", 0.5) }).
 		Save(ctx)
 	require.NoError(t, err)
 	assert.Positive(t, n, "a computed assignment on a regular column goes through")
 
 	// test writes: the scoped update refusing an assignment to workspace_id is the subject
 	_, err = s.ConnectionLimiter().Update().
-		Modify(func(a *ent.ScopedAssign) { a.Set("workspace_id", globex) }).
+		Modify(func(a *scoped.ScopedAssign) { a.Set("workspace_id", globex) }).
 		Save(ctx)
-	require.ErrorIs(t, err, ent.ErrWorkspaceAssign)
+	require.ErrorIs(t, err, scoped.ErrWorkspaceAssign)
 
 	row, err := env.Unscoped.ConnectionLimiter.Get(ctx, 1)
 	require.NoError(t, err)

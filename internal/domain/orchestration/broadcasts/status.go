@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -31,7 +32,7 @@ const (
 )
 
 // update is the extra columns a move writes together with the status.
-type update func(*ent.BroadcastScopedUpdate)
+type update func(*scoped.BroadcastScopedUpdate)
 
 // change is one move of a Broadcast. A claim carries the caller's revision, and a delayed job
 // carries the schedule that queued it.
@@ -125,7 +126,7 @@ type versionPin struct {
 // (ErrAudienceNotChosen, ADR 0149). An archived
 // Segment takes no part in new work (ADR 0100), so arming a draft that still names one is
 // ErrSegmentArchived, naming it.
-func (p versionPin) pinVersion(ctx context.Context, s *ent.Scoped, from, to sendstate.State, u *ent.BroadcastScopedUpdate) error {
+func (p versionPin) pinVersion(ctx context.Context, s *scoped.Scoped, from, to sendstate.State, u *scoped.BroadcastScopedUpdate) error {
 	if to == sendstate.Draft {
 		u.ClearSegmentVersion()
 		return nil
@@ -147,7 +148,7 @@ func (p versionPin) pinVersion(ctx context.Context, s *ent.Scoped, from, to send
 // tableOf builds the table of the Broadcast b the move c reads, over storage, with what entering
 // sending does at the time at in the scope s. tableOn makes the one that does it for real.
 type tableOf struct {
-	build func(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.State], s *ent.Scoped, at time.Time) *stateless.StateMachine
+	build func(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.State], s *scoped.Scoped, at time.Time) *stateless.StateMachine
 	// segments is the owner of the Segment a move out of draft pins the version of (pinVersion).
 	segments *segments.Module
 }
@@ -155,7 +156,7 @@ type tableOf struct {
 // tableOn is the table of the Broadcast lifecycle whose entry into sending stamps when the send
 // started and tells bus of it (orchestrationevents.BroadcastSendingStarted), in the transaction of the move.
 func tableOn(bus *events.Bus, segs *segments.Module) tableOf {
-	build := func(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.State], s *ent.Scoped, at time.Time) *stateless.StateMachine {
+	build := func(b *ent.Broadcast, c change, storage lifecycle.Storage[sendstate.State], s *scoped.Scoped, at time.Time) *stateless.StateMachine {
 		return table(b, c, storage, func(ctx context.Context, _ ...any) error {
 			if _, err := s.Broadcast().Update().Where(broadcast.ID(b.ID)).SetSendingStartedAt(at).Save(ctx); err != nil {
 				return err
@@ -177,7 +178,7 @@ func tableOn(bus *events.Bus, segs *segments.Module) tableOf {
 // lifecycle.ErrInvalidTransition); any other unpermitted move, or one that lost the race, is a bare
 // lifecycle.ErrInvalidTransition; an unknown Broadcast is ErrNotFound. The table decides which
 // moves record activity and which schedule a move needs; fire names no state.
-func (newTable tableOf) fire(ctx context.Context, s *ent.Scoped, id int64, c change, at time.Time, set update) error {
+func (newTable tableOf) fire(ctx context.Context, s *scoped.Scoped, id int64, c change, at time.Time, set update) error {
 	q := s.Broadcast().QueryWithArchived().Where(broadcast.ID(id))
 	if c.revision != nil {
 		// A claim holds the row from its read to its write: an edit waits for it, so the revision
@@ -215,7 +216,7 @@ func (newTable tableOf) fire(ctx context.Context, s *ent.Scoped, id int64, c cha
 }
 
 // load reads the Broadcast id a move starts from: ErrNotFound when the Workspace has none.
-func load(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
+func load(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Broadcast, error) {
 	b, err := getWithVariants(ctx, s, id)
 	return b, db.NotFoundAs(err, ErrNotFound)
 }
@@ -224,9 +225,9 @@ func load(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) 
 // caller, triggerResume for a queued job). A claimable Broadcast is claimed; one already
 // sending stays (a re-plan converges on the same recipient rows). A sent or failed one, and a
 // draft for triggerResume, is lifecycle.ErrInvalidTransition and keeps its status.
-func (d *Delivery) begin(ctx context.Context, s *ent.Scoped, id int64, c change) error {
+func (d *Delivery) begin(ctx context.Context, s *scoped.Scoped, id int64, c change) error {
 	at := d.now()
-	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return d.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return tableOn(d.bus, d.segments).fire(ctx, ts, id, c, at, nil)
 	})
 }
@@ -240,8 +241,8 @@ func canTransition(ctx context.Context, b *ent.Broadcast, c change) error {
 }
 
 // failBroadcast moves a sending Broadcast to failed, stamping when it failed.
-func (d *Delivery) failBroadcast(ctx context.Context, s *ent.Scoped, id int64, at time.Time) error {
-	return tableOn(d.bus, d.segments).fire(ctx, s, id, change{trigger: triggerFail}, at, func(u *ent.BroadcastScopedUpdate) {
+func (d *Delivery) failBroadcast(ctx context.Context, s *scoped.Scoped, id int64, at time.Time) error {
+	return tableOn(d.bus, d.segments).fire(ctx, s, id, change{trigger: triggerFail}, at, func(u *scoped.BroadcastScopedUpdate) {
 		u.SetFailedAt(at)
 	})
 }

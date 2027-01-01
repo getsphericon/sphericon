@@ -8,8 +8,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -44,7 +44,7 @@ type EraseInput struct {
 // not the time of a Confirmation, whose proof the Erasure deletes, nor that of a tracking
 // `granted`, which it deletes too, so an older refusal of a Contact made again is not superseded
 // by a grant that is gone.
-func (m *Module) Erase(ctx context.Context, s *ent.Scoped, in EraseInput) error {
+func (m *Module) Erase(ctx context.Context, s *scoped.Scoped, in EraseInput) error {
 	if in.Destination == "" {
 		return nil
 	}

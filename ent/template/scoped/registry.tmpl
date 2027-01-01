@@ -3,10 +3,11 @@ The list of Workspace-owned entities, with their kinds and the generic operation
 scoped client need (internal/scopedclient). A new entity joins the list, and so the tests, by
 taking WorkspaceMixin.
 */}}
-{{ define "scoped_registry" }}
-{{ template "header" $ }}
+{{ define "scoped/registry" }}
+{{ template "header" extend $ "Package" "scoped" }}
 
 import (
+	"{{ $.Config.Package }}"
 	"context"
 	"errors"
 	"reflect"
@@ -21,8 +22,8 @@ import (
 // ScopedEntity describes one Workspace-owned entity for tests that must cover every
 // such entity without naming them.
 type ScopedEntity struct {
-	// Kind is the entity's kind (Kinds): the tests choose the entities of a kind by it.
-	Kind
+	// Kind is the entity's kind (ent.Kinds): the tests choose the entities of a kind by it.
+	ent.Kind
 
 	// Name is the entity's schema name.
 	Name string
@@ -40,7 +41,7 @@ type ScopedEntity struct {
 	// entity is not audited.
 	AuditActions []auditaction.Action
 	// IDs lists the ids of the Workspace's rows, read through the raw client.
-	IDs func(ctx context.Context, c *Client, ws int64) ([]int64, error)
+	IDs func(ctx context.Context, c *ent.Client, ws int64) ([]int64, error)
 	// Get reads the row through the scoped client.
 	Get func(ctx context.Context, s *Scoped, id int64) (any, error)
 	// Touch updates the row by id through the scoped client (only updated_at changes).
@@ -88,11 +89,11 @@ const (
 )
 
 const (
-	TypeOf_ScopedEntity   = TypeOther
+	TypeOf_ScopedEntity   = ent.TypeOther
 	EntityOf_ScopedEntity = ""
-	TypeOf_ScopedRef      = TypeOther
+	TypeOf_ScopedRef      = ent.TypeOther
 	EntityOf_ScopedRef    = ""
-	TypeOf_ReplantVia     = TypeOther
+	TypeOf_ReplantVia     = ent.TypeOther
 	EntityOf_ReplantVia   = ""
 )
 
@@ -105,14 +106,14 @@ func ScopedEntities() []*ScopedEntity {
 		{{- range $n := scopedNodes }}{{ if $n.HasOneFieldID }}
 		{{- $N := $n.Name }}{{ $P := $n.Package }}{{ $Del := removeVerb $n }}
 		{
-			Kind: Kinds["{{ $N }}"],
+			Kind: ent.Kinds["{{ $N }}"],
 			Name: "{{ $N }}",
 			Wrapper: reflect.TypeFor[*{{ $N }}Scoped](),
 			Upsert: {{ $n.UpsertEnabled }},
-			UpdateBuilders: []reflect.Type{reflect.TypeFor[*{{ $N }}Update](), reflect.TypeFor[*{{ $N }}UpdateOne](), reflect.TypeFor[*{{ $N }}ScopedUpdateOne]()},
+			UpdateBuilders: []reflect.Type{reflect.TypeFor[*ent.{{ $N }}Update](), reflect.TypeFor[*ent.{{ $N }}UpdateOne](), reflect.TypeFor[*{{ $N }}ScopedUpdateOne]()},
 			AuditActions: []auditaction.Action{ {{- range $v := auditVerbs $n }}"{{ (auditOf $n).Action }}.{{ $v }}", {{ end -}} },
-			IDs: func(ctx context.Context, c *Client, ws int64) ([]int64, error) {
-				return c.{{ $N }}.Query().Where({{ $P }}.WorkspaceID(ws)).Order(Asc({{ $P }}.FieldID)).IDs(ctx)
+			IDs: func(ctx context.Context, c *ent.Client, ws int64) ([]int64, error) {
+				return c.{{ $N }}.Query().Where({{ $P }}.WorkspaceID(ws)).Order(ent.Asc({{ $P }}.FieldID)).IDs(ctx)
 			},
 			Get: func(ctx context.Context, s *Scoped, id int64) (any, error) {
 				return s.{{ $N }}().Get(ctx, id)

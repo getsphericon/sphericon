@@ -36,6 +36,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/oauthcode"
 	"github.com/getsphericon/sphericon/ent/organizationoauthcode"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/admission"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
@@ -251,7 +252,7 @@ func (s *Module) Decide(ctx context.Context, d Decision) (string, error) {
 		granted = append(granted, setup...)
 	}
 	code := credentials.GenerateTokenSecret()
-	err = s.storeCode(ctx, d, admitted, func(ts *ent.Scoped, member *ent.Membership) error {
+	err = s.storeCode(ctx, d, admitted, func(ts *scoped.Scoped, member *ent.Membership) error {
 		// Any member may consent, but only the scopes their Role may grant (ADR 0061): the consent
 		// screen offers no other, and the first one beyond the Role refuses the whole decision.
 		if err := memberships.MayGrant(member.Role, granted); err != nil {
@@ -333,7 +334,7 @@ func (s *Module) decideOrganization(ctx context.Context, d Decision) (string, er
 // under the lock of the User's row, the Membership, locked for share, refused once it has no access
 // (workspaces.ErrNotFound). A first proof of the address (ADR 0170) or a Deactivation either commits
 // first, and no code is stored, or waits and then deletes it.
-func (s *Module) storeCode(ctx context.Context, d Decision, admitted admission.Admitted, write func(ts *ent.Scoped, member *ent.Membership) error) error {
+func (s *Module) storeCode(ctx context.Context, d Decision, admitted admission.Admitted, write func(ts *scoped.Scoped, member *ent.Membership) error) error {
 	return s.profile.WithinProvenTx(ctx, d.Admission.User, users.ProvenStep{Proof: d.Proof, Run: func(tx *ent.Client, _ *ent.User) error {
 		ts, err := s.bus.JoinIn(tx, admitted.Scoped)
 		if err != nil {
@@ -553,7 +554,7 @@ type CodeClaim struct {
 // the code's challenge), so a refused request leaves the code to the right one; then it marks the
 // code used through the scope of the code's Workspace, so it is exchanged once. ErrInvalidGrant for an unknown, expired or
 // used code, one a concurrent request claimed first, or a request it was not issued for.
-func (s *Module) ClaimCodeIn(ctx context.Context, unscoped *ent.Unscoped, c CodeClaim) (*ent.OAuthCode, error) {
+func (s *Module) ClaimCodeIn(ctx context.Context, unscoped *scoped.Unscoped, c CodeClaim) (*ent.OAuthCode, error) {
 	now := s.now()
 	grant, err := unscoped.OAuthCode.Query().
 		Where(oauthcode.CodeHash(credentials.HashSecret(c.Code))).
@@ -599,7 +600,7 @@ func checkClaim(c CodeClaim, client *ent.OAuthClient, redirectURI, challenge str
 
 // OrganizationCode is the Organization's authorization code whose secret code is, with its client,
 // claimed or not; ent's not-found error for a code that is no Organization's.
-func (s *Module) OrganizationCode(ctx context.Context, unscoped *ent.Unscoped, code string) (*ent.OrganizationOAuthCode, error) {
+func (s *Module) OrganizationCode(ctx context.Context, unscoped *scoped.Unscoped, code string) (*ent.OrganizationOAuthCode, error) {
 	return unscoped.OrganizationOAuthCode.Query().
 		Where(organizationoauthcode.CodeHash(credentials.HashSecret(code))).
 		WithClient().
@@ -608,7 +609,7 @@ func (s *Module) OrganizationCode(ctx context.Context, unscoped *ent.Unscoped, c
 
 // ClaimOrganizationCodeIn is ClaimCodeIn for grant, the Organization's code OrganizationCode read
 // on the same transaction.
-func (s *Module) ClaimOrganizationCodeIn(ctx context.Context, unscoped *ent.Unscoped, grant *ent.OrganizationOAuthCode, c CodeClaim) error {
+func (s *Module) ClaimOrganizationCodeIn(ctx context.Context, unscoped *scoped.Unscoped, grant *ent.OrganizationOAuthCode, c CodeClaim) error {
 	now := s.now()
 	if err := checkClaim(c, grant.Edges.Client, grant.RedirectURI, grant.CodeChallenge); err != nil {
 		return err
@@ -661,8 +662,8 @@ func (s *Module) EndOrganizationCodesIn(ctx context.Context, tx events.InTx, whi
 // EndCodesOfUser deletes the authorization codes the User approved in the Workspace s, so none of them
 // is exchanged any more. An exchange that has claimed one is waited for, so whoever revokes the User's
 // tokens next (apitokens.Module.RevokeOfUser) finds the Agent connection it issued.
-func (s *Module) EndCodesOfUser(ctx context.Context, scoped *ent.Scoped, userID int64) error {
-	_, err := scoped.OAuthCode().Delete().Where(oauthcode.HasMembershipWith(membership.UserID(userID))).Exec(ctx)
+func (s *Module) EndCodesOfUser(ctx context.Context, scope *scoped.Scoped, userID int64) error {
+	_, err := scope.OAuthCode().Delete().Where(oauthcode.HasMembershipWith(membership.UserID(userID))).Exec(ctx)
 	return err
 }
 

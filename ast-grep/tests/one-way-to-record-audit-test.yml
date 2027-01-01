@@ -1,19 +1,19 @@
 id: one-way-to-record-audit
 valid:
   - |
-    func record(ctx context.Context, b *events.Bus, s *ent.Scoped) error {
-    	return b.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+    func record(ctx context.Context, b *events.Bus, s *scoped.Scoped) error {
+    	return b.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
     		return b.RecordAuditIn(ctx, ts, &events.AuditEntry{WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor()})
     	})
     }
   - |
-    func (p *txPublisher) PublishAudit(ctx context.Context, workspaceID int64, c ent.AuditChange) error {
+    func (p *txPublisher) PublishAudit(ctx context.Context, workspaceID int64, c scoped.AuditChange) error {
     	return p.recordAudit(ctx, &AuditEntry{WorkspaceID: workspaceID, Actor: c.Actor})
     }
 invalid:
   - |
-    func export(ctx context.Context, s *ent.Scoped) error {
-    	return s.RecordAudit(ctx, ent.AuditChange{Action: events.ActionAuditLogExport})
+    func export(ctx context.Context, s *scoped.Scoped) error {
+    	return s.RecordAudit(ctx, scoped.AuditChange{Action: events.ActionAuditLogExport})
     }
   - |
     func record(ctx context.Context, m *Module, entry *events.AuditEntry) error {

@@ -11,6 +11,7 @@ import (
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -116,7 +117,7 @@ func TestUsageCountsSentMessagesPerConnectionOverTheLastDay(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	got, err := reads.Usage(ctx, env.DB.Scoped(fixtures.AcmeID))
+	got, err := reads.Usage(ctx, scoped.New(env.DB, fixtures.AcmeID))
 	require.NoError(t, err)
 	assert.Equal(t, map[int64]int{
 		acmeDefaultConnection: 2, // the third send is 30 hours old
@@ -168,7 +169,7 @@ func TestStandingWarningsListWhatIsWorthFlaggedInAStableOrder(t *testing.T) {
 
 func TestStatusOfIsTheEffectiveLimitsOfAConnection(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.DomQuotasID)
+	s := scoped.New(env.DB, fixtures.DomQuotasID)
 	ctx := t.Context()
 
 	rows, err := s.Connection().Query().WithProviderState().All(ctx)
@@ -196,7 +197,7 @@ func TestStatusOfIsTheEffectiveLimitsOfAConnection(t *testing.T) {
 // after it went out and no longer after.
 func TestUsageCountsOverTheLast24HoursExactly(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 	oldest, err := s.OutboundMessage().Query().
 		Where(
@@ -238,7 +239,7 @@ func TestTheQueueCountsWhatWentOutUnderTheLimits(t *testing.T) {
 		"100 sent two days ago no longer count": {fixtures.DomDrainIdleID, 90, now},
 		"no row":                                {fixtures.TyrellID, 90, now},
 	} {
-		queue, err := reads.Queue(t.Context(), env.DB.Scoped(tc.workspace), providerlimit.Reservation{SendCap: new(100)}, providerlimit.Elsewhere{})
+		queue, err := reads.Queue(t.Context(), scoped.New(env.DB, tc.workspace), providerlimit.Reservation{SendCap: new(100)}, providerlimit.Elsewhere{})
 
 		require.NoError(t, err, name)
 		assert.WithinDuration(t, tc.want, queue.Last(now, now, dailylimit.Batch{Messages: tc.n}).At, time.Millisecond, name)
@@ -251,7 +252,7 @@ func TestTheQueueCountsTheOtherAccountsUnderTheLimitsTheyShare(t *testing.T) {
 	env := testhelper.Setup(t)
 	limits := providerlimit.Reservation{ConnectionID: fixtures.ConnectionAcmeVonageID, Limits: providerlimit.Limits{PerDay: new(100)}, SendCap: new(100)}
 
-	queue, err := reads.Queue(t.Context(), env.DB.Scoped(fixtures.DomDrainFullID), limits, providerlimit.Elsewhere{
+	queue, err := reads.Queue(t.Context(), scoped.New(env.DB, fixtures.DomDrainFullID), limits, providerlimit.Elsewhere{
 		SendCap: []dailylimit.Batch{{Messages: 7}}, Connection: []dailylimit.Batch{{Messages: 2}},
 	})
 

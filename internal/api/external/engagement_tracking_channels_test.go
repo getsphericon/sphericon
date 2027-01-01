@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -108,7 +109,7 @@ func TestABatchUpsertRecordsTheTrackingConsentOfItsPhone(t *testing.T) {
 	statuses := lo.Map(out.Results, func(r externalapi.ContactBatchItemResult, _ int) externalapi.ContactBatchStatus { return r.Status })
 	assert.Equal(t, []externalapi.ContactBatchStatus{externalapi.ContactBatchStatusCreated, externalapi.ContactBatchStatusFailed}, statuses)
 	assert.Equal(t, "the contact has no phone", out.Results[1].Error.Value.Detail.Or(""))
-	created, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.PhoneEQ("+14155550833")).OnlyID(t.Context())
+	created, err := scoped.New(env.DB, fixtures.AcmeID).Contact().Query().Where(contact.PhoneEQ("+14155550833")).OnlyID(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, testhelper.Key(out.Results[0].ContactID.Value), created, "the item answers the Contact it created")
 	stored := storedTracking(t, env, fixtures.AcmeID, "+14155550833")

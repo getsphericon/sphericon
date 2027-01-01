@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -37,7 +38,7 @@ var none = eligibility.ChannelState{State: eligibility.StateNone}
 // statesOf reads the Channel states of every Contact of a Workspace in one call.
 func statesOf(t *testing.T, env *testhelper.TestEnv, ws int64) map[int64]eligibility.ContactStates {
 	t.Helper()
-	s := env.DB.Scoped(ws)
+	s := scoped.New(env.DB, ws)
 	contacts, err := s.Contact().Query().Order(ent.Asc(contact.FieldID)).All(t.Context())
 	require.NoError(t, err)
 	states, err := eligibility.New().ChannelStates(t.Context(), s, contacts)
@@ -197,7 +198,7 @@ func checkedStates(t *testing.T, env *testhelper.TestEnv, ws int64) (read, check
 			if st.Destination == "" {
 				continue
 			}
-			d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(ws), eligibility.CheckInput{
+			d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, ws), eligibility.CheckInput{
 				Channel: channel, Destination: st.Destination, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
 			})
 			require.NoError(t, err)
@@ -234,7 +235,7 @@ func TestChannelStatesAgreeWithSendEligibility(t *testing.T) {
 // The read is set-based: a page of many Contacts costs the queries one Contact costs.
 func TestChannelStatesReadInAFixedNumberOfQueries(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.LacunaID)
+	s := scoped.New(env.DB, fixtures.LacunaID)
 	contacts, err := s.Contact().Query().Order(ent.Asc(contact.FieldID)).All(t.Context())
 	require.NoError(t, err)
 	contactIDs := lo.Map(contacts, func(c *ent.Contact, _ int) int64 { return c.ID })
@@ -266,7 +267,7 @@ func tyrellContacts(t *testing.T, env *testhelper.TestEnv) []*ent.Contact {
 // workspaceContacts are the Contacts of a Workspace, in order.
 func workspaceContacts(t *testing.T, env *testhelper.TestEnv, ws int64) []*ent.Contact {
 	t.Helper()
-	contacts, err := env.DB.Scoped(ws).Contact().Query().Order(ent.Asc(contact.FieldID)).All(t.Context())
+	contacts, err := scoped.New(env.DB, ws).Contact().Query().Order(ent.Asc(contact.FieldID)).All(t.Context())
 	require.NoError(t, err)
 	return contacts
 }
@@ -274,7 +275,7 @@ func workspaceContacts(t *testing.T, env *testhelper.TestEnv, ws int64) []*ent.C
 // The Destinations of a Contact are its own, never another selected Contact's.
 func TestSelectedDestinationsAreThoseOfTheContactAsked(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.TyrellID)
+	s := scoped.New(env.DB, fixtures.TyrellID)
 
 	sel, err := eligibility.New().Select(t.Context(), s, tyrellContacts(t, env))
 	require.NoError(t, err)
@@ -291,7 +292,7 @@ func TestSelectedDestinationsAreThoseOfTheContactAsked(t *testing.T) {
 // Reading the standing of no Contact reads nothing: no query is run, whichever way it is asked.
 func TestNoContactsAreReadWithoutAQuery(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.TyrellID)
+	s := scoped.New(env.DB, fixtures.TyrellID)
 	n := testhelper.CountQueries(env)
 
 	full, err := eligibility.New().ChannelStates(t.Context(), s, nil)
@@ -313,7 +314,7 @@ func TestStatesAreTheStatesOfTheChannelStates(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	for _, ws := range []int64{fixtures.TyrellID, fixtures.LumonID, fixtures.LacunaID, fixtures.AcmeID} {
-		s := env.DB.Scoped(ws)
+		s := scoped.New(env.DB, ws)
 		contacts, err := s.Contact().Query().Order(ent.Asc(contact.FieldID)).All(t.Context())
 		require.NoError(t, err)
 
@@ -328,7 +329,7 @@ func TestStatesAreTheStatesOfTheChannelStates(t *testing.T) {
 			}
 		}
 	}
-	tyrell, err := eligibility.New().States(t.Context(), env.DB.Scoped(fixtures.TyrellID), tyrellContacts(t, env))
+	tyrell, err := eligibility.New().States(t.Context(), scoped.New(env.DB, fixtures.TyrellID), tyrellContacts(t, env))
 	require.NoError(t, err)
 	assert.Equal(t, eligibility.StateMayReceive, tyrell[fixtures.TyrellMatrixCleanID][channels.Email])
 	assert.Equal(t, eligibility.StateNone, tyrell[fixtures.TyrellMatrixSuppressedID][channels.SMS])
@@ -337,7 +338,7 @@ func TestStatesAreTheStatesOfTheChannelStates(t *testing.T) {
 // A read the store refuses is an error, not an empty standing, from whichever step it fails in.
 func TestChannelStatesFailWhenTheStoreFails(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.TyrellID)
+	s := scoped.New(env.DB, fixtures.TyrellID)
 	contacts := tyrellContacts(t, env)
 	cancelled, cancel := context.WithCancel(t.Context())
 	cancel()
@@ -366,7 +367,7 @@ func TestChannelStatesFailWhenTheConsentRowsCannotBeRead(t *testing.T) {
 		})
 	}))
 
-	_, err := eligibility.New().ChannelStates(t.Context(), env.DB.Scoped(fixtures.TyrellID), tyrellContacts(t, env))
+	_, err := eligibility.New().ChannelStates(t.Context(), scoped.New(env.DB, fixtures.TyrellID), tyrellContacts(t, env))
 
 	assert.ErrorIs(t, err, errRead)
 }
@@ -375,7 +376,7 @@ func TestChannelStatesFailWhenTheConsentRowsCannotBeRead(t *testing.T) {
 // that names the row, not a standing read around it.
 func TestChannelStatesFailOnAnOptOutOfNoSource(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.DomBrokenOptOutID)
+	s := scoped.New(env.DB, fixtures.DomBrokenOptOutID)
 
 	_, err := eligibility.New().ChannelStates(t.Context(), s, workspaceContacts(t, env, fixtures.DomBrokenOptOutID))
 
@@ -386,7 +387,7 @@ func TestChannelStatesFailOnAnOptOutOfNoSource(t *testing.T) {
 // A consent stamp whose kind and Automation disagree is an error too.
 func TestChannelStatesFailOnAConsentStampOfNoSource(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.DomBrokenStampID)
+	s := scoped.New(env.DB, fixtures.DomBrokenStampID)
 
 	_, err := eligibility.New().ChannelStates(t.Context(), s, workspaceContacts(t, env, fixtures.DomBrokenStampID))
 

@@ -23,6 +23,7 @@ import (
 	entorganization "github.com/getsphericon/sphericon/ent/organization"
 	entorganizationhold "github.com/getsphericon/sphericon/ent/organizationhold"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entworkspace "github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -144,7 +145,7 @@ func standingOf(ctx context.Context, ws *ent.Workspace, staff []*ent.Hold, organ
 // clears a Staff hold. The one thing that varies between editions is whether Staff holds are
 // honoured (the `staff` license).
 type Holds struct {
-	client *ent.Unscoped
+	client *scoped.Unscoped
 	bus    *events.Bus
 	// organizations refuses a hold on an Organization that does not exist.
 	organizations *organizations.Module
@@ -156,14 +157,14 @@ type Holds struct {
 // Organization's holds; bus carries the change of an Organization's hold with its Audit entries;
 // honoured reports whether Staff holds count at all (deletion and suspension always do); now is the
 // clock a hold's expiry is read and checked against.
-func New(client *ent.Unscoped, bus *events.Bus, orgs *organizations.Module, honoured func() bool, now func() time.Time) *Holds {
+func New(client *scoped.Unscoped, bus *events.Bus, orgs *organizations.Module, honoured func() bool, now func() time.Time) *Holds {
 	return &Holds{client: client, bus: bus, organizations: orgs, honoured: honoured, now: now}
 }
 
 // Standing is the standing of the scope's Workspace now, as this instance honours it: one query
 // for its row and one for each kind of active Staff hold (none are read when they are not
 // honoured).
-func (h *Holds) Standing(ctx context.Context, s *ent.Scoped) (Standing, error) {
+func (h *Holds) Standing(ctx context.Context, s *scoped.Scoped) (Standing, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return Standing{}, err
@@ -173,7 +174,7 @@ func (h *Holds) Standing(ctx context.Context, s *ent.Scoped) (Standing, error) {
 
 // StandingWith is Standing for a caller that already holds the scope's Workspace row ws: one query
 // for its active Staff holds and one for its Organization's (none when they are not honoured).
-func (h *Holds) StandingWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (Standing, error) {
+func (h *Holds) StandingWith(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace) (Standing, error) {
 	honoured := h.honoured()
 	var staff []*ent.Hold
 	var organization []*ent.OrganizationHold
@@ -229,7 +230,7 @@ func (h *Holds) StandingsWith(ctx context.Context, wss []*ent.Workspace) (map[in
 // ReasonOf is the reason a send is Held for the scope's Workspace, whose row is ws, "" when it may
 // send. It is the send path's question, asked for every message, so it costs one query at most,
 // which asks of the Workspace's holds and its Organization's at once.
-func (h *Holds) ReasonOf(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (holdreason.Reason, error) {
+func (h *Holds) ReasonOf(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace) (holdreason.Reason, error) {
 	honoured := h.honoured()
 	if reason := standingOf(ctx, ws, nil, nil, honoured).Reason(); reason != "" || !honoured {
 		return reason, nil

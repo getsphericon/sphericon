@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -43,7 +44,7 @@ type PreviewContent struct {
 	RequireVerifiedAddress bool
 }
 
-func (m *Module) IssuePreview(ctx context.Context, s *ent.Scoped, id, revision int64) (string, error) {
+func (m *Module) IssuePreview(ctx context.Context, s *scoped.Scoped, id, revision int64) (string, error) {
 	form, err := m.Get(ctx, s, id)
 	if err != nil {
 		return "", err
@@ -68,7 +69,7 @@ func (m *Module) IssuePreview(ctx context.Context, s *ent.Scoped, id, revision i
 	return m.cipher.SealToken(payload, previewPurpose)
 }
 
-func (m *Module) ReadPreview(ctx context.Context, s *ent.Scoped, token string) (PreviewContent, error) {
+func (m *Module) ReadPreview(ctx context.Context, s *scoped.Scoped, token string) (PreviewContent, error) {
 	payload, err := m.cipher.OpenToken(token, previewPurpose)
 	if err != nil {
 		return PreviewContent{}, errPreviewInvalid

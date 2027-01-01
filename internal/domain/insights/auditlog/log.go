@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -30,16 +31,16 @@ type Reader interface {
 	RetentionLicensed() bool
 	// List returns one page of the entries matching the filter, newest first by id, with the exact
 	// total of the entries that match (ADR 0342).
-	List(ctx context.Context, s *ent.Scoped, f events.AuditFilter, p pagination.Params) (pagination.Page[*ent.AuditEntry], error)
+	List(ctx context.Context, s *scoped.Scoped, f events.AuditFilter, p pagination.Params) (pagination.Page[*ent.AuditEntry], error)
 	// Entries returns up to in.Limit entries matching in.Filter, newest first, preceding the
 	// in.Cursor entry id (0 = from the newest), and the next page's cursor (0 = last page): the
 	// keyset read the export iterates by.
-	Entries(ctx context.Context, s *ent.Scoped, in EntriesInput) (pagination.IDPage[*ent.AuditEntry], error)
+	Entries(ctx context.Context, s *scoped.Scoped, in EntriesInput) (pagination.IDPage[*ent.AuditEntry], error)
 	// Facets returns the actors, actions and target types that occur in the log, sorted.
-	Facets(ctx context.Context, s *ent.Scoped) (Facets, error)
+	Facets(ctx context.Context, s *scoped.Scoped) (Facets, error)
 	// Export records the export as an Audit entry of the scope's actor, then returns the entries
 	// matching the filter, newest first, as CSV chunks the driver streams.
-	Export(ctx context.Context, s *ent.Scoped, f events.AuditFilter) (iter.Seq2[[]byte, error], error)
+	Export(ctx context.Context, s *scoped.Scoped, f events.AuditFilter) (iter.Seq2[[]byte, error], error)
 	// OrganizationList is List over an Organization audit log.
 	OrganizationList(ctx context.Context, in OrganizationListInput) (pagination.Page[*ent.OrganizationAuditEntry], error)
 	// OrganizationFacets returns the actors and actions that occur in that log, sorted.
@@ -110,7 +111,7 @@ type Query struct {
 // Page is one page of the scoped Workspace's entries matching the query, newest first by id, as a
 // customer sees them (a Staff member only as events.StaffLabel), with the exact total of the entries
 // that match the filter (ADR 0342).
-func (l *Log) Page(ctx context.Context, s *ent.Scoped, q Query) (pagination.Page[View], error) {
+func (l *Log) Page(ctx context.Context, s *scoped.Scoped, q Query) (pagination.Page[View], error) {
 	if !l.Licensed() {
 		return pagination.Page[View]{}, ErrUnlicensed
 	}
@@ -122,7 +123,7 @@ func (l *Log) Page(ctx context.Context, s *ent.Scoped, q Query) (pagination.Page
 }
 
 // Facets are the values that occur in the scoped Workspace's log, the choices of its filter.
-func (l *Log) Facets(ctx context.Context, s *ent.Scoped) (Facets, error) {
+func (l *Log) Facets(ctx context.Context, s *scoped.Scoped) (Facets, error) {
 	if !l.Licensed() {
 		return Facets{}, ErrUnlicensed
 	}
@@ -131,7 +132,7 @@ func (l *Log) Facets(ctx context.Context, s *ent.Scoped) (Facets, error) {
 
 // Export records the export as an Audit entry of the scope's actor, then returns the scoped
 // Workspace's entries matching the filter, newest first, as CSV chunks the driver streams.
-func (l *Log) Export(ctx context.Context, s *ent.Scoped, f events.AuditFilter) (iter.Seq2[[]byte, error], error) {
+func (l *Log) Export(ctx context.Context, s *scoped.Scoped, f events.AuditFilter) (iter.Seq2[[]byte, error], error) {
 	if !l.Licensed() {
 		return nil, ErrUnlicensed
 	}
@@ -176,7 +177,7 @@ type RetentionWindow struct {
 }
 
 // Retention is the scoped Workspace's retention window.
-func (l *Log) Retention(ctx context.Context, s *ent.Scoped) (RetentionWindow, error) {
+func (l *Log) Retention(ctx context.Context, s *scoped.Scoped) (RetentionWindow, error) {
 	if !l.retentionLicensed() {
 		return RetentionWindow{}, ErrRetentionUnlicensed
 	}
@@ -190,7 +191,7 @@ func (l *Log) Retention(ctx context.Context, s *ent.Scoped) (RetentionWindow, er
 // SetRetention sets the scoped Workspace's retention window, or clears it with nil, as the scope's
 // actor, on the Workspace's revision the change was made on: a change is recorded as a
 // `workspace.update` Audit entry. A nil revision names none (ADR 0205).
-func (l *Log) SetRetention(ctx context.Context, s *ent.Scoped, revision *int64, days *int) (RetentionWindow, error) {
+func (l *Log) SetRetention(ctx context.Context, s *scoped.Scoped, revision *int64, days *int) (RetentionWindow, error) {
 	if !l.retentionLicensed() {
 		return RetentionWindow{}, ErrRetentionUnlicensed
 	}

@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -79,7 +80,7 @@ func (e whatsAppEnv) follow(t *testing.T, path string) *httptest.ResponseRecorde
 // sendTo is one tracked marketing send of a Broadcast to a Contact of Chatline's at its number.
 func (e whatsAppEnv) sendTo(t *testing.T, contactID int64, phone string, content outboundmessages.WhatsAppContent) int64 {
 	t.Helper()
-	s := e.DB.Scoped(fixtures.ChatlineID)
+	s := scoped.New(e.DB, fixtures.ChatlineID)
 	contact, err := s.Contact().Get(t.Context(), contactID)
 	require.NoError(t, err)
 	id := testhelper.Key(string(e.first))
@@ -174,7 +175,7 @@ func TestAFollowedWhatsAppLinkRecordsItsClick(t *testing.T) {
 // Recording an Order reads the Contact's last click for its credit.
 func TestAWhatsAppClickCreditsALaterOrder(t *testing.T) {
 	env := chatline(t)
-	s := env.DB.Scoped(fixtures.ChatlineID)
+	s := scoped.New(env.DB, fixtures.ChatlineID)
 	completed := orders.OrderEvent{
 		Action:     orders.ActionCompleted,
 		Properties: map[string]any{"order_id": "wa-1", "total": 20.0, "currency": "USD"},
@@ -215,7 +216,7 @@ func TestWhatsAppTestSendWritesShortLinksOfNoMessage(t *testing.T) {
 	id := testhelper.Key(string(env.first))
 
 	// test writes: the Test send is the operation under test.
-	err := testhelper.Module[*outboundmessages.Module](env.TestEnv).SendWhatsAppTest(t.Context(), env.DB.Scoped(fixtures.ChatlineID), outboundmessages.SendWhatsAppTestInput{
+	err := testhelper.Module[*outboundmessages.Module](env.TestEnv).SendWhatsAppTest(t.Context(), scoped.New(env.DB, fixtures.ChatlineID), outboundmessages.SendWhatsAppTestInput{
 		Content: env.linkedTemplate(), Phone: fixtures.ContactChatlineTessPhone, IntegrationID: &id,
 	})
 

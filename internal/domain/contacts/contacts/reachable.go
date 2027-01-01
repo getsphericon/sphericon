@@ -7,7 +7,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 )
 
@@ -42,7 +42,7 @@ func (a EmailAdmission) TakesNoMail() bool {
 // Contact without an address it could never write to, where the batch upsert refuses the row. An
 // address a Contact already holds, and one the check cannot judge, stays. The domain is read through
 // the module's resolver, so call it before the transaction that writes the Contact.
-func (m *Module) WithReachableEmail(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, error) {
+func (m *Module) WithReachableEmail(ctx context.Context, s *scoped.Scoped, in UpsertInput) (UpsertInput, error) {
 	out, err := m.WithReachableEmails(ctx, s, []UpsertInput{in})
 	if err != nil {
 		return in, err
@@ -52,7 +52,7 @@ func (m *Module) WithReachableEmail(ctx context.Context, s *ent.Scoped, in Upser
 
 // WithReachableEmails is WithReachableEmail for each of rows: their domains are read together,
 // within the time of one lookup.
-func (m *Module) WithReachableEmails(ctx context.Context, s *ent.Scoped, rows []UpsertInput) ([]UpsertInput, error) {
+func (m *Module) WithReachableEmails(ctx context.Context, s *scoped.Scoped, rows []UpsertInput) ([]UpsertInput, error) {
 	reachable := m.PrepareReachable(ctx, lo.Map(rows, func(in UpsertInput, _ int) string { return lo.FromPtr(in.Email) }))
 	out := make([]UpsertInput, len(rows))
 	for i := range rows {
@@ -65,7 +65,7 @@ func (m *Module) WithReachableEmails(ctx context.Context, s *ent.Scoped, rows []
 }
 
 // Reachable is an assertion as WithReachableEmail makes it, by the domains it was prepared with.
-type Reachable func(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, error)
+type Reachable func(ctx context.Context, s *scoped.Scoped, in UpsertInput) (UpsertInput, error)
 
 // PrepareReachable reads the mail domains of emails together, within the time of one lookup, before
 // the transaction that writes their Contacts.
@@ -74,7 +74,7 @@ func (m *Module) PrepareReachable(ctx context.Context, emails []string) Reachabl
 		domain := addresscheck.Domain(canonicalEmail(strings.TrimSpace(email)))
 		return domain, domain != ""
 	})))
-	return func(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, error) {
+	return func(ctx context.Context, s *scoped.Scoped, in UpsertInput) (UpsertInput, error) {
 		in = in.normalized()
 		err := admitAddress(ctx, s, in.Email, mail)
 		if errors.Is(err, ErrEmailDomainNoMail) {

@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/visitor"
@@ -77,10 +78,10 @@ func TestAnIdentifyWhoseNewAddressAnotherContactHoldsIsStoredWithoutIt(t *testin
 	c := starkContact(t, env, "user-1")
 	assert.Equal(t, fixtures.ContactStarkFullEmail, c.Email.String())
 	assert.Equal(t, "Kept", *c.FirstName)
-	manual, err := env.DB.Scoped(fixtures.StarkID).Contact().Get(t.Context(), fixtures.ContactStarkManualID)
+	manual, err := scoped.New(env.DB, fixtures.StarkID).Contact().Get(t.Context(), fixtures.ContactStarkManualID)
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.ContactStarkManualEmail, manual.Email.String())
-	v, err := env.DB.Scoped(fixtures.StarkID).Visitor().Query().Where(visitor.VisitorID(anonymousID)).Only(t.Context())
+	v, err := scoped.New(env.DB, fixtures.StarkID).Visitor().Query().Where(visitor.VisitorID(anonymousID)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, c.ID, *v.ContactID)
 }
@@ -98,7 +99,7 @@ func TestANewEmailTraitIsACustomFieldAndChangesNoAddress(t *testing.T) {
 // optedOutSources are the Sending sources the Unsubscribes of an address in Stark are of.
 func optedOutSources(t *testing.T, env *testhelper.TestEnv, address string) []string {
 	t.Helper()
-	sources, err := env.DB.Scoped(fixtures.StarkID).Unsubscribe().Query().
+	sources, err := scoped.New(env.DB, fixtures.StarkID).Unsubscribe().Query().
 		Where(unsubscribe.DestinationEQ(address)).Select(unsubscribe.FieldSendingSource).Strings(t.Context())
 	require.NoError(t, err)
 	return sources
@@ -138,7 +139,7 @@ func TestAnIdentifyWithTheNewEmailInContextTraitsReplacesTheAddress(t *testing.T
 // marketing once it is verified.
 func TestAnIdentifyThatReplacesAConfirmedAddressCarriesTheConsentAndNotTheVerification(t *testing.T) {
 	env := setup(t, mailAt(t, "sqconfirmer.test"))
-	s := env.DB.Scoped(fixtures.SqConfirmerID)
+	s := scoped.New(env.DB, fixtures.SqConfirmerID)
 	check := eligibility.CheckInput{Channel: channels.Email, Destination: "moved@sqconfirmer.test", Mode: eligibility.Marketing(sendingsource.Broadcasts())}
 	before, err := eligibility.New().Check(t.Context(), s, check)
 	require.NoError(t, err)
@@ -172,7 +173,7 @@ func TestAnIdentifyThatReplacesAConfirmedPhoneWarnsInLiveEvents(t *testing.T) {
 
 			stored := starkContact(t, env, tc.subject)
 			assert.Equal(t, "+14155559997", lo.FromPtr(stored.Phone), "the message is stored")
-			attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Only(t.Context())
+			attempt, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().Only(t.Context())
 			require.NoError(t, err)
 			assert.Equal(t, "accepted", attempt.Outcome)
 			assert.Equal(t, tc.warned, strings.Contains(attempt.Reason, "consent to texts"), attempt.Reason)
@@ -206,7 +207,7 @@ func TestAProvenTrackerIdentifyThatReplacesAConfirmedPhoneWarnsInLiveEvents(t *t
 
 			stored := starkContact(t, env, tc.subject)
 			assert.Equal(t, "+14155559997", lo.FromPtr(stored.Phone), "the message is stored")
-			attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Only(t.Context())
+			attempt, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().Only(t.Context())
 			require.NoError(t, err)
 			assert.Equal(t, "accepted", attempt.Outcome)
 			assert.Equal(t, tc.warned, strings.Contains(attempt.Reason, "consent to texts"), attempt.Reason)
@@ -243,7 +244,7 @@ func TestAProvenIdentifyLeavesOutATakenEmailAndExplainsItInLiveEvents(t *testing
 
 func assertTakenEmailNote(t *testing.T, env *testhelper.TestEnv, by predicate.TrackingAttempt) {
 	t.Helper()
-	attempt, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(by).Only(t.Context())
+	attempt, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().Where(by).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, "accepted", attempt.Outcome)
 	assert.Contains(t, attempt.Reason, "email was left out")

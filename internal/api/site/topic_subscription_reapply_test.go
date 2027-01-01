@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/durationpb"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -30,8 +30,8 @@ func reapplyClosedTopic(t *testing.T, env *testhelper.TestEnv, connectionID int6
 }
 
 // actAsIvy is TopicDesk's scope with its owner acting, for what the desk's callback makes the app do.
-func actAsIvy(env *testhelper.TestEnv) *ent.Scoped {
-	return env.Bus.Act(env.DB.Scoped(fixtures.TopicDeskID), events.Actor{
+func actAsIvy(env *testhelper.TestEnv) *scoped.Scoped {
+	return env.Bus.Act(scoped.New(env.DB, fixtures.TopicDeskID), events.Actor{
 		Kind: events.ActorUser, ID: testhelper.ID(fixtures.TopicDeskOwnerID), Name: fixtures.TopicDeskOwnerName,
 	})
 }

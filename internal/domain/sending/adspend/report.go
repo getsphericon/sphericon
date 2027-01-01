@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entadspend "github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/adcampaign"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
@@ -55,7 +56,7 @@ type Overlap struct {
 }
 
 // Report reads what the campaigns spent over a period.
-func (*Module) Report(ctx context.Context, s *ent.Scoped, in ReportInput) (Report, error) {
+func (*Module) Report(ctx context.Context, s *scoped.Scoped, in ReportInput) (Report, error) {
 	named, err := namesOfAll(ctx, s)
 	if err != nil {
 		return Report{}, err
@@ -95,7 +96,7 @@ func (*Module) Report(ctx context.Context, s *ent.Scoped, in ReportInput) (Repor
 // It reads the index of the names by a loose scan: the last id and name with their latest day, then the last before
 // them, one probe of the index for each, so the read grows with the campaigns and not with their days. The scan stands in
 // for the ad_spend table in the ent query, with the workspace_id column that the scope's predicate names.
-func namesOfAll(ctx context.Context, s *ent.Scoped) ([]adcampaign.Names, error) {
+func namesOfAll(ctx context.Context, s *scoped.Scoped) ([]adcampaign.Names, error) {
 	var named []adcampaign.Names
 	err := s.AdSpend().Query().Select(entadspend.FieldCampaignID, entadspend.FieldCampaignName).Modify(func(sel *entsql.Selector) {
 		ws := s.WorkspaceID()
@@ -129,7 +130,7 @@ type spentRow struct {
 	Clicks       *int64               `sql:"clicked"`
 }
 
-func spentIn(ctx context.Context, s *ent.Scoped, inPeriod predicate.AdSpend) ([]spentRow, error) {
+func spentIn(ctx context.Context, s *scoped.Scoped, inPeriod predicate.AdSpend) ([]spentRow, error) {
 	var rows []spentRow
 	err := s.AdSpend().Query().Where(inPeriod).Modify(func(sel *entsql.Selector) {
 		columns := []string{sel.C(entadspend.FieldCampaignID), sel.C(entadspend.FieldCampaignName), sel.C(entadspend.FieldOrigin), sel.C(entadspend.FieldCurrency)}
@@ -146,7 +147,7 @@ func spentIn(ctx context.Context, s *ent.Scoped, inPeriod predicate.AdSpend) ([]
 }
 
 // findOverlaps finds the days several origins hold spend of one of the campaigns for.
-func (r Report) findOverlaps(ctx context.Context, s *ent.Scoped, inPeriod predicate.AdSpend, campaigns []adcampaign.Campaign) error {
+func (r Report) findOverlaps(ctx context.Context, s *scoped.Scoped, inPeriod predicate.AdSpend, campaigns []adcampaign.Campaign) error {
 	if len(campaigns) == 0 {
 		return nil
 	}

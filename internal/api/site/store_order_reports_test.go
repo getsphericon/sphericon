@@ -20,6 +20,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
@@ -400,14 +401,14 @@ func TestAnImportedStoreOrderWaitsForItsCustomer(t *testing.T) {
 	imported := func(t *testing.T, env *testhelper.TestEnv) {
 		t.Helper()
 		// test writes: a sequence under test, the import before the one that is asked for.
-		_, err := testhelper.Module[*connections.Module](env).StartStreamImport(t.Context(), env.DB.Scoped(fixtures.TakingsDeskID), orders)
+		_, err := testhelper.Module[*connections.Module](env).StartStreamImport(t.Context(), scoped.New(env.DB, fixtures.TakingsDeskID), orders)
 		require.NoError(t, err)
 		env.PerformEnqueuedJobs(t, connections.StreamReadArgs{}, jobs.OrderEventArgs{})
 	}
 	known := func(t *testing.T, env *testhelper.TestEnv) {
 		t.Helper()
 		// test writes: a sequence under test, the customer becomes known between two imports.
-		_, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.TakingsDeskID), createdvia.Manual,
+		_, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.TakingsDeskID), createdvia.Manual,
 			contacts.CreateInput{Email: new("customer@example.com")})
 		require.NoError(t, err)
 	}

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds/warehouserows"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -30,13 +31,13 @@ type definition struct {
 	removed analyticsremovalkind.Kind
 	// rows is of a table followed by the write stamp: it reads the rows written within the span, in the
 	// order they were written.
-	rows func(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]record, error)
+	rows func(ctx context.Context, s *scoped.Scoped, span analyticsstore.Span) ([]record, error)
 	// whole is of a table of names, few enough to be sent whole in each run, so that it has no write stamp:
 	// it reads the rows with an id above after, by id, limit of them at most. All take version, a
 	// transaction's id taken before the read (analyticsstore.Removals.Stamp), so that what a later run
 	// read wins, a rename included. A row that is gone is sent no more, and leaves the database by the
 	// removal its delete records.
-	whole func(ctx context.Context, s *ent.Scoped, after int64, limit int, version int64) ([]record, error)
+	whole func(ctx context.Context, s *scoped.Scoped, after int64, limit int, version int64) ([]record, error)
 	// columnsGained counts how often the table gained columns of the contract that the rows sent before lack. Raise
 	// it by one with the columns: a table that was filled with fewer is then loaded anew (Module.takeUp), which also
 	// takes out of it what an earlier release left behind.
@@ -89,7 +90,7 @@ func contractOf(table warehousefeedstate.Table) *v1.WarehouseTable {
 }
 
 // eventRows leaves out the Events about a message a Test inbox captured: it reached nobody.
-func eventRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]record, error) {
+func eventRows(ctx context.Context, s *scoped.Scoped, span analyticsstore.Span) ([]record, error) {
 	events, err := s.Event().Query().
 		Where(event.Captured(false), analyticsstore.Within[predicate.Event](span)).
 		Order(ent.Asc(event.FieldWrittenXid, event.FieldID)).

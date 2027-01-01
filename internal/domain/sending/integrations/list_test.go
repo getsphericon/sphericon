@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -18,7 +19,7 @@ import (
 func TestListPagesTheWorkspaceIntegrationsAscendingByID(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*integrations.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	viewID := func(v integrations.View, _ int) int64 { return v.Row.ID }
 
 	first, err := m.List(t.Context(), s, pagination.Params{Page: 1, PageSize: 1})

@@ -3,8 +3,8 @@ package trackingattempts
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -20,7 +20,7 @@ func VisitorMatch(r events.VisitorRef) predicate.TrackingAttempt {
 
 // StitchVisitor attaches the earlier anonymous Tracking attempts of the Visitor to the Contact
 // contactID, as events.StitchVisitor does its Events. An attempt that already names a Contact keeps it.
-func StitchVisitor(ctx context.Context, s *ent.Scoped, visitor events.VisitorRef, contactID int64) error {
+func StitchVisitor(ctx context.Context, s *scoped.Scoped, visitor events.VisitorRef, contactID int64) error {
 	_, err := s.TrackingAttempt().Update().Where(VisitorMatch(visitor), trackingattempt.ContactIDIsNil()).SetContactID(contactID).Save(ctx)
 	return err
 }

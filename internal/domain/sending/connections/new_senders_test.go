@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -18,7 +19,7 @@ import (
 func TestAccountsRunTheSameQueriesForOneConnectionAndMany(t *testing.T) {
 	env := testhelper.Setup(t)
 	module := testhelper.Module[*connections.Module](env)
-	one, many := env.DB.Scoped(fixtures.KrustyID), env.DB.Scoped(fixtures.BcRelayID)
+	one, many := scoped.New(env.DB, fixtures.KrustyID), scoped.New(env.DB, fixtures.BcRelayID)
 	n := testhelper.CountQueries(env)
 
 	oneAccounts, err := module.Accounts(t.Context(), one)

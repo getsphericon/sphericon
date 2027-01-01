@@ -21,6 +21,7 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -65,7 +66,7 @@ func (u *UseCase) Record(ctx context.Context, env events.Envelope) error {
 		if err != nil || destination == nil {
 			return err
 		}
-		s := events.Unaudited(tx.Scoped(*destination))
+		s := events.Unaudited(scoped.New(tx, *destination))
 		var contactID int64
 		if f.UserID != 0 {
 			held, err := u.users.HoldIn(ctx, tx, f.UserID)
@@ -120,7 +121,7 @@ func (u *UseCase) Follow(ctx context.Context, env events.Envelope) error {
 			return err
 		}
 		for _, c := range theirs {
-			s := events.Unaudited(tx.Scoped(c.WorkspaceID))
+			s := events.Unaudited(scoped.New(tx, c.WorkspaceID))
 			// A Contact erased or merged since it was listed fails the delivery, and the retry lists anew.
 			if _, err := u.written(ctx, tx, s, held, func(as contacts.UserContact) (contacts.Result, error) {
 				return u.contacts.UpdateUserIn(ctx, s, c.ID, as)
@@ -134,7 +135,7 @@ func (u *UseCase) Follow(ctx context.Context, env events.Envelope) error {
 
 // written is the Contact of the User after write, with the User's consent recorded on it. In Record that is
 // before the Event of the same fact, so an Automation that starts on it sees the consent.
-func (u *UseCase) written(ctx context.Context, tx *ent.Client, s *ent.Scoped, held *ent.User, write func(contacts.UserContact) (contacts.Result, error)) (*ent.Contact, error) {
+func (u *UseCase) written(ctx context.Context, tx *ent.Client, s *scoped.Scoped, held *ent.User, write func(contacts.UserContact) (contacts.Result, error)) (*ent.Contact, error) {
 	result, err := write(asContact(held))
 	if err != nil {
 		return nil, err

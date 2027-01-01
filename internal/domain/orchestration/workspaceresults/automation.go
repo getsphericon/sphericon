@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/conditioncheck"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
@@ -49,7 +50,7 @@ type AutomationFigure struct {
 
 // AutomationCredits reads the credits of the Automation's messages for every Result of the list;
 // none while the list is empty.
-func (m *Module) AutomationCredits(ctx context.Context, s *ent.Scoped, automationID int64) (AutomationCredits, error) {
+func (m *Module) AutomationCredits(ctx context.Context, s *scoped.Scoped, automationID int64) (AutomationCredits, error) {
 	listed, err := m.List(ctx, s)
 	if err != nil || len(listed) == 0 {
 		return AutomationCredits{}, err

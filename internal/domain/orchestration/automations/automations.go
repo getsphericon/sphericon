@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
@@ -474,7 +475,7 @@ func NewDefinitionChecks(enrollers *rules.Module, people *contacts.Module, notif
 // dateFieldProblem says why the Workspace's catalogue cannot hold the date d names: a Custom
 // field it lacks, or holds with another type than datetime, whose date would never come. Empty
 // when it can, and for the birthday, which every Contact has.
-func (m *DefinitionChecks) dateFieldProblem(ctx context.Context, s *ent.Scoped, d datetrigger.Date) (i18n.Text, error) {
+func (m *DefinitionChecks) dateFieldProblem(ctx context.Context, s *scoped.Scoped, d datetrigger.Date) (i18n.Text, error) {
 	if d.Field.Kind != datetrigger.CustomField {
 		return nil, nil
 	}
@@ -493,7 +494,7 @@ func (m *DefinitionChecks) dateFieldProblem(ctx context.Context, s *ent.Scoped, 
 
 // checkDateFields refuses a Wait until on a date whose Custom field the Workspace's catalogue cannot
 // hold (dateFieldProblem), naming the Step.
-func (m *DefinitionChecks) checkDateFields(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
+func (m *DefinitionChecks) checkDateFields(ctx context.Context, s *scoped.Scoped, steps automationstep.Path) error {
 	for st, d := range automationstep.OnDates(steps) {
 		problem, err := m.dateFieldProblem(ctx, s, d.Date)
 		if err != nil {
@@ -512,7 +513,7 @@ func (m *DefinitionChecks) checkDateFields(ctx context.Context, s *ent.Scoped, s
 // the Workspace's Brand kit's, which it stores. An invalid document, style or preview text refuses
 // the whole save, naming the step by its id and kind with every reason. A step with no document has
 // nothing written, and an empty body. The steps carry their ids (identify).
-func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automationstep.Path) (automationstep.Path, error) {
+func (m *Module) build(ctx context.Context, s *scoped.Scoped, steps, stored automationstep.Path) (automationstep.Path, error) {
 	held := map[automationstep.ID]*emailblocks.Style{}
 	for _, st := range automationstep.All(stored) {
 		if e, ok := st.Payload.(automationstep.Email); ok {
@@ -560,7 +561,7 @@ func (m *Module) build(ctx context.Context, s *ent.Scoped, steps, stored automat
 // checkBranches checks the Condition of each path of each Branch of the tree
 // (conditioncheck.Module.Branch). A refusal names the Branch and the path, and is reported at the test
 // that is wrong.
-func (m *DefinitionChecks) checkBranches(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
+func (m *DefinitionChecks) checkBranches(ctx context.Context, s *scoped.Scoped, steps automationstep.Path) error {
 	for _, st := range automationstep.All(steps) {
 		b, ok := st.Payload.(automationstep.Branch)
 		if !ok {
@@ -685,7 +686,7 @@ var errDateTriggerEntry = i18n.Msg(i18n.ReasonsDateTriggerTakesNoEntry, nil)
 // checkDate refuses a date Trigger whose date cannot be stored (stepcheck.Date), or whose Custom field
 // the Workspace's catalogue cannot hold (dateFieldProblem): such a Trigger would never fire. A Wait
 // until's date form is held to the same checks (stepcheck.Each, checkDateFields).
-func (m *DefinitionChecks) checkDate(ctx context.Context, s *ent.Scoped, d datetrigger.Date) error {
+func (m *DefinitionChecks) checkDate(ctx context.Context, s *scoped.Scoped, d datetrigger.Date) error {
 	if err := stepcheck.Date(d); err != nil {
 		if bound, ok := boundRefusal(err); ok {
 			return bound.On(validation.Nested(fieldname.Trigger, bound.Field()))
@@ -838,18 +839,18 @@ type UpdateInput struct {
 
 // Get returns one Automation of the Workspace, archived or not: an archived Automation is
 // still addressable (viewed, unarchived, its Enrollments listed).
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Automation, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Automation, error) {
 	return getAutomation(ctx, s, id)
 }
 
-func getAutomation(ctx context.Context, s *ent.Scoped, id int64) (*ent.Automation, error) {
+func getAutomation(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Automation, error) {
 	a, err := s.Automation().QueryWithArchived().Where(automation.ID(id)).WithLiveAndDraftVersions().Only(ctx)
 	return a, db.NotFoundAs(err, ErrNotFound)
 }
 
 // ByIDs returns the Workspace's Automations of the ids, archived or not, keyed by id, each with its
 // id and name only: an id the Workspace has no Automation of is not a key.
-func (m *Module) ByIDs(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*ent.Automation, error) {
+func (m *Module) ByIDs(ctx context.Context, s *scoped.Scoped, ids []int64) (map[int64]*ent.Automation, error) {
 	if len(ids) == 0 {
 		return map[int64]*ent.Automation{}, nil
 	}
@@ -863,7 +864,7 @@ func (m *Module) ByIDs(ctx context.Context, s *ent.Scoped, ids []int64) (map[int
 
 // Create stores a new inactive Automation whose first version is its draft: nothing is live until
 // it is published (ADR 0065).
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*ent.Automation, error) {
+func (m *Module) Create(ctx context.Context, s *scoped.Scoped, in CreateInput) (*ent.Automation, error) {
 	name, err := validation.Name(in.Name)
 	if err != nil {
 		return nil, err
@@ -879,7 +880,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 			return nil, err
 		}
 	}
-	owner := func(ctx context.Context, ts *ent.Scoped) (int64, error) {
+	owner := func(ctx context.Context, ts *scoped.Scoped) (int64, error) {
 		if in.TopicID != nil {
 			if err := m.checkAssignable(ctx, ts, *in.TopicID); err != nil {
 				return 0, err
@@ -911,7 +912,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 // draft, the next ones rewrite the draft in place. A definition equal to the draft's (or, with no
 // draft, the live version's) stores nothing. An edit of the Trigger, exit or goal events checks
 // each matcher (validateEvents); they may share an action. The activity state is untouched. An archived Automation is read-only: ErrArchived.
-func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (*ent.Automation, error) {
+func (m *Module) Update(ctx context.Context, s *scoped.Scoped, id int64, in UpdateInput) (*ent.Automation, error) {
 	name, err := validation.NameOpt(in.Name)
 	if err != nil {
 		return nil, err
@@ -931,7 +932,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	}
 	input := versioneddefinition.EditInput[ent.Automation, ent.AutomationVersion, edit]{
 		Revision: in.Revision, Name: in.Name, Edit: e,
-		Within: func(ctx context.Context, l *ent.WorkspaceLocked) error { return m.writeTopic(ctx, l, id, in.Topic) },
+		Within: func(ctx context.Context, l *scoped.WorkspaceLocked) error { return m.writeTopic(ctx, l, id, in.Topic) },
 	}
 	if in.PublicName.Changes() {
 		input.Owner = func(st ent.VersionState[ent.Automation, ent.AutomationVersion]) (*ent.Automation, error) {
@@ -975,7 +976,7 @@ type definition struct {
 // versioned is the Automation's part of the lifecycle (versioneddefinition.Definition).
 type versioned struct{ m *Module }
 
-func (versioned) Store(s *ent.Scoped) ent.VersionedStore[ent.Automation, ent.AutomationVersion] {
+func (versioned) Store(s *scoped.Scoped) scoped.VersionedStore[ent.Automation, ent.AutomationVersion] {
 	return s.Automation().VersionedStore()
 }
 
@@ -983,7 +984,7 @@ func (versioned) Store(s *ent.Scoped) ent.VersionedStore[ent.Automation, ent.Aut
 // changes: the Trigger, exit and goal events (validateEvents, and the definitions their filters
 // name, checkNamed), and the steps, each send step's Integration kept (not archived). An HTTP step that names one of the
 // base's steps by ID keeps the secrets it does not resend.
-func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.AutomationVersion, e edit) (definition, error) {
+func (v versioned) Merge(ctx context.Context, l *scoped.WorkspaceLocked, base *ent.AutomationVersion, e edit) (definition, error) {
 	ts := l.Scope()
 	def := definition{
 		// A new definition starts as an Event Trigger with no action, which validateEvents refuses
@@ -1049,7 +1050,7 @@ func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.
 // exits or the goal changed, that no Wait for event awaits what an exit or the goal ends the
 // Enrollment on with no filter (checkAwaitedEndings). A refusal of a Step is placed at its location
 // in the request.
-func (v versioned) mergeTree(ctx context.Context, ts *ent.Scoped, base *ent.AutomationVersion, e edit, def definition, stored automationstep.Path) (definition, error) {
+func (v versioned) mergeTree(ctx context.Context, ts *scoped.Scoped, base *ent.AutomationVersion, e edit, def definition, stored automationstep.Path) (definition, error) {
 	place := func(err error) error {
 		if e.steps == nil {
 			return err
@@ -1087,7 +1088,7 @@ func (v versioned) mergeTree(ctx context.Context, ts *ent.Scoped, base *ent.Auto
 // archived one, which is the Workspace's own; publish refuses it, since it enrolls nobody. Archive
 // and Publish read under the Workspace lock, so neither slips past the other, and neither does the
 // target's own Publish of a date Trigger, which reads the Enroll steps under it (refuseEnrollers).
-func checkEnrollTargets(ctx context.Context, ts *ent.Scoped, self int64, steps automationstep.Path, publish bool) error {
+func checkEnrollTargets(ctx context.Context, ts *scoped.Scoped, self int64, steps automationstep.Path, publish bool) error {
 	named := enrollTargets(steps)
 	if len(named) == 0 {
 		return nil
@@ -1137,7 +1138,7 @@ func enrollTargets(steps automationstep.Path) map[int64]*automationstep.Step {
 // naming the Automation, in id order: Live use of it beside the Rules (ActiveEnrollingInto), which
 // refuses its Archive (ADR 0125). A draft enrolls nobody until it is published, and an inactive
 // Automation enrolls nobody, so neither holds it. It reads under the Workspace lock, as the Rules are.
-func automationsEnrollingInto(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) ([]*ent.Automation, error) {
+func automationsEnrollingInto(ctx context.Context, l *scoped.WorkspaceLocked, automationID int64) ([]*ent.Automation, error) {
 	return l.Automation().Query().
 		Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive), automation.HasLiveVersionWith(versionEnrollsInto(automationID))).
 		Order(ent.Asc(automation.FieldID)).
@@ -1148,7 +1149,7 @@ func automationsEnrollingInto(ctx context.Context, l *ent.WorkspaceLocked, autom
 // without a style keeps its own), validates the steps, each send step's Integration kept (not
 // archived), and seals them over the stored ones: an HTTP step that names one of them by ID keeps
 // the secrets it does not resend. The steps carry their ids (identify).
-func (v versioned) mergeSteps(ctx context.Context, ts *ent.Scoped, steps, stored automationstep.Path) (automationstep.Path, error) {
+func (v versioned) mergeSteps(ctx context.Context, ts *scoped.Scoped, steps, stored automationstep.Path) (automationstep.Path, error) {
 	steps, err := v.m.build(ctx, ts, steps, stored)
 	if err != nil {
 		return automationstep.Path{}, err
@@ -1228,7 +1229,7 @@ func eventMatcherOf(v *ent.AutomationVersion) eventmatcher.Matcher {
 
 // checkTrigger refuses a Trigger whose catalogue references do not hold: an Event matcher's filter
 // (checkNamed), or a date's Custom field (checkDate).
-func (m *Module) checkTrigger(ctx context.Context, s *ent.Scoped, t Trigger) error {
+func (m *Module) checkTrigger(ctx context.Context, s *scoped.Scoped, t Trigger) error {
 	switch t := t.(type) {
 	case EventTrigger:
 		return m.checks.checkNamed(ctx, s, t.Matcher, fieldname.Trigger, ErrInvalidTrigger)
@@ -1240,7 +1241,7 @@ func (m *Module) checkTrigger(ctx context.Context, s *ent.Scoped, t Trigger) err
 
 // checkExits refuses an exit event whose filter's catalogue references do not hold, naming it by
 // its place in exits.
-func (m *DefinitionChecks) checkExits(ctx context.Context, s *ent.Scoped, exits []eventmatcher.Matcher) error {
+func (m *DefinitionChecks) checkExits(ctx context.Context, s *scoped.Scoped, exits []eventmatcher.Matcher) error {
 	for i, exit := range exits {
 		if err := m.checkNamed(ctx, s, exit, fieldpath.Index(fieldname.ExitEvents, i), ErrInvalidExitEvent); err != nil {
 			return err
@@ -1250,7 +1251,7 @@ func (m *DefinitionChecks) checkExits(ctx context.Context, s *ent.Scoped, exits 
 }
 
 // checkGoal is checkExits for the goal event, nil for none.
-func (m *DefinitionChecks) checkGoal(ctx context.Context, s *ent.Scoped, goal *eventmatcher.Matcher) error {
+func (m *DefinitionChecks) checkGoal(ctx context.Context, s *scoped.Scoped, goal *eventmatcher.Matcher) error {
 	if goal == nil {
 		return nil
 	}
@@ -1283,7 +1284,7 @@ func (versioned) Equal(v *ent.AutomationVersion, def definition) bool {
 		jsonvalue.Same(held.steps, def.steps)
 }
 
-func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, number int, draft *ent.AutomationVersion, def definition) (int64, error) {
+func (versioned) Write(ctx context.Context, l *scoped.WorkspaceLocked, id int64, number int, draft *ent.AutomationVersion, def definition) (int64, error) {
 	if draft != nil {
 		return draft.ID, rewriteDraft(ctx, l, draft.ID, def)
 	}
@@ -1317,7 +1318,7 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 
 // rewriteDraft replaces the definition of the draft in place, under the Workspace lock: nothing
 // ever stands on a draft.
-func rewriteDraft(ctx context.Context, l *ent.WorkspaceLocked, draftID int64, def definition) error {
+func rewriteDraft(ctx context.Context, l *scoped.WorkspaceLocked, draftID int64, def definition) error {
 	action, selectedChannels, filter, date := triggerColumns(def.trigger)
 	upd := l.AutomationVersion().UpdateOneID(draftID).
 		SetTriggerAction(action).
@@ -1365,11 +1366,11 @@ func rewriteDraft(ctx context.Context, l *ent.WorkspaceLocked, draftID int64, de
 // It repeats every check of a save that reads the Workspace, which may have changed since: a Custom
 // field changes type while the Automation is archived, for one. The checks that read the definition
 // alone (stepcheck's others, checkStepNamesHeld, checkAwaitedEndings) still hold for what a save wrote.
-func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, owner *ent.Automation, version *ent.AutomationVersion) error {
+func (v versioned) Publishable(ctx context.Context, l *scoped.WorkspaceLocked, owner *ent.Automation, version *ent.AutomationVersion) error {
 	return placeStep(v.publishable(ctx, l, owner, version), version.Steps)
 }
 
-func (v versioned) publishable(ctx context.Context, l *ent.WorkspaceLocked, owner *ent.Automation, version *ent.AutomationVersion) error {
+func (v versioned) publishable(ctx context.Context, l *scoped.WorkspaceLocked, owner *ent.Automation, version *ent.AutomationVersion) error {
 	ts := l.Scope()
 	if err := v.m.refuseOfArchivedTopic(ctx, ts, owner); err != nil {
 		return err
@@ -1450,7 +1451,7 @@ func (v versioned) publishable(ctx context.Context, l *ent.WorkspaceLocked, owne
 }
 
 // checkSMSUnsubscribe reports each missing tag, even when several Steps use the same route.
-func (v versioned) checkSMSUnsubscribe(ctx context.Context, s *ent.Scoped, steps automationstep.Path, sends []SendStep) error {
+func (v versioned) checkSMSUnsubscribe(ctx context.Context, s *scoped.Scoped, steps automationstep.Path, sends []SendStep) error {
 	var refusals validation.FieldsError
 	var reasons []i18n.Text
 	var locations map[automationstep.ID]string
@@ -1485,7 +1486,7 @@ func (v versioned) checkSMSUnsubscribe(ctx context.Context, s *ent.Scoped, steps
 // no verified Sending domain, its Integration's since a step has none of its own, is
 // ErrUnverifiedFrom (ADR 0233): a step through a Test inbox is never refused, and an active
 // Automation whose From later leaves the verified domains is still held at send time.
-func (v versioned) armable(ctx context.Context, l *ent.WorkspaceLocked, st *SendStep) error {
+func (v versioned) armable(ctx context.Context, l *scoped.WorkspaceLocked, st *SendStep) error {
 	content, err := st.Content()
 	if err != nil {
 		return err
@@ -1502,7 +1503,7 @@ func (v versioned) armable(ctx context.Context, l *ent.WorkspaceLocked, st *Send
 // #1773): an Enrollment no occurrence made would count against no occurrence. They are read as the
 // Archive refusal reads them, under the Workspace lock, so a Rule's or an Enroll step's Publish,
 // which refuses a date-triggered Automation under the same lock, cannot slip past it.
-func (m *DefinitionChecks) refuseEnrollers(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) error {
+func (m *DefinitionChecks) refuseEnrollers(ctx context.Context, l *scoped.WorkspaceLocked, automationID int64) error {
 	enrollingRules, err := m.rules.ActiveEnrollingInto(ctx, l, automationID)
 	if err != nil {
 		return err
@@ -1526,7 +1527,7 @@ func (m *DefinitionChecks) refuseEnrollers(ctx context.Context, l *ent.Workspace
 
 // Published publishes the successful Publish (orchestrationevents.AutomationPublished). For a date Trigger,
 // the scheduler's active span and watermark start at this Publish (ADR 0126, decision 1 of #1613).
-func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, version, _ *ent.AutomationVersion, wasActive bool) error {
+func (v versioned) Published(ctx context.Context, l *scoped.WorkspaceLocked, version, _ *ent.AutomationVersion, wasActive bool) error {
 	update := l.AutomationVersion().UpdateOneID(version.ID)
 	if len(version.TriggerChannels) == 0 && len(version.TriggerChannelSnapshot) == 0 {
 		update.SetTriggerChannelSnapshot(eventMatcherOf(version).SelectedChannels())
@@ -1590,7 +1591,7 @@ func (v versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, versio
 // enrolls Contacts in it through its live version, or it has active Enrollments. The *liveuse.Error
 // names them. A Rule that is not active does not hold it: its Publish refuses an archived
 // Automation.
-func (v versioned) Archivable(ctx context.Context, l *ent.WorkspaceLocked, a *ent.Automation) error {
+func (v versioned) Archivable(ctx context.Context, l *scoped.WorkspaceLocked, a *ent.Automation) error {
 	enrolling, err := v.m.checks.rules.ActiveEnrollingInto(ctx, l, a.ID)
 	if err != nil {
 		return err
@@ -1624,7 +1625,7 @@ func (v versioned) Archivable(ctx context.Context, l *ent.WorkspaceLocked, a *en
 // checkIntegration refuses an Integration that is missing or archived, the rule a Broadcast
 // save applies too (integrations.Routes.Kept). A live version whose step already points at one
 // keeps it as history.
-func checkIntegration(ctx context.Context, s *ent.Scoped, id *int64) error {
+func checkIntegration(ctx context.Context, s *scoped.Scoped, id *int64) error {
 	if id == nil {
 		return nil
 	}
@@ -1640,7 +1641,7 @@ func checkIntegration(ctx context.Context, s *ent.Scoped, id *int64) error {
 
 // checkNamed refuses, as invalid says, the Event matcher the request field at holds when its filter
 // names what the Workspace lacks (conditioncheck.Module.Matcher).
-func (m *DefinitionChecks) checkNamed(ctx context.Context, s *ent.Scoped, matcher eventmatcher.Matcher, at string, invalid *validation.RefusalError) error {
+func (m *DefinitionChecks) checkNamed(ctx context.Context, s *scoped.Scoped, matcher eventmatcher.Matcher, at string, invalid *validation.RefusalError) error {
 	refused, err := m.saved.Matcher(ctx, s, matcher)
 	if err != nil {
 		return err
@@ -1657,13 +1658,13 @@ func (m *DefinitionChecks) checkNamed(ctx context.Context, s *ent.Scoped, matche
 // it without a Publish. An Automation with active Enrollments, or one an active Rule enrolls
 // Contacts in, is refused with a *liveuse.Error naming them. Archiving an archived Automation
 // changes nothing. It returns the Automation.
-func (m *Module) Archive(ctx context.Context, s *ent.Scoped, id int64) (*ent.Automation, error) {
+func (m *Module) Archive(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Automation, error) {
 	return m.life.Archive(ctx, s, id)
 }
 
 // Unarchive brings an archived Automation back to the lists, inactive: only Publish makes it
 // enroll again. Unarchiving one that is not archived changes nothing. It returns the Automation.
-func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.Automation, error) {
+func (m *Module) Unarchive(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Automation, error) {
 	return m.life.Unarchive(ctx, s, id)
 }
 
@@ -1675,7 +1676,7 @@ func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.A
 // still be kept and its Send route able to send (outboundmessages.ErrRouteHeld). Publish is send-class (ADR
 // 0065): the surfaces gate it by the publish scope. An archived Automation is unarchived before it
 // is published: ErrArchived.
-func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Automation, error) {
+func (m *Module) Publish(ctx context.Context, s *scoped.Scoped, id, revision int64) (*ent.Automation, error) {
 	checked, err := m.checkWhatsAppTemplates(ctx, s, id, &revision)
 	if err != nil {
 		return nil, err
@@ -1690,7 +1691,7 @@ func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64)
 // Revert drops the draft: the live version is again the Automation's latest. It is refused
 // unless there is a draft above a live version, since a never-published Automation's draft is
 // its whole definition. Revert is authoring. An archived Automation is read-only: ErrArchived.
-func (m *Module) Revert(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*ent.Automation, error) {
+func (m *Module) Revert(ctx context.Context, s *scoped.Scoped, id int64, revision *int64) (*ent.Automation, error) {
 	return m.life.Revert(ctx, s, id, revision)
 }
 
@@ -1708,9 +1709,9 @@ type Deactivated struct {
 // as it ended. Deactivating an inactive Automation ends the Enrollments still active, if any. Its
 // live version and draft stay. It is authoring: it can only stop sending, never start it. An
 // archived Automation is read-only: ErrArchived.
-func (m *Module) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (Deactivated, error) {
+func (m *Module) Deactivate(ctx context.Context, s *scoped.Scoped, id int64) (Deactivated, error) {
 	var ended int
-	a, err := m.life.DeactivateThen(ctx, s, id, func(ctx context.Context, ts *ent.Scoped) (err error) {
+	a, err := m.life.DeactivateThen(ctx, s, id, func(ctx context.Context, ts *scoped.Scoped) (err error) {
 		ended, err = endActive(ctx, ts, m.bus, id, m.now())
 		return err
 	})

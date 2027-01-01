@@ -16,7 +16,7 @@ import (
 	"github.com/samber/do/v2"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
@@ -498,8 +498,8 @@ func (a *App) ConnectionWithdrawal() (*connections.Withdrawal, error) {
 
 // SystemScope is the scope of a Workspace with the system as the actor, for an operator's command
 // that names the Workspace by its id.
-func (a *App) SystemScope(workspaceID int64) (*ent.Scoped, error) {
-	client, err := do.Invoke[*ent.Unscoped](a.injector)
+func (a *App) SystemScope(workspaceID int64) (*scoped.Scoped, error) {
+	client, err := do.Invoke[*scoped.Unscoped](a.injector)
 	if err != nil {
 		return nil, err
 	}

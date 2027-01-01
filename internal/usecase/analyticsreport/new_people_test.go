@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -18,7 +19,7 @@ import (
 func newPeopleAt(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period, now time.Time) *analyticsreport.NewPeople {
 	t.Helper()
 	m := newReport(env, func() time.Time { return now })
-	report, err := m.NewPeople(t.Context(), env.DB.Scoped(ws), p)
+	report, err := m.NewPeople(t.Context(), scoped.New(env.DB, ws), p)
 	require.NoError(t, err)
 	return report
 }
@@ -63,7 +64,7 @@ func TestAZoneChangeMovesNewPeopleToOtherDays(t *testing.T) {
 
 	// The zone change is the transition under test: the report re-buckets its whole history the moment the zone changes.
 	// test writes: the zone change is the operation under test: it must move the new people to other days
-	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), env.DB.Scoped(fixtures.GothamID), nil, "UTC")
+	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), scoped.New(env.DB, fixtures.GothamID), nil, "UTC")
 	require.NoError(t, err)
 	days := byDay(newPeopleAt(t, env, fixtures.GothamID, reportday.Last(7), now))
 

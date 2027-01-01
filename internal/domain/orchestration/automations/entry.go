@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationskippedentry"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/entry"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -42,7 +43,7 @@ type entryVerdict struct {
 // entry whose Event or Firing made an Enrollment already is handled again: no check judges it, and
 // the insert makes nothing, so a redelivery records no skip whatever came after its Enrollment. The
 // ordinal counts every Enrollment of the Contact in the Automation, whatever its key value.
-func judgeEntry(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, contactID int64, o origin) (entryVerdict, error) {
+func judgeEntry(ctx context.Context, s *scoped.Scoped, v *ent.AutomationVersion, contactID int64, o origin) (entryVerdict, error) {
 	runs, err := s.AutomationRun().Query().
 		Where(automationrun.AutomationID(v.AutomationID), automationrun.ContactID(contactID)).
 		// What the checks, the ordinal and cause.made read: not the kept Event or the chain, which a
@@ -94,7 +95,7 @@ func entryRuns(runs []*ent.AutomationRun) []entry.Run {
 // Firing the cause names belongs to the Contact (ADR 0250: the skipped entry's Contact and Firing are
 // two references no key compares, so this write does), and an entry on another Contact's Firing is
 // refused with errFiringOfAnotherContact. An Event or an occurrence names no Firing.
-func recordSkip(ctx context.Context, s *ent.Scoped, automationID, contactID int64, o origin, reason automationstep.SkipReason) error {
+func recordSkip(ctx context.Context, s *scoped.Scoped, automationID, contactID int64, o origin, reason automationstep.SkipReason) error {
 	if f, ok := o.Cause.(byFiring); ok {
 		firing, err := s.RuleFiring().Get(ctx, f.firingID)
 		if err != nil {
@@ -146,7 +147,7 @@ type SkippedEntriesFilter struct {
 
 // SkippedEntries returns one page of an Automation's skipped entries, newest first, optionally only
 // those of one Contact. ErrNotFound when the Workspace has no such Automation.
-func (m *Module) SkippedEntries(ctx context.Context, s *ent.Scoped, p pagination.Params, f SkippedEntriesFilter) (pagination.Page[*ent.AutomationSkippedEntry], error) {
+func (m *Module) SkippedEntries(ctx context.Context, s *scoped.Scoped, p pagination.Params, f SkippedEntriesFilter) (pagination.Page[*ent.AutomationSkippedEntry], error) {
 	q, err := m.skippedEntriesQuery(ctx, s, f)
 	if err != nil {
 		return pagination.Page[*ent.AutomationSkippedEntry]{}, err
@@ -156,7 +157,7 @@ func (m *Module) SkippedEntries(ctx context.Context, s *ent.Scoped, p pagination
 
 // skippedEntriesQuery is the skipped entries f lets through. ErrNotFound when the Workspace has no
 // such Automation.
-func (m *Module) skippedEntriesQuery(ctx context.Context, s *ent.Scoped, f SkippedEntriesFilter) (*ent.AutomationSkippedEntryQuery, error) {
+func (m *Module) skippedEntriesQuery(ctx context.Context, s *scoped.Scoped, f SkippedEntriesFilter) (*ent.AutomationSkippedEntryQuery, error) {
 	_, err := s.Automation().Get(ctx, f.AutomationID)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)

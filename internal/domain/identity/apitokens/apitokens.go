@@ -24,6 +24,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -81,12 +82,12 @@ type Minted struct {
 // Mint creates a token with any scope of the vocabulary. The caller has already
 // been authorized to hold that power: a Membership whose Role holds tokens:manage on /ui.
 // A token minting another token goes through MintWithin.
-func (m *Module) Mint(ctx context.Context, s *ent.Scoped, in Input) (Minted, error) {
+func (m *Module) Mint(ctx context.Context, s *scoped.Scoped, in Input) (Minted, error) {
 	return mintInput(ctx, s, in)
 }
 
 // mintInput checks what a caller chose and stores the Workspace's token.
-func mintInput(ctx context.Context, s *ent.Scoped, in Input) (Minted, error) {
+func mintInput(ctx context.Context, s *scoped.Scoped, in Input) (Minted, error) {
 	name, scopes, err := checked(in)
 	if err != nil {
 		return Minted{}, err
@@ -120,7 +121,7 @@ type newToken struct {
 }
 
 // mint stores the token t and returns it with its secret.
-func mint(ctx context.Context, s *ent.Scoped, t newToken) (Minted, error) {
+func mint(ctx context.Context, s *scoped.Scoped, t newToken) (Minted, error) {
 	issued := credentials.APIToken.Generate()
 
 	create := s.APIToken().Create().
@@ -149,7 +150,7 @@ type Minter struct {
 // among the minter's own, so tokens:write cannot be turned into send or any other
 // power the minter does not already have, and the new token expires no later than a
 // minter that expires (ErrExpiryEscalation).
-func (m *Module) MintWithin(ctx context.Context, s *ent.Scoped, minter Minter, in Input) (Minted, error) {
+func (m *Module) MintWithin(ctx context.Context, s *scoped.Scoped, minter Minter, in Input) (Minted, error) {
 	for _, sc := range in.Scopes {
 		if !slices.Contains(minter.Scopes, sc) {
 			return Minted{}, ErrScopeEscalation
@@ -164,19 +165,19 @@ func (m *Module) MintWithin(ctx context.Context, s *ent.Scoped, minter Minter, i
 // List returns the Workspace's API tokens in display order, oldest first; Agent connections are
 // not among them. A revoked token stays listed, marked by its revoked_at. Both the /ui
 // settings screen and the /api token read call it, so the shape of the query is written once.
-func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.APIToken, error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped) ([]*ent.APIToken, error) {
 	return s.APIToken().Query().Where(isWorkspaceToken()).Order(ent.Asc(apitoken.FieldID)).All(ctx)
 }
 
 // ListPage is List one page at a time, in the same order, with the exact totals (ADR 0342).
-func (m *Module) ListPage(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.APIToken], error) {
+func (m *Module) ListPage(ctx context.Context, s *scoped.Scoped, p pagination.Params) (pagination.Page[*ent.APIToken], error) {
 	return pagination.List(ctx, p, s.APIToken().Query().Where(isWorkspaceToken()).Order(ent.Asc(apitoken.FieldID)))
 }
 
 // Get returns the Workspace's token with the id, revoked or not and Agent connection or not (the
 // credential a request presents, read back by /api's "me"), or ErrNotFound when the Workspace
 // has none with that id.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.APIToken, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.APIToken, error) {
 	token, err := s.APIToken().Get(ctx, id)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
@@ -187,7 +188,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.APIToke
 // Read returns the Workspace's API token with the id as List shows it, revoked or not, or
 // ErrNotFound when the Workspace has none with that id or it is an Agent connection or a Personal
 // token.
-func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.APIToken, error) {
+func (m *Module) Read(ctx context.Context, s *scoped.Scoped, id int64) (*ent.APIToken, error) {
 	token, err := s.APIToken().Query().Where(apitoken.ID(id), isWorkspaceToken()).Only(ctx)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
@@ -198,7 +199,7 @@ func (m *Module) Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.APITok
 // Revoke retires an active API token now (it stays listed with revoked_at). A token that is unknown,
 // belongs to another Workspace, is a User's (an Agent connection or a Personal token) or is already
 // revoked is ErrNotFound.
-func (m *Module) Revoke(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) Revoke(ctx context.Context, s *scoped.Scoped, id int64) error {
 	err := m.revoke(ctx, s, apitoken.ID(id), isWorkspaceToken())
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		return ErrNotFound
@@ -208,7 +209,7 @@ func (m *Module) Revoke(ctx context.Context, s *ent.Scoped, id int64) error {
 
 // revoke retires now the active tokens of the Workspace s that which selects, and is
 // lifecycle.ErrInvalidTransition when there is none: what that means is the caller's to say.
-func (m *Module) revoke(ctx context.Context, s *ent.Scoped, which ...predicate.APIToken) error {
+func (m *Module) revoke(ctx context.Context, s *scoped.Scoped, which ...predicate.APIToken) error {
 	return lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := s.APIToken().Update().
 			Where(which...).
@@ -222,7 +223,7 @@ func (m *Module) revoke(ctx context.Context, s *ent.Scoped, which ...predicate.A
 // Rename changes the name of an active API token and returns the updated row. A token that is
 // unknown, belongs to another Workspace, is a User's (an Agent connection or a Personal token) or is
 // revoked is ErrNotFound; a name the name rule refuses is its refusal (validation.Name).
-func (m *Module) Rename(ctx context.Context, s *ent.Scoped, id int64, name string) (*ent.APIToken, error) {
+func (m *Module) Rename(ctx context.Context, s *scoped.Scoped, id int64, name string) (*ent.APIToken, error) {
 	name, err := validation.Name(name)
 	if err != nil {
 		return nil, err

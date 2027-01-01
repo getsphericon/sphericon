@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -17,7 +18,7 @@ import (
 func TestASentEmailKeepsItsRenderedSubject(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	res, err := newModule(env).Send(ctx, s, outboundmessages.Transactional(outboundmessages.TransactionalMessage{
 		Destination: "ada@example.com",
@@ -37,7 +38,7 @@ func TestASentEmailKeepsItsRenderedSubject(t *testing.T) {
 func TestBroadcastAndAutomationSendsKeepTheirRenderedSubject(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	rec := env.Unscoped.BroadcastRecipient.GetX(ctx, fixtures.BroadcastRecipientParkedAliceID)
 	bc := env.Unscoped.Broadcast.GetX(ctx, rec.BroadcastID)

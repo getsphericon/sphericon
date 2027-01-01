@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -39,7 +40,7 @@ func NewSuperseded(bus *events.Bus) *Superseded {
 // ObservedAt); Publish names the Workspace, the Contact, its email, the Channel and the
 // Destination, and derives each Contact's dedup id from e's, so a redelivery records nothing twice
 // (an observation with none, one recorded by hand, records it each time).
-func (m *Superseded) Publish(ctx context.Context, s *ent.Scoped, k Key, e contactevents.ConsentSuperseded) error {
+func (m *Superseded) Publish(ctx context.Context, s *scoped.Scoped, k Key, e contactevents.ConsentSuperseded) error {
 	holders, err := m.holders(ctx, s, k.Channel, k.Destination)
 	if err != nil {
 		return fmt.Errorf("find the destination's contacts: %w", err)
@@ -60,7 +61,7 @@ func (m *Superseded) Publish(ctx context.Context, s *ent.Scoped, k Key, e contac
 
 // holders are the Contacts holding destination on channel, referenced to the end of the
 // transaction.
-func (m *Superseded) holders(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) ([]*ent.Contact, error) {
+func (m *Superseded) holders(ctx context.Context, s *scoped.Scoped, channel channels.Channel, destination string) ([]*ent.Contact, error) {
 	switch channel {
 	case channels.Email, channels.SMS, channels.WhatsApp:
 		c, err := m.locks.Holder(ctx, s, channel, destination)

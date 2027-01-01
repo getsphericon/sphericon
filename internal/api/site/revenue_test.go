@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
@@ -65,7 +66,7 @@ func (f orderFeed) record(in eventrecording.Input) {
 func (f orderFeed) accept(in eventrecording.Input) {
 	f.t.Helper()
 	// test writes: a sequence whose every order Event is part of the rule under test: the caller reads the figures it makes
-	err := testhelper.Module[*eventrecording.Module](f.env).Record(f.t.Context(), f.env.DB.Scoped(f.workspaceID), []eventrecording.Input{in})
+	err := testhelper.Module[*eventrecording.Module](f.env).Record(f.t.Context(), scoped.New(f.env.DB, f.workspaceID), []eventrecording.Input{in})
 	require.NoError(f.t, err)
 }
 
@@ -91,7 +92,7 @@ func movedDays(series []siteapi.SiteRevenuePoint) map[string]siteapi.MoneyAmount
 // movementsOf are the kinds and changes of the Order's Movements in time order.
 func movementsOf(t *testing.T, env *testhelper.TestEnv, orderRow *ent.Order) []string {
 	t.Helper()
-	rows := env.DB.Scoped(orderRow.WorkspaceID).OrderMovement().Query().Where(ordermovement.OrderID(orderRow.ID)).Order(ordermovement.ByOccurredAt()).AllX(t.Context())
+	rows := scoped.New(env.DB, orderRow.WorkspaceID).OrderMovement().Query().Where(ordermovement.OrderID(orderRow.ID)).Order(ordermovement.ByOccurredAt()).AllX(t.Context())
 	return lo.Map(rows, func(m *ent.OrderMovement, _ int) string {
 		return string(m.Kind) + " " + m.Change.StringFixed(2) + " " + m.Currency
 	})
@@ -147,7 +148,7 @@ func TestTheRevenueIsOfTheOrdersInTheReportingCurrency(t *testing.T) {
 func TestAnotherReportingCurrencySelectsOtherOrders(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
 	// test writes: a sequence under test, the choice of the currency after the Orders came.
-	_, err := testhelper.Module[*workspaces.Module](env).SetRevenueSettings(t.Context(), env.DB.Scoped(fixtures.TakingsGinzaID),
+	_, err := testhelper.Module[*workspaces.Module](env).SetRevenueSettings(t.Context(), scoped.New(env.DB, fixtures.TakingsGinzaID),
 		workspaces.SetRevenueSettingsInput{ReportingCurrency: new("USD")})
 	require.NoError(t, err)
 	wanda := env.SiteActor(t, fixtures.TakingsOwnerWandaEmail)
@@ -246,8 +247,8 @@ func TestAnOrderOfAnUnknownContactCountsAndIsTheNewContacts(t *testing.T) {
 	statuses := lo.Map(batch.Results, func(r externalapi.EventResult, _ int) externalapi.EventResultStatus { return r.Status })
 	require.Equal(t, []externalapi.EventResultStatus{externalapi.EventResultStatusAccepted}, statuses)
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	guest := env.DB.Scoped(fixtures.ShopfrontID).Contact().Query().Where(contact.SubjectID("guest-checkout-1")).OnlyX(t.Context())
-	made := env.DB.Scoped(fixtures.ShopfrontID).Order().Query().Where(order.OrderID("G-1")).OnlyX(t.Context())
+	guest := scoped.New(env.DB, fixtures.ShopfrontID).Contact().Query().Where(contact.SubjectID("guest-checkout-1")).OnlyX(t.Context())
+	made := scoped.New(env.DB, fixtures.ShopfrontID).Order().Query().Where(order.OrderID("G-1")).OnlyX(t.Context())
 	movements := movementsOf(t, env, made)
 	assert.Equal(t, new(guest.ID), made.ContactID)
 	assert.Equal(t, []string{"completed 7.25 USD"}, movements)
@@ -262,8 +263,8 @@ func TestErasingTheContactUnlinksItsOrdersAndTheAmountsStay(t *testing.T) {
 	err := wanda.SitePrivacyErasuresCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	erinIsKnown := env.DB.Scoped(fixtures.TakingsErasureID).Contact().Query().Where(contact.Email(fixtures.ContactTakingsErinEmail)).ExistX(t.Context())
-	kept := env.DB.Scoped(fixtures.TakingsErasureID).Order().Query().Where(order.OrderID("ERASURE-1")).OnlyX(t.Context())
+	erinIsKnown := scoped.New(env.DB, fixtures.TakingsErasureID).Contact().Query().Where(contact.Email(fixtures.ContactTakingsErinEmail)).ExistX(t.Context())
+	kept := scoped.New(env.DB, fixtures.TakingsErasureID).Order().Query().Where(order.OrderID("ERASURE-1")).OnlyX(t.Context())
 	movements := movementsOf(t, env, kept)
 	assert.False(t, erinIsKnown)
 	assert.Nil(t, kept.ContactID)
@@ -307,7 +308,7 @@ func TestErasureKeepsTheRevenueOfOrdersStillWaitingForTheirWorker(t *testing.T) 
 		assert.Equal(t, metadata["causation_id"], metadata["correlation_id"], "the internal Event ID replaces the client request ID")
 	}
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	kept := env.DB.Scoped(fixtures.SoukID).Order().Query().Where(order.OrderID("pending-erasure")).OnlyX(t.Context())
+	kept := scoped.New(env.DB, fixtures.SoukID).Order().Query().Where(order.OrderID("pending-erasure")).OnlyX(t.Context())
 	movements := movementsOf(t, env, kept)
 	assert.Nil(t, kept.ContactID)
 	assert.Nil(t, kept.BroadcastID)

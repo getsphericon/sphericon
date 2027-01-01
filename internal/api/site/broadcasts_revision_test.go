@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -21,7 +22,7 @@ import (
 func TestSiteBroadcastsSendRefusesAStaleRevision(t *testing.T) {
 	env := testhelper.Setup(t)
 	// test writes: a stale revision after a concurrent edit is the rule: the segment change is that edit
-	_, err := testhelper.Module[*broadcasts.Module](env).SetSegment(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.BroadcastDraftID,
+	_, err := testhelper.Module[*broadcasts.Module](env).SetSegment(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.BroadcastDraftID,
 		broadcasts.SetSegmentInput{Revision: 1, SegmentID: fixtures.SegmentProPlanID})
 	require.NoError(t, err)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)

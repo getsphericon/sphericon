@@ -25,6 +25,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/provideroauthattempt"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -225,7 +226,7 @@ func TestSiteConnectionsOAuthCompletionRefusesAnotherWorkspacesAttempt(t *testin
 func TestSiteConnectionsOAuthCompletionRefusesAUsedCallback(t *testing.T) {
 	c := newCommerce(t, "embedded")
 	callback := testhelper.ShopifyCallback(t, unauthorizedShop, "tradepost-new-state")
-	ofOwner := c.env.Bus.Act(c.env.DB.Scoped(fixtures.TradepostID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.TradepostOwnerID)})
+	ofOwner := c.env.Bus.Act(scoped.New(c.env.DB, fixtures.TradepostID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.TradepostOwnerID)})
 	// test writes: a sequence under test, the first use of the callback that comes twice.
 	_, err := testhelper.Module[*connections.Module](c.env).CompleteOAuth(t.Context(), ofOwner, callback)
 	require.NoError(t, err)

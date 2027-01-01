@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/sendingplaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/places"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/ratebucket"
@@ -63,7 +64,7 @@ type footing struct {
 // turnAt is the turn of an Enrollment that reaches step now, nil at a Step that sends nothing. It waits
 // for the Provider limit of its account or, where that has none, for one of the calls the provider takes
 // at once.
-func (m *StepExecution) turnAt(ctx context.Context, s *ent.Scoped, step automationstep.Step) (*turn, error) {
+func (m *StepExecution) turnAt(ctx context.Context, s *scoped.Scoped, step automationstep.Step) (*turn, error) {
 	ch, sends := step.Kind().Channel()
 	if !sends {
 		return nil, nil
@@ -82,13 +83,13 @@ func (m *StepExecution) turnAt(ctx context.Context, s *ent.Scoped, step automati
 
 // arrive writes the turn on an Enrollment that reaches its Step: it waits from now on, as a deferred
 // send does (ADR 0178), and the fill that gives it a job at once takes the wait back (release).
-func (t *turn) arrive(u *ent.AutomationRunScopedUpdate) {
+func (t *turn) arrive(u *scoped.AutomationRunScopedUpdate) {
 	t.wait(u, t.since)
 	u.SetDeferredSince(t.since).SetDeferralCause(t.cause)
 }
 
 // wait puts an Enrollment in the backlog, to be queued from the moment at.
-func (t *turn) wait(u *ent.AutomationRunScopedUpdate, at time.Time) {
+func (t *turn) wait(u *scoped.AutomationRunScopedUpdate, at time.Time) {
 	u.SetQueueAt(at).SetQueueChannel(t.route.Channel).SetQueueIntegrationID(t.route.Integration).SetQueueChain(t.chain)
 }
 
@@ -99,7 +100,7 @@ func (t *turn) wait(u *ent.AutomationRunScopedUpdate, at time.Time) {
 // a release that had no backlog, or before a slow provider shrank it. A message an attempt has left
 // pending keeps its job, whatever its place: an exit leaves that message to the job to settle
 // (settleLeft).
-func (m *StepExecution) queueAgain(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.Step, d deferral) error {
+func (m *StepExecution) queueAgain(ctx context.Context, s *scoped.Scoped, runID int64, step automationstep.Step, d deferral) error {
 	args := stepJob(s, runID, step)
 	again, err := m.turnAt(ctx, s, step)
 	if err != nil {
@@ -127,7 +128,7 @@ func (m *StepExecution) queueAgain(ctx context.Context, s *ent.Scoped, runID int
 
 // keepPlace queues the job of args for until in the place its Enrollment holds, and reports whether the
 // account of route has it one.
-func (m *StepExecution) keepPlace(ctx context.Context, s *ent.Scoped, args RunStepArgs, route sendingplaces.Route, until time.Time) (bool, error) {
+func (m *StepExecution) keepPlace(ctx context.Context, s *scoped.Scoped, args RunStepArgs, route sendingplaces.Route, until time.Time) (bool, error) {
 	account, err := sendingplaces.NewAccounts().Of(ctx, s, route)
 	if err != nil {
 		return false, err
@@ -155,7 +156,7 @@ func (m *StepExecution) keepPlace(ctx context.Context, s *ent.Scoped, args RunSt
 // queuedThrough is what the send of the Enrollment args names was queued through, nil for a Step that
 // sends nothing, an Enrollment erased with its Contact and one queued by a release that had no backlog.
 // A failed read costs the refill and nothing else.
-func (m *StepExecution) queuedThrough(ctx context.Context, s *ent.Scoped, args RunStepArgs) *sendingplaces.Route {
+func (m *StepExecution) queuedThrough(ctx context.Context, s *scoped.Scoped, args RunStepArgs) *sendingplaces.Route {
 	if !args.Sends {
 		return nil
 	}
@@ -178,7 +179,7 @@ func (m *StepExecution) queuedThrough(ctx context.Context, s *ent.Scoped, args R
 // fillAfter fills the places of the account of waits, whose Enrollment a committed transaction put in the
 // backlog; nil for one that stands on a Step that sends nothing. The Enrollment is safe there, so a fill
 // that fails is the top-up's to make good.
-func (m *StepExecution) fillAfter(ctx context.Context, s *ent.Scoped, waits *turn) {
+func (m *StepExecution) fillAfter(ctx context.Context, s *scoped.Scoped, waits *turn) {
 	if waits == nil {
 		return
 	}
@@ -189,7 +190,7 @@ func (m *StepExecution) fillAfter(ctx context.Context, s *ent.Scoped, waits *tur
 
 // fill fills the places of the account route goes through. ends is the Enrollment whose running job is
 // done and holds its place no more, zero for none.
-func (m *StepExecution) fill(ctx context.Context, s *ent.Scoped, route sendingplaces.Route, ends int64) error {
+func (m *StepExecution) fill(ctx context.Context, s *scoped.Scoped, route sendingplaces.Route, ends int64) error {
 	account, err := sendingplaces.NewAccounts().Of(ctx, s, route)
 	if err != nil {
 		return err
@@ -208,7 +209,7 @@ type filling struct {
 // TopUp fills the places of every account that has an Enrollment due in its backlog, in every
 // Workspace: what a lost job left empty, and what became due with no job ending. The accounts are taken
 // in a random order, so that where one run does not reach them all, none is always the one left out.
-func (m *StepExecution) TopUp(ctx context.Context, unscoped *ent.Unscoped) error {
+func (m *StepExecution) TopUp(ctx context.Context, unscoped *scoped.Unscoped) error {
 	var waiting []struct {
 		WorkspaceID int64            `json:"workspace_id"`
 		Channel     channels.Channel `json:"queue_channel"`
@@ -224,7 +225,7 @@ func (m *StepExecution) TopUp(ctx context.Context, unscoped *ent.Unscoped) error
 	var failed []error
 	workspaces := map[int64]*sendingplaces.Accounts{}
 	fillings := map[string]*filling{}
-	scopes := map[string]*ent.Scoped{}
+	scopes := map[string]*scoped.Scoped{}
 	for _, w := range waiting {
 		s := unscoped.Scoped(w.WorkspaceID)
 		if workspaces[w.WorkspaceID] == nil {
@@ -257,8 +258,8 @@ func (m *StepExecution) TopUp(ctx context.Context, unscoped *ent.Unscoped) error
 
 // fillAccount queues the Enrollments the account has places for, the longest waiting first, in one
 // transaction under the account's lock.
-func (m *StepExecution) fillAccount(ctx context.Context, s *ent.Scoped, f filling) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *StepExecution) fillAccount(ctx context.Context, s *scoped.Scoped, f filling) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		if err := m.places.LockIn(ctx, ts, f.account); err != nil {
 			return err
 		}
@@ -294,7 +295,7 @@ func inBacklog() predicate.AutomationRun {
 
 // tallyOf counts the places the account's jobs hold. A job of an Enrollment that ended, moved on or is
 // back in the backlog holds none, nor does the running one of the Enrollment ends.
-func (m *StepExecution) tallyOf(ctx context.Context, s *ent.Scoped, account sendingplaces.Account, ends int64) (places.Tally, error) {
+func (m *StepExecution) tallyOf(ctx context.Context, s *scoped.Scoped, account sendingplaces.Account, ends int64) (places.Tally, error) {
 	rows, err := m.places.JobsIn(ctx, s, account)
 	if err != nil {
 		return places.Tally{}, err
@@ -338,7 +339,7 @@ func (m *StepExecution) tallyOf(ctx context.Context, s *ent.Scoped, account send
 // dueOf is the room Enrollments of the routes that are due longest. Each route is a range of the
 // backlog's index read from its start, so a fill reads no more rows than it has room for in each,
 // however many wait.
-func (m *StepExecution) dueOf(ctx context.Context, s *ent.Scoped, routes []sendingplaces.Route, room int) ([]*ent.AutomationRun, error) {
+func (m *StepExecution) dueOf(ctx context.Context, s *scoped.Scoped, routes []sendingplaces.Route, room int) ([]*ent.AutomationRun, error) {
 	var due []*ent.AutomationRun
 	for _, r := range routes {
 		waiting, err := s.AutomationRun().Query().
@@ -362,7 +363,7 @@ func (m *StepExecution) dueOf(ctx context.Context, s *ent.Scoped, routes []sendi
 // release gives each Enrollment of due its job, in the transaction of s. One queued as soon as it reached
 // its Step has not waited: no longer than a send waits for its slot in a worker, which records no wait
 // either.
-func (m *StepExecution) release(ctx context.Context, s *ent.Scoped, account sendingplaces.Account, due []*ent.AutomationRun) error {
+func (m *StepExecution) release(ctx context.Context, s *scoped.Scoped, account sendingplaces.Account, due []*ent.AutomationRun) error {
 	now := m.now()
 	atOnce, waited := lo.FilterReject(due, func(run *ent.AutomationRun, _ int) bool {
 		return run.DeferredSince != nil && run.DeferredSince.Equal(*run.QueueAt) && now.Sub(*run.QueueAt) <= ratebucket.MaxSlotWait

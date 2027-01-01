@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -139,7 +140,7 @@ func TestAQueuedBroadcastSendOfAnErasedContactClosesItsRecipient(t *testing.T) {
 
 	eraseErasable(t, env)
 	// test writes: the send its job runs after the Erasure is the operation under test, called as the job calls it: it closes the recipient
-	err := testhelper.Module[*broadcasts.Delivery](env).SendRecipient(ctx, env.DB.Scoped(fixtures.InitechID), fixtures.BroadcastRecipientErasableSoloID)
+	err := testhelper.Module[*broadcasts.Delivery](env).SendRecipient(ctx, scoped.New(env.DB, fixtures.InitechID), fixtures.BroadcastRecipientErasableSoloID)
 	require.NoError(t, err)
 
 	left := env.Unscoped.BroadcastRecipient.Query().Where(broadcastrecipient.ID(fixtures.BroadcastRecipientErasableSoloID)).ExistX(ctx)

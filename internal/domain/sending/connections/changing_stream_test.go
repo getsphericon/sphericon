@@ -18,6 +18,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	entcontact "github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -119,8 +120,8 @@ func (f *feedImport) connect(t *testing.T) {
 }
 
 // member is the Workspace as its Owner acts on it.
-func (f *feedImport) member() *ent.Scoped {
-	return f.env.DB.Scoped(fixtures.AcmeID).As(ent.Actor{Kind: ent.ActorUser, ID: strconv.FormatInt(fixtures.OwnerJohnID, 10)}, nil)
+func (f *feedImport) member() *scoped.Scoped {
+	return scoped.New(f.env.DB, fixtures.AcmeID).As(scoped.Actor{Kind: scoped.ActorUser, ID: strconv.FormatInt(fixtures.OwnerJohnID, 10)}, nil)
 }
 
 func (f *feedImport) stream(id string) connections.ImportTarget {

@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
@@ -41,7 +42,7 @@ type writtenContact struct {
 // an address the Contact holds is not applied again: from then on a change of address carries consent
 // and opt-outs as for any Contact (ADR 0265, ADR 0274). One that reached no address of the Contact
 // stays due. Every path that writes a User's Contact calls it after the write.
-func (u *UseCase) recordConsentIn(ctx context.Context, tx *ent.Client, s *ent.Scoped, in writtenContact) error {
+func (u *UseCase) recordConsentIn(ctx context.Context, tx *ent.Client, s *scoped.Scoped, in writtenContact) error {
 	if in.User.EmailProvenAt == nil {
 		return nil
 	}
@@ -73,7 +74,7 @@ func (u *UseCase) recordConsentIn(ctx context.Context, tx *ent.Client, s *ent.Sc
 // acceptIn records the consent of answer for the User's address and reports whether it did: not while
 // the Contact does not hold the address. One given in account settings also returns the address from an
 // opt-out of everything.
-func (u *UseCase) acceptIn(ctx context.Context, s *ent.Scoped, in writtenContact, answer *consentrecords.Record) (bool, error) {
+func (u *UseCase) acceptIn(ctx context.Context, s *scoped.Scoped, in writtenContact, answer *consentrecords.Record) (bool, error) {
 	address := in.User.Email
 	if in.Contact.Email == nil || *in.Contact.Email != address {
 		return false, nil
@@ -93,7 +94,7 @@ func (u *UseCase) acceptIn(ctx context.Context, s *ent.Scoped, in writtenContact
 
 // withdrawIn opts the User's address out of everything, whoever holds it, and the Contact's own when it
 // is another, and reports whether the Contact holds one.
-func (u *UseCase) withdrawIn(ctx context.Context, s *ent.Scoped, in writtenContact, decided time.Time) (bool, error) {
+func (u *UseCase) withdrawIn(ctx context.Context, s *scoped.Scoped, in writtenContact, decided time.Time) (bool, error) {
 	addresses := []emailaddress.Address{in.User.Email}
 	if own := in.Contact.Email; own != nil && *own != in.User.Email {
 		addresses = append(addresses, *own)
@@ -122,7 +123,7 @@ func (u *UseCase) withdrawIn(ctx context.Context, s *ent.Scoped, in writtenConta
 // later fact: recorded again after a return, it would change nothing and add a superseded entry to the
 // Consent history of whoever holds the address, and over the opt-out it made, it would undo a return
 // through a captured message.
-func (u *UseCase) optOutSettledSince(ctx context.Context, s *ent.Scoped, address string, decided time.Time) (bool, error) {
+func (u *UseCase) optOutSettledSince(ctx context.Context, s *scoped.Scoped, address string, decided time.Time) (bool, error) {
 	stamp, err := consentstamps.New().Stamp(ctx, s, consentstamps.Everything(channels.Email, address))
 	if err != nil || stamp == nil {
 		return false, err

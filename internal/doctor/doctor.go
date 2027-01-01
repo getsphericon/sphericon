@@ -21,7 +21,7 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/docslinks"
@@ -92,7 +92,7 @@ type Input struct {
 	UnknownVariables []string
 
 	DB    *sql.DB
-	Ent   *ent.Unscoped
+	Ent   *scoped.Unscoped
 	DBErr error
 
 	Build buildinfo.Info

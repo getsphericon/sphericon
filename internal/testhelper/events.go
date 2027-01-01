@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -274,7 +275,7 @@ func (env *TestEnv) QueuedDeliveries(t *testing.T) []QueuedDelivery {
 	t.Helper()
 	queued := argsOf[webhookendpoints.DeliverArgs](t, env.JobRowsOf(t, webhookendpoints.DeliverArgs{}.Kind()))
 	return lo.Map(queued, func(args webhookendpoints.DeliverArgs, _ int) QueuedDelivery {
-		kept, err := env.DB.Scoped(args.WorkspaceID).WebhookDelivery().Query().
+		kept, err := scoped.New(env.DB, args.WorkspaceID).WebhookDelivery().Query().
 			Where(webhookdelivery.WebhookEndpointID(args.EndpointID), webhookdelivery.DeliveryID(args.DeliveryID)).Only(t.Context())
 		require.NoError(t, err, "the delivery %s of endpoint %d is kept", args.DeliveryID, args.EndpointID)
 		return QueuedDelivery{

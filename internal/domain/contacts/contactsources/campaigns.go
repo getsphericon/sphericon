@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitsource"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitstart"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sourceposition"
@@ -28,7 +29,7 @@ type Newcomers struct {
 
 // NewcomersIn counts the Contacts whose first Source came from since up to until, by what it calls its
 // campaign. A Contact whose Source is unknown is in no count.
-func (*Module) NewcomersIn(ctx context.Context, s *ent.Scoped, since, until time.Time) ([]Newcomers, error) {
+func (*Module) NewcomersIn(ctx context.Context, s *scoped.Scoped, since, until time.Time) ([]Newcomers, error) {
 	var rows []Newcomers
 	err := s.ContactSource().Query().
 		Where(contactsource.PositionEQ(sourceposition.First), contactsource.OccurredAtGTE(since), contactsource.OccurredAtLT(until)).
@@ -57,7 +58,7 @@ type Visited struct {
 // CampaignsVisitedIn are the campaigns that the visits and the leads from since up to until name, those of
 // people nobody knows included. The database groups them, so a period of millions of visits is read by the few
 // campaigns they name.
-func (*Module) CampaignsVisitedIn(ctx context.Context, s *ent.Scoped, since, until time.Time) (Visited, error) {
+func (*Module) CampaignsVisitedIn(ctx context.Context, s *scoped.Scoped, since, until time.Time) (Visited, error) {
 	out := Visited{All: true}
 	for _, action := range sourceActions {
 		in, value := visitsource.CampaignProperties(action), CampaignValue

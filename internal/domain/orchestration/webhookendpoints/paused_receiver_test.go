@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
@@ -36,7 +37,7 @@ func (l *limited) Do(r *http.Request) (*http.Response, error) {
 // attempt is recorded. The Redelivery comes back when the pause ends, before the delivery (ADR 0418).
 func TestAQueuedDeliveryAndARedeliveryAreHeldBackWhileTheirReceiverIsPaused(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	receiver := &limited{}
 	now := env.FixturesNow()
 	clock := func() time.Time { return now }
@@ -80,7 +81,7 @@ func TestAQueuedDeliveryAndARedeliveryAreHeldBackWhileTheirReceiverIsPaused(t *t
 // its owner could not see that it was lost, nor redeliver it.
 func TestADeliveryGivenUpWhileItIsHeldLeavesAnAttempt(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	receiver := &limited{}
 	// The delivery was kept an hour before the fixtures' now: a minute is left of its 72 hours.
 	now := env.FixturesNow().Add(webhook.HookRetryHorizon - time.Hour - time.Minute)
@@ -108,7 +109,7 @@ func TestADeliveryGivenUpWhileItIsHeldLeavesAnAttempt(t *testing.T) {
 // deliveries too (ADR 0418).
 func TestAGateThatDidNotHearTheRefusalHoldsTheDeliveriesToo(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	receiver := &limited{}
 	now := env.FixturesNow()
 	clock := func() time.Time { return now }

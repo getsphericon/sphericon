@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/winnerpick"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
@@ -49,8 +50,8 @@ func refusePick(b *ent.Broadcast) error {
 // (ErrWinnerPicked). A Broadcast with no Split test, or one whose test share is not going out or gone,
 // is ErrNoSplitTest. WinnerPickable answers the same rule to a read. The pick by hand and the pick at
 // the test's end are this one operation (pick).
-func (m *Module) PickWinner(ctx context.Context, s *ent.Scoped, id, variantID int64) (*ent.Broadcast, error) {
-	err := m.pick(ctx, s, id, func(_ context.Context, _ *ent.Scoped, b *ent.Broadcast) (picked, error) {
+func (m *Module) PickWinner(ctx context.Context, s *scoped.Scoped, id, variantID int64) (*ent.Broadcast, error) {
+	err := m.pick(ctx, s, id, func(_ context.Context, _ *scoped.Scoped, b *ent.Broadcast) (picked, error) {
 		if err := refuseArchived(b); err != nil {
 			return picked{}, err
 		}
@@ -78,8 +79,8 @@ type picked struct {
 // pick makes the Variant choose names the Winner of the Split test of Broadcast id and releases the
 // waiting rest to it. choose reads the Broadcast and its Variants in the pick's transaction, under
 // its row lock, and refuses a pick that cannot be made, so of two picks the first is final.
-func (m *Module) pick(ctx context.Context, s *ent.Scoped, id int64, choose func(context.Context, *ent.Scoped, *ent.Broadcast) (picked, error)) error {
-	return m.bus.WithinOneEntryTx(ctx, s, func(ts *ent.Scoped) (*ent.AuditChange, error) {
+func (m *Module) pick(ctx context.Context, s *scoped.Scoped, id int64, choose func(context.Context, *scoped.Scoped, *ent.Broadcast) (picked, error)) error {
+	return m.bus.WithinOneEntryTx(ctx, s, func(ts *scoped.Scoped) (*scoped.AuditChange, error) {
 		b, err := withVariants(ts, ts.Broadcast().QueryWithArchived().Where(broadcast.ID(id))).ForUpdate().Only(ctx)
 		if ent.IsNotFound(err) {
 			return nil, ErrNotFound
@@ -117,12 +118,12 @@ func (m *Module) pick(ctx context.Context, s *ent.Scoped, id int64, choose func(
 		if err != nil {
 			return nil, err
 		}
-		change := &ent.AuditChange{
+		change := &scoped.AuditChange{
 			Action:     auditaction.BroadcastUpdate,
 			TargetType: broadcast.Label,
 			TargetID:   strconv.FormatInt(b.ID, 10),
 			TargetName: b.Name,
-			Diff:       ent.AuditDiff(nil, map[string]any{auditWinner: strconv.FormatInt(winner.variant, 10)}, nil),
+			Diff:       scoped.AuditDiff(nil, map[string]any{auditWinner: strconv.FormatInt(winner.variant, 10)}, nil),
 		}
 		if released == 0 {
 			return change, nil
@@ -136,7 +137,7 @@ const auditWinner = "winner_variant_id"
 
 // releaseRest gives the waiting rest of Broadcast id the Winner and its place in the backlog from now,
 // and reports how many it released.
-func releaseRest(ctx context.Context, s *ent.Scoped, id, winnerID int64, now time.Time) (int, error) {
+func releaseRest(ctx context.Context, s *scoped.Scoped, id, winnerID int64, now time.Time) (int, error) {
 	n, err := s.BroadcastRecipient().Update().
 		Where(broadcastrecipient.BroadcastID(id), waitingRest(), Pending()).
 		SetVariantID(winnerID).

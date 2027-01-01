@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -20,7 +21,7 @@ import (
 
 func setTopic(t *testing.T, env *testhelper.TestEnv, id int64, topic patch.Field[int64]) error {
 	t.Helper()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	// test writes: the Update under test: the Topic is the one field it changes
 	_, err := testhelper.Module[*automations.Module](env).Update(t.Context(), s, id, automations.UpdateInput{
 		Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, id)), Topic: topic,
@@ -36,7 +37,7 @@ func topicOf(t *testing.T, env *testhelper.TestEnv, id int64) *int64 {
 func newAutomation(t *testing.T, env *testhelper.TestEnv, topicID *int64) *ent.Automation {
 	t.Helper()
 	// test writes: the Create under test: a new Automation has sent nothing
-	a, err := testhelper.Module[*automations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
+	a, err := testhelper.Module[*automations.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), automations.CreateInput{
 		Name: "Topical", TopicID: topicID, Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signed_up"}},
 	})
 	require.NoError(t, err)
@@ -80,7 +81,7 @@ func TestTheTopicOfAnAutomationThatHasSentNothingIsChangedAndRemoved(t *testing.
 func TestAnArchivedOrUnknownTopicIsNotAssigned(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	in := automations.CreateInput{Name: "Archived", TopicID: new(int64(fixtures.TopicArchivedID)), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signed_up"}}}
 	// test writes: the Create under test: it refuses an archived Topic
 	_, err := m.Create(t.Context(), s, in)
@@ -97,7 +98,7 @@ func TestAnArchivedOrUnknownTopicIsNotAssigned(t *testing.T) {
 
 func TestAnAutomationOfAnArchivedTopicIsNotPublished(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.BcTopicID)
+	s := scoped.New(env.DB, fixtures.BcTopicID)
 	id := int64(fixtures.AutomationArchivedTopicDraftID)
 	revision := testhelper.AutomationRevisionIn(t.Context(), t, s, id)
 	_, err := testhelper.Module[*automations.Module](env).Publish(t.Context(), s, id, revision)

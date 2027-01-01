@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -20,7 +21,7 @@ import (
 )
 
 // SecretSweeps rewraps account authorizations and callback verification material across Workspaces during key rotation.
-func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
+func SecretSweeps(c *scoped.Unscoped) []secrets.Sweep {
 	return []secrets.Sweep{{
 		Column: connectiontopicsubscription.Table + "." + connectiontopicsubscription.FieldVerificationSettingsEncrypted,
 		Page: func(ctx context.Context, after int64, n int) ([]secrets.Stored, error) {
@@ -88,7 +89,7 @@ func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
 // Workspace, already has. The read spans every Workspace, so no scope's Query leaves the discarded
 // ones out, and it does. An account whose authorization does not open cannot be told apart and is
 // passed over.
-func (m *Module) refuseClaimed(ctx context.Context, s *ent.Scoped, setup providercatalog.Setup, authorization map[string]string, except int64) error {
+func (m *Module) refuseClaimed(ctx context.Context, s *scoped.Scoped, setup providercatalog.Setup, authorization map[string]string, except int64) error {
 	client, err := m.bus.UnscopedIn(s)
 	if err != nil {
 		return err
@@ -116,7 +117,7 @@ func (m *Module) refuseClaimed(ctx context.Context, s *ent.Scoped, setup provide
 
 // KeptAuthorizations are the sealed authorizations of the kept Connections of a Provider in the whole
 // Instance: one Provider app can serve Connections of several Workspaces.
-func (*Module) KeptAuthorizations(ctx context.Context, u *ent.Unscoped, provider providers.ID) ([]string, error) {
+func (*Module) KeptAuthorizations(ctx context.Context, u *scoped.Unscoped, provider providers.ID) ([]string, error) {
 	kept, err := u.Connection.Query().
 		Where(connection.ProviderID(provider), connection.DiscardedAtIsNil()).
 		Select(connection.FieldAuthorizationEncrypted).Strings(ctx)

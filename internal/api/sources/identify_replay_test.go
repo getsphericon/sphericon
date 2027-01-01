@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventsourceidentify"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -33,7 +34,7 @@ func TestIdentifyReplayPreservesLaterAttributesAndVisitorBinding(t *testing.T) {
 
 	kept := starkContact(t, env, "user-1")
 	assert.Equal(t, new("Clear"), kept.FirstName)
-	bound, err := env.DB.Scoped(fixtures.StarkID).Visitor().Query().
+	bound, err := scoped.New(env.DB, fixtures.StarkID).Visitor().Query().
 		Where(visitor.EventSourceID(fixtures.EventSourceStarkRudderStackID), visitor.VisitorID("replay-device")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, new(int64(fixtures.ContactStarkManualID)), bound.ContactID)
@@ -44,11 +45,11 @@ func TestASuccessfulIdentifyIsRemembered(t *testing.T) {
 
 	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: testhelper.Document(t, map[string]any{"type": "identify", "messageId": "remembered", "userId": "user-1"})})
 
-	seen, err := testhelper.Module[*eventsources.Module](env).Identified(t.Context(), env.DB.Scoped(fixtures.StarkID),
+	seen, err := testhelper.Module[*eventsources.Module](env).Identified(t.Context(), scoped.New(env.DB, fixtures.StarkID),
 		fixtures.EventSourceStarkRudderStackDefaultID, "remembered")
 	require.NoError(t, err)
 	hash := sha256.Sum256([]byte("remembered"))
-	receipt, err := env.DB.Scoped(fixtures.StarkID).EventSourceIdentify().Query().Where(eventsourceidentify.MessageIDHash(hash[:])).Only(t.Context())
+	receipt, err := scoped.New(env.DB, fixtures.StarkID).EventSourceIdentify().Query().Where(eventsourceidentify.MessageIDHash(hash[:])).Only(t.Context())
 	require.NoError(t, err)
 	assert.True(t, seen)
 	assert.True(t, intakeNow.Equal(receipt.CreatedAt), "dated by the Instance's clock, not the database's: %s", receipt.CreatedAt)
@@ -101,7 +102,7 @@ func TestFailedIdentifyRollsBackItsChangesAndLeavesTheMessageIDRetryable(t *test
 	require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 	unchanged := starkContact(t, env, "user-1")
 	assert.Equal(t, new("Clear"), unchanged.FirstName)
-	seen, err := testhelper.Module[*eventsources.Module](env).Identified(t.Context(), env.DB.Scoped(fixtures.StarkID),
+	seen, err := testhelper.Module[*eventsources.Module](env).Identified(t.Context(), scoped.New(env.DB, fixtures.StarkID),
 		fixtures.EventSourceStarkRudderStackDefaultID, "retryable")
 	require.NoError(t, err)
 	assert.False(t, seen)
@@ -121,7 +122,7 @@ func TestIdentifyReplayCleanupRemovesExpiredReceipts(t *testing.T) {
 	env.EnqueueJob(t, args)
 	env.PerformEnqueuedJobs(t, args)
 
-	receipts, err := env.DB.Scoped(fixtures.StarkID).EventSourceIdentify().Query().
+	receipts, err := scoped.New(env.DB, fixtures.StarkID).EventSourceIdentify().Query().
 		Order(ent.Asc(eventsourceidentify.FieldID)).All(t.Context())
 	require.NoError(t, err)
 	kept := lo.Map(receipts, func(r *ent.EventSourceIdentify, _ int) identifyReceipt {
@@ -154,7 +155,7 @@ func TestAnInputsLastDeliveryIsWrittenAtMostOnceAMinute(t *testing.T) {
 			deliverOK(t, env, delivery{path: segmentPath, key: sqTrackerApartKey,
 				body: `{"type":"track","event":"Seen","userId":"user-1","messageId":"last-delivery"}`})
 
-			input, err := env.DB.Scoped(fixtures.SqTrackerApartID).EventSourceInput().Get(t.Context(), fixtures.EventSourceSqTrackerApartSegmentDefaultID)
+			input, err := scoped.New(env.DB, fixtures.SqTrackerApartID).EventSourceInput().Get(t.Context(), fixtures.EventSourceSqTrackerApartSegmentDefaultID)
 			require.NoError(t, err)
 			require.NotNil(t, input.LastDeliveredAt)
 			assert.Equal(t, tc.recorded, input.LastDeliveredAt.UTC())
@@ -167,7 +168,7 @@ func TestAnInputsFirstDeliveryIsRecorded(t *testing.T) {
 
 	deliverSegmentOK(t, env, "track_server")
 
-	input, err := env.DB.Scoped(fixtures.StarkID).EventSourceInput().Get(t.Context(), fixtures.EventSourceStarkSegmentDefaultID)
+	input, err := scoped.New(env.DB, fixtures.StarkID).EventSourceInput().Get(t.Context(), fixtures.EventSourceStarkSegmentDefaultID)
 	require.NoError(t, err)
 	require.NotNil(t, input.LastDeliveredAt)
 	assert.Equal(t, intakeNow, input.LastDeliveredAt.UTC())

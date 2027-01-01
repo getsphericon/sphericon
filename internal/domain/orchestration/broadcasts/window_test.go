@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -33,7 +34,7 @@ var newYorkClock = new("America/New_York")
 
 func outsideWindow(t *testing.T, env *testhelper.TestEnv, workspaceID int64, in broadcasts.WindowInput) broadcasts.OutsideWindow {
 	t.Helper()
-	got, err := testhelper.Module[*broadcasts.Module](env).OutsideWindow(t.Context(), env.DB.Scoped(workspaceID), in)
+	got, err := testhelper.Module[*broadcasts.Module](env).OutsideWindow(t.Context(), scoped.New(env.DB, workspaceID), in)
 	require.NoError(t, err)
 	return got
 }
@@ -130,7 +131,7 @@ func TestTheMomentIsReadInUTCWhileTheWorkspaceHasNoTimeZone(t *testing.T) {
 func TestAMomentPastItsMonthsEndIsRefusedAtItsField(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := testhelper.Module[*broadcasts.Module](env).OutsideWindow(t.Context(), env.DB.Scoped(fixtures.AcmeID), broadcasts.WindowInput{
+	_, err := testhelper.Module[*broadcasts.Module](env).OutsideWindow(t.Context(), scoped.New(env.DB, fixtures.AcmeID), broadcasts.WindowInput{
 		SegmentID: fixtures.SegmentAllContactsAcmeID, Channel: channels.Email, Schedule: broadcasts.LocalSchedule{At: "2027-02-30T09:30"},
 	})
 

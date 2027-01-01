@@ -34,6 +34,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -92,7 +93,7 @@ type Progress struct {
 // batch shorter than Batch is the last; the next starts after Progress.Last. It is idempotent: a
 // message withdrawn before keeps its first moment and has nothing left to delete, so a second run,
 // or one that resumes a run cut short, changes nothing more.
-func (m *Module) Withdraw(ctx context.Context, s *ent.Scoped, which predicate.OutboundMessage, after int64) (Progress, error) {
+func (m *Module) Withdraw(ctx context.Context, s *scoped.Scoped, which predicate.OutboundMessage, after int64) (Progress, error) {
 	taken, err := m.withdrawals.WithdrawTracking(ctx, s, outboundmessagesunchecked.WithdrawalBatch{Messages: which, After: after, Limit: Batch})
 	if err != nil || len(taken) == 0 {
 		return Progress{Last: after}, err
@@ -109,7 +110,7 @@ func (m *Module) Withdraw(ctx context.Context, s *ent.Scoped, which predicate.Ou
 // neither the Events nor their copies left. A message of the Destination may have gone to another
 // Contact that held it before, whose Enrollment kept one of these Events as `awaited.<name>`: its
 // copy goes too.
-func (m *Module) forget(ctx context.Context, s *ent.Scoped, msgs []*ent.OutboundMessage) error {
+func (m *Module) forget(ctx context.Context, s *scoped.Scoped, msgs []*ent.OutboundMessage) error {
 	ids := lo.Map(msgs, func(msg *ent.OutboundMessage, _ int) int64 { return msg.ID })
 	if err := m.messages.ForgetEngagement(ctx, s, ids); err != nil {
 		return err

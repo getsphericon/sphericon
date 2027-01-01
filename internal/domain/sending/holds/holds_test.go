@@ -10,6 +10,7 @@ import (
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -25,7 +26,7 @@ func keys(rows []*ent.Hold) []string {
 type world struct {
 	t   *testing.T
 	env *testhelper.TestEnv
-	s   *ent.Scoped
+	s   *scoped.Scoped
 	now time.Time
 }
 
@@ -35,7 +36,7 @@ func newWorld(t *testing.T) world {
 	return world{
 		t:   t,
 		env: env,
-		s:   env.DB.Scoped(fixtures.AcmeID),
+		s:   scoped.New(env.DB, fixtures.AcmeID),
 		now: time.Now().Truncate(time.Microsecond), // the precision the database stores
 	}
 }
@@ -64,7 +65,7 @@ func (w world) standing(t *testing.T, staffHonoured bool) holds.Standing {
 
 // standingOf is the standing of another Workspace of the fixtures: Frozen (suspended, held by Staff),
 // FrozenDoomed (also deleted).
-func (w world) standingOf(t *testing.T, s *ent.Scoped, staffHonoured bool) holds.Standing {
+func (w world) standingOf(t *testing.T, s *scoped.Scoped, staffHonoured bool) holds.Standing {
 	t.Helper()
 	st, err := w.holds(staffHonoured).Standing(w.t.Context(), s)
 	require.NoError(t, err)
@@ -121,7 +122,7 @@ func TestASecondActiveHoldKeepsSendingFrozenAfterTheFirstIsCleared(t *testing.T)
 func TestSuspensionIsItsOwnSourceBesideStaffHolds(t *testing.T) {
 	w := newWorld(t)
 
-	st := w.standingOf(t, w.env.DB.Scoped(fixtures.FrozenID), true)
+	st := w.standingOf(t, scoped.New(w.env.DB, fixtures.FrozenID), true)
 	reason := st.Reason()
 	staffKeys := keys(st.Staff)
 
@@ -133,7 +134,7 @@ func TestSuspensionIsItsOwnSourceBesideStaffHolds(t *testing.T) {
 func TestDeletionOutranksSuspensionAndStaffHolds(t *testing.T) {
 	w := newWorld(t)
 
-	st := w.standingOf(t, w.env.DB.Scoped(fixtures.FrozenDoomedID), true)
+	st := w.standingOf(t, scoped.New(w.env.DB, fixtures.FrozenDoomedID), true)
 	reason := st.Reason()
 	listed := keys(st.Holds())
 
@@ -152,7 +153,7 @@ func TestReasonHonoursTheLicenseFunctionAndReportsDeletionFirst(t *testing.T) {
 	clock := func() time.Time { return w.now }
 	on := holds.New(nil, nil, nil, func() bool { return true }, clock)
 	off := holds.New(nil, nil, nil, func() bool { return false }, clock)
-	reason := func(h *holds.Holds, s *ent.Scoped) holdreason.Reason {
+	reason := func(h *holds.Holds, s *scoped.Scoped) holdreason.Reason {
 		t.Helper()
 		ws, err := s.Workspace(w.t.Context())
 		require.NoError(t, err)
@@ -160,7 +161,7 @@ func TestReasonHonoursTheLicenseFunctionAndReportsDeletionFirst(t *testing.T) {
 		require.NoError(t, err)
 		return got
 	}
-	frozen, frozenDoomed := w.env.DB.Scoped(fixtures.FrozenID), w.env.DB.Scoped(fixtures.FrozenDoomedID)
+	frozen, frozenDoomed := scoped.New(w.env.DB, fixtures.FrozenID), scoped.New(w.env.DB, fixtures.FrozenDoomedID)
 
 	onReason := reason(on, w.s)
 	offReason := reason(off, w.s)
@@ -202,7 +203,7 @@ func TestStaffSinceIsIndependentOfTheOrderOfRenewedAndOriginalHolds(t *testing.T
 // language and a program in English (ADR 0381).
 func TestThePendingDeletionHoldReadsInItsReadersLanguage(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithLocale(t, "es"))
-	s := env.DB.Scoped(fixtures.FrozenDoomedID)
+	s := scoped.New(env.DB, fixtures.FrozenDoomedID)
 	m := testhelper.Module[*holds.Holds](env)
 
 	frontend, err := m.Standing(t.Context(), s)

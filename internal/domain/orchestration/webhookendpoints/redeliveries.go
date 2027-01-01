@@ -8,6 +8,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -62,7 +63,7 @@ func (RedeliverArgs) InsertOpts() river.InsertOpts {
 // An unknown endpoint is ErrNotFound, a disabled one ErrEndpointDisabled, and a delivery not kept
 // (past Retention, or erased with its Contact) ErrDeliveryNotFound. Any kept delivery can
 // be sent again, whether it was delivered or given up.
-func (m *Module) RequestRedelivery(ctx context.Context, s *ent.Scoped, id int64, deliveryID string) error {
+func (m *Module) RequestRedelivery(ctx context.Context, s *scoped.Scoped, id int64, deliveryID string) error {
 	e, err := s.WebhookEndpoint().Query().Where(webhookendpoint.ID(id)).Only(ctx)
 	if err != nil {
 		return db.NotFoundAs(err, ErrNotFound)
@@ -73,12 +74,12 @@ func (m *Module) RequestRedelivery(ctx context.Context, s *ent.Scoped, id int64,
 	if _, err := m.keptDelivery(ctx, s, id, deliveryID); err != nil {
 		return db.NotFoundAs(err, ErrDeliveryNotFound)
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return m.bus.EnqueueIn(ctx, ts, RedeliverArgs{WorkspaceID: s.WorkspaceID(), EndpointID: id, DeliveryID: deliveryID, RequestedAt: m.now()}, nil)
 	})
 }
 
-func (m *Module) keptDelivery(ctx context.Context, s *ent.Scoped, id int64, deliveryID string) (*ent.WebhookDelivery, error) {
+func (m *Module) keptDelivery(ctx context.Context, s *scoped.Scoped, id int64, deliveryID string) (*ent.WebhookDelivery, error) {
 	return s.WebhookDelivery().Query().Where(
 		webhookdelivery.WebhookEndpointID(id), webhookdelivery.DeliveryID(deliveryID),
 		webhookdelivery.CreatedAtGTE(m.now().Add(-Retention)),
@@ -101,7 +102,7 @@ func (m *Module) callAhead(ctx context.Context, to httpcall.Receiver, endpoint h
 // before the attempt (not a delivery outcome, such as an unusable secret) is returned, so the job is
 // retried. An endpoint disabled since the request leaves the delivery to its next enable
 // (parkRedelivery). One deleted, or a delivery gone, since the request sends nothing.
-func (m *Module) Redeliver(ctx context.Context, s *ent.Scoped, id int64, in DeliverInput) jobrun.Outcome {
+func (m *Module) Redeliver(ctx context.Context, s *scoped.Scoped, id int64, in DeliverInput) jobrun.Outcome {
 	for {
 		sent, err := m.sendKept(ctx, s, id, in.DeliveryID, m.callAhead)
 		if err != nil {
@@ -124,7 +125,7 @@ func (m *Module) Redeliver(ctx context.Context, s *ent.Scoped, id int64, in Deli
 
 // endRedelivery records the attempt of a Redelivery that was made or given up, and says what its job does
 // next.
-func (m *Module) endRedelivery(ctx context.Context, s *ent.Scoped, sent sentDelivery, attempt jobrun.Attempt) jobrun.Outcome {
+func (m *Module) endRedelivery(ctx context.Context, s *scoped.Scoped, sent sentDelivery, attempt jobrun.Attempt) jobrun.Outcome {
 	var done jobrun.Outcome
 	if held, ok := errors.AsType[*httpcall.HeldError](sent.err); ok {
 		decision := httpcall.Subscription.Decide(sent.err, attempt, m.now())
@@ -144,8 +145,8 @@ func (m *Module) endRedelivery(ctx context.Context, s *ent.Scoped, sent sentDeli
 }
 
 // recordRedelivery records the attempt of a Redelivery, with the pause its refusal asks for.
-func (m *Module) recordRedelivery(ctx context.Context, s *ent.Scoped, sent sentDelivery) error {
-	save := func(ts *ent.Scoped) error {
+func (m *Module) recordRedelivery(ctx context.Context, s *scoped.Scoped, sent sentDelivery) error {
+	save := func(ts *scoped.Scoped) error {
 		return m.saveAttempts(ctx, ts, sent.attempt(webhookattemptorigin.Redelivery))
 	}
 	now := m.now()

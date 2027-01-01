@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/sending/capturedmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -33,7 +34,7 @@ func pinewoodInboxModule(t *testing.T, env *testhelper.TestEnv, cfg outboundmess
 // messages the Workspace keeps captured.
 func inboxModule(t *testing.T, env *testhelper.TestEnv, ws, integrationID int64, cfg outboundmessages.Config) *outboundmessages.Module {
 	t.Helper()
-	s := env.DB.Scoped(ws)
+	s := scoped.New(env.DB, ws)
 	sender, err := inbox.NewSender(messaging.GenericSenderConfig{ProviderID: inbox.ID},
 		capturedmessages.New(inbox.PerDay, time.Now).Capturer(s, integrationID))
 	require.NoError(t, err)
@@ -50,7 +51,7 @@ func sendToReader(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Mod
 func sendToReaderIn(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module, ws, contactID int64, key string) outboundmessages.Result {
 	t.Helper()
 	// test writes: Send is the operation under test: every caller asserts whether the inbox ceiling lets it through
-	res, err := m.Send(t.Context(), env.DB.Scoped(ws), marketing(t, env, key, contactID))
+	res, err := m.Send(t.Context(), scoped.New(env.DB, ws), marketing(t, env, key, contactID))
 	require.NoError(t, err)
 	return res
 }
@@ -63,7 +64,7 @@ func TestTestInboxSendsPastWhatItKeepsWithoutADeferral(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithClock(c.Now))
 	ctx := t.Context()
 	m := pinewoodInboxModule(t, env, outboundmessages.Config{})
-	s := env.DB.Scoped(fixtures.PinewoodID)
+	s := scoped.New(env.DB, fixtures.PinewoodID)
 	sendTo := func(key string) outboundmessages.Result { return sendToReader(t, env, m, key) }
 
 	accepted := make([]int64, 0, inbox.PerDay+1)

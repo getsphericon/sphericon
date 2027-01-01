@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // WithinSnapshotTx runs fn in a read-only REPEATABLE READ transaction, for a report whose figures
@@ -17,7 +17,7 @@ import (
 // decide its plan: a year of a million emails took five times as long on the shared one.
 //
 // In tests on go-txdb the options are ignored and the transaction is a savepoint of the test's own.
-func (b *Bus) WithinSnapshotTx(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped) error) error {
+func (b *Bus) WithinSnapshotTx(ctx context.Context, s *scoped.Scoped, fn func(ts *scoped.Scoped) error) error {
 	tx, err := b.client.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
 	if err != nil {
 		return fmt.Errorf("begin snapshot tx: %w", err)

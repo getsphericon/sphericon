@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailystepfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -80,7 +81,7 @@ type figureBucket struct {
 }
 
 // recordIn increments the non-personal bucket in the transaction of the accepted interaction.
-func (b figureBucket) recordIn(ctx context.Context, s *ent.Scoped, at time.Time, figures Figures) error {
+func (b figureBucket) recordIn(ctx context.Context, s *scoped.Scoped, at time.Time, figures Figures) error {
 	day, err := dayOf(ctx, s, at)
 	if err != nil {
 		return err
@@ -88,14 +89,14 @@ func (b figureBucket) recordIn(ctx context.Context, s *ent.Scoped, at time.Time,
 	return b.recordDayIn(ctx, s, day, figures)
 }
 
-func (b figureBucket) recordDayIn(ctx context.Context, s *ent.Scoped, day string, figures Figures) error {
+func (b figureBucket) recordDayIn(ctx context.Context, s *scoped.Scoped, day string, figures Figures) error {
 	return s.OnsiteFormDailyFigures().Create().
 		SetOnsiteFormID(b.form).SetVersionID(b.version).SetDevice(b.device).SetDay(day).
 		SetViews(figures.Views).SetCloses(figures.Closes).SetClicks(figures.Clicks).
 		SetSubmits(figures.Submits).SetNewContacts(figures.NewContacts).SetEmailConfirmations(figures.EmailConfirmations).SetSpam(figures.Spam).
 		OnConflictColumns(onsiteformdailyfigures.FieldWorkspaceID, onsiteformdailyfigures.FieldOnsiteFormID,
 			onsiteformdailyfigures.FieldDay, onsiteformdailyfigures.FieldVersionID, onsiteformdailyfigures.FieldDevice).
-		Update(func(update *ent.OnsiteFormDailyFiguresScopedUpsert) {
+		Update(func(update *scoped.OnsiteFormDailyFiguresScopedUpsert) {
 			update.AddViews(figures.Views).AddCloses(figures.Closes).AddClicks(figures.Clicks).
 				AddSubmits(figures.Submits).AddNewContacts(figures.NewContacts).AddEmailConfirmations(figures.EmailConfirmations).
 				AddSpam(figures.Spam).UpdateUpdatedAt()
@@ -103,7 +104,7 @@ func (b figureBucket) recordDayIn(ctx context.Context, s *ent.Scoped, day string
 }
 
 // reachedIn counts a Form step reached in the step rollup beside the daily figures (ADR 0360).
-func (b figureBucket) reachedIn(ctx context.Context, s *ent.Scoped, at time.Time, step onsiteformdef.Step) error {
+func (b figureBucket) reachedIn(ctx context.Context, s *scoped.Scoped, at time.Time, step onsiteformdef.Step) error {
 	day, err := dayOf(ctx, s, at)
 	if err != nil {
 		return err
@@ -113,13 +114,13 @@ func (b figureBucket) reachedIn(ctx context.Context, s *ent.Scoped, at time.Time
 		OnConflictColumns(onsiteformdailystepfigures.FieldWorkspaceID, onsiteformdailystepfigures.FieldOnsiteFormID,
 			onsiteformdailystepfigures.FieldDay, onsiteformdailystepfigures.FieldVersionID, onsiteformdailystepfigures.FieldDevice,
 			onsiteformdailystepfigures.FieldStep).
-		Update(func(update *ent.OnsiteFormDailyStepFiguresScopedUpsert) {
+		Update(func(update *scoped.OnsiteFormDailyStepFiguresScopedUpsert) {
 			update.AddReached(1).UpdateUpdatedAt()
 		}).Exec(ctx)
 }
 
 // dayOf is the calendar day of at in the Workspace's time zone.
-func dayOf(ctx context.Context, s *ent.Scoped, at time.Time) (string, error) {
+func dayOf(ctx context.Context, s *scoped.Scoped, at time.Time) (string, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return "", err
@@ -131,9 +132,9 @@ func dayOf(ctx context.Context, s *ent.Scoped, at time.Time) (string, error) {
 	return at.In(loc).Format(reportday.Format), nil
 }
 
-func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, version *int32) (Report, error) {
+func (m *Module) ReportOf(ctx context.Context, s *scoped.Scoped, id int64, version *int32) (Report, error) {
 	var report Report
-	err := m.bus.WithinSnapshotTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinSnapshotTx(ctx, s, func(ts *scoped.Scoped) error {
 		var err error
 		report, err = m.reportIn(ctx, ts, id, version)
 		return err
@@ -141,7 +142,7 @@ func (m *Module) ReportOf(ctx context.Context, s *ent.Scoped, id int64, version 
 	return report, err
 }
 
-func (m *Module) reportIn(ctx context.Context, s *ent.Scoped, id int64, version *int32) (Report, error) {
+func (m *Module) reportIn(ctx context.Context, s *scoped.Scoped, id int64, version *int32) (Report, error) {
 	if _, err := s.OnsiteForm().QueryWithArchived().Where(onsiteform.ID(id)).OnlyID(ctx); err != nil {
 		return Report{}, db.NotFoundAs(err, ErrNotFound)
 	}
@@ -222,7 +223,7 @@ func (m *Module) reportIn(ctx context.Context, s *ent.Scoped, id int64, version 
 
 // selectVersion keeps every published version in the selector and resolves the
 // requested number to its row ID. Zero includes all published versions.
-func (report *Report) selectVersion(ctx context.Context, s *ent.Scoped, id int64, version *int32) (int64, error) {
+func (report *Report) selectVersion(ctx context.Context, s *scoped.Scoped, id int64, version *int32) (int64, error) {
 	versions, err := s.OnsiteFormVersion().Query().
 		Where(onsiteformversion.OnsiteFormID(id), onsiteformversion.PublishedAtNotNil()).
 		Order(ent.Desc(onsiteformversion.FieldVersion)).
@@ -244,7 +245,7 @@ func (report *Report) selectVersion(ctx context.Context, s *ent.Scoped, id int64
 	return selected, nil
 }
 
-func (m *Module) reportWindow(ctx context.Context, s *ent.Scoped) (reportday.Window, error) {
+func (m *Module) reportWindow(ctx context.Context, s *scoped.Scoped) (reportday.Window, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return reportday.Window{}, err
@@ -271,7 +272,7 @@ func ConfirmationReportSubscriber(bus *events.Bus) events.Subscriber {
 			// A confirmation through a Captured message's link is nobody the form reached.
 			return ok && confirmed.Form != nil && !confirmed.Captured
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *scoped.Scoped, _ events.Envelope, ev events.DomainEvent) error {
 			confirmed, _ := ev.(*contactevents.EmailConfirmed) // Wants established the type.
 			form := confirmed.Form
 			first, err := bus.ClaimReceiptIn(ctx, s, "onsite_form.email_confirmation_report", form.Filling)

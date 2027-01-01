@@ -4,6 +4,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 
 	"github.com/stretchr/testify/assert"
@@ -18,7 +19,7 @@ import (
 func broadcastReport(t *testing.T, env *testhelper.TestEnv) broadcasts.Report {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	report, err := testhelper.Module[*broadcasts.Views](env).Report(t.Context(), env.DB.Scoped(fixtures.ScannedID), fixtures.BroadcastScannedID)
+	report, err := testhelper.Module[*broadcasts.Views](env).Report(t.Context(), scoped.New(env.DB, fixtures.ScannedID), fixtures.BroadcastScannedID)
 	require.NoError(t, err)
 	return report
 }

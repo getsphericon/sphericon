@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts/contactsunchecked"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -21,7 +22,7 @@ import (
 // holding the stamps. Recheck tentative reads before moving history.
 // The User a Contact refers to comes before all of them, as in the User's deletion and the Instance
 // activity: the foreign key of the moved reference needs the User's row once the Contacts are locked.
-func (u *UseCase) lockedPlan(ctx context.Context, s *ent.Scoped, id int64, choice Choice) (*plan, error) {
+func (u *UseCase) lockedPlan(ctx context.Context, s *scoped.Scoped, id int64, choice Choice) (*plan, error) {
 	users, err := u.holdUsers(ctx, s, id, choice)
 	if err != nil {
 		return nil, err
@@ -53,7 +54,7 @@ func (u *UseCase) lockedPlan(ctx context.Context, s *ent.Scoped, id int64, choic
 
 // holdUsers holds the Users the pair refers to against their deletion, in the order of their ids, and
 // returns the ids. Key share is enough: only a deletion, or a change of the User's email, waits for it.
-func (u *UseCase) holdUsers(ctx context.Context, s *ent.Scoped, id int64, choice Choice) ([]int64, error) {
+func (u *UseCase) holdUsers(ctx context.Context, s *scoped.Scoped, id int64, choice Choice) ([]int64, error) {
 	pair, err := s.Contact().Query().Where(contact.IDIn(id, choice.OtherID), contact.UserIDNotNil()).
 		Order(ent.Asc(contact.FieldUserID)).All(ctx)
 	if err != nil {
@@ -76,7 +77,7 @@ func usersOf(pair contactsunchecked.Merge) []int64 {
 	})
 }
 
-func (u *UseCase) holdCopies(ctx context.Context, s *ent.Scoped, id int64, choice Choice) ([]copyRefusal, error) {
+func (u *UseCase) holdCopies(ctx context.Context, s *scoped.Scoped, id int64, choice Choice) ([]copyRefusal, error) {
 	if id == choice.OtherID {
 		return nil, ErrInvalidPair
 	}

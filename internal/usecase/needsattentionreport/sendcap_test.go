@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -15,7 +16,7 @@ import (
 // startOf is when the Scheduled Broadcast id is scheduled to start.
 func startOf(t *testing.T, env *testhelper.TestEnv, id int64) time.Time {
 	t.Helper()
-	b, err := env.DB.Scoped(fixtures.ScheduledID).Broadcast().Get(t.Context(), id)
+	b, err := scoped.New(env.DB, fixtures.ScheduledID).Broadcast().Get(t.Context(), id)
 	require.NoError(t, err)
 	return *b.ScheduledAt
 }

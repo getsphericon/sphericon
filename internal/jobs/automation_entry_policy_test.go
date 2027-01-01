@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -46,7 +47,7 @@ func orderAt(t *testing.T, env *testhelper.TestEnv, ws, automationID, contactID 
 	// test writes: the order Event is the entry the entry-policy tests assert: each decides from the Contact's earlier Enrollments whether it enrolls, skips or waits out a cooldown
 	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, ws, in)
 	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(ws), occurrence))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), scoped.New(env.DB, ws), occurrence))
 }
 
 // Tess unsubscribes from Automation A by email while enrolled. Both her active Enrollment and
@@ -55,7 +56,7 @@ func orderAt(t *testing.T, env *testhelper.TestEnv, ws, automationID, contactID 
 func TestAContactUnsubscribedFromAnAutomationReentersItUnderAgain(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed()) // the Steps send through the run fence
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.JcSmsID)
+	s := scoped.New(env.DB, fixtures.JcSmsID)
 	m := testhelper.Module[*automations.Module](env)
 	created := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationJbEntryAgainID)
 	orderAt(t, env, fixtures.JcSmsID, created.ID, fixtures.ContactJcSmsTessID, time.Now().Add(-2*time.Hour))
@@ -117,7 +118,7 @@ func TestAClickOnTheAutomationsOwnEmailReentersItOncePerCooldownUnderAgain(t *te
 	publishIn(t.Context(), t, env, click(time.Now()))
 	env.PerformEnqueuedJobs(t)
 	// test writes: ending the second Enrollment, whose `exitedAgain` is asserted, is what makes the third click's `cooldown` skip meaningful: it falls within the cooldown of that Enrollment's beginning though the Enrollment ended; the second click, which the test asserts re-enrolls her, makes that Enrollment
-	exitedAgain, err := env.ExitEnrollment(t.Context(), env.DB.Scoped(fixtures.JcClickAgainID), onClick, fixtures.ContactJcClickAgainUmaID)
+	exitedAgain, err := env.ExitEnrollment(t.Context(), scoped.New(env.DB, fixtures.JcClickAgainID), onClick, fixtures.ContactJcClickAgainUmaID)
 	require.NoError(t, err)
 	publishIn(t.Context(), t, env, click(time.Now().Add(time.Minute)))
 	env.PerformEnqueuedJobs(t)

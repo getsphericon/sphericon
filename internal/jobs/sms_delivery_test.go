@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -63,7 +64,7 @@ func TestAnSMSBroadcastsDeliveredAndUndeliveredFiguresMatchTheReports(t *testing
 	reportStatus(t, env, beaText, testhelper.TextDelivered)
 
 	b := env.Unscoped.Broadcast.GetX(ctx, id)
-	st, err := testhelper.Module[*broadcasts.Module](env).StatsFor(ctx, env.DB.Scoped(fixtures.LacunaID), b)
+	st, err := testhelper.Module[*broadcasts.Module](env).StatsFor(ctx, scoped.New(env.DB, fixtures.LacunaID), b)
 	require.NoError(t, err)
 	assert.Equal(t, broadcasts.Stats{Channel: channels.SMS, Recipients: 4, Sent: 4, SingleZone: 4, Delivered: 1, Undelivered: 1}, counts(st[id]),
 		"Cyd's and Dot's texts have no final report: they are neither")

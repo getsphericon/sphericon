@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -40,7 +41,7 @@ func setupComplaintRate(t *testing.T) (*testhelper.TestEnv, *testhelper.Clock) {
 // ratesOfDomain is the rates of Acme's Sending domain over the last day.
 func ratesOfDomain(t *testing.T, env *testhelper.TestEnv, domain string) reputation.DomainRates {
 	t.Helper()
-	rates, err := testhelper.Module[*reputation.Module](env).TrailingRates(t.Context(), env.DB.Scoped(fixtures.AcmeID), 1)
+	rates, err := testhelper.Module[*reputation.Module](env).TrailingRates(t.Context(), scoped.New(env.DB, fixtures.AcmeID), 1)
 	require.NoError(t, err)
 	found, ok := lo.Find(rates, func(r reputation.DomainRates) bool { return r.Domain.Domain == domain })
 	require.True(t, ok, "%s is not listed", domain)

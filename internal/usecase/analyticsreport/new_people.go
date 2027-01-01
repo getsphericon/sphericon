@@ -5,8 +5,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 )
@@ -35,11 +35,11 @@ func (p NewPeoplePoint) plus(o NewPeoplePoint) NewPeoplePoint {
 }
 
 // NewPeople reports the Contacts of the Workspace behind s created in the window.
-func (m *UseCase) NewPeople(ctx context.Context, s *ent.Scoped, p reportday.Period) (*NewPeople, error) {
+func (m *UseCase) NewPeople(ctx context.Context, s *scoped.Scoped, p reportday.Period) (*NewPeople, error) {
 	return readOver(ctx, m, s, p, newPeopleIn)
 }
 
-func newPeopleIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*NewPeople, error) {
+func newPeopleIn(ctx context.Context, s *scoped.Scoped, days reportday.Window) (*NewPeople, error) {
 	var rows []struct {
 		Day        string         `sql:"day"`
 		CreatedVia createdvia.Via `sql:"source"`

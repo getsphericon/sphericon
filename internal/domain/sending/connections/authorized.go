@@ -7,10 +7,10 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
@@ -28,7 +28,7 @@ func (AuthorizedArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{Queue: events.QueueEvents}
 }
 
-func (m *Module) announceAuthorized(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) announceAuthorized(ctx context.Context, s *scoped.Scoped, id int64) error {
 	args := AuthorizedArgs{WorkspaceID: s.WorkspaceID(), ConnectionID: id}
 	if err := m.bus.EnqueueIn(ctx, s, args, nil); err != nil {
 		return fmt.Errorf("queue the job of the new authorization: %w", err)
@@ -38,7 +38,7 @@ func (m *Module) announceAuthorized(ctx context.Context, s *ent.Scoped, id int64
 
 // SealedAuthorization is the authorization of the Connection as it is stored, for a caller to ask later
 // whether it still stands (StillCalled).
-func (m *Module) SealedAuthorization(ctx context.Context, s *ent.Scoped, id int64) (string, error) {
+func (m *Module) SealedAuthorization(ctx context.Context, s *scoped.Scoped, id int64) (string, error) {
 	row, err := readConnection(ctx, s, id, bindingFields)
 	if err != nil {
 		return "", err
@@ -49,7 +49,7 @@ func (m *Module) SealedAuthorization(ctx context.Context, s *ent.Scoped, id int6
 // StillCalled says whether the Connection takes calls, and under the same authorization as when sealed was
 // read. A failure heard of any other says nothing of how it stands now. The row is held to the end of the
 // transaction of s, so a new authorization is either seen or comes after what the caller writes.
-func (m *Module) StillCalled(ctx context.Context, s *ent.Scoped, id int64, sealed string) (bool, error) {
+func (m *Module) StillCalled(ctx context.Context, s *scoped.Scoped, id int64, sealed string) (bool, error) {
 	row, err := lockConnection(ctx, s, id)
 	if errors.Is(err, ErrNotFound) {
 		return false, nil
@@ -70,6 +70,6 @@ func TakesCalls() predicate.Connection {
 }
 
 // takesCalls says whether the Connection id is one of TakesCalls.
-func takesCalls(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+func takesCalls(ctx context.Context, s *scoped.Scoped, id int64) (bool, error) {
 	return s.Connection().Query().Where(connection.ID(id), TakesCalls()).Exist(ctx)
 }

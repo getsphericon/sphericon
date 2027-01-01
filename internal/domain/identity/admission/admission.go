@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -55,7 +56,7 @@ type Request struct {
 // Workspace.
 type Admitted struct {
 	// Scoped is the Workspace's scoped client, acting as the User (memberships.Module.ScopeOf).
-	Scoped *ent.Scoped
+	Scoped *scoped.Scoped
 	// Caller is who acts in the Workspace: the request's actor, the User's Membership of the
 	// Workspace (its User and Workspace loaded) and whether the session is strong. The one place a
 	// Caller is built (ADR 0052).

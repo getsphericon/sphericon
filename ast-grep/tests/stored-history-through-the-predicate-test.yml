@@ -8,7 +8,7 @@ valid:
     	return WouldFire
     }
   - |
-    func live(s *ent.Scoped) *ent.EventQuery {
+    func live(s *scoped.Scoped) *ent.EventQuery {
     	return s.Event().Query().Where(events.Live(), events.HumanOnly())
     }
   - |
@@ -28,11 +28,11 @@ invalid:
   - |
     func outcome(stored *ent.Event) bool { return stored.Backfill }
   - |
-    func live(s *ent.Scoped) *ent.EventQuery {
+    func live(s *scoped.Scoped) *ent.EventQuery {
     	return s.Event().Query().Where(event.Backfill(false))
     }
   - |
-    func history(s *ent.Scoped) *ent.EventQuery {
+    func history(s *scoped.Scoped) *ent.EventQuery {
     	return s.Event().Query().Where(event.BackfillNEQ(false))
     }
   - |

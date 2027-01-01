@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -55,7 +56,7 @@ func TestSiteBroadcastsSendFromAnInternationalizedDomainSendsFromItsASCIIForm(t 
 	assert.Equal(t, []string{"info@" + idnDomainASCII}, from)
 	require.NotNil(t, sent[0].DKIMKey, "the message is signed")
 	assert.Equal(t, idnDomainASCII, sent[0].DKIMKey.Domain)
-	recorded, err := env.DB.Scoped(fixtures.SqIdnID).OutboundMessage().Query().Where(outboundmessage.SendingDomain(idnDomainASCII)).All(t.Context())
+	recorded, err := scoped.New(env.DB, fixtures.SqIdnID).OutboundMessage().Query().Where(outboundmessage.SendingDomain(idnDomainASCII)).All(t.Context())
 	require.NoError(t, err)
 	destinations := lo.Map(recorded, func(m *ent.OutboundMessage, _ int) string { return m.Destination })
 	recipients := testhelper.MailRecipients(sent)

@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/organizationname"
@@ -214,7 +215,7 @@ func (m *Module) TakeOwnership(ctx context.Context, c Caller, workspaceID int64)
 	if err != nil {
 		return err
 	}
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		if err := m.HoldActorIn(ctx, ts, c); err != nil {
 			return err

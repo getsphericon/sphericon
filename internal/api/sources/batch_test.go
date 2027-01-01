@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
@@ -34,8 +35,8 @@ func TestABatchAppliesIdentifyBeforeTrackAndKeepsValidNeighbors(t *testing.T) {
 			]}`
 			deliverOK(t, env, source)
 
-			scoped := env.DB.Scoped(fixtures.StarkID)
-			stored, err := scoped.Event().Query().Where(event.VisitorID("batch-visitor")).Only(t.Context())
+			scope := scoped.New(env.DB, fixtures.StarkID)
+			stored, err := scope.Event().Query().Where(event.VisitorID("batch-visitor")).Only(t.Context())
 			require.NoError(t, err)
 			assert.Equal(t, "Batch Viewed", stored.Action)
 			assert.EqualValues(t, fixtures.ContactStarkFullID, *stored.ContactID)
@@ -45,7 +46,7 @@ func TestABatchAppliesIdentifyBeforeTrackAndKeepsValidNeighbors(t *testing.T) {
 			assert.EqualValues(t, fixtures.ContactStarkFullID, collected[0].ContactID,
 				"Track already knew its Contact when published")
 
-			live, err := trackingattempts.List(t.Context(), scoped, intakeNow, trackingattempts.Filter{Source: platform}, pagination.Params{})
+			live, err := trackingattempts.List(t.Context(), scope, intakeNow, trackingattempts.Filter{Source: platform}, pagination.Params{})
 			require.NoError(t, err)
 			rows := live.Items
 			slices.Reverse(rows)

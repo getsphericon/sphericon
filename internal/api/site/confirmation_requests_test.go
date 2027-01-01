@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
@@ -157,7 +158,7 @@ func TestTheRenewalSaysNothingAboutTheAddress(t *testing.T) {
 			assert.Equal(t, siteapi.ConfirmationRequestOutcomeSent, renewed.Outcome)
 			queued := env.JobRowsOf(t, confirmationrequests.SendArgs{}.Kind())
 			assert.Empty(t, queued)
-			decision, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID), eligibility.CheckInput{
+			decision, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.SqConfirmerID), eligibility.CheckInput{
 				Channel: channels.Email, Destination: tc.link.Destination, Mode: eligibility.ConfirmationByPerson(),
 			})
 			require.NoError(t, err)

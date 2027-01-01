@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
@@ -31,7 +32,7 @@ func catalogueNames(ts []*ent.Tag) []string {
 
 func TestApplyAutoCreatesOnFirstUseAndIsIdempotent(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m, c := testhelper.Module[*tags.Module](env), testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
@@ -59,7 +60,7 @@ func TestApplyAutoCreatesOnFirstUseAndIsIdempotent(t *testing.T) {
 
 func TestApplyRejectsBlankNameAndUnknownContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme, globex := env.DB.Scoped(fixtures.AcmeID), env.DB.Scoped(fixtures.GlobexID)
+	acme, globex := scoped.New(env.DB, fixtures.AcmeID), scoped.New(env.DB, fixtures.GlobexID)
 	c := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
@@ -78,7 +79,7 @@ func TestApplyRejectsBlankNameAndUnknownContact(t *testing.T) {
 
 func TestRemoveDetachesAndKeepsTheTag(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme, globex := env.DB.Scoped(fixtures.AcmeID), env.DB.Scoped(fixtures.GlobexID)
+	acme, globex := scoped.New(env.DB, fixtures.AcmeID), scoped.New(env.DB, fixtures.GlobexID)
 	m, c := testhelper.Module[*tags.Module](env), testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
@@ -105,7 +106,7 @@ func TestRemoveDetachesAndKeepsTheTag(t *testing.T) {
 
 func TestSetMakesTheNamedTagsTheContactsCompleteSet(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m := tags.New()
 	ctx := t.Context()
 	set := func(contactID int64, names []string) error {
@@ -135,7 +136,7 @@ func TestSetMakesTheNamedTagsTheContactsCompleteSet(t *testing.T) {
 
 func TestForeignContactIsRefusedOnEveryOperation(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme, globex := env.DB.Scoped(fixtures.AcmeID), env.DB.Scoped(fixtures.GlobexID)
+	acme, globex := scoped.New(env.DB, fixtures.AcmeID), scoped.New(env.DB, fixtures.GlobexID)
 	m, c := testhelper.Module[*tags.Module](env), testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
 
@@ -157,7 +158,7 @@ func TestApplyToAnotherWorkspacesContactCreatesNoTag(t *testing.T) {
 	env := testhelper.Setup(t)
 	m, c := testhelper.Module[*tags.Module](env), testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
-	otherWsID := env.DB.Scoped(fixtures.GlobexID)
+	otherWsID := scoped.New(env.DB, fixtures.GlobexID)
 
 	_, err := c.ApplyTag(ctx, otherWsID, fixtures.ContactAliceID, "sneaky")
 	require.ErrorIs(t, err, contacts.ErrNotFound)

@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
@@ -176,10 +177,10 @@ func (s *liveStore) reply(t *testing.T, req *http.Request) (*http.Response, erro
 	return response.Result(), err
 }
 
-func (s *liveStore) scope() *ent.Scoped { return s.env.DB.Scoped(s.workspace) }
+func (s *liveStore) scope() *scoped.Scoped { return scoped.New(s.env.DB, s.workspace) }
 
 // byOwner is the Workspace as its owner acts in it.
-func (s *liveStore) byOwner() *ent.Scoped {
+func (s *liveStore) byOwner() *scoped.Scoped {
 	owner := s.workspace // the owner of a Workspace of these tests has its key
 	return s.env.Bus.Act(s.scope(), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(owner)})
 }

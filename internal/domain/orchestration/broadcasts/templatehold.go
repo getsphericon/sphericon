@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateholds"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -38,7 +39,7 @@ type ReplaceTemplateInput struct {
 // hold, so its remaining Recipients are sent the new one. The template is checked as Schedule checks
 // it, before the Workspace's lock, since the check calls Meta. The content is approved and audited
 // as a Send of it is.
-func (m *Module) ReplaceTemplate(ctx context.Context, s *ent.Scoped, id int64, in ReplaceTemplateInput) (*ent.Broadcast, error) {
+func (m *Module) ReplaceTemplate(ctx context.Context, s *scoped.Scoped, id int64, in ReplaceTemplateInput) (*ent.Broadcast, error) {
 	b, err := m.Get(ctx, s, id)
 	if err != nil {
 		return nil, err
@@ -61,7 +62,7 @@ func (m *Module) ReplaceTemplate(ctx context.Context, s *ent.Scoped, id int64, i
 	if err != nil {
 		return nil, err
 	}
-	err = m.bus.WithinOneEntryTx(ctx, s, func(ts *ent.Scoped) (*ent.AuditChange, error) {
+	err = m.bus.WithinOneEntryTx(ctx, s, func(ts *scoped.Scoped) (*scoped.AuditChange, error) {
 		change, err := m.writeReplacement(ctx, ts, id, targets, in)
 		if err != nil {
 			return nil, err
@@ -76,7 +77,7 @@ func (m *Module) ReplaceTemplate(ctx context.Context, s *ent.Scoped, id int64, i
 
 // checkReplacement is Schedule's check of the template on the new content. A route that cannot send
 // is left to the send, which holds the Broadcast for it.
-func (m *Module) checkReplacement(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, content outboundmessages.WhatsAppContent) error {
+func (m *Module) checkReplacement(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast, content outboundmessages.WhatsAppContent) error {
 	route, err := m.out.Route(ctx, s, b.Channel, b.IntegrationID)
 	if err != nil {
 		return err
@@ -93,7 +94,7 @@ func (m *Module) checkReplacement(ctx context.Context, s *ent.Scoped, b *ent.Bro
 
 // writeReplacement writes the content, lifts both records of the hold and approves what was written.
 // It answers the change of the content, for the Audit entry.
-func (m *Module) writeReplacement(ctx context.Context, s *ent.Scoped, id int64, targets []*ent.BroadcastVariant, in ReplaceTemplateInput) (*ent.AuditChange, error) {
+func (m *Module) writeReplacement(ctx context.Context, s *scoped.Scoped, id int64, targets []*ent.BroadcastVariant, in ReplaceTemplateInput) (*scoped.AuditChange, error) {
 	cur, err := getWithVariants(ctx, s, id)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
@@ -139,7 +140,7 @@ func (m *Module) writeReplacement(ctx context.Context, s *ent.Scoped, id int64, 
 
 // replacedVariants are the Variants of b another template is written to: the only one, or those of a
 // Split test whose template Meta no longer offers, all of them when it offers each.
-func (m *Module) replacedVariants(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) ([]*ent.BroadcastVariant, error) {
+func (m *Module) replacedVariants(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) ([]*ent.BroadcastVariant, error) {
 	variants, err := variantsOf(b)
 	if err != nil || len(variants) == 1 {
 		return variants, err
@@ -170,7 +171,7 @@ func refuseNotHeldForTemplate(b *ent.Broadcast) error {
 
 // TemplateHolds is where each of the Broadcasts bs that is held for its template stands, by
 // Broadcast: the others have no key. A read of them only when one is held.
-func (m *Module) TemplateHolds(ctx context.Context, s *ent.Scoped, bs ...*ent.Broadcast) (map[int64]templatestanding.Standing, error) {
+func (m *Module) TemplateHolds(ctx context.Context, s *scoped.Scoped, bs ...*ent.Broadcast) (map[int64]templatestanding.Standing, error) {
 	var held []int64
 	for _, b := range bs {
 		if b.HoldReason != nil && *b.HoldReason == holdreason.TemplateUnavailable {
@@ -191,7 +192,7 @@ func RefusedTemplateSubscriber() events.Subscriber {
 			e, ok := ev.(*sendingevents.WhatsAppTemplateRefused)
 			return ok && e.BroadcastID != 0
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, _ events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *scoped.Scoped, _ events.Envelope, ev events.DomainEvent) error {
 			e, ok := ev.(*sendingevents.WhatsAppTemplateRefused)
 			if !ok {
 				return nil

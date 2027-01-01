@@ -5,7 +5,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 )
@@ -15,13 +15,13 @@ import (
 type ReleaseWebhookWorker struct {
 	river.WorkerDefaults[integrations.ReleaseWebhookArgs]
 
-	ent          *ent.Unscoped
+	ent          *scoped.Unscoped
 	integrations *integrations.Module
 }
 
 // NewReleaseWebhookWorker builds the worker that lets a deleted Telegram bot go of its webhook
 // through its module.
-func NewReleaseWebhookWorker(unscoped *ent.Unscoped, mod *integrations.Module) *ReleaseWebhookWorker {
+func NewReleaseWebhookWorker(unscoped *scoped.Unscoped, mod *integrations.Module) *ReleaseWebhookWorker {
 	return &ReleaseWebhookWorker{ent: unscoped, integrations: mod}
 }
 
@@ -37,12 +37,12 @@ func (w *ReleaseWebhookWorker) Work(ctx context.Context, job *river.Job[integrat
 type ReleaseAccountCallbackWorker struct {
 	river.WorkerDefaults[connections.ReleaseAccountCallbackArgs]
 
-	ent          *ent.Unscoped
+	ent          *scoped.Unscoped
 	integrations *integrations.Module
 }
 
 // NewReleaseAccountCallbackWorker builds the worker over the integrations module.
-func NewReleaseAccountCallbackWorker(unscoped *ent.Unscoped, mod *integrations.Module) *ReleaseAccountCallbackWorker {
+func NewReleaseAccountCallbackWorker(unscoped *scoped.Unscoped, mod *integrations.Module) *ReleaseAccountCallbackWorker {
 	return &ReleaseAccountCallbackWorker{ent: unscoped, integrations: mod}
 }
 

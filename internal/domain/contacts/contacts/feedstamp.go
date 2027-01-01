@@ -3,8 +3,8 @@ package contacts
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -18,7 +18,7 @@ func NewFeedStamp() *FeedStamp { return &FeedStamp{} }
 
 // In stamps the Contact in the transaction s is bound to, that of the change. It locks the row, so it follows
 // contactlock's order.
-func (*FeedStamp) In(ctx context.Context, s *ent.Scoped, contactID int64) error {
+func (*FeedStamp) In(ctx context.Context, s *scoped.Scoped, contactID int64) error {
 	// The hook of the stamp puts the transaction in the place of the value (entclient.WrittenXID).
 	return events.Unaudited(s).Contact().Update().Where(contact.ID(contactID)).SetWrittenXid(0).Exec(ctx)
 }

@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -182,7 +183,7 @@ func TestAnHTTPStepAfterTheWaitSendsTheAwaitedEvent(t *testing.T) {
 			var body string
 			stepper := httpExecution(f.env, f.env.Cipher, f.clock.Now, capturedCall{body: &body})
 
-			outcome := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
+			outcome := stepper.ExecuteHTTP(t.Context(), scoped.New(f.env.DB, fixtures.OrScenariosID), automations.ExecuteHTTPInput{
 				RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
 			})
 
@@ -223,7 +224,7 @@ func TestAnHTTPStepAfterTheWaitSendsTheDigitsOfAnAwaitedNumber(t *testing.T) {
 	var body string
 	stepper := httpExecution(f.env, f.env.Cipher, f.clock.Now, capturedCall{body: &body})
 
-	outcome := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
+	outcome := stepper.ExecuteHTTP(t.Context(), scoped.New(f.env.DB, fixtures.OrScenariosID), automations.ExecuteHTTPInput{
 		RunID: f.runID, StepID: f.env.CurrentStepID(t, f.runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
 	})
 
@@ -269,7 +270,7 @@ func (f awaitedFlow) keptOf(t *testing.T, runID int64) (action *string, path aut
 // arrivedPath is the id of the Wait for event's `arrived` path.
 func (f awaitedFlow) arrivedPath(t *testing.T) automationstep.ID {
 	t.Helper()
-	live, err := testhelper.Module[*automations.Module](f.env).Get(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), f.automationID)
+	live, err := testhelper.Module[*automations.Module](f.env).Get(t.Context(), scoped.New(f.env.DB, fixtures.OrScenariosID), f.automationID)
 	require.NoError(t, err)
 	version, _ := versioneddefinition.LiveAndDraft(live)
 	return version.Steps.Steps[0].Payload.(automationstep.WaitForEvent).Arrived.ID
@@ -280,7 +281,7 @@ func (f awaitedFlow) callHook(t *testing.T, runID int64, status int) {
 	t.Helper()
 	stepper := httpExecution(f.env, f.env.Cipher, f.clock.Now, httpResponse{status: status})
 	// test writes: ExecuteHTTP is the operation under test: every caller asserts the awaited answer the step keeps or retries on
-	outcome := stepper.ExecuteHTTP(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), automations.ExecuteHTTPInput{
+	outcome := stepper.ExecuteHTTP(t.Context(), scoped.New(f.env.DB, fixtures.OrScenariosID), automations.ExecuteHTTPInput{
 		RunID: runID, StepID: f.env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: f.clock.Now()},
 	})
 	require.NoError(t, outcome.Err)
@@ -370,7 +371,7 @@ func TestAnArrivalWhoseEventIsDeletedBeforeTheMoveKeepsNoCopy(t *testing.T) {
 			require.Equal(t, []int64{c.ID}, lo.Map(stored, func(e *ent.Event, _ int) int64 { return lo.FromPtr(e.ContactID) }), "one Event is stored for the Contact")
 			deleteOnceRead(f.env, c.ID, awaitedAction)
 			in := automations.OnEventInput{ContactID: c.ID, Event: automations.Event{Action: awaitedAction, SourceID: *stored[0].SourceID, OccurredAt: stored[0].OccurredAt}}
-			require.NoError(t, testhelper.Module[*automations.StepExecution](f.env).OnEvent(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), in))
+			require.NoError(t, testhelper.Module[*automations.StepExecution](f.env).OnEvent(t.Context(), scoped.New(f.env.DB, fixtures.OrScenariosID), in))
 		},
 		"at the timeout": func(t *testing.T, f awaitedFlow, c *ent.Contact, runID int64) {
 			t.Helper()
@@ -379,7 +380,7 @@ func TestAnArrivalWhoseEventIsDeletedBeforeTheMoveKeepsNoCopy(t *testing.T) {
 			// test writes: the Event recorded within the window, which the refusal then deletes, is what the timeout reads, the operation under test
 			require.NoError(t, f.env.Bus.Publish(t.Context(), collected(c.ID, awaitedAction, f.clock.Now().Add(-30*time.Minute), map[string]any{"product": "Lamp"})))
 			deleteOnceRead(f.env, c.ID, awaitedAction)
-			require.NoError(t, testhelper.Module[*automations.StepExecution](f.env).Step(t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID), runID, f.wait))
+			require.NoError(t, testhelper.Module[*automations.StepExecution](f.env).Step(t.Context(), scoped.New(f.env.DB, fixtures.OrScenariosID), runID, f.wait))
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

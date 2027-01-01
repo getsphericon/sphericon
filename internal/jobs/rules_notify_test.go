@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/notify"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -45,7 +46,7 @@ const (
 func notifyRule(t *testing.T, env *testhelper.TestEnv, members []int64, text string) {
 	t.Helper()
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*rules.Module](env)
 	// test writes: the Rule under test is made and published through the module that owns it
 	r, err := m.Create(ctx, s, rules.CreateInput{
@@ -62,7 +63,7 @@ func notifyRule(t *testing.T, env *testhelper.TestEnv, members []int64, text str
 func notifyContact(t *testing.T, env *testhelper.TestEnv, email, name string) int64 {
 	t.Helper()
 	// test writes: the Contact a Rule's Notice is about
-	c, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), createdvia.API,
+	c, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), createdvia.API,
 		contacts.CreateInput{Email: &email, FirstName: &name})
 	require.NoError(t, err)
 	return c.Contact.ID
@@ -72,7 +73,7 @@ func notifyContact(t *testing.T, env *testhelper.TestEnv, email, name string) in
 func fireNotify(t *testing.T, env *testhelper.TestEnv, contactID int64, sourceID string, properties map[string]any) *ent.RuleFiring {
 	t.Helper()
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*rules.Module](env)
 	// test writes: evaluating the Event and running the Actions, as the two jobs do, is the step under test
 	fired, err := m.Evaluate(ctx, s, rules.Event{ContactID: contactID, Action: "notify_demo", SourceID: sourceID, RecordedAt: time.Now().Add(time.Minute), Properties: properties})
@@ -129,7 +130,7 @@ func TestAnImportedFieldIsInertInTheNotice(t *testing.T) {
 	notifyRule(t, env, notifyMembers[:1], "Site: {{ stripe.custom.site }}")
 	email := "lead@example.org"
 	// test writes: the Contact the Rule's Notice is about, with the field an import would write
-	created, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), createdvia.API,
+	created, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), createdvia.API,
 		contacts.CreateInput{Email: &email, CustomFields: map[string]any{"stripe.custom.site": "https://evil.example"}})
 	require.NoError(t, err)
 
@@ -143,7 +144,7 @@ func TestAnImportedFieldIsInertInTheNotice(t *testing.T) {
 // notifyCapShown is whether the Workspace's Needs attention lists the Notify cap now.
 func notifyCapShown(t *testing.T, env *testhelper.TestEnv) bool {
 	t.Helper()
-	items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(t.Context(), env.DB.Scoped(fixtures.AcmeID))
+	items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(t.Context(), scoped.New(env.DB, fixtures.AcmeID))
 	require.NoError(t, err)
 	return slices.ContainsFunc(items, func(i needsattentionreport.Item) bool { return i.Kind == needsattentionreport.KindNotifyCapReached })
 }
@@ -205,7 +206,7 @@ func TestANotifyWhoseMembersAreAllDeactivatedIsSkipped(t *testing.T) {
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
 	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{UserID: fixtures.OwnerJohnID, Role: memberrole.Owner}}
 	// test writes: the Member is deactivated after the Rule was saved; a Notify naming a Deactivated member reaches nobody
-	_, err := testhelper.Module[*teammembers.UseCase](env).Deactivate(t.Context(), env.DB.Scoped(fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID)
+	_, err := testhelper.Module[*teammembers.UseCase](env).Deactivate(t.Context(), scoped.New(env.DB, fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID)
 	require.NoError(t, err)
 
 	f := fireNotify(t, env, contactID, "evt-1", nil)
@@ -221,7 +222,7 @@ func TestAMemberDeactivatedBeforeTheNoticeIsHandledGetsNothing(t *testing.T) {
 	fireNotify(t, env, contactID, "evt-1", nil)
 	owner := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser}, Membership: &ent.Membership{UserID: fixtures.OwnerJohnID, Role: memberrole.Owner}}
 	// test writes: the Member is deactivated between the Firing and the Notice's delivery
-	_, err := testhelper.Module[*teammembers.UseCase](env).Deactivate(t.Context(), env.DB.Scoped(fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID)
+	_, err := testhelper.Module[*teammembers.UseCase](env).Deactivate(t.Context(), scoped.New(env.DB, fixtures.AcmeID), owner, fixtures.AcmeMemberMembershipID)
 	require.NoError(t, err)
 
 	assert.Empty(t, env.SystemMail.To("mary@acme.test"))
@@ -252,11 +253,11 @@ func TestARunAgainOfTheSameFiringNotifiesOnce(t *testing.T) {
 	m := testhelper.Module[*rules.Module](env)
 
 	// test writes: a redelivered Event and a Firing run again are the operations under test
-	fired, err := m.Evaluate(ctx, env.DB.Scoped(fixtures.AcmeID), rules.Event{ContactID: contactID, Action: "notify_demo", SourceID: "evt-1", RecordedAt: time.Now().Add(time.Minute)})
+	fired, err := m.Evaluate(ctx, scoped.New(env.DB, fixtures.AcmeID), rules.Event{ContactID: contactID, Action: "notify_demo", SourceID: "evt-1", RecordedAt: time.Now().Add(time.Minute)})
 	require.NoError(t, err)
 	assert.Empty(t, fired)
 	// test writes: running the finished Firing again is the operation under test
-	require.NoError(t, rules.NewRunner(m, ruleEnroller(env), ruleOptOuter(env)).Run(ctx, env.DB.Scoped(fixtures.AcmeID), f.ID))
+	require.NoError(t, rules.NewRunner(m, ruleEnroller(env), ruleOptOuter(env)).Run(ctx, scoped.New(env.DB, fixtures.AcmeID), f.ID))
 
 	assert.Equal(t, []string{ownerAddress}, recipients(env))
 	outcomes := notifyOutcomes(t, env, contactID)
@@ -277,7 +278,7 @@ func TestANotifyRunsForAContactWhoRefusedTheWorkspacesMail(t *testing.T) {
 func TestAnErasureLeavesNoNotifyNoticeToSend(t *testing.T) {
 	erase := func(env *testhelper.TestEnv, contactID int64) {
 		// test writes: the Erasure under test
-		require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+		require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), scoped.New(env.DB, fixtures.AcmeID),
 			contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken}))
 	}
 	for name, handled := range map[string]bool{"before the event is handled": false, "after its send job is queued": true} {
@@ -302,7 +303,7 @@ func TestAnErasureLeavesNoNotifyNoticeToSend(t *testing.T) {
 func TestPublishingANotifyWithNoSystemSenderIsRefused(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutSystemSender())
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*rules.Module](env)
 	// test writes: the Rule is saved as a draft; the Publish under test is the refusal
 	r, err := m.Create(ctx, s, rules.CreateInput{Name: "No mail", TriggerEvents: testhelper.RuleMatchers("x"),
@@ -317,7 +318,7 @@ func TestPublishingANotifyWithNoSystemSenderIsRefused(t *testing.T) {
 
 func TestANotifyIsRefusedAtSaveForItsMembersAndText(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*rules.Module](env)
 	save := func(a ruleaction.Action) error {
 		// test writes: the Create under test

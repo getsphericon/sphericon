@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 )
 
@@ -68,7 +68,7 @@ func Percent(r float64) string { return fmt.Sprintf("%.4g%%", r*100) }
 // the WarningWindow ending now (the module's clock), in the order of the domains' ids, a domain's Complaint rate
 // before its Bounce rate. A rate that is not defined warns of nothing (the Complaint rate under its
 // floor of deliveries).
-func (m *Module) Warnings(ctx context.Context, s *ent.Scoped) ([]Warning, error) {
+func (m *Module) Warnings(ctx context.Context, s *scoped.Scoped) ([]Warning, error) {
 	rates, err := m.Rates(ctx, s, Trailing(WarningWindow, m.now()))
 	if err != nil {
 		return nil, err

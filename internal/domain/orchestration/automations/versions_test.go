@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -99,7 +100,7 @@ func TestEditingALiveAutomationWritesADraftAndEnrollsOnTheLiveVersion(t *testing
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	before, err := m.Get(ctx, acme, fixtures.AutomationHoldDemoID)
 	require.NoError(t, err)
 	published := liveSteps(t, before)
@@ -134,7 +135,7 @@ func TestSavingUnchangedStepsStoresNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	before, err := m.Get(ctx, acme, fixtures.AutomationHoldDemoID)
 	require.NoError(t, err)
 	live, _ := versioneddefinition.LiveAndDraft(before)
@@ -154,7 +155,7 @@ func TestPublishMakesTheDraftLiveAndInFlightEnrollmentsKeepTheirVersion(t *testi
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	_, err := enrollNow(t, env, acme, fixtures.AutomationHoldDemoID, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	first := runOf(t, env, fixtures.AutomationHoldDemoID, fixtures.ContactAliceID)
@@ -184,7 +185,7 @@ func TestPublishMakesTheDraftLiveAndInFlightEnrollmentsKeepTheirVersion(t *testi
 // A never-published Automation enrolls nobody: it has no live version.
 func TestANeverPublishedAutomationEnrollsNobody(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, err := enrollNow(t, env, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWinBackID, fixtures.ContactAliceID)
+	_, err := enrollNow(t, env, scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationWinBackID, fixtures.ContactAliceID)
 	require.ErrorIs(t, err, automations.ErrNoVersion)
 }
 
@@ -193,7 +194,7 @@ func TestPublishRefusesADraftWhoseIntegrationIsArchived(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	mailgun := int64(fixtures.IntegrationAcmeMailgunID)
 	_, err := m.Update(ctx, acme, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, acme, fixtures.AutomationHoldDemoID)), Steps: steps(emailVia(&mailgun))})
 	require.NoError(t, err)

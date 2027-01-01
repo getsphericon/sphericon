@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
@@ -18,7 +19,7 @@ import (
 func eventsOf(t *testing.T, env *testhelper.TestEnv, subjectID string) []string {
 	t.Helper()
 	c := starkContact(t, env, subjectID)
-	rows, err := env.DB.Scoped(fixtures.StarkID).Event().Query().Where(event.ContactID(c.ID), event.ActionNEQ("contact.created")).Order(ent.Asc(event.FieldID)).All(t.Context())
+	rows, err := scoped.New(env.DB, fixtures.StarkID).Event().Query().Where(event.ContactID(c.ID), event.ActionNEQ("contact.created")).Order(ent.Asc(event.FieldID)).All(t.Context())
 	require.NoError(t, err)
 	out := make([]string, len(rows))
 	for i, e := range rows {
@@ -30,7 +31,7 @@ func eventsOf(t *testing.T, env *testhelper.TestEnv, subjectID string) []string 
 // eventSourceSubjects are the Subject IDs of the Contacts of source event_source, in order.
 func eventSourceSubjects(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	ids, err := env.DB.Scoped(fixtures.StarkID).Contact().Query().Where(contact.CreatedViaEQ(createdvia.EventSource)).
+	ids, err := scoped.New(env.DB, fixtures.StarkID).Contact().Query().Where(contact.CreatedViaEQ(createdvia.EventSource)).
 		Order(ent.Asc(contact.FieldID)).Select(contact.FieldSubjectID).Strings(t.Context())
 	require.NoError(t, err)
 	return ids

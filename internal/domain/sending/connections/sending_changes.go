@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/standingchange"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -32,7 +33,7 @@ type Stop struct {
 
 // AnnounceStop publishes stop in the bus transaction s that stores it, and counts it once that
 // commits.
-func (m *Module) AnnounceStop(ctx context.Context, s *ent.Scoped, stop Stop) error {
+func (m *Module) AnnounceStop(ctx context.Context, s *scoped.Scoped, stop Stop) error {
 	connection, err := changed(ctx, s, stop.ConnectionID)
 	if err != nil {
 		return err
@@ -51,7 +52,7 @@ func (m *Module) AnnounceStop(ctx context.Context, s *ent.Scoped, stop Stop) err
 // Within runs fn in the transaction of s, or in one of its own: what a refusal or a reading writes
 // and publishes joins the transaction of a caller that has one, such as the hook's, whose rows a
 // second transaction would wait for while the caller waits for it.
-func (m *Module) Within(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped) error) error {
+func (m *Module) Within(ctx context.Context, s *scoped.Scoped, fn func(ts *scoped.Scoped) error) error {
 	if _, inTx := s.Underlying(); inTx {
 		return fn(s)
 	}
@@ -62,7 +63,7 @@ func (m *Module) Within(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scop
 // transaction s, and publishes what it changed of the Connection's sending. The state is locked
 // first and handed to write, so of two writers that find the same change, one sees it; a write that
 // reports it wrote nothing changed nothing.
-func (m *Module) changeStanding(ctx context.Context, s *ent.Scoped, id int64, write func(before *ent.ConnectionProviderState) (bool, error)) error {
+func (m *Module) changeStanding(ctx context.Context, s *scoped.Scoped, id int64, write func(before *ent.ConnectionProviderState) (bool, error)) error {
 	before, err := s.ConnectionProviderState().Query().Where(connectionproviderstate.ConnectionID(id)).ForUpdate().Only(ctx)
 	if err != nil {
 		return err
@@ -81,7 +82,7 @@ func (m *Module) changeStanding(ctx context.Context, s *ent.Scoped, id int64, wr
 // announce publishes the change of a Connection's sending from before to after
 // (standingchange.Between), was being the state it changed from. A save of new credentials is not
 // announced: its Owner knows (ADR 0327).
-func (m *Module) announce(ctx context.Context, s *ent.Scoped, id int64, before, after providerlimit.Standing, was *ent.ConnectionProviderState) error {
+func (m *Module) announce(ctx context.Context, s *scoped.Scoped, id int64, before, after providerlimit.Standing, was *ent.ConnectionProviderState) error {
 	from := changeableOf(before)
 	from.Told = was.StopToldAt != nil
 	change := standingchange.Between(from, changeableOf(after))
@@ -112,7 +113,7 @@ func changeableOf(s providerlimit.Standing) standingchange.Standing {
 }
 
 // changed names the Connection id in the event of its change.
-func changed(ctx context.Context, s *ent.Scoped, id int64) (sendingevents.Connection, error) {
+func changed(ctx context.Context, s *scoped.Scoped, id int64) (sendingevents.Connection, error) {
 	// A send in flight can be refused after its Connection was discarded.
 	row, err := s.Connection().QueryWithDiscarded().Where(entconnection.ID(id)).Only(ctx)
 	if err != nil {

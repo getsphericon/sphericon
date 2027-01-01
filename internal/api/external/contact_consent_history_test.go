@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -97,7 +98,7 @@ func TestAnUpdateThatClearsTheAddressKeepsItsConsentHistory(t *testing.T) {
 	}, externalapi.ContactsUpdateParams{ContactID: entityIDString(fixtures.ContactOptlineReturnedID), IfMatch: testhelper.ETag(1)})
 
 	require.NoError(t, err)
-	view, err := testhelper.Module[*consentview.UseCase](env).Read(t.Context(), env.DB.Scoped(fixtures.OptlineID), fixtures.ContactOptlineReturnedID)
+	view, err := testhelper.Module[*consentview.UseCase](env).Read(t.Context(), scoped.New(env.DB, fixtures.OptlineID), fixtures.ContactOptlineReturnedID)
 	require.NoError(t, err)
 	read := (&resources.ConverterImpl{}).ContactConsentToResource(view)
 	email := channelOf(t, &read, externalapi.ChannelStateChannelEmail)

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -20,7 +21,7 @@ import (
 func TestAWithdrawnMessageIsNotStamped(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := outboundmessages.NewMessages()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	const id = fixtures.OutboundMessageTrackingWithdrawnID
 
 	for _, action := range []string{systemevent.EmailOpened, systemevent.MessageClicked} {
@@ -37,7 +38,7 @@ func TestAWithdrawnMessageIsNotStamped(t *testing.T) {
 // tracked, a withdrawn one is not.
 func TestTrackedAndNotTrackedSplitMessagesAsIsTrackedDoes(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	pair := []int64{fixtures.OutboundMessageTrackingSampleID, fixtures.OutboundMessageTrackingWithdrawnID}
 
 	tracked, err := s.OutboundMessage().Query().Where(outboundmessage.IDIn(pair...), outboundmessages.TrackedMessages()).IDs(t.Context())
@@ -60,7 +61,7 @@ func TestTrackedAndNotTrackedSplitMessagesAsIsTrackedDoes(t *testing.T) {
 func TestAnUnsubscribeStampsTheMessageAtItsEarliestObservation(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := outboundmessages.NewMessages()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	const id = fixtures.OutboundMessageTrackingWithdrawnID
 	first := time.Now().Add(-time.Hour).Truncate(time.Microsecond)
 

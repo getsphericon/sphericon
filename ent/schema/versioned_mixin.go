@@ -18,7 +18,7 @@ import (
 // own publication_state (VersionMixin), not a pointer of the owner: the version carries its owner,
 // so it cannot name another owner's version, and the database keeps one live and one draft per
 // owner. Only internal/domain/orchestration/versioneddefinition moves either state, through the
-// operations ent/template/scoped_versioned.tmpl generates for every entity of the Versioned kind
+// operations ent/template/scoped/versioned.tmpl generates for every entity of the Versioned kind
 // (the scoped client's <Owner>VersionedStore).
 type VersionedMixin struct {
 	mixin.Schema

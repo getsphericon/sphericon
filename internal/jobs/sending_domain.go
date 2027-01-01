@@ -6,6 +6,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/trackingdomains"
@@ -37,12 +38,12 @@ func (VerifySendingDomainArgs) InsertOpts() river.InsertOpts {
 type VerifySendingDomainWorker struct {
 	river.WorkerDefaults[VerifySendingDomainArgs]
 
-	ent     *ent.Unscoped
+	ent     *scoped.Unscoped
 	domains *sendingdomains.Module
 }
 
 // NewVerifySendingDomainWorker builds the worker that verifies one Sending domain.
-func NewVerifySendingDomainWorker(unscoped *ent.Unscoped, domains *sendingdomains.Module) *VerifySendingDomainWorker {
+func NewVerifySendingDomainWorker(unscoped *scoped.Unscoped, domains *sendingdomains.Module) *VerifySendingDomainWorker {
 	return &VerifySendingDomainWorker{ent: unscoped, domains: domains}
 }
 
@@ -81,12 +82,12 @@ func (ReadSendingDomainEnvelopeArgs) InsertOpts() river.InsertOpts {
 type ReadSendingDomainEnvelopeWorker struct {
 	river.WorkerDefaults[ReadSendingDomainEnvelopeArgs]
 
-	ent     *ent.Unscoped
+	ent     *scoped.Unscoped
 	domains *sendingdomains.Module
 }
 
 // NewReadSendingDomainEnvelopeWorker builds the worker that reads one envelope of a Sending domain.
-func NewReadSendingDomainEnvelopeWorker(unscoped *ent.Unscoped, domains *sendingdomains.Module) *ReadSendingDomainEnvelopeWorker {
+func NewReadSendingDomainEnvelopeWorker(unscoped *scoped.Unscoped, domains *sendingdomains.Module) *ReadSendingDomainEnvelopeWorker {
 	return &ReadSendingDomainEnvelopeWorker{ent: unscoped, domains: domains}
 }
 
@@ -134,12 +135,12 @@ func (VerifyTrackingDomainArgs) InsertOpts() river.InsertOpts {
 type VerifyTrackingDomainWorker struct {
 	river.WorkerDefaults[VerifyTrackingDomainArgs]
 
-	ent *ent.Unscoped
+	ent *scoped.Unscoped
 	mod *trackingdomains.Module
 }
 
 // NewVerifyTrackingDomainWorker builds the worker that checks one Tracking domain.
-func NewVerifyTrackingDomainWorker(unscoped *ent.Unscoped, mod *trackingdomains.Module) *VerifyTrackingDomainWorker {
+func NewVerifyTrackingDomainWorker(unscoped *scoped.Unscoped, mod *trackingdomains.Module) *VerifyTrackingDomainWorker {
 	return &VerifyTrackingDomainWorker{ent: unscoped, mod: mod}
 }
 
@@ -185,12 +186,12 @@ func (VerifyJoinDomainArgs) InsertOpts() river.InsertOpts {
 type VerifyJoinDomainWorker struct {
 	river.WorkerDefaults[VerifyJoinDomainArgs]
 
-	ent *ent.Unscoped
+	ent *scoped.Unscoped
 	mod *joindomains.Module
 }
 
 // NewVerifyJoinDomainWorker builds the worker that verifies one Join domain.
-func NewVerifyJoinDomainWorker(unscoped *ent.Unscoped, mod *joindomains.Module) *VerifyJoinDomainWorker {
+func NewVerifyJoinDomainWorker(unscoped *scoped.Unscoped, mod *joindomains.Module) *VerifyJoinDomainWorker {
 	return &VerifyJoinDomainWorker{ent: unscoped, mod: mod}
 }
 

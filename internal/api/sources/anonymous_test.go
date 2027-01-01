@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
@@ -34,7 +35,7 @@ func whoseEvents(t *testing.T, env *testhelper.TestEnv, ref events.VisitorRef, a
 // whoseEventsIn is whoseEvents in a Workspace whose Contact of user-1 is full.
 func whoseEventsIn(t *testing.T, env *testhelper.TestEnv, workspaceID, full int64, ref events.VisitorRef, actions ...string) []string {
 	t.Helper()
-	rows, err := env.DB.Scoped(workspaceID).Event().Query().
+	rows, err := scoped.New(env.DB, workspaceID).Event().Query().
 		Where(ref.EventMatch(), event.ActionIn(actions...)).Order(ent.Asc(event.FieldID)).All(t.Context())
 	require.NoError(t, err)
 	out := make([]string, len(rows))
@@ -62,7 +63,7 @@ func TestAnonymousCallsAreRecordedOnTheEventSourcesVisitor(t *testing.T) {
 	segmentBatch(t, env, "track_anonymous", "track_anonymous_later", "page_anonymous")
 
 	got := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed", "Plan Compared", "page.view")
-	seen, err := env.DB.Scoped(fixtures.StarkID).Visitor().Query().Where(visitor.VisitorID(anonymousID)).Only(t.Context())
+	seen, err := scoped.New(env.DB, fixtures.StarkID).Visitor().Query().Where(visitor.VisitorID(anonymousID)).Only(t.Context())
 	require.NoError(t, err)
 	outcomes := attemptOutcomes(t, env, "segment")
 	assert.Equal(t, []string{"Pricing Viewed none", "Plan Compared none", "page.view none"}, got)
@@ -108,7 +109,7 @@ func boundDeviceEvents(t *testing.T, env *testhelper.TestEnv) []string {
 
 func TestATrackerVisitorAndAnEventSourceVisitorOfTheSameIdStayApart(t *testing.T) {
 	env := setup(t)
-	scoped := env.DB.Scoped(fixtures.SqTrackerApartID)
+	scope := scoped.New(env.DB, fixtures.SqTrackerApartID)
 	whose := func(ref events.VisitorRef, actions ...string) []string {
 		return whoseEventsIn(t, env, fixtures.SqTrackerApartID, fixtures.ContactSqTrackerApartPersonID, ref, actions...)
 	}
@@ -118,9 +119,9 @@ func TestATrackerVisitorAndAnEventSourceVisitorOfTheSameIdStayApart(t *testing.T
 
 	deliverOK(t, env, delivery{path: segmentPath, key: sqTrackerApartKey, body: body})
 
-	tracker, err := scoped.Visitor().Query().Where(visitors.Ref{VisitorID: anonymousID}.Match()...).Only(t.Context())
+	tracker, err := scope.Visitor().Query().Where(visitors.Ref{VisitorID: anonymousID}.Match()...).Only(t.Context())
 	require.NoError(t, err)
-	fromSource, err := scoped.Visitor().Query().Where(visitor.VisitorID(anonymousID), visitor.EventSourceIDNotNil()).Only(t.Context())
+	fromSource, err := scope.Visitor().Query().Where(visitor.VisitorID(anonymousID), visitor.EventSourceIDNotNil()).Only(t.Context())
 	require.NoError(t, err)
 	trackerEvents := whose(events.VisitorRef{VisitorID: anonymousID}, "Tracker Viewed")
 	sourceEvents := whose(sourceVisitor, "Pricing Viewed")
@@ -153,7 +154,7 @@ func TestAClaimIdentifyNeverTakesAVisitorBoundToAnotherContact(t *testing.T) {
 
 	segmentBatch(t, env, "identify_anonymous", "track_anonymous", "identify_anonymous_other_user")
 
-	row, err := env.DB.Scoped(fixtures.StarkID).Visitor().Query().Where(visitor.VisitorID(anonymousID)).Only(t.Context())
+	row, err := scoped.New(env.DB, fixtures.StarkID).Visitor().Query().Where(visitor.VisitorID(anonymousID)).Only(t.Context())
 	require.NoError(t, err)
 	got := whoseEvents(t, env, segmentVisitor(), "Pricing Viewed")
 	ada := starkContact(t, env, "user-ada")
@@ -164,15 +165,15 @@ func TestAClaimIdentifyNeverTakesAVisitorBoundToAnotherContact(t *testing.T) {
 
 func TestATrackerIdentifyOfTheSameIdStitchesNoAttemptOfAnEventSource(t *testing.T) {
 	env := setup(t)
-	scoped := env.DB.Scoped(fixtures.StarkID)
+	scope := scoped.New(env.DB, fixtures.StarkID)
 	deliverSegmentOK(t, env, "track_anonymous")
 
 	// test writes: the tracker's bind of the id to a Contact is the operation whose effect on the source's attempt is asserted
-	_, err := testhelper.Module[*visitors.Module](env).BindIn(t.Context(), scoped, visitors.BindInput{
+	_, err := testhelper.Module[*visitors.Module](env).BindIn(t.Context(), scope, visitors.BindInput{
 		Visitor: visitors.Ref{VisitorID: anonymousID}, ContactID: fixtures.ContactStarkFullID})
 	require.NoError(t, err)
 
-	rows, err := scoped.TrackingAttempt().Query().Where(trackingattempt.VisitorID(anonymousID)).All(t.Context())
+	rows, err := scope.TrackingAttempt().Query().Where(trackingattempt.VisitorID(anonymousID)).All(t.Context())
 	require.NoError(t, err)
 	require.NotEmpty(t, rows)
 	for _, row := range rows {
@@ -183,18 +184,18 @@ func TestATrackerIdentifyOfTheSameIdStitchesNoAttemptOfAnEventSource(t *testing.
 
 func TestAnIdentifyThroughAnEventSourceStitchesItsAttemptsAndNoTrackerAttempt(t *testing.T) {
 	env := setup(t)
-	scoped := env.DB.Scoped(fixtures.StarkID)
+	scope := scoped.New(env.DB, fixtures.StarkID)
 	// The tracker's own attempt of the same raw id.
 	attempts, err := (&trackingattempts.Request{ID: "tracker-1", Source: "browser", Received: time.Now(), Call: trackingcall.Event}).
-		Begin(t.Context(), scoped, []map[string]any{{"visitorId": anonymousID, "action": "Tracker Viewed"}}, trackingattempts.Result{Outcome: "accepted"})
+		Begin(t.Context(), scope, []map[string]any{{"visitorId": anonymousID, "action": "Tracker Viewed"}}, trackingattempts.Result{Outcome: "accepted"})
 	require.NoError(t, err)
 
 	segmentBatch(t, env, "track_anonymous", "identify_anonymous")
 
-	tracker, err := scoped.TrackingAttempt().Get(t.Context(), attempts[0].ID)
+	tracker, err := scope.TrackingAttempt().Get(t.Context(), attempts[0].ID)
 	require.NoError(t, err)
 	assert.Nil(t, tracker.ContactID, "the tracker's attempt is not the Event source's Visitor's")
-	fromSource, err := scoped.TrackingAttempt().Query().Where(trackingattempt.VisitorID(anonymousID), trackingattempt.EventSourceIDNotNil(), trackingattempt.Action("Pricing Viewed")).All(t.Context())
+	fromSource, err := scope.TrackingAttempt().Query().Where(trackingattempt.VisitorID(anonymousID), trackingattempt.EventSourceIDNotNil(), trackingattempt.Action("Pricing Viewed")).All(t.Context())
 	require.NoError(t, err)
 	require.NotEmpty(t, fromSource)
 	for _, row := range fromSource {
@@ -206,11 +207,11 @@ func TestAnIdentifyThroughAnEventSourceStitchesItsAttemptsAndNoTrackerAttempt(t 
 func TestIssuingAKeyAgainKeepsTheVisitorsBindings(t *testing.T) {
 	env := setup(t)
 	sources := testhelper.Module[*eventsources.Module](env)
-	scoped := env.DB.Scoped(fixtures.SqTrackerApartID)
+	scope := scoped.New(env.DB, fixtures.SqTrackerApartID)
 	// test writes: revoking the key and issuing it again are the operations whose kept bindings the test asserts
-	require.NoError(t, sources.RevokeKey(t.Context(), scoped, fixtures.EventSourceSqTrackerApartSegmentDefaultID))
+	require.NoError(t, sources.RevokeKey(t.Context(), scope, fixtures.EventSourceSqTrackerApartSegmentDefaultID))
 	// test writes: the reissue is the operation whose kept bindings the test asserts
-	issued, err := sources.ReissueKey(t.Context(), scoped, fixtures.EventSourceSqTrackerApartSegmentDefaultID)
+	issued, err := sources.ReissueKey(t.Context(), scope, fixtures.EventSourceSqTrackerApartSegmentDefaultID)
 	require.NoError(t, err)
 
 	deliverOK(t, env, delivery{path: segmentPath, key: issued.Key, body: boundDeviceTrack(t)})

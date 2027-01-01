@@ -7,8 +7,8 @@ package ordersunchecked
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // Module holds the Erasure's step over Orders. It holds nothing: every call takes the scope of its
@@ -22,7 +22,7 @@ func New() *Module { return &Module{} }
 // bound to. The Contact's foreign key would do as much when the row goes, but writes no stamp, so a
 // Warehouse feed's copy would keep the erased person's id (ADR 0417). contactID is 0 for a subject
 // without a Contact, which detaches nothing.
-func (m *Module) DetachContact(ctx context.Context, s *ent.Scoped, contactID int64) error {
+func (m *Module) DetachContact(ctx context.Context, s *scoped.Scoped, contactID int64) error {
 	if contactID == 0 {
 		return nil
 	}

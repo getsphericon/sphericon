@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -100,7 +101,7 @@ func TestSMSConnectionClaimsSenderAndAppliesSTOP(t *testing.T) {
 
 func canSendMarketingSMS(t *testing.T, env *testhelper.TestEnv, number string) bool {
 	t.Helper()
-	state, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.LacunaID), eligibility.CheckInput{
+	state, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.LacunaID), eligibility.CheckInput{
 		Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
 	})
 	require.NoError(t, err)

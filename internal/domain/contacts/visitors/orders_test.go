@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
@@ -25,7 +25,7 @@ import (
 // bind binds a Visitor of GuestOrders to Bob, as an Identify that names him does.
 func bind(t *testing.T, env *testhelper.TestEnv, visitor visitors.Ref, claimed bool) {
 	t.Helper()
-	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.GuestOrdersID), func(ts *ent.Scoped) error {
+	err := env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.GuestOrdersID), func(ts *scoped.Scoped) error {
 		// test writes: the bind is the operation under test: each caller asserts whose the Orders are after it
 		_, err := testhelper.Module[*visitors.Module](env).BindIn(t.Context(), ts, visitors.BindInput{
 			Visitor: visitor, ContactID: fixtures.ContactGuestOrdersBobID, Claimed: claimed,
@@ -103,12 +103,12 @@ func TestABindOfATrackerVisitorGivesNoOrder(t *testing.T) {
 // Order, so an Identify of it is given nothing.
 func TestAnotherForwardedVisitorRepeatingTheGuestsOrderIsNotGivenIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	scope := env.DB.Scoped(fixtures.GuestOrdersID)
+	scope := scoped.New(env.DB, fixtures.GuestOrdersID)
 	input, err := scope.EventSourceInput().Get(t.Context(), fixtures.EventSourceInputGuestOrdersSegmentID)
 	require.NoError(t, err)
 	// test writes: the repeat of the guest's order from another Visitor is the one asserted to give nothing
 	err = testhelper.Module[*eventrecording.Module](env).RecordAnonymous(t.Context(), scope,
-		eventrecording.SourceDelivery{Input: input, Platform: "segment", Admit: func(context.Context, *ent.Scoped) error { return nil }},
+		eventrecording.SourceDelivery{Input: input, Platform: "segment", Admit: func(context.Context, *scoped.Scoped) error { return nil }},
 		eventrecording.AnonymousInput{
 			VisitorID: "vis-repeater", Action: orders.ActionCompleted, ClientEventID: "repeat-1",
 			Properties: map[string]any{"order_id": "guest-order-1", "total": 25.0, "currency": "USD"},

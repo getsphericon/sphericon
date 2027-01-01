@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -40,7 +41,7 @@ func TestRevenueIsReadForThePeriodJustBeforeTheWindowToo(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newReport(env, func() time.Time { return time.Date(2026, 3, 14, 12, 0, 0, 0, time.UTC) })
 
-	report, err := m.Revenue(t.Context(), env.DB.Scoped(fixtures.GothamID), reportday.Last(7))
+	report, err := m.Revenue(t.Context(), scoped.New(env.DB, fixtures.GothamID), reportday.Last(7))
 	require.NoError(t, err)
 
 	assert.Equal(t, orders.RevenuePeriod{

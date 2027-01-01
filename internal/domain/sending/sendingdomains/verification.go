@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
@@ -20,7 +21,7 @@ import (
 // domain as the check left it: `verified`, `lastCheckedAt`, `dmarcCheckedAt`, `dmarcFoundAt` and
 // the envelopes are the outcome. It confirms the domain is in the Workspace and kept first: an unknown or a
 // deleted domain is ErrNotFound.
-func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+func (m *Module) Verify(ctx context.Context, s *scoped.Scoped, id int64) (View, error) {
 	if _, err := m.editable(ctx, s, id); err != nil {
 		return View{}, err
 	}
@@ -34,7 +35,7 @@ func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (View, err
 // (RecheckRecords), then the envelope of each email Integration (ReadEnvelope), so a domain just
 // verified shows its envelopes before any send. The envelopes never fail the check: one the Provider
 // was not asked for now stays as last read.
-func (m *Module) Recheck(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) Recheck(ctx context.Context, s *scoped.Scoped, id int64) error {
 	integrationIDs, err := m.RecheckRecords(ctx, s, id)
 	if err != nil {
 		return err
@@ -55,7 +56,7 @@ func (m *Module) Recheck(ctx context.Context, s *ent.Scoped, id int64) error {
 // change its DKIM result (ADR 0012).
 // A deleted domain is not kept working (ADR 0099): a check queued before the deletion does nothing.
 // An unknown id is ErrNotFound.
-func (m *Module) RecheckRecords(ctx context.Context, s *ent.Scoped, id int64) ([]int64, error) {
+func (m *Module) RecheckRecords(ctx context.Context, s *scoped.Scoped, id int64) ([]int64, error) {
 	dom, err := m.row(ctx, s, id)
 	if err != nil {
 		return nil, err
@@ -75,19 +76,19 @@ func (m *Module) RecheckRecords(ctx context.Context, s *ent.Scoped, id int64) ([
 // lookup is neither changed nor reported. A lookup the resolver failed is returned and only stamps
 // the check time, which moves the domain to the back of RecheckSchedule.Due's order: domains whose
 // DNS does not answer cannot hold back the re-check of the others.
-func (m *Module) checkDKIM(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain) error {
+func (m *Module) checkDKIM(ctx context.Context, s *scoped.Scoped, dom *ent.SendingDomain) error {
 	verified, err := m.dns.VerifyDKIM(ctx, dom)
 	if err != nil {
 		return errors.Join(err, stampCheck(ctx, events.Unaudited(s), dom, m.now()))
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return m.recordDKIM(ctx, ts, dom, verified, m.now())
 	})
 }
 
 // checkDMARC looks the domain's DMARC record up and stores the answer (recordDMARC). A failed
 // lookup or write is logged and changes nothing: the domain stays as the last answer left it.
-func (m *Module) checkDMARC(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain) {
+func (m *Module) checkDMARC(ctx context.Context, s *scoped.Scoped, dom *ent.SendingDomain) {
 	found, err := m.dns.LookupDMARC(ctx, dom.Domain)
 	if err != nil {
 		slog.WarnContext(ctx, "sending domain DMARC lookup failed",
@@ -108,14 +109,14 @@ func (m *Module) checkDMARC(ctx context.Context, s *ent.Scoped, dom *ent.Sending
 // A loss publishes sendingevents.SendingDomainVerificationLost in the transaction of s, so the Owners
 // are told once per loss (ADR 0046, ADR 0105), and is no error of the application's to log. A check's outcome is not an edit by whoever asked
 // for it: the write is left out of the Audit log (events.Unaudited), as is recordDMARC's.
-func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain, verified bool, now time.Time) error {
+func (m *Module) recordDKIM(ctx context.Context, s *scoped.Scoped, dom *ent.SendingDomain, verified bool, now time.Time) error {
 	actor := s.Actor()
 	s = events.Unaudited(s)
 	trigger := DKIMMissing
 	if verified {
 		trigger = DKIMFound
 	}
-	moved, err := moveDKIM(ctx, s, dom, trigger, now, func(u *ent.SendingDomainScopedUpdate) { u.SetLastCheckedAt(now) })
+	moved, err := moveDKIM(ctx, s, dom, trigger, now, func(u *scoped.SendingDomainScopedUpdate) { u.SetLastCheckedAt(now) })
 	if errors.Is(err, lifecycle.ErrInvalidTransition) {
 		// Lost the swap: another check moved the domain, its selector or key moved, or it is
 		// deleted or gone. The stored state is the answer.
@@ -146,7 +147,7 @@ func (m *Module) recordDKIM(ctx context.Context, s *ent.Scoped, dom *ent.Sending
 }
 
 // stampCheck moves only the check time of dom, while it is still the domain the check judged.
-func stampCheck(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain, now time.Time) error {
+func stampCheck(ctx context.Context, s *scoped.Scoped, dom *ent.SendingDomain, now time.Time) error {
 	_, err := s.SendingDomain().Update().Where(asJudged(dom)...).SetLastCheckedAt(now).Save(ctx)
 	return err
 }
@@ -157,7 +158,7 @@ func stampCheck(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain, now 
 // of dmarc_found_at is a compare-and-swap on the state it leaves; the write is an update of its
 // own, so it never touches the DKIM moments, and a check that loses the swap, or a domain deleted
 // meanwhile, leaves the answer the stored row has and is no error.
-func recordDMARC(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain, found bool, now time.Time) error {
+func recordDMARC(ctx context.Context, s *scoped.Scoped, dom *ent.SendingDomain, found bool, now time.Time) error {
 	upd := events.Unaudited(s).SendingDomain().UpdateOneID(dom.ID).
 		Where(sendingdomain.DiscardedAtIsNil()).
 		SetDmarcCheckedAt(now)
@@ -172,10 +173,10 @@ func recordDMARC(ctx context.Context, s *ent.Scoped, dom *ent.SendingDomain, fou
 
 // RecheckSchedule finds Sending domains to recheck across Workspaces.
 type RecheckSchedule struct {
-	client *ent.Unscoped
+	client *scoped.Unscoped
 }
 
-func NewRecheckSchedule(client *ent.Unscoped) *RecheckSchedule {
+func NewRecheckSchedule(client *scoped.Unscoped) *RecheckSchedule {
 	return &RecheckSchedule{client: client}
 }
 

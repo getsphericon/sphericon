@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -44,7 +45,7 @@ type PastClick struct {
 // transaction, as LastClick reads one, and the clicks again once they are held: a refusal of
 // tracking, which deletes the clicks in the transaction that takes the messages, has either
 // committed, and its clicks are not read, or waits and then removes what the caller credits.
-func (m *Messages) ClickHistory(ctx context.Context, s *ent.Scoped, in ClickHistoryInput) (*ClickHistory, error) {
+func (m *Messages) ClickHistory(ctx context.Context, s *scoped.Scoped, in ClickHistoryInput) (*ClickHistory, error) {
 	read := func() ([]*ent.Event, error) {
 		return s.Event().Query().
 			Where(event.ContactIDIn(in.ContactIDs...), CreditableClicks(), event.OccurredAtGTE(in.Since), event.OccurredAtLTE(in.Until)).

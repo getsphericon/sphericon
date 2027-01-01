@@ -21,6 +21,7 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/attentionobservation"
@@ -254,7 +255,7 @@ func New(readers AttentionReaders, observation *attentionobservation.Module, bus
 
 // Items is what needs attention in the Workspace behind s, most urgent first and, within a
 // severity, the oldest first.
-func (m *UseCase) Items(ctx context.Context, s *ent.Scoped) ([]Item, error) {
+func (m *UseCase) Items(ctx context.Context, s *scoped.Scoped) ([]Item, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
@@ -272,7 +273,7 @@ type at struct {
 
 // reader reads the items of its kinds, and of no other.
 type reader struct {
-	read  func(context.Context, *ent.Scoped, at) ([]Item, error)
+	read  func(context.Context, *scoped.Scoped, at) ([]Item, error)
 	kinds []Kind
 }
 
@@ -328,7 +329,7 @@ const (
 // a request; the observer reads inside a transaction, whose one connection cannot serve readers
 // together, and passes oneAtATime. The items keep the readers' order either way, which the stable
 // sort below relies on.
-func (m *UseCase) items(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, readers []reader, limit int) ([]Item, error) {
+func (m *UseCase) items(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace, readers []reader, limit int) ([]Item, error) {
 	report := at{ws: ws, now: m.now()}
 	found := make([][]Item, len(readers))
 	g, gctx := errgroup.WithContext(ctx)
@@ -379,7 +380,7 @@ func compareSince(a, b *time.Time) int {
 }
 
 // domainsLost reads the Sending domains that lost their verification.
-func (m *UseCase) domainsLost(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) domainsLost(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	domains, err := m.domains.VerificationLost(ctx, s)
 	if err != nil {
 		return nil, err
@@ -393,7 +394,7 @@ func (m *UseCase) domainsLost(ctx context.Context, s *ent.Scoped, _ at) ([]Item,
 }
 
 // brokenEnvelopes reads the custom envelopes with a reported failure or missing record.
-func (m *UseCase) brokenEnvelopes(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) brokenEnvelopes(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	envelopes, err := m.domains.BrokenEnvelopes(ctx, s)
 	if err != nil {
 		return nil, err
@@ -409,7 +410,7 @@ func (m *UseCase) brokenEnvelopes(ctx context.Context, s *ent.Scoped, _ at) ([]I
 // connectionStandings reads the standing of every Connection a live Integration sends through, as
 // the provider last reported it: one item per Connection however many Integrations go through it,
 // none per Integration (ADR 0327).
-func (m *UseCase) connectionStandings(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) connectionStandings(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	rows, err := m.connections.Standings(ctx, s)
 	if err != nil {
 		return nil, err
@@ -443,7 +444,7 @@ func (m *UseCase) connectionStandings(ctx context.Context, s *ent.Scoped, _ at) 
 
 // integrationsRefused reads the live Integrations the provider refused on their own (ADR 0403): one
 // item each, apart from the item of a refusal of their Connection.
-func (m *UseCase) integrationsRefused(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) integrationsRefused(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	integs, err := m.integrations.Refused(ctx, s)
 	if err != nil {
 		return nil, err
@@ -457,7 +458,7 @@ func (m *UseCase) integrationsRefused(ctx context.Context, s *ent.Scoped, _ at) 
 
 // notOffered reads the streams and topics the adapter of their Connection no longer offers, each one
 // item: the Connection's other uses go on (ADR 0349). Nothing stores since when.
-func (m *UseCase) notOffered(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) notOffered(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	stopped, err := m.connections.NotOffered(ctx, s)
 	if err != nil {
 		return nil, err
@@ -478,7 +479,7 @@ func (m *UseCase) notOffered(ctx context.Context, s *ent.Scoped, _ at) ([]Item, 
 
 // providerLimitSpent reads the Connections that sent their Provider limit over the last 24 hours: one
 // item per Connection however many Integrations go through it (ADR 0327).
-func (m *UseCase) providerLimitSpent(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) providerLimitSpent(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	spent, err := m.integrations.OverProviderLimit(ctx, s)
 	if err != nil {
 		return nil, err
@@ -490,7 +491,7 @@ func (m *UseCase) providerLimitSpent(ctx context.Context, s *ent.Scoped, _ at) (
 
 // integrationsWithoutInboundAdapter reads the enabled email Integrations with no Inbound adapter: their mail goes
 // out, but no bounce or complaint of it comes back (ADR 0232). Nothing stores since when.
-func (m *UseCase) integrationsWithoutInboundAdapter(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) integrationsWithoutInboundAdapter(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	integs, err := m.integrations.WithoutInboundAdapter(ctx, s)
 	if err != nil {
 		return nil, err
@@ -500,7 +501,7 @@ func (m *UseCase) integrationsWithoutInboundAdapter(ctx context.Context, s *ent.
 
 // integrationsWithSilentIngestHooks reads the enabled email Integrations whose configured source
 // reports deliveries and has stopped sending notices.
-func (m *UseCase) integrationsWithSilentIngestHooks(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) integrationsWithSilentIngestHooks(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	integs, err := m.integrations.SilentIngestHooks(ctx, s)
 	if err != nil {
 		return nil, err
@@ -510,7 +511,7 @@ func (m *UseCase) integrationsWithSilentIngestHooks(ctx context.Context, s *ent.
 
 // integrationsWithNumberlessMessages reads the WhatsApp Integrations whose webhooks lose the number
 // of a known person (ADR 0155).
-func (m *UseCase) integrationsWithNumberlessMessages(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) integrationsWithNumberlessMessages(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	integs, err := m.integrations.NumberlessMessages(ctx, s)
 	if err != nil {
 		return nil, err
@@ -529,7 +530,7 @@ func integrationItems(integs []*ent.Integration, kind Kind) []Item {
 
 // heldBroadcasts reads the Broadcasts held by a check of their own source. A Workspace-level hold
 // (a suspension, a Staff hold, a pending deletion) is left out: the layout shows it on every page.
-func (m *UseCase) heldBroadcasts(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) heldBroadcasts(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	held, err := m.broadcasts.Held(ctx, s)
 	if err != nil {
 		return nil, err
@@ -574,7 +575,7 @@ func waitsForReview(b *ent.Broadcast) bool {
 
 // automationsCannotSend reads the active Automations a send step of which would be held now for a
 // reason of its own source. Nothing stores when a route began to hold, so the item has no since.
-func (m *UseCase) automationsCannotSend(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+func (m *UseCase) automationsCannotSend(ctx context.Context, s *scoped.Scoped, report at) ([]Item, error) {
 	unsendable, err := m.automations.CannotSend(ctx, s, report.ws)
 	if err != nil {
 		return nil, err
@@ -592,7 +593,7 @@ func (m *UseCase) automationsCannotSend(ctx context.Context, s *ent.Scoped, repo
 // Workspace that is exempt from the detector, suspended or deleted has none: the layout shows a
 // suspension, and the owners of the others are not warned. Nothing dates it: the window does not
 // say when it began.
-func (m *UseCase) deliverability(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+func (m *UseCase) deliverability(ctx context.Context, s *scoped.Scoped, report at) ([]Item, error) {
 	if !workspaces.IsAbuseWatched(report.ws) {
 		return nil, nil
 	}
@@ -607,7 +608,7 @@ func (m *UseCase) deliverability(ctx context.Context, s *ent.Scoped, report at) 
 
 // sendCap reads whether the Send cap that applies to the Workspace, as the send path enforces it, is
 // spent over the last 24 hours. Nothing applies where no Send cap does.
-func (m *UseCase) sendCap(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+func (m *UseCase) sendCap(ctx context.Context, s *scoped.Scoped, report at) ([]Item, error) {
 	st, err := m.out.SendCapStatus(ctx, s, report.ws)
 	if err != nil || st == nil || !st.Spent() {
 		return nil, err
@@ -617,7 +618,7 @@ func (m *UseCase) sendCap(ctx context.Context, s *ent.Scoped, report at) ([]Item
 
 // overLimits reads the scheduled Broadcasts a maximum per 24 hours will not let out in full, each one
 // item of the limit that ends it later: the Send cap, or the Provider limit of its Connection.
-func (m *UseCase) overLimits(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+func (m *UseCase) overLimits(ctx context.Context, s *scoped.Scoped, report at) ([]Item, error) {
 	over, err := m.broadcasts.ScheduledOverLimits(ctx, s, m.out.SendCapOf(report.ws))
 	if err != nil {
 		return nil, err
@@ -637,7 +638,7 @@ func (m *UseCase) overLimits(ctx context.Context, s *ent.Scoped, report at) ([]I
 
 // postalAddressMissing reads whether the Workspace's marketing email lacks the postal address it
 // needs (ADR 0156). Nothing stores when the address went missing, so the item has no since.
-func (m *UseCase) postalAddressMissing(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+func (m *UseCase) postalAddressMissing(ctx context.Context, s *scoped.Scoped, report at) ([]Item, error) {
 	missing, err := m.out.PostalAddressMissing(ctx, s, report.ws)
 	if err != nil || !missing {
 		return nil, err
@@ -648,7 +649,7 @@ func (m *UseCase) postalAddressMissing(ctx context.Context, s *ent.Scoped, repor
 // consentStatementMissing reads whether the Workspace's marketing email lacks the Consent statement
 // it needs (ADR 0268), by the rule the refusal uses. Nothing stores when it became required, so the
 // item has no since.
-func (m *UseCase) consentStatementMissing(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+func (m *UseCase) consentStatementMissing(ctx context.Context, s *scoped.Scoped, report at) ([]Item, error) {
 	missing, err := m.out.ConsentStatementMissing(ctx, s, report.ws)
 	if err != nil || !missing {
 		return nil, err
@@ -659,7 +660,7 @@ func (m *UseCase) consentStatementMissing(ctx context.Context, s *ent.Scoped, re
 // verifiedAddressRuleHeldBack reads whether an upgrade left the Workspace's verified address rule off and
 // nobody has decided on it since (ADR 0428). A Workspace that turned the rule off itself has no such mark.
 // With the rule on nothing is left to decide: the release before turns it on without clearing the mark.
-func (m *UseCase) verifiedAddressRuleHeldBack(_ context.Context, _ *ent.Scoped, report at) ([]Item, error) {
+func (m *UseCase) verifiedAddressRuleHeldBack(_ context.Context, _ *scoped.Scoped, report at) ([]Item, error) {
 	if report.ws.RequireVerifiedAddress || report.ws.VerifiedAddressRuleHeldBackAt == nil {
 		return nil, nil
 	}
@@ -668,7 +669,7 @@ func (m *UseCase) verifiedAddressRuleHeldBack(_ context.Context, _ *ent.Scoped, 
 
 // failedRuns reads, per kept Automation, the runs that failed recently, counted and dated by the
 // first of them.
-func (m *UseCase) failedRuns(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+func (m *UseCase) failedRuns(ctx context.Context, s *scoped.Scoped, report at) ([]Item, error) {
 	failed, err := m.automations.FailedRunsSince(ctx, s, report.now.Add(-recent))
 	if err != nil {
 		return nil, err
@@ -682,7 +683,7 @@ func (m *UseCase) failedRuns(ctx context.Context, s *ent.Scoped, report at) ([]I
 }
 
 // failedBroadcasts reads the Broadcasts that failed recently, each since it failed.
-func (m *UseCase) failedBroadcasts(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+func (m *UseCase) failedBroadcasts(ctx context.Context, s *scoped.Scoped, report at) ([]Item, error) {
 	failed, err := m.broadcasts.FailedSince(ctx, s, report.now.Add(-recent))
 	if err != nil {
 		return nil, err
@@ -696,7 +697,7 @@ func (m *UseCase) failedBroadcasts(ctx context.Context, s *ent.Scoped, report at
 }
 
 // domainsNotBulkReady reads the verified Sending domains with no DMARC record.
-func (m *UseCase) domainsNotBulkReady(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) domainsNotBulkReady(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	domains, err := m.domains.NotBulkReady(ctx, s)
 	if err != nil {
 		return nil, err
@@ -710,7 +711,7 @@ func (m *UseCase) domainsNotBulkReady(ctx context.Context, s *ent.Scoped, _ at) 
 }
 
 // disabledWebhooks reads the Webhook endpoints that are turned off, each since it was.
-func (m *UseCase) disabledWebhooks(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) disabledWebhooks(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	hooks, err := m.endpoints.Disabled(ctx, s)
 	if err != nil {
 		return nil, err
@@ -728,7 +729,7 @@ func (m *UseCase) disabledWebhooks(ctx context.Context, s *ent.Scoped, _ at) ([]
 const lateAfter = 24 * time.Hour
 
 // lateWebhookDeliveries reads the enabled Webhook endpoints whose deliveries wait too long.
-func (m *UseCase) lateWebhookDeliveries(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+func (m *UseCase) lateWebhookDeliveries(ctx context.Context, s *scoped.Scoped, report at) ([]Item, error) {
 	late, err := m.endpoints.Late(ctx, s, report.now.Add(-lateAfter))
 	if err != nil {
 		return nil, err
@@ -742,7 +743,7 @@ func (m *UseCase) lateWebhookDeliveries(ctx context.Context, s *ent.Scoped, repo
 }
 
 // failingWarehouseFeeds reads the Warehouse feeds that stopped or keep failing.
-func (m *UseCase) failingWarehouseFeeds(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) failingWarehouseFeeds(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	failing, err := m.feeds.ListFailing(ctx, s)
 	if err != nil {
 		return nil, err
@@ -756,7 +757,7 @@ func (m *UseCase) failingWarehouseFeeds(ctx context.Context, s *ent.Scoped, _ at
 }
 
 // troubledAdSpend reads the readings of ad spend that fail, and those that wait for a choice.
-func (m *UseCase) troubledAdSpend(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) troubledAdSpend(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	troubled, err := m.adSpend.ListTroubled(ctx, s)
 	if err != nil {
 		return nil, err
@@ -772,7 +773,7 @@ func (m *UseCase) troubledAdSpend(ctx context.Context, s *ent.Scoped, _ at) ([]I
 
 // notifyCap is the Workspace's hourly cap of Notifies, reached while a Notify skipped for it lies in
 // the last hour: an item about the Workspace (ADR 0125).
-func (m *UseCase) notifyCap(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) notifyCap(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	since, err := m.notifies.CapReachedSince(ctx, s)
 	if err != nil || since == nil {
 		return nil, err
@@ -786,7 +787,7 @@ func (m *UseCase) notifyCap(ctx context.Context, s *ent.Scoped, _ at) ([]Item, e
 // no provider until the job has run. Nothing dates it: the window does not say when it began. The
 // window is the recent one, which outlasts a week between two Broadcasts, and the limits are
 // reputation's, which the Staff list reads too (ADR 0273).
-func (m *UseCase) providerRejections(ctx context.Context, s *ent.Scoped, report at) ([]Item, error) {
+func (m *UseCase) providerRejections(ctx context.Context, s *scoped.Scoped, report at) ([]Item, error) {
 	rejections, err := m.reputation.RejectedBy(ctx, s, reputation.Trailing(recent, report.now), reputation.RejectsMail)
 	if err != nil {
 		return nil, err
@@ -802,7 +803,7 @@ func (m *UseCase) providerRejections(ctx context.Context, s *ent.Scoped, report 
 
 // quietEventTraffic reads Quiet Event source inputs and quiet Triggers together so each input
 // explains the quiet Triggers that depended only on currently quiet inputs.
-func (m *UseCase) quietEventTraffic(ctx context.Context, s *ent.Scoped, _ at) ([]Item, error) {
+func (m *UseCase) quietEventTraffic(ctx context.Context, s *scoped.Scoped, _ at) ([]Item, error) {
 	quiet, err := m.eventSources.Quiet(ctx, s)
 	if err != nil {
 		return nil, err

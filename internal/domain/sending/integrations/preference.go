@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // BotLabel reads a bot's public label. An absent bot or address has an empty label.
-func (m *Module) BotLabel(ctx context.Context, s *ent.Scoped, integrationID int64) (string, error) {
+func (m *Module) BotLabel(ctx context.Context, s *scoped.Scoped, integrationID int64) (string, error) {
 	if integrationID == 0 {
 		return "", nil
 	}

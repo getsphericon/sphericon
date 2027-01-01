@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // Module answers for the Automations a Rule's Actions name.
@@ -23,7 +24,7 @@ func New() *Module { return &Module{} }
 // KnownAutomations is the ids among ids of the Automations the Workspace of s has, archived ones
 // included: the existence check of an Automation a Rule's Action names (a Record opt-out's Sending
 // source).
-func (m *Module) KnownAutomations(ctx context.Context, s *ent.Scoped, ids []int64) ([]int64, error) {
+func (m *Module) KnownAutomations(ctx context.Context, s *scoped.Scoped, ids []int64) ([]int64, error) {
 	if len(ids) == 0 {
 		return nil, nil
 	}
@@ -36,7 +37,7 @@ func (m *Module) KnownAutomations(ctx context.Context, s *ent.Scoped, ids []int6
 
 // Targets is the Automations among ids the Workspace of s has, archived ones included, each with its
 // live and draft versions: what a Rule's Enroll Action is judged against (enrollmenttarget).
-func (m *Module) Targets(ctx context.Context, s *ent.Scoped, ids []int64) ([]*ent.Automation, error) {
+func (m *Module) Targets(ctx context.Context, s *scoped.Scoped, ids []int64) ([]*ent.Automation, error) {
 	found, err := s.Automation().QueryWithArchived().Where(automation.IDIn(lo.Uniq(ids)...)).WithLiveAndDraftVersions().All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("read the targets of an Enroll action: %w", err)

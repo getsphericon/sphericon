@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -12,7 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
 )
 
-func formScheduleZone(ctx context.Context, s *ent.Scoped) (*time.Location, error) {
+func formScheduleZone(ctx context.Context, s *scoped.Scoped) (*time.Location, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err

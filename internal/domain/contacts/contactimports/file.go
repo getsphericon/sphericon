@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/contactimportbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -55,7 +56,7 @@ type UploadInput struct {
 // library's CSV reader; anything else is refused whole. The rows below the header are counted, and those with
 // another number of cells than the header, which the run refuses. The file is kept as chunks of
 // ChunkSize in the import's transaction.
-func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (View, error) {
+func (m *Module) Upload(ctx context.Context, s *scoped.Scoped, in UploadInput) (View, error) {
 	data, err := io.ReadAll(in.File)
 	if err != nil {
 		return View{}, err
@@ -70,7 +71,7 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (Vie
 		return View{}, err
 	}
 	var imp *ent.ContactImport
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		imp, err = ts.ContactImport().Create().
 			SetMembershipID(in.MembershipID).
 			SetProgressState(csvimport.ProgressStateUploaded).
@@ -84,7 +85,7 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (Vie
 		if err != nil {
 			return err
 		}
-		var chunks []*ent.ContactImportChunkScopedCreate
+		var chunks []*scoped.ContactImportChunkScopedCreate
 		for part := range slices.Chunk(data, ChunkSize) {
 			chunks = append(chunks, ts.ContactImportChunk().Create().SetContactImportID(imp.ID).SetSeq(len(chunks)).SetData(part))
 		}
@@ -226,7 +227,7 @@ func newReader(r io.Reader, d csvimport.Delimiter) *csv.Reader {
 
 // chunksFrom are the bytes of imp's file from offset, one chunk read at a time from the one that
 // holds it.
-func chunksFrom(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, offset int64) iter.Seq2[[]byte, error] {
+func chunksFrom(ctx context.Context, s *scoped.Scoped, imp *ent.ContactImport, offset int64) iter.Seq2[[]byte, error] {
 	return func(yield func([]byte, error) bool) {
 		skip := offset % ChunkSize
 		for seq := int(offset / ChunkSize); ; seq++ {
@@ -257,13 +258,13 @@ type record struct {
 }
 
 // records are the rows of imp's file below its header, from the start.
-func records(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport) iter.Seq2[record, error] {
+func records(ctx context.Context, s *scoped.Scoped, imp *ent.ContactImport) iter.Seq2[record, error] {
 	return recordsFrom(ctx, s, imp, 0, 0)
 }
 
 // recordsFrom are the rows of imp's file from the offset in it where the row after row begins: the
 // header is skipped when row is 0, so the first is row 1.
-func recordsFrom(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, row int, offset int64) iter.Seq2[record, error] {
+func recordsFrom(ctx context.Context, s *scoped.Scoped, imp *ent.ContactImport, row int, offset int64) iter.Seq2[record, error] {
 	return func(yield func(record, error) bool) {
 		file := seqreader.New(chunksFrom(ctx, s, imp, offset))
 		defer cleanup.Close(file, "the file of a contact import")

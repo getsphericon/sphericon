@@ -16,6 +16,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -39,7 +40,7 @@ func TestMoreResultsThanTheLimitReadInTheInstancesLanguageInLiveEvents(t *testin
 	require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 	problem := problemOf(t, rec)
 	assert.Contains(t, problem, "batch exceeds the limit of 100 messages")
-	reasons := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.Source("segment")).Select(trackingattempt.FieldReason).StringsX(t.Context())
+	reasons := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.Source("segment")).Select(trackingattempt.FieldReason).StringsX(t.Context())
 	tooLarge := i18n.TIn(i18n.Spanish, i18n.ErrorsMessageBatchTooLarge, map[string]any{"Limit": 100})
 	assert.Contains(t, reasons, tooLarge)
 }
@@ -47,7 +48,7 @@ func TestMoreResultsThanTheLimitReadInTheInstancesLanguageInLiveEvents(t *testin
 // liveReasons is the reason of each Segment attempt Live events keep of Stark, in the order they were stored.
 func liveReasons(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	return env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.Source("segment")).
+	return scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.Source("segment")).
 		Order(ent.Asc(trackingattempt.FieldID)).Select(trackingattempt.FieldReason).StringsX(t.Context())
 }
 

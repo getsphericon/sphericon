@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -15,7 +16,7 @@ import (
 func TestNarrowingPreferenceLinkAcceptsRawAddressesWithoutAHolder(t *testing.T) {
 	env := testhelper.Setup(t)
 	out := testhelper.Module[*outboundmessages.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 	link, err := out.NarrowingLink(ctx, s, "  Missing-Person@Example.Com  ")
 	require.NoError(t, err)

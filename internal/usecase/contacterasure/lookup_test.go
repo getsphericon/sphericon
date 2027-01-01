@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
@@ -17,7 +18,7 @@ import (
 func TestLookupReadsAPaddedAddressInAnotherCaseAsTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	erasure := testhelper.Module[*contacterasure.UseCase](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	want, err := erasure.Lookup(t.Context(), acme, fixtures.ContactAliceEmail)
 	require.NoError(t, err)
 
@@ -33,7 +34,7 @@ func TestLookupReadsAPaddedAddressInAnotherCaseAsTheAddress(t *testing.T) {
 func TestLookupRefusesWhatIsNeitherAnAddressNorANumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	erasure := testhelper.Module[*contacterasure.UseCase](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 
 	_, blankErr := erasure.Lookup(t.Context(), acme, "  ")
 	_, namedErr := erasure.Lookup(t.Context(), acme, "Alice <"+fixtures.ContactAliceEmail+">")

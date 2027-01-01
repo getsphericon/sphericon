@@ -9,6 +9,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -38,13 +39,13 @@ func New(bus *events.Bus, templates *emailtemplates.Module) *UseCase {
 // transaction, the starter Templates in its brand; a later save replaces the values and creates
 // nothing. An invalid value is a validation refusal of its field, and a save on a revision the
 // Brand kit has moved past is brandkits.ErrRevisionChanged.
-func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, in brandkits.Input) (brandkits.Kit, error) {
+func (u *UseCase) Save(ctx context.Context, s *scoped.Scoped, in brandkits.Input) (brandkits.Kit, error) {
 	prepared, err := brandkits.PrepareSave(in)
 	if err != nil {
 		return brandkits.Kit{}, err
 	}
 	var saved brandkits.SaveResult
-	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = u.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		var err error
 		if saved, err = u.kits.SaveIn(ctx, ts, prepared); err != nil {
 			return err
@@ -64,7 +65,7 @@ func (u *UseCase) Save(ctx context.Context, s *ent.Scoped, in brandkits.Input) (
 // RecreateStarterTemplates makes the four starter Templates again from the saved Brand kit and
 // returns them. It only adds Templates: an existing Template, Broadcast or Automation step is not
 // touched. ErrNotSaved until the Brand kit has been saved.
-func (u *UseCase) RecreateStarterTemplates(ctx context.Context, s *ent.Scoped) ([]*ent.EmailTemplate, error) {
+func (u *UseCase) RecreateStarterTemplates(ctx context.Context, s *scoped.Scoped) ([]*ent.EmailTemplate, error) {
 	kit, err := u.kits.Get(ctx, s)
 	if err != nil {
 		return nil, err
@@ -73,7 +74,7 @@ func (u *UseCase) RecreateStarterTemplates(ctx context.Context, s *ent.Scoped) (
 		return nil, ErrNotSaved
 	}
 	var made []*ent.EmailTemplate
-	err = u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = u.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		var err error
 		made, err = u.createStarters(ctx, ts, kit)
 		return err
@@ -84,7 +85,7 @@ func (u *UseCase) RecreateStarterTemplates(ctx context.Context, s *ent.Scoped) (
 // createStarters writes the starter Templates of the kit (brandkits.Starters) inside the caller's
 // transaction, each rendered in it as any Template's save renders. They record no author
 // (emailtemplates.Module.CreateStarter): the app wrote them.
-func (u *UseCase) createStarters(ctx context.Context, ts *ent.Scoped, kit brandkits.Kit) ([]*ent.EmailTemplate, error) {
+func (u *UseCase) createStarters(ctx context.Context, ts *scoped.Scoped, kit brandkits.Kit) ([]*ent.EmailTemplate, error) {
 	starters := brandkits.Starters(kit)
 	made := make([]*ent.EmailTemplate, 0, len(starters))
 	for i := range starters {

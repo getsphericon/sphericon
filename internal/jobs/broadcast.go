@@ -6,7 +6,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 )
 
@@ -16,12 +16,12 @@ import (
 type SendBroadcastWorker struct {
 	river.WorkerDefaults[broadcasts.SendArgs]
 
-	ent *ent.Unscoped
+	ent *scoped.Unscoped
 	del *broadcasts.Delivery
 }
 
 // NewSendBroadcastWorker builds the worker that plans a Broadcast's audience through del.
-func NewSendBroadcastWorker(unscoped *ent.Unscoped, del *broadcasts.Delivery) *SendBroadcastWorker {
+func NewSendBroadcastWorker(unscoped *scoped.Unscoped, del *broadcasts.Delivery) *SendBroadcastWorker {
 	return &SendBroadcastWorker{ent: unscoped, del: del}
 }
 
@@ -44,12 +44,12 @@ func (w *SendBroadcastWorker) Work(ctx context.Context, job *river.Job[broadcast
 type SendRecipientWorker struct {
 	river.WorkerDefaults[broadcasts.SendRecipientArgs]
 
-	ent *ent.Unscoped
+	ent *scoped.Unscoped
 	del *broadcasts.Delivery
 }
 
 // NewSendRecipientWorker builds the worker that sends one Broadcast recipient through del.
-func NewSendRecipientWorker(unscoped *ent.Unscoped, del *broadcasts.Delivery) *SendRecipientWorker {
+func NewSendRecipientWorker(unscoped *scoped.Unscoped, del *broadcasts.Delivery) *SendRecipientWorker {
 	return &SendRecipientWorker{ent: unscoped, del: del}
 }
 
@@ -74,12 +74,12 @@ func (TopUpBroadcastsArgs) run(ctx context.Context, d Deps) error {
 type PickWinnerWorker struct {
 	river.WorkerDefaults[broadcasts.PickWinnerArgs]
 
-	ent *ent.Unscoped
+	ent *scoped.Unscoped
 	mod *broadcasts.Module
 }
 
 // NewPickWinnerWorker builds the worker that picks a Winner through mod.
-func NewPickWinnerWorker(unscoped *ent.Unscoped, mod *broadcasts.Module) *PickWinnerWorker {
+func NewPickWinnerWorker(unscoped *scoped.Unscoped, mod *broadcasts.Module) *PickWinnerWorker {
 	return &PickWinnerWorker{ent: unscoped, mod: mod}
 }
 

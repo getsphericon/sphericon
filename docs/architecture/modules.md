@@ -374,7 +374,7 @@ where its dependencies come from and the shapes that recur under it; the Tags pa
   writes, and the bus to publish an event or queue a job in the transaction its scope is bound to.
   `Bus.PublishIn(ctx, s, ev)` and `Bus.EnqueueIn(ctx, s, args, opts)` (beside it `EnqueueNewIn`,
   `EnqueueNowIn`, `EnqueueManyIn` and the question `UnfinishedIn`) do that in
-  the bus transaction that scope (or a tx-bound `*ent.Client`, a `*ent.WorkspaceLocked` or a `*ent.DestinationLocked`) runs
+  the bus transaction that scope (or a tx-bound `*ent.Client`, a `*scoped.WorkspaceLocked` or a `*scoped.DestinationLocked`) runs
   in, which the bus binds to the application's transaction (`db.Tx.Bind`), and refuse one outside
   a bus transaction, a plain `client.Tx` included (`events.ErrNotInBusTx`): they never open a
   transaction. A

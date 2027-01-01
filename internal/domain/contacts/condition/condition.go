@@ -46,6 +46,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
@@ -164,7 +165,7 @@ func finished(c *compiler, err error) error {
 // empty group matches everyone (an empty negated group matches no one) — deliberate, so an empty
 // Condition is never a silent "nobody". A relative date (in the last N days) counts back from the
 // Instance clock's time.
-func (m *Module) Compile(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
+func (m *Module) Compile(ctx context.Context, s *scoped.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
 	c := &compiler{s: s, now: m.now(), sets: m.sets()}
 	p, err := segmentGroup(ctx, c, g)
 	return p, invalid(finished(c, err))
@@ -185,7 +186,7 @@ func segmentGroup(ctx context.Context, read *compiler, g conditiontree.Segment) 
 // on them (ADR 0180), so Postgres decides it with the rest of the tree. A key the Event lacks, or a
 // value of another type, makes the leaf false. Any key is valid, so props may be nil to only
 // validate.
-func (m *Module) RulePredicate(ctx context.Context, s *ent.Scoped, g conditiontree.Rule, props map[string]any) (predicate.Contact, error) {
+func (m *Module) RulePredicate(ctx context.Context, s *scoped.Scoped, g conditiontree.Rule, props map[string]any) (predicate.Contact, error) {
 	trigger, err := propertiesDocument(props)
 	if err != nil {
 		return nil, invalid(fmt.Errorf("encode the triggering Event's properties: %w", err))
@@ -199,13 +200,13 @@ func (m *Module) RulePredicate(ctx context.Context, s *ent.Scoped, g conditiontr
 // NULL), and it would be known were every engagement count read as it stands. A Contact for whom
 // only a test of another kind reads no value (a field it does not have) is not among them. A
 // Condition that counts no engagement (CanBeUnknown) leaves nobody out.
-func (m *Module) LeftOut(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
+func (m *Module) LeftOut(ctx context.Context, s *scoped.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
 	v, err := m.leftOut(ctx, s, g)
 	return v, invalid(err)
 }
 
 // leftOut is LeftOut, its refusals not yet marked ErrInvalid.
-func (m *Module) leftOut(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
+func (m *Module) leftOut(ctx context.Context, s *scoped.Scoped, g conditiontree.Segment) (predicate.Contact, error) {
 	tree, err := decode(g.Group, segmentPlace)
 	if err != nil {
 		return nil, err
@@ -241,7 +242,7 @@ func isNull(s *sql.Selector, p predicate.Contact) *sql.Predicate {
 // compiler holds what one compilation needs: the Workspace's Custom field keys are
 // loaded the first time a leaf names one.
 type compiler struct {
-	s   *ent.Scoped
+	s   *scoped.Scoped
 	now time.Time
 	// cat is what the compilers of one call read of the Workspace, shared by them (counting).
 	cat *catalog

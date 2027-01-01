@@ -6,6 +6,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -44,12 +45,12 @@ func (SettleSilenceArgs) Kind() string { return "silent_account_settle" }
 type SettleSilenceWorker struct {
 	river.WorkerDefaults[SettleSilenceArgs]
 
-	ent         *ent.Unscoped
+	ent         *scoped.Unscoped
 	connections *connections.Module
 }
 
 // NewSettleSilenceWorker is the worker over the connections module.
-func NewSettleSilenceWorker(unscoped *ent.Unscoped, mod *connections.Module) *SettleSilenceWorker {
+func NewSettleSilenceWorker(unscoped *scoped.Unscoped, mod *connections.Module) *SettleSilenceWorker {
 	return &SettleSilenceWorker{ent: unscoped, connections: mod}
 }
 

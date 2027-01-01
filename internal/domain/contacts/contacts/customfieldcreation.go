@@ -6,6 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -54,7 +55,7 @@ func CheckNewCustomFieldKey(key string, taken bool) error {
 // create (ADR 0022) in the transaction s is bound to. Its key is checked as CheckNewCustomFieldKey
 // checks it, its name by the name rule, and a key the Workspace has a field of already, even one
 // declared a moment before, is ErrCustomFieldKeyTaken: nothing is retyped.
-func (m *Intake) CreateCustomFieldIn(ctx context.Context, s *ent.Scoped, in NewCustomField) (*ent.CustomField, error) {
+func (m *Intake) CreateCustomFieldIn(ctx context.Context, s *scoped.Scoped, in NewCustomField) (*ent.CustomField, error) {
 	in.Key = NewCustomFieldKey(in.Key)
 	if err := CheckNewCustomFieldKey(in.Key, false); err != nil {
 		return nil, err

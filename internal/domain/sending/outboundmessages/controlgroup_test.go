@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -38,7 +39,7 @@ func controlledModule(env *testhelper.TestEnv) *outboundmessages.Module {
 func TestATransactionalSendReachesTheControlGroup(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	res, err := controlledModule(env).SendTransactional(t.Context(), env.DB.Scoped(fixtures.ControlledID), outboundmessages.TransactionalRequest{
+	res, err := controlledModule(env).SendTransactional(t.Context(), scoped.New(env.DB, fixtures.ControlledID), outboundmessages.TransactionalRequest{
 		TemplateID: fixtures.TemplateControlledWithVariablesID, Destination: fixtures.ContactControlledMemberEmail,
 	})
 	require.NoError(t, err)
@@ -57,7 +58,7 @@ func TestAConfirmationReachesTheControlGroup(t *testing.T) {
 		},
 	})
 
-	res, err := controlledModule(env).Send(t.Context(), env.DB.Scoped(fixtures.ControlledID), request)
+	res, err := controlledModule(env).Send(t.Context(), scoped.New(env.DB, fixtures.ControlledID), request)
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)

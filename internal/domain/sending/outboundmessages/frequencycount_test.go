@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -33,7 +34,7 @@ const (
 // counted is how many places the count of dest on ch holds in the Workspace, over the longest period.
 func counted(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels.Channel, dest string) int {
 	t.Helper()
-	n, err := testhelper.Module[*frequencycap.Module](env).Counted(t.Context(), env.DB.Scoped(ws),
+	n, err := testhelper.Module[*frequencycap.Module](env).Counted(t.Context(), scoped.New(env.DB, ws),
 		frequencycap.CountedInput{Channel: ch, Destination: dest, Since: time.Now().Add(-frequencycap.Retention)})
 	require.NoError(t, err)
 	return n
@@ -63,7 +64,7 @@ func telegramToIn(t *testing.T, env *testhelper.TestEnv, bot testhelper.Telegram
 func sendToTia(t *testing.T, env *testhelper.TestEnv, req outboundmessages.Request) outboundmessages.Result {
 	t.Helper()
 	// test writes: Send is the operation under test: every caller asserts its result and the count it leaves
-	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.LacunaID), req)
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), scoped.New(env.DB, fixtures.LacunaID), req)
 	require.NoError(t, err)
 	return res
 }

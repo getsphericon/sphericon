@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/domain/sending/templateholds"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
@@ -58,7 +59,7 @@ type templateRetry struct {
 // on to its recipients and the Sending window before the hold is settled. Send and the Path preview
 // both ask it, so neither can miss a hold the other meets. A hold of another template than the request
 // names holds nothing.
-func (m *Module) sourceGate(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, req Request) (gateResult, error) {
+func (m *Module) sourceGate(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace, req Request) (gateResult, error) {
 	g, err := m.gate(ctx, s, ws, req.Content, req.IntegrationID)
 	if err != nil || g.hold != "" {
 		return g, err
@@ -91,7 +92,7 @@ func (g gateResult) dueRetry(now time.Time) *templateRetry {
 // whether the send goes on. It calls the Provider, so no caller holds a transaction over it. Approved,
 // the message is retried; withdrawn or no longer marketing, the retries stop; anything else, a read
 // that fails among them, waits for the next retry.
-func (m *Module) claimTemplateRetry(ctx context.Context, s *ent.Scoped, retry *templateRetry) (bool, error) {
+func (m *Module) claimTemplateRetry(ctx context.Context, s *scoped.Scoped, retry *templateRetry) (bool, error) {
 	claimed, err := m.templateHolds.Claim(ctx, s, retry.hold, m.now().Add(sendpolicy.TemplateRetry))
 	if err != nil || !claimed {
 		return false, err
@@ -117,7 +118,7 @@ func (m *Module) claimTemplateRetry(ctx context.Context, s *ent.Scoped, retry *t
 // finishTemplateRetry settles the retry a send claimed by what the send came to: accepted, the source
 // is held no longer; refused for its template or not let through by the read, it stays as recorded;
 // anything else told nothing of the template, so the retry is due again for the next message.
-func (m *Module) finishTemplateRetry(ctx context.Context, s *ent.Scoped, retry *templateRetry, res Result) error {
+func (m *Module) finishTemplateRetry(ctx context.Context, s *scoped.Scoped, retry *templateRetry, res Result) error {
 	if retry == nil || !retry.claimed {
 		return nil
 	}
@@ -134,7 +135,7 @@ func (m *Module) finishTemplateRetry(ctx context.Context, s *ent.Scoped, retry *
 
 // holdTemplate records that Meta refused the template of the request's source, to be retried after
 // sendpolicy.TemplateRetry.
-func (call *send) holdTemplate(ctx context.Context, s *ent.Scoped, route Route) error {
+func (call *send) holdTemplate(ctx context.Context, s *scoped.Scoped, route Route) error {
 	source, sends := templateSourceOf(call.req.Ref)
 	template, named := templateOf(call.req.Content, route)
 	if !sends || !named {
@@ -153,7 +154,7 @@ type SourceTemplate struct {
 
 // TemplateHoldOf is where the source stands when it is held for the template its content names, and
 // "" when it is not: the answer of a source that has been edited or re-routed since it was held.
-func (m *Module) TemplateHoldOf(ctx context.Context, s *ent.Scoped, of SourceTemplate, holds []*ent.TemplateHold) (templatestanding.Standing, error) {
+func (m *Module) TemplateHoldOf(ctx context.Context, s *scoped.Scoped, of SourceTemplate, holds []*ent.TemplateHold) (templatestanding.Standing, error) {
 	i := slices.IndexFunc(holds, func(h *ent.TemplateHold) bool {
 		return h.AutomationID != nil && *h.AutomationID == of.Source.AutomationID && h.StepID != nil && *h.StepID == of.Source.StepID
 	})
@@ -172,12 +173,12 @@ func (m *Module) TemplateHoldOf(ctx context.Context, s *ent.Scoped, of SourceTem
 }
 
 // AutomationTemplateHolds is the template holds of the Steps of the Automations ids.
-func (m *Module) AutomationTemplateHolds(ctx context.Context, s *ent.Scoped, ids []int64) ([]*ent.TemplateHold, error) {
+func (m *Module) AutomationTemplateHolds(ctx context.Context, s *scoped.Scoped, ids []int64) ([]*ent.TemplateHold, error) {
 	return m.templateHolds.OfAutomations(ctx, s, ids)
 }
 
 // BroadcastTemplateHolds is where each Broadcast of ids held for its template stands, by Broadcast.
-func (m *Module) BroadcastTemplateHolds(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]templatestanding.Standing, error) {
+func (m *Module) BroadcastTemplateHolds(ctx context.Context, s *scoped.Scoped, ids []int64) (map[int64]templatestanding.Standing, error) {
 	holds, err := m.templateHolds.OfBroadcasts(ctx, s, ids)
 	if err != nil {
 		return nil, err
@@ -191,14 +192,14 @@ func (m *Module) BroadcastTemplateHolds(ctx context.Context, s *ent.Scoped, ids 
 
 // LiftBroadcastTemplateHold removes the template hold of Broadcast id, whose author picked another
 // template.
-func (m *Module) LiftBroadcastTemplateHold(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) LiftBroadcastTemplateHold(ctx context.Context, s *scoped.Scoped, id int64) error {
 	return m.templateHolds.Lift(ctx, s, templateholds.Source{BroadcastID: id})
 }
 
 // LiftTemplateHold removes the hold of the source when it is of the template the source names now,
 // which a check has just read from Meta as one that can be sent: an author who goes back to a
 // template Meta withdrew and then approved again is not held by the old record.
-func (m *Module) LiftTemplateHold(ctx context.Context, s *ent.Scoped, of SourceTemplate) error {
+func (m *Module) LiftTemplateHold(ctx context.Context, s *scoped.Scoped, of SourceTemplate) error {
 	route, err := m.Route(ctx, s, channels.WhatsApp, of.IntegrationID)
 	if err != nil {
 		return err

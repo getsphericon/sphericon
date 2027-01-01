@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -25,7 +25,7 @@ func TestAMemberWhoMayNoLongerInviteHandsOutNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	invites := testhelper.Module[*invitations.Module](env)
 	links := testhelper.Module[*joinlinks.Module](env)
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
 	// test writes: the Invitation the refused resend must leave as it was, its raw token known
 	issued, err := invites.Invite(t.Context(), s, actor, invitations.InviteInput{
@@ -54,7 +54,7 @@ func TestAMemberWhoMayNoLongerInviteHandsOutNothing(t *testing.T) {
 func TestASuspendedWorkspaceNeitherInvitesNorIsJoinedByInvitation(t *testing.T) {
 	env := testhelper.Setup(t)
 	invites := testhelper.Module[*invitations.Module](env)
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
 	input := invitations.InviteInput{Emails: []string{"held@initech.test"}, Role: memberrole.InvitedMember, InvitedBy: fixtures.InitechOwnerOlgaID}
 	issued, err := invites.Invite(t.Context(), s, actor, input)
@@ -67,7 +67,7 @@ func TestASuspendedWorkspaceNeitherInvitesNorIsJoinedByInvitation(t *testing.T) 
 	_, invited := invites.Invite(t.Context(), s, actor, input)
 	_, resent := invites.Resend(t.Context(), s, actor, invitations.ResendInput{ID: id, InvitedBy: fixtures.InitechOwnerOlgaID})
 	_, opened := invites.PendingInvitation(t.Context(), issued.Issued[0].Token)
-	accepted := env.Bus.WithinScopedTx(t.Context(), s, func(ts *ent.Scoped) error {
+	accepted := env.Bus.WithinScopedTx(t.Context(), s, func(ts *scoped.Scoped) error {
 		_, err := invites.LockPendingIn(t.Context(), ts, issued.Issued[0].Invitation)
 		return err
 	})

@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -50,7 +51,7 @@ func sendFooter(t *testing.T, source sendingsource.Source, track bool, body stri
 	req.Track = track
 	req.Content = outboundmessages.EmailContent{Subject: "News", Body: body}
 	// test writes: the send is the operation under test, and the message it delivers is what every caller checks
-	res, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+	res, err := newModule(env).Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), req)
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 	msgs := env.CustomerMail.Messages()
@@ -252,7 +253,7 @@ func TestAnAddressTagShowsItsFallbackOnlyWithoutAnAddress(t *testing.T) {
 		req.Content = outboundmessages.EmailContent{Subject: "Receipt", Body: body}
 
 		// test writes: the send is the operation under test, and the message it delivers is what the test checks
-		res, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+		res, err := newModule(env).Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), req)
 
 		require.NoError(t, err)
 		require.Equal(t, outboundmessages.Sent, res.Outcome)

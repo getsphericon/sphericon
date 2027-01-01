@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -29,7 +30,7 @@ func recordOptOut(channel channels.Channel, source sendingsource.Source) ruleact
 // recorded and that stand.
 func actionOptOuts(t *testing.T, env *testhelper.TestEnv, contactID int64) []sendingsource.Source {
 	t.Helper()
-	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactID)
+	consent, err := testhelper.Module[*contactconsent.Module](env).Read(t.Context(), scoped.New(env.DB, fixtures.AcmeID), contactID)
 	require.NoError(t, err)
 	var sources []sendingsource.Source
 	for i := range consent.Channels {
@@ -124,7 +125,7 @@ func TestARulesRecordOptOutOfAContactWithNoDestinationIsSkippedAndTheLaterAction
 func TestARulesRecordOptOutIsRefusedWhenSavedForASourceTheChannelDoesNotTakeOrAnAutomationOfAnotherWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*rules.Module](env)
 	create := func(a ruleaction.Action) error {
 		// test writes: the save under test of a Rule with a Record opt-out

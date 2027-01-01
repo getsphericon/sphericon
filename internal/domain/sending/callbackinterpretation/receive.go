@@ -13,6 +13,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/smscallback"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound/whatsappcallback"
@@ -32,7 +33,7 @@ type Answer = inboundfacts.Answer
 
 // Receiver authenticates and reads Ingest hooks before handing their facts to interpretation.
 type Receiver struct {
-	client         *ent.Unscoped
+	client         *scoped.Unscoped
 	integ          *integrations.Ingest
 	interpretation *Module
 	now            func() time.Time
@@ -40,7 +41,7 @@ type Receiver struct {
 	whatsapp       *whatsappcallback.Handler
 }
 
-func NewReceiver(client *ent.Unscoped, integ *integrations.Ingest, interpretation *Module, now func() time.Time, executor providerexec.CallbackExecutor) *Receiver {
+func NewReceiver(client *scoped.Unscoped, integ *integrations.Ingest, interpretation *Module, now func() time.Time, executor providerexec.CallbackExecutor) *Receiver {
 	return &Receiver{client: client, integ: integ, interpretation: interpretation, now: now, sms: smscallback.New(executor), whatsapp: whatsappcallback.New(executor)}
 }
 
@@ -102,7 +103,7 @@ func (m *Receiver) Receive(ctx context.Context, in inboundfacts.Callback) (Answe
 
 // readByAdapter hands the request to the Integration's Inbound adapter and returns the adapter and
 // its Provider, where the facts come from, with the facts it read.
-func (m *Receiver) readByAdapter(ctx context.Context, s *ent.Scoped, row *ent.Integration, in inboundfacts.Callback) (inboundadapter.Adapter, providers.ID, inboundfacts.Result, error) {
+func (m *Receiver) readByAdapter(ctx context.Context, s *scoped.Scoped, row *ent.Integration, in inboundfacts.Callback) (inboundadapter.Adapter, providers.ID, inboundfacts.Result, error) {
 	adapter := *row.InboundAdapter
 	provider, err := m.integ.ProviderOf(ctx, s, row)
 	if err != nil {

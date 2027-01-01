@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/orderfactidentity"
 	"github.com/getsphericon/sphericon/ent/orderreport"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -113,7 +114,7 @@ func (p Purchase) after(next Purchase) (Purchase, bool) {
 // caller holds the Workspace's orders lock (LockIntake) for as long as it uses it, so two reports of
 // an order processed at the same moment give what one after the other gives.
 type ReportedOrder struct {
-	s       *ent.Scoped
+	s       *scoped.Scoped
 	row     *ent.OrderReport
 	orderID string
 	origin  string
@@ -121,17 +122,17 @@ type ReportedOrder struct {
 
 // NewReportedOrder is the order orderID of the origin key origin, whose earlier reports left row, nil
 // for none.
-func NewReportedOrder(s *ent.Scoped, row *ent.OrderReport, orderID, origin string) *ReportedOrder {
+func NewReportedOrder(s *scoped.Scoped, row *ent.OrderReport, orderID, origin string) *ReportedOrder {
 	return &ReportedOrder{s: s, row: row, orderID: orderID, origin: origin}
 }
 
 // AcceptsFeed reports whether the Workspace takes new facts about orders of origin from feed.
-func (m *Module) AcceptsFeed(ctx context.Context, s *ent.Scoped, origin orderorigin.Origin, feed orderorigin.Feed) (bool, error) {
+func (m *Module) AcceptsFeed(ctx context.Context, s *scoped.Scoped, origin orderorigin.Origin, feed orderorigin.Feed) (bool, error) {
 	return feedAccepted(ctx, s, origin, feed)
 }
 
 // Reported reads what is known of the order orderID of origin from its earlier reports.
-func (m *Module) Reported(ctx context.Context, s *ent.Scoped, origin orderorigin.Origin, orderID string) (*ReportedOrder, error) {
+func (m *Module) Reported(ctx context.Context, s *scoped.Scoped, origin orderorigin.Origin, orderID string) (*ReportedOrder, error) {
 	key := originKey(s.WorkspaceID(), origin)
 	row, err := s.OrderReport().Query().Where(orderreport.OrderKey(orderKey(s.WorkspaceID(), orderID, key))).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {

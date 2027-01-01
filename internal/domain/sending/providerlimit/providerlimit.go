@@ -31,6 +31,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/integrationlimiter"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/sendcaplimiter"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/dailylimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/ratebucket"
@@ -151,7 +152,7 @@ type Reserved struct {
 
 // Tx runs fn in one transaction over the scope s (events.Bus.WithinAuditTx), so the rows stay locked
 // from their read to their write.
-type Tx func(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped) error) error
+type Tx func(ctx context.Context, s *scoped.Scoped, fn func(ts *scoped.Scoped) error) error
 
 // Buckets spends from the limits before a message goes out, and gives back what did not.
 type Buckets struct {
@@ -166,9 +167,9 @@ func NewBuckets(tx Tx, now func() time.Time) *Buckets { return &Buckets{tx: tx, 
 // Reserve spends one message from every limit of r at the clock, or from none. It returns what was
 // spent, the wait for its slot and the zero Shortfall, or how long until every limit has room for one
 // again (nothing is spent then). A reservation with no limit and no Send cap does nothing.
-func (b *Buckets) Reserve(ctx context.Context, s *ent.Scoped, r Reservation) (Reserved, error) {
+func (b *Buckets) Reserve(ctx context.Context, s *scoped.Scoped, r Reservation) (Reserved, error) {
 	var reserved Reserved
-	err := b.locked(ctx, s, r, func(ts *ent.Scoped, held limiters, now time.Time) error {
+	err := b.locked(ctx, s, r, func(ts *scoped.Scoped, held limiters, now time.Time) error {
 		if reserved.Shortfall, reserved.Slot = held.shortfall(r, now); reserved.Wait > 0 {
 			return nil
 		}
@@ -186,9 +187,9 @@ func (b *Buckets) Reserve(ctx context.Context, s *ent.Scoped, r Reservation) (Re
 // there is room, so the per-second bucket may go negative and a count pass its maximum
 // (Transactional, ADR 0023 and ADR 0067: never delayed, yet it makes later marketing sends wait
 // longer). A reservation with no limit and no Send cap does nothing.
-func (b *Buckets) Spend(ctx context.Context, s *ent.Scoped, r Reservation) (Spent, error) {
+func (b *Buckets) Spend(ctx context.Context, s *scoped.Scoped, r Reservation) (Spent, error) {
 	var spent Spent
-	err := b.locked(ctx, s, r, func(ts *ent.Scoped, held limiters, now time.Time) error {
+	err := b.locked(ctx, s, r, func(ts *scoped.Scoped, held limiters, now time.Time) error {
 		var err error
 		spent, err = held.spend(ctx, ts, r, now)
 		return err
@@ -203,7 +204,7 @@ func (b *Buckets) Spend(ctx context.Context, s *ent.Scoped, r Reservation) (Spen
 // each off its own hour (ADR 0406), and gives back the slot each took under a rate per second and did
 // not use (ADR 0409). The rows are locked in the order Reserve locks them, in one transaction; one that
 // is gone counts nothing and is left alone.
-func (b *Buckets) GiveBack(ctx context.Context, s *ent.Scoped, spent ...Spent) error {
+func (b *Buckets) GiveBack(ctx context.Context, s *scoped.Scoped, spent ...Spent) error {
 	capped := lo.FilterMap(spent, func(sp Spent, _ int) (int64, bool) { return lo.FromPtr(sp.sendCapHour), sp.sendCapHour != nil })
 	connected := lo.GroupBy(
 		lo.Filter(spent, func(sp Spent, _ int) bool { return sp.connectionHour != nil }),
@@ -216,7 +217,7 @@ func (b *Buckets) GiveBack(ctx context.Context, s *ent.Scoped, spent ...Spent) e
 	if len(capped) == 0 && len(connected) == 0 && len(integrated) == 0 {
 		return nil
 	}
-	return b.within(ctx, s, func(ts *ent.Scoped) error {
+	return b.within(ctx, s, func(ts *scoped.Scoped) error {
 		if len(capped) > 0 {
 			if err := giveBackToWorkspace(ctx, ts, capped); err != nil {
 				return err
@@ -237,7 +238,7 @@ func (b *Buckets) GiveBack(ctx context.Context, s *ent.Scoped, spent ...Spent) e
 }
 
 // giveBackToWorkspace takes one message off each of hours in the Workspace's count.
-func giveBackToWorkspace(ctx context.Context, s *ent.Scoped, hours []int64) error {
+func giveBackToWorkspace(ctx context.Context, s *scoped.Scoped, hours []int64) error {
 	row, err := s.SendCapLimiter().Query().ForUpdate().Only(ctx)
 	if err != nil {
 		return ent.MaskNotFound(err)
@@ -246,7 +247,7 @@ func giveBackToWorkspace(ctx context.Context, s *ent.Scoped, hours []int64) erro
 }
 
 // giveBackToConnection is giveBackToWorkspace for the count of a Connection, and its bucket.
-func (b *Buckets) giveBackToConnection(ctx context.Context, s *ent.Scoped, connectionID int64, spent []Spent) error {
+func (b *Buckets) giveBackToConnection(ctx context.Context, s *scoped.Scoped, connectionID int64, spent []Spent) error {
 	row, err := s.ConnectionLimiter().Query().Where(connectionlimiter.ConnectionID(connectionID)).ForUpdate().Only(ctx)
 	if err != nil {
 		return ent.MaskNotFound(err)
@@ -262,7 +263,7 @@ func (b *Buckets) giveBackToConnection(ctx context.Context, s *ent.Scoped, conne
 }
 
 // giveBackToIntegration gives the bucket of an Integration's own limit its slots back.
-func (b *Buckets) giveBackToIntegration(ctx context.Context, s *ent.Scoped, integrationID int64, spent []Spent) error {
+func (b *Buckets) giveBackToIntegration(ctx context.Context, s *scoped.Scoped, integrationID int64, spent []Spent) error {
 	row, err := s.IntegrationLimiter().Query().Where(integrationlimiter.IntegrationID(integrationID)).ForUpdate().Only(ctx)
 	if err != nil {
 		return ent.MaskNotFound(err)
@@ -302,11 +303,11 @@ type limiters struct {
 // locked runs fn over the rows of r, locked in a fixed order to avoid deadlocks, in the transaction of
 // s or in one of its own. The time is read once they are: a message that waited for a lock is counted
 // when it goes, not when it came.
-func (b *Buckets) locked(ctx context.Context, s *ent.Scoped, r Reservation, fn func(ts *ent.Scoped, held limiters, now time.Time) error) error {
+func (b *Buckets) locked(ctx context.Context, s *scoped.Scoped, r Reservation, fn func(ts *scoped.Scoped, held limiters, now time.Time) error) error {
 	if r.SendCap == nil && !r.connection() && !r.integration() {
 		return nil
 	}
-	return b.within(ctx, s, func(ts *ent.Scoped) error {
+	return b.within(ctx, s, func(ts *scoped.Scoped) error {
 		var held limiters
 		var err error
 		if r.SendCap != nil {
@@ -329,7 +330,7 @@ func (b *Buckets) locked(ctx context.Context, s *ent.Scoped, r Reservation, fn f
 }
 
 // within runs fn in the transaction of s, or in one of its own.
-func (b *Buckets) within(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped) error) error {
+func (b *Buckets) within(ctx context.Context, s *scoped.Scoped, fn func(ts *scoped.Scoped) error) error {
 	if _, inTx := s.Underlying(); inTx {
 		return fn(s)
 	}
@@ -337,7 +338,7 @@ func (b *Buckets) within(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Sco
 }
 
 // lockConnection locks the Connection's row, made with nothing spent when there is none.
-func lockConnection(ctx context.Context, s *ent.Scoped, connectionID int64, now time.Time) (*ent.ConnectionLimiter, error) {
+func lockConnection(ctx context.Context, s *scoped.Scoped, connectionID int64, now time.Time) (*ent.ConnectionLimiter, error) {
 	lock := func() (*ent.ConnectionLimiter, error) {
 		return s.ConnectionLimiter().Query().Where(connectionlimiter.ConnectionID(connectionID)).ForUpdate().Only(ctx)
 	}
@@ -348,7 +349,7 @@ func lockConnection(ctx context.Context, s *ent.Scoped, connectionID int64, now 
 }
 
 // lockIntegration is lockConnection for the row of an Integration's own limit.
-func lockIntegration(ctx context.Context, s *ent.Scoped, integrationID int64, now time.Time) (*ent.IntegrationLimiter, error) {
+func lockIntegration(ctx context.Context, s *scoped.Scoped, integrationID int64, now time.Time) (*ent.IntegrationLimiter, error) {
 	lock := func() (*ent.IntegrationLimiter, error) {
 		return s.IntegrationLimiter().Query().Where(integrationlimiter.IntegrationID(integrationID)).ForUpdate().Only(ctx)
 	}
@@ -359,7 +360,7 @@ func lockIntegration(ctx context.Context, s *ent.Scoped, integrationID int64, no
 }
 
 // lockWorkspace is lockConnection for the Workspace's row.
-func lockWorkspace(ctx context.Context, s *ent.Scoped) (*ent.SendCapLimiter, error) {
+func lockWorkspace(ctx context.Context, s *scoped.Scoped) (*ent.SendCapLimiter, error) {
 	lock := func() (*ent.SendCapLimiter, error) { return s.SendCapLimiter().Query().ForUpdate().Only(ctx) }
 	return lockOrCreate(lock, func() error {
 		return s.SendCapLimiter().Create().
@@ -432,7 +433,7 @@ func (l limiters) rates(r Reservation) []ratebucket.Bucket {
 }
 
 // spend writes one more message to every row and says in which hours the maximums count it.
-func (l limiters) spend(ctx context.Context, s *ent.Scoped, r Reservation, now time.Time) (Spent, error) {
+func (l limiters) spend(ctx context.Context, s *scoped.Scoped, r Reservation, now time.Time) (Spent, error) {
 	var spent Spent
 	if row := l.workspace; row != nil {
 		sent := dailylimit.Sent(row.SentByHour)
@@ -492,7 +493,7 @@ type Elsewhere struct {
 
 // Queue is what the Broadcasts that spend r go out under now: the per-second ceiling and every maximum
 // per 24 hours with what counts against it.
-func (m *Module) Queue(ctx context.Context, s *ent.Scoped, r Reservation, elsewhere Elsewhere) (dailylimit.Queue, error) {
+func (m *Module) Queue(ctx context.Context, s *scoped.Scoped, r Reservation, elsewhere Elsewhere) (dailylimit.Queue, error) {
 	var held limiters
 	var err error
 	if r.SendCap != nil {

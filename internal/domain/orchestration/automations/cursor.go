@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationoccurrencecursor"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationindex"
@@ -50,7 +51,7 @@ type observed struct {
 
 // moveCursor moves the cursor id from where it was read to to, keeping what the move observed. A
 // cursor that moved since it was read is lifecycle.ErrInvalidTransition.
-func moveCursor(ctx context.Context, s *ent.Scoped, cursor *ent.AutomationOccurrenceCursor, move string, to cursorAt, seen observed) error {
+func moveCursor(ctx context.Context, s *scoped.Scoped, cursor *ent.AutomationOccurrenceCursor, move string, to cursorAt, seen observed) error {
 	from := positionOf(cursor)
 	if from == to {
 		return nil
@@ -96,7 +97,7 @@ var _ = db.Declare(
 // there: nothing before it is ever decided. The Workspace zone and the Contacts seen are forgotten,
 // so the next tick reads the Workspace's every Contact over the span it decides. A cursor the
 // Automation has none of yet is made there; a tick that moves it meanwhile is read again.
-func resetCursor(ctx context.Context, s *ent.Scoped, automationID int64, now time.Time) error {
+func resetCursor(ctx context.Context, s *scoped.Scoped, automationID int64, now time.Time) error {
 	to := cursorPosition(now, now)
 	start := time.UnixMicro(to.spanStart)
 	_, err := s.AutomationOccurrenceCursor().Create().

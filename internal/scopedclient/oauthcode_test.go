@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/oauthcode"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -18,7 +18,7 @@ import (
 func TestAnOAuthCodeOfOneWorkspaceCannotBeClaimedInAnother(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	globexScope := env.DB.Scoped(globex)
+	globexScope := scoped.New(env.DB, globex)
 
 	// test writes: a claim of another Workspace's code through the scoped wrapper is the operation under test.
 	claimed, err := globexScope.OAuthCode().Update().
@@ -40,5 +40,5 @@ func TestAnOAuthCodeOfOneWorkspaceCannotBeClaimedInAnother(t *testing.T) {
 		SetCodeChallenge(code.CodeChallenge).
 		SetExpiresAt(time.Now().Add(time.Minute)).
 		Save(ctx)
-	require.ErrorIs(t, err, ent.ErrNotInWorkspace)
+	require.ErrorIs(t, err, scoped.ErrNotInWorkspace)
 }

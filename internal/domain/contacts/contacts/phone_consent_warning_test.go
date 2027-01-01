@@ -6,8 +6,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -20,7 +20,7 @@ var smsEvidence = confirmations.Evidence{Wording: "I agree to texts", Source: "f
 
 // replacePhone is a vouched write that gives the Contact of the subject the phone number. vouch-1's
 // phone has a Confirmation (ConfirmationVouched1Phone), vouch-2's has none.
-func replacePhone(t *testing.T, m *contacts.Intake, s *ent.Scoped, subject, number string, consent *confirmations.Evidence) []contacts.Warning {
+func replacePhone(t *testing.T, m *contacts.Intake, s *scoped.Scoped, subject, number string, consent *confirmations.Evidence) []contacts.Warning {
 	t.Helper()
 	// test writes: the vouched write is the operation under test, and its warnings are what the tests read
 	out, err := m.UpsertBatch(t.Context(), s, createdvia.API, []contacts.IntakeInput{{

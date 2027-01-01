@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -23,7 +24,7 @@ import (
 func TestASetFieldIsSavedOnlyWhenItsFieldAndItsValueFit(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*rules.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	create := func(a ruleaction.Action) error {
 		// test writes: the Create under test: a Set field is checked against the catalogue and the field's type
 		_, err := m.Create(t.Context(), s, rules.CreateInput{Name: "Setter", TriggerEvents: testhelper.RuleMatchers("x"), Actions: []ruleaction.Action{a}})

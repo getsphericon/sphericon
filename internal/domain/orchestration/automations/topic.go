@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -40,7 +41,7 @@ var (
 
 // checkAssignable refuses a Topic an Automation cannot be given: one the Workspace does not have
 // (ErrUnknownTopic) or an archived one (ErrTopicArchived).
-func (m *Module) checkAssignable(ctx context.Context, s *ent.Scoped, topicID int64) error {
+func (m *Module) checkAssignable(ctx context.Context, s *scoped.Scoped, topicID int64) error {
 	t, err := m.topics.Get(ctx, s, topicID)
 	if errors.Is(err, topics.ErrNotFound) {
 		return ErrUnknownTopic
@@ -64,7 +65,7 @@ func (m *Module) checkAssignable(ctx context.Context, s *ent.Scoped, topicID int
 // does, and nothing that waits for it waits for the Workspace's lock or an Enrollment's row.
 // Giving an Automation a Topic it has none of is always allowed; changing or removing one is
 // refused once it has sent (ErrTopicFixed). A Topic equal to the stored one writes nothing.
-func (m *Module) writeTopic(ctx context.Context, l *ent.WorkspaceLocked, id int64, change patch.Field[int64]) error {
+func (m *Module) writeTopic(ctx context.Context, l *scoped.WorkspaceLocked, id int64, change patch.Field[int64]) error {
 	if !change.Changes() {
 		return nil
 	}
@@ -103,7 +104,7 @@ func (m *Module) writeTopic(ctx context.Context, l *ent.WorkspaceLocked, id int6
 // hasSentMarketing reports whether the Automation has sent a marketing message: an Outbound message
 // of one of its Steps that was claimed or handed to a provider. A Skipped or a failed one did not go
 // out, and a Test send leaves no Outbound message (GLOSSARY "Test send").
-func (m *Module) hasSentMarketing(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+func (m *Module) hasSentMarketing(ctx context.Context, s *scoped.Scoped, id int64) (bool, error) {
 	return s.OutboundMessage().Query().
 		Where(
 			outboundmessage.AutomationID(id),
@@ -115,7 +116,7 @@ func (m *Module) hasSentMarketing(ctx context.Context, s *ent.Scoped, id int64) 
 
 // refuseOfArchivedTopic is ErrOfArchivedTopic for the Automation a, read under the Workspace's lock,
 // whose Topic is archived: the check of a Publish, which makes the Automation active.
-func (m *Module) refuseOfArchivedTopic(ctx context.Context, s *ent.Scoped, a *ent.Automation) error {
+func (m *Module) refuseOfArchivedTopic(ctx context.Context, s *scoped.Scoped, a *ent.Automation) error {
 	if a.TopicID == nil {
 		return nil
 	}
@@ -132,7 +133,7 @@ func (m *Module) refuseOfArchivedTopic(ctx context.Context, s *ent.Scoped, a *en
 // InTopics returns the kept Automations of each of the Topics, keyed by the Topic's id, in id order:
 // what a Topic's page lists. A Topic with none is not a key. Only the id, name, activity state and
 // Topic are read.
-func (m *Module) InTopics(ctx context.Context, s *ent.Scoped, topicIDs []int64) (map[int64][]*ent.Automation, error) {
+func (m *Module) InTopics(ctx context.Context, s *scoped.Scoped, topicIDs []int64) (map[int64][]*ent.Automation, error) {
 	if len(topicIDs) == 0 {
 		return map[int64][]*ent.Automation{}, nil
 	}

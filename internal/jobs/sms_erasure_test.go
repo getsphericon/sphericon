@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
@@ -92,7 +93,7 @@ type erasedMessage struct {
 func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.JcSmsID)
+	s := scoped.New(env.DB, fixtures.JcSmsID)
 	account := env.SMSSender(fixtures.IntegrationJcSmsNumberID, fixtures.IntegrationJcSmsNumberIngestKey)
 	number := fixtures.ContactJcSmsTessPhone
 	automationID := int64(fixtures.AutomationJbSmsHelloSeeID)
@@ -200,7 +201,7 @@ func TestErasingAContactWhoTextedLeavesOnlyItsPhoneHash(t *testing.T) {
 func TestAStartOlderThanAnErasedPersonsStopLiftsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	number := fixtures.ContactTexterPhone
 	stopped := time.Date(2026, 11, 1, 10, 0, 0, 0, time.UTC)
 	// test writes: the STOP is the stop whose time the Erasure keeps by the hash, and the Erasure that follows is the operation under test: its output is the opt-out and the stamp the START is compared with
@@ -264,7 +265,7 @@ func TestErasingAContactRemovesTheConsentItsNumberGaveBeforeItWasAContact(t *tes
 func eraseContactIn(t *testing.T, env *testhelper.TestEnv, ws, contactID int64) {
 	t.Helper()
 	// test writes: the Erasure of the Contact is the operation under test in every caller: what it removes and what it keeps by the number's hash
-	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(ws),
+	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), scoped.New(env.DB, ws),
 		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken}))
 }
 
@@ -274,7 +275,7 @@ func eraseContactIn(t *testing.T, env *testhelper.TestEnv, ws, contactID int64) 
 func TestLiftingTheSuppressionOfANumberThatCameBackLiftsItsErasedTwin(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.ErasedID)
+	s := scoped.New(env.DB, fixtures.ErasedID)
 	number := fixtures.ContactErasedReturnerLiftPhone
 	again := int64(fixtures.SuppressionErasedReturnerLiftAgainID)
 	before, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})

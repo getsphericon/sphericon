@@ -4,7 +4,7 @@
 // keeps for them (internal/usecase/contacterasure), which must go before the User, so no single
 // module owns it.
 //
-// An Unverified User belongs to no Workspace, so there is no *ent.Scoped to take: this use case
+// An Unverified User belongs to no Workspace, so there is no *scoped.Scoped to take: this use case
 // holds the raw *ent.Client of its transaction (the Users are reached by id), one of the closed list
 // of docs/architecture/workspace-scoping.md (Workspace scoping).
 package unverifieduserprune

@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -60,13 +61,13 @@ type ConfirmInput struct {
 // stands: a stronger one already on the destination stays. A Telegram chat is its own opt-in and
 // takes none. It never lifts an opt-out (ADR 0121). The consent occurred when its evidence says,
 // else now (occurred); one older than a withdrawal of the destination's consent is ErrSuperseded.
-func (m *Module) Confirm(ctx context.Context, s *ent.Scoped, in ConfirmInput) (*ent.Confirmation, error) {
+func (m *Module) Confirm(ctx context.Context, s *scoped.Scoped, in ConfirmInput) (*ent.Confirmation, error) {
 	destination, err := confirmable(in.Channel, in.Destination)
 	if err != nil {
 		return nil, err
 	}
 	var standing *ent.Confirmation
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		if err := m.confirmIn(ctx, ts, in.Channel, destination, in.Evidence); err != nil {
 			return err
 		}
@@ -98,7 +99,7 @@ func confirmable(channel channels.Channel, raw string) (string, error) {
 // confirmIn records an imported Confirmation of the stored destination on channel with its
 // evidence, given when occurred says, inside the bus transaction s is bound to. The Confirmation
 // names the Contact whose address or phone the destination is, when there is one.
-func (m *Module) confirmIn(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string, ev Evidence) error {
+func (m *Module) confirmIn(ctx context.Context, s *scoped.Scoped, channel channels.Channel, destination string, ev Evidence) error {
 	ev, err := ev.Checked(channel)
 	if err != nil {
 		return err
@@ -130,7 +131,7 @@ func (m *Module) occurred(ev Evidence) time.Time {
 // opt-out, and a stronger Confirmation stands. Consent given before the Destination's consent was
 // last withdrawn changes nothing and is no refusal of the row: it joins the Contact's history as
 // contact.consent_superseded (ADR 0154).
-func (m *Module) ImportIn(ctx context.Context, s *ent.Scoped, in ConfirmInput) error {
+func (m *Module) ImportIn(ctx context.Context, s *scoped.Scoped, in ConfirmInput) error {
 	if in.Destination == "" {
 		return missingDestination(in.Channel)
 	}
@@ -176,7 +177,7 @@ type StartPhoneInInput struct {
 // no Contact. On WhatsApp each source lifted has its own whatsapp.resubscribed. The result
 // reports whether the Channel state admitted the START. Each WhatsApp source compares the START
 // with its own state independently (ADR 0154).
-func (m *Module) StartPhoneIn(ctx context.Context, s *ent.Scoped, in StartPhoneInInput) (bool, error) {
+func (m *Module) StartPhoneIn(ctx context.Context, s *scoped.Scoped, in StartPhoneInInput) (bool, error) {
 	number, err := unsubscribes.PhoneNumber(in.Number)
 	if err != nil {
 		return false, err
@@ -217,7 +218,7 @@ func (m *Module) StartPhoneIn(ctx context.Context, s *ent.Scoped, in StartPhoneI
 
 // holderOf is the id of the Contact whose address (on email) or phone (on sms) destination is, 0
 // when no Contact has it.
-func (m *Module) holderOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (int64, error) {
+func (m *Module) holderOf(ctx context.Context, s *scoped.Scoped, channel channels.Channel, destination string) (int64, error) {
 	c, err := m.locks.Holder(ctx, s, channel, destination)
 	if err != nil {
 		return 0, fmt.Errorf("find the destination's contact: %w", err)
@@ -244,7 +245,7 @@ type SMSOptOut struct {
 }
 
 // ReadContactSMS reads the SMS consent of a Contact's phone.
-func (m *Module) ReadContactSMS(ctx context.Context, s *ent.Scoped, contactID int64) (ContactSMS, error) {
+func (m *Module) ReadContactSMS(ctx context.Context, s *scoped.Scoped, contactID int64) (ContactSMS, error) {
 	number, err := m.ContactPhone(ctx, s, contactID)
 	if errors.Is(err, ErrNoPhone) {
 		return ContactSMS{}, nil
@@ -277,7 +278,7 @@ func (m *Module) ReadContactSMS(ctx context.Context, s *ent.Scoped, contactID in
 
 // ConfirmContactSMS records consent a Contact's phone gave outside sphericon (Confirm, for the
 // number the Contact has) and returns the phone's SMS consent after it.
-func (m *Module) ConfirmContactSMS(ctx context.Context, s *ent.Scoped, contactID int64, ev Evidence) (ContactSMS, error) {
+func (m *Module) ConfirmContactSMS(ctx context.Context, s *scoped.Scoped, contactID int64, ev Evidence) (ContactSMS, error) {
 	number, err := m.ContactPhone(ctx, s, contactID)
 	if err != nil {
 		return ContactSMS{}, err
@@ -289,7 +290,7 @@ func (m *Module) ConfirmContactSMS(ctx context.Context, s *ent.Scoped, contactID
 }
 
 // ContactPhone is the phone of a Contact, ErrNoPhone when it has none.
-func (m *Module) ContactPhone(ctx context.Context, s *ent.Scoped, contactID int64) (string, error) {
+func (m *Module) ContactPhone(ctx context.Context, s *scoped.Scoped, contactID int64) (string, error) {
 	c, err := s.Contact().Get(ctx, contactID)
 	if ent.IsNotFound(err) {
 		return "", ErrContactNotFound

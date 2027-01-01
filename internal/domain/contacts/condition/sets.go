@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
@@ -139,7 +140,7 @@ func (c *compiler) answered(t SetTest) (_ func(*sql.Selector) *sql.Predicate, ok
 // compiles g (and nothing else) from them, at the moment it was made. The source answering none
 // (CoreSets, a store that is behind or down) or g holding no such test gives m itself. s must run in
 // a transaction, which drops the tables when it ends.
-func (m *Module) WithSetsOf(ctx context.Context, s *ent.Scoped, g conditiontree.Segment) (*Module, error) {
+func (m *Module) WithSetsOf(ctx context.Context, s *scoped.Scoped, g conditiontree.Segment) (*Module, error) {
 	if m.source == nil || m.source == CoreSets {
 		return m, nil
 	}
@@ -186,7 +187,7 @@ func (m *Module) WithSetsOf(ctx context.Context, s *ent.Scoped, g conditiontree.
 
 // Contacts answers t from Postgres: the ids of the Workspace's Contacts that pass it, ascending, as
 // the correlated subqueries read them. It is the reference a source's answer is held to.
-func (m *Module) Contacts(ctx context.Context, s *ent.Scoped, t SetTest) ([]int64, error) {
+func (m *Module) Contacts(ctx context.Context, s *scoped.Scoped, t SetTest) ([]int64, error) {
 	c := &compiler{s: s, now: m.now()}
 	var holds func(*sql.Selector) *sql.Predicate
 	var err error

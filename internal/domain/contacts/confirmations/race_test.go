@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -28,10 +29,10 @@ func TestAConfirmationOfAnErasedContactIsRecordedUnlinked(t *testing.T) {
 		WorkspaceID: fixtures.AcmeID, ContactID: 999999, Destination: address,
 	}
 	// test writes: the press of Confirm is the operation under test
-	err := testhelper.Module[*contacts.Module](env).ConfirmEmail(ctx, env.DB.Scoped(fixtures.AcmeID), target, env.ConfirmationProof(t, target))
+	err := testhelper.Module[*contacts.Module](env).ConfirmEmail(ctx, scoped.New(env.DB, fixtures.AcmeID), target, env.ConfirmationProof(t, target))
 
 	require.NoError(t, err)
-	got, err := env.DB.Scoped(fixtures.AcmeID).Confirmation().Query().
+	got, err := scoped.New(env.DB, fixtures.AcmeID).Confirmation().Query().
 		Where(confirmation.ChannelEQ(channels.Email), confirmation.DestinationEQ(address)).Only(ctx)
 	require.NoError(t, err)
 	assert.Nil(t, got.ContactID)

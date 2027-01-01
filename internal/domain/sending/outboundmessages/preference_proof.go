@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 )
@@ -18,7 +18,7 @@ const RecentPreferenceWindow = 7 * 24 * time.Hour
 // proves nothing, whatever message history the address has (ADR 0278): every widening takes the
 // Proof this returns, so none of them can be reached from it. Any other link proves it when its
 // message was sent to destination within RecentPreferenceWindow. No proof is the zero Proof.
-func (m *Module) PreferenceProof(ctx context.Context, s *ent.Scoped, link messagetoken.UnsubLink, destination string) (destinationproof.Proof, error) {
+func (m *Module) PreferenceProof(ctx context.Context, s *scoped.Scoped, link messagetoken.UnsubLink, destination string) (destinationproof.Proof, error) {
 	now := m.now()
 	target := link.Target()
 	if link.Narrowing() {

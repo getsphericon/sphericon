@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
@@ -42,7 +43,7 @@ var ErrPlanFailed = errors.New("broadcasts: the plan failed the broadcast")
 
 // failPlan moves the Broadcast to failed and reports cause as ErrPlanFailed. If the move
 // itself fails the error carries no ErrPlanFailed, so the caller retries until it is recorded.
-func (d *Delivery) failPlan(ctx context.Context, s *ent.Scoped, id int64, cause error, at time.Time) error {
+func (d *Delivery) failPlan(ctx context.Context, s *scoped.Scoped, id int64, cause error, at time.Time) error {
 	if err := d.failBroadcast(ctx, s, id, at); err != nil {
 		// The cause is kept as text: a refusal in it (content that cannot render) would end the job,
 		// and the Broadcast is not failed yet, so the job has to run again.
@@ -59,11 +60,11 @@ func (d *Delivery) failPlan(ctx context.Context, s *ent.Scoped, id int64, cause 
 // settles the Broadcast and schedules nothing. Eligibility is still checked per message at
 // send time, so an unsubscribe or Suppression that lands after planning is honoured. The pace
 // starts at the Instance clock, the one its Deferrals of the same recipients read.
-func (d *Delivery) Run(ctx context.Context, s *ent.Scoped, id int64) error {
+func (d *Delivery) Run(ctx context.Context, s *scoped.Scoped, id int64) error {
 	return d.run(ctx, s, id, change{trigger: triggerPlan})
 }
 
-func (d *Delivery) run(ctx context.Context, s *ent.Scoped, id int64, c change) error {
+func (d *Delivery) run(ctx context.Context, s *scoped.Scoped, id int64, c change) error {
 	ids, err := d.plan(ctx, s, id, c)
 	if errors.Is(err, ErrPlanFailed) {
 		return nil // the Broadcast failed once, recorded as such: a retry would only fail again
@@ -76,7 +77,7 @@ func (d *Delivery) run(ctx context.Context, s *ent.Scoped, id int64, c change) e
 
 // schedule records when the last of the recipients is expected to go, holding a route that cannot
 // send, and queues what the account has places for (ADR 0398).
-func (d *Delivery) schedule(ctx context.Context, s *ent.Scoped, id int64, ids []int64) error {
+func (d *Delivery) schedule(ctx context.Context, s *scoped.Scoped, id int64, ids []int64) error {
 	if err := d.Pace(ctx, s, id, ids); err != nil {
 		return err
 	}
@@ -95,11 +96,11 @@ var _ = db.Declare(
 // (lifecycle.ErrInvalidTransition) and holds one that cannot send now (*HeldError) before
 // any row exists; a template that cannot render, or a broken segment, fails the Broadcast
 // once, before any recipient row exists. An empty audience settles the Broadcast.
-func (d *Delivery) Plan(ctx context.Context, s *ent.Scoped, id int64) ([]int64, error) {
+func (d *Delivery) Plan(ctx context.Context, s *scoped.Scoped, id int64) ([]int64, error) {
 	return d.plan(ctx, s, id, change{trigger: triggerPlan})
 }
 
-func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, c change) ([]int64, error) {
+func (d *Delivery) plan(ctx context.Context, s *scoped.Scoped, id int64, c change) ([]int64, error) {
 	b, err := load(ctx, s, id)
 	if err != nil {
 		return nil, err
@@ -215,7 +216,7 @@ func (d *Delivery) plan(ctx context.Context, s *ent.Scoped, id int64, c change) 
 
 // releaseWaiting gives the Winner of Broadcast id, once one is picked, to the recipients still
 // waiting for it, and reports whether the Broadcast is a Split test with its rest still waiting.
-func (d *Delivery) releaseWaiting(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+func (d *Delivery) releaseWaiting(ctx context.Context, s *scoped.Scoped, id int64) (bool, error) {
 	b, err := getWithVariants(ctx, s, id)
 	if err != nil {
 		return false, fmt.Errorf("load broadcast %d: %w", id, err)
@@ -233,11 +234,11 @@ func (d *Delivery) releaseWaiting(ctx context.Context, s *ent.Scoped, id int64) 
 
 // A local-time plan commits all batches and the span together. The row lock
 // makes a concurrent retry see the first plan's frozen span (ADR 0157).
-func (d *Delivery) freezeAudience(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
+func (d *Delivery) freezeAudience(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) error {
 	if b.LocalDate == nil {
 		return d.insertRecipients(ctx, s, b)
 	}
-	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return d.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		current, err := ts.Broadcast().Query().Where(broadcast.ID(b.ID)).ForUpdate().Only(ctx)
 		if err != nil {
 			return err
@@ -252,11 +253,11 @@ func (d *Delivery) freezeAudience(ctx context.Context, s *ent.Scoped, b *ent.Bro
 	})
 }
 
-func (d *Delivery) insertRecipients(ctx context.Context, s *ent.Scoped, current *ent.Broadcast) error {
+func (d *Delivery) insertRecipients(ctx context.Context, s *scoped.Scoped, current *ent.Broadcast) error {
 	// The audience is read in one transaction with the sets its Condition's tests are answered with
 	// (ADR 0347); the rows are written after it, through s.
 	var planned []plannedRecipient
-	err := d.audiences.reading(ctx, s, func(ts *ent.Scoped) error {
+	err := d.audiences.reading(ctx, s, func(ts *scoped.Scoped) error {
 		audience, err := d.audiences.of(ctx, ts, current)
 		if err != nil {
 			return err
@@ -276,7 +277,7 @@ func (d *Delivery) insertRecipients(ctx context.Context, s *ent.Scoped, current 
 	if _, ok := s.Underlying(); ok {
 		return d.writeRecipients(ctx, s, current, planned)
 	}
-	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return d.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return d.writeRecipients(ctx, ts, current, planned)
 	})
 }
@@ -286,7 +287,7 @@ func (d *Delivery) insertRecipients(ctx context.Context, s *ent.Scoped, current 
 // due moment it was frozen with, which is never computed again. Each new row waits in the backlog
 // for its job (ADR 0398), from its due moment, else from the start: now, or the Broadcast's
 // scheduled time when that is later.
-func (d *Delivery) writeRecipients(ctx context.Context, s *ent.Scoped, current *ent.Broadcast, planned []plannedRecipient) error {
+func (d *Delivery) writeRecipients(ctx context.Context, s *scoped.Scoped, current *ent.Broadcast, planned []plannedRecipient) error {
 	start := lo.Latest(d.now(), lo.FromPtr(current.ScheduledAt))
 	b, err := getWithVariants(ctx, s, current.ID)
 	if err != nil {
@@ -311,7 +312,7 @@ func (d *Delivery) writeRecipients(ctx context.Context, s *ent.Scoped, current *
 		return winner, false
 	}
 	for chunk := range slices.Chunk(planned, recipientInsertChunk) {
-		builders := lo.Map(chunk, func(r plannedRecipient, _ int) *ent.BroadcastRecipientScopedCreate {
+		builders := lo.Map(chunk, func(r plannedRecipient, _ int) *scoped.BroadcastRecipientScopedCreate {
 			create := s.BroadcastRecipient().Create().SetBroadcastID(current.ID).SetContactID(r.contactID)
 			variant, inTest := assign(r.contactID)
 			create.SetInTest(inTest)
@@ -345,7 +346,7 @@ type plannedRecipient struct {
 // Workspace's, else UTC (timezone.Zone: a zone the database does not know is the Workspace's),
 // by the local calendar's rules for a time a daylight-saving change skips or repeats, and they are
 // listed in the order they fall due, by id among those due together. Otherwise they are listed by id.
-func (d *Delivery) recipientsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, audience *ent.ContactQuery) ([]plannedRecipient, error) {
+func (d *Delivery) recipientsOf(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast, audience *ent.ContactQuery) ([]plannedRecipient, error) {
 	var rows []struct {
 		ID       int64   `json:"id"`
 		TimeZone *string `json:"time_zone"`
@@ -378,7 +379,7 @@ func (d *Delivery) recipientsOf(ctx context.Context, s *ent.Scoped, b *ent.Broad
 
 // freezeSpan writes the first and the last due moment of a Local-time Broadcast's Recipients on it
 // (ADR 0157), read from the rows the plan has written, so a re-plan writes the same.
-func freezeSpan(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
+func freezeSpan(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) error {
 	if b.LocalDate == nil {
 		return nil
 	}
@@ -428,7 +429,7 @@ func newAudiences(bus *events.Bus, out *outboundmessages.Module, conditions *con
 // reading runs fn, which reads an audience through of, in one transaction: the temporary tables
 // holding the sets that of copies live in it, and the count and the rows read one snapshot, with the
 // store or Postgres throughout. s already in a transaction is read in it.
-func (a audiences) reading(ctx context.Context, s *ent.Scoped, fn func(ts *ent.Scoped) error) error {
+func (a audiences) reading(ctx context.Context, s *scoped.Scoped, fn func(ts *scoped.Scoped) error) error {
 	if _, ok := s.Underlying(); ok {
 		return fn(s)
 	}
@@ -442,14 +443,14 @@ func (a audiences) reading(ctx context.Context, s *ent.Scoped, fn func(ts *ent.S
 // unsubscribed from the "broadcasts" source (or from everything) are excluded at the query level.
 // A Contact without a Destination (on Telegram, an eligible Binding on the routed Integration) is left out, so no row is created that could never send and
 // would block finalization forever.
-func (a audiences) of(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*ent.ContactQuery, error) {
+func (a audiences) of(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) (*ent.ContactQuery, error) {
 	audience, _, err := a.pinned(ctx, s, b, false)
 	return audience, err
 }
 
 // pinned is of, and with apart, on email, the audience beside those left out of it as unverified
 // alone, with what tells them apart (matching).
-func (a audiences) pinned(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, apart bool) (*ent.ContactQuery, leftOut, error) {
+func (a audiences) pinned(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast, apart bool) (*ent.ContactQuery, leftOut, error) {
 	if b.SegmentID == nil || b.SegmentVersion == nil {
 		return nil, nil, fmt.Errorf("%w: broadcast %d: it pinned no version of its segment", ErrNoAudience, b.ID)
 	}
@@ -494,7 +495,7 @@ type audienceQuery struct {
 // plan and the share outside the Sending window both read the audience through it, so the two
 // cannot drift. With apart, on email, the query also takes those the verified address rule alone
 // leaves out, and the leftOut answered tells them apart; it is nil otherwise.
-func (a audiences) matching(ctx context.Context, s *ent.Scoped, in audienceQuery) (*ent.ContactQuery, leftOut, error) {
+func (a audiences) matching(ctx context.Context, s *scoped.Scoped, in audienceQuery) (*ent.ContactQuery, leftOut, error) {
 	resolvedID, err := integrations.NewRoutes().AudienceIntegrationID(ctx, s, in.channel, in.integrationID)
 	if err != nil {
 		return nil, nil, err
@@ -533,7 +534,7 @@ type leftOut = func(*sql.Selector) *sql.Predicate
 // AudienceSize is how many Contacts the plan of the Broadcast b, which has left draft, would take
 // if it ran now, on the Instance clock: an estimate for a scheduled Broadcast, whose audience is
 // taken when it starts. ErrNoAudience when its plan would fail it instead.
-func (m *Module) AudienceSize(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (int, error) {
+func (m *Module) AudienceSize(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) (int, error) {
 	count, err := m.audienceCount(ctx, s, b, false)
 	return count.Recipients, err
 }
@@ -551,9 +552,9 @@ type AudienceCount struct {
 
 // audienceCount is AudienceSize with the size of a Split test's test share and, with apart, of those
 // left out as unverified, counted in the same read of the audience. b is loaded with its Variants.
-func (m *Module) audienceCount(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, apart bool) (AudienceCount, error) {
+func (m *Module) audienceCount(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast, apart bool) (AudienceCount, error) {
 	var count AudienceCount
-	err := m.audiences.reading(ctx, s, func(ts *ent.Scoped) error {
+	err := m.audiences.reading(ctx, s, func(ts *scoped.Scoped) error {
 		audience, unverified, err := m.audiences.pinned(ctx, ts, b, apart)
 		if err != nil {
 			return err
@@ -641,7 +642,7 @@ func idsApart(ctx context.Context, audience *ent.ContactQuery, unverified leftOu
 
 // callsPerRecipient is how many calls to the provider each of the recipients makes, in their
 // order (outboundmessages.Module.CallsPerContact): the Provider limit counts calls, not messages.
-func (d *Delivery) callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, route outboundmessages.Route, recipientIDs []int64) ([]int, error) {
+func (d *Delivery) callsPerRecipient(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast, route outboundmessages.Route, recipientIDs []int64) ([]int, error) {
 	contactIDs := make([]int64, len(recipientIDs))
 	switch b.Channel {
 	case channels.Telegram:
@@ -676,7 +677,7 @@ func (d *Delivery) callsPerRecipient(ctx context.Context, s *ent.Scoped, b *ent.
 // clock, or the Broadcast's scheduled time when that is later. Nothing is recorded when nothing
 // limits the route and the schedule is a moment. A route that cannot send holds the Broadcast
 // (*HeldError, its reason recorded), as Send would hold each of its messages.
-func (d *Delivery) Pace(ctx context.Context, s *ent.Scoped, id int64, recipientIDs []int64) error {
+func (d *Delivery) Pace(ctx context.Context, s *scoped.Scoped, id int64, recipientIDs []int64) error {
 	b, err := s.Broadcast().Get(ctx, id)
 	if err != nil {
 		return fmt.Errorf("load broadcast %d: %w", id, err)
@@ -721,7 +722,7 @@ func (d *Delivery) Pace(ctx context.Context, s *ent.Scoped, id int64, recipientI
 
 // earliestOf is the earliest moment each of the recipients may be sent at: its due moment under a
 // Local-time schedule (ADR 0157), else start, in either case never before now.
-func earliestOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipientIDs []int64, start, now time.Time) ([]time.Time, error) {
+func earliestOf(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast, recipientIDs []int64, start, now time.Time) ([]time.Time, error) {
 	due := map[int64]time.Time{}
 	if b.LocalDate != nil {
 		// Read by the Broadcast, not by an IN list of the ids, as the Telegram calls are.

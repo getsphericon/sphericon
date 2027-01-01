@@ -7,6 +7,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -27,7 +28,7 @@ func New(c *contacts.Module, s *segments.Module, a *automations.Module) *UseCase
 
 // Segments returns the kept Segments the Contact is in now, by name. contacts.ErrNotFound when the
 // Workspace has no such Contact.
-func (u *UseCase) Segments(ctx context.Context, s *ent.Scoped, contactID int64) ([]*ent.Segment, error) {
+func (u *UseCase) Segments(ctx context.Context, s *scoped.Scoped, contactID int64) ([]*ent.Segment, error) {
 	if _, err := u.contacts.Get(ctx, s, contactID); err != nil {
 		return nil, err
 	}
@@ -36,7 +37,7 @@ func (u *UseCase) Segments(ctx context.Context, s *ent.Scoped, contactID int64) 
 
 // Enrollments returns one page of the Contact's Enrollments in every Automation, newest first, each with
 // its Automation. contacts.ErrNotFound when the Workspace has no such Contact.
-func (u *UseCase) Enrollments(ctx context.Context, s *ent.Scoped, contactID int64, p pagination.Params) (pagination.Page[*ent.AutomationRun], error) {
+func (u *UseCase) Enrollments(ctx context.Context, s *scoped.Scoped, contactID int64, p pagination.Params) (pagination.Page[*ent.AutomationRun], error) {
 	if _, err := u.contacts.Get(ctx, s, contactID); err != nil {
 		return pagination.Page[*ent.AutomationRun]{}, err
 	}

@@ -14,7 +14,7 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
@@ -41,7 +41,7 @@ type ProviderOrder struct {
 // refund and the cancellation, once each. Its record is not Taken when nothing of the order is: a past
 // order of someone the Workspace does not know. A report refused leaves nothing behind. One that
 // disagrees with an accepted fact returns orders.ErrConflictingFact beside what it added all the same.
-func (m *Module) RecordProviderOrderIn(ctx context.Context, ts *ent.Scoped, fact ProviderOrder) (BusinessRecord, error) {
+func (m *Module) RecordProviderOrderIn(ctx context.Context, ts *scoped.Scoped, fact ProviderOrder) (BusinessRecord, error) {
 	var none BusinessRecord
 	report, err := readReport(fact.Order)
 	if err != nil {
@@ -108,7 +108,7 @@ func readReport(order *v1.Order) (orderReport, error) {
 	return report, failed
 }
 
-func (m *Module) recordReport(ctx context.Context, ts *ent.Scoped, fact ProviderOrder, report orderReport) (record BusinessRecord, conflict, err error) {
+func (m *Module) recordReport(ctx context.Context, ts *scoped.Scoped, fact ProviderOrder, report orderReport) (record BusinessRecord, conflict, err error) {
 	var none BusinessRecord
 	id := fact.Order.GetExternalId()
 	known, err := m.orders.Reported(ctx, ts, fact.Origin, id)
@@ -178,7 +178,7 @@ func (m *Module) recordReport(ctx context.Context, ts *ent.Scoped, fact Provider
 }
 
 // recordCorrection records what a later report changes of the purchase known, and reports whether it does.
-func (m *Module) recordCorrection(ctx context.Context, ts *ent.Scoped, fact ProviderOrder, report orderReport, known *orders.ReportedOrder) (bool, error) {
+func (m *Module) recordCorrection(ctx context.Context, ts *scoped.Scoped, fact ProviderOrder, report orderReport, known *orders.ReportedOrder) (bool, error) {
 	correction, err := known.Correct(ctx, report.purchase, report.updatedAt)
 	if err != nil || correction == nil {
 		return false, err
@@ -193,7 +193,7 @@ func (m *Module) recordCorrection(ctx context.Context, ts *ent.Scoped, fact Prov
 
 // recordRefunds records the refunds of a report not known yet. pastOrder says it is the first report of
 // an order whose completion is history.
-func (m *Module) recordRefunds(ctx context.Context, ts *ent.Scoped, fact ProviderOrder, report orderReport, known *orders.ReportedOrder, pastOrder bool) error {
+func (m *Module) recordRefunds(ctx context.Context, ts *scoped.Scoped, fact ProviderOrder, report orderReport, known *orders.ReportedOrder, pastOrder bool) error {
 	for i, refund := range fact.Order.GetRefunds() {
 		refunded, err := known.Refunded(ctx, refund.GetExternalId())
 		if err != nil {
@@ -276,7 +276,7 @@ type recordedCompletion struct {
 // recordCompletion records the completion of an order not reported before. accepted says another
 // reporter's completion of it is accepted: the report is then of an order the Workspace holds, and
 // taken also when its person is unknown, without creating one.
-func (m *Module) recordCompletion(ctx context.Context, ts *ent.Scoped, fact ProviderOrder, report orderReport, accepted bool) (recordedCompletion, error) {
+func (m *Module) recordCompletion(ctx context.Context, ts *scoped.Scoped, fact ProviderOrder, report orderReport, accepted bool) (recordedCompletion, error) {
 	in := m.orderInput(fact, orderFact{
 		action: orders.ActionCompleted, at: report.occurredAt, clientID: fact.Order.GetExternalId(),
 		properties: map[string]any{"total": json.Number(fact.Order.GetTotal()), "products": report.purchase.Products()},
@@ -312,7 +312,7 @@ func (m *Module) recordCompletion(ctx context.Context, ts *ent.Scoped, fact Prov
 // recordFollowUp records a later fact of an accepted order. It is of the Contact the report names, if
 // the Workspace holds them, and never creates one: the order was taken already, and a person erased
 // since stays erased.
-func (m *Module) recordFollowUp(ctx context.Context, ts *ent.Scoped, fact ProviderOrder, stated orderFact) error {
+func (m *Module) recordFollowUp(ctx context.Context, ts *scoped.Scoped, fact ProviderOrder, stated orderFact) error {
 	in := m.orderInput(fact, stated)
 	if err := m.validateEvent(in); err != nil {
 		return err

@@ -5,6 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -95,7 +96,7 @@ func TestAnEditCannotTakeTheSendStepAWaitForEventWaitsOnFromBeforeIt(t *testing.
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			s := env.DB.Scoped(fixtures.OrScenariosID)
+			s := scoped.New(env.DB, fixtures.OrScenariosID)
 			m := testhelper.Module[*automations.Module](env)
 			id := int64(fixtures.AutomationWaitsForOpenDraftID)
 
@@ -126,7 +127,7 @@ func TestAWaitForAnEventTakesNoUnknownPath(t *testing.T) {
 func TestAWaitForAMessageIsPublishedOnlyWithItsUnknownPath(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	steps := automationstep.Root(emailStep(emailID), withoutUnknown(waitingFor(emailID, conditiontree.MessageOpened)))
 	// test writes: the Create under test: a draft keeps a Wait for event without its unknown path

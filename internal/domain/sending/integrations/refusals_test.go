@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -21,7 +22,7 @@ func TestCreateRefusesADefaultSavedMeanwhile(t *testing.T) {
 	env.DB.Use(defaultSavedJustBefore())
 
 	// test writes: the refused Create is the operation under test
-	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), integrations.CreateInput{
+	_, err := testhelper.Module[*integrations.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), integrations.CreateInput{
 		Name:      "New default",
 		IsDefault: true,
 		Config:    emailSender(providers.ID("smtp"), fixtures.ConnectionAcmeSmtpID, "news@mail.acme.com"),
@@ -56,7 +57,7 @@ func defaultSavedJustBefore() ent.Hook {
 func TestAnUnverifiedFromCannotBecomeTheDefaultOrReplaceAStoredAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 	module := testhelper.Module[*integrations.Module](env)
 	unverified := emailSender(providers.ID("smtp"), fixtures.ConnectionAcmeSmtpID, "news@"+fixtures.SendingDomainUnverifiedDomain)
 	// test writes: choosing this sender as the default is the operation under test.

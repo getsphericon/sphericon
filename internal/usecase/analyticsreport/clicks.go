@@ -3,7 +3,7 @@ package analyticsreport
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -38,11 +38,11 @@ type LinkClicks struct {
 // ClicksByLink counts the human clicks of the window over the whole Workspace by link, each
 // link split by the Broadcast or Automation that carried it (ADR 0053 leaves machine clicks
 // out).
-func (m *UseCase) ClicksByLink(ctx context.Context, s *ent.Scoped, p reportday.Period) ([]LinkClicks, error) {
+func (m *UseCase) ClicksByLink(ctx context.Context, s *scoped.Scoped, p reportday.Period) ([]LinkClicks, error) {
 	return readOver(ctx, m, s, p, m.clicksByLinkIn)
 }
 
-func (m *UseCase) clicksByLinkIn(ctx context.Context, s *ent.Scoped, days reportday.Window) ([]LinkClicks, error) {
+func (m *UseCase) clicksByLinkIn(ctx context.Context, s *scoped.Scoped, days reportday.Window) ([]LinkClicks, error) {
 	rows, err := m.clicks.ByOwner(ctx, s, linkclick.Between{Since: days.Since, Until: days.Until})
 	if err != nil {
 		return nil, err
@@ -88,7 +88,7 @@ type owner struct {
 // each Broadcast's Channel, archived ones too: clicks are history (ADR 0099). An Event's Broadcast
 // and Automation go only with the Workspace's erase, after its Events, so an owner is missed only
 // when that erase lands between the clicks' read and this one: it is no key.
-func (m *UseCase) owners(ctx context.Context, s *ent.Scoped, rows []linkclick.OwnerClicks) (map[ownerKey]owner, error) {
+func (m *UseCase) owners(ctx context.Context, s *scoped.Scoped, rows []linkclick.OwnerClicks) (map[ownerKey]owner, error) {
 	if len(rows) == 0 {
 		return nil, nil
 	}

@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -22,7 +23,7 @@ import (
 // 0169): a rewrite that loses to an edit reads the version again. They read and write through
 // the access across Workspaces, and use it for nothing else (docs/architecture/workspace-scoping.md,
 // Workspace scoping).
-func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
+func SecretSweeps(c *scoped.Unscoped) []secrets.Sweep {
 	return []secrets.Sweep{{
 		Column: ruleversion.Table + "." + ruleversion.FieldActions,
 		Page: func(ctx context.Context, after int64, n int) ([]secrets.Stored, error) {
@@ -36,7 +37,7 @@ func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
 }
 
 // guardedActions is the Actions of the Rule version id, written on its Rule's revision.
-func guardedActions(c *ent.Unscoped, id int64) secrets.Guarded[[]ruleaction.Action] {
+func guardedActions(c *scoped.Unscoped, id int64) secrets.Guarded[[]ruleaction.Action] {
 	var owner, workspace int64
 	return secrets.Guarded[[]ruleaction.Action]{
 		// The Rule is read first: an edit between the two reads leaves an older revision with the
@@ -64,7 +65,7 @@ func guardedActions(c *ent.Unscoped, id int64) secrets.Guarded[[]ruleaction.Acti
 		// back the secrets it read: the write takes the lock or leaves the version to the next run,
 		// and under it lands only while the Rule has the revision read.
 		Write: func(ctx context.Context, actions []ruleaction.Action, revision int64) (bool, error) {
-			return events.TryWithinWorkspaceLockTx(ctx, c, workspace, func(u *ent.Unscoped) (bool, error) {
+			return events.TryWithinWorkspaceLockTx(ctx, c, workspace, func(u *scoped.Unscoped) (bool, error) {
 				if held, err := u.Rule.Query().Where(rule.ID(owner), rule.Revision(revision)).Exist(ctx); err != nil || !held {
 					return false, err
 				}

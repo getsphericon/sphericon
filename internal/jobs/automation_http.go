@@ -5,7 +5,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 )
@@ -15,13 +15,13 @@ import (
 type RunHTTPStepWorker struct {
 	hookRetries[automations.RunHTTPStepArgs]
 
-	ent  *ent.Unscoped
+	ent  *scoped.Unscoped
 	step *automations.HTTPStepExecution
 }
 
 // NewRunHTTPStepWorker builds the queue adapter for the Step execution's HTTP execution, spreading
 // its retries by jitter.
-func NewRunHTTPStepWorker(unscoped *ent.Unscoped, step *automations.HTTPStepExecution, jitter webhook.HookJitter) *RunHTTPStepWorker {
+func NewRunHTTPStepWorker(unscoped *scoped.Unscoped, step *automations.HTTPStepExecution, jitter webhook.HookJitter) *RunHTTPStepWorker {
 	return &RunHTTPStepWorker{jitter: jitter, ent: unscoped, step: step}
 }
 

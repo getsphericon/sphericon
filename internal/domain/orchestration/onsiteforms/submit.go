@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
@@ -76,7 +77,7 @@ func NewSubmissions(bus *events.Bus, people *contacts.Module, visitorStore *visi
 	return &Submissions{bus: bus, contacts: people, visitors: visitorStore, confirmations: requests, now: now, proofSecret: proofSecret}
 }
 
-func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) error {
+func (m *Submissions) Accept(ctx context.Context, s *scoped.Scoped, in Submission) error {
 	in.FillingID = strings.TrimSpace(in.FillingID)
 	if in.Device == "" {
 		in.Device = onsiteformdef.FigureDeviceUnknown
@@ -88,7 +89,7 @@ func (m *Submissions) Accept(ctx context.Context, s *ent.Scoped, in Submission) 
 	// The proof comes first: it is refused, while a caught submit is answered as anyone's (ADR 0315).
 	caught := botcheck.Caught(in.Honeypot, m.now().Sub(issued))
 	filling := submittedFilling{module: m, input: in, admission: m.contacts.EmailAdmission(ctx, in.Email)}
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		now := m.now()
 		form, version, err := submissionVersion(ctx, l.Scope(), in.ID, in.Version, now)
 		if err != nil {
@@ -140,7 +141,7 @@ func formProperties(form *ent.OnsiteForm, version *ent.OnsiteFormVersion, step o
 
 // recordSpamIn counts a caught filling once in the daily figures and writes nothing else. Its answers
 // are refused as anyone's are, so the response tells a bot nothing of the checks.
-func (m *Submissions) recordSpamIn(ctx context.Context, s *ent.Scoped, filling submittedFilling, content onsiteformdef.Content, bucket figureBucket) error {
+func (m *Submissions) recordSpamIn(ctx context.Context, s *scoped.Scoped, filling submittedFilling, content onsiteformdef.Content, bucket figureBucket) error {
 	if _, err := filling.checkIn(content); err != nil {
 		return err
 	}
@@ -207,7 +208,7 @@ func (f submittedFilling) checkIn(content onsiteformdef.Content) (checkedFilling
 	return checked, nil
 }
 
-func (f submittedFilling) recordIn(ctx context.Context, s *ent.Scoped, content onsiteformdef.Content, ev *orchestrationevents.OnsiteFormSubmitted, figures *Figures) error {
+func (f submittedFilling) recordIn(ctx context.Context, s *scoped.Scoped, content onsiteformdef.Content, ev *orchestrationevents.OnsiteFormSubmitted, figures *Figures) error {
 	m, in := f.module, f.input
 	checked, err := f.checkIn(content)
 	if err != nil {
@@ -274,7 +275,7 @@ func NewSubmissionConfirmations(consent *confirmations.Module, requests *confirm
 	return &SubmissionConfirmations{consent: consent, requests: requests}
 }
 
-func (m *SubmissionConfirmations) observeIn(ctx context.Context, s *ent.Scoped, target linktarget.Confirmation, at time.Time) error {
+func (m *SubmissionConfirmations) observeIn(ctx context.Context, s *scoped.Scoped, target linktarget.Confirmation, at time.Time) error {
 	ask, err := m.consent.ObserveForm(ctx, s, target, at)
 	if err != nil || !ask {
 		return err
@@ -287,7 +288,7 @@ func (m *SubmissionConfirmations) observeIn(ctx context.Context, s *ent.Scoped, 
 }
 
 // submissionVersion keeps a formerly visible version eligible briefly while its open displays finish.
-func submissionVersion(ctx context.Context, s *ent.Scoped, id, version int64, now time.Time) (*ent.OnsiteForm, *ent.OnsiteFormVersion, error) {
+func submissionVersion(ctx context.Context, s *scoped.Scoped, id, version int64, now time.Time) (*ent.OnsiteForm, *ent.OnsiteFormVersion, error) {
 	form, row, err := publishedVersion(ctx, s, id, version, onsiteformversion.FieldVersion, onsiteformversion.FieldContent,
 		onsiteformversion.FieldPublicationState, onsiteformversion.FieldCompletionDeadline)
 	if err != nil {
@@ -306,7 +307,7 @@ func submissionVersion(ctx context.Context, s *ent.Scoped, id, version int64, no
 }
 
 // publishedVersion reads the form and, of its published version, the columns the caller names.
-func publishedVersion(ctx context.Context, s *ent.Scoped, id, version int64, columns ...string) (*ent.OnsiteForm, *ent.OnsiteFormVersion, error) {
+func publishedVersion(ctx context.Context, s *scoped.Scoped, id, version int64, columns ...string) (*ent.OnsiteForm, *ent.OnsiteFormVersion, error) {
 	form, err := s.OnsiteForm().QueryWithArchived().Where(onsiteform.ID(id)).Only(ctx)
 	if err != nil {
 		return nil, nil, db.NotFoundAs(err, ErrNotFound)

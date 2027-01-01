@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
@@ -26,7 +27,7 @@ type PreferenceInput struct {
 // AskFromPreference asks for confirmation for an email Destination that opted out of everything.
 // The response is the same when the Destination cannot be reached. A link the external API made
 // keeps both caps, as the API's requests do (ADR 0315).
-func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, in PreferenceInput) error {
+func (m *Module) AskFromPreference(ctx context.Context, s *scoped.Scoped, in PreferenceInput) error {
 	target, proof := in.Target, in.Proof
 	switch target.Channel {
 	case channels.Email:
@@ -65,7 +66,7 @@ func (m *Module) AskFromPreference(ctx context.Context, s *ent.Scoped, in Prefer
 var errPreferenceReturnUnavailable = validation.InvalidReference("preference page: source not offered", i18n.ErrorsSendingSourceInvalid)
 
 // ReturnFromEverything confirms the current holder's email as they return to its mail.
-func (m *Module) ReturnFromEverything(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, proof destinationproof.Proof) error {
+func (m *Module) ReturnFromEverything(ctx context.Context, s *scoped.Scoped, target linktarget.Unsubscribe, proof destinationproof.Proof) error {
 	switch target.Channel {
 	case channels.Email:
 		return m.contacts.ReturnFromEverything(ctx, s, target.Destination, proof)

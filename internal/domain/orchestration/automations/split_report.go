@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"
@@ -140,7 +141,7 @@ type splitReport struct {
 // versions (the live one when n is nil), at the Instance clock's now, with the message figures read
 // from the Step figures steps of the report and the Enrollments each path took from taken
 // (pathsTaken). An Automation never published has none.
-func (m splitReport) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automation, versions []*ent.AutomationVersion, n *int) ([]SplitFigures, error) {
+func (m splitReport) splitsOf(ctx context.Context, s *scoped.Scoped, a *ent.Automation, versions []*ent.AutomationVersion, n *int) ([]SplitFigures, error) {
 	v := a.LiveVersion()
 	if n != nil {
 		named, ok := lo.Find(versions, func(v *ent.AutomationVersion) bool { return v.Version == *n })
@@ -168,7 +169,7 @@ func (m splitReport) splitsOf(ctx context.Context, s *ent.Scoped, a *ent.Automat
 	return figures, nil
 }
 
-func (m splitReport) splitFiguresOf(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, split automationstep.Split) (SplitFigures, error) {
+func (m splitReport) splitFiguresOf(ctx context.Context, s *scoped.Scoped, v *ent.AutomationVersion, stepID automationstep.ID, split automationstep.Split) (SplitFigures, error) {
 	window := time.Duration(split.ConversionWindowDays) * 24 * time.Hour
 	read := splitRead{stepID: stepID, countedBy: m.reports.now().Add(-window), window: window}
 	past, err := pathCounts(ctx, s, v, read)
@@ -291,7 +292,7 @@ func leftSplit(read splitRead) predicate.AutomationStepRecord {
 
 // pathCounts counts the Enrollments of the version that took each path of the Split, by path id,
 // among those that left the Split by read.countedBy.
-func pathCounts(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, read splitRead) (map[automationstep.ID]int, error) {
+func pathCounts(ctx context.Context, s *scoped.Scoped, v *ent.AutomationVersion, read splitRead) (map[automationstep.ID]int, error) {
 	var rows []struct {
 		PathID automationstep.ID `sql:"path_id"`
 		N      int               `sql:"n"`
@@ -320,7 +321,7 @@ func pathCounts(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, re
 //
 // One statement reads each Enrollment's Events once for all of them: a statement per Result takes
 // seconds over 100,000 Enrollments.
-func pathConversions(ctx context.Context, s *ent.Scoped, v *ent.AutomationVersion, read splitRead, matched []predicate.Event) ([]map[automationstep.ID]int, error) {
+func pathConversions(ctx context.Context, s *scoped.Scoped, v *ent.AutomationVersion, read splitRead, matched []predicate.Event) ([]map[automationstep.ID]int, error) {
 	if len(matched) == 0 {
 		return nil, nil
 	}

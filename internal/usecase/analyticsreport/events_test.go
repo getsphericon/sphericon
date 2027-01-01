@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -16,7 +17,7 @@ import (
 
 func eventActions(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period) []analyticsreport.EventAction {
 	t.Helper()
-	rows, err := newReport(env, env.FixturesNow).Events(t.Context(), env.DB.Scoped(ws), p)
+	rows, err := newReport(env, env.FixturesNow).Events(t.Context(), scoped.New(env.DB, ws), p)
 	require.NoError(t, err)
 	return rows
 }

@@ -9,6 +9,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -36,7 +37,7 @@ func New(t *topics.Module, a *automations.Module, b *broadcasts.Module) *UseCase
 
 // List is one page of the Workspace's Topics, each with its Automations and Broadcasts, read for the whole page at
 // once.
-func (u *UseCase) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f topics.ListFilter) (pagination.Page[Listed], error) {
+func (u *UseCase) List(ctx context.Context, s *scoped.Scoped, p pagination.Params, f topics.ListFilter) (pagination.Page[Listed], error) {
 	page, err := u.topics.List(ctx, s, p, f)
 	if err != nil {
 		return pagination.Page[Listed]{}, err
@@ -51,7 +52,7 @@ func (u *UseCase) List(ctx context.Context, s *ent.Scoped, p pagination.Params, 
 }
 
 // belongingTo reads the Automations and the Broadcasts of the Topics, each keyed by the Topic's id.
-func (u *UseCase) belongingTo(ctx context.Context, s *ent.Scoped, rows []*ent.Topic) (autos map[int64][]*ent.Automation, bcasts map[int64][]*ent.Broadcast, err error) {
+func (u *UseCase) belongingTo(ctx context.Context, s *scoped.Scoped, rows []*ent.Topic) (autos map[int64][]*ent.Automation, bcasts map[int64][]*ent.Broadcast, err error) {
 	ids := lo.Map(rows, func(t *ent.Topic, _ int) int64 { return t.ID })
 	autos, err = u.automations.InTopics(ctx, s, ids)
 	if err != nil {

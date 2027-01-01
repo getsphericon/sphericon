@@ -6,6 +6,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -41,5 +42,5 @@ func NewObserveAttentionWorker(client *ent.Client, observer *needsattentionrepor
 }
 
 func (w *ObserveAttentionWorker) Work(ctx context.Context, job *river.Job[ObserveAttentionArgs]) error {
-	return w.observer.Observe(ctx, w.client.Scoped(job.Args.WorkspaceID))
+	return w.observer.Observe(ctx, scoped.New(w.client, job.Args.WorkspaceID))
 }

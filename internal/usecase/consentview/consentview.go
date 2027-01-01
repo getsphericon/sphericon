@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -50,7 +51,7 @@ type View struct {
 // Read reads the consent of a Contact of the Workspace (contactconsent.Module.Read) and the
 // Automations, Broadcasts and Topics it names; contactconsent.ErrContactNotFound for a Contact the
 // Workspace does not have. An id whose Automation, Broadcast or Topic is gone names nothing.
-func (u *UseCase) Read(ctx context.Context, s *ent.Scoped, contactID int64) (View, error) {
+func (u *UseCase) Read(ctx context.Context, s *scoped.Scoped, contactID int64) (View, error) {
 	consent, err := u.consent.Read(ctx, s, contactID)
 	if err != nil {
 		return View{}, err
@@ -83,7 +84,7 @@ func (u *UseCase) Read(ctx context.Context, s *ent.Scoped, contactID int64) (Vie
 }
 
 // verifiedThrough is the Connection the Contact's verified address rests on, nil when it rests on none.
-func verifiedThrough(ctx context.Context, s *ent.Scoped, contactID int64) (*ent.Connection, error) {
+func verifiedThrough(ctx context.Context, s *scoped.Scoped, contactID int64) (*ent.Connection, error) {
 	// The release before this one writes another way and leaves the id (ADR 0368).
 	c, err := s.Contact().Query().Where(
 		contact.ID(contactID), contact.EmailVerifiedViaEQ(emailverifiedvia.Connection), contact.EmailVerifiedConnectionIDNotNil(),

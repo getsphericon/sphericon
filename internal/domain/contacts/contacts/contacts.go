@@ -37,6 +37,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
@@ -315,7 +316,7 @@ func New(bus *events.Bus, catalogue *tags.Module, confs *confirmations.Module, o
 // key already taken in the Workspace yields its conflict (ErrEmailTaken and its kin). An address
 // that looks like a typo is stored as given and its Creation carries the warning and the
 // suggestion.
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, via createdvia.Via, in CreateInput) (Creation, error) {
+func (m *Module) Create(ctx context.Context, s *scoped.Scoped, via createdvia.Via, in CreateInput) (Creation, error) {
 	attrs := in.normalized()
 	var err error
 	if attrs.Email, err = checked(attrs.Email, attrs.bounded()); err != nil {
@@ -330,7 +331,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, via createdvia.Via, 
 		return Creation{}, err
 	}
 	var c *ent.Contact
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		typed, err := m.EnsureCustomFields(ctx, ts, attrs.CustomFields)
 		if err != nil {
 			return err
@@ -376,7 +377,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, via createdvia.Via, 
 // the Contact is not in the Workspace, and ErrRevisionChanged when it moved past the revision the
 // edit was made on (ADR 0119): compared under the Contact lock every writer takes before anything
 // else is checked, and again by the write, which is made on that revision.
-func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (*ent.Contact, error) {
+func (m *Module) Update(ctx context.Context, s *scoped.Scoped, id int64, in UpdateInput) (*ent.Contact, error) {
 	in = in.normalized()
 	if err := contact.CreatedViaValidator(in.Origin); err != nil {
 		return nil, fmt.Errorf("contacts: an edit names the origin it came through: %w", err)
@@ -384,7 +385,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 	if _, err := checked(in.Email.Ptr(), in.bounded()); err != nil {
 		return nil, err
 	}
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		// Read under the update's lock, so the Custom fields compared are the ones it replaces.
 		locked, err := m.locks.Lock(ctx, ts, id)
 		if err != nil {
@@ -447,9 +448,9 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 // additive), the core attributes given overwrite and null clears them (ADR 0072), the
 // Custom fields merge, and its Created via stays what it was: via only names the door
 // of a Contact this call creates. ErrIdentityRequired when no alias key is given.
-func (m *Module) Upsert(ctx context.Context, s *ent.Scoped, via createdvia.Via, in UpsertInput) (Result, error) {
+func (m *Module) Upsert(ctx context.Context, s *scoped.Scoped, via createdvia.Via, in UpsertInput) (Result, error) {
 	var res Result
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		var err error
 		res, err = m.UpsertIn(ctx, ts, via, in)
 		return err
@@ -486,8 +487,8 @@ const (
 // recordImport records one contact.import Audit entry for a whole import: the actor of
 // s and the row counts, never a Contact or a value. The Contact intake writes its rows through
 // an unaudited scope (events.Unaudited) so only this entry reaches the log.
-func (m *Module) recordImport(ctx context.Context, s *ent.Scoped, sum importSummary) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) recordImport(ctx context.Context, s *scoped.Scoped, sum importSummary) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(),
 			Actor:       s.Actor(),
@@ -507,7 +508,7 @@ func (m *Module) recordImport(ctx context.Context, s *ent.Scoped, sum importSumm
 // tracker's Identify. It publishes contact.created when it creates, and contact.field_changed for
 // each profile field whose value it changes, in that transaction. The write carries no consent, so
 // a replaced phone that had a Confirmation is warned of at once (WarningPhoneConsentNotCarried).
-func (m *Module) UpsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via, in UpsertInput) (Result, error) {
+func (m *Module) UpsertIn(ctx context.Context, s *scoped.Scoped, via createdvia.Via, in UpsertInput) (Result, error) {
 	// Split here, so that the Result tells what the split dropped.
 	in, dropped := withTraits(in)
 	// A server-only Event source's Identify that verifies an address it does not name is stored
@@ -531,7 +532,7 @@ func (m *Module) UpsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via
 // a Confirmation and the new phone has none now (ADR 0274). It reads the Confirmations once the
 // write's own consent is recorded, so consent sent with the new number counts. A Confirmation is
 // for a number, so none is carried; the old number keeps its own.
-func (m *Module) warnPhoneConsent(ctx context.Context, s *ent.Scoped, res *Result) error {
+func (m *Module) warnPhoneConsent(ctx context.Context, s *scoped.Scoped, res *Result) error {
 	if res.replacedPhone == "" {
 		return nil
 	}
@@ -564,7 +565,7 @@ func (m *Module) warnPhoneConsent(ctx context.Context, s *ent.Scoped, res *Resul
 // (Result.Kept, ADR 0138); with mode.rankKeys a row whose keys name two Contacts is written to the
 // one their rank picks, without the keys of the other (WarningKeysNameTwoContacts). Its refusals are the domain errors Upsert returns (ErrEmailTaken and its
 // kin, ErrNotFound).
-func (m *Module) importIn(ctx context.Context, s *ent.Scoped, via createdvia.Via, in UpsertInput, mode intakeMode) (Result, error) {
+func (m *Module) importIn(ctx context.Context, s *scoped.Scoped, via createdvia.Via, in UpsertInput, mode intakeMode) (Result, error) {
 	ch := importChanges
 	if mode.onlyNew {
 		ch = importNewOnly
@@ -607,7 +608,7 @@ func prepared(in UpsertInput) (UpsertInput, error) {
 // upsertIn is Upsert in the transaction s is bound to, of an input whose Traits UpsertIn has split
 // (an import's row has none). An import's (ch other than recordChanges)
 // refuses a Custom field value its field's type does not read (checkFieldTypes, ADR 0138).
-func (m *Module) upsertIn(ctx context.Context, s *ent.Scoped, via createdvia.Via, in UpsertInput, ch changes) (Result, error) {
+func (m *Module) upsertIn(ctx context.Context, s *scoped.Scoped, via createdvia.Via, in UpsertInput, ch changes) (Result, error) {
 	in, err := prepared(in)
 	if err != nil {
 		return Result{}, err
@@ -712,7 +713,7 @@ type contactWrite struct {
 // recorded (publishFieldChanges). origin is the door the write came through, the one it is counted
 // under once the transaction committed (intakemetrics.ContactWriteIn, ADR 0260): created for a new
 // Contact, updated for one that existed.
-func (w contactWrite) save(ctx context.Context, s *ent.Scoped, before *ent.Contact, persist func(context.Context) (*ent.Contact, error), core Core) (*ent.Contact, error) {
+func (w contactWrite) save(ctx context.Context, s *scoped.Scoped, before *ent.Contact, persist func(context.Context) (*ent.Contact, error), core Core) (*ent.Contact, error) {
 	var c *ent.Contact
 	if err := constraints.Write(ctx, s, func() (err error) { c, err = persist(ctx); return err }); err != nil {
 		return nil, err
@@ -753,7 +754,7 @@ func (w contactWrite) save(ctx context.Context, s *ent.Scoped, before *ent.Conta
 // contact.opt_outs_carried per Channel. The email's Confirmation follows after them (ADR 0274); a
 // phone's does not. A key filled or cleared, or kept, carries nothing: there is
 // no old destination to follow or no new one to carry to.
-func (m *Module) followDestinations(ctx context.Context, s *ent.Scoped, before, after *ent.Contact) error {
+func (m *Module) followDestinations(ctx context.Context, s *scoped.Scoped, before, after *ent.Contact) error {
 	email := func(a *emailaddress.Address) *string {
 		if a == nil {
 			return nil
@@ -819,7 +820,7 @@ func (in UpsertInput) withGuesses(timeZone, locale *string) Core {
 }
 
 // applyCore writes a Core patch onto an update of a Contact.
-func applyCore(q *ent.ContactScopedUpdateOne, c Core) {
+func applyCore(q *scoped.ContactScopedUpdateOne, c Core) {
 	c.FirstName.Apply(q.SetFirstName, q.ClearFirstName)
 	c.LastName.Apply(q.SetLastName, q.ClearLastName)
 	c.TimeZone.Apply(q.SetTimeZone, q.ClearTimeZone)
@@ -832,7 +833,7 @@ func applyCore(q *ent.ContactScopedUpdateOne, c Core) {
 
 // createCore sets the attributes a Core patch sets on a new Contact; a clear of one it never had
 // is nothing.
-func createCore(q *ent.ContactScopedCreate, c Core) {
+func createCore(q *scoped.ContactScopedCreate, c Core) {
 	c.FirstName.ApplySet(q.SetFirstName)
 	c.LastName.ApplySet(q.SetLastName)
 	c.TimeZone.ApplySet(q.SetTimeZone)
@@ -854,7 +855,7 @@ func createCore(q *ent.ContactScopedCreate, c Core) {
 // would fill a missing key or replace one. The unique constraint decides under contention (ADR 0265).
 //
 // The Result says what the write did to the Contact found under the lock (enriched).
-func (w contactWrite) enrich(ctx context.Context, s *ent.Scoped, id int64, in UpsertInput, typed map[string]any) (Result, error) {
+func (w contactWrite) enrich(ctx context.Context, s *scoped.Scoped, id int64, in UpsertInput, typed map[string]any) (Result, error) {
 	locked, err := w.module.locks.Lock(ctx, s, id)
 	if err != nil {
 		return Result{}, err
@@ -1045,11 +1046,11 @@ func agrees(sent, held *string) bool {
 // phone), or returns nil. It never creates. Keys are matched as normalized (AliasKeys.normalized),
 // so callers may pass raw values: a phone is read as an international number, and one that is none
 // (a local number, garbage) resolves nothing.
-func (m *Module) Resolve(ctx context.Context, s *ent.Scoped, keys AliasKeys) (*ent.Contact, error) {
+func (m *Module) Resolve(ctx context.Context, s *scoped.Scoped, keys AliasKeys) (*ent.Contact, error) {
 	return resolve(ctx, s, keys)
 }
 
-func resolve(ctx context.Context, s *ent.Scoped, by AliasKeys) (*ent.Contact, error) {
+func resolve(ctx context.Context, s *scoped.Scoped, by AliasKeys) (*ent.Contact, error) {
 	rows, a, err := matches(ctx, s, by)
 	if err != nil {
 		return nil, err
@@ -1059,7 +1060,7 @@ func resolve(ctx context.Context, s *ent.Scoped, by AliasKeys) (*ent.Contact, er
 
 // matches are the Contacts any of the keys names, and the keys as normalized to match them: a
 // phone is read as an international number, and one that is none resolves nothing.
-func matches(ctx context.Context, s *ent.Scoped, by AliasKeys) ([]*ent.Contact, AliasKeys, error) {
+func matches(ctx context.Context, s *scoped.Scoped, by AliasKeys) ([]*ent.Contact, AliasKeys, error) {
 	keys, a := aliasKeys(by)
 	if len(keys) == 0 {
 		return nil, a, nil
@@ -1114,7 +1115,7 @@ func ranked(rows []*ent.Contact, a AliasKeys) *ent.Contact {
 // Contact holds however the row writes it. A phone that cannot be read (upsertedPhone) is left out
 // of a row that another alias key names, as a CSV import leaves out such a cell; it stays, to be
 // refused, where it is the only key.
-func withReadablePhone(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, error) {
+func withReadablePhone(ctx context.Context, s *scoped.Scoped, in UpsertInput) (UpsertInput, error) {
 	p, err := upsertedPhone(ctx, s, in)
 	switch {
 	case err == nil:
@@ -1131,7 +1132,7 @@ func withReadablePhone(ctx context.Context, s *ent.Scoped, in UpsertInput) (Upse
 // picks, and whether it left any out (ADR 0138): the row is then written to that one Contact, with
 // a warning, until ADR 0128 makes such a row a Duplicate candidate. A row whose keys name one
 // Contact, or none, stays as it is.
-func rankedKeys(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput, bool, error) {
+func rankedKeys(ctx context.Context, s *scoped.Scoped, in UpsertInput) (UpsertInput, bool, error) {
 	rows, a, err := matches(ctx, s, in.keys())
 	if err != nil || len(rows) < 2 {
 		return in, false, err
@@ -1159,7 +1160,7 @@ func rankedKeys(ctx context.Context, s *ent.Scoped, in UpsertInput) (UpsertInput
 // Contact — used by event ingest to attach an event to a Contact by stable identity
 // when one already exists, leaving it anonymous (0) otherwise. The Contact is referenced to the
 // end of the transaction s is bound to (contactlock), so a fact that names it cannot outlive it.
-func (m *Module) ResolveID(ctx context.Context, s *ent.Scoped, by AliasKeys) (int64, error) {
+func (m *Module) ResolveID(ctx context.Context, s *scoped.Scoped, by AliasKeys) (int64, error) {
 	keys, a := aliasKeys(by)
 	if len(keys) == 0 {
 		return 0, nil
@@ -1175,11 +1176,11 @@ func (m *Module) ResolveID(ctx context.Context, s *ent.Scoped, by AliasKeys) (in
 }
 
 // ReferenceID returns a known Contact ID under the reference lock, or zero after erasure.
-func (m *Module) ReferenceID(ctx context.Context, s *ent.Scoped, id int64) (int64, error) {
+func (m *Module) ReferenceID(ctx context.Context, s *scoped.Scoped, id int64) (int64, error) {
 	return m.locks.Referenced(ctx, s, id)
 }
 
-func (m *Module) publishCreated(ctx context.Context, s *ent.Scoped, c *ent.Contact) error {
+func (m *Module) publishCreated(ctx context.Context, s *scoped.Scoped, c *ent.Contact) error {
 	return m.bus.PublishIn(ctx, s, &contactevents.ContactCreated{WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), CreatedVia: string(c.CreatedVia)})
 }
 
@@ -1242,7 +1243,7 @@ func trimmed(s *string) *string {
 }
 
 // Get returns the Contact with its Tags loaded, sorted by name, or ErrNotFound.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Contact, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Contact, error) {
 	c, err := s.Contact().Query().Where(contact.ID(id)).
 		WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).
 		WithSources().
@@ -1254,7 +1255,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Contact
 }
 
 // Exists reports whether the Contact Get would return is there, without reading it.
-func (m *Module) Exists(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+func (m *Module) Exists(ctx context.Context, s *scoped.Scoped, id int64) (bool, error) {
 	return s.Contact().Query().Where(contact.ID(id)).Exist(ctx)
 }
 
@@ -1342,12 +1343,12 @@ func (f Filter) inStates() predicate.Contact {
 
 // Query is the Workspace's Contacts narrowed by f, with their Tags, ascending by id: the one list /api
 // reads, and the one of a Segment's members (ADR 0342).
-func (f Filter) Query(s *ent.Scoped) *ent.ContactQuery {
+func (f Filter) Query(s *scoped.Scoped) *ent.ContactQuery {
 	return f.query(s, ListOrder{})
 }
 
 // query is Query in the order o.
-func (f Filter) query(s *ent.Scoped, o ListOrder) *ent.ContactQuery {
+func (f Filter) query(s *scoped.Scoped, o ListOrder) *ent.ContactQuery {
 	return s.Contact().Query().
 		WithTags(func(q *ent.TagQuery) { q.Order(ent.Asc(tag.FieldName)) }).
 		WithSources().
@@ -1411,7 +1412,7 @@ type ListInput struct {
 
 // ListWithStates returns one page of the Workspace's Contacts that in keeps, in its order, each with
 // its Channel states, read for the whole page at once.
-func (m *Module) ListWithStates(ctx context.Context, s *ent.Scoped, p pagination.Params, in ListInput) (pagination.Page[Listed], error) {
+func (m *Module) ListWithStates(ctx context.Context, s *scoped.Scoped, p pagination.Params, in ListInput) (pagination.Page[Listed], error) {
 	page, err := pagination.List(ctx, p, in.Filter.query(s, in.Order))
 	if err != nil {
 		return pagination.Page[Listed]{}, err

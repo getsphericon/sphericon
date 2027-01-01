@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -22,8 +23,8 @@ import (
 // The Control group report (ADR 0163) over Holdout's 2,000 Contacts.
 
 // holdout is Holdout's scope, acting as the system.
-func holdout(env *testhelper.TestEnv) *ent.Scoped {
-	return env.Bus.Act(env.DB.Scoped(fixtures.HoldoutID), events.Actor{Kind: events.ActorSystem})
+func holdout(env *testhelper.TestEnv) *scoped.Scoped {
+	return env.Bus.Act(scoped.New(env.DB, fixtures.HoldoutID), events.Actor{Kind: events.ActorSystem})
 }
 
 // setControlGroup changes Holdout's Control group through its settings, on the revision it reads.
@@ -118,7 +119,7 @@ func TestAResetDrawsAnotherGroupAndKeepsTheEarlierPeriod(t *testing.T) {
 // and the report counts it straight away. Controlled's period runs from its fixtures.
 func TestANewContactFallsOnItsSideAtOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	controlled := env.Bus.Act(env.DB.Scoped(fixtures.ControlledID), events.Actor{Kind: events.ActorSystem})
+	controlled := env.Bus.Act(scoped.New(env.DB, fixtures.ControlledID), events.Actor{Kind: events.ActorSystem})
 	periods := func() []orders.ControlGroupPeriod {
 		got, err := testhelper.Module[*orders.Revenues](env).ControlGroupReport(t.Context(), controlled)
 		require.NoError(t, err)

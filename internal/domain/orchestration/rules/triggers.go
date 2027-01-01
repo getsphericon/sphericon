@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -39,8 +40,8 @@ func TriggerMatchers(v *ent.RuleVersion) []eventmatcher.Matcher {
 	})
 }
 
-func saveTriggers(ctx context.Context, s *ent.Scoped, versionID int64, triggers []eventmatcher.Matcher) error {
-	creates := lo.Map(triggers, func(m eventmatcher.Matcher, _ int) *ent.RuleVersionTriggerScopedCreate {
+func saveTriggers(ctx context.Context, s *scoped.Scoped, versionID int64, triggers []eventmatcher.Matcher) error {
+	creates := lo.Map(triggers, func(m eventmatcher.Matcher, _ int) *scoped.RuleVersionTriggerScopedCreate {
 		return s.RuleVersionTrigger().Create().SetVersionID(versionID).SetAction(m.Action).
 			SetChannels(m.Channels).SetFilter(m.Filter)
 	})
@@ -48,7 +49,7 @@ func saveTriggers(ctx context.Context, s *ent.Scoped, versionID int64, triggers 
 }
 
 // Published freezes the Channel set of every System selection that used the default set.
-func (versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, v, _ *ent.RuleVersion, _ bool) error {
+func (versioned) Published(ctx context.Context, l *scoped.WorkspaceLocked, v, _ *ent.RuleVersion, _ bool) error {
 	for _, row := range v.Edges.Triggers {
 		if len(row.Channels) != 0 || len(row.ChannelSnapshot) != 0 {
 			continue
@@ -66,7 +67,7 @@ func (versioned) Published(ctx context.Context, l *ent.WorkspaceLocked, v, _ *en
 	return nil
 }
 
-func (m *Module) cleanTriggers(ctx context.Context, s *ent.Scoped, in []eventmatcher.Matcher) ([]eventmatcher.Matcher, error) {
+func (m *Module) cleanTriggers(ctx context.Context, s *scoped.Scoped, in []eventmatcher.Matcher) ([]eventmatcher.Matcher, error) {
 	if err := validation.MinItems(fieldname.TriggerEvents, len(in), rulebounds.TriggerEventsMinItems); err != nil {
 		return nil, err
 	}
@@ -159,7 +160,7 @@ type triggerMatch struct {
 
 // matchTriggers reports, for each of versions in their order, whether ev is one of its Trigger events.
 // The filters run on the stored Event in one statement, whatever the number of versions.
-func matchTriggers(ctx context.Context, s *ent.Scoped, versions []*ent.RuleVersion, ev Event) ([]triggerMatch, error) {
+func matchTriggers(ctx context.Context, s *scoped.Scoped, versions []*ent.RuleVersion, ev Event) ([]triggerMatch, error) {
 	out := make([]triggerMatch, len(versions))
 	var filters []predicate.Event
 	var at []int

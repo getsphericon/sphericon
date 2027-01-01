@@ -23,6 +23,7 @@ import (
 
 	entclient "github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -149,7 +150,7 @@ func record(next ent.Mutator) ent.Mutator {
 func mutateMembership(ctx context.Context, next ent.Mutator, m *entclient.MembershipMutation) (ent.Value, error) {
 	c := m.Client()
 	// The mutation's own client is the transaction's: the hook reads across Workspaces on it.
-	u := entclient.NewUnscoped(c)
+	u := scoped.NewUnscoped(c)
 	var affected []int64
 	switch {
 	case m.Op().Is(ent.OpCreate):
@@ -193,7 +194,7 @@ func mutateMembership(ctx context.Context, next ent.Mutator, m *entclient.Member
 func mutateUser(ctx context.Context, next ent.Mutator, m *entclient.UserMutation) (ent.Value, error) {
 	c := m.Client()
 	return db.MutateByIDs(ctx, next, m, func(ids []int64) error {
-		owned, err := workspacesOf(ctx, entclient.NewUnscoped(c).Membership.Query().
+		owned, err := workspacesOf(ctx, scoped.NewUnscoped(c).Membership.Query().
 			Where(membership.UserIDIn(ids...), memberships.OwnerRole()))
 		if err != nil || len(owned) == 0 {
 			return err

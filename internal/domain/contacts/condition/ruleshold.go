@@ -5,8 +5,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -33,7 +33,7 @@ type RulesHoldInput struct {
 // fix it), one whose compile fails on storage is errs[i] and is not read, and the others are read
 // either way. err is a failure of the statement, which reads none. A Contact that is gone holds
 // none.
-func (m *Module) RulesHold(ctx context.Context, s *ent.Scoped, in RulesHoldInput) ([]RuleHeld, error) {
+func (m *Module) RulesHold(ctx context.Context, s *scoped.Scoped, in RulesHoldInput) ([]RuleHeld, error) {
 	conds := in.Conditions
 	out := make([]RuleHeld, len(conds))
 	if len(conds) == 0 {

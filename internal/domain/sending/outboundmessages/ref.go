@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
@@ -20,7 +21,7 @@ type Ref interface {
 	// the one its unsubscribe link scopes.
 	mode() eligibility.Mode
 	// stampIDs writes the record's ids on a new Outbound message; stampRef is its one caller.
-	stampIDs(c *ent.OutboundMessageScopedCreate)
+	stampIDs(c *scoped.OutboundMessageScopedCreate)
 	// owners is the Broadcast and the Automation the message is stamped with on its Events, 0
 	// for none.
 	owners() (broadcastID, automationID int64)
@@ -34,7 +35,7 @@ type Ref interface {
 // record's ids, among them the Automation an `automation` source names. Every write of a new message
 // goes through it, a claim and a failure recorded before any claim alike, so the two cannot stamp
 // one send differently.
-func stampRef(c *ent.OutboundMessageScopedCreate, ref Ref) {
+func stampRef(c *scoped.OutboundMessageScopedCreate, ref Ref) {
 	c.SetKind(ref.Kind())
 	if src := ref.mode().Source(); !src.IsZero() {
 		c.SetSendingSource(src.Kind())
@@ -55,7 +56,7 @@ type BroadcastRef struct {
 
 func (BroadcastRef) Kind() messagekind.Kind { return messagekind.Broadcast }
 
-func (r BroadcastRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
+func (r BroadcastRef) stampIDs(c *scoped.OutboundMessageScopedCreate) {
 	c.SetBroadcastID(r.BroadcastID)
 	if r.TopicID != 0 {
 		c.SetTopicID(r.TopicID)
@@ -95,7 +96,7 @@ type AutomationRef struct {
 
 func (AutomationRef) Kind() messagekind.Kind { return messagekind.Automation }
 
-func (r AutomationRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
+func (r AutomationRef) stampIDs(c *scoped.OutboundMessageScopedCreate) {
 	c.SetAutomationID(r.AutomationID).SetAutomationVersionID(r.Step.VersionID).
 		SetAutomationVersionNumber(r.Step.Version).SetAutomationStepID(r.Step.StepID)
 	if r.TopicID != 0 {
@@ -141,7 +142,7 @@ type TransactionalRef struct {
 
 func (TransactionalRef) Kind() messagekind.Kind { return messagekind.Transactional }
 
-func (r TransactionalRef) stampIDs(c *ent.OutboundMessageScopedCreate) {
+func (r TransactionalRef) stampIDs(c *scoped.OutboundMessageScopedCreate) {
 	if r.TemplateID != 0 {
 		c.SetTemplateID(r.TemplateID)
 	}

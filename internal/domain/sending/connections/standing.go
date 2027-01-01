@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -29,13 +30,13 @@ var _ = db.Declare(
 )
 
 // createState makes the provider state of the Connection id, on the transaction s that creates it.
-func createState(ctx context.Context, s *ent.Scoped, id int64) error {
+func createState(ctx context.Context, s *scoped.Scoped, id int64) error {
 	return s.ConnectionProviderState().Create().SetConnectionID(id).SetProviderSandbox(false).Exec(ctx)
 }
 
 // withStanding loads the provider state onto the Connection rows, which a read or a write that returned
 // them did not, as the contract shows it.
-func (m *Module) withStanding(ctx context.Context, s *ent.Scoped, rows ...*ent.Connection) error {
+func (m *Module) withStanding(ctx context.Context, s *scoped.Scoped, rows ...*ent.Connection) error {
 	if len(rows) == 0 {
 		return nil
 	}
@@ -63,13 +64,13 @@ func (m *Module) withStanding(ctx context.Context, s *ent.Scoped, rows ...*ent.C
 
 // RecordAccountCallback stores how the account's own callback address of the Connection id is set up
 // at its Provider (ADR 0309).
-func (m *Module) RecordAccountCallback(ctx context.Context, s *ent.Scoped, id int64, setup providers.AccountCallback) error {
+func (m *Module) RecordAccountCallback(ctx context.Context, s *scoped.Scoped, id int64, setup providers.AccountCallback) error {
 	return wroteState(stateOf(s, id).SetAccountCallback(setup).Save(ctx))
 }
 
 // SenderCallbacksAccount opens the account of the Connection id of the Provider, when the Provider
 // sends some callbacks of its senders to the account's own address (ADR 0309); zero for any other.
-func (m *Module) SenderCallbacksAccount(ctx context.Context, s *ent.Scoped, id int64, provider providers.ID) (OpenedAccount, error) {
+func (m *Module) SenderCallbacksAccount(ctx context.Context, s *scoped.Scoped, id int64, provider providers.ID) (OpenedAccount, error) {
 	setup, err := m.catalog.AccountSetup(ctx, provider)
 	if errors.Is(err, providercatalog.ErrSetupUnsupported) || (err == nil && !setup.SenderCallbacksByAccount) {
 		return OpenedAccount{}, nil
@@ -96,8 +97,8 @@ type RecordQuotaInput struct {
 // sealed authorization, which is read here under the lock of the state (changeStanding), that
 // RenewCredentials writes too. No other write of the state, an OAuth token refresh among them, drops
 // an answer.
-func (m *Module) RecordQuota(ctx context.Context, s *ent.Scoped, id int64, in RecordQuotaInput) error {
-	return m.Within(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) RecordQuota(ctx context.Context, s *scoped.Scoped, id int64, in RecordQuotaInput) error {
+	return m.Within(ctx, s, func(ts *scoped.Scoped) error {
 		return m.changeStanding(ctx, ts, id, func(*ent.ConnectionProviderState) (bool, error) {
 			stands, err := authorizationStands(ctx, ts, id, in.Authorization)
 			if err != nil || !stands {
@@ -111,7 +112,7 @@ func (m *Module) RecordQuota(ctx context.Context, s *ent.Scoped, id int64, in Re
 // authorizationStands reports whether the Connection id still has the sealed authorization a read of
 // its account began with. The state is locked (changeStanding), so a save of new credentials is
 // either seen or waits.
-func authorizationStands(ctx context.Context, s *ent.Scoped, id int64, authorization string) (bool, error) {
+func authorizationStands(ctx context.Context, s *scoped.Scoped, id int64, authorization string) (bool, error) {
 	row, err := s.Connection().QueryWithDiscarded().Where(entconnection.ID(id)).Only(ctx)
 	if err != nil {
 		return false, err
@@ -119,7 +120,7 @@ func authorizationStands(ctx context.Context, s *ent.Scoped, id int64, authoriza
 	return row.AuthorizationEncrypted == authorization, nil
 }
 
-func writeQuota(ctx context.Context, s *ent.Scoped, id int64, in RecordQuotaInput) error {
+func writeQuota(ctx context.Context, s *scoped.Scoped, id int64, in RecordQuotaInput) error {
 	quota := in.Quota
 	upd := stateOf(s, id).SetProviderQuotaCheckedAt(in.At).
 		SetProviderSandbox(quota.Sandbox).
@@ -152,9 +153,9 @@ type QuotaFailureInput struct {
 // standing stay, so a blip neither lifts a ceiling nor a stop. A failure that lands after a save of
 // new credentials is dropped, as an answer is (RecordQuota). It reports whether this failure is the
 // first since the last success.
-func (m *Module) RecordQuotaUnavailable(ctx context.Context, s *ent.Scoped, id int64, in QuotaFailureInput) (bool, error) {
+func (m *Module) RecordQuotaUnavailable(ctx context.Context, s *scoped.Scoped, id int64, in QuotaFailureInput) (bool, error) {
 	started := false
-	err := m.Within(ctx, s, func(ts *ent.Scoped) error {
+	err := m.Within(ctx, s, func(ts *scoped.Scoped) error {
 		return m.changeStanding(ctx, ts, id, func(before *ent.ConnectionProviderState) (bool, error) {
 			stands, err := authorizationStands(ctx, ts, id, in.Authorization)
 			if err != nil || !stands {
@@ -174,7 +175,7 @@ func (m *Module) RecordQuotaUnavailable(ctx context.Context, s *ent.Scoped, id i
 // SetReportedRate stores the send rate the Connection's Provider reports for its accounts, as the
 // per-second side of what the provider reports (ADR 0023), for a Provider that names one without a
 // read.
-func (m *Module) SetReportedRate(ctx context.Context, s *ent.Scoped, id int64, perSecond int) error {
+func (m *Module) SetReportedRate(ctx context.Context, s *scoped.Scoped, id int64, perSecond int) error {
 	return wroteState(stateOf(s, id).SetProviderMaxPerSecond(perSecond).Save(ctx))
 }
 
@@ -187,7 +188,7 @@ func (m *Module) SetReportedRate(ctx context.Context, s *ent.Scoped, id int64, p
 // applied again (makeSubscriptionsDue). The write moves the state's updated_at even where nothing was
 // set, so a late refusal of the credentials it replaced misses (RecordRefused). What waits for the new
 // authorization goes on after it (AuthorizedArgs).
-func (m *Module) RenewCredentials(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) RenewCredentials(ctx context.Context, s *scoped.Scoped, id int64) error {
 	before, err := lockState(ctx, s, id)
 	if err != nil {
 		return err
@@ -227,7 +228,7 @@ func (m *Module) RenewCredentials(ctx context.Context, s *ent.Scoped, id int64) 
 }
 
 // stateOf is the update of the provider state of the Connection id (ADR 0168).
-func stateOf(s *ent.Scoped, id int64) *ent.ConnectionProviderStateScopedUpdate {
+func stateOf(s *scoped.Scoped, id int64) *scoped.ConnectionProviderStateScopedUpdate {
 	return s.ConnectionProviderState().Update().Where(connectionproviderstate.ConnectionID(id))
 }
 
@@ -247,8 +248,8 @@ func wroteState(n int, err error) error {
 // save of new credentials among them (RenewCredentials), changes nothing, and the next send the
 // provider refuses records it. A refusal already recorded changes nothing either. A refusal stored
 // is published (announce).
-func (m *Module) RecordRefused(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProviderState, at time.Time) error {
-	return m.Within(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) RecordRefused(ctx context.Context, s *scoped.Scoped, read *ent.ConnectionProviderState, at time.Time) error {
+	return m.Within(ctx, s, func(ts *scoped.Scoped) error {
 		return m.changeStanding(ctx, ts, read.ConnectionID, func(before *ent.ConnectionProviderState) (bool, error) {
 			// Every send in flight is refused alike: the ones after the first write and read nothing.
 			if before.ProviderRefusedAt != nil {
@@ -259,7 +260,7 @@ func (m *Module) RecordRefused(ctx context.Context, s *ent.Scoped, read *ent.Con
 	})
 }
 
-func writeRefusal(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProviderState, at time.Time) error {
+func writeRefusal(ctx context.Context, s *scoped.Scoped, read *ent.ConnectionProviderState, at time.Time) error {
 	err := refusalMachine(lifecycle.Storage[refusal]{
 		Read: func(context.Context) (refusal, error) { return refusalOf(read.ProviderRefusedAt), nil },
 		Write: func(ctx context.Context, _, _ refusal) (bool, error) {
@@ -279,7 +280,7 @@ func writeRefusal(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProvid
 // stopSettings records, at the clock, that the app cannot use the stored settings of the Connection
 // id (ADR 0349), which holds every Integration through it. A Connection already stopped takes the
 // latest fault and keeps the moment it stopped at.
-func stopSettings(ctx context.Context, s *ent.Scoped, id int64, fault providers.SettingsFault, at time.Time) error {
+func stopSettings(ctx context.Context, s *scoped.Scoped, id int64, fault providers.SettingsFault, at time.Time) error {
 	state, err := readState(ctx, s, id)
 	if err != nil {
 		return err
@@ -300,7 +301,7 @@ func stopSettings(ctx context.Context, s *ent.Scoped, id int64, fault providers.
 
 // restoreSettings ends the standing of stopSettings: a new authorization, or a manifest that reads
 // the stored settings.
-func restoreSettings(ctx context.Context, s *ent.Scoped, id int64) error {
+func restoreSettings(ctx context.Context, s *scoped.Scoped, id int64) error {
 	state, err := readState(ctx, s, id)
 	if err != nil {
 		return err
@@ -315,7 +316,7 @@ func restoreSettings(ctx context.Context, s *ent.Scoped, id int64) error {
 	}).FireCtx(ctx, triggerRestore)
 }
 
-func readState(ctx context.Context, s *ent.Scoped, id int64) (*ent.ConnectionProviderState, error) {
+func readState(ctx context.Context, s *scoped.Scoped, id int64) (*ent.ConnectionProviderState, error) {
 	return s.ConnectionProviderState().Query().Where(connectionproviderstate.ConnectionID(id)).Only(ctx)
 }
 

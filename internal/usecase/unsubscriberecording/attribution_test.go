@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -32,7 +33,7 @@ import (
 func TestEmailLinkAfterErasureRecordsAnUnlinkedOptOutAndEvent(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	// the id of a Contact of Acme an Erasure removed: the fixtures hold no row of it
 	const erasedContactID = 7001
 	target := linktarget.Unsubscribe{
@@ -57,7 +58,7 @@ func TestALinkOptOutNamesTheContactThatHoldsTheAddressNow(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			s := env.DB.Scoped(fixtures.AcmeID)
+			s := scoped.New(env.DB, fixtures.AcmeID)
 			target := linktarget.Unsubscribe{
 				Channel: channels.Email, Source: sendingsource.Everything(), Destination: fixtures.ContactAliceEmail,
 				WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactBobID,
@@ -124,11 +125,11 @@ func TestSMSLinkPropagatesMandatorySubscriberConstraintFailures(t *testing.T) {
 			_, ok := ev.(*sendingevents.SmsStopObserved)
 			return ok
 		},
-		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *scoped.Scoped, events.Envelope, events.DomainEvent) error {
 			return failure
 		},
 	})
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 	// test writes: the opt-out a failing subscriber must undo is the operation under test.
 	err := env.TryOptOutByLink(t, linktarget.Unsubscribe{Channel: channels.SMS, Source: sendingsource.Everything(), WorkspaceID: fixtures.AcmeID, Destination: fixtures.ContactTexterPhone})
 	require.ErrorIs(t, err, failure)
@@ -155,7 +156,7 @@ func TestALinkOfABroadcastUnderATopicLeavesTheTopicAndTheBroadcastReportCountsIt
 	at := time.Date(2026, 11, 7, 12, 0, 0, 0, time.UTC)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 	// test writes: the Topic the Broadcast's message was sent under
 	topic := env.Unscoped.Topic.Create().SetWorkspaceID(fixtures.InitechID).SetName("Offers").SaveX(ctx)
 	target := linktarget.Unsubscribe{

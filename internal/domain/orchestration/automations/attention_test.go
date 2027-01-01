@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -18,7 +19,7 @@ import (
 // cannotSend is the Workspace's active Automations that cannot send, by id, with what holds each.
 func cannotSend(t *testing.T, env *testhelper.TestEnv, workspaceID int64) map[int64]holdreason.Reason {
 	t.Helper()
-	s := env.DB.Scoped(workspaceID)
+	s := scoped.New(env.DB, workspaceID)
 	ws, err := s.Workspace(t.Context())
 	require.NoError(t, err)
 	unsendable, err := testhelper.Module[*automations.Module](env).CannotSend(t.Context(), s, ws)
@@ -82,7 +83,7 @@ func TestNoAutomationOfASuspendedWorkspaceCannotSendForItsOwnSource(t *testing.T
 // id.
 func failedRuns(t *testing.T, env *testhelper.TestEnv, workspaceID int64, since time.Time) map[int64]automations.FailedRuns {
 	t.Helper()
-	failed, err := testhelper.Module[*automations.Module](env).FailedRunsSince(t.Context(), env.DB.Scoped(workspaceID), since)
+	failed, err := testhelper.Module[*automations.Module](env).FailedRunsSince(t.Context(), scoped.New(env.DB, workspaceID), since)
 	require.NoError(t, err)
 	return lo.KeyBy(failed, func(f automations.FailedRuns) int64 { return f.Automation.ID })
 }
@@ -105,7 +106,7 @@ func TestTheFailedRunsOfAKeptAutomationAreCountedFromTheMomentAsked(t *testing.T
 // The list reads the hold of a row as Needs attention does: the reason CannotSend gives.
 func TestListGivesTheHoldCannotSendGives(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.LapsedID)
+	s := scoped.New(env.DB, fixtures.LapsedID)
 
 	page, err := testhelper.Module[*automations.Module](env).List(t.Context(), s, pagination.Params{Page: 1, PageSize: 100}, automations.ListFilter{})
 

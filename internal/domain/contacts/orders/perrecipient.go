@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
@@ -120,7 +121,7 @@ type summed struct {
 // (countsPerRecipient), refunds included, whenever their Movements are dated, grouped as by says,
 // with the number of those Orders. A key that earned nothing is absent; with no currency nothing is
 // summed.
-func perRecipientAmounts[K comparable](ctx context.Context, s *ent.Scoped, cur *string, of predicate.Order, by grouping[K]) (map[K]summed, error) {
+func perRecipientAmounts[K comparable](ctx context.Context, s *scoped.Scoped, cur *string, of predicate.Order, by grouping[K]) (map[K]summed, error) {
 	out := map[K]summed{}
 	if cur == nil {
 		return out, nil
@@ -156,7 +157,7 @@ type HistoryFigures struct {
 
 // history reads the Figures of the ids, whose Orders of selects by the Order column column, and the
 // part of each that a Revenue per recipient counts.
-func history(ctx context.Context, s *ent.Scoped, ids []int64, column string, of predicate.Order) (HistoryFigures, error) {
+func history(ctx context.Context, s *scoped.Scoped, ids []int64, column string, of predicate.Order) (HistoryFigures, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return HistoryFigures{}, err
@@ -165,7 +166,7 @@ func history(ctx context.Context, s *ent.Scoped, ids []int64, column string, of 
 }
 
 // historyIn is history for the Workspace ws the caller has read.
-func historyIn(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, ids []int64, column string, of predicate.Order) (HistoryFigures, error) {
+func historyIn(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace, ids []int64, column string, of predicate.Order) (HistoryFigures, error) {
 	selection := creditedSelection{ids: ids, column: column, orders: of}
 	f, counted, err := selection.rows(ctx, s, ws, countedColumn)
 	if err != nil {
@@ -191,7 +192,7 @@ type Amounts[K comparable] struct {
 }
 
 // amounts reads what a Revenue per recipient counts of the Orders of selects, grouped as by says.
-func amounts[K comparable](ctx context.Context, s *ent.Scoped, of predicate.Order, by grouping[K]) (Amounts[K], error) {
+func amounts[K comparable](ctx context.Context, s *scoped.Scoped, of predicate.Order, by grouping[K]) (Amounts[K], error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return Amounts[K]{}, err
@@ -315,7 +316,7 @@ type MessageAmount struct {
 // refunds included, and zero for a message that earned nothing, which a test of significance counts
 // as it counts an earning one. Given a set's tracked messages, the amounts add up to the set's
 // per-recipient amount.
-func (r *Revenues) ByMessage(ctx context.Context, s *ent.Scoped, messageIDs []int64) ([]MessageAmount, error) {
+func (r *Revenues) ByMessage(ctx context.Context, s *scoped.Scoped, messageIDs []int64) ([]MessageAmount, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
@@ -362,7 +363,7 @@ type AutomationRevenue struct {
 // shows it (ADR 0191): its figures in one aggregate with the per-recipient amount they count, and the
 // same credits by Step, which every Automation credit names, so the Steps' amounts add up to the
 // Automation's; the Workspace is read once.
-func (r *Revenues) CreditedToAutomation(ctx context.Context, s *ent.Scoped, id int64) (AutomationRevenue, error) {
+func (r *Revenues) CreditedToAutomation(ctx context.Context, s *scoped.Scoped, id int64) (AutomationRevenue, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return AutomationRevenue{}, err
@@ -393,7 +394,7 @@ func (r *Revenues) CreditedToAutomation(ctx context.Context, s *ent.Scoped, id i
 // credits earned by clicks of a period's send cohort (ADR 0191), whenever their Movements are dated.
 // The owner of the messages selects the cohort (cohort): the tracked messages sent in the period,
 // the ones its tracked messages count. The amount is keyed by id.
-func (r *Revenues) CohortCreditedToAutomation(ctx context.Context, s *ent.Scoped, id int64, cohort predicate.Order) (Amounts[int64], error) {
+func (r *Revenues) CohortCreditedToAutomation(ctx context.Context, s *scoped.Scoped, id int64, cohort predicate.Order) (Amounts[int64], error) {
 	return amounts(ctx, s, order.And(order.AutomationID(id), cohort), byColumn(order.FieldAutomationID))
 }
 
@@ -402,7 +403,7 @@ func (r *Revenues) CohortCreditedToAutomation(ctx context.Context, s *ent.Scoped
 // credits earned by clicks of the cohort (cohort, selected by the owner of the messages), whenever
 // their Movements are dated, over its tracked messages t. The cohort's credits are summed as one
 // group: every Order a Scoped read selects is its Workspace's.
-func (r *Revenues) CohortPerRecipient(ctx context.Context, s *ent.Scoped, cohort predicate.Order, t Tracked) (PerRecipient, error) {
+func (r *Revenues) CohortPerRecipient(ctx context.Context, s *scoped.Scoped, cohort predicate.Order, t Tracked) (PerRecipient, error) {
 	a, err := amounts(ctx, s, cohort, byColumn(order.FieldWorkspaceID))
 	if err != nil {
 		return PerRecipient{}, err

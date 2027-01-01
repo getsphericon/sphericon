@@ -6,6 +6,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -50,12 +51,12 @@ func (DecideOccurrencesArgs) InsertOpts() river.InsertOpts {
 type DecideOccurrencesWorker struct {
 	river.WorkerDefaults[DecideOccurrencesArgs]
 
-	ent   *ent.Unscoped
+	ent   *scoped.Unscoped
 	steps *automations.StepExecution
 }
 
 // NewDecideOccurrencesWorker builds the worker over the Unscoped the job entry point scopes from (ADR 0017).
-func NewDecideOccurrencesWorker(unscoped *ent.Unscoped, steps *automations.StepExecution) *DecideOccurrencesWorker {
+func NewDecideOccurrencesWorker(unscoped *scoped.Unscoped, steps *automations.StepExecution) *DecideOccurrencesWorker {
 	return &DecideOccurrencesWorker{ent: unscoped, steps: steps}
 }
 

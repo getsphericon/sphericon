@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -20,7 +20,7 @@ type SegmentHeld struct {
 // Contacts by Compile's predicate finds it, a NULL reading as no match: every Condition in one
 // statement, compiled with one compiler, which reads the Workspace's catalogue once. One that does not
 // compile is refused on its own and the others are read. A Contact that is gone holds none.
-func (m *Module) SegmentsHold(ctx context.Context, s *ent.Scoped, contactID int64, conds []conditiontree.Segment) ([]SegmentHeld, error) {
+func (m *Module) SegmentsHold(ctx context.Context, s *scoped.Scoped, contactID int64, conds []conditiontree.Segment) ([]SegmentHeld, error) {
 	out := make([]SegmentHeld, len(conds))
 	read := &compiler{s: s, now: m.now()}
 	var preds []judged

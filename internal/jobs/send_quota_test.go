@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -46,7 +47,7 @@ func TestRefreshSendQuotasWorkerFansOutOneJobPerConnectionWithAQuota(t *testing.
 func TestRefreshConnectionQuotaFollowsAccountGrowthAndRecovers(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	fake := env.SES
 	fake.SetQuotaErr(errors.New("AccessDenied: ses:GetSendQuota"))
 	account := *env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeSesID).ConnectionID
@@ -110,7 +111,7 @@ func TestRefreshConnectionQuotaOverTheShareWaits(t *testing.T) {
 	env.SES.SetQuota(messaging.Quota{PerSecond: new(14), PerDay: new(50000)})
 	account := *env.Unscoped.Integration.GetX(ctx, fixtures.IntegrationAcmeSesID).ConnectionID
 	row := func() *ent.Integration {
-		row, err := env.DB.Scoped(fixtures.AcmeID).Integration().Query().Where(integration.ID(fixtures.IntegrationAcmeSesID)).
+		row, err := scoped.New(env.DB, fixtures.AcmeID).Integration().Query().Where(integration.ID(fixtures.IntegrationAcmeSesID)).
 			WithProviderState().WithConnection(func(q *ent.ConnectionQuery) { q.WithProviderState() }).Only(ctx)
 		require.NoError(t, err)
 		return row

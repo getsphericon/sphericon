@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -21,7 +22,7 @@ func TestSavingTheSameConditionSpelledOtherwiseChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	save := testhelper.Module[*segmentsaving.UseCase](env)
 	ctx := t.Context()
-	acting := env.Bus.Act(env.DB.Scoped(fixtures.DomSpellingID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John"})
+	acting := env.Bus.Act(scoped.New(env.DB, fixtures.DomSpellingID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John"})
 	audited := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 
 	// test writes: the update that respells the condition is the operation under test: it must change nothing
@@ -43,7 +44,7 @@ func TestASegmentWithNoTestsMatchesEveryContact(t *testing.T) {
 	m := testhelper.Module[*segments.Module](env)
 	save := testhelper.Module[*segmentsaving.UseCase](env)
 	ctx := t.Context()
-	duff := env.DB.Scoped(fixtures.DuffID)
+	duff := scoped.New(env.DB, fixtures.DuffID)
 	for name, cond := range map[string]*conditiontree.Segment{"none": nil, "empty group": {Group: conditiontree.Empty()}} {
 		// test writes: Create is the operation under test, which holds the empty group
 		created, err := save.Create(ctx, duff, segments.CreateInput{Name: name, Condition: cond})

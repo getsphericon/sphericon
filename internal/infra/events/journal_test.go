@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -58,7 +59,7 @@ func TestJournalSharesDuplicateAndRollbackSemanticsWithPublication(t *testing.T)
 	fail := true
 	env.Bus.UseSubscribers(events.Subscriber{
 		Wants: func(_ events.Envelope, ev events.DomainEvent) bool { _, ok := ev.(*internalObservation); return ok },
-		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *scoped.Scoped, events.Envelope, events.DomainEvent) error {
 			if fail {
 				return boom
 			}
@@ -124,7 +125,7 @@ func TestJournalErasureIsBatchedAndConfinedToItsWorkspace(t *testing.T) {
 	require.NoError(t, env.Bus.Publish(t.Context(), &identityevents.SecondFactorRequired{WorkspaceID: fixtures.InitechID}))
 	require.NoError(t, env.Bus.Publish(t.Context(), &identityevents.PasskeyChange{Action: identityevents.NameUserPasskeyAdded}))
 	for _, want := range []int{2, 1, 0} {
-		n, err := env.Bus.EraseWorkspaceJournalBatch(t.Context(), env.DB.Scoped(fixtures.AcmeID), 2)
+		n, err := env.Bus.EraseWorkspaceJournalBatch(t.Context(), scoped.New(env.DB, fixtures.AcmeID), 2)
 		require.NoError(t, err)
 		assert.Equal(t, want, n)
 	}

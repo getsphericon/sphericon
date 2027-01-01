@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
@@ -17,7 +18,7 @@ import (
 // when the effect would have started (then effect did not run), otherwise effect's own error.
 // pause lets the fence go while the effect waits and has done nothing outside yet, and takes it
 // again, with the same error for an Enrollment that ended meanwhile.
-type Fencer func(ctx context.Context, s *ent.Scoped, runID int64, effect Effect) error
+type Fencer func(ctx context.Context, s *scoped.Scoped, runID int64, effect Effect) error
 
 // Effect is a side effect a Fencer runs. pause is nil where nothing is held.
 type Effect func(ctx context.Context, pause outboundmessages.Pause) error
@@ -44,8 +45,8 @@ type Effect func(ctx context.Context, pause outboundmessages.Pause) error
 // exit goes through at once, and the lock taken after the wait refuses the send if one did.
 //
 // The lock needs one pool connection beyond the effect's own for the effect's duration.
-func FenceOn(client *ent.Unscoped) Fencer {
-	return func(ctx context.Context, s *ent.Scoped, runID int64, effect Effect) error {
+func FenceOn(client *scoped.Unscoped) Fencer {
+	return func(ctx context.Context, s *scoped.Scoped, runID int64, effect Effect) error {
 		tx, err := lockRun(ctx, client, s, runID)
 		if err != nil {
 			return err
@@ -69,7 +70,7 @@ func FenceOn(client *ent.Unscoped) Fencer {
 
 // lockRun opens the fence's transaction and takes the share lock on the Enrollment's row in it:
 // lifecycle.ErrInvalidTransition when the Enrollment is no longer active.
-func lockRun(ctx context.Context, client *ent.Unscoped, s *ent.Scoped, runID int64) (*ent.Tx, error) {
+func lockRun(ctx context.Context, client *scoped.Unscoped, s *scoped.Scoped, runID int64) (*ent.Tx, error) {
 	tx, err := client.Tx(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("fence run %d: %w", runID, err)

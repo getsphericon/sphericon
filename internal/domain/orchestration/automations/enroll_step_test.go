@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -24,7 +25,7 @@ func enrollingIn(automationID int64) *automationstep.Path {
 func TestASaveRefusesAnEnrollStepNamingItsOwnAutomationOrAStrangers(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
-	s := env.DB.Scoped(fixtures.EnrollStepID)
+	s := scoped.New(env.DB, fixtures.EnrollStepID)
 	source := int64(fixtures.AutomationEnrollSourceID)
 
 	_, ownErr := m.Update(t.Context(), s, source, automations.UpdateInput{Steps: enrollingIn(source)})
@@ -42,7 +43,7 @@ func TestASaveRefusesAnEnrollStepNamingItsOwnAutomationOrAStrangers(t *testing.T
 func TestAnAutomationAnActiveAutomationEnrollsInIsNotArchived(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
-	s := env.DB.Scoped(fixtures.EnrollStepID)
+	s := scoped.New(env.DB, fixtures.EnrollStepID)
 	ctx := t.Context()
 	target := int64(fixtures.AutomationEnrollTargetID)
 	// Source, SourceSecond and SourceThird all enroll in Target; the others hold nothing of it.
@@ -78,7 +79,7 @@ func TestAnAutomationAnActiveAutomationEnrollsInIsNotArchived(t *testing.T) {
 func TestAnAutomationEnrolledInFromAPathOfAForkIsNotArchived(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
-	s := env.DB.Scoped(fixtures.EnrollStepID)
+	s := scoped.New(env.DB, fixtures.EnrollStepID)
 	ctx := t.Context()
 	source, target := int64(fixtures.AutomationEnrollSourceID), int64(fixtures.AutomationEnrollTargetID)
 	for _, other := range []int64{fixtures.AutomationEnrollSourceSecondID, fixtures.AutomationEnrollSourceThirdID} {
@@ -109,7 +110,7 @@ func TestAnAutomationEnrolledInFromAPathOfAForkIsNotArchived(t *testing.T) {
 func TestAnEnrollStepNamingADateTriggeredAutomationIsRefusedOnSaveAndPublish(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
-	s := env.DB.Scoped(fixtures.EnrollStepID)
+	s := scoped.New(env.DB, fixtures.EnrollStepID)
 	ctx := t.Context()
 	source, target := int64(fixtures.AutomationEnrollSourceInactiveID), int64(fixtures.AutomationEnrollTargetID)
 	dated := int64(fixtures.AutomationEnrollTargetDatedID)
@@ -145,7 +146,7 @@ func TestAnEnrollStepNamingADateTriggeredAutomationIsRefusedOnSaveAndPublish(t *
 func TestAnAutomationAnActiveAutomationEnrollsInIsRefusedItsDateTrigger(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
-	s := env.DB.Scoped(fixtures.EnrollStepID)
+	s := scoped.New(env.DB, fixtures.EnrollStepID)
 	ctx := t.Context()
 	target := int64(fixtures.AutomationEnrollTargetID)
 	_, err := m.Update(ctx, s, target, automations.UpdateInput{Trigger: automations.DateTrigger{Date: birthday(0, "10:00")}})

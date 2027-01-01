@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -84,7 +85,7 @@ func redactGeneric(plaintext []byte) (RedactedConfig, error) {
 
 // marshalGeneric checks a generic sender against its Provider's use schema and returns the
 // cleartext JSON to seal. A value the schema refuses is refused at `config.values.<property>`.
-func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericConfig) (channels.Channel, []byte, error) {
+func (m *Module) marshalGeneric(ctx context.Context, s *scoped.Scoped, in GenericConfig) (channels.Channel, []byte, error) {
 	use, err := m.providerCatalog.SenderUse(ctx, in.ProviderID, in.Channel)
 	if err != nil {
 		return "", nil, err
@@ -153,7 +154,7 @@ func (m *Module) marshalGeneric(ctx context.Context, s *ent.Scoped, in GenericCo
 // settingWarnings asks the account's Provider about the settings of the sender its use schema names
 // as checked, best effort like the quota lookup: an answer it cannot give is logged and records
 // nothing, and a warning never refuses the save. A sender that sets none of them asks nothing.
-func (m *Module) settingWarnings(ctx context.Context, s *ent.Scoped, in GenericConfig, schema *providercatalog.Schema, values map[string]string) []messaging.StoredSettingWarning {
+func (m *Module) settingWarnings(ctx context.Context, s *scoped.Scoped, in GenericConfig, schema *providercatalog.Schema, values map[string]string) []messaging.StoredSettingWarning {
 	use := schema.CheckedSettings(values)
 	if use == nil {
 		return nil
@@ -236,7 +237,7 @@ func storedGeneric(cipher *secrets.Cipher, row *ent.Integration) (messaging.Gene
 
 // requireAccountVersion refuses, on the transaction that saves a sender, values encoded for a
 // version its account has left (connections.Module.RequireSettingsVersion).
-func (m *Module) requireAccountVersion(ctx context.Context, s *ent.Scoped, connectionID *int64, plaintext []byte) error {
+func (m *Module) requireAccountVersion(ctx context.Context, s *scoped.Scoped, connectionID *int64, plaintext []byte) error {
 	var stored messaging.GenericSenderConfig
 	if err := json.Unmarshal(plaintext, &stored); err != nil {
 		return err
@@ -261,7 +262,7 @@ func (m *Module) refuseGenericChange(row *ent.Integration, in GenericConfig) err
 }
 
 // validateValues checks both schema rules and the account's current access to any selected options.
-func (m *Module) validateValues(ctx context.Context, s *ent.Scoped, in GenericConfig, use providercatalog.SenderUse, values map[string]string) error {
+func (m *Module) validateValues(ctx context.Context, s *scoped.Scoped, in GenericConfig, use providercatalog.SenderUse, values map[string]string) error {
 	if err := use.Schema.Validate(values); err != nil {
 		if form, ok := errors.AsType[*validation.FieldsError](err); ok {
 			return form.Under(fieldname.Values).Under(fieldname.Config)

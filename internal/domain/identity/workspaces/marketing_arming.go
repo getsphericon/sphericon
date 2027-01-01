@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -24,17 +25,17 @@ const DiffPriorMarketingArming = "prior_arming"
 
 // ArmMarketingEmailIn locks the Two-factor requirement after a successful marketing email arming
 // on a SaaS Instance. The caller holds the Workspace lock inside the arming transaction.
-func (m *Module) ArmMarketingEmailIn(ctx context.Context, l *ent.WorkspaceLocked) error {
+func (m *Module) ArmMarketingEmailIn(ctx context.Context, l *scoped.WorkspaceLocked) error {
 	return m.lockSecondFactorRequirementIn(ctx, l, false)
 }
 
 // RestoreMarketingEmailArmingIn applies the same lock on a SaaS upgrade after the caller finds
 // persisted evidence of prior arming under the Workspace lock.
-func (m *Module) RestoreMarketingEmailArmingIn(ctx context.Context, l *ent.WorkspaceLocked) error {
+func (m *Module) RestoreMarketingEmailArmingIn(ctx context.Context, l *scoped.WorkspaceLocked) error {
 	return m.lockSecondFactorRequirementIn(ctx, l, true)
 }
 
-func (m *Module) lockSecondFactorRequirementIn(ctx context.Context, l *ent.WorkspaceLocked, priorArming bool) error {
+func (m *Module) lockSecondFactorRequirementIn(ctx context.Context, l *scoped.WorkspaceLocked, priorArming bool) error {
 	s := l.Scope()
 	before, err := s.Workspace(ctx)
 	if err != nil || before.MarketingEmailArmedAt != nil {

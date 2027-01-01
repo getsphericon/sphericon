@@ -4,11 +4,7 @@ package ent
 
 import "entgo.io/ent/dialect"
 
-const (
-	RoleOf_Client_Underlying   = RoleNone
-	RoleOf_Scoped_Underlying   = RoleNone
-	RoleOf_Unscoped_Underlying = RoleNone
-)
+const RoleOf_Client_Underlying = RoleNone
 
 // Underlying returns the transaction the client runs in, as ent's Tx.Underlying does. ok is false
 // for a client on the pool.
@@ -19,9 +15,3 @@ func (c *Client) Underlying() (_ dialect.Tx, ok bool) {
 	}
 	return d.tx, true
 }
-
-// Underlying is Client.Underlying on the client the scope writes through.
-func (s *Scoped) Underlying() (_ dialect.Tx, ok bool) { return s.c.Underlying() }
-
-// Underlying is Client.Underlying on the client the access runs on.
-func (u *Unscoped) Underlying() (_ dialect.Tx, ok bool) { return u.c.Underlying() }

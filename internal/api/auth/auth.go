@@ -11,6 +11,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -49,7 +50,7 @@ type TokenAuth struct {
 	AgentConnection bool
 	// Scoped is the client confined to WorkspaceID. This file is the external
 	// API's construction point of it (ADR 0017); read it with TokenScoped.
-	Scoped *ent.Scoped
+	Scoped *scoped.Scoped
 }
 
 type contextKey struct{}
@@ -91,8 +92,8 @@ func SendLockedTo(auth *TokenAuth) string {
 // TokenScoped returns the Workspace-scoped client of the authenticated api token.
 // It is nil on an unauthenticated context; the security handler runs before every
 // operation that needs a token, so handlers can rely on it. Handlers pass it to the
-// domain modules; they never build a *ent.Scoped from an id themselves.
-func TokenScoped(ctx context.Context) *ent.Scoped {
+// domain modules; they never build a *scoped.Scoped from an id themselves.
+func TokenScoped(ctx context.Context) *scoped.Scoped {
 	if a := GetTokenAuth(ctx); a != nil {
 		return a.Scoped
 	}
@@ -101,7 +102,7 @@ func TokenScoped(ctx context.Context) *ent.Scoped {
 
 // ExternalSecurityHandler authenticates raw Bearer tokens.
 type ExternalSecurityHandler struct {
-	ent                *ent.Unscoped
+	ent                *scoped.Unscoped
 	bus                *events.Bus
 	tokens             *apitokens.Module
 	organizationTokens *organizationtokens.Module
@@ -110,7 +111,7 @@ type ExternalSecurityHandler struct {
 // ExternalSecurityDeps is what the Bearer-token handler is built from.
 type ExternalSecurityDeps struct {
 	// Ent builds the scope of the token's Workspace (ADR 0017).
-	Ent *ent.Unscoped
+	Ent *scoped.Unscoped
 	// Bus opens the transactions of audited writes made under the token (ADR 0022).
 	Bus *events.Bus
 	// Tokens accepts the token and names who acts with it (apitokens.Module.Authenticate).
@@ -388,7 +389,7 @@ type CollectAuth struct {
 	WorkspaceID int64
 	// Scoped is the client confined to WorkspaceID. This file is the collect
 	// API's construction point of it (ADR 0017); read it with CollectScoped.
-	Scoped *ent.Scoped
+	Scoped *scoped.Scoped
 }
 
 var collectAuthKey = struct{ name string }{"collectAuth"}
@@ -405,7 +406,7 @@ func GetCollectAuth(ctx context.Context) *CollectAuth {
 // CollectScoped returns the Workspace-scoped client of the resolved collect key. It
 // is nil on an unauthenticated context; the security handler runs before every
 // collect operation, so handlers can rely on it.
-func CollectScoped(ctx context.Context) *ent.Scoped {
+func CollectScoped(ctx context.Context) *scoped.Scoped {
 	if a := GetCollectAuth(ctx); a != nil {
 		return a.Scoped
 	}
@@ -456,7 +457,7 @@ func (h *CollectSecurityHandler) Authenticate(ctx context.Context, raw string) (
 }
 
 // FormWorkspace resolves the public Workspace configuration and scopes On-site form lookups.
-func (h *CollectSecurityHandler) FormWorkspace(ctx context.Context, key string) (*ent.Scoped, bool, error) {
+func (h *CollectSecurityHandler) FormWorkspace(ctx context.Context, key string) (*scoped.Scoped, bool, error) {
 	k, err := h.resolve(ctx, key)
 	if err != nil {
 		return nil, false, err

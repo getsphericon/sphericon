@@ -37,6 +37,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
@@ -133,7 +134,7 @@ type TestEnv struct {
 	DB *ent.Client
 	// Unscoped is the access across Workspaces on the same client as DB: how a test arranges and
 	// asserts rows of any Workspace (ADR 0242).
-	Unscoped *ent.Unscoped
+	Unscoped *scoped.Unscoped
 	// SQLDB is the database the ent client and the bus ride: the test's one txdb connection, or the
 	// pool of a committed env's own database (Committed).
 	SQLDB  *sql.DB
@@ -723,7 +724,7 @@ func Setup(t *testing.T, opts ...Option) *TestEnv {
 		AppURL:        cfg.AppURL.String(),
 		clockHeldBack: st.clockHeldBack,
 		DB:            do.MustInvoke[*ent.Client](injector),
-		Unscoped:      do.MustInvoke[*ent.Unscoped](injector),
+		Unscoped:      do.MustInvoke[*scoped.Unscoped](injector),
 		SQLDB:         txDB,
 		holds:         st.holds,
 		Bus:           do.MustInvoke[*events.Bus](injector),
@@ -837,7 +838,7 @@ var _ messaging.DefaultFromer = (*systemMailFrom)(nil)
 // no Integration is decided by the Send route before a sender is asked.
 type fixedResolver struct{ sender messaging.EmailSender }
 
-func (r fixedResolver) EmailSender(_ context.Context, _ *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
+func (r fixedResolver) EmailSender(_ context.Context, _ *scoped.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
 	if integ == nil {
 		return nil, messaging.ErrNoProvider
 	}
@@ -853,7 +854,7 @@ type inboxResolver struct {
 	real  *messaging.Resolver
 }
 
-func (r inboxResolver) EmailSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
+func (r inboxResolver) EmailSender(ctx context.Context, s *scoped.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
 	if integ != nil && integ.ConnectionID == nil {
 		// No Connection: the real Resolver knows from the manifest whether it is a Built-in provider's.
 		return r.real.EmailSender(ctx, s, integ)

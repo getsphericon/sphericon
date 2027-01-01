@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/sendingplaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/places"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -68,7 +69,7 @@ func routeOf(b *ent.Broadcast) sendingplaces.Route {
 // Workspace: what a lost job left empty, and what became due with no job ending, a Local-time or a
 // deferred recipient. The accounts are taken in a random order, so that where one run does not
 // reach them all, none is always the one left out.
-func (d *Delivery) TopUp(ctx context.Context, unscoped *ent.Unscoped) error {
+func (d *Delivery) TopUp(ctx context.Context, unscoped *scoped.Unscoped) error {
 	waiting, err := unscoped.Broadcast.Query().
 		Where(broadcast.SendStateEQ(sendstate.Sending),
 			broadcast.HasRecipientsWith(broadcastrecipient.QueueAtLTE(d.now().Add(places.Horizon)))).
@@ -104,7 +105,7 @@ func (d *Delivery) TopUp(ctx context.Context, unscoped *ent.Unscoped) error {
 
 // Fill fills the places of the sending account of Broadcast id, whose own recipients and those of the
 // other Broadcasts of the account take turns at them.
-func (d *Delivery) Fill(ctx context.Context, s *ent.Scoped, id int64) error {
+func (d *Delivery) Fill(ctx context.Context, s *scoped.Scoped, id int64) error {
 	b, err := s.Broadcast().Query().Where(broadcast.ID(id)).
 		Select(broadcast.FieldChannel, broadcast.FieldIntegrationID).Only(ctx)
 	if ent.IsNotFound(err) {
@@ -122,8 +123,8 @@ func (d *Delivery) Fill(ctx context.Context, s *ent.Scoped, id int64) error {
 
 // fillAccount gathers what the places rule decides from (ADR 0398) and queues what it picks, in one
 // transaction under the account's lock.
-func (d *Delivery) fillAccount(ctx context.Context, s *ent.Scoped, account sendingplaces.Account) error {
-	return d.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (d *Delivery) fillAccount(ctx context.Context, s *scoped.Scoped, account sendingplaces.Account) error {
+	return d.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		if err := d.places.LockIn(ctx, ts, account); err != nil {
 			return err
 		}
@@ -150,7 +151,7 @@ func (d *Delivery) fillAccount(ctx context.Context, s *ent.Scoped, account sendi
 }
 
 // sendingThrough is the sending Broadcasts that go through the account, by id.
-func sendingThrough(ctx context.Context, s *ent.Scoped, account sendingplaces.Account, routes *sendingplaces.Accounts) ([]*ent.Broadcast, error) {
+func sendingThrough(ctx context.Context, s *scoped.Scoped, account sendingplaces.Account, routes *sendingplaces.Accounts) ([]*ent.Broadcast, error) {
 	sending, err := s.Broadcast().Query().
 		Where(broadcast.SendStateEQ(sendstate.Sending)).
 		Order(ent.Asc(broadcast.FieldID)).
@@ -173,7 +174,7 @@ func sendingThrough(ctx context.Context, s *ent.Scoped, account sendingplaces.Ac
 }
 
 // tallyOf counts the places the account's jobs hold.
-func (d *Delivery) tallyOf(ctx context.Context, s *ent.Scoped, account sendingplaces.Account, sending []*ent.Broadcast, now time.Time) (places.Tally, error) {
+func (d *Delivery) tallyOf(ctx context.Context, s *scoped.Scoped, account sendingplaces.Account, sending []*ent.Broadcast, now time.Time) (places.Tally, error) {
 	rows, err := d.places.JobsIn(ctx, s, account)
 	if err != nil {
 		return places.Tally{}, err
@@ -211,7 +212,7 @@ func (d *Delivery) tallyOf(ctx context.Context, s *ent.Scoped, account sendingpl
 // backlogsOf reads the recipients that may be queued now, and their rows. A held Broadcast is read
 // only for its probe: one held for a reason that lifts by itself and has no job. Nothing is read
 // where the account has no room.
-func (d *Delivery) backlogsOf(ctx context.Context, s *ent.Scoped, account sendingplaces.Account, sending []*ent.Broadcast, tally places.Tally, now time.Time) ([]places.Backlog, map[int64]*ent.BroadcastRecipient, error) {
+func (d *Delivery) backlogsOf(ctx context.Context, s *scoped.Scoped, account sendingplaces.Account, sending []*ent.Broadcast, tally places.Tally, now time.Time) ([]places.Backlog, map[int64]*ent.BroadcastRecipient, error) {
 	var backlogs []places.Backlog
 	rows := map[int64]*ent.BroadcastRecipient{}
 	room := places.Room(tally, account.Window)
@@ -249,7 +250,7 @@ func (d *Delivery) backlogsOf(ctx context.Context, s *ent.Scoped, account sendin
 }
 
 // enqueue marks the picked recipients queued and inserts their jobs, in the transaction of s.
-func (d *Delivery) enqueue(ctx context.Context, s *ent.Scoped, account sendingplaces.Account, rows map[int64]*ent.BroadcastRecipient, picks []places.Pick, now time.Time) error {
+func (d *Delivery) enqueue(ctx context.Context, s *scoped.Scoped, account sendingplaces.Account, rows map[int64]*ent.BroadcastRecipient, picks []places.Pick, now time.Time) error {
 	metadata, err := d.places.Metadata(s, account)
 	if err != nil {
 		return err

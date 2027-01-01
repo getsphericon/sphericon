@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -111,7 +112,7 @@ type AccountBalance struct {
 
 // Check inspects authorization without sending or changing activation state. A Warehouse feed of the Connection is
 // in the report when it is wanted, and of a Provider that offers nothing else.
-func (m *Module) Check(ctx context.Context, s *ent.Scoped, id int64, feed FeedWanted) (CheckReport, error) {
+func (m *Module) Check(ctx context.Context, s *scoped.Scoped, id int64, feed FeedWanted) (CheckReport, error) {
 	row, err := readConnection(ctx, s, id, bindingFields)
 	if err != nil {
 		return CheckReport{}, err
@@ -123,7 +124,7 @@ func (m *Module) Check(ctx context.Context, s *ent.Scoped, id int64, feed FeedWa
 	return report, m.recordConnectionSetupIssue(ctx, s, id, "check", report.Issue)
 }
 
-func (m *Module) checkProvider(ctx context.Context, s *ent.Scoped, row *ent.Connection, wanted FeedWanted) (CheckReport, error) {
+func (m *Module) checkProvider(ctx context.Context, s *scoped.Scoped, row *ent.Connection, wanted FeedWanted) (CheckReport, error) {
 	if row.ExternalAccount != nil {
 		return m.checkOAuth(ctx, s, row.ID, wanted)
 	}
@@ -178,7 +179,7 @@ func (m *Module) SenderWarnings(ctx context.Context, auth OpenedAccount, use map
 
 // expectedHookURL is the URL the account's callbacks should reach when the account has one enabled
 // sender to claim it; it is blank for an account with none or with several, where no one URL is meant.
-func (m *Module) expectedHookURL(ctx context.Context, s *ent.Scoped, id int64) (string, error) {
+func (m *Module) expectedHookURL(ctx context.Context, s *scoped.Scoped, id int64) (string, error) {
 	rows, err := senders(s, id).Where(integration.Enabled(true)).Select(integration.FieldIngestKey).Limit(2).All(ctx)
 	if err != nil || len(rows) != 1 {
 		return "", err
@@ -364,7 +365,7 @@ func checkIssue(issue *integrationv1.Issue) CheckIssue {
 	return IssueTemporarilyUnavailable
 }
 
-func (m *Module) checkOAuth(ctx context.Context, s *ent.Scoped, id int64, wanted FeedWanted) (CheckReport, error) {
+func (m *Module) checkOAuth(ctx context.Context, s *scoped.Scoped, id int64, wanted FeedWanted) (CheckReport, error) {
 	row, auth, err := m.currentOAuth(ctx, s, id, false)
 	if errors.Is(err, errOAuthRequired) {
 		return CheckReport{Access: CheckUnavailable, Issue: IssueInvalidCredentials}, nil

@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -29,7 +30,7 @@ func TestAnEmailWithTheStartTagCarriesALinkThatBindsItsRecipient(t *testing.T) {
 	bot := env.AcmeTelegram(t)
 	req := withBody(marketing(t, env, "bc:start-link", fixtures.ContactAliceID), startLinkBody)
 
-	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), req)
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 
@@ -51,7 +52,7 @@ func TestAnEmailWithoutTheStartTagIssuesNoToken(t *testing.T) {
 	env.AcmeTelegram(t)
 	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
-	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:no-tag", fixtures.ContactAliceID))
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), marketing(t, env, "bc:no-tag", fixtures.ContactAliceID))
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -67,7 +68,7 @@ func TestEachSendIssuesAFreshToken(t *testing.T) {
 
 	for _, key := range []string{"bc:fresh-1", "bc:fresh-2"} {
 		req := withBody(marketing(t, env, key, fixtures.ContactAliceID), startLinkBody)
-		_, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+		_, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), req)
 		require.NoError(t, err)
 	}
 
@@ -85,7 +86,7 @@ func TestTheStartTagRendersEmptyWithoutADefaultTelegramBot(t *testing.T) {
 	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 	req := withBody(marketing(t, env, "bc:no-bot", fixtures.ContactNobotID), `<p>Join: [{{ telegram_start_url }}]</p>`)
 
-	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.NobotID), req)
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), scoped.New(env.DB, fixtures.NobotID), req)
 	require.NoError(t, err)
 
 	assert.Equal(t, outboundmessages.Sent, res.Outcome)
@@ -102,7 +103,7 @@ func TestAPreviewRendersAPlaceholderAndIssuesNothing(t *testing.T) {
 	env.AcmeTelegram(t)
 	before := env.Unscoped.StartToken.Query().IDsX(t.Context())
 
-	_, err := testhelper.Module[*outboundmessages.Module](env).SendTest(t.Context(), env.DB.Scoped(fixtures.AcmeID), outboundmessages.TestRequest{
+	_, err := testhelper.Module[*outboundmessages.Module](env).SendTest(t.Context(), scoped.New(env.DB, fixtures.AcmeID), outboundmessages.TestRequest{
 		To: "me@example.com", Content: outboundmessages.EmailContent{Subject: "Preview", Body: startLinkBody},
 	})
 	require.NoError(t, err)

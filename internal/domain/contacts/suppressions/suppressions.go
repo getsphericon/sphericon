@@ -15,6 +15,7 @@ import (
 	entsql "entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -70,13 +71,13 @@ type Module struct {
 func New(bus *events.Bus, now func() time.Time) *Module { return &Module{bus: bus, now: now} }
 
 // EmailLockKey serializes a recipient's delivery facts and lifts in their Workspace.
-func EmailLockKey(s *ent.Scoped, address string) int64 {
+func EmailLockKey(s *scoped.Scoped, address string) int64 {
 	return DestinationLockKey(s, channels.Email, address)
 }
 
 // DestinationLockKey orders suppression changes with reads that authorize a Contact Erasure.
 // The SMS number and its erased form use the same key.
-func DestinationLockKey(s *ent.Scoped, channel channels.Channel, destination string) int64 {
+func DestinationLockKey(s *scoped.Scoped, channel channels.Channel, destination string) int64 {
 	switch channel {
 	case channels.Email:
 		if parsed, err := emailaddress.Parse(destination); err == nil {
@@ -131,12 +132,12 @@ var _ = db.Declare(
 // Add suppresses a destination in the scoped Workspace with one insert. It is
 // idempotent per (channel, destination): an existing active entry keeps its reason. A
 // lifted entry does not count (ADR 0049): the destination is suppressed anew in a new row.
-func (m *Module) Add(ctx context.Context, s *ent.Scoped, e Entry) error {
+func (m *Module) Add(ctx context.Context, s *scoped.Scoped, e Entry) error {
 	_, err := m.addLocked(ctx, s, e)
 	return err
 }
 
-func (m *Module) addLocked(ctx context.Context, s *ent.Scoped, e Entry) (*ent.Suppression, error) {
+func (m *Module) addLocked(ctx context.Context, s *scoped.Scoped, e Entry) (*ent.Suppression, error) {
 	if err := validation.MaxLength(fieldname.Destination, e.Destination, confirmationbounds.ConsentDestinationMaxLength); err != nil {
 		return nil, err
 	}
@@ -153,7 +154,7 @@ func (m *Module) addLocked(ctx context.Context, s *ent.Scoped, e Entry) (*ent.Su
 	}
 
 	var row *ent.Suppression
-	err = m.bus.WithinDestinationLockTx(ctx, s, []int64{DestinationLockKey(s, e.Channel, e.Destination)}, func(l *ent.DestinationLocked) error {
+	err = m.bus.WithinDestinationLockTx(ctx, s, []int64{DestinationLockKey(s, e.Channel, e.Destination)}, func(l *scoped.DestinationLocked) error {
 		var err error
 		row, _, err = add(ctx, m.bus, l.Scope(), e, m.now())
 		return err
@@ -162,7 +163,7 @@ func (m *Module) addLocked(ctx context.Context, s *ent.Scoped, e Entry) (*ent.Su
 }
 
 // add is used inside the Destination lock's transaction, including by provider subscribers.
-func add(ctx context.Context, bus *events.Bus, s *ent.Scoped, e Entry, at time.Time) (*ent.Suppression, bool, error) {
+func add(ctx context.Context, bus *events.Bus, s *scoped.Scoped, e Entry, at time.Time) (*ent.Suppression, bool, error) {
 	if err := validation.MaxLength(fieldname.Destination, e.Destination, confirmationbounds.ConsentDestinationMaxLength); err != nil {
 		return nil, false, err
 	}
@@ -232,7 +233,7 @@ func destinationOf(channel channels.Channel, raw string) (string, error) {
 
 // AddManual is Add with the manual reason (an Owner's or an API caller's request), and
 // returns the entry, the existing one when the destination was already suppressed.
-func (m *Module) AddManual(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string) (*ent.Suppression, error) {
+func (m *Module) AddManual(ctx context.Context, s *scoped.Scoped, channel channels.Channel, destination string) (*ent.Suppression, error) {
 	if channel == "" {
 		channel = channels.Email
 	}
@@ -265,7 +266,7 @@ type ListFilter struct {
 
 // List returns one page of the Workspace's active Suppressions, newest first, or of its
 // lifted ones when lifted is true.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Suppression], error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, p pagination.Params, filter ListFilter) (pagination.Page[*ent.Suppression], error) {
 	q := query(s, filter.Lifted)
 	if filter.Search != "" {
 		q.Where(entsuppression.DestinationContainsFold(filter.Search))
@@ -275,13 +276,13 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 
 // Get returns the active Suppression of the scoped Workspace with the given id; ErrNotFound for one
 // the Workspace does not have or that was lifted.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Suppression, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Suppression, error) {
 	row, err := query(s, false).Where(entsuppression.ID(id)).Only(ctx)
 	return row, db.NotFoundAs(err, ErrNotFound)
 }
 
 // query is the Workspace's active Suppressions, or its lifted ones.
-func query(s *ent.Scoped, lifted bool) *ent.SuppressionQuery {
+func query(s *scoped.Scoped, lifted bool) *ent.SuppressionQuery {
 	if lifted {
 		return s.Suppression().Query().Where(entsuppression.LiftedAtNotNil())
 	}
@@ -294,12 +295,12 @@ func query(s *ent.Scoped, lifted bool) *ent.SuppressionQuery {
 // Suppression the Erasure keyed by its hash (suppressionsunchecked), which refuses the number as
 // much: lifting the number's lifts that twin too, so the number can be texted again. The lift is
 // stamped with the module's clock.
-func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) Remove(ctx context.Context, s *scoped.Scoped, id int64) error {
 	row, err := m.Get(ctx, s, id)
 	if err != nil {
 		return err
 	}
-	return m.bus.WithinDestinationLockTx(ctx, s, []int64{DestinationLockKey(s, row.Channel, row.Destination)}, func(l *ent.DestinationLocked) error {
+	return m.bus.WithinDestinationLockTx(ctx, s, []int64{DestinationLockKey(s, row.Channel, row.Destination)}, func(l *scoped.DestinationLocked) error {
 		current, err := m.Get(ctx, l.Scope(), id)
 		if err != nil {
 			return err
@@ -308,7 +309,7 @@ func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 	})
 }
 
-func (m *Module) lift(ctx context.Context, s *ent.Scoped, row *ent.Suppression) error {
+func (m *Module) lift(ctx context.Context, s *scoped.Scoped, row *ent.Suppression) error {
 	lifted := entsuppression.And(entsuppression.ChannelEQ(row.Channel), entsuppression.DestinationIn(destkey.Keys(row.Channel, row.Destination)...))
 	rows, err := query(s, false).Where(lifted).All(ctx)
 	if err != nil {

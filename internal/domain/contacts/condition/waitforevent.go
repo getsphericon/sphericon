@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
@@ -32,13 +32,13 @@ type WaitForEventInput struct {
 // tracked, ADR 0123), so a test the app cannot answer never moves the Enrollment on. The Event's
 // properties are a JSON object bound to the statement, which each property test reads (ADR 0180).
 // A Condition that does not compile is ErrInvalid; any other error is a failure to read.
-func (m *Module) Holds(ctx context.Context, s *ent.Scoped, in WaitForEventInput) (bool, error) {
+func (m *Module) Holds(ctx context.Context, s *scoped.Scoped, in WaitForEventInput) (bool, error) {
 	v, err := m.holds(ctx, s, in)
 	return v, invalid(err)
 }
 
 // holds is Holds, its refusals not yet marked ErrInvalid.
-func (m *Module) holds(ctx context.Context, s *ent.Scoped, in WaitForEventInput) (bool, error) {
+func (m *Module) holds(ctx context.Context, s *scoped.Scoped, in WaitForEventInput) (bool, error) {
 	tree, err := decode(in.Condition.Group, waitPlace)
 	if err != nil {
 		return false, err

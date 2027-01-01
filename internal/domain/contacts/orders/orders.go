@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/heldorderevent"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -45,7 +46,7 @@ var _ = db.Declare(
 // Prepare runs before the transaction of Record, on its own: the first Order Completed a
 // Workspace reads makes its currency the Reporting currency while none is set. A repeat finds one
 // set and changes nothing.
-func (m *Module) Prepare(ctx context.Context, s *ent.Scoped, in OrderEvent) error {
+func (m *Module) Prepare(ctx context.Context, s *scoped.Scoped, in OrderEvent) error {
 	if in.Action != ActionCompleted {
 		return nil
 	}
@@ -72,7 +73,7 @@ func (m *Module) Prepare(ctx context.Context, s *ent.Scoped, in OrderEvent) erro
 // nothing), applies its credit and then applies the Events that were held for it. An
 // Updated, Refunded or Cancelled restates the Order's Movements from its own time onward. It is
 // held until the Order exists, and one that names no currency is in the Order's own.
-func (m *Module) Record(ctx context.Context, s *ent.Scoped, in OrderEvent, credit *lastclick.Click) error {
+func (m *Module) Record(ctx context.Context, s *scoped.Scoped, in OrderEvent, credit *lastclick.Click) error {
 	if in.Action != ActionCompleted {
 		return m.adjust(ctx, s, in)
 	}
@@ -83,7 +84,7 @@ func (m *Module) Record(ctx context.Context, s *ent.Scoped, in OrderEvent, credi
 	return m.complete(ctx, s, in, parsed, credit)
 }
 
-func (m *Module) complete(ctx context.Context, s *ent.Scoped, in OrderEvent, parsed Parsed, credit *lastclick.Click) error {
+func (m *Module) complete(ctx context.Context, s *scoped.Scoped, in OrderEvent, parsed Parsed, credit *lastclick.Click) error {
 	create := s.Order().Create().SetOrderID(parsed.OrderID).SetOriginKey(in.OriginKey).SetCurrency(parsed.Currency)
 	if in.ContactID != 0 {
 		// Delivery is asynchronous, so the Contact may be gone by now: the Order is kept
@@ -122,7 +123,7 @@ func (m *Module) complete(ctx context.Context, s *ent.Scoped, in OrderEvent, par
 // drainHeld retains the Events that arrived before the Order Completed into r and drops them; the
 // caller restates the Order once for all of them. One that names no currency is in the Order's;
 // one that can no longer be read is dropped.
-func (m *Module) drainHeld(ctx context.Context, s *ent.Scoped, r *restatement) error {
+func (m *Module) drainHeld(ctx context.Context, s *scoped.Scoped, r *restatement) error {
 	ord := r.ord
 	held, err := s.HeldOrderEvent().Query().Where(heldorderevent.OriginKey(ord.OriginKey), heldorderevent.OrderID(ord.OrderID)).
 		Order(ent.Asc(heldorderevent.FieldOccurredAt, heldorderevent.FieldSubmicroNanos, heldorderevent.FieldEventID)).All(ctx)
@@ -159,7 +160,7 @@ func (m *Module) drainHeld(ctx context.Context, s *ent.Scoped, r *restatement) e
 	return nil
 }
 
-func (m *Module) adjust(ctx context.Context, s *ent.Scoped, in OrderEvent) error {
+func (m *Module) adjust(ctx context.Context, s *scoped.Scoped, in OrderEvent) error {
 	orderID, _ := in.Properties[OrderIDProperty].(string)
 	found, err := s.Order().Query().Where(order.OriginKey(in.OriginKey), order.OrderID(orderID)).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
@@ -187,7 +188,7 @@ func (m *Module) adjust(ctx context.Context, s *ent.Scoped, in OrderEvent) error
 
 // hold keeps an Updated, Refunded or Cancelled as sent, to be read when its Order Completed
 // arrives.
-func (m *Module) hold(ctx context.Context, s *ent.Scoped, in OrderEvent) error {
+func (m *Module) hold(ctx context.Context, s *scoped.Scoped, in OrderEvent) error {
 	orderID, _ := in.Properties[OrderIDProperty].(string)
 	micro, nanos := sourceTime(in.OccurredAt)
 	props := Read(in.Properties)
@@ -257,7 +258,7 @@ func heldKindOf(k orderfactkind.Kind) orderfactkind.Held {
 }
 
 // adjust retains an Updated, Refunded or Cancelled, unless it is in another currency than its Order.
-func (r *restatement) adjust(ctx context.Context, s *ent.Scoped, kind orderfactkind.Kind, p Parsed, eventKey string, at time.Time) error {
+func (r *restatement) adjust(ctx context.Context, s *scoped.Scoped, kind orderfactkind.Kind, p Parsed, eventKey string, at time.Time) error {
 	if p.Currency != r.ord.Currency {
 		return nil
 	}

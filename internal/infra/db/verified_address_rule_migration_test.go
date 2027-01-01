@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -28,10 +29,10 @@ func TestTheMigrationCarriesConfirmedOptInOverToTheVerifiedAddressRule(t *testin
 	assert.Equal(t, int64(1), carried.Revision)
 	assert.True(t, turnedOnLater.RequireVerifiedAddress)
 	assert.Equal(t, int64(2), turnedOnLater.Revision)
-	kept, err := client.Scoped(1).Confirmation().Query().IDs(ctx)
+	kept, err := scoped.New(client, 1).Confirmation().Query().IDs(ctx)
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []int64{1, 2}, kept)
-	contacts, err := client.Scoped(1).Contact().Query().All(ctx)
+	contacts, err := scoped.New(client, 1).Contact().Query().All(ctx)
 	require.NoError(t, err)
 	verified := lo.SliceToMap(contacts, func(c *ent.Contact) (int64, bool) { return c.ID, c.EmailVerifiedAt != nil })
 	assert.Equal(t, map[int64]bool{1: false, 2: false, 3: false}, verified)

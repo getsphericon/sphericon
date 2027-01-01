@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -83,7 +84,7 @@ const (
 
 // PathPreview walks the version using the same Branch, Split, and wait decisions as Step
 // execution. The run-shaped value supplies render bindings and is never persisted.
-func (m *Module) PathPreview(ctx context.Context, s *ent.Scoped, automationID int64, in PathPreviewInput) (PathPreviewResult, error) {
+func (m *Module) PathPreview(ctx context.Context, s *scoped.Scoped, automationID int64, in PathPreviewInput) (PathPreviewResult, error) {
 	a, err := m.Get(ctx, s, automationID)
 	if err != nil {
 		return PathPreviewResult{}, err
@@ -184,7 +185,7 @@ type previewWalk struct {
 	optOuts    []ruleaction.OptOutMember
 }
 
-func (m *Module) previewStep(ctx context.Context, s *ent.Scoped, walk *previewWalk, st *automationstep.Step) (PathPreviewStep, error) {
+func (m *Module) previewStep(ctx context.Context, s *scoped.Scoped, walk *previewWalk, st *automationstep.Step) (PathPreviewStep, error) {
 	out := PathPreviewStep{StepID: st.ID, Kind: st.Kind(), ReachedAt: walk.at}
 	due, err := arrival.Arrive(st, walk.at, arrival.Facts{
 		Contact: func() (automationstep.Contact, error) { return walk.calendar, nil },
@@ -318,7 +319,7 @@ func (walk *previewWalk) assumeWait(stepID automationstep.ID, wait automationste
 	}
 }
 
-func (m *DefinitionChecks) previewField(ctx context.Context, s *ent.Scoped, p automationstep.SetField, walk *previewWalk) (fieldValue map[string]any, skip *automationstep.SkipReason, err error) {
+func (m *DefinitionChecks) previewField(ctx context.Context, s *scoped.Scoped, p automationstep.SetField, walk *previewWalk) (fieldValue map[string]any, skip *automationstep.SkipReason, err error) {
 	props := walk.run.EventProperties
 	switch p.Value.Source {
 	case conditiontree.SourceHttp:
@@ -354,7 +355,7 @@ func (m *DefinitionChecks) previewField(ctx context.Context, s *ent.Scoped, p au
 }
 
 // previewEntry is the reason an Enroll step would skip the entry into target, nil when it would enroll.
-func (m *Module) previewEntry(ctx context.Context, s *ent.Scoped, walk *previewWalk, target int64) (*automationstep.SkipReason, error) {
+func (m *Module) previewEntry(ctx context.Context, s *scoped.Scoped, walk *previewWalk, target int64) (*automationstep.SkipReason, error) {
 	a, err := m.Get(ctx, s, target)
 	if err != nil {
 		return nil, err

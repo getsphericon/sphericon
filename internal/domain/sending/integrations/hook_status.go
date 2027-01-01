@@ -8,6 +8,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerhook"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
@@ -24,7 +25,7 @@ type HookStatus struct {
 }
 
 // InspectHook reads ownership without changing the Integration or exposing a foreign URL.
-func (m *Module) InspectHook(ctx context.Context, s *ent.Scoped, id int64) (HookStatus, error) {
+func (m *Module) InspectHook(ctx context.Context, s *scoped.Scoped, id int64) (HookStatus, error) {
 	row, err := m.editable(ctx, s, id)
 	if err != nil {
 		return HookStatus{}, err
@@ -39,7 +40,7 @@ func (m *Module) InspectHook(ctx context.Context, s *ent.Scoped, id int64) (Hook
 // ConfigureHook repairs or releases a callback endpoint after a fresh ownership check, and records
 // what a phone number's Provider holds now. The Provider is asked without the Workspace lock; the
 // answer is saved under it, and a sender or an account that changed meanwhile is ErrRevisionChanged.
-func (m *Module) ConfigureHook(ctx context.Context, s *ent.Scoped, id int64, action hookownership.HookChange) (HookStatus, error) {
+func (m *Module) ConfigureHook(ctx context.Context, s *scoped.Scoped, id int64, action hookownership.HookChange) (HookStatus, error) {
 	switch action {
 	case hookownership.HookRegister, hookownership.HookRelease:
 	default:
@@ -78,7 +79,7 @@ func (m *Module) ConfigureHook(ctx context.Context, s *ent.Scoped, id int64, act
 	if !changes && !known {
 		return HookStatus{Ownership: status}, nil
 	}
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 		ts := wl.Scope()
 		current, err := m.editable(ctx, ts, id)
 		if err != nil {
@@ -151,7 +152,7 @@ func callbackSetupAt(channel channels.Channel, status hookownership.HookOwnershi
 
 // storedHook is the address of the sender row as it is stored, nil for one whose address the app does
 // not set, with who holds it as far as that is known without asking the Provider.
-func (m *Module) storedHook(ctx context.Context, s *ent.Scoped, row *ent.Integration) (*providerhook.Hook, hookownership.HookOwnership, error) {
+func (m *Module) storedHook(ctx context.Context, s *scoped.Scoped, row *ent.Integration) (*providerhook.Hook, hookownership.HookOwnership, error) {
 	if row.ConnectionID == nil {
 		return nil, hookownership.HookManual, nil
 	}
@@ -196,7 +197,7 @@ func (m *Module) hookSecretFor(ctx context.Context, row *ent.Integration, cfg me
 }
 
 // storeCallbackSetup records the Callback setup of a phone number, when it is not the stored one.
-func (m *Module) storeCallbackSetup(ctx context.Context, s *ent.Scoped, row *ent.Integration, setup messaging.CallbackSetup) error {
+func (m *Module) storeCallbackSetup(ctx context.Context, s *scoped.Scoped, row *ent.Integration, setup messaging.CallbackSetup) error {
 	cfg, err := storedGeneric(m.cipher, row)
 	if err != nil || cfg.CallbackSetup == setup {
 		return err

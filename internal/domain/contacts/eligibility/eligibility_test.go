@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -26,7 +27,7 @@ import (
 // inAudience reports whether the batch predicate keeps the Contact.
 func inAudience(t *testing.T, env *testhelper.TestEnv, ws, contactID int64, mode eligibility.Mode) bool {
 	t.Helper()
-	ok, err := env.DB.Scoped(ws).Contact().Query().
+	ok, err := scoped.New(env.DB, ws).Contact().Query().
 		Where(contact.ID(contactID), eligibility.Audience(eligibility.EmailDestination(), mode)).
 		Exist(t.Context())
 	require.NoError(t, err)
@@ -36,7 +37,7 @@ func inAudience(t *testing.T, env *testhelper.TestEnv, ws, contactID int64, mode
 // decide runs the point check for a destination in a Workspace.
 func decide(t *testing.T, env *testhelper.TestEnv, ws int64, destination string, mode eligibility.Mode) eligibility.Decision {
 	t.Helper()
-	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(ws), eligibility.CheckInput{Channel: channels.Email, Destination: destination, Mode: mode})
+	d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, ws), eligibility.CheckInput{Channel: channels.Email, Destination: destination, Mode: mode})
 	require.NoError(t, err)
 	return d
 }
@@ -103,7 +104,7 @@ func TestCheckUnsubscribedFromOneSourceOnly(t *testing.T) {
 
 func TestFreshPreferenceLinksRespectTheTelegramChannelOptOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.VantageID)
+	s := scoped.New(env.DB, fixtures.VantageID)
 	chat := s.Binding().Query().
 		Where(binding.ContactID(fixtures.VantageOptedOutEverythingID), binding.IntegrationID(fixtures.IntegrationVantageTelegramID)).
 		OnlyX(t.Context())
@@ -158,7 +159,7 @@ func TestCheckWorksWithoutAContact(t *testing.T) {
 func matrixEligibility(t *testing.T, env *testhelper.TestEnv, ws int64, mode eligibility.Mode) (byCheck, byPredicate []string) {
 	t.Helper()
 	ctx := t.Context()
-	s := env.DB.Scoped(ws)
+	s := scoped.New(env.DB, ws)
 	contacts, err := s.Contact().Query().All(ctx)
 	require.NoError(t, err)
 	for _, c := range contacts {
@@ -217,7 +218,7 @@ func TestCheckOnTelegramAsksNoConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	d, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.LumonID), eligibility.CheckInput{Channel: channels.Telegram, Destination: "70001", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+	d, err := eligibility.New().Check(ctx, scoped.New(env.DB, fixtures.LumonID), eligibility.CheckInput{Channel: channels.Telegram, Destination: "70001", Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 
 	require.NoError(t, err)
 	assert.True(t, d.Eligible)
@@ -230,7 +231,7 @@ func TestCheckOnTelegramAsksNoConfirmation(t *testing.T) {
 func smsMatrix(t *testing.T, env *testhelper.TestEnv, ws int64, phones []string, source sendingsource.Source) (byCheck, byPredicate []string) {
 	t.Helper()
 	ctx := t.Context()
-	s := env.DB.Scoped(ws)
+	s := scoped.New(env.DB, ws)
 	for _, p := range phones {
 		d, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: p, Mode: eligibility.Marketing(source)})
 		require.NoError(t, err)
@@ -272,7 +273,7 @@ func TestSMSRequiresAConfirmationWhateverTheEmailSetting(t *testing.T) {
 func TestSMSReasons(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.TyrellID)
+	s := scoped.New(env.DB, fixtures.TyrellID)
 
 	unconfirmed, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.TyrellMatrixCleanPhone, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
@@ -287,7 +288,7 @@ func TestSMSReasons(t *testing.T) {
 // Bindings, reached through the Integration's Bindings, for one source.
 func bindingAudience(t *testing.T, env *testhelper.TestEnv, integrationID int64, mode eligibility.Mode) []int64 {
 	t.Helper()
-	ids, err := env.DB.Scoped(fixtures.LacunaID).Contact().Query().
+	ids, err := scoped.New(env.DB, fixtures.LacunaID).Contact().Query().
 		Where(eligibility.Audience(eligibility.BindingDestination(channels.Telegram, integrationID), mode)).
 		IDs(t.Context())
 	require.NoError(t, err)
@@ -327,7 +328,7 @@ func TestBindingAudienceReachesTheContactsBoundOnTheIntegration(t *testing.T) {
 func TestSMSOptOutKeptUnderTheNumbersHashStillBlocks(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.DomHashedID)
+	s := scoped.New(env.DB, fixtures.DomHashedID)
 
 	d, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: fixtures.HashedOptedOutPhone, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
@@ -368,7 +369,7 @@ func TestConfirmationModes(t *testing.T) {
 			for address, reason := range tc.want {
 				wantEligible := reason == ""
 				d := decide(t, env, fixtures.LumonID, address, tc.mode)
-				kept, err := env.DB.Scoped(fixtures.LumonID).Contact().Query().
+				kept, err := scoped.New(env.DB, fixtures.LumonID).Contact().Query().
 					Where(contact.Email(emailaddress.Address(address)), eligibility.Audience(eligibility.EmailDestination(), tc.mode)).
 					Exist(t.Context())
 				require.NoError(t, err)
@@ -384,10 +385,10 @@ func TestConfirmationModes(t *testing.T) {
 func TestZeroModeFailsClosed(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.TyrellID),
+	_, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.TyrellID),
 		eligibility.CheckInput{Channel: channels.Email, Destination: fixtures.TyrellMatrixCleanEmail})
 	require.ErrorContains(t, err, "no mode of send-eligibility given")
-	kept, err := env.DB.Scoped(fixtures.TyrellID).Contact().Query().
+	kept, err := scoped.New(env.DB, fixtures.TyrellID).Contact().Query().
 		Where(eligibility.Audience(eligibility.EmailDestination(), eligibility.Mode{})).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, kept)
@@ -398,7 +399,7 @@ func broadcastReach(t *testing.T, env *testhelper.TestEnv, ws int64, ch channels
 	t.Helper()
 	reached, err := eligibility.BroadcastAudience(ch, integrationID, 0, false)
 	require.NoError(t, err)
-	ids, err := env.DB.Scoped(ws).Contact().Query().Where(reached).Order(ent.Asc(contact.FieldID)).IDs(t.Context())
+	ids, err := scoped.New(env.DB, ws).Contact().Query().Where(reached).Order(ent.Asc(contact.FieldID)).IDs(t.Context())
 	require.NoError(t, err)
 	return ids
 }
@@ -435,7 +436,7 @@ func TestAnyBindingDestinationReachesTheContactsBoundOnAnyOfTheIntegrations(t *t
 	env := testhelper.Setup(t)
 	mode := eligibility.Marketing(sendingsource.Broadcasts())
 	reach := func(ids ...int64) []int64 {
-		got, err := env.DB.Scoped(fixtures.LacunaID).Contact().Query().
+		got, err := scoped.New(env.DB, fixtures.LacunaID).Contact().Query().
 			Where(eligibility.Audience(eligibility.AnyBindingDestination(channels.Telegram, ids), mode)).Order(ent.Asc(contact.FieldID)).IDs(t.Context())
 		require.NoError(t, err)
 		return got
@@ -456,7 +457,7 @@ func TestAnyBindingDestinationReachesTheContactsBoundOnAnyOfTheIntegrations(t *t
 func TestACheckOnAChannelNoRuleNamesAsksForAConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.TyrellID), eligibility.CheckInput{
+	d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.TyrellID), eligibility.CheckInput{
 		Channel: channels.Channel("fax"), Destination: fixtures.TyrellMatrixConfirmedEmail, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
 	})
 
@@ -527,7 +528,7 @@ func TestAMarketingCheckWithNoSourceIsAnError(t *testing.T) {
 		"none":                   eligibility.Marketing(sendingsource.Source{}),
 		"a zero one beside real": eligibility.Marketing(sendingsource.Broadcasts(), sendingsource.Source{}),
 	} {
-		_, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.TyrellID),
+		_, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.TyrellID),
 			eligibility.CheckInput{Channel: channels.Email, Destination: fixtures.TyrellMatrixCleanEmail, Mode: mode})
 		require.ErrorContains(t, err, "no mode of send-eligibility given", name)
 	}

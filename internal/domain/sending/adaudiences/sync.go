@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
@@ -41,7 +42,7 @@ func (SyncArgs) InsertOpts() river.InsertOpts {
 	return river.InsertOpts{UniqueOpts: jobkind.QueuedOnce(), Queue: jobkind.QueueAdAudiences}
 }
 
-func (m *Module) enqueue(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) enqueue(ctx context.Context, s *scoped.Scoped, id int64) error {
 	return m.bus.EnqueueNowIn(ctx, s, SyncArgs{WorkspaceID: s.WorkspaceID(), AdAudienceID: id}, nil)
 }
 
@@ -123,7 +124,7 @@ func notMade(issue adaudiencestate.Issue) answer {
 // Sync makes the call due for the Ad audience, if one is. A call that reached no executor is left
 // due: it is returned as an error the job runner waits out (providerexecutor.Postponed) when the
 // router says how long, and is otherwise left to the next sweep.
-func (m *Module) Sync(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) Sync(ctx context.Context, s *scoped.Scoped, id int64) error {
 	c, err := m.claim(ctx, s, id)
 	if err != nil || c == nil {
 		return err
@@ -151,9 +152,9 @@ func (m *Module) Sync(ctx context.Context, s *ent.Scoped, id int64) error {
 
 // claim leases the audience for the call due, or answers nil: nothing is due, another job has it,
 // or its Connection or Workspace holds the calls.
-func (m *Module) claim(ctx context.Context, s *ent.Scoped, id int64) (*claim, error) {
+func (m *Module) claim(ctx context.Context, s *scoped.Scoped, id int64) (*claim, error) {
 	var out *claim
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		row, err := ts.AdAudience().Query().Where(adaudience.ID(id)).WithSegmentVersion().Only(ctx)
 		if ent.IsNotFound(err) {
@@ -191,7 +192,7 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, id int64) (*claim, er
 
 // held says whether the calls of the audience wait: its Workspace is deleted, its Connection is
 // paused, discarded, refused or unusable, or, for a list to be sent, its Workspace is suspended.
-func (m *Module) held(ctx context.Context, s *ent.Scoped, row *ent.AdAudience) (bool, error) {
+func (m *Module) held(ctx context.Context, s *scoped.Scoped, row *ent.AdAudience) (bool, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return false, err
@@ -213,7 +214,7 @@ func (m *Module) held(ctx context.Context, s *ent.Scoped, row *ent.AdAudience) (
 }
 
 // call makes the claimed call. No transaction is open while it runs.
-func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, error) {
+func (m *Module) call(ctx context.Context, s *scoped.Scoped, c *claim) (answer, error) {
 	row := c.row
 	if c.step == adsync.Forget {
 		return answer{deleted: true}, nil
@@ -239,7 +240,7 @@ func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, err
 }
 
 // callAs makes the claimed call with the credentials of binding.
-func (m *Module) callAs(ctx context.Context, s *ent.Scoped, c *claim, binding connections.AccountBinding) (answer, error) {
+func (m *Module) callAs(ctx context.Context, s *scoped.Scoped, c *claim, binding connections.AccountBinding) (answer, error) {
 	switch c.step {
 	case adsync.Replace, adsync.Find:
 		return m.replace(ctx, s, c, binding)
@@ -252,7 +253,7 @@ func (m *Module) callAs(ctx context.Context, s *ent.Scoped, c *claim, binding co
 	return answer{}, fmt.Errorf("adaudiences: no call for step %d", c.step)
 }
 
-func (m *Module) replace(ctx context.Context, s *ent.Scoped, c *claim, binding connections.AccountBinding) (answer, error) {
+func (m *Module) replace(ctx context.Context, s *scoped.Scoped, c *claim, binding connections.AccountBinding) (answer, error) {
 	row := c.row
 	finding := c.step == adsync.Find
 	list := providerexec.AdAudienceList(func(func(*v1.AdAudienceMember, error) bool) {})
@@ -419,7 +420,7 @@ func stateOf(state v1.AdAudienceState) adaudiencestate.State {
 
 // members reads the list: the people of the pinned version who may be passed on, a page at a time
 // while the call takes them.
-func (m *Module) members(ctx context.Context, s *ent.Scoped, row *ent.AdAudience) (providerexec.AdAudienceList, error) {
+func (m *Module) members(ctx context.Context, s *scoped.Scoped, row *ent.AdAudience) (providerexec.AdAudienceList, error) {
 	version := row.Edges.SegmentVersion.Number
 	pages, err := m.segments.Members(ctx, s, segments.MembersInput{
 		SegmentID: &row.SegmentID, Version: &version, PageSize: membersPage,
@@ -452,8 +453,8 @@ func (m *Module) members(ctx context.Context, s *ent.Scoped, row *ent.AdAudience
 
 // claimed runs record on the row the claim leased, under the Workspace lock. A claim another job
 // took over, and a row that is gone, record nothing.
-func (m *Module) claimed(ctx context.Context, s *ent.Scoped, c *claim, record func(context.Context, *ent.Scoped, *ent.AdAudience) error) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) claimed(ctx context.Context, s *scoped.Scoped, c *claim, record func(context.Context, *scoped.Scoped, *ent.AdAudience) error) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		row, err := ts.AdAudience().Query().Where(adaudience.ID(c.row.ID), adaudience.Operation(c.operation)).Only(ctx)
 		if ent.IsNotFound(err) {
@@ -466,20 +467,20 @@ func (m *Module) claimed(ctx context.Context, s *ent.Scoped, c *claim, record fu
 	})
 }
 
-func release(s *ent.Scoped, id int64) *ent.AdAudienceScopedUpdateOne {
+func release(s *scoped.Scoped, id int64) *scoped.AdAudienceScopedUpdateOne {
 	return s.AdAudience().UpdateOneID(id).ClearOperation().ClearLeaseEndsAt()
 }
 
 // letGo gives the audience up with nothing learnt: it stays due, and a list handed over stays
 // unanswered.
-func (m *Module) letGo(ctx context.Context, s *ent.Scoped, c *claim) error {
-	return m.claimed(ctx, s, c, func(ctx context.Context, ts *ent.Scoped, row *ent.AdAudience) error {
+func (m *Module) letGo(ctx context.Context, s *scoped.Scoped, c *claim) error {
+	return m.claimed(ctx, s, c, func(ctx context.Context, ts *scoped.Scoped, row *ent.AdAudience) error {
 		return release(ts, row.ID).Exec(ctx)
 	})
 }
 
 // unhand takes back the claim's word that a list was handed over.
-func unhand(ctx context.Context, s *ent.Scoped, c *claim, row *ent.AdAudience) error {
+func unhand(ctx context.Context, s *scoped.Scoped, c *claim, row *ent.AdAudience) error {
 	if c.row.CallState != adaudiencestate.CallAnswered {
 		return nil
 	}
@@ -488,8 +489,8 @@ func unhand(ctx context.Context, s *ent.Scoped, c *claim, row *ent.AdAudience) e
 
 // putOff records a call that was not handed over: the audience stays due, the platform holds no more
 // than before, and one overdue for long says so.
-func (m *Module) putOff(ctx context.Context, s *ent.Scoped, c *claim) error {
-	return m.claimed(ctx, s, c, func(ctx context.Context, ts *ent.Scoped, row *ent.AdAudience) error {
+func (m *Module) putOff(ctx context.Context, s *scoped.Scoped, c *claim) error {
+	return m.claimed(ctx, s, c, func(ctx context.Context, ts *scoped.Scoped, row *ent.AdAudience) error {
 		if err := unhand(ctx, ts, c, row); err != nil {
 			return err
 		}
@@ -502,8 +503,8 @@ func (m *Module) putOff(ctx context.Context, s *ent.Scoped, c *claim) error {
 }
 
 // settle records what the claimed call answered and lets the audience go.
-func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, result answer) error {
-	return m.claimed(ctx, s, c, func(ctx context.Context, ts *ent.Scoped, row *ent.AdAudience) error {
+func (m *Module) settle(ctx context.Context, s *scoped.Scoped, c *claim, result answer) error {
+	return m.claimed(ctx, s, c, func(ctx context.Context, ts *scoped.Scoped, row *ent.AdAudience) error {
 		if result.deleted && row.WantedState == adaudiencestate.WantedRemoved {
 			return ts.AdAudience().DeleteOneID(row.ID).Exec(ctx)
 		}
@@ -552,7 +553,7 @@ func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, result ans
 }
 
 // settleCall records whether a list may stand at the platform that the app cannot name.
-func settleCall(ctx context.Context, s *ent.Scoped, c *claim, row *ent.AdAudience, result answer) error {
+func settleCall(ctx context.Context, s *scoped.Scoped, c *claim, row *ent.AdAudience, result answer) error {
 	switch {
 	case result.leftover:
 		return moveCall(ctx, s, row, triggerHandOver)
@@ -565,7 +566,7 @@ func settleCall(ctx context.Context, s *ent.Scoped, c *claim, row *ent.AdAudienc
 }
 
 // settleDeleted records that nothing of an audience that is wanted stands at the platform.
-func settleDeleted(ctx context.Context, s *ent.Scoped, row *ent.AdAudience) error {
+func settleDeleted(ctx context.Context, s *scoped.Scoped, row *ent.AdAudience) error {
 	update := release(s, row.ID).SetExternalID("").SetProgress("").ClearLastListAt().SetPeopleSent(0).ClearSentAt().ClearSentPeople()
 	if row.PlatformState == adaudiencestate.StateMissing {
 		// The list the platform kept is gone too. It waits for a Member to turn it on again.

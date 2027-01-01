@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -35,7 +36,7 @@ func TestTheOldestLiveWorkspaceIsNeverADeletedOne(t *testing.T) {
 	require.EqualValues(t, fixtures.AcmeID, oldest, "Elder is older and deleted")
 
 	// test writes: the deletion moving the oldest live Workspace on is what the test checks
-	_, err = testhelper.Module[*workspaceview.UseCase](env).Delete(t.Context(), env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser})
+	_, err = testhelper.Module[*workspaceview.UseCase](env).Delete(t.Context(), scoped.New(env.DB, fixtures.AcmeID), events.Actor{Kind: events.ActorUser})
 	require.NoError(t, err)
 
 	next, err := a.OldestLiveID(t.Context(), env.DB)

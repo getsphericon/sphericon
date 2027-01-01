@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,7 +19,7 @@ import (
 // without one the email Broadcast is refused and stays a draft with no time and no job.
 func TestScheduleOfAnEmailBroadcastIsRefusedWithoutAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.PostlessID)
+	s := scoped.New(env.DB, fixtures.PostlessID)
 	m := testhelper.Module[*broadcasts.Module](env)
 	revision := testhelper.BroadcastRevisionIn(t.Context(), t, s, fixtures.BroadcastPostlessDraftID)
 
@@ -35,7 +36,7 @@ func TestScheduleOfAnEmailBroadcastIsRefusedWithoutAPostalAddress(t *testing.T) 
 // Send arms the email Broadcast at once, so it is refused the same way and nothing is queued.
 func TestSendOfAnEmailBroadcastIsRefusedWithoutAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.PostlessID)
+	s := scoped.New(env.DB, fixtures.PostlessID)
 	m := testhelper.Module[*broadcasts.Module](env)
 	revision := testhelper.BroadcastRevisionIn(t.Context(), t, s, fixtures.BroadcastPostlessDraftID)
 
@@ -52,7 +53,7 @@ func TestSendOfAnEmailBroadcastIsRefusedWithoutAPostalAddress(t *testing.T) {
 // without it.
 func TestScheduleOfAnSMSBroadcastNeedsNoPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.PostlessSmsID)
+	s := scoped.New(env.DB, fixtures.PostlessSmsID)
 	m := testhelper.Module[*broadcasts.Module](env)
 	revision := testhelper.BroadcastRevisionIn(t.Context(), t, s, fixtures.BroadcastPostlessSmsDraftID)
 

@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimport"
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -44,7 +45,7 @@ import (
 func TestARunReadsAFileOfSeveralChunksInBatches(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	const rows = 1800
 	var file strings.Builder
@@ -98,7 +99,7 @@ func runner(t *testing.T, env *testhelper.TestEnv, membershipID int64) *ent.Memb
 func runningImportMapped(t *testing.T, env *testhelper.TestEnv, file string, membershipID int64, columns []csvimport.Column) int64 {
 	t.Helper()
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	ms := runner(t, env, membershipID)
 	// test writes: Upload makes the file whose run the callers assert: the rows are generated per test, a fixture cannot hold them
@@ -176,7 +177,7 @@ func resumedFile() string {
 func TestARunStoppedMidFileResumesWithTheCountsOfAnUninterruptedRun(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	id := runningImportMapped(t, env, resumedFile(), fixtures.AcmeOwnerMembershipID, []csvimport.Column{
 		{Kind: csvimport.KindKey, Key: fieldname.Email},
@@ -218,7 +219,7 @@ var firstTry = jobrun.Attempt{Number: 1, Limit: contactimports.RunAttempts}
 func TestATryPastItsTimeYieldsAfterABatchAndTheNextResumes(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	id := runningImport(t, env, emailFile(1500, func(row int) string { return fmt.Sprintf("r%d@example.com", row) }), fixtures.AcmeOwnerMembershipID)
 
@@ -251,7 +252,7 @@ func pausedAfterABatch(t *testing.T, env *testhelper.TestEnv, membershipID int64
 	})
 	id := runningImport(t, env, file, membershipID)
 	// test writes: Work is the operation under test: every caller asserts the pause after a batch, and the resumption, cancel or refusal that follows
-	out := testhelper.Module[*contactimports.Module](env).Work(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	out := testhelper.Module[*contactimports.Module](env).Work(t.Context(), scoped.New(env.DB, fixtures.AcmeID),
 		contactimports.WorkInput{ImportID: id, Attempt: firstTry, Until: env.FixturesNow().Add(-time.Hour)})
 	require.NoError(t, out.Err)
 	require.Equal(t, jobrun.Outcome{Yield: true}, out)
@@ -262,7 +263,7 @@ func pausedAfterABatch(t *testing.T, env *testhelper.TestEnv, membershipID int64
 // is the cancellation, and the next try goes on from the checkpoint.
 func TestAnInterruptedTryGoesOnFromItsCheckpoint(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	id := pausedAfterABatch(t, env, fixtures.AcmeOwnerMembershipID)
 	ctx, shutDown := context.WithCancel(t.Context())
@@ -299,7 +300,7 @@ func TestAnInterruptedTryGoesOnFromItsCheckpoint(t *testing.T) {
 func TestACancelledRunStopsAfterItsBatchAndKeepsWhatItWrote(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	id := pausedAfterABatch(t, env, fixtures.AcmeOwnerMembershipID)
 
@@ -333,7 +334,7 @@ func TestACancelledRunStopsAfterItsBatchAndKeepsWhatItWrote(t *testing.T) {
 func TestARunWhoseMemberLostContactsImportEndsCancelled(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	id := pausedAfterABatch(t, env, fixtures.AcmeAdminMembershipID)
 	// test writes: the role change while the run goes on is the operation under test: the run must end cancelled
@@ -358,7 +359,7 @@ func TestARunWhoseMemberLostContactsImportEndsCancelled(t *testing.T) {
 func TestARunWhoseMemberLeftEndsCancelledWithItsAuditEntry(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	id := pausedAfterABatch(t, env, fixtures.AcmeAdminMembershipID)
 	// test writes: the Member leaving while the run goes on is the operation under test: the run must end cancelled
@@ -384,7 +385,7 @@ func TestASecondImportIsNotRunWhileOneRuns(t *testing.T) {
 	env := testhelper.Setup(t)
 	runningImport(t, env, emailFile(1, func(int) string { return "first@example.com" }), fixtures.AcmeOwnerMembershipID)
 	imports := testhelper.Module[*contactimports.Module](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	uploaded, err := imports.Upload(t.Context(), acme, contactimports.UploadInput{File: strings.NewReader("email\nsecond@example.com\n"), MembershipID: fixtures.AcmeOwnerMembershipID})
 	require.NoError(t, err)
 	_, err = imports.SaveMapping(t.Context(), acme, uploaded.Import.ID, contactimports.MappingInput{Mapping: csvimport.Mapping{EmailVerified: &csvimport.VerifiedAnswer{},
@@ -404,7 +405,7 @@ func TestASecondImportIsNotRunWhileOneRuns(t *testing.T) {
 func TestAnImportRunsOnceAfterItsMappingIsSaved(t *testing.T) {
 	env := testhelper.Setup(t)
 	imports := testhelper.Module[*contactimports.Module](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	mapping := contactimports.MappingInput{Mapping: csvimport.Mapping{EmailVerified: &csvimport.VerifiedAnswer{},
 		Columns:          []csvimport.Column{{Kind: csvimport.KindKey, Key: fieldname.Email}},
 		DecimalSeparator: csvimport.DecimalPoint,
@@ -433,7 +434,7 @@ func TestAnImportRunsOnceAfterItsMappingIsSaved(t *testing.T) {
 // contactEmails are the addresses of the Contacts of Acme that have address: one per Contact.
 func contactEmails(t *testing.T, env *testhelper.TestEnv, address string) []string {
 	t.Helper()
-	emails, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.Email(emailaddress.Address(address))).
+	emails, err := scoped.New(env.DB, fixtures.AcmeID).Contact().Query().Where(contact.Email(emailaddress.Address(address))).
 		Select(contact.FieldEmail).Strings(t.Context())
 	require.NoError(t, err)
 	return emails
@@ -444,7 +445,7 @@ func contactEmails(t *testing.T, env *testhelper.TestEnv, address string) []stri
 func TestARunWhoseBatchKeepsFailingEndsFailedAfterItsTries(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	file := emailFile(1500, func(row int) string {
 		if row == 10 {
@@ -489,7 +490,7 @@ func TestARunWhoseBatchKeepsFailingEndsFailedAfterItsTries(t *testing.T) {
 func TestARunStoppedByARefusalEndsFailedAtOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	id := runningImport(t, env, emailFile(3, func(row int) string { return fmt.Sprintf("r%d@example.com", row) }), fixtures.AcmeOwnerMembershipID)
 	refusal := validation.Conflict("injected refusal", i18n.ErrorsContactImportNotRunning)
 	env.DB.Use(func(next entgo.Mutator) entgo.Mutator {
@@ -515,7 +516,7 @@ func TestARunStoppedByARefusalEndsFailedAtOnce(t *testing.T) {
 func TestAnImportIsItsRunnersWhoeverUploadedTheFile(t *testing.T) {
 	env := testhelper.Setup(t)
 	imports := testhelper.Module[*contactimports.Module](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	uploaded, err := imports.Upload(t.Context(), acme, contactimports.UploadInput{File: strings.NewReader("email\nann@example.com\n"), MembershipID: fixtures.AcmeOwnerMembershipID})
 	require.NoError(t, err)
 	_, err = imports.SaveMapping(t.Context(), acme, uploaded.Import.ID, contactimports.MappingInput{Mapping: csvimport.Mapping{EmailVerified: &csvimport.VerifiedAnswer{},

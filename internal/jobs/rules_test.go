@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
@@ -25,7 +26,7 @@ func runFiring(t *testing.T, env *testhelper.TestEnv, firingID int64) *ent.RuleF
 	t.Helper()
 	ctx := t.Context()
 	// test writes: running the fixture Firing's Actions, as the Actions job does, is the engine step these tests exist to check: each asserts the Firing's outcome and the Tags, Webhooks or Enrollments the Actions leave
-	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now), ruleEnroller(env), ruleOptOuter(env)).Run(ctx, env.DB.Scoped(fixtures.AcmeID), firingID))
+	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now), ruleEnroller(env), ruleOptOuter(env)).Run(ctx, scoped.New(env.DB, fixtures.AcmeID), firingID))
 	return env.Unscoped.RuleFiring.GetX(ctx, firingID)
 }
 
@@ -34,7 +35,7 @@ func runFiring(t *testing.T, env *testhelper.TestEnv, firingID int64) *ent.RuleF
 func fireAndRun(t *testing.T, env *testhelper.TestEnv, contactID int64, action, sourceID string) *ent.RuleFiring {
 	t.Helper()
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
 	// test writes: evaluating the Event, as the evaluation job does, is the engine step under test: the one Firing it writes is asserted and then run
 	fired, err := m.Evaluate(ctx, s, rules.Event{ContactID: contactID, Action: action, SourceID: sourceID, RecordedAt: time.Now()})
@@ -83,7 +84,7 @@ func TestOneFailedRuleActionDoesNotStopTheNext(t *testing.T) {
 func TestRunningAFinishedFiringAgainChangesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	// RuleFiringDone is finished (its apply_tag succeeded) and Alice, its Contact, does not hold the Tag: a second
 	// run that applied the Action again would show it.
@@ -99,7 +100,7 @@ func TestRunningAFinishedFiringAgainChangesNothing(t *testing.T) {
 
 func TestRunActionsOfAFiringThatIsGoneDoesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	// test writes: running the actions of a Firing that is gone is the operation under test: it must do nothing
 	err := rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now), ruleEnroller(env), ruleOptOuter(env)).Run(t.Context(), s, 999999)

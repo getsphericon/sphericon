@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
@@ -27,7 +28,7 @@ var engagementActions = []string{systemevent.EmailOpened, systemevent.MessageCli
 // returns the ids of the Events it deleted, so that the reach-back deletes what was copied of them
 // (a Wait for event's kept Event, ADR 0136): the messages' rows are taken for their update, so no
 // open or click of them is recorded between the read of the ids and their deletion.
-func (m *Module) DeleteEngagementOf(ctx context.Context, s *ent.Scoped, msgs []*ent.OutboundMessage) ([]int64, error) {
+func (m *Module) DeleteEngagementOf(ctx context.Context, s *scoped.Scoped, msgs []*ent.OutboundMessage) ([]int64, error) {
 	if len(msgs) == 0 {
 		return nil, nil
 	}

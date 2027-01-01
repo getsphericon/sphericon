@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
@@ -47,7 +48,7 @@ func New() *Module { return &Module{} }
 // names it (ADR 0133), or whose Branch's or Wait for event's Condition tests it or names it in an
 // event test's filter (ADR 0124, ADR 0153), in id order (spec #767, "In use"). An archived
 // Automation takes no part in new work.
-func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name string) ([]*ent.Automation, error) {
+func (m *Module) UsingTag(ctx context.Context, l *scoped.WorkspaceLocked, name string) ([]*ent.Automation, error) {
 	return using(ctx, l, func(v *ent.AutomationVersion) bool {
 		return stepsTag(v, name) || slices.ContainsFunc(matcherNames(v).Tags, func(n string) bool { return tagname.Same(n, name) }) ||
 			slices.ContainsFunc(stepConditions(v), func(g conditiontree.Group) bool { return condition.NamesTag(g, name) })
@@ -62,7 +63,7 @@ func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name stri
 // a field of type t does not take (ADR 0124) or names it in an event test's filter (ADR 0153), the
 // check a Rule's Condition holds a field by (condition.HoldsCustomField); or a Set field step writes
 // it (ADR 0125), which any retype breaks, as the Set field of a Rule does.
-func (m *Module) UsingCustomField(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.Automation, error) {
+func (m *Module) UsingCustomField(ctx context.Context, l *scoped.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.Automation, error) {
 	return using(ctx, l, func(v *ent.AutomationVersion) bool {
 		return datesField(v, key) || setsField(v, key) || slices.Contains(matcherNames(v).CustomFields, key) ||
 			slices.ContainsFunc(stepConditions(v), func(g conditiontree.Group) bool { return condition.HoldsCustomField(g, key, t) })
@@ -73,7 +74,7 @@ func (m *Module) UsingCustomField(ctx context.Context, l *ent.WorkspaceLocked, k
 // Live use that holds a Topic against its archive (ADR 0276), since an active Automation sends
 // under it. An inactive one, a draft or an archived one does not, and its Publish is refused while
 // the Topic is archived.
-func (m *Module) ActiveInTopic(ctx context.Context, l *ent.WorkspaceLocked, topicID int64) ([]*ent.Automation, error) {
+func (m *Module) ActiveInTopic(ctx context.Context, l *scoped.WorkspaceLocked, topicID int64) ([]*ent.Automation, error) {
 	return l.Automation().Query().
 		Where(automation.TopicID(topicID), automation.ActivityStateEQ(definitionstate.ActivityStateActive)).
 		Order(ent.Asc(automation.FieldID)).
@@ -131,7 +132,7 @@ func stepConditions(v *ent.AutomationVersion) []conditiontree.Group {
 
 // using returns the Workspace's kept Automations whose live version or draft names holds of, in
 // id order.
-func using(ctx context.Context, l *ent.WorkspaceLocked, names func(*ent.AutomationVersion) bool) ([]*ent.Automation, error) {
+func using(ctx context.Context, l *scoped.WorkspaceLocked, names func(*ent.AutomationVersion) bool) ([]*ent.Automation, error) {
 	all, err := l.Automation().Query().WithLiveAndDraftVersions().Order(ent.Asc(automation.FieldID)).All(ctx)
 	if err != nil {
 		return nil, err
@@ -187,7 +188,7 @@ func matcherNames(v *ent.AutomationVersion) condition.Definitions {
 // Automation with several send steps gives one Send per step; liveuse.SendUsers dedupes them for a
 // refusal. A step carries no From of its own. A version that does not decode fails the read, so
 // a removal never takes an unreadable definition for an unused one.
-func (m *Module) LiveSends(ctx context.Context, l *ent.WorkspaceLocked) ([]liveuse.Send, error) {
+func (m *Module) LiveSends(ctx context.Context, l *scoped.WorkspaceLocked) ([]liveuse.Send, error) {
 	autos, err := sendingVersions(ctx, l)
 	if err != nil {
 		return nil, err
@@ -217,7 +218,7 @@ func (m *Module) LiveSends(ctx context.Context, l *ent.WorkspaceLocked) ([]liveu
 // those versions in Edges.Versions: the live version of an active, kept Automation, and every
 // version an unfinished Enrollment stands on. An archived Automation is read too: its Enrollments
 // still run.
-func sendingVersions(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Automation, error) {
+func sendingVersions(ctx context.Context, l *scoped.WorkspaceLocked) ([]*ent.Automation, error) {
 	active, err := l.Automation().Query().
 		Where(automation.ActivityStateEQ(definitionstate.ActivityStateActive), automation.ArchivedAtIsNil(), automation.HasLiveVersion()).
 		WithLiveVersion(func(q *ent.AutomationVersionQuery) { q.Select(automationversion.FieldID) }).

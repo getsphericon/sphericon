@@ -5,6 +5,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop/channelstopunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
@@ -59,7 +60,7 @@ type OptOutInput struct {
 // all of the Workspace's messages. On email it has no default: `broadcasts` is too little for a
 // caller who means all marketing and `everything` too much for one who means a newsletter, so the
 // zero source is refused (validation.ErrSendingSourceInvalid) and nothing is recorded. Idempotent.
-func (u *Hand) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*ent.Unsubscribe, error) {
+func (u *Hand) OptOut(ctx context.Context, s *scoped.Scoped, in OptOutInput) (*ent.Unsubscribe, error) {
 	hand := channelstop.HandStop{
 		Destination: in.Destination, Source: cmp.Or(in.Source, sendingsource.Everything()), Via: cmp.Or(in.Via, events.UnsubscribedByManual),
 	}
@@ -74,7 +75,7 @@ func (u *Hand) OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (*ent.
 // unsubscribeAs is OptOut on email, with the same effects as the unsubscribe link (Link.record): the
 // Channel stops' email effects (which attribute the event to the Contact whose address it is),
 // atomically and idempotently. The address is checked first, then the source.
-func (u *Hand) unsubscribeAs(ctx context.Context, s *ent.Scoped, destination string, source sendingsource.Source, via string) (*ent.Unsubscribe, error) {
+func (u *Hand) unsubscribeAs(ctx context.Context, s *scoped.Scoped, destination string, source sendingsource.Source, via string) (*ent.Unsubscribe, error) {
 	dest, err := unsubscribes.Destination(channels.Email, destination)
 	if err != nil {
 		return nil, err
@@ -90,7 +91,7 @@ func (u *Hand) unsubscribeAs(ctx context.Context, s *ent.Scoped, destination str
 
 // unsubscribeChecked records an email opt-out of dest, an address in its stored form, from a
 // source its caller has checked, made the way via says.
-func (u *Hand) unsubscribeChecked(ctx context.Context, s *ent.Scoped, dest string, source sendingsource.Source, via string) error {
+func (u *Hand) unsubscribeChecked(ctx context.Context, s *scoped.Scoped, dest string, source sendingsource.Source, via string) error {
 	in := channelstop.HandStop{Destination: dest, Source: source, Via: via}
 	if _, ok := source.AutomationID(); ok {
 		return u.automationStops.RecordAutomationEmail(ctx, s, in)
@@ -103,7 +104,7 @@ func (u *Hand) unsubscribeChecked(ctx context.Context, s *ent.Scoped, dest strin
 // opt-out of an archived Topic goes on stopping, ADR 0276), and refuses the zero Source
 // (validation.ErrSendingSourceInvalid): the Automations are above the opt-outs' context, so the use
 // case asks them.
-func (u *Hand) checkSource(ctx context.Context, s *ent.Scoped, source sendingsource.Source) error {
+func (u *Hand) checkSource(ctx context.Context, s *scoped.Scoped, source sendingsource.Source) error {
 	if err := u.checkEmailHandSource(ctx, s, source); err != nil {
 		return err
 	}
@@ -111,7 +112,7 @@ func (u *Hand) checkSource(ctx context.Context, s *ent.Scoped, source sendingsou
 }
 
 // checkEmailHandSource holds the sources Channel stops cannot check before recording an email opt-out.
-func (u *Hand) checkEmailHandSource(ctx context.Context, s *ent.Scoped, source sendingsource.Source) error {
+func (u *Hand) checkEmailHandSource(ctx context.Context, s *scoped.Scoped, source sendingsource.Source) error {
 	if err := validation.RequireSendingSource(source); err != nil {
 		return err
 	}
@@ -134,7 +135,7 @@ func (u *Hand) checkEmailHandSource(ctx context.Context, s *ent.Scoped, source s
 // email.resubscribed, with the `via` `api`, are one transaction of s, with one `unsubscribe.lift` Audit entry
 // naming the opt-out lifted and never its address. It enrolls nobody, counts no unsubscribe, lifts no
 // Suppression and records no Confirmation. Idempotent.
-func (u *Hand) LiftOptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (bool, error) {
+func (u *Hand) LiftOptOut(ctx context.Context, s *scoped.Scoped, in OptOutInput) (bool, error) {
 	source := cmp.Or(in.Source, sendingsource.Broadcasts())
 	if err := u.checkSource(ctx, s, source); err != nil {
 		return false, err

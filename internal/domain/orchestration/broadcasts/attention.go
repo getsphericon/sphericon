@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/warnedlimit"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -20,7 +21,7 @@ import (
 // (holdreason.Source), in id order, each with its id, name, Channel and hold reason. A failed Broadcast keeps
 // the reason it was held for, and is a failure, not a hold. A Workspace-level hold (a suspension, a
 // Staff hold, a pending deletion) is left out: it is no check of the Broadcast's own source.
-func (m *Module) Held(ctx context.Context, s *ent.Scoped) ([]*ent.Broadcast, error) {
+func (m *Module) Held(ctx context.Context, s *scoped.Scoped) ([]*ent.Broadcast, error) {
 	return s.Broadcast().Query().
 		Where(
 			broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending),
@@ -33,7 +34,7 @@ func (m *Module) Held(ctx context.Context, s *ent.Scoped) ([]*ent.Broadcast, err
 
 // FailedSince reads the Broadcasts that failed at or after since, each with its id, name, Channel
 // and the moment it failed.
-func (m *Module) FailedSince(ctx context.Context, s *ent.Scoped, since time.Time) ([]*ent.Broadcast, error) {
+func (m *Module) FailedSince(ctx context.Context, s *scoped.Scoped, since time.Time) ([]*ent.Broadcast, error) {
 	return s.Broadcast().Query().
 		Where(broadcast.SendStateEQ(sendstate.Failed), broadcast.FailedAtGTE(since)).
 		Select(broadcast.FieldID, broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldFailedAt).
@@ -61,7 +62,7 @@ const overLimitWindow = 24 * time.Hour
 // from now on and the estimated audience of every one starting before it from its own start, all of
 // them under the same Send cap, those through the same Connection under its maximum too. One whose
 // plan would fail it draws nothing.
-func (m *Module) ScheduledOverLimits(ctx context.Context, s *ent.Scoped, sendCap *int) ([]OverLimit, error) {
+func (m *Module) ScheduledOverLimits(ctx context.Context, s *scoped.Scoped, sendCap *int) ([]OverLimit, error) {
 	now := m.now()
 	scheduled, err := scheduledToStart(s).
 		Where(broadcast.ScheduledAtLTE(now.Add(overLimitWindow))).
@@ -95,7 +96,7 @@ func (m *Module) ScheduledOverLimits(ctx context.Context, s *ent.Scoped, sendCap
 }
 
 // scheduledToStart is the scheduled Broadcasts, held ones aside, in the order they start.
-func scheduledToStart(s *ent.Scoped) *ent.BroadcastQuery {
+func scheduledToStart(s *scoped.Scoped) *ent.BroadcastQuery {
 	return s.Broadcast().Query().
 		Where(broadcast.SendStateEQ(sendstate.Scheduled), broadcast.HoldReasonIsNil()).
 		Order(ent.Asc(broadcast.FieldScheduledAt), ent.Asc(broadcast.FieldID))

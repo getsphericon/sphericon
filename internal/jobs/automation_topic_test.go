@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -86,7 +87,7 @@ func TestAnEnrollmentThatStandsAtAnEmailAfterTheTopicWasLeftMovesOn(t *testing.T
 func TestATopicOptOutCarriedToAChangedAddressSkipsTheEmailAndContinues(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.BcTopicID)
+	s := scoped.New(env.DB, fixtures.BcTopicID)
 
 	// test writes: the Update under test: the address change carries the opt-out
 	_, err := testhelper.Module[*contacts.Module](env).Update(ctx, s, fixtures.ContactBcTopicAliceID, contacts.UpdateInput{

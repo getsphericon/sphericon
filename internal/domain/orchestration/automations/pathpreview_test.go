@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,7 +19,7 @@ import (
 
 func TestPathPreviewCountsEarlierSendsOnlyWithinTheWalk(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.CapEmail1ID)
+	s := scoped.New(env.DB, fixtures.CapEmail1ID)
 	m := testhelper.Module[*automations.Module](env)
 	in := automations.PathPreviewInput{ContactID: fixtures.ContactCapEmail1ReaderID, Draft: true}
 	for range 2 {
@@ -46,7 +47,7 @@ func previewedStep(preview automations.PathPreviewResult, kind automationstep.Ki
 // tests it. Without a sample, or with the wait assumed to time out, the Event is empty.
 func TestPathPreviewReadsTheSampleOfAnAwaitedEventInABranch(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.OrScenariosID)
+	s := scoped.New(env.DB, fixtures.OrScenariosID)
 	m := testhelper.Module[*automations.Module](env)
 	steps := liveVersionOf(t, env, fixtures.AutomationAwaitedJudgedID).Steps.Steps
 	wait, branch := steps[0], steps[1].Payload.(automationstep.Branch)
@@ -79,7 +80,7 @@ func TestPathPreviewReadsTheSampleOfAnAwaitedEventInABranch(t *testing.T) {
 // A message after the wait prints the sample's properties.
 func TestPathPreviewPrintsTheSampleOfAnAwaitedEventInAMessage(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.OrScenariosID)
+	s := scoped.New(env.DB, fixtures.OrScenariosID)
 	m := testhelper.Module[*automations.Module](env)
 	wait := liveVersionOf(t, env, fixtures.AutomationAwaitedTextID).Steps.Steps[0]
 

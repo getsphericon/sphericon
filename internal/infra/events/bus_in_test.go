@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -27,9 +28,9 @@ import (
 // Every client a bus transaction hands out is one PublishIn and the ways of queuing take.
 var (
 	_ events.InTx = (*ent.Client)(nil)
-	_ events.InTx = (*ent.Scoped)(nil)
-	_ events.InTx = (*ent.WorkspaceLocked)(nil)
-	_ events.InTx = (*ent.DestinationLocked)(nil)
+	_ events.InTx = (*scoped.Scoped)(nil)
+	_ events.InTx = (*scoped.WorkspaceLocked)(nil)
+	_ events.InTx = (*scoped.DestinationLocked)(nil)
 )
 
 // sendJob is a send job for recipient.
@@ -77,7 +78,7 @@ func queueEveryWay(ctx context.Context, t *testing.T, bus *events.Bus, in events
 func TestEveryWayOfQueuingJoinsTheTransactionOfItsClient(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 	boom := errors.New("producer failed")
 
 	// each opens a transaction of the bus and hands run the client of it
@@ -86,13 +87,13 @@ func TestEveryWayOfQueuingJoinsTheTransactionOfItsClient(t *testing.T) {
 			return env.Bus.WithinTx(ctx, func(tx *ent.Client) error { return run(tx) })
 		},
 		"a scope": func(run func(events.InTx) error) error {
-			return env.Bus.WithinScopedTx(ctx, scope, func(ts *ent.Scoped) error { return run(ts) })
+			return env.Bus.WithinScopedTx(ctx, scope, func(ts *scoped.Scoped) error { return run(ts) })
 		},
 		"the Workspace lock": func(run func(events.InTx) error) error {
-			return env.Bus.WithinWorkspaceLockTx(ctx, scope, func(l *ent.WorkspaceLocked) error { return run(l) })
+			return env.Bus.WithinWorkspaceLockTx(ctx, scope, func(l *scoped.WorkspaceLocked) error { return run(l) })
 		},
 		"the Destination lock": func(run func(events.InTx) error) error {
-			return env.Bus.WithinDestinationLockTx(ctx, scope, []int64{42}, func(l *ent.DestinationLocked) error { return run(l) })
+			return env.Bus.WithinDestinationLockTx(ctx, scope, []int64{42}, func(l *scoped.DestinationLocked) error { return run(l) })
 		},
 	}
 	first := int64(1000)
@@ -164,10 +165,10 @@ func queuedBroadcastsFor(t *testing.T, env *testhelper.TestEnv, recipient int64)
 func TestPublishInAndEnqueueInJoinTheScopesTransaction(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 	boom := errors.New("producer failed")
 
-	err := env.Bus.WithinScopedTx(ctx, scope, func(ts *ent.Scoped) error {
+	err := env.Bus.WithinScopedTx(ctx, scope, func(ts *scoped.Scoped) error {
 		require.NoError(t, publishAndEnqueueIn(ctx, env.Bus, ts, "in-rolled-back@example.com", 901))
 		return boom
 	})
@@ -177,7 +178,7 @@ func TestPublishInAndEnqueueInJoinTheScopesTransaction(t *testing.T) {
 	matchingBroadcasts := queuedBroadcastsFor(t, env, 901)
 	assert.Empty(t, matchingBroadcasts, "and so does the job")
 
-	require.NoError(t, env.Bus.WithinScopedTx(ctx, scope, func(ts *ent.Scoped) error {
+	require.NoError(t, env.Bus.WithinScopedTx(ctx, scope, func(ts *scoped.Scoped) error {
 		return publishAndEnqueueIn(ctx, env.Bus, ts, "in-committed@example.com", 902)
 	}))
 	committedCreated := createdFor(t, env, "in-committed@example.com")
@@ -191,18 +192,18 @@ func TestPublishInAndEnqueueInJoinTheScopesTransaction(t *testing.T) {
 func TestPublishInReachesEveryClientOfABusTransaction(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 
 	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
 		return publishAndEnqueueIn(ctx, env.Bus, tx, "in-client@example.com", 911)
 	}))
-	require.NoError(t, env.Bus.WithinHandOverTx(ctx, scope, fixtures.InitechID, func(to, from *ent.Scoped) error {
+	require.NoError(t, env.Bus.WithinHandOverTx(ctx, scope, fixtures.InitechID, func(to, from *scoped.Scoped) error {
 		if err := publishAndEnqueueIn(ctx, env.Bus, to, "in-to@example.com", 912); err != nil {
 			return err
 		}
 		return publishAndEnqueueIn(ctx, env.Bus, from, "in-from@example.com", 913)
 	}))
-	require.NoError(t, env.Bus.WithinWorkspaceLockTx(ctx, scope, func(l *ent.WorkspaceLocked) error {
+	require.NoError(t, env.Bus.WithinWorkspaceLockTx(ctx, scope, func(l *scoped.WorkspaceLocked) error {
 		return publishAndEnqueueIn(ctx, env.Bus, l, "in-locked@example.com", 914)
 	}))
 
@@ -228,7 +229,7 @@ func TestPublishInRunsOnStoredAfterTheCommit(t *testing.T) {
 		}
 	})
 
-	require.NoError(t, env.Bus.WithinScopedTx(ctx, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+	require.NoError(t, env.Bus.WithinScopedTx(ctx, scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) error {
 		require.NoError(t, env.Bus.PublishIn(ctx, ts, &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "in-stored@example.com"}))
 		assert.Empty(t, stored, "nothing runs before the commit")
 		return nil
@@ -261,16 +262,16 @@ func TestPublishInRefusesAClientOutsideABusTransaction(t *testing.T) {
 		require.ErrorIs(t, env.Bus.PurgeWorkspaceJobsIn(ctx, in, fixtures.AcmeID), events.ErrNotInBusTx)
 	}
 	t.Run("the pool's client", func(t *testing.T) { refused(t, env.DB) })
-	t.Run("a scope over the pool", func(t *testing.T) { refused(t, env.DB.Scoped(fixtures.AcmeID)) })
+	t.Run("a scope over the pool", func(t *testing.T) { refused(t, scoped.New(env.DB, fixtures.AcmeID)) })
 	t.Run("a plain ent.Tx", func(t *testing.T) {
 		tx, err := env.DB.Tx(ctx)
 		require.NoError(t, err)
 		t.Cleanup(func() { _ = tx.Rollback() })
 		refused(t, tx.Client())
-		refused(t, tx.Client().Scoped(fixtures.AcmeID))
+		refused(t, scoped.New(tx.Client(), fixtures.AcmeID))
 	})
 	t.Run("a transaction of another bus", func(t *testing.T) {
-		require.NoError(t, other.WithinScopedTx(ctx, env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+		require.NoError(t, other.WithinScopedTx(ctx, scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) error {
 			refused(t, ts)
 			return nil
 		}))
@@ -287,10 +288,10 @@ func TestPublishInRefusesAClientOutsideABusTransaction(t *testing.T) {
 func TestRecordAuditInRecordsInTheTransactionOfItsClient(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 	boom := errors.New("mutation failed")
 
-	err := env.Bus.WithinScopedTx(ctx, scope, func(ts *ent.Scoped) error {
+	err := env.Bus.WithinScopedTx(ctx, scope, func(ts *scoped.Scoped) error {
 		require.NoError(t, env.Bus.RecordAuditIn(ctx, ts, auditEntry(events.ActorUser)))
 		return boom
 	})
@@ -313,9 +314,9 @@ func TestRecordAuditInRecordsInTheTransactionOfItsClient(t *testing.T) {
 func TestLockInTakesTheKeyInTheScopesTransaction(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 
-	err := env.Bus.WithinScopedTx(ctx, scope, func(ts *ent.Scoped) error {
+	err := env.Bus.WithinScopedTx(ctx, scope, func(ts *scoped.Scoped) error {
 		return env.Bus.LockIn(ctx, ts, 42)
 	})
 	require.NoError(t, err)
@@ -327,7 +328,7 @@ func TestLockInTakesTheKeyInTheScopesTransaction(t *testing.T) {
 func TestReserveAndPublishInPublishesAReservedEventOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 	// stored is the source ids of the Events the log holds for the action.
 	stored := func(action string) []string {
 		rows, err := scope.Event().Query().Where(event.Action(action)).All(ctx)
@@ -339,7 +340,7 @@ func TestReserveAndPublishInPublishesAReservedEventOnce(t *testing.T) {
 		return &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, SubjectID: "reserve-subject", Action: action, DedupID: id}
 	}
 	run := func(ev *events.CollectedEvent, publish bool, prepareErr error) (availables []bool, err error) {
-		err = env.Bus.WithinScopedTx(ctx, scope, func(ts *ent.Scoped) error {
+		err = env.Bus.WithinScopedTx(ctx, scope, func(ts *scoped.Scoped) error {
 			return env.Bus.ReserveAndPublishIn(ctx, ts, ev, func(_ context.Context, available bool) (bool, error) {
 				availables = append(availables, available)
 				return publish, prepareErr
@@ -374,7 +375,7 @@ func TestReserveAndPublishInPublishesAReservedEventOnce(t *testing.T) {
 func TestPublishManyInStoresAndQueuesEachEventAsPublishInDoes(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 	emails := []string{"many-a@example.com", "many-b@example.com", "many-c@example.com"}
 	publications := lo.Map(emails, func(email string, i int) events.Publication {
 		return events.Publication{
@@ -383,7 +384,7 @@ func TestPublishManyInStoresAndQueuesEachEventAsPublishInDoes(t *testing.T) {
 		}
 	})
 
-	err := env.Bus.WithinScopedTx(ctx, scope, func(ts *ent.Scoped) error {
+	err := env.Bus.WithinScopedTx(ctx, scope, func(ts *scoped.Scoped) error {
 		return env.Bus.PublishManyIn(ctx, ts, publications)
 	})
 
@@ -397,7 +398,7 @@ func TestPublishManyInStoresAndQueuesEachEventAsPublishInDoes(t *testing.T) {
 	})
 	assert.Equal(t, map[string][]int64{emails[0]: {10}, emails[1]: {11}, emails[2]: {12}}, lo.PickByKeys(chains, emails), "each event carries its own chain")
 	boom := errors.New("producer failed")
-	err = env.Bus.WithinScopedTx(ctx, scope, func(ts *ent.Scoped) error {
+	err = env.Bus.WithinScopedTx(ctx, scope, func(ts *scoped.Scoped) error {
 		require.NoError(t, env.Bus.PublishManyIn(ctx, ts, []events.Publication{{Event: &contactevents.ContactCreated{WorkspaceID: fixtures.AcmeID, ContactID: fixtures.ContactAliceID, Email: "many-rolled-back@example.com"}}}))
 		return boom
 	})

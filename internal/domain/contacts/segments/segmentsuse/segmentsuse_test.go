@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments/segmentsuse"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -19,10 +20,10 @@ import (
 func TestUsingTagIncludesArchivedSegments(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	require.NoError(t, acme.Segment().Archive(ctx, fixtures.SegmentNewsletterReadersID, time.Now()))
 
-	using, err := testhelper.UnderWorkspaceLock(t, env.Bus, acme, func(l *ent.WorkspaceLocked) ([]*ent.Segment, error) {
+	using, err := testhelper.UnderWorkspaceLock(t, env.Bus, acme, func(l *scoped.WorkspaceLocked) ([]*ent.Segment, error) {
 		return segmentsuse.New().UsingTag(ctx, l, "newsletter")
 	})
 	require.NoError(t, err)

@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -96,7 +97,7 @@ func TestOnlyItsOwnNewNoticeEndsTheSilenceOfAnIngestHook(t *testing.T) {
 
 			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 			clock.Set(now)
-			items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(t.Context(), env.DB.Scoped(fixtures.DeclaredID))
+			items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(t.Context(), scoped.New(env.DB, fixtures.DeclaredID))
 			require.NoError(t, err)
 			silent := lo.FilterMap(items, func(i needsattentionreport.Item, _ int) (int64, bool) {
 				return i.Subject.ID, i.Kind == needsattentionreport.KindIntegrationSilentIngestHook && i.Subject.ID == fixtures.IntegrationDeclaredDeliveriesID

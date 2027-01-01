@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/deliveryperson"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
@@ -39,14 +40,14 @@ type Subject struct {
 // Erasure reads or locks a Contact. The processing locks a delivery before the Contact it records for, too:
 // so an Erasure waits for the operation being recorded, finds the Contact it made, and never waits for it
 // in a cycle.
-func (m *Module) Hold(ctx context.Context, s *ent.Scoped, subject Subject) error {
+func (m *Module) Hold(ctx context.Context, s *scoped.Scoped, subject Subject) error {
 	_, err := held(ctx, s, subject)
 	return err
 }
 
 // held reads and locks the deliveries that name the subject or whose last Identify was recorded as its
 // Contact, in the order of their ids.
-func held(ctx context.Context, s *ent.Scoped, subject Subject) ([]*ent.BusinessEventDelivery, error) {
+func held(ctx context.Context, s *scoped.Scoped, subject Subject) ([]*ent.BusinessEventDelivery, error) {
 	matching := []predicate.BusinessEventDelivery{businesseventdeliveries.UnsettledDeliveriesOf(s.WorkspaceID(), subject.Person)}
 	if subject.ContactID != 0 {
 		matching = append(matching, businesseventdelivery.IdentifiedContact(subject.ContactID))
@@ -62,7 +63,7 @@ func held(ctx context.Context, s *ent.Scoped, subject Subject) ([]*ent.BusinessE
 // its facts dropped. The
 // digests of the person's names go too, so the names find it no more. A settled delivery keeps neither
 // its body nor a digest, so it is never found. Run it inside the Erasure's transaction, after Hold.
-func (m *Module) ErasePerson(ctx context.Context, s *ent.Scoped, subject Subject) error {
+func (m *Module) ErasePerson(ctx context.Context, s *scoped.Scoped, subject Subject) error {
 	deliveries, err := held(ctx, s, subject)
 	if err != nil || len(deliveries) == 0 {
 		return err
@@ -104,7 +105,7 @@ func (m *Module) ErasePerson(ctx context.Context, s *ent.Scoped, subject Subject
 
 // stayingAmong is the Contacts among the people named that the Erasure does not erase, by the names each
 // has today.
-func stayingAmong(ctx context.Context, s *ent.Scoped, subject Subject, people []deliveryperson.Person) ([]deliveryperson.Person, error) {
+func stayingAmong(ctx context.Context, s *scoped.Scoped, subject Subject, people []deliveryperson.Person) ([]deliveryperson.Person, error) {
 	names := func(of func(deliveryperson.Person) string) []string {
 		return lo.Uniq(lo.Compact(lo.Map(people, func(person deliveryperson.Person, _ int) string { return of(person) })))
 	}

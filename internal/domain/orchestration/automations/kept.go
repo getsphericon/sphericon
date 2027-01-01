@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -97,7 +98,7 @@ func keeps() predicate.AutomationStepRecord {
 // keptOn is what the Enrollment runID keeps by the name each of its Steps has in index, the tree of
 // its version: the Events its Wait for event Steps arrived on and the responses of its HTTP steps,
 // what its send and HTTP steps bind as `awaited` and `http`.
-func keptOn(ctx context.Context, s *ent.Scoped, runID int64, index *automationstep.Index) (outboundmessages.Kept, error) {
+func keptOn(ctx context.Context, s *scoped.Scoped, runID int64, index *automationstep.Index) (outboundmessages.Kept, error) {
 	var records []*ent.AutomationStepRecord
 	if index.KeepsValues() {
 		var err error
@@ -158,7 +159,7 @@ type testedKept struct {
 // keptFor is what a Step's Conditions read of what the Enrollment runID keeps (ADR 0136, ADR 0161),
 // by the names of its Steps in index, the tree of its version: the copies and the responses the
 // tests of groups name. Nothing, and no read, when groups test neither.
-func keptFor(ctx context.Context, s *ent.Scoped, runID int64, index *automationstep.Index, groups ...conditiontree.Group) (testedKept, error) {
+func keptFor(ctx context.Context, s *scoped.Scoped, runID int64, index *automationstep.Index, groups ...conditiontree.Group) (testedKept, error) {
 	awaited := lo.Uniq(lo.FlatMap(groups, func(g conditiontree.Group, _ int) []string { return condition.AwaitedNames(g) }))
 	responses := lo.Uniq(lo.FlatMap(groups, func(g conditiontree.Group, _ int) []string { return condition.HTTPNames(g) }))
 	if len(awaited) == 0 && len(responses) == 0 {
@@ -188,7 +189,7 @@ func keptFor(ctx context.Context, s *ent.Scoped, runID int64, index *automations
 // (internal/domain/orchestration/reachbackunchecked), which the refusal's use case runs, or an
 // Erasure that does its work first. Each Step record keeps the path it took, and a later Step reads the name as absent.
 // A copy cleared before, or of another Event, is left as it is, so a second run clears nothing more.
-func (m *Module) ForgetKept(ctx context.Context, s *ent.Scoped, eventIDs []int64) error {
+func (m *Module) ForgetKept(ctx context.Context, s *scoped.Scoped, eventIDs []int64) error {
 	for _, chunk := range lo.Chunk(eventIDs, forgetChunk) {
 		if err := clearKeptWhere(ctx, s, automationsteprecord.AwaitedEventIDIn(chunk...)); err != nil {
 			return err

@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -17,7 +18,7 @@ import (
 func TestExternalSenderWithoutAVerifiedSendingDomainIsHeld(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	scope := env.DB.Scoped(fixtures.GlobexID)
+	scope := scoped.New(env.DB, fixtures.GlobexID)
 	integration, err := scope.Integration().Get(ctx, fixtures.IntegrationGlobexID)
 	require.NoError(t, err)
 	resolver := testhelper.Module[*messaging.Resolver](env)

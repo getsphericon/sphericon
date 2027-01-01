@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -43,7 +44,7 @@ func (p *plantedSets) Sets(_ context.Context, _ int64, tests []condition.SetTest
 func TestASegmentsContactsAreReadFromTheSetsOfThePort(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	ws := env.DB.Scoped(fixtures.MassiveID)
+	ws := scoped.New(env.DB, fixtures.MassiveID)
 	id := int64(fixtures.SegmentMassiveUnengagedID)
 	src := &plantedSets{ids: []int64{fixtures.MassiveBobID}}
 	m := testhelper.Module[*segments.Module](env)
@@ -65,7 +66,7 @@ func TestASegmentsContactsAreReadFromTheSetsOfThePort(t *testing.T) {
 func TestASourceAnsweringNoneOrFailingLeavesTheContactsReadWhole(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	ws := env.DB.Scoped(fixtures.MassiveID)
+	ws := scoped.New(env.DB, fixtures.MassiveID)
 	id := int64(fixtures.SegmentMassiveUnengagedID)
 	m := segments.New(env.Bus, condition.NewReadingSets(time.Now, condition.CoreSets), time.Now)
 

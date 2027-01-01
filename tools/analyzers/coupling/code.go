@@ -124,7 +124,7 @@ func entitiesRead(obj types.Object) []string {
 		}
 		return read
 	}
-	if !isFunc || obj.Pkg().Path() != entx.Path || fn.Signature().Recv() == nil {
+	if !isFunc || !entx.Declares(obj.Pkg().Path()) || fn.Signature().Recv() == nil {
 		return nil
 	}
 	named, ok := entx.Named(fn.Signature().Recv().Type())

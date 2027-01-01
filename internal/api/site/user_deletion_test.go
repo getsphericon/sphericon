@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -277,7 +278,7 @@ func TestSiteUserDeleteMeLeavesAContactAndAStaffMemberWithTheAddress(t *testing.
 	_, err := dual.SiteUserDeleteMe(t.Context())
 
 	require.NoError(t, err)
-	contact, err := env.DB.Scoped(fixtures.DualingID).Contact().Get(t.Context(), fixtures.ContactDualingMemberID)
+	contact, err := scoped.New(env.DB, fixtures.DualingID).Contact().Get(t.Context(), fixtures.ContactDualingMemberID)
 	require.NoError(t, err)
 	assert.Equal(t, new("Dual"), contact.FirstName)
 	assert.Equal(t, new(emailaddress.Address(fixtures.DualingMemberEmail)), contact.Email)

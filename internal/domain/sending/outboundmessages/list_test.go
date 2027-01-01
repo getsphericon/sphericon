@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -19,7 +20,7 @@ import (
 var onlyTransactional = outboundmessages.ListFilter{Kinds: []messagekind.Kind{messagekind.Transactional}}
 
 // listAllTransactional reads every page of the Workspace's Transactional messages.
-func listAllTransactional(t *testing.T, s *ent.Scoped) []*ent.OutboundMessage {
+func listAllTransactional(t *testing.T, s *scoped.Scoped) []*ent.OutboundMessage {
 	t.Helper()
 	var all []*ent.OutboundMessage
 	for number, pages := 1, 1; number <= pages; number++ {
@@ -34,7 +35,7 @@ func listAllTransactional(t *testing.T, s *ent.Scoped) []*ent.OutboundMessage {
 func TestListOfOneKindPagesOnlyItsMessagesNewestFirst(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := outboundmessages.NewMessages()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	all := listAllTransactional(t, s)
 	kinds := lo.Map(all, func(msg *ent.OutboundMessage, _ int) messagekind.Kind { return msg.Kind })

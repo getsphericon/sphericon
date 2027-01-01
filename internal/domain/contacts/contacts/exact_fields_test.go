@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -17,7 +18,7 @@ import (
 func TestAnAPIUpsertReturnsExactNumbersAndLaterWritesPreserveThem(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*contacts.Module](env)
 	email := fixtures.ContactBobEmail
 	// test writes: the API upsert must accept both precise values and return them unchanged.
@@ -55,7 +56,7 @@ func TestAChangePastFloatPrecisionIsRecordedOnceAndATrailingZeroIsNoChange(t *te
 	// River inserts job arguments as a JSONB array. Only the production pool installs
 	// the pgx codec that keeps numbers exact when encoding that array.
 	env := testhelper.Setup(t, testhelper.Committed())
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*contacts.Module](env)
 	write := func(value any) int64 {
 		t.Helper()

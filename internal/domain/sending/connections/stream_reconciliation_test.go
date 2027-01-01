@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -73,8 +73,8 @@ func setupReconciledStore(t *testing.T, mode string) *reconciledStore {
 }
 
 // member is the Workspace as its Owner acts on it.
-func (r *reconciledStore) member() *ent.Scoped {
-	return r.env.DB.Scoped(fixtures.CappedID).As(ent.Actor{Kind: ent.ActorUser, ID: strconv.FormatInt(fixtures.CappedOwnerID, 10)}, nil)
+func (r *reconciledStore) member() *scoped.Scoped {
+	return scoped.New(r.env.DB, fixtures.CappedID).As(scoped.Actor{Kind: scoped.ActorUser, ID: strconv.FormatInt(fixtures.CappedOwnerID, 10)}, nil)
 }
 
 func (r *reconciledStore) module() *connections.Module {
@@ -118,7 +118,7 @@ func (r *reconciledStore) changed(id string, ago time.Duration) {
 
 func (r *reconciledStore) revenueOrders(t *testing.T) int {
 	t.Helper()
-	revenue, err := testhelper.Module[*analyticsreport.UseCase](r.env).Revenue(t.Context(), r.env.DB.Scoped(fixtures.CappedID), reportday.Last(7))
+	revenue, err := testhelper.Module[*analyticsreport.UseCase](r.env).Revenue(t.Context(), scoped.New(r.env.DB, fixtures.CappedID), reportday.Last(7))
 	require.NoError(t, err)
 	return revenue.Current.Orders
 }

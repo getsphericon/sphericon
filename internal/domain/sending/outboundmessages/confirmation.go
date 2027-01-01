@@ -9,6 +9,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -43,7 +44,7 @@ type ConfirmationRef struct {
 
 func (ConfirmationRef) Kind() messagekind.Kind { return messagekind.Confirmation }
 
-func (ConfirmationRef) stampIDs(*ent.OutboundMessageScopedCreate) {}
+func (ConfirmationRef) stampIDs(*scoped.OutboundMessageScopedCreate) {}
 
 func (ConfirmationRef) owners() (broadcastID, automationID int64) { return 0, 0 }
 
@@ -137,7 +138,7 @@ func (f confirmationFrame) html() string {
 // intro, button label and closing line as text, never Liquid, in the fixed frame, with the Confirm
 // button carrying a link minted now (its 7 days run from the send, not from the request, which a
 // Hold may delay), and the postal address when the Workspace has one; in the Brand kit as it stands. It carries no unsubscribe link or header, no pixel and no rewritten link.
-func (m *Module) renderConfirmation(ctx context.Context, s *ent.Scoped, in rendering) (messaging.EmailMessage, error) {
+func (m *Module) renderConfirmation(ctx context.Context, s *scoped.Scoped, in rendering) (messaging.EmailMessage, error) {
 	req, dest, ws := in.req, in.dest, in.ws
 	content, err := emailContentOf(req.Content)
 	if err != nil {
@@ -161,7 +162,7 @@ func (m *Module) renderConfirmation(ctx context.Context, s *ent.Scoped, in rende
 	})
 }
 
-func renderLinkEmail(ctx context.Context, s *ent.Scoped, subject string, frame confirmationFrame) (messaging.EmailMessage, error) {
+func renderLinkEmail(ctx context.Context, s *scoped.Scoped, subject string, frame confirmationFrame) (messaging.EmailMessage, error) {
 	kit, err := brandkits.New().Get(ctx, s)
 	if err != nil {
 		return messaging.EmailMessage{}, fmt.Errorf("outbound: read the brand kit: %w", err)

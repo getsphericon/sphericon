@@ -11,6 +11,7 @@ import (
 	"slices"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
@@ -58,7 +59,7 @@ type ReplaceInput struct {
 }
 
 // Rules reads the sending rules of the scoped Workspace with its revision.
-func (m *Module) Rules(ctx context.Context, s *ent.Scoped) (Rules, error) {
+func (m *Module) Rules(ctx context.Context, s *scoped.Scoped) (Rules, error) {
 	ws, err := m.workspaces.Get(ctx, s)
 	if err != nil {
 		return Rules{}, err
@@ -68,7 +69,7 @@ func (m *Module) Rules(ctx context.Context, s *ent.Scoped) (Rules, error) {
 
 // RulesWith is Rules for a caller that already holds the scope's Workspace row ws, whose revision
 // the rules carry.
-func (m *Module) RulesWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspace) (Rules, error) {
+func (m *Module) RulesWith(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace) (Rules, error) {
 	rules, err := m.read(ctx, s)
 	if err != nil {
 		return Rules{}, err
@@ -77,7 +78,7 @@ func (m *Module) RulesWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspace
 	return rules, nil
 }
 
-func (m *Module) read(ctx context.Context, s *ent.Scoped) (Rules, error) {
+func (m *Module) read(ctx context.Context, s *scoped.Scoped) (Rules, error) {
 	caps, err := m.caps.Settings(ctx, s)
 	if err != nil {
 		return Rules{}, err
@@ -96,7 +97,7 @@ func (m *Module) read(ctx context.Context, s *ent.Scoped) (Rules, error) {
 // `workspace.sending_rules_change` Audit entry of the scope's actor naming each list that changed;
 // a replacement that changes nothing writes and records nothing, and is still refused on a stale
 // revision (workspaces.ErrRevisionChanged).
-func (m *Module) Replace(ctx context.Context, s *ent.Scoped, in ReplaceInput) (Rules, error) {
+func (m *Module) Replace(ctx context.Context, s *scoped.Scoped, in ReplaceInput) (Rules, error) {
 	caps, err := frequencycap.Check(in.FrequencyCaps)
 	if err != nil {
 		return Rules{}, err
@@ -108,7 +109,7 @@ func (m *Module) Replace(ctx context.Context, s *ent.Scoped, in ReplaceInput) (R
 	// A Channel with a default that the request leaves out gets the row that lifts it, so what is
 	// left out stays unlimited as it was before the defaults.
 	caps, windows = frequencycap.WithoutFallback(caps), sendingwindow.WithoutFallback(windows)
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		before, err := m.read(ctx, ts)
 		if err != nil {
 			return err

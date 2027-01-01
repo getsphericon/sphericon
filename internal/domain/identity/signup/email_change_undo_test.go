@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/ent/useridentity"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signup"
@@ -46,7 +47,7 @@ func waysInOf(t *testing.T, env *testhelper.TestEnv, userID, workspaceID, tokenI
 	require.NoError(t, err)
 	passkeys, err := env.DB.Passkey.Query().Where(passkey.UserID(userID)).IDs(t.Context())
 	require.NoError(t, err)
-	tokens, err := env.DB.Scoped(workspaceID).APIToken().Query().Where(apitoken.ID(tokenID), apitoken.RevokedAtIsNil()).IDs(t.Context())
+	tokens, err := scoped.New(env.DB, workspaceID).APIToken().Query().Where(apitoken.ID(tokenID), apitoken.RevokedAtIsNil()).IDs(t.Context())
 	require.NoError(t, err)
 	return waysIn{Identities: identities, Factors: factors, Codes: codes, Passkeys: passkeys, ActiveTokens: tokens}
 }

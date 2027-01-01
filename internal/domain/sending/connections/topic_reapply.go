@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -38,7 +39,7 @@ type DueTopic struct {
 // TopicSubscriptionsDue lists, across Workspaces, the confirmed subscriptions due to be applied
 // again, of the kept, unheld and authorized Connections of the live Workspaces. A Connection whose
 // credentials the Provider refused waits for new ones.
-func (m *Module) TopicSubscriptionsDue(ctx context.Context, u *ent.Unscoped) ([]DueTopic, error) {
+func (m *Module) TopicSubscriptionsDue(ctx context.Context, u *scoped.Unscoped) ([]DueTopic, error) {
 	now := m.now()
 	rows, err := u.ConnectionTopicSubscription.Query().
 		Where(
@@ -63,7 +64,7 @@ func (m *Module) TopicSubscriptionsDue(ctx context.Context, u *ent.Unscoped) ([]
 // registration the service removed comes back and a secret it changed is learnt. The subscription
 // keeps its state unless the Provider says why it no longer holds. It returns an error for a call
 // put off, which the job waits out (providerexecutor.Postponed).
-func (m *Module) ReapplyTopicSubscription(ctx context.Context, s *ent.Scoped, id int64, topic string) error {
+func (m *Module) ReapplyTopicSubscription(ctx context.Context, s *scoped.Scoped, id int64, topic string) error {
 	row, err := topicRow(ctx, s, id, topic)
 	if err != nil || !m.reapplicable(row) {
 		return err
@@ -132,9 +133,9 @@ func (m *Module) reapplicable(row *ent.ConnectionTopicSubscription) bool {
 
 // claimReapply gives the re-apply an operation and a lease as a change has, and leaves the state: the
 // subscription is in effect while it is asked again. A claim of no row means there is nothing to do.
-func (m *Module) claimReapply(ctx context.Context, s *ent.Scoped, id int64, topic string, account AccountBinding) (topicCall, error) {
+func (m *Module) claimReapply(ctx context.Context, s *scoped.Scoped, id int64, topic string, account AccountBinding) (topicCall, error) {
 	var call topicCall
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		current, err := lockConnection(ctx, ts, id)
 		if err != nil || current.Paused || m.grantInFlight(current) || current.AuthorizationEncrypted != account.sealed {
@@ -159,7 +160,7 @@ func (m *Module) claimReapply(ctx context.Context, s *ent.Scoped, id int64, topi
 
 // recordReapply records the answer to a re-apply. One the service could not give says nothing of the
 // registration, so the subscription keeps its state and is tried again.
-func (m *Module) recordReapply(ctx context.Context, s *ent.Scoped, account AccountBinding, sent *ent.ConnectionTopicSubscription, answer topicAnswer) error {
+func (m *Module) recordReapply(ctx context.Context, s *scoped.Scoped, account AccountBinding, sent *ent.ConnectionTopicSubscription, answer topicAnswer) error {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), answerRecordTimeout)
 	defer cancel()
 	wait := topicRetry(answer.held)
@@ -167,7 +168,7 @@ func (m *Module) recordReapply(ctx context.Context, s *ent.Scoped, account Accou
 	if _, ok := errors.AsType[*providerexecutor.ThrottledError](answer.held); ok {
 		answer.held = nil
 	}
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		if answer.held == nil && answer.issue != IssueTemporarilyUnavailable {
 			_, err := m.recordTopicAnswer(ctx, ts, sent, answer, account)
@@ -197,7 +198,7 @@ func (m *Module) recordReapply(ctx context.Context, s *ent.Scoped, account Accou
 
 // postponeReapply leaves the subscription as it is and asks again after wait. One written since row was
 // read stays as that write left it, which a replaced authorization made due (makeSubscriptionsDue).
-func (m *Module) postponeReapply(ctx context.Context, s *ent.Scoped, row *ent.ConnectionTopicSubscription, wait time.Duration) error {
+func (m *Module) postponeReapply(ctx context.Context, s *scoped.Scoped, row *ent.ConnectionTopicSubscription, wait time.Duration) error {
 	return s.ConnectionTopicSubscription().Update().
 		Where(connectiontopicsubscription.ID(row.ID), connectiontopicsubscription.UpdatedAtEQ(row.UpdatedAt)).
 		SetReapplyAt(m.now().Add(wait)).Exec(ctx)
@@ -207,7 +208,7 @@ func (m *Module) postponeReapply(ctx context.Context, s *ent.Scoped, row *ent.Co
 // replaces its authorization: a service may sign its deliveries with the account's own key, which only
 // the next answer brings. The job asks for those in effect, so a service that does not answer keeps no
 // authorization from being saved.
-func makeSubscriptionsDue(ctx context.Context, s *ent.Scoped, id int64) error {
+func makeSubscriptionsDue(ctx context.Context, s *scoped.Scoped, id int64) error {
 	return s.ConnectionTopicSubscription().Update().
 		Where(connectiontopicsubscription.ConnectionID(id)).ClearReapplyAt().Exec(ctx)
 }
@@ -217,7 +218,7 @@ func makeSubscriptionsDue(ctx context.Context, s *ent.Scoped, id int64) error {
 // (makeSubscriptionsDue). It holds the Connection's row to the end of the transaction of s, so a
 // replacement is either seen or waits, and it comes before a write of the subscription: a replacement
 // takes the two rows in that order.
-func authorizationReplaced(ctx context.Context, s *ent.Scoped, id int64, account AccountBinding) (bool, error) {
+func authorizationReplaced(ctx context.Context, s *scoped.Scoped, id int64, account AccountBinding) (bool, error) {
 	row, err := lockConnection(ctx, s, id)
 	if err != nil {
 		return false, err

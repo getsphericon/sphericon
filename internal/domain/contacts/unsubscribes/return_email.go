@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -35,7 +35,7 @@ type EmailReturn struct {
 // PublishEmailReturn records email.resubscribed for an opt-out an email lift deleted, and the Audit
 // entry of an API token's lift (ADR 0270). Run it inside the bus transaction s is bound to, after
 // the lift.
-func (m *Module) PublishEmailReturn(ctx context.Context, s *ent.Scoped, r EmailReturn) error {
+func (m *Module) PublishEmailReturn(ctx context.Context, s *scoped.Scoped, r EmailReturn) error {
 	automationID, _ := r.Source.AutomationID()
 	topicID, _ := r.Source.TopicID()
 	if r.LiftedID != 0 {

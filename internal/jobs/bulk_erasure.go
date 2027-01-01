@@ -6,6 +6,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -16,11 +17,11 @@ import (
 type RunBulkErasureWorker struct {
 	river.WorkerDefaults[bulkerasure.RunArgs]
 
-	ent     *ent.Unscoped
+	ent     *scoped.Unscoped
 	erasure *contacterasure.UseCase
 }
 
-func NewRunBulkErasureWorker(unscoped *ent.Unscoped, erasure *contacterasure.UseCase) *RunBulkErasureWorker {
+func NewRunBulkErasureWorker(unscoped *scoped.Unscoped, erasure *contacterasure.UseCase) *RunBulkErasureWorker {
 	return &RunBulkErasureWorker{ent: unscoped, erasure: erasure}
 }
 
@@ -59,11 +60,11 @@ func (RecoverBulkErasureArgs) InsertOpts() river.InsertOpts {
 type RecoverBulkErasureWorker struct {
 	river.WorkerDefaults[RecoverBulkErasureArgs]
 
-	ent  *ent.Unscoped
+	ent  *scoped.Unscoped
 	bulk *bulkerasure.Module
 }
 
-func NewRecoverBulkErasureWorker(unscoped *ent.Unscoped, bulk *bulkerasure.Module) *RecoverBulkErasureWorker {
+func NewRecoverBulkErasureWorker(unscoped *scoped.Unscoped, bulk *bulkerasure.Module) *RecoverBulkErasureWorker {
 	return &RecoverBulkErasureWorker{ent: unscoped, bulk: bulk}
 }
 

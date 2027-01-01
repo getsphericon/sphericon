@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
@@ -33,7 +34,7 @@ func New() *Module { return &Module{} }
 // 0153), which any retype would leave naming a field that is not there, or sets it with a Set field
 // (ADR 0125), whatever the new type, since its literal and its copied value were checked against the
 // type the field has. A deleted Rule acts on nothing, so it does not count.
-func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.Rule, error) {
+func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *scoped.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.Rule, error) {
 	kept, err := keptWithVersions(ctx, l)
 	if err != nil {
 		return nil, err
@@ -50,7 +51,7 @@ func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLo
 // UsingTag returns the Workspace's kept Rules, in id order, whose live version or draft names the
 // Tag by its name: in a Condition leaf or in a tag Action (spec #767, "In use"). A deleted Rule
 // acts on nothing, so it does not hold the Tag.
-func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name string) ([]*ent.Rule, error) {
+func (m *Module) UsingTag(ctx context.Context, l *scoped.WorkspaceLocked, name string) ([]*ent.Rule, error) {
 	kept, err := keptWithVersions(ctx, l)
 	if err != nil {
 		return nil, err
@@ -62,7 +63,7 @@ func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name stri
 
 // keptWithVersions returns the Workspace's kept Rules in id order, each with its live version and
 // its draft.
-func keptWithVersions(ctx context.Context, l *ent.WorkspaceLocked) ([]*ent.Rule, error) {
+func keptWithVersions(ctx context.Context, l *scoped.WorkspaceLocked) ([]*ent.Rule, error) {
 	return l.Rule().Query().WithLiveAndDraftVersions(func(q *ent.RuleVersionQuery) { q.WithTriggers() }).Order(ent.Asc(rule.FieldID)).All(ctx)
 }
 

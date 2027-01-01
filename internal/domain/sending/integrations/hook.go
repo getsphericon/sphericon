@@ -17,6 +17,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -120,7 +121,7 @@ func holdsWebhook(enabled bool, archivedAt *time.Time) bool { return enabled && 
 // id is the Integration the job names, read here in s (one erased since is nothing to release). A
 // Provider releases only a hook that still points at this Integration's URL, so a sender connected
 // again since keeps its own.
-func (m *Module) ReleaseWebhook(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) ReleaseWebhook(ctx context.Context, s *scoped.Scoped, id int64) error {
 	row, err := m.Get(ctx, s, id)
 	if errors.Is(err, ErrNotFound) {
 		return nil
@@ -259,7 +260,7 @@ func (r *hookRegistration) stands(cipher *secrets.Cipher, row *ent.Integration) 
 // the Provider is pointed at the address the stored sender holds, or let go when it holds none. A
 // Provider changes only a hook that is at the URL it was asked about, so one another route holds
 // stays. It is best effort: a failure is logged.
-func (m *Module) undoHook(ctx context.Context, s *ent.Scoped, id int64, r *hookRegistration) {
+func (m *Module) undoHook(ctx context.Context, s *scoped.Scoped, id int64, r *hookRegistration) {
 	if r == nil {
 		return
 	}
@@ -283,7 +284,7 @@ func (m *Module) undoHook(ctx context.Context, s *ent.Scoped, id int64, r *hookR
 // heldURL is the address the sender id holds as it is stored, beside the registration r that was not
 // saved; empty when it holds none. A sender that cannot be read keeps what it had: the address it was
 // moved from, or the new one.
-func (m *Module) heldURL(ctx context.Context, s *ent.Scoped, id int64, r *hookRegistration) string {
+func (m *Module) heldURL(ctx context.Context, s *scoped.Scoped, id int64, r *hookRegistration) string {
 	if id == 0 {
 		return ""
 	}
@@ -316,7 +317,7 @@ func (h hooked) register(ctx context.Context, m *Module, account connections.Ope
 // connect registers the hook of a new sender that is created enabled, on the account it is saved
 // with. The first connect of a sender clears what the Provider queued for it before, so a stale
 // update is never read as news.
-func (h hooked) connect(ctx context.Context, m *Module, s *ent.Scoped, account connections.OpenedAccount, c connection) (*hookRegistration, error) {
+func (h hooked) connect(ctx context.Context, m *Module, s *scoped.Scoped, account connections.OpenedAccount, c connection) (*hookRegistration, error) {
 	var stored messaging.GenericSenderConfig
 	if err := json.Unmarshal(c.plaintext, &stored); err != nil {
 		return nil, err
@@ -338,7 +339,7 @@ func (h hooked) connect(ctx context.Context, m *Module, s *ent.Scoped, account c
 
 // previousHookKey allows an account with one sender to replace its own archived
 // hook before the release job runs. The adapter must still match the exact URL.
-func (h hooked) previousHookKey(ctx context.Context, s *ent.Scoped, accountID int64) (string, error) {
+func (h hooked) previousHookKey(ctx context.Context, s *scoped.Scoped, accountID int64) (string, error) {
 	if h.use.Setup.SendersPerAccount != providercatalog.SendersOne {
 		return "", nil
 	}
@@ -377,7 +378,7 @@ func (h hooked) edit(m *Module, row *ent.Integration, in UpdateInput, sealed *st
 	}
 	out := configEdit{sealed: sealed, connected: connected}
 	if holdsHook(row) && (!holdsAfter(row, in) || moved) {
-		out.afterCommit = func(ctx context.Context, s *ent.Scoped, _ *ent.Integration) {
+		out.afterCommit = func(ctx context.Context, s *scoped.Scoped, _ *ent.Integration) {
 			if err := h.release(ctx, m, s, row); err != nil {
 				slog.WarnContext(ctx, "release the sender's hook failed", "integration_id", row.ID, "err", err)
 			}
@@ -387,7 +388,7 @@ func (h hooked) edit(m *Module, row *ent.Integration, in UpdateInput, sealed *st
 }
 
 // reconnect registers the sender's hook at the Provider with the values it holds after the edit.
-func (h hooked) reconnect(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration, connectionID *int64, sealed *string) (*hookRegistration, error) {
+func (h hooked) reconnect(ctx context.Context, m *Module, s *scoped.Scoped, row *ent.Integration, connectionID *int64, sealed *string) (*hookRegistration, error) {
 	account, err := m.connections.Authorize(ctx, s, *connectionID)
 	if err != nil {
 		return nil, err
@@ -419,7 +420,7 @@ func (m *Module) hookSecret(row *ent.Integration, field string) (string, error) 
 
 // repoint registers the hook of a sender that holds it at the URL of a new key, keeping what is
 // pending; the Provider's refusal refuses the new key. The config stays as it is.
-func (h hooked) repoint(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration, key string) (*hookRegistration, error) {
+func (h hooked) repoint(ctx context.Context, m *Module, s *scoped.Scoped, row *ent.Integration, key string) (*hookRegistration, error) {
 	if !holdsHook(row) {
 		return nil, nil
 	}
@@ -441,7 +442,7 @@ func (h hooked) repoint(ctx context.Context, m *Module, s *ent.Scoped, row *ent.
 }
 
 // release lets the Provider go of the hook of a sender that is no longer kept or enabled.
-func (h hooked) release(ctx context.Context, m *Module, s *ent.Scoped, row *ent.Integration) error {
+func (h hooked) release(ctx context.Context, m *Module, s *scoped.Scoped, row *ent.Integration) error {
 	if row.ConnectionID == nil {
 		return nil
 	}

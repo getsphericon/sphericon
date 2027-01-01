@@ -7,6 +7,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/insights/stateless/feedretry"
@@ -22,8 +23,8 @@ import (
 // try comes before that ends. A failure under an authorization that was replaced meanwhile, or of a Connection
 // that takes no calls any more, says nothing of the next try, so it is forgotten. again says that the next try
 // is due at once.
-func (m *Module) fail(ctx context.Context, s *ent.Scoped, c *claim, code syncrun.ErrorCode) (again bool, err error) {
-	err = m.settle(ctx, s, c, func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error {
+func (m *Module) fail(ctx context.Context, s *scoped.Scoped, c *claim, code syncrun.ErrorCode) (again bool, err error) {
+	err = m.settle(ctx, s, c, func(ts *scoped.Scoped, row *ent.WarehouseFeedTable) error {
 		stands, err := m.connections.StillCalled(ctx, ts, row.Edges.Feed.ConnectionID, c.authorization)
 		if err != nil {
 			return err
@@ -48,7 +49,7 @@ func (m *Module) fail(ctx context.Context, s *ent.Scoped, c *claim, code syncrun
 
 // keepFailure ends the load, one a Member asked for before the call too: the next try is the one after the pause,
 // or the load of the interval when that comes sooner. asked says that the Member's is yet to come.
-func (m *Module) keepFailure(ctx context.Context, s *ent.Scoped, c *claim, row *ent.WarehouseFeedTable, code syncrun.ErrorCode, asked bool) error {
+func (m *Module) keepFailure(ctx context.Context, s *scoped.Scoped, c *claim, row *ent.WarehouseFeedTable, code syncrun.ErrorCode, asked bool) error {
 	failure := feedretry.Failure{
 		At: m.now(), InARow: row.Failures + 1,
 		Interval: row.Edges.Feed.LoadInterval.Duration(), Scheduled: row.NextLoadAt,
@@ -76,8 +77,8 @@ func (m *Module) keepFailure(ctx context.Context, s *ent.Scoped, c *claim, row *
 
 // GoOn makes every failing table of the feed of the Connection due now, one that stopped included, and forgets
 // how often it failed: someone acted on what failed. A table whose last call may still write waits for its end.
-func (m *Module) GoOn(ctx context.Context, s *ent.Scoped, connectionID int64) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) GoOn(ctx context.Context, s *scoped.Scoped, connectionID int64) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		rows, err := ts.WarehouseFeedTable().Query().
 			Where(warehousefeedtable.FailingSinceNotNil(), warehousefeedtable.HasFeedWith(warehousefeed.ConnectionID(connectionID))).
 			Order(ent.Asc(warehousefeedtable.FieldID)).ForUpdate().All(ctx)
@@ -93,7 +94,7 @@ func (m *Module) GoOn(ctx context.Context, s *ent.Scoped, connectionID int64) er
 	})
 }
 
-func (m *Module) goOn(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeedTable) error {
+func (m *Module) goOn(ctx context.Context, s *scoped.Scoped, row *ent.WarehouseFeedTable) error {
 	next := m.now()
 	if row.LeaseEndsAt != nil && row.LeaseEndsAt.After(next) {
 		next = *row.LeaseEndsAt
@@ -133,7 +134,7 @@ func standingOf(stoppedAt *time.Time) standing {
 }
 
 // moveStop moves whether a table is loaded: going on changes nothing of one that did not stop.
-func (m *Module) moveStop(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeedTable, on trigger) error {
+func (m *Module) moveStop(ctx context.Context, s *scoped.Scoped, row *ent.WarehouseFeedTable, on trigger) error {
 	storage := lifecycle.Storage[standing]{
 		Write: func(ctx context.Context, _, to standing) (bool, error) {
 			update := s.WarehouseFeedTable().Update().Where(warehousefeedtable.ID(row.ID))
@@ -153,7 +154,7 @@ func (m *Module) moveStop(ctx context.Context, s *ent.Scoped, row *ent.Warehouse
 }
 
 // ListRuns reads a page of the loads of a table of the Connection's feed, newest first.
-func (m *Module) ListRuns(ctx context.Context, s *ent.Scoped, of connections.FeedTable, p pagination.Params) (pagination.Page[connections.SyncRun], error) {
+func (m *Module) ListRuns(ctx context.Context, s *scoped.Scoped, of connections.FeedTable, p pagination.Params) (pagination.Page[connections.SyncRun], error) {
 	runs, err := m.connections.ListFeedRuns(ctx, s, of, p)
 	if err != nil {
 		return pagination.Page[connections.SyncRun]{}, err
@@ -185,7 +186,7 @@ type Failing struct {
 
 // ListFailing lists the feeds the Workspace has to be told of, one item for each. One whose Connection takes no
 // calls is not among them: a pause is somebody's wish, and unusable settings are told of on their own.
-func (m *Module) ListFailing(ctx context.Context, s *ent.Scoped) ([]Failing, error) {
+func (m *Module) ListFailing(ctx context.Context, s *scoped.Scoped) ([]Failing, error) {
 	rows, err := s.WarehouseFeedTable().Query().
 		Where(loadable(), warehousefeedtable.Or(
 			warehousefeedtable.StoppedAtNotNil(),

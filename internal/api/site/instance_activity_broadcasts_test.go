@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -92,7 +93,7 @@ func TestInstanceActivityRecordsNoStartOfAStalePlan(t *testing.T) {
 			planned := clock.Now()
 
 			// test writes: the queued run is the stale job under test: it must record no start
-			stale := testhelper.Module[*broadcasts.Delivery](env).RunQueued(t.Context(), env.DB.Scoped(fixtures.AcmeID), broadcasts.SendArgs{
+			stale := testhelper.Module[*broadcasts.Delivery](env).RunQueued(t.Context(), scoped.New(env.DB, fixtures.AcmeID), broadcasts.SendArgs{
 				WorkspaceID: fixtures.AcmeID, BroadcastID: broadcastID, ScheduledAt: &planned,
 			})
 

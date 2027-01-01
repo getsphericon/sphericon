@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -162,7 +163,7 @@ func TestSiteIntegrationsCreateRefusesAnAdapterAtItsField(t *testing.T) {
 
 			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			assert.Contains(t, refusal.Fields, tc.field)
-			saved, err := env.DB.Scoped(fixtures.CourierID).Integration().Query().Where(integration.Name("Refused sender")).Exist(t.Context())
+			saved, err := scoped.New(env.DB, fixtures.CourierID).Integration().Query().Where(integration.Name("Refused sender")).Exist(t.Context())
 			require.NoError(t, err)
 			assert.False(t, saved)
 		})

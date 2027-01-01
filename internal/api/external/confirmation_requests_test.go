@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -51,7 +52,7 @@ func eligibleForABroadcast(t *testing.T, env *testhelper.TestEnv) []int64 {
 	t.Helper()
 	p, err := eligibility.BroadcastAudience(channels.Email, 0, 0, false)
 	require.NoError(t, err)
-	ids, err := env.DB.Scoped(fixtures.SqConfirmerID).Contact().Query().Where(p).IDs(t.Context())
+	ids, err := scoped.New(env.DB, fixtures.SqConfirmerID).Contact().Query().Where(p).IDs(t.Context())
 	require.NoError(t, err)
 	return ids
 }
@@ -98,7 +99,7 @@ func TestPerformingAConfirmationMakesAnUnconfirmedContactMailable(t *testing.T) 
 	err = env.SiteAnonymous(t).SitePublicConfirmationsPerform(t.Context(), siteapi.SitePublicConfirmationsPerformParams{Token: token})
 
 	require.NoError(t, err)
-	got, err := env.DB.Scoped(fixtures.SqConfirmerID).Confirmation().Query().
+	got, err := scoped.New(env.DB, fixtures.SqConfirmerID).Confirmation().Query().
 		Where(confirmation.DestinationEQ(fixtures.ContactSqConfirmerLateReaderEmail)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, provenance.DoubleOptIn, got.Provenance)

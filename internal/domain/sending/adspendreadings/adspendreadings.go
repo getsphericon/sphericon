@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/adspendreading"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
@@ -103,7 +104,7 @@ type Reading struct {
 }
 
 // Get is the reading of the Connection, or connections.ErrNotFound.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, connectionID int64) (Reading, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, connectionID int64) (Reading, error) {
 	if _, err := m.connections.Get(ctx, s, connectionID); err != nil {
 		return Reading{}, err
 	}
@@ -135,7 +136,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, connectionID int64) (Re
 
 // TurnOn starts the reading of the Connection's ad spend with the whole history. Turned on again after it was
 // turned off, it reads the history again, over the rows it brought before.
-func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, connectionID int64) (Reading, error) {
+func (m *Module) TurnOn(ctx context.Context, s *scoped.Scoped, connectionID int64) (Reading, error) {
 	account, err := m.connections.Get(ctx, s, connectionID)
 	if err != nil {
 		return Reading{}, err
@@ -147,7 +148,7 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, connectionID int64) 
 	if !offered {
 		return Reading{}, errNotOffered
 	}
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		account, err := m.connections.Get(ctx, ts, connectionID)
 		if err != nil {
@@ -192,8 +193,8 @@ func (m *Module) definition(ctx context.Context, id providers.ID) (providercatal
 }
 
 // TurnOff ends the reading. The spend it brought stays, as it was last read.
-func (m *Module) TurnOff(ctx context.Context, s *ent.Scoped, connectionID int64) (Reading, error) {
-	return m.change(ctx, s, connectionID, func(ts *ent.Scoped, account *ent.Connection, row *ent.AdSpendReading) error {
+func (m *Module) TurnOff(ctx context.Context, s *scoped.Scoped, connectionID int64) (Reading, error) {
+	return m.change(ctx, s, connectionID, func(ts *scoped.Scoped, account *ent.Connection, row *ent.AdSpendReading) error {
 		if err := m.connections.StopSpendRun(ctx, ts, connectionID); err != nil {
 			return err
 		}
@@ -216,8 +217,8 @@ type SettleOverlapInput struct {
 // campaigns and days: it is replaced, or kept and added up. The choice holds for the places it names, and for every read
 // from then on. They must be those the reading waits for (Reading.Overlap): another Member may have settled the ones
 // that were shown, and the read met others since.
-func (m *Module) SettleOverlap(ctx context.Context, s *ent.Scoped, connectionID int64, in SettleOverlapInput) (Reading, error) {
-	return m.change(ctx, s, connectionID, func(ts *ent.Scoped, account *ent.Connection, row *ent.AdSpendReading) error {
+func (m *Module) SettleOverlap(ctx context.Context, s *scoped.Scoped, connectionID int64, in SettleOverlapInput) (Reading, error) {
+	return m.change(ctx, s, connectionID, func(ts *scoped.Scoped, account *ent.Connection, row *ent.AdSpendReading) error {
 		if row.OverlapFoundAt == nil {
 			return errNoOverlap
 		}
@@ -242,8 +243,8 @@ func (m *Module) SettleOverlap(ctx context.Context, s *ent.Scoped, connectionID 
 }
 
 // ReadNow makes the next page due at once: a Member mended what failed, or wants the figures of now.
-func (m *Module) ReadNow(ctx context.Context, s *ent.Scoped, connectionID int64) (Reading, error) {
-	return m.change(ctx, s, connectionID, func(ts *ent.Scoped, _ *ent.Connection, row *ent.AdSpendReading) error {
+func (m *Module) ReadNow(ctx context.Context, s *scoped.Scoped, connectionID int64) (Reading, error) {
+	return m.change(ctx, s, connectionID, func(ts *scoped.Scoped, _ *ent.Connection, row *ent.AdSpendReading) error {
 		called, err := ts.AdSpendReading().Query().Where(adspendreading.ID(row.ID), readable()).Exist(ctx)
 		if err != nil {
 			return err
@@ -263,8 +264,8 @@ func (m *Module) ReadNow(ctx context.Context, s *ent.Scoped, connectionID int64)
 
 // GoOn makes a failing reading of the Connection due now, and forgets how often it failed: the Connection was
 // authorized again.
-func (m *Module) GoOn(ctx context.Context, s *ent.Scoped, connectionID int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) GoOn(ctx context.Context, s *scoped.Scoped, connectionID int64) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		row, err := ts.AdSpendReading().Query().
 			Where(adspendreading.ConnectionID(connectionID), adspendreading.FailingSinceNotNil()).Only(ctx)
@@ -283,16 +284,16 @@ func (m *Module) GoOn(ctx context.Context, s *ent.Scoped, connectionID int64) er
 }
 
 // forgive forgets the failures in a row.
-func forgive(u *ent.AdSpendReadingScopedUpdateOne) *ent.AdSpendReadingScopedUpdateOne {
+func forgive(u *scoped.AdSpendReadingScopedUpdateOne) *scoped.AdSpendReadingScopedUpdateOne {
 	return u.ClearErrorCode().SetFailures(0).ClearFailingSince()
 }
 
 // change applies what a Member asks of the reading of the Connection under the Workspace lock, as the recording of a
 // page does (read.go), so a read under way finds what was changed. A Connection whose reading is off is refused.
-func (m *Module) change(ctx context.Context, s *ent.Scoped, connectionID int64,
-	apply func(ts *ent.Scoped, account *ent.Connection, row *ent.AdSpendReading) error,
+func (m *Module) change(ctx context.Context, s *scoped.Scoped, connectionID int64,
+	apply func(ts *scoped.Scoped, account *ent.Connection, row *ent.AdSpendReading) error,
 ) (Reading, error) {
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		account, err := m.connections.Get(ctx, ts, connectionID)
 		if err != nil {
@@ -313,7 +314,7 @@ func (m *Module) change(ctx context.Context, s *ent.Scoped, connectionID int64,
 	return m.Get(ctx, s, connectionID)
 }
 
-func (m *Module) record(ctx context.Context, s *ent.Scoped, account *ent.Connection, row *ent.AdSpendReading, action auditaction.Action, diff map[string]any) error {
+func (m *Module) record(ctx context.Context, s *scoped.Scoped, account *ent.Connection, row *ent.AdSpendReading, action auditaction.Action, diff map[string]any) error {
 	return m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{
 		WorkspaceID: s.WorkspaceID(), Actor: s.Actor(), Action: action, TargetName: account.Name,
 		TargetType: adspendreading.Label, TargetID: strconv.FormatInt(row.ID, 10), Diff: diff,
@@ -321,7 +322,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, account *ent.Connect
 }
 
 // ListRuns reads a page of the reads of the Connection's ad spend, newest first.
-func (m *Module) ListRuns(ctx context.Context, s *ent.Scoped, connectionID int64, p pagination.Params) (pagination.Page[connections.SyncRun], error) {
+func (m *Module) ListRuns(ctx context.Context, s *scoped.Scoped, connectionID int64, p pagination.Params) (pagination.Page[connections.SyncRun], error) {
 	waits, err := s.AdSpendReading().Query().
 		Where(adspendreading.ConnectionID(connectionID), adspendreading.OverlapFoundAtNotNil()).Exist(ctx)
 	if err != nil {
@@ -352,7 +353,7 @@ type Troubled struct {
 // for a reason only a person mends, and one that has failed for noticeAfter, as one that is only put off does after
 // putOffFor. One whose Connection takes no calls is
 // not among them, as in warehousefeeds.Module.ListFailing.
-func (m *Module) ListTroubled(ctx context.Context, s *ent.Scoped) ([]Troubled, error) {
+func (m *Module) ListTroubled(ctx context.Context, s *scoped.Scoped) ([]Troubled, error) {
 	rows, err := s.AdSpendReading().Query().
 		Where(readable(), adspendreading.Or(adspendreading.OverlapFoundAtNotNil(), adspendreading.FailingSinceNotNil())).
 		WithConnection().Order(ent.Asc(adspendreading.FieldID)).All(ctx)
@@ -371,7 +372,7 @@ func (m *Module) ListTroubled(ctx context.Context, s *ent.Scoped) ([]Troubled, e
 }
 
 // LastReads is when the ad spend of each Connection with a reading was last read whole, nil for one that never was.
-func (m *Module) LastReads(ctx context.Context, s *ent.Scoped) (map[int64]*time.Time, error) {
+func (m *Module) LastReads(ctx context.Context, s *scoped.Scoped) (map[int64]*time.Time, error) {
 	rows, err := s.AdSpendReading().Query().All(ctx)
 	if err != nil {
 		return nil, err

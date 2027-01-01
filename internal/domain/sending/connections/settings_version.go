@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -78,7 +79,7 @@ type OutdatedAccount struct {
 // OutdatedAccount reads the account id to be rewritten before a sender is saved through it; nil for an
 // account of the written version already, a stopped one and one whose Provider the executor does not
 // offer, which all stay as they are.
-func (m *Module) OutdatedAccount(ctx context.Context, s *ent.Scoped, id int64) (*OutdatedAccount, error) {
+func (m *Module) OutdatedAccount(ctx context.Context, s *scoped.Scoped, id int64) (*OutdatedAccount, error) {
 	row, err := s.Connection().Query().Where(connection.ID(id), connection.DiscardedAtIsNil()).
 		WithProviderState().Select(judgedFields...).Only(ctx)
 	if ent.IsNotFound(err) {
@@ -108,7 +109,7 @@ func manifestTarget(manifest *v1.ProviderManifest) SettingsTarget {
 // of a version the account is no longer in: a rewrite committed since they were encoded. The read
 // holds the account as it is until the transaction ends. A stopped account is in the version its
 // settings stopped at, and takes the sender as it is.
-func (m *Module) RequireSettingsVersion(ctx context.Context, s *ent.Scoped, id int64, version uint32) error {
+func (m *Module) RequireSettingsVersion(ctx context.Context, s *scoped.Scoped, id int64, version uint32) error {
 	row, err := s.Connection().Query().Where(connection.ID(id), connection.DiscardedAtIsNil()).
 		Select(connection.FieldID, connection.FieldSettingsVersion).ForShare().Only(ctx)
 	if ent.IsNotFound(err) {

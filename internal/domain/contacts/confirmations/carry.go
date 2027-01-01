@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -30,7 +31,7 @@ type CarryInput struct {
 // strong stands there: a carried one never replaces another (recordIn). A Suppression of the new
 // address is not touched. Its email.confirmed Event is history that names the change of
 // address, so it starts no Automation and reaches no webhook. It reports whether it recorded one.
-func (m *Module) Carry(ctx context.Context, s *ent.Scoped, in CarryInput) (bool, error) {
+func (m *Module) Carry(ctx context.Context, s *scoped.Scoped, in CarryInput) (bool, error) {
 	from, err := standingOf(ctx, s, channels.Email, in.From)
 	if err != nil {
 		if ent.IsNotFound(err) {

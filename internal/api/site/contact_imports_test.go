@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
@@ -47,7 +48,7 @@ func uploadedImport(t *testing.T, env *testhelper.TestEnv, membershipID int64, f
 	t.Helper()
 	member := importMember(t, env, membershipID)
 	// test writes: a sequence under test: what the upload read of the file is what the mapping, the preview and the run work on
-	imp, err := testhelper.Module[*contactimports.Module](env).Upload(t.Context(), env.DB.Scoped(member.WorkspaceID),
+	imp, err := testhelper.Module[*contactimports.Module](env).Upload(t.Context(), scoped.New(env.DB, member.WorkspaceID),
 		contactimports.UploadInput{File: strings.NewReader(file), MembershipID: member.ID})
 	require.NoError(t, err)
 	return imp
@@ -65,7 +66,7 @@ func readyImport(t *testing.T, env *testhelper.TestEnv, membershipID int64, file
 		edit(&in)
 	}
 	// test writes: a sequence under test: the preview and the run apply the mapping saved for the file
-	saved, err := testhelper.Module[*contactimports.Module](env).SaveMapping(t.Context(), env.DB.Scoped(member.WorkspaceID), imp.Import.ID, in)
+	saved, err := testhelper.Module[*contactimports.Module](env).SaveMapping(t.Context(), scoped.New(env.DB, member.WorkspaceID), imp.Import.ID, in)
 	require.NoError(t, err)
 	return saved
 }
@@ -76,7 +77,7 @@ func runningImport(t *testing.T, env *testhelper.TestEnv, membershipID int64, fi
 	member := importMember(t, env, membershipID)
 	imp := readyImport(t, env, membershipID, file, edits...)
 	// test writes: a sequence under test: the run writes the rows and the report, and its queued job is what a later act must stop
-	running, err := testhelper.Module[*contactimports.Module](env).Run(t.Context(), env.DB.Scoped(member.WorkspaceID), imp.Import.ID, member)
+	running, err := testhelper.Module[*contactimports.Module](env).Run(t.Context(), scoped.New(env.DB, member.WorkspaceID), imp.Import.ID, member)
 	require.NoError(t, err)
 	return running
 }
@@ -91,7 +92,7 @@ func endedImport(t *testing.T, env *testhelper.TestEnv, imp contactimports.View)
 // readImport is the import as it stands now.
 func readImport(t *testing.T, env *testhelper.TestEnv, imp contactimports.View) contactimports.View {
 	t.Helper()
-	read, err := testhelper.Module[*contactimports.Module](env).Get(t.Context(), env.DB.Scoped(imp.Import.WorkspaceID), imp.Import.ID)
+	read, err := testhelper.Module[*contactimports.Module](env).Get(t.Context(), scoped.New(env.DB, imp.Import.WorkspaceID), imp.Import.ID)
 	require.NoError(t, err)
 	return read
 }
@@ -143,7 +144,7 @@ func issueReasons(issues []siteapi.ContactImportIssue) []siteapi.ContactImportIs
 // contactByEmail is Acme's Contact of address with its Tags, nil when it has none.
 func contactByEmail(t *testing.T, env *testhelper.TestEnv, address string) *ent.Contact {
 	t.Helper()
-	c, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.Email(emailaddress.Address(address))).WithTags().Only(t.Context())
+	c, err := scoped.New(env.DB, fixtures.AcmeID).Contact().Query().Where(contact.Email(emailaddress.Address(address))).WithTags().Only(t.Context())
 	if ent.IsNotFound(err) {
 		return nil
 	}
@@ -536,7 +537,7 @@ func firstCells(records [][]string) []string {
 func reportLinkOf(t *testing.T, env *testhelper.TestEnv, workspaceID, importID int64, session string) siteapi.SiteContactImportsReportParams {
 	t.Helper()
 	// test writes: a state no row can hold: a one-time link is bound to the session the calling test minted
-	link, err := testhelper.Module[*contactimports.Reports](env).ReportLink(t.Context(), env.DB.Scoped(workspaceID), importID, session)
+	link, err := testhelper.Module[*contactimports.Reports](env).ReportLink(t.Context(), scoped.New(env.DB, workspaceID), importID, session)
 	require.NoError(t, err)
 	return siteapi.SiteContactImportsReportParams{WorkspaceID: eid(workspaceID), ImportID: eid(importID), Token: link.Token}
 }
@@ -604,7 +605,7 @@ func TestSiteContactImportsReportIsRefusedASecondTime(t *testing.T) {
 	rhea := env.SiteWithToken(t, session)
 	params := reportLinkOf(t, env, fixtures.ContactRecordsID, fixtures.ContactImportContactRecordsDoneID, session)
 	// test writes: a sequence under test: the first use of the link is what the request is refused for
-	report, err := testhelper.Module[*contactimports.Reports](env).Report(t.Context(), env.DB.Scoped(fixtures.ContactRecordsID),
+	report, err := testhelper.Module[*contactimports.Reports](env).Report(t.Context(), scoped.New(env.DB, fixtures.ContactRecordsID),
 		contactimports.ReportInput{ImportID: fixtures.ContactImportContactRecordsDoneID, Token: params.Token, Session: session})
 	require.NoError(t, err)
 	require.NoError(t, report.Delivered(t.Context()))

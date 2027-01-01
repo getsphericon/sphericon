@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
@@ -16,7 +17,7 @@ import (
 )
 
 // EligibleForms answers for the live versions the browser saw. It only reads an existing Visitor.
-func (m *Module) EligibleForms(ctx context.Context, s *ent.Scoped, visitorID string, versionIDs []int64) ([]int64, error) {
+func (m *Module) EligibleForms(ctx context.Context, s *scoped.Scoped, visitorID string, versionIDs []int64) ([]int64, error) {
 	ids := []int64{}
 	if len(versionIDs) == 0 {
 		return ids, nil
@@ -71,7 +72,7 @@ func admits(version *ent.OnsiteFormVersion, members map[segments.Pin]bool, perso
 // statement for the request. An anonymous Visitor is a member of none. A pinned Condition that no
 // longer compiles (it names a Tag deleted since) is left out: its form shows to nobody, and the site's
 // other forms still answer (ADR 0316).
-func (m *Module) members(ctx context.Context, s *ent.Scoped, versions []*ent.OnsiteFormVersion, person int64) (map[segments.Pin]bool, error) {
+func (m *Module) members(ctx context.Context, s *scoped.Scoped, versions []*ent.OnsiteFormVersion, person int64) (map[segments.Pin]bool, error) {
 	pinned, err := pinnedConditions(ctx, s, versions)
 	if err != nil {
 		return nil, err
@@ -95,7 +96,7 @@ func (m *Module) members(ctx context.Context, s *ent.Scoped, versions []*ent.Ons
 
 // pinnedConditions reads the Condition of every Segment version the audiences name, one query for
 // the request. A pin whose version is missing is left out, and its audience admits nobody.
-func pinnedConditions(ctx context.Context, s *ent.Scoped, versions []*ent.OnsiteFormVersion) (map[segments.Pin]conditiontree.Segment, error) {
+func pinnedConditions(ctx context.Context, s *scoped.Scoped, versions []*ent.OnsiteFormVersion) (map[segments.Pin]conditiontree.Segment, error) {
 	var pins []segments.Pin
 	for _, v := range versions {
 		if p := segments.PinOf(v.SegmentID, v.SegmentVersion); v.Audience.UsesSegment() && p != (segments.Pin{}) {
@@ -105,7 +106,7 @@ func pinnedConditions(ctx context.Context, s *ent.Scoped, versions []*ent.Onsite
 	return segments.NewVersions().PinnedConditions(ctx, s, lo.Uniq(pins))
 }
 
-func audienceContact(ctx context.Context, s *ent.Scoped, visitorID string) (int64, error) {
+func audienceContact(ctx context.Context, s *scoped.Scoped, visitorID string) (int64, error) {
 	ref := visitors.Ref{VisitorID: visitorID}
 	row, err := s.Visitor().Query().Where(ref.Match()...).Select(visitor.FieldContactID).Only(ctx)
 	if err != nil || row.ContactID == nil {

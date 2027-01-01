@@ -6,6 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventreceipt"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
@@ -29,7 +30,7 @@ func PruneReceipts(ctx context.Context, client *ent.Client, batchSize int, now t
 
 // ClaimReceiptIn reserves a report contribution in the transaction of the fact that caused it.
 // The receipt stores only a digest. The caller supplies a distinct identity for its contribution.
-func (b *Bus) ClaimReceiptIn(ctx context.Context, s *ent.Scoped, name, key string) (bool, error) {
+func (b *Bus) ClaimReceiptIn(ctx context.Context, s *scoped.Scoped, name, key string) (bool, error) {
 	pub, err := b.publisherOf(s)
 	if err != nil {
 		return false, err

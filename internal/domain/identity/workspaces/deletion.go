@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -109,7 +110,7 @@ func NewErasures() *Erasures { return &Erasures{} }
 // Erased reports whether the Workspace of s is erased, read through s: inside the transaction s
 // is bound to, so the answer holds for what the caller records in it. A Workspace that does not
 // exist is the read's not-found error.
-func (*Erasures) Erased(ctx context.Context, s *ent.Scoped) (bool, error) {
+func (*Erasures) Erased(ctx context.Context, s *scoped.Scoped) (bool, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return false, err
@@ -118,7 +119,7 @@ func (*Erasures) Erased(ctx context.Context, s *ent.Scoped) (bool, error) {
 }
 
 // RequirePreferenceWorkspace refuses to use a Preference link if its Workspace is gone.
-func (m *Erasures) RequirePreferenceWorkspace(ctx context.Context, s *ent.Scoped) error {
+func (m *Erasures) RequirePreferenceWorkspace(ctx context.Context, s *scoped.Scoped) error {
 	erased, err := m.Erased(ctx, s)
 	if ent.IsNotFound(err) {
 		return fmt.Errorf("%w: %w", linktarget.ErrInvalidPreference, err)

@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
@@ -73,7 +74,7 @@ func pendingHTTPStep(t *testing.T, env *testhelper.TestEnv, cipher *secrets.Ciph
 func TestAStepReadsItsVersionsStepsOncePerWrite(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	// The test's own read of the version comes before the recording starts.
 	version, err := s.AutomationVersion().Get(ctx, fixtures.AutomationHTTPExecutionVersionID)
 	require.NoError(t, err)
@@ -102,7 +103,7 @@ func TestAStepReadsItsVersionsStepsOncePerWrite(t *testing.T) {
 func TestAStepOpensTheSealedFieldsTheSweepRewrote(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	cfg, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 	rotatedKeyset, err := secrets.Rotate(cfg.EncryptionKey)

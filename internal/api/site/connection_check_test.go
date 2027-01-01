@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -219,7 +220,7 @@ func TestSiteConnectionsUpdateReplacesARevokedAuthorization(t *testing.T) {
 func TestSiteConnectionsCheckReadsTheNewAuthorization(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(checkRotationRegistry(t)))
 	// test writes: a sequence under test, the check after the revoked secret was replaced.
-	_, err := testhelper.Module[*integrations.Module](env).UpdateConnection(t.Context(), env.DB.Scoped(fixtures.HarborID), fixtures.ConnectionHarborRevokedID,
+	_, err := testhelper.Module[*integrations.Module](env).UpdateConnection(t.Context(), scoped.New(env.DB, fixtures.HarborID), fixtures.ConnectionHarborRevokedID,
 		connections.UpdateInput{Name: fixtures.ConnectionHarborRevokedName, Authorization: map[string]string{"apiSecret": "rotated-fixture-secret"}})
 	require.NoError(t, err)
 	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)

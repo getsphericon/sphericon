@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/outboundmessagesbounds"
@@ -139,7 +139,7 @@ func checkAttachmentLabels(f messaging.Attachment) error {
 
 // addExtras puts the request's extras on the rendered email. A copy is mail to its address, so
 // Suppression holds for it as for the destination (ADR 0001): one it forbids is left out.
-func (m *Module) addExtras(ctx context.Context, s *ent.Scoped, out *messaging.EmailMessage, in rendering) error {
+func (m *Module) addExtras(ctx context.Context, s *scoped.Scoped, out *messaging.EmailMessage, in rendering) error {
 	extras := in.req.Extras
 	out.ReplyTo, out.Attachments = extras.ReplyTo, extras.Attachments
 	var err error
@@ -151,7 +151,7 @@ func (m *Module) addExtras(ctx context.Context, s *ent.Scoped, out *messaging.Em
 }
 
 // eligibleCopies is the addresses of copies that Send-eligibility allows the message for.
-func (m *Recipients) eligibleCopies(ctx context.Context, s *ent.Scoped, in rendering, copies []string) ([]string, error) {
+func (m *Recipients) eligibleCopies(ctx context.Context, s *scoped.Scoped, in rendering, copies []string) ([]string, error) {
 	var eligible []string
 	for _, address := range copies {
 		decision, err := m.eligibility.Check(ctx, s, eligibility.CheckInput{
@@ -170,7 +170,7 @@ func (m *Recipients) eligibleCopies(ctx context.Context, s *ent.Scoped, in rende
 // spendCopies takes the Provider limit's tokens for the copies of the rendered message: a provider
 // counts each address of an email, and reserve took a token for the Destination. They are part of the
 // one call that hands the email over, so spent settles them with it.
-func (call *send) spendCopies(ctx context.Context, s *ent.Scoped, rendered any, route Route, messageID int64, spent *spending) {
+func (call *send) spendCopies(ctx context.Context, s *scoped.Scoped, rendered any, route Route, messageID int64, spent *spending) {
 	email, ok := rendered.(messaging.EmailMessage)
 	if !ok {
 		return

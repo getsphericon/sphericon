@@ -6,7 +6,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -16,7 +16,7 @@ import (
 type DeliverWebhookWorker struct {
 	hookRetries[webhookendpoints.DeliverArgs]
 
-	ent *ent.Unscoped
+	ent *scoped.Unscoped
 	// mod sends the delivery, keeps the endpoint's failure state and disables it, which tells the
 	// owners.
 	mod *webhookendpoints.Module
@@ -25,7 +25,7 @@ type DeliverWebhookWorker struct {
 // NewDeliverWebhookWorker builds the worker that delivers a webhook through endpoints, spreading
 // its retries by jitter; an endpoint the delivery turns off is published by the module, which
 // tells the owners (ADR 0105).
-func NewDeliverWebhookWorker(unscoped *ent.Unscoped, endpoints *webhookendpoints.Module, jitter webhook.HookJitter) *DeliverWebhookWorker {
+func NewDeliverWebhookWorker(unscoped *scoped.Unscoped, endpoints *webhookendpoints.Module, jitter webhook.HookJitter) *DeliverWebhookWorker {
 	return &DeliverWebhookWorker{
 		jitter: jitter,
 		ent:    unscoped,
@@ -45,12 +45,12 @@ func (w *DeliverWebhookWorker) Work(ctx context.Context, job *river.Job[webhooke
 type RedeliverWebhookWorker struct {
 	river.WorkerDefaults[webhookendpoints.RedeliverArgs]
 
-	ent *ent.Unscoped
+	ent *scoped.Unscoped
 	mod *webhookendpoints.Module
 }
 
 // NewRedeliverWebhookWorker builds the worker that sends a Redelivery through endpoints.
-func NewRedeliverWebhookWorker(unscoped *ent.Unscoped, endpoints *webhookendpoints.Module) *RedeliverWebhookWorker {
+func NewRedeliverWebhookWorker(unscoped *scoped.Unscoped, endpoints *webhookendpoints.Module) *RedeliverWebhookWorker {
 	return &RedeliverWebhookWorker{ent: unscoped, mod: endpoints}
 }
 
@@ -68,12 +68,12 @@ func (w *RedeliverWebhookWorker) Work(ctx context.Context, job *river.Job[webhoo
 type RequeueWebhooksWorker struct {
 	river.WorkerDefaults[webhookendpoints.RequeueArgs]
 
-	ent *ent.Unscoped
+	ent *scoped.Unscoped
 	mod *webhookendpoints.Module
 }
 
 // NewRequeueWebhooksWorker builds the worker that queues what waits again through endpoints.
-func NewRequeueWebhooksWorker(unscoped *ent.Unscoped, endpoints *webhookendpoints.Module) *RequeueWebhooksWorker {
+func NewRequeueWebhooksWorker(unscoped *scoped.Unscoped, endpoints *webhookendpoints.Module) *RequeueWebhooksWorker {
 	return &RequeueWebhooksWorker{ent: unscoped, mod: endpoints}
 }
 
@@ -94,6 +94,6 @@ type webhookDispatcher struct {
 // Dispatch fans a domain event out to every endpoint of the workspace that receives it
 // (webhookendpoints.Subscriptions). The scope comes from the caller (the webhooks consumer, which scopes
 // to the event's Workspace).
-func (d webhookDispatcher) Dispatch(ctx context.Context, s *ent.Scoped, delivery events.WebhookDelivery) error {
+func (d webhookDispatcher) Dispatch(ctx context.Context, s *scoped.Scoped, delivery events.WebhookDelivery) error {
 	return d.subscriptions.Keep(ctx, s, delivery)
 }

@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
@@ -42,7 +43,7 @@ func (a Account) WithTrouble(trouble connectionstatus.Trouble) Account {
 }
 
 // Accounts reads the accounts of the Workspace in name order.
-func (m *Module) Accounts(ctx context.Context, s *ent.Scoped) ([]Account, error) {
+func (m *Module) Accounts(ctx context.Context, s *scoped.Scoped) ([]Account, error) {
 	rows, err := s.Connection().Query().Order(ent.Asc(connection.FieldName), ent.Asc(connection.FieldID)).
 		Select(metadataFields...).All(ctx)
 	if err != nil {
@@ -53,7 +54,7 @@ func (m *Module) Accounts(ctx context.Context, s *ent.Scoped) ([]Account, error)
 
 // AccountPage reads one page of accounts ascending by id, with the exact totals (ADR 0342).
 // It selects the metadata only, which pagination.List cannot do.
-func (m *Module) AccountPage(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[Account], error) {
+func (m *Module) AccountPage(ctx context.Context, s *scoped.Scoped, p pagination.Params) (pagination.Page[Account], error) {
 	total, err := s.Connection().Query().Count(ctx)
 	if err != nil {
 		return pagination.Page[Account]{}, err
@@ -71,13 +72,13 @@ func (m *Module) AccountPage(ctx context.Context, s *ent.Scoped, p pagination.Pa
 }
 
 // Account reads one account. An unknown id is ErrNotFound.
-func (m *Module) Account(ctx context.Context, s *ent.Scoped, id int64) (Account, error) {
+func (m *Module) Account(ctx context.Context, s *scoped.Scoped, id int64) (Account, error) {
 	row, err := readConnection(ctx, s, id, metadataFields)
 	return m.accountOrError(ctx, s, row, err)
 }
 
 // accountOrError is the account of the row a read or a write returned, or its error.
-func (m *Module) accountOrError(ctx context.Context, s *ent.Scoped, row *ent.Connection, err error) (Account, error) {
+func (m *Module) accountOrError(ctx context.Context, s *scoped.Scoped, row *ent.Connection, err error) (Account, error) {
 	if err != nil {
 		return Account{}, err
 	}
@@ -89,7 +90,7 @@ func (m *Module) accountOrError(ctx context.Context, s *ent.Scoped, row *ent.Con
 }
 
 // accountsOf loads what the rows of a read or a write lack of their accounts.
-func (m *Module) accountsOf(ctx context.Context, s *ent.Scoped, rows []*ent.Connection) ([]Account, error) {
+func (m *Module) accountsOf(ctx context.Context, s *scoped.Scoped, rows []*ent.Connection) ([]Account, error) {
 	accounts := make([]Account, len(rows))
 	if len(rows) == 0 {
 		return accounts, nil

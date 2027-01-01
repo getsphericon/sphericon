@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -56,7 +57,7 @@ func TestConfirmingByACapturedLinkReturnsForCapturedSendsAlone(t *testing.T) {
 	err = reader.SitePublicConfirmationsPerform(t.Context(), params)
 
 	require.NoError(t, err)
-	quill := env.DB.Scoped(fixtures.QuillID)
+	quill := scoped.New(env.DB, fixtures.QuillID)
 	given := quill.Confirmation().Query().Where(confirmation.Destination(fixtures.ContactQuillLeeEmail)).OnlyX(t.Context())
 	assert.True(t, given.Captured)
 	assert.Equal(t, new(int64(fixtures.ContactQuillLeeID)), given.ContactID)

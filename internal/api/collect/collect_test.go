@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/customfield"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -121,7 +122,7 @@ func TestCollectIdentifyStitchesAnonymousEvents(t *testing.T) {
 	// The stitched event makes the Contact match an event-condition segment (which joins Contact↔Event
 	// on contact_id, per ADR 0002).
 	definition := testhelper.SegmentCondition(t, `{"kind":"group","combinator":"and","entries":[{"kind":"event","selection":{"kind":"customer","action":"page_view"},"operator":"atLeast","times":1}]}`)
-	pred, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(fixtures.AcmeID), definition)
+	pred, err := condition.New(time.Now).Compile(t.Context(), scoped.New(env.DB, fixtures.AcmeID), definition)
 	require.NoError(t, err)
 	matched, err := env.Unscoped.Contact.Query().Where(contact.IDEQ(created.ID), pred).IDs(t.Context())
 	require.NoError(t, err)

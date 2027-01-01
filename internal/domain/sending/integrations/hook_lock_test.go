@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -27,7 +28,7 @@ import (
 type hookEnv struct {
 	env      *testhelper.TestEnv
 	module   *integrations.Module
-	acme     *ent.Scoped
+	acme     *scoped.Scoped
 	hooks    *testhelper.FixtureHookRecorder
 	provider providers.ID
 	channel  channels.Channel
@@ -51,7 +52,7 @@ func newHookEnv(t *testing.T, h hookEnv, opt testhelper.Option) hookEnv {
 	t.Helper()
 	h.env = testhelper.Setup(t, testhelper.Committed(), opt)
 	h.module = testhelper.Module[*integrations.Module](h.env)
-	h.acme = h.env.DB.Scoped(fixtures.AcmeID)
+	h.acme = scoped.New(h.env.DB, fixtures.AcmeID)
 	return h
 }
 
@@ -98,7 +99,7 @@ func soon(t *testing.T) context.Context {
 // write commits another write of the Workspace, or says why it could not.
 func (h hookEnv) write(t *testing.T) error {
 	t.Helper()
-	return h.env.Bus.WithinWorkspaceLockTx(soon(t), h.acme, func(*ent.WorkspaceLocked) error { return nil })
+	return h.env.Bus.WithinWorkspaceLockTx(soon(t), h.acme, func(*scoped.WorkspaceLocked) error { return nil })
 }
 
 func (h hookEnv) enable(t *testing.T, id int64) error {
@@ -371,7 +372,7 @@ func TestASaveThatFailsAfterTheHookWasRegisteredLetsItGo(t *testing.T) {
 func TestAnAccountAnotherWorkspaceHoldsAsksTheProviderNothing(t *testing.T) {
 	h := newAccountHookEnv(t)
 	globex := h
-	globex.acme = h.env.DB.Scoped(fixtures.GlobexID)
+	globex.acme = scoped.New(h.env.DB, fixtures.GlobexID)
 	_, err := globex.create(t, "key", h.first, false)
 	require.NoError(t, err)
 

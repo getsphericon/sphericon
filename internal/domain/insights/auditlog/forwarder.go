@@ -3,7 +3,7 @@ package auditlog
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 
@@ -19,7 +19,7 @@ type forwarder struct {
 	log  *Log
 }
 
-func (f forwarder) Dispatch(ctx context.Context, s *ent.Scoped, d events.WebhookDelivery) error {
+func (f forwarder) Dispatch(ctx context.Context, s *scoped.Scoped, d events.WebhookDelivery) error {
 	if d.Name == events.NameAuditEntry && !f.log.Licensed() {
 		return nil
 	}

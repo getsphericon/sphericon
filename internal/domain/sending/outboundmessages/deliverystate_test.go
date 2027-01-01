@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -58,7 +59,7 @@ func TestAListOfADeliveryStateHoldsTheMessagesThatShowIt(t *testing.T) {
 	} {
 		t.Run(string(state), func(t *testing.T) {
 			env := testhelper.Setup(t)
-			s := env.DB.Scoped(c.workspace)
+			s := scoped.New(env.DB, c.workspace)
 			showing := lo.Filter(messagesBy(t, s, outboundmessages.ListFilter{}), func(msg *ent.OutboundMessage, _ int) bool {
 				return outboundmessages.DeliveryStateOf(msg) == state
 			})
@@ -72,7 +73,7 @@ func TestAListOfADeliveryStateHoldsTheMessagesThatShowIt(t *testing.T) {
 }
 
 // messagesBy reads every page of the Workspace's messages that f keeps.
-func messagesBy(t *testing.T, s *ent.Scoped, f outboundmessages.ListFilter) []*ent.OutboundMessage {
+func messagesBy(t *testing.T, s *scoped.Scoped, f outboundmessages.ListFilter) []*ent.OutboundMessage {
 	t.Helper()
 	var all []*ent.OutboundMessage
 	for number, pages := 1, 1; number <= pages; number++ {

@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -35,7 +36,7 @@ type RecordInput struct {
 	Attempt     jobrun.Attempt
 	// Queue queues the jobs that wait for the Order (ADR 0235), in the transaction it is handed.
 	// recorded is false when the recording failed and no attempt follows.
-	Queue func(ctx context.Context, s *ent.Scoped, recorded bool) error
+	Queue func(ctx context.Context, s *scoped.Scoped, recorded bool) error
 }
 
 // queueTimeout bounds the transaction that queues what waited for an Order that was not recorded.
@@ -52,7 +53,7 @@ const queueTimeout = 5 * time.Second
 // held, an identical repeat, a refused input), so its jobs exist iff the transaction commits. A
 // recording that fails with no attempt left (jobrun.Attempt.Final, a refusal included) runs it in a
 // transaction of its own, which outlives ctx; an interrupted one is no failure.
-func (u *UseCase) RecordFromEvent(ctx context.Context, scope *ent.Scoped, in RecordInput) error {
+func (u *UseCase) RecordFromEvent(ctx context.Context, scope *scoped.Scoped, in RecordInput) error {
 	err := u.recordFromEvent(ctx, scope, in)
 	if err == nil {
 		return nil
@@ -66,10 +67,10 @@ func (u *UseCase) RecordFromEvent(ctx context.Context, scope *ent.Scoped, in Rec
 
 // queueUnrecorded runs in.Queue for an Order that will not be recorded. A failure is logged, so the
 // job ends with its own error; the jobs that waited are then lost.
-func (u *UseCase) queueUnrecorded(ctx context.Context, scope *ent.Scoped, in RecordInput) {
+func (u *UseCase) queueUnrecorded(ctx context.Context, scope *scoped.Scoped, in RecordInput) {
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), queueTimeout)
 	defer cancel()
-	err := u.bus.WithinScopedTx(ctx, scope, func(s *ent.Scoped) error {
+	err := u.bus.WithinScopedTx(ctx, scope, func(s *scoped.Scoped) error {
 		return in.Queue(ctx, s, false)
 	})
 	if err != nil {
@@ -78,11 +79,11 @@ func (u *UseCase) queueUnrecorded(ctx context.Context, scope *ent.Scoped, in Rec
 	}
 }
 
-func (u *UseCase) recordFromEvent(ctx context.Context, scope *ent.Scoped, in RecordInput) error {
+func (u *UseCase) recordFromEvent(ctx context.Context, scope *scoped.Scoped, in RecordInput) error {
 	if err := u.Prepare(ctx, scope, in.Event); err != nil {
 		return err
 	}
-	return u.bus.WithinScopedTx(ctx, scope, func(s *ent.Scoped) error {
+	return u.bus.WithinScopedTx(ctx, scope, func(s *scoped.Scoped) error {
 		// One transaction at a time reads the order Events of a Workspace: an Order Completed that
 		// creates an Order and an Event that finds it missing and is held would otherwise cross, and
 		// the held one would wait for ever.
@@ -113,18 +114,18 @@ func (u *UseCase) recordFromEvent(ctx context.Context, scope *ent.Scoped, in Rec
 // Prepare does what commits on its own before the Event's transaction opens (the first Order
 // Completed sets the Reporting currency), so the transaction never waits on a second one. It is
 // safe to repeat: a redelivered Event prepares again.
-func (u *UseCase) Prepare(ctx context.Context, s *ent.Scoped, in orders.OrderEvent) error {
+func (u *UseCase) Prepare(ctx context.Context, s *scoped.Scoped, in orders.OrderEvent) error {
 	return u.orders.Prepare(ctx, s, in)
 }
 
 // HasCredit reports whether the recorded Order of the origin and the order_id has a credit
 // (orders.Module.HasCredit).
-func (u *UseCase) HasCredit(ctx context.Context, s *ent.Scoped, originKey, orderID string) (bool, error) {
+func (u *UseCase) HasCredit(ctx context.Context, s *scoped.Scoped, originKey, orderID string) (bool, error) {
 	return u.orders.HasCredit(ctx, s, originKey, orderID)
 }
 
 // Record joins the caller's transaction so the clicked message stays locked until the Order commits.
-func (u *UseCase) Record(ctx context.Context, s *ent.Scoped, in orders.OrderEvent) error {
+func (u *UseCase) Record(ctx context.Context, s *scoped.Scoped, in orders.OrderEvent) error {
 	var credit *lastclick.Click
 	if orders.CanAttribute(in) {
 		since, err := u.orders.WindowStart(ctx, s, in.OccurredAt)

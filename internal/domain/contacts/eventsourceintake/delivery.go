@@ -7,6 +7,7 @@ import (
 	"log/slog"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
@@ -38,7 +39,7 @@ type delivery struct {
 // waits for the answer, so the items are done in the request's time as a batch's are
 // (batch.Deadline): none is started once it ends, and one it cut off (batch.CutOff) ends the
 // delivery as batch.OutOfTime answers.
-func (u *Messages) receiveDelivery(ctx context.Context, s *ent.Scoped, d delivery) (Answer, error) {
+func (u *Messages) receiveDelivery(ctx context.Context, s *scoped.Scoped, d delivery) (Answer, error) {
 	var firstRefusal error
 	accepted := false
 	itemsCtx, cancel := batch.Deadline(ctx)
@@ -86,7 +87,7 @@ func (d *delivery) input(item Item) Input {
 
 // receiveItem applies one item of d under itemsCtx and records it under ctx, the request's own,
 // which outlasts the time of the items.
-func (u *Messages) receiveItem(ctx, itemsCtx context.Context, s *ent.Scoped, d *delivery, item Item, decodeErr error) error {
+func (u *Messages) receiveItem(ctx, itemsCtx context.Context, s *scoped.Scoped, d *delivery, item Item, decodeErr error) error {
 	in, attempt := d.input(item), &d.Attempt
 	rows, err := attempt.Begin(ctx, s, []map[string]any{item.Payload}, trackingattempts.Result{Outcome: trackingattempts.OutcomePending})
 	if err != nil {

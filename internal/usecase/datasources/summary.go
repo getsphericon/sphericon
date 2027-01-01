@@ -9,7 +9,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/insights/warehousefeeds"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
@@ -67,7 +67,7 @@ type Summary struct {
 }
 
 // List is a Summary of each service in use that does not send, in the order of the Providers' ids.
-func (u *UseCase) List(ctx context.Context, s *ent.Scoped) ([]Summary, error) {
+func (u *UseCase) List(ctx context.Context, s *scoped.Scoped) ([]Summary, error) {
 	catalog, err := u.catalog.Entries(ctx)
 	if err != nil {
 		return nil, err

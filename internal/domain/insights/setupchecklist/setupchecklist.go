@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 )
@@ -29,7 +30,7 @@ func New(ws *workspaces.Module, outbound *outboundmessages.Module) *Module {
 }
 
 // Read computes the checklist of the Workspace behind s.
-func (m *Module) Read(ctx context.Context, s *ent.Scoped, member *ent.Membership) (Checklist, error) {
+func (m *Module) Read(ctx context.Context, s *scoped.Scoped, member *ent.Membership) (Checklist, error) {
 	completedAt, err := m.workspaces.SetupCompletedAt(ctx, s)
 	if err != nil {
 		return Checklist{}, err

@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -87,7 +88,7 @@ func newQueueRun(t *testing.T, opts ...testhelper.Option) *queueRun {
 // send claims the draft of Surge as a person's Send does.
 func (r *queueRun) send(t *testing.T, id int64) {
 	t.Helper()
-	s := r.env.DB.Scoped(fixtures.SurgeID)
+	s := scoped.New(r.env.DB, fixtures.SurgeID)
 	// test writes: the Send whose plan fills the places is the operation under test
 	_, err := testhelper.Module[*broadcasts.Module](r.env).Send(t.Context(), s, id, testhelper.BroadcastRevisionIn(t.Context(), t, s, id))
 	require.NoError(t, err)
@@ -167,7 +168,7 @@ func TestALostRefillIsToppedUpAndSendsNoOneTwice(t *testing.T) {
 	r := newQueueRun(t)
 	ids := r.planned(t, fixtures.BroadcastSurgeQueueID)
 	// test writes: the send without the refill is the crash under test
-	err := r.del.SendRecipient(t.Context(), r.env.DB.Scoped(fixtures.SurgeID), ids[0])
+	err := r.del.SendRecipient(t.Context(), scoped.New(r.env.DB, fixtures.SurgeID), ids[0])
 	require.NoError(t, err)
 
 	r.topUp(t)
@@ -201,7 +202,7 @@ func TestACancelMidwayQueuesNoFurtherRecipient(t *testing.T) {
 	r := newQueueRun(t)
 	ids := r.planned(t, fixtures.BroadcastSurgeQueueID)
 	// test writes: the Cancel midway is the operation under test
-	_, err := testhelper.Module[*broadcasts.Module](r.env).Cancel(t.Context(), r.env.DB.Scoped(fixtures.SurgeID), fixtures.BroadcastSurgeQueueID)
+	_, err := testhelper.Module[*broadcasts.Module](r.env).Cancel(t.Context(), scoped.New(r.env.DB, fixtures.SurgeID), fixtures.BroadcastSurgeQueueID)
 	require.NoError(t, err)
 
 	r.topUp(t)
@@ -278,7 +279,7 @@ func TestSkippedRecipientsAfterAHoldQueueTheNextAsTheyEnd(t *testing.T) {
 	suppress := testhelper.Module[*suppressions.Module](r.env)
 	for _, address := range surgeQueueAddresses() {
 		// test writes: every Recipient stops being sendable while the Broadcast is held
-		_, err := suppress.AddManual(t.Context(), r.env.DB.Scoped(fixtures.SurgeID), channels.Email, address)
+		_, err := suppress.AddManual(t.Context(), scoped.New(r.env.DB, fixtures.SurgeID), channels.Email, address)
 		require.NoError(t, err)
 	}
 
@@ -389,7 +390,7 @@ func TestALargeBroadcastHoldsUpNoOther(t *testing.T) {
 				t.Helper()
 				first := argsOfJob(t, liveJobs(t, r.env)[0])
 				// test writes: one attempt, whose place the refill gives away
-				out := r.del.DeliverRecipient(t.Context(), r.env.DB.Scoped(fixtures.SurgeID), first, jobrun.Attempt{Number: 1, Limit: broadcasts.RecipientAttempts})
+				out := r.del.DeliverRecipient(t.Context(), scoped.New(r.env.DB, fixtures.SurgeID), first, jobrun.Attempt{Number: 1, Limit: broadcasts.RecipientAttempts})
 				require.NoError(t, out.Err)
 			},
 		},
@@ -429,7 +430,7 @@ func TestADeferredRecipientGivesUpItsPlaceAndIsSentLater(t *testing.T) {
 		Where(broadcastrecipient.BroadcastID(id)).Order(ent.Asc(broadcastrecipient.FieldID)).AllX(ctx)
 	for _, rec := range recipients {
 		// test writes: a first attempt for each Recipient, which defers the one outside the window
-		out := del.DeliverRecipient(ctx, env.DB.Scoped(fixtures.JcWindowID), broadcasts.SendRecipientArgs{
+		out := del.DeliverRecipient(ctx, scoped.New(env.DB, fixtures.JcWindowID), broadcasts.SendRecipientArgs{
 			WorkspaceID: fixtures.JcWindowID, BroadcastID: id, RecipientID: rec.ID,
 		}, jobrun.Attempt{Number: 1, Limit: broadcasts.RecipientAttempts})
 		require.NoError(t, out.Err)

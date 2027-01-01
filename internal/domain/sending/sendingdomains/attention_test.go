@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -21,7 +22,7 @@ import (
 // notBulkReady is the id of each of the Workspace's Sending domains not ready for bulk mail.
 func notBulkReady(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []int64 {
 	t.Helper()
-	domains, err := testhelper.Module[*sendingdomains.Module](env).NotBulkReady(t.Context(), env.DB.Scoped(workspaceID))
+	domains, err := testhelper.Module[*sendingdomains.Module](env).NotBulkReady(t.Context(), scoped.New(env.DB, workspaceID))
 	require.NoError(t, err)
 	return lo.Map(domains, func(d *ent.SendingDomain, _ int) int64 { return d.ID })
 }
@@ -64,7 +65,7 @@ func TestRecheckTracksBrokenEnvelopes(t *testing.T) {
 	healthy := mockdns.Zone{MX: mx, TXT: spf}
 	dns := mockdns.Resolver{Zones: map[string]mockdns.Zone{}}
 	env := testhelper.Setup(t, testhelper.WithTXTLookup(dns.LookupTXT), testhelper.WithMXLookup(dns.LookupMX))
-	s := env.DB.Scoped(fixtures.GlobexID)
+	s := scoped.New(env.DB, fixtures.GlobexID)
 	domains := testhelper.Module[*sendingdomains.Module](env)
 	brokenAfterRecheck := func(t *testing.T) []sendingdomains.BrokenEnvelope {
 		t.Helper()

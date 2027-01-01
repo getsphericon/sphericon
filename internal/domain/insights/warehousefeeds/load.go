@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
@@ -111,7 +112,7 @@ type answer struct {
 // Load makes the call due for the table, if one is, and yields while more is to be loaded. A call that
 // reached no executor leaves the table due, once a pause of its Provider or its account is over. One that was
 // never answered keeps the table held until nothing of it can still run.
-func (m *Module) Load(ctx context.Context, s *ent.Scoped, tableID int64) jobrun.Outcome {
+func (m *Module) Load(ctx context.Context, s *scoped.Scoped, tableID int64) jobrun.Outcome {
 	c, err := m.claim(ctx, s, tableID)
 	if err != nil || c == nil {
 		return jobrun.Outcome{Err: err}
@@ -171,7 +172,7 @@ func (m *Module) Load(ctx context.Context, s *ent.Scoped, tableID int64) jobrun.
 
 // claim takes the table for the call due, or answers nil: nothing is due, another job has it, or its
 // Connection or Workspace holds the loads.
-func (m *Module) claim(ctx context.Context, s *ent.Scoped, tableID int64) (*claim, error) {
+func (m *Module) claim(ctx context.Context, s *scoped.Scoped, tableID int64) (*claim, error) {
 	operation, now := rand.Text(), m.now()
 	n, err := s.WarehouseFeedTable().Update().Where(warehousefeedtable.ID(tableID), m.due(), loadable()).
 		SetOperation(operation).SetLeaseEndsAt(now.Add(openLease)).Save(ctx)
@@ -188,13 +189,13 @@ func (m *Module) claim(ctx context.Context, s *ent.Scoped, tableID int64) (*clai
 	return &claim{row: row, operation: operation, startedAt: now}, nil
 }
 
-func claimedRow(ctx context.Context, s *ent.Scoped, tableID int64, operation string) (*ent.WarehouseFeedTable, error) {
+func claimedRow(ctx context.Context, s *scoped.Scoped, tableID int64, operation string) (*ent.WarehouseFeedTable, error) {
 	return s.WarehouseFeedTable().Query().
 		Where(warehousefeedtable.ID(tableID), warehousefeedtable.Operation(operation)).WithFeed().Only(ctx)
 }
 
 // call makes the claimed call. No transaction is open while it runs.
-func (m *Module) call(ctx context.Context, s *ent.Scoped, c *claim) (answer, error) {
+func (m *Module) call(ctx context.Context, s *scoped.Scoped, c *claim) (answer, error) {
 	if err := m.startOverIfDue(ctx, s, c); err != nil {
 		return answer{}, err
 	}
@@ -254,7 +255,7 @@ func unopened(ctx context.Context, c *claim, cause error) (answer, error) {
 }
 
 // loadAs hands target what is to be loaded into it, or has a table loaded anew put in its place.
-func (m *Module) loadAs(ctx context.Context, s *ent.Scoped, c *claim, target *v1.WarehouseTableTarget) (answer, error) {
+func (m *Module) loadAs(ctx context.Context, s *scoped.Scoped, c *claim, target *v1.WarehouseTableTarget) (answer, error) {
 	if c.row.LoadState == warehousefeedstate.LoadSwapping {
 		return m.swap(ctx, s, c, target)
 	}
@@ -331,7 +332,7 @@ type load struct {
 
 // prepare reads the removals of the next call and where it stops. The horizon comes first: what is removed
 // after it is found by the call that follows, and so is a row this call read before it changed.
-func (m *Module) prepare(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeedTable) (*load, error) {
+func (m *Module) prepare(ctx context.Context, s *scoped.Scoped, row *ent.WarehouseFeedTable) (*load, error) {
 	preparedAt := m.now()
 	before, err := m.removals.Horizon(ctx)
 	if err != nil {
@@ -398,7 +399,7 @@ func (l *load) removals() providerexec.WarehouseRemovalList {
 }
 
 // rows reads the rows while they are sent, a page at a time.
-func (l *load) rows(ctx context.Context, s *ent.Scoped) providerexec.WarehouseRowList {
+func (l *load) rows(ctx context.Context, s *scoped.Scoped) providerexec.WarehouseRowList {
 	return func(yield func(*v1.WarehouseRow, error) bool) {
 		if l.moreRemovals || l.state == warehousefeedstate.LoadClosing {
 			return
@@ -437,7 +438,7 @@ func (l *load) rows(ctx context.Context, s *ent.Scoped) providerexec.WarehouseRo
 }
 
 // page reads the next rows of the load, those a transaction before until wrote. A table sent whole goes by id.
-func (l *load) page(ctx context.Context, s *ent.Scoped, until uint64) ([]record, error) {
+func (l *load) page(ctx context.Context, s *scoped.Scoped, until uint64) ([]record, error) {
 	if l.table.whole != nil {
 		return l.table.whole(ctx, s, l.loadedTo.Last, rowsPage, l.version)
 	}
@@ -446,7 +447,7 @@ func (l *load) page(ctx context.Context, s *ent.Scoped, until uint64) ([]record,
 
 // hold keeps the table for as long as the call about to be made may write, and counts it as handed over, or
 // answers errHeld: the table is not to be loaded any more, or another job took it.
-func (m *Module) hold(ctx context.Context, s *ent.Scoped, c *claim) error {
+func (m *Module) hold(ctx context.Context, s *scoped.Scoped, c *claim) error {
 	c.leaseEndsAt = m.now().Add(callLease)
 	n, err := claimed(s, c).Where(loadable()).SetLeaseEndsAt(c.leaseEndsAt).Save(ctx)
 	if err == nil && n == 0 {
@@ -457,15 +458,15 @@ func (m *Module) hold(ctx context.Context, s *ent.Scoped, c *claim) error {
 }
 
 // claimed is an update of the table only while the claim stands.
-func claimed(s *ent.Scoped, c *claim) *ent.WarehouseFeedTableScopedUpdate {
+func claimed(s *scoped.Scoped, c *claim) *scoped.WarehouseFeedTableScopedUpdate {
 	return s.WarehouseFeedTable().Update().Where(warehousefeedtable.ID(c.row.ID), warehousefeedtable.Operation(c.operation))
 }
 
 // advance moves the table past what the database took, and says whether more is to be loaded now: until a pass
 // has sent all that changed, the next step follows at once. Only after the first load of a table sent whole it
 // does not: the next run has everything anyway. A load asked for meanwhile follows at once too.
-func (m *Module) advance(ctx context.Context, s *ent.Scoped, c *claim, l *load) (more bool, err error) {
-	err = m.settle(ctx, s, c, func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error {
+func (m *Module) advance(ctx context.Context, s *scoped.Scoped, c *claim, l *load) (more bool, err error) {
+	err = m.settle(ctx, s, c, func(ts *scoped.Scoped, row *ent.WarehouseFeedTable) error {
 		following := l.state == warehousefeedstate.LoadFollowing
 		first := l.state == warehousefeedstate.LoadFirst
 		after := feedstep.After(l.state, !l.done(), l.table.whole != nil)
@@ -497,7 +498,7 @@ func (m *Module) advance(ctx context.Context, s *ent.Scoped, c *claim, l *load) 
 		if !l.done() || following {
 			return nil
 		}
-		return moveLoad(ctx, ts, row, triggerComplete, func(update *ent.WarehouseFeedTableScopedUpdate) {
+		return moveLoad(ctx, ts, row, triggerComplete, func(update *scoped.WarehouseFeedTableScopedUpdate) {
 			if l.state == warehousefeedstate.LoadSwapping {
 				update.ClearReload().ClearStartOverReason()
 			}
@@ -508,7 +509,7 @@ func (m *Module) advance(ctx context.Context, s *ent.Scoped, c *claim, l *load) 
 
 // schedule sets the load of row that follows this one an interval away, unless that of the interval was not due
 // yet: it then stays when it was.
-func (m *Module) schedule(update *ent.WarehouseFeedTableScopedUpdate, row *ent.WarehouseFeedTable) {
+func (m *Module) schedule(update *scoped.WarehouseFeedTableScopedUpdate, row *ent.WarehouseFeedTable) {
 	if now := m.now(); !row.NextLoadAt.After(now) {
 		update.SetNextLoadAt(now.Add(row.Edges.Feed.LoadInterval.Duration()))
 	}
@@ -518,8 +519,8 @@ func (m *Module) schedule(update *ent.WarehouseFeedTableScopedUpdate, row *ent.W
 // meanwhile, and holds the row to the end. The tables that waited for the call to end are called then. A feed turned off, or one whose Connection was deleted, has no
 // position to move any more, and one turned on again has another load, as a table another job took has: record
 // is not called then, and the table is only given back.
-func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, record func(ts *ent.Scoped, row *ent.WarehouseFeedTable) error) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
+func (m *Module) settle(ctx context.Context, s *scoped.Scoped, c *claim, record func(ts *scoped.Scoped, row *ent.WarehouseFeedTable) error) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *scoped.WorkspaceLocked) error {
 		ts := lock.Scope()
 		row, err := ts.WarehouseFeedTable().Query().Where(
 			warehousefeedtable.ID(c.row.ID), warehousefeedtable.Operation(c.operation),
@@ -543,12 +544,12 @@ func (m *Module) settle(ctx context.Context, s *ent.Scoped, c *claim, record fun
 }
 
 // giveBack ends the claim and leaves the table as it was.
-func giveBack(s *ent.Scoped, c *claim) *ent.WarehouseFeedTableScopedUpdate {
+func giveBack(s *scoped.Scoped, c *claim) *scoped.WarehouseFeedTableScopedUpdate {
 	return claimed(s, c).ClearLeaseEndsAt().ClearOperation()
 }
 
 // release gives the table back as it was, its load due after wait.
-func (m *Module) release(ctx context.Context, s *ent.Scoped, c *claim, wait time.Duration) error {
+func (m *Module) release(ctx context.Context, s *scoped.Scoped, c *claim, wait time.Duration) error {
 	at := m.now().Add(wait)
 	update := giveBack(s, c)
 	if c.row.ExtraLoadAt != nil {

@@ -13,6 +13,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -52,7 +53,7 @@ func recordSynced(t *testing.T, env *testhelper.TestEnv, item eventrecording.Syn
 	t.Helper()
 	// test writes: the preparation reads domains only.
 	record := newModule(env).PrepareSyncedEvents(t.Context(), []eventrecording.SyncedEvent{item})
-	err = env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+	err = env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) error {
 		// test writes: the Event whose recording every caller checks.
 		recorded, err = record(t.Context(), ts, item)
 		return err
@@ -190,7 +191,7 @@ func TestAnOrderNamesThePhoneItsBuyerWasCreatedWithout(t *testing.T) {
 	order := &v1.Order{ExternalId: "order-1", OccurredAt: at, UpdatedAt: at, Currency: "USD", Total: "9.00", Email: "buyer@example.com"}
 	var record eventrecording.BusinessRecord
 
-	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) (err error) {
+	err := env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) (err error) {
 		record, err = newModule(env).RecordProviderOrderIn(t.Context(), ts, eventrecording.ProviderOrder{
 			Origin: orderorigin.Origin{System: "shop", Store: "store-1"}, Order: order,
 			Delivery: eventrecording.BusinessEvent{ReceivedAt: testNow, Operation: &v1.EventSourceResult{
@@ -224,7 +225,7 @@ func TestAnOrderNamesItsBuyerByAPhone(t *testing.T) {
 			order := &v1.Order{ExternalId: "order-1", OccurredAt: at, UpdatedAt: at, Currency: "USD", Total: "9.00"}
 			var taken bool
 
-			err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) (err error) {
+			err := env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) (err error) {
 				record, err := newModule(env).RecordProviderOrderIn(t.Context(), ts, eventrecording.ProviderOrder{
 					Origin: orderorigin.Origin{System: "shop", Store: "store-1"}, Order: order, Historical: tc.historical,
 					Delivery: eventrecording.BusinessEvent{ReceivedAt: testNow, Operation: &v1.EventSourceResult{

@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,7 +19,7 @@ import (
 func TestEmailTestSendRefusesAnotherAddressThanTheAgentConnectionsAndFindsOnlyAnEmailBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*broadcasts.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	other := outboundmessages.EmailTestAddress{Email: "qa@example.com", OnlyTo: "owner@example.com"}
 	_, otherErr := m.SendEmailTest(t.Context(), s, fixtures.BroadcastDraftID, other)
@@ -34,7 +35,7 @@ func TestEmailTestSendRefusesAnotherAddressThanTheAgentConnectionsAndFindsOnlyAn
 func TestEmailTestSendGoesToTheAgentConnectionsOwnAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*broadcasts.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	own := outboundmessages.EmailTestAddress{Email: "owner@example.com", OnlyTo: "owner@example.com"}
 	res, err := m.SendEmailTest(t.Context(), s, fixtures.BroadcastDraftID, own)

@@ -10,7 +10,7 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -62,7 +62,7 @@ type BusinessPerson struct {
 // deal is an Order beside its Event when item.Deals says so, and one that left Won cancels it, also when
 // its Event names nobody and is not recorded, or is refused: the refusal is returned beside it. A report of a deal in another currency than its Order returns
 // orders.ErrConflictingFact beside what is recorded all the same.
-func (m *Module) RecordBusinessEventIn(ctx context.Context, ts *ent.Scoped, item BusinessEvent) (BusinessRecord, error) {
+func (m *Module) RecordBusinessEventIn(ctx context.Context, ts *scoped.Scoped, item BusinessEvent) (BusinessRecord, error) {
 	if item.Deals.dealOf(item.Operation) != nil {
 		// Before the first Contact write, as the other order intake paths do.
 		if err := m.orders.LockIntake(ctx, ts); err != nil {
@@ -94,7 +94,7 @@ func Refuses(err error) bool {
 	return errors.Is(err, events.ErrRejected) || validation.IsRefusal(err)
 }
 
-func (m *Module) recordOperation(ctx context.Context, ts *ent.Scoped, item BusinessEvent) (BusinessRecord, error) {
+func (m *Module) recordOperation(ctx context.Context, ts *scoped.Scoped, item BusinessEvent) (BusinessRecord, error) {
 	event := item.Operation
 	var none BusinessRecord
 	if event.GetIgnore() != nil {
@@ -140,7 +140,7 @@ func (m *Module) recordOperation(ctx context.Context, ts *ent.Scoped, item Busin
 
 // businessContactReference uses an earlier Identify only when the action does not supply a
 // different identity of its own.
-func (m *Module) businessContactReference(ctx context.Context, ts *ent.Scoped, keys contacts.AliasKeys, in BusinessEvent) (int64, error) {
+func (m *Module) businessContactReference(ctx context.Context, ts *scoped.Scoped, keys contacts.AliasKeys, in BusinessEvent) (int64, error) {
 	if in.IdentifiedContact != 0 && businessfacts.UsesIdentify(lo.FromPtr(keys.SubjectID), in.IdentifiedSubject,
 		in.Operation.GetAnonymousId(), keys.Email, keys.Phone) {
 		return m.contacts.ReferenceID(ctx, ts, in.IdentifiedContact)
@@ -155,7 +155,7 @@ func namesBusinessPerson(keys contacts.AliasKeys) bool {
 // acceptBusinessClaim creates a Contact only after the action passes its replay and financial
 // checks. A refusal rolls back the receipt and the Contact together. It names what a Contact it
 // created was written without.
-func (m *Module) acceptBusinessClaim(ctx context.Context, ts *ent.Scoped, in Input, collected *events.CollectedEvent, keys contacts.AliasKeys, consent *confirmations.Evidence) (BusinessRecord, error) {
+func (m *Module) acceptBusinessClaim(ctx context.Context, ts *scoped.Scoped, in Input, collected *events.CollectedEvent, keys contacts.AliasKeys, consent *confirmations.Evidence) (BusinessRecord, error) {
 	record := BusinessRecord{Taken: true}
 	err := ts.Savepoint(ctx, func() error {
 		_, err := m.accept(ctx, ts, in, collected, func() error {
@@ -183,7 +183,7 @@ func (m *Module) acceptBusinessClaim(ctx context.Context, ts *ent.Scoped, in Inp
 }
 
 // IdentifyBusinessEventIn applies a claim and returns the actual Contact it resolved.
-func (m *Module) IdentifyBusinessEventIn(ctx context.Context, ts *ent.Scoped, in BusinessEvent) (BusinessPerson, error) {
+func (m *Module) IdentifyBusinessEventIn(ctx context.Context, ts *scoped.Scoped, in BusinessEvent) (BusinessPerson, error) {
 	var none BusinessPerson
 	event := in.Operation
 	traits, err := businessObject(event.GetIdentify().GetTraitsJson())
@@ -211,7 +211,7 @@ func (m *Module) IdentifyBusinessEventIn(ctx context.Context, ts *ent.Scoped, in
 	return m.claimBusinessContact(ctx, ts, keys, traits)
 }
 
-func (m *Module) claimBusinessContact(ctx context.Context, ts *ent.Scoped, keys contacts.AliasKeys, traits map[string]any) (BusinessPerson, error) {
+func (m *Module) claimBusinessContact(ctx context.Context, ts *scoped.Scoped, keys contacts.AliasKeys, traits map[string]any) (BusinessPerson, error) {
 	claim, err := m.contacts.WithReachableEmail(ctx, ts, claimOf(keys, traits))
 	if err != nil {
 		return BusinessPerson{}, err

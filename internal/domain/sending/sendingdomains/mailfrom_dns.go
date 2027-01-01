@@ -13,6 +13,7 @@ import (
 	"github.com/mjl-/mox/spf"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
@@ -42,7 +43,7 @@ func recordsOf(row *ent.SendingDomainEnvelope) []MailFromRecord {
 	}
 }
 
-func recommendedHost(ctx context.Context, s *ent.Scoped, domain string) (string, error) {
+func recommendedHost(ctx context.Context, s *scoped.Scoped, domain string) (string, error) {
 	hosts, err := s.TrackingDomain().Query().Select(trackingdomain.FieldHost).Strings(ctx)
 	if err != nil {
 		return "", err

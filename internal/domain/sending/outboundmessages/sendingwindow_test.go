@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -60,7 +61,7 @@ func (wt *windowTest) broadcast() int64 {
 	}[wt.ws]
 }
 
-func (wt *windowTest) scope() *ent.Scoped { return wt.env.DB.Scoped(wt.ws) }
+func (wt *windowTest) scope() *scoped.Scoped { return scoped.New(wt.env.DB, wt.ws) }
 
 // newYork is the zone of the texters' numbers.
 var newYork = lo.Must(time.LoadLocation("America/New_York"))

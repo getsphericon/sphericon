@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -22,7 +23,7 @@ import (
 func TestChangeMembershipRoleInvariants(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
 
 	roleOf := func(id int64) memberrole.Role {
@@ -72,7 +73,7 @@ func TestChangeMembershipRoleInvariants(t *testing.T) {
 
 func TestChangeMembershipRoleAuditsInTheSameTransaction(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
 
 	_, err := changeRole(t, env, s, memberships.Caller{Actor: actor, Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner}}, memberships.ChangeRoleInput{ID: fixtures.InitechCoOwnerMembershipID, Role: memberrole.Admin})
@@ -95,7 +96,7 @@ func TestDeactivateMembershipInvariants(t *testing.T) {
 	env := testhelper.Setup(t)
 	ms := testhelper.Module[*memberships.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
 	admin := memberships.Caller{Actor: actor, Membership: &ent.Membership{UserID: fixtures.InitechAdminAdaID, Role: memberrole.Admin}}
 	owner := memberships.Caller{Actor: actor, Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner}}
@@ -147,7 +148,7 @@ func TestReactivateAndDeleteForGoodTakeADeactivatedMember(t *testing.T) {
 	env := testhelper.Setup(t)
 	ms := testhelper.Module[*memberships.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
 	admin := memberships.Caller{Actor: actor, Membership: &ent.Membership{UserID: fixtures.InitechAdminAdaID, Role: memberrole.Admin}}
 	owner := memberships.Caller{Actor: actor, Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner}}
@@ -187,7 +188,7 @@ func TestReactivateAndDeleteForGoodTakeADeactivatedMember(t *testing.T) {
 func TestLeaveRemovesTheCallersOwnMembershipWhateverTheRole(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 
 	exists := func(id int64) bool {
 		ok, err := env.Unscoped.Membership.Query().Where(membership.ID(id)).Exist(ctx)
@@ -211,7 +212,7 @@ func TestLeaveRemovesTheCallersOwnMembershipWhateverTheRole(t *testing.T) {
 func TestLeaveRefusesTheOnlyOwner(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 
 	err := leave(t, env, s, fixtures.InitechCoOwnerOwenID)
 	require.NoError(t, err)
@@ -226,14 +227,14 @@ func TestLeaveRefusesTheOnlyOwner(t *testing.T) {
 func TestLeaveByAUserWithoutMembershipIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := leave(t, env, env.DB.Scoped(fixtures.InitechID), fixtures.OwnerJohnID)
+	err := leave(t, env, scoped.New(env.DB, fixtures.InitechID), fixtures.OwnerJohnID)
 	assert.True(t, ent.IsNotFound(err))
 }
 
 func TestLeaveAuditsTheUserAsActor(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := leave(t, env, env.DB.Scoped(fixtures.InitechID), fixtures.InitechMemberMaxID)
+	err := leave(t, env, scoped.New(env.DB, fixtures.InitechID), fixtures.InitechMemberMaxID)
 	require.NoError(t, err)
 
 	entries := env.AuditEntries(t, fixtures.InitechID, auditaction.MembershipDelete)
@@ -256,7 +257,7 @@ func atDeletionNow(env *testhelper.TestEnv) *memberships.Module {
 func TestAChangeByACallerWhoLostTheRightIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	ms := testhelper.Module[*memberships.Module](env)
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 	actor := events.Actor{Kind: events.ActorUser}
 	owner := memberships.Caller{Actor: actor, Membership: &ent.Membership{UserID: fixtures.InitechOwnerOlgaID, Role: memberrole.Owner}}
 	// Ada as she was admitted: an admin, before the Owner took the Role away.

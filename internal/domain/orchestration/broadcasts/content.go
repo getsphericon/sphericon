@@ -9,6 +9,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -29,7 +30,7 @@ import (
 type ContentInput interface {
 	Channel() channels.Channel
 	// create checks the content and sets it on the new Broadcast's Variant.
-	create(ctx context.Context, m *Module, s *ent.Scoped, to newDraft) error
+	create(ctx context.Context, m *Module, s *scoped.Scoped, to newDraft) error
 }
 
 // ContentPatch is an edit of a draft's content, in the shape of the draft's Channel: a patch of
@@ -37,13 +38,13 @@ type ContentInput interface {
 type ContentPatch interface {
 	Channel() channels.Channel
 	// update checks the edit of the draft and sets it on the edit of its rows.
-	update(ctx context.Context, m *Module, s *ent.Scoped, to draftEdit) error
+	update(ctx context.Context, m *Module, s *scoped.Scoped, to draftEdit) error
 }
 
 // newDraft is the rows of a new Broadcast that its content is set on.
 type newDraft struct {
-	broadcast *ent.BroadcastScopedCreate
-	variant   *ent.BroadcastVariantScopedCreate
+	broadcast *scoped.BroadcastScopedCreate
+	variant   *scoped.BroadcastVariantScopedCreate
 	// at is the request field of the Variant, such as `variants[1]`.
 	at string
 }
@@ -52,8 +53,8 @@ type newDraft struct {
 type draftEdit struct {
 	cur       *ent.Broadcast
 	variant   *ent.BroadcastVariant
-	broadcast *ent.BroadcastScopedUpdateOne
-	content   *ent.BroadcastVariantScopedUpdateOne
+	broadcast *scoped.BroadcastScopedUpdateOne
+	content   *scoped.BroadcastVariantScopedUpdateOne
 	// at is the request field of the Variant, as newDraft's.
 	at string
 }
@@ -80,7 +81,7 @@ func (EmailContentInput) Channel() channels.Channel { return channels.Email }
 // create renders the body from the content (emailrender.Build), which refuses a document or style
 // that does not fit the Email blocks with every reason, stores both and refuses a From that is not
 // on a verified Sending domain.
-func (c EmailContentInput) create(ctx context.Context, m *Module, s *ent.Scoped, to newDraft) error {
+func (c EmailContentInput) create(ctx context.Context, m *Module, s *scoped.Scoped, to newDraft) error {
 	style, err := m.kits.StyleOr(ctx, s, c.Style)
 	if err != nil {
 		return err
@@ -131,7 +132,7 @@ func (EmailContentPatch) Channel() channels.Channel { return channels.Email }
 // new value must be on a verified Sending domain, an unchanged one is not checked again. The From is
 // read trimmed, and a blank one goes back to the Integration's default (ADR 0206): the editor sends
 // it as typed.
-func (c EmailContentPatch) update(ctx context.Context, _ *Module, s *ent.Scoped, to draftEdit) error {
+func (c EmailContentPatch) update(ctx context.Context, _ *Module, s *scoped.Scoped, to draftEdit) error {
 	cur, u := to.variant, to.content
 	content := emailrender.ContentPatch{Subject: c.Subject, PreviewText: c.PreviewText, Style: c.Style, Doc: c.Doc}
 	if content.Changes() {
@@ -205,7 +206,7 @@ func (TelegramContentInput) Channel() channels.Channel { return channels.Telegra
 // create stores the content. A text whose Liquid does not render, an image that is no https URL,
 // too many buttons or a button without a label or an http(s) URL are refused; the text's length is
 // checked at Schedule, not here, so a draft can be written past the limit and cut down.
-func (c TelegramContentInput) create(_ context.Context, _ *Module, _ *ent.Scoped, to newDraft) error {
+func (c TelegramContentInput) create(_ context.Context, _ *Module, _ *scoped.Scoped, to newDraft) error {
 	q := to.variant
 	content := outboundmessages.TelegramContent{
 		Text: lo.FromPtr(c.Text), ImageURL: lo.FromPtr(c.ImageURL), Buttons: lo.FromPtr(c.Buttons), UnsubscribeButton: lo.FromPtr(c.UnsubscribeButton),
@@ -235,7 +236,7 @@ type TelegramContentPatch struct {
 // Channel is Telegram.
 func (TelegramContentPatch) Channel() channels.Channel { return channels.Telegram }
 
-func (c TelegramContentPatch) update(_ context.Context, _ *Module, _ *ent.Scoped, to draftEdit) error {
+func (c TelegramContentPatch) update(_ context.Context, _ *Module, _ *scoped.Scoped, to draftEdit) error {
 	u := to.content
 	// The parts the edit leaves out are empty here, and an empty part is none: only what it writes
 	// is checked.
@@ -269,7 +270,7 @@ func (SMSContentInput) Channel() channels.Channel { return channels.SMS }
 // create stores the content. A text whose Liquid does not render, or longer than the provider sends, is
 // refused; a blank one is refused at Schedule, not here, so a draft can be saved before it is
 // written.
-func (c SMSContentInput) create(ctx context.Context, m *Module, s *ent.Scoped, to newDraft) error {
+func (c SMSContentInput) create(ctx context.Context, m *Module, s *scoped.Scoped, to newDraft) error {
 	tracked := lo.FromPtrOr(c.LinkTracking, true)
 	if c.Text != nil {
 		if err := m.checkSMS(ctx, s, to.at, *c.Text, tracked); err != nil {
@@ -292,7 +293,7 @@ func (SMSContentPatch) Channel() channels.Channel { return channels.SMS }
 
 // update checks the text the draft will hold, the stored one when only link tracking changes:
 // turning tracking off counts its links as written, which can take it over the provider's length limit.
-func (c SMSContentPatch) update(ctx context.Context, m *Module, s *ent.Scoped, to draftEdit) error {
+func (c SMSContentPatch) update(ctx context.Context, m *Module, s *scoped.Scoped, to draftEdit) error {
 	cur, u := to.variant, to.content
 	text, textSet := c.Text.Get()
 	tracked, trackingSet := c.LinkTracking.Get()
@@ -314,7 +315,7 @@ func (c SMSContentPatch) update(ctx context.Context, m *Module, s *ent.Scoped, t
 
 // checkSMS refuses the text as an SMS step's save does (Content.Check): its links counted as the
 // Workspace's short links when tracked, as written when not.
-func (m *Module) checkSMS(ctx context.Context, s *ent.Scoped, at, text string, tracked bool) error {
+func (m *Module) checkSMS(ctx context.Context, s *scoped.Scoped, at, text string, tracked bool) error {
 	linkLength := 0
 	if tracked {
 		var err error
@@ -336,7 +337,7 @@ func (WhatsAppContentInput) Channel() channels.Channel { return channels.WhatsAp
 
 // create stores the content. A value whose Liquid does not render is refused; a blank one and the
 // template itself are checked at Schedule, so a draft can be saved before it is written.
-func (c WhatsAppContentInput) create(_ context.Context, _ *Module, _ *ent.Scoped, to newDraft) error {
+func (c WhatsAppContentInput) create(_ context.Context, _ *Module, _ *scoped.Scoped, to newDraft) error {
 	if c.Content == nil {
 		return nil
 	}
@@ -355,7 +356,7 @@ type WhatsAppContentPatch struct {
 // Channel is WhatsApp.
 func (WhatsAppContentPatch) Channel() channels.Channel { return channels.WhatsApp }
 
-func (c WhatsAppContentPatch) update(_ context.Context, _ *Module, _ *ent.Scoped, to draftEdit) error {
+func (c WhatsAppContentPatch) update(_ context.Context, _ *Module, _ *scoped.Scoped, to draftEdit) error {
 	if c.Content == nil {
 		return nil
 	}

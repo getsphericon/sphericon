@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -77,7 +78,7 @@ func TestPrunedAddressKeepsItsInvitationAndTheInviteeCanAcceptIt(t *testing.T) {
 	owner, err := acc.UserByEmail(t.Context(), fixtures.StaleUnverifiedUserEmail)
 	require.NoError(t, err)
 	assert.NotNil(t, owner.EmailVerifiedAt)
-	assert.True(t, env.DB.Scoped(fixtures.GlobexID).Membership().Query().Where(membership.UserID(owner.ID)).ExistX(t.Context()))
+	assert.True(t, scoped.New(env.DB, fixtures.GlobexID).Membership().Query().Where(membership.UserID(owner.ID)).ExistX(t.Context()))
 }
 
 func TestAddressCanSignUpOnlyAfterItsStaleUserIsPruned(t *testing.T) {

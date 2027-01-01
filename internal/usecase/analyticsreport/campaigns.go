@@ -10,7 +10,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/shopspring/decimal"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitsource"
@@ -115,8 +115,8 @@ type Campaigns struct {
 // found from the Events as the report is read, and kept nowhere, so a change of the Ad window, a visit stitched
 // to a Contact later, a Merge and an Erasure change the whole past alike. Spend is by the days of its ad account,
 // which are taken for the Report days of the same date.
-func (m *UseCase) Campaigns(ctx context.Context, s *ent.Scoped, p reportday.Period, page pagination.Params) (*Campaigns, error) {
-	return readOver(ctx, m, s, p, func(ctx context.Context, s *ent.Scoped, days reportday.Window) (*Campaigns, error) {
+func (m *UseCase) Campaigns(ctx context.Context, s *scoped.Scoped, p reportday.Period, page pagination.Params) (*Campaigns, error) {
+	return readOver(ctx, m, s, p, func(ctx context.Context, s *scoped.Scoped, days reportday.Window) (*Campaigns, error) {
 		ws, err := s.Workspace(ctx)
 		if err != nil {
 			return nil, err
@@ -182,7 +182,7 @@ func calendarDays(days reportday.Window) (first, last time.Time, err error) {
 
 // sourcesOf is the last Source that is not direct in the Ad window before each of the Orders, nil when there
 // is none. An Order of nobody known has none.
-func (m *UseCase) sourcesOf(ctx context.Context, s *ent.Scoped, placed []orders.Placed, window int) ([]*visitsource.Source, error) {
+func (m *UseCase) sourcesOf(ctx context.Context, s *scoped.Scoped, placed []orders.Placed, window int) ([]*visitsource.Source, error) {
 	return m.sources.LastIn(ctx, s, lo.Map(placed, func(o orders.Placed, _ int) contactsources.Span {
 		return contactsources.Span{ContactID: o.ContactID, From: o.At.AddDate(0, 0, -window), Before: o.At}
 	}))

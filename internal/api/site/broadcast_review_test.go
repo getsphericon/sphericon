@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -35,8 +36,8 @@ var (
 )
 
 // actingAs is Acme's scope as the actor's request has it.
-func actingAs(env *testhelper.TestEnv, actor events.Actor) *ent.Scoped {
-	return env.DB.Scoped(fixtures.AcmeID).As(actor, env.Bus)
+func actingAs(env *testhelper.TestEnv, actor events.Actor) *scoped.Scoped {
+	return scoped.New(env.DB, fixtures.AcmeID).As(actor, env.Bus)
 }
 
 // renameAs renames the Acme draft Broadcast through its module, as the actor.
@@ -89,7 +90,7 @@ func shownAuthors(r *siteapi.SiteBroadcastReview) []shown {
 // token ids: no answer of a write shows it.
 func unapprovedAuthors(t *testing.T, env *testhelper.TestEnv, id int64) []ent.Author {
 	t.Helper()
-	records, err := env.DB.Scoped(fixtures.AcmeID).BroadcastAuthor().Unapproved(t.Context(), id)
+	records, err := scoped.New(env.DB, fixtures.AcmeID).BroadcastAuthor().Unapproved(t.Context(), id)
 	require.NoError(t, err)
 	return lo.Map(records, func(r ent.AuthorRecord, _ int) ent.Author {
 		r.TokenID = nil

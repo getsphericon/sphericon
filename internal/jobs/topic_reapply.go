@@ -7,7 +7,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -26,12 +26,12 @@ func (SweepTopicSubscriptionsArgs) Kind() string { return "connection_topic_subs
 type SweepTopicSubscriptionsWorker struct {
 	river.WorkerDefaults[SweepTopicSubscriptionsArgs]
 
-	unscoped    *ent.Unscoped
+	unscoped    *scoped.Unscoped
 	connections *connections.Module
 	now         func() time.Time
 }
 
-func NewSweepTopicSubscriptionsWorker(unscoped *ent.Unscoped, accounts *connections.Module, now func() time.Time) *SweepTopicSubscriptionsWorker {
+func NewSweepTopicSubscriptionsWorker(unscoped *scoped.Unscoped, accounts *connections.Module, now func() time.Time) *SweepTopicSubscriptionsWorker {
 	return &SweepTopicSubscriptionsWorker{unscoped: unscoped, connections: accounts, now: now}
 }
 
@@ -70,11 +70,11 @@ func (ReapplyTopicSubscriptionArgs) InsertOpts() river.InsertOpts {
 type ReapplyTopicSubscriptionWorker struct {
 	river.WorkerDefaults[ReapplyTopicSubscriptionArgs]
 
-	unscoped    *ent.Unscoped
+	unscoped    *scoped.Unscoped
 	connections *connections.Module
 }
 
-func NewReapplyTopicSubscriptionWorker(unscoped *ent.Unscoped, accounts *connections.Module) *ReapplyTopicSubscriptionWorker {
+func NewReapplyTopicSubscriptionWorker(unscoped *scoped.Unscoped, accounts *connections.Module) *ReapplyTopicSubscriptionWorker {
 	return &ReapplyTopicSubscriptionWorker{unscoped: unscoped, connections: accounts}
 }
 

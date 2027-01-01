@@ -16,6 +16,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
@@ -62,7 +63,7 @@ func setupCRMOf(t *testing.T, source *testhelper.DealCRM, connection int64, opti
 func (c *crm) count(t *testing.T, on bool) {
 	t.Helper()
 	// test writes: a sequence under test, when the setting is turned on and off among the deals.
-	_, err := testhelper.Module[*integrations.Module](c.env).UpdateConnection(t.Context(), c.env.DB.Scoped(fixtures.DealerID), c.connection, connections.UpdateInput{Name: "CRM", CountWonDeals: &on})
+	_, err := testhelper.Module[*integrations.Module](c.env).UpdateConnection(t.Context(), scoped.New(c.env.DB, fixtures.DealerID), c.connection, connections.UpdateInput{Name: "CRM", CountWonDeals: &on})
 	require.NoError(t, err)
 }
 
@@ -105,7 +106,7 @@ func (c *crm) callsAtOnce(t *testing.T, connection int64, events ...*v1.EventSou
 func (c *crm) reads(t *testing.T, events ...*v1.EventSourceResult) {
 	t.Helper()
 	c.source.Hold(events...)
-	accounts, s, deals := testhelper.Module[*connections.Module](c.env), c.env.DB.Scoped(fixtures.DealerID), streamOf(c.connection, testhelper.DealCRMDeals)
+	accounts, s, deals := testhelper.Module[*connections.Module](c.env), scoped.New(c.env.DB, fixtures.DealerID), streamOf(c.connection, testhelper.DealCRMDeals)
 	// test writes: a sequence under test, the read of the CRM's deals.
 	_, err := accounts.SaveStreamImport(t.Context(), s, deals, importstream.Settings{SyncMode: "all", Parameters: map[string]string{}})
 	require.NoError(t, err)
@@ -680,7 +681,7 @@ func TestAnOrderOfADealCancelledAnotherWayIsCancelledOnce(t *testing.T) {
 func (c *crm) shops(t *testing.T, action string, properties map[string]any) {
 	t.Helper()
 	// test writes: a sequence under test, an Order another origin reports among the deals.
-	err := testhelper.Module[*eventrecording.Module](c.env).Record(t.Context(), c.env.DB.Scoped(fixtures.DealerID), []eventrecording.Input{{
+	err := testhelper.Module[*eventrecording.Module](c.env).Record(t.Context(), scoped.New(c.env.DB, fixtures.DealerID), []eventrecording.Input{{
 		Email: new(dealPerson), Action: action, Properties: properties,
 	}})
 	require.NoError(t, err)

@@ -6,14 +6,14 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // MatchEach reports which of tests the stored Event that row selects passes, in their order, in one
 // statement whatever their number: every definition an Event may start is judged on one read of it.
 // row selects one Event at most; none passes when it selects none.
-func MatchEach(ctx context.Context, s *ent.Scoped, row predicate.Event, tests []predicate.Event) ([]bool, error) {
+func MatchEach(ctx context.Context, s *scoped.Scoped, row predicate.Event, tests []predicate.Event) ([]bool, error) {
 	passed := make([]bool, len(tests))
 	if len(tests) == 0 {
 		return passed, nil

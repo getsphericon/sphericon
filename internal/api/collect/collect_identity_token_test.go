@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
@@ -106,7 +107,7 @@ func TestAProvenIdentifyDropsATraitOfAnUndefinedCustomFieldAndDeclaresNone(t *te
 	err := env.CollectAcme(t).CollectIdentifyCreate(t.Context(), form)
 
 	require.NoError(t, err)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	bob, err := acme.Contact().Get(t.Context(), fixtures.ContactBobID)
 	require.NoError(t, err)
 	assert.Equal(t, new("Robert"), bob.FirstName, "a core attribute is written")
@@ -250,7 +251,7 @@ func TestGeneratingAnIdentitySecretStoresTheSecretItAnswers(t *testing.T) {
 			answered := settings.Secret.Or("")
 			assert.NotEmpty(t, answered)
 			assert.NotEqual(t, tc.replaced, answered)
-			row, err := env.DB.Scoped(tc.workspaceID).IdentitySecret().Query().Only(t.Context())
+			row, err := scoped.New(env.DB, tc.workspaceID).IdentitySecret().Query().Only(t.Context())
 			require.NoError(t, err)
 			stored, err := env.Cipher.Decrypt(row.SecretEncrypted)
 			require.NoError(t, err)

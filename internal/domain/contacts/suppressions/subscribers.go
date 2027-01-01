@@ -3,7 +3,7 @@ package suppressions
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
@@ -19,7 +19,7 @@ func Subscribers(bus *events.Bus) []events.Subscriber {
 			_, ok := ev.(*sendingevents.SmsDestinationUnreachable)
 			return ok
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, env events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *scoped.Scoped, env events.Envelope, ev events.DomainEvent) error {
 			e, ok := ev.(*sendingevents.SmsDestinationUnreachable)
 			if !ok {
 				return nil
@@ -39,7 +39,7 @@ func emailSubscriber(bus *events.Bus) events.Subscriber {
 			e, ok := ev.(*sendingevents.MessageDelivery)
 			return ok && (e.Action == systemevent.EmailBounced || e.Action == systemevent.EmailComplained)
 		},
-		Handle: func(ctx context.Context, s *ent.Scoped, env events.Envelope, ev events.DomainEvent) error {
+		Handle: func(ctx context.Context, s *scoped.Scoped, env events.Envelope, ev events.DomainEvent) error {
 			e, ok := ev.(*sendingevents.MessageDelivery)
 			if !ok {
 				return nil

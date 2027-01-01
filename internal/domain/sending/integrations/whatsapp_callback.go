@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integrationkeyrotation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerhook"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/hookownership"
@@ -33,13 +34,13 @@ type whatsAppSender struct {
 
 // prepareWhatsAppSender claims the number of a WhatsApp sender before the save and answers what to
 // store: `manual`, with the verify token, until setWhatsAppCallbacks registers the number.
-func (m *Module) prepareWhatsAppSender(ctx context.Context, s *ent.Scoped, sender whatsAppSender) ([]byte, error) {
+func (m *Module) prepareWhatsAppSender(ctx context.Context, s *scoped.Scoped, sender whatsAppSender) ([]byte, error) {
 	var stored messaging.GenericSenderConfig
 	if err := json.Unmarshal(sender.plaintext, &stored); err != nil {
 		return nil, err
 	}
 	// The save claims the number again, under its own transaction.
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return m.claimNumber(ctx, ts, sender.id, stored)
 	})
 	if err != nil {
@@ -55,7 +56,7 @@ func (m *Module) prepareWhatsAppSender(ctx context.Context, s *ent.Scoped, sende
 
 // setWhatsAppCallbacks points the Provider at the saved sender row, a WhatsApp one, and answers the
 // sender as it is then. A failure is logged and leaves the address it concerns `manual`.
-func (m *Module) setWhatsAppCallbacks(ctx context.Context, s *ent.Scoped, row *ent.Integration) *ent.Integration {
+func (m *Module) setWhatsAppCallbacks(ctx context.Context, s *scoped.Scoped, row *ent.Integration) *ent.Integration {
 	switch row.Channel {
 	case channels.WhatsApp:
 	case channels.Email, channels.SMS, channels.Telegram:
@@ -77,7 +78,7 @@ func (m *Module) setWhatsAppCallbacks(ctx context.Context, s *ent.Scoped, row *e
 	return saved
 }
 
-func (m *Module) registerWhatsAppCallbacks(ctx context.Context, s *ent.Scoped, row *ent.Integration) error {
+func (m *Module) registerWhatsAppCallbacks(ctx context.Context, s *scoped.Scoped, row *ent.Integration) error {
 	account, err := m.connections.Authorize(ctx, s, *row.ConnectionID)
 	if err != nil || !account.Setup.HookSetup {
 		return err
@@ -100,7 +101,7 @@ func (m *Module) registerWhatsAppCallbacks(ctx context.Context, s *ent.Scoped, r
 	if holds, err := m.hooks.Set(ctx, hook); holds != hookownership.HookOwned {
 		return err
 	}
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 		current, err := m.editable(ctx, wl.Scope(), row.ID)
 		if err != nil {
 			return err
@@ -122,7 +123,7 @@ func (m *Module) numberHook(account connections.OpenedAccount, stored messaging.
 
 // appCallback reads the app's callback address: free, the Connection's own, another system's, or
 // unknown when the Provider would not say.
-func (m *Module) appCallback(ctx context.Context, s *ent.Scoped, account connections.OpenedAccount) (hookownership.HookOwnership, error) {
+func (m *Module) appCallback(ctx context.Context, s *scoped.Scoped, account connections.OpenedAccount) (hookownership.HookOwnership, error) {
 	own, err := m.connections.DirectAddress(ctx, s, account.ID, m.ingestURL)
 	if err != nil {
 		return "", err
@@ -132,7 +133,7 @@ func (m *Module) appCallback(ctx context.Context, s *ent.Scoped, account connect
 
 // senderOwnership is who holds the callbacks of the sender row, whose address hook is. A WhatsApp
 // number with no address of its own is held by another system's app address.
-func (m *Module) senderOwnership(ctx context.Context, s *ent.Scoped, row *ent.Integration, hook providerhook.Hook) (hookownership.HookOwnership, error) {
+func (m *Module) senderOwnership(ctx context.Context, s *scoped.Scoped, row *ent.Integration, hook providerhook.Hook) (hookownership.HookOwnership, error) {
 	status := m.hooks.Read(ctx, hook)
 	switch row.Channel {
 	case channels.WhatsApp:
@@ -161,7 +162,7 @@ func (m *Module) senderOwnership(ctx context.Context, s *ent.Scoped, row *ent.In
 // saved key answers. A refusal takes the rotation back, so the old key stays, and points the number
 // at it again, since an answer that never came may hide a move that happened. A number the app did
 // not register is not touched.
-func (m *Module) moveNumberCallback(ctx context.Context, s *ent.Scoped, row *ent.Integration, rotationID int64, previousKey string) error {
+func (m *Module) moveNumberCallback(ctx context.Context, s *scoped.Scoped, row *ent.Integration, rotationID int64, previousKey string) error {
 	if row.ConnectionID == nil {
 		return nil
 	}
@@ -191,8 +192,8 @@ func (m *Module) moveNumberCallback(ctx context.Context, s *ent.Scoped, row *ent
 
 // revertRotation gives the sender row its previous key back and drops the record of the rotation,
 // unless another write changed the key meanwhile.
-func (m *Module) revertRotation(ctx context.Context, s *ent.Scoped, row *ent.Integration, rotationID int64, previousKey string) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+func (m *Module) revertRotation(ctx context.Context, s *scoped.Scoped, row *ent.Integration, rotationID int64, previousKey string) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 		ts := wl.Scope()
 		current, err := m.editable(ctx, ts, row.ID)
 		if err != nil || current.IngestKey != row.IngestKey {

@@ -6,10 +6,10 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
@@ -36,7 +36,7 @@ type ControlGroupResult struct {
 
 // ControlGroupReport reads the Control group report of the Workspace behind s, in the periods'
 // order of orders.Revenues.ControlGroupReport.
-func (m *Module) ControlGroupReport(ctx context.Context, s *ent.Scoped) ([]ControlGroupPeriod, error) {
+func (m *Module) ControlGroupReport(ctx context.Context, s *scoped.Scoped) ([]ControlGroupPeriod, error) {
 	periods, err := m.revenues.ControlGroupReport(ctx, s)
 	if err != nil {
 		return nil, err
@@ -60,7 +60,7 @@ func (m *Module) ControlGroupReport(ctx context.Context, s *ent.Scoped) ([]Contr
 // counts once, with at least one Event of the Result from the period's start to its end by the
 // Event's own time, on the side the period draws it, as long as the period counts it: created before
 // its end.
-func controlGroupResults(ctx context.Context, s *ent.Scoped, p orders.ControlGroupPeriod, listed []ResultEvents) ([]ControlGroupResult, error) {
+func controlGroupResults(ctx context.Context, s *scoped.Scoped, p orders.ControlGroupPeriod, listed []ResultEvents) ([]ControlGroupResult, error) {
 	if len(listed) == 0 {
 		return []ControlGroupResult{}, nil
 	}

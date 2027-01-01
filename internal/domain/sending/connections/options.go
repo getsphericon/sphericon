@@ -7,7 +7,7 @@ import (
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -62,7 +62,7 @@ func (m *Module) validateSelections(ctx context.Context, account OpenedAccount, 
 	return nil
 }
 
-func (m *Module) SenderOptions(ctx context.Context, scope *ent.Scoped, id int64, in SenderOptionsInput) (providercatalog.OptionsPage, error) {
+func (m *Module) SenderOptions(ctx context.Context, scope *scoped.Scoped, id int64, in SenderOptionsInput) (providercatalog.OptionsPage, error) {
 	account, err := m.Authorize(ctx, scope, id)
 	if err != nil {
 		return providercatalog.OptionsPage{}, err

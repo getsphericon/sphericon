@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -55,7 +56,7 @@ type Sort string
 // direction is ascending.
 const SortPriority Sort = "priority"
 
-func (m *Module) List(ctx context.Context, s *ent.Scoped, in ListInput) (pagination.Page[ListItem], error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, in ListInput) (pagination.Page[ListItem], error) {
 	q := s.OnsiteForm().Query()
 	if in.Archived {
 		q = s.OnsiteForm().QueryArchived()
@@ -95,7 +96,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, in ListInput) (paginat
 }
 
 // listTotals are the figures the list shows, over the report window, keyed by form id.
-func (m *Module) listTotals(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]Figures, error) {
+func (m *Module) listTotals(ctx context.Context, s *scoped.Scoped, ids []int64) (map[int64]Figures, error) {
 	if len(ids) == 0 {
 		return map[int64]Figures{}, nil
 	}
@@ -124,7 +125,7 @@ func (m *Module) listTotals(ctx context.Context, s *ent.Scoped, ids []int64) (ma
 	return totals, nil
 }
 
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.OnsiteForm, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.OnsiteForm, error) {
 	form, err := s.OnsiteForm().QueryWithArchived().Where(onsiteform.ID(id)).WithLiveAndDraftVersions().Only(ctx)
 	return form, db.NotFoundAs(err, ErrNotFound)
 }

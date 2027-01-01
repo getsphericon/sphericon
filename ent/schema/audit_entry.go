@@ -40,7 +40,7 @@ func (AuditEntry) Fields() []ent.Field {
 		field.Time("occurred_at").
 			Annotations(Attribute(reasonHistory)).
 			Immutable(),
-		// Who acted; the generated scoped client names these kinds (ent.ActorUser and the rest).
+		// Who acted; the generated scoped client names these kinds (scoped.ActorUser and the rest).
 		// The `ingest` actor of a scope built from a secret is never recorded, so it is no value.
 		field.Enum("actor_kind").
 			GoType(auditactor.Kind("")).

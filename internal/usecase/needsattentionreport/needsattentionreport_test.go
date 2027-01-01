@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/needsattentionreport"
@@ -19,7 +20,7 @@ import (
 // itemsOf is what needs attention in the Workspace, as the Instance's report reads it.
 func itemsOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []needsattentionreport.Item {
 	t.Helper()
-	items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(t.Context(), env.DB.Scoped(workspaceID))
+	items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(t.Context(), scoped.New(env.DB, workspaceID))
 	require.NoError(t, err)
 	return items
 }
@@ -55,7 +56,7 @@ func TestAFailedReaderFailsTheRead(t *testing.T) {
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
 
-	items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(ctx, env.DB.Scoped(fixtures.AcmeID))
+	items, err := testhelper.Module[*needsattentionreport.UseCase](env).Items(ctx, scoped.New(env.DB, fixtures.AcmeID))
 
 	require.ErrorIs(t, err, context.Canceled)
 	assert.Nil(t, items)

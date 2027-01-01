@@ -10,7 +10,7 @@ import (
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/accountcheck"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
@@ -20,7 +20,7 @@ import (
 // (ADR 0417). It is worked out and not stored: the same for as long as the Connection stands, so that a
 // check asks about the feed before one is turned on, and different for each Workspace of every Instance,
 // as a collect key is.
-func (m *Module) WarehouseFeedName(ctx context.Context, s *ent.Scoped, connectionID int64) (string, error) {
+func (m *Module) WarehouseFeedName(ctx context.Context, s *scoped.Scoped, connectionID int64) (string, error) {
 	workspace, err := s.Workspace(ctx)
 	if err != nil {
 		return "", err
@@ -34,7 +34,7 @@ func (m *Module) WarehouseFeedName(ctx context.Context, s *ent.Scoped, connectio
 type FeedWanted bool
 
 // checkedFeed is the feed a check of the Connection asks about, empty to leave it out (accountcheck.AsksOfFeed).
-func (m *Module) checkedFeed(ctx context.Context, s *ent.Scoped, connectionID int64, use accountcheck.FeedUse) (string, error) {
+func (m *Module) checkedFeed(ctx context.Context, s *scoped.Scoped, connectionID int64, use accountcheck.FeedUse) (string, error) {
 	if !accountcheck.AsksOfFeed(use) {
 		return "", nil
 	}

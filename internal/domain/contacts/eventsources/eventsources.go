@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/eventsourceinput"
 	"github.com/getsphericon/sphericon/ent/eventsourcekey"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -98,13 +99,13 @@ type Issued struct {
 }
 
 type Module struct {
-	unscoped      *ent.Unscoped
+	unscoped      *scoped.Unscoped
 	bus           *events.Bus
 	now           func() time.Time
 	checkPlatform func(context.Context, Platform) error
 }
 
-func New(unscoped *ent.Unscoped, bus *events.Bus, now func() time.Time, checkPlatform func(context.Context, Platform) error) *Module {
+func New(unscoped *scoped.Unscoped, bus *events.Bus, now func() time.Time, checkPlatform func(context.Context, Platform) error) *Module {
 	return &Module{unscoped: unscoped, bus: bus, now: now, checkPlatform: checkPlatform}
 }
 
@@ -139,7 +140,7 @@ func inputView(input *ent.EventSourceInput) InputView {
 	return out
 }
 
-func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]InputView, error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped) ([]InputView, error) {
 	now := m.now()
 	rows, err := s.EventSourceInput().QueryWithArchived().
 		WithEventSource().WithKeys(func(q *ent.EventSourceKeyQuery) { newestKey(q, now) }).
@@ -154,7 +155,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]InputView, error) {
 	return out, nil
 }
 
-func findInput(ctx context.Context, s *ent.Scoped, inputID int64, now time.Time) (*ent.EventSourceInput, error) {
+func findInput(ctx context.Context, s *scoped.Scoped, inputID int64, now time.Time) (*ent.EventSourceInput, error) {
 	input, err := s.EventSourceInput().QueryWithArchived().Where(
 		eventsourceinput.ID(inputID),
 	).WithEventSource().WithKeys(func(q *ent.EventSourceKeyQuery) { newestKey(q, now) }).Only(ctx)
@@ -165,9 +166,9 @@ func findInput(ctx context.Context, s *ent.Scoped, inputID int64, now time.Time)
 }
 
 // ReissueKey restores an input's access when no valid Key remains.
-func (m *Module) ReissueKey(ctx context.Context, s *ent.Scoped, inputID int64) (Issued, error) {
+func (m *Module) ReissueKey(ctx context.Context, s *scoped.Scoped, inputID int64) (Issued, error) {
 	var out Issued
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			now := m.now()
@@ -185,7 +186,7 @@ func (m *Module) ReissueKey(ctx context.Context, s *ent.Scoped, inputID int64) (
 	return out, err
 }
 
-func issueIn(ctx context.Context, s *ent.Scoped, input *ent.EventSourceInput, now time.Time) (Issued, error) {
+func issueIn(ctx context.Context, s *scoped.Scoped, input *ent.EventSourceInput, now time.Time) (Issued, error) {
 	issued := credentials.EventSourceKey.Generate()
 	row, err := s.EventSourceKey().Create().SetEventSourceInputID(input.ID).
 		SetPrefix(issued.Prefix).SetHash(credentials.HashSecret(issued.Secret)).SetIssuedAt(now).Save(ctx)
@@ -195,14 +196,14 @@ func issueIn(ctx context.Context, s *ent.Scoped, input *ent.EventSourceInput, no
 	return Issued{Source: view(input.Edges.EventSource, input, row), Key: issued.Value}, nil
 }
 
-func revokeIn(ctx context.Context, s *ent.Scoped, inputID int64) error {
+func revokeIn(ctx context.Context, s *scoped.Scoped, inputID int64) error {
 	_, err := s.EventSourceKey().Delete().Where(eventsourcekey.EventSourceInputID(inputID)).Exec(ctx)
 	return err
 }
 
 // RevokeKey removes all access while preserving the input and Visitor namespace.
-func (m *Module) RevokeKey(ctx context.Context, s *ent.Scoped, inputID int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) RevokeKey(ctx context.Context, s *scoped.Scoped, inputID int64) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		input, err := findInput(ctx, ts, inputID, m.now())
 		if err != nil {
@@ -226,13 +227,13 @@ type UpdateInput struct {
 
 // Update replaces the input's name and trust declaration in one transaction. Elevation revokes all
 // credentials and issues a fresh one. Lowering trust preserves them.
-func (m *Module) Update(ctx context.Context, s *ent.Scoped, change UpdateInput) (Issued, error) {
+func (m *Module) Update(ctx context.Context, s *scoped.Scoped, change UpdateInput) (Issued, error) {
 	name, err := validation.Name(change.Name)
 	if err != nil {
 		return Issued{}, err
 	}
 	var out Issued
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			now := m.now()
@@ -272,7 +273,7 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, change UpdateInput) 
 // RecordDelivery writes the input's last delivery only when the stored moment is older than
 // activityGranularity, as RecordKeyUse does for a Key (ADR 0326): a busy feed does not rewrite the row per item.
 // A write that succeeds sets input.LastDeliveredAt too, for the next item of the same request.
-func (m *Module) RecordDelivery(ctx context.Context, s *ent.Scoped, input *ent.EventSourceInput) error {
+func (m *Module) RecordDelivery(ctx context.Context, s *scoped.Scoped, input *ent.EventSourceInput) error {
 	now := m.now()
 	if input.LastDeliveredAt != nil && input.LastDeliveredAt.After(now.Add(-activityGranularity)) {
 		return nil
@@ -287,7 +288,7 @@ func (m *Module) RecordDelivery(ctx context.Context, s *ent.Scoped, input *ent.E
 	return err
 }
 
-func (m *Module) RecordKeyUse(ctx context.Context, s *ent.Scoped, key *ent.EventSourceKey) error {
+func (m *Module) RecordKeyUse(ctx context.Context, s *scoped.Scoped, key *ent.EventSourceKey) error {
 	now := m.now()
 	if key.LastUsedAt != nil && key.LastUsedAt.After(now.Add(-activityGranularity)) {
 		return nil
@@ -299,7 +300,7 @@ func (m *Module) RecordKeyUse(ctx context.Context, s *ent.Scoped, key *ent.Event
 }
 
 // Stalled reports every enabled input whose established delivery has stopped, narrowed by extra.
-func (m *Module) Stalled(ctx context.Context, s *ent.Scoped, extra ...predicate.EventSourceInput) ([]InputView, error) {
+func (m *Module) Stalled(ctx context.Context, s *scoped.Scoped, extra ...predicate.EventSourceInput) ([]InputView, error) {
 	now := m.now()
 	rows, err := s.EventSourceInput().Query().
 		Where(eventsourceinput.Enabled(true),
@@ -316,7 +317,7 @@ func (m *Module) Stalled(ctx context.Context, s *ent.Scoped, extra ...predicate.
 	return out, nil
 }
 
-func (m *Module) Quiet(ctx context.Context, s *ent.Scoped) ([]InputView, error) {
+func (m *Module) Quiet(ctx context.Context, s *scoped.Scoped) ([]InputView, error) {
 	return m.Stalled(ctx, s, eventsourceinput.LastDeliveredAtGTE(m.now().Add(-quietMemory)))
 }
 
@@ -381,7 +382,7 @@ func IsAdmissionRefusal(err error) bool {
 
 // AdmitIn rechecks admission and current trust in the transaction that applies a live item.
 // Lock the input before the Key, the order used by archive and trust elevation.
-func (m *Module) AdmitIn(ctx context.Context, s *ent.Scoped, inputID, keyID int64) (*ent.EventSourceInput, error) {
+func (m *Module) AdmitIn(ctx context.Context, s *scoped.Scoped, inputID, keyID int64) (*ent.EventSourceInput, error) {
 	input, err := s.EventSourceInput().Query().Where(eventsourceinput.ID(inputID),
 		eventsourceinput.HasEventSourceWith(eventsource.HasWorkspaceWith(workspaces.Live()))).
 		ForShare().Only(ctx)

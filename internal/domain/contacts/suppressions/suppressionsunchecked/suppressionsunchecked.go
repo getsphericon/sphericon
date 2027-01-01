@@ -10,8 +10,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -30,7 +30,7 @@ func New() *Module { return &Module{} }
 // (ADR 0021): the rows of the Contact's phone, number ("" when it has none), count as its own,
 // and an active one keeps refusing by phone.Hash of the number. A hashed one already standing (a
 // person erased before with the number) makes it redundant.
-func (m *Module) EraseContact(ctx context.Context, s *ent.Scoped, contactID int64, number string) error {
+func (m *Module) EraseContact(ctx context.Context, s *scoped.Scoped, contactID int64, number string) error {
 	mine := entsuppression.ContactID(contactID)
 	if number != "" {
 		mine = entsuppression.Or(mine, entsuppression.And(
@@ -45,7 +45,7 @@ func (m *Module) EraseContact(ctx context.Context, s *ent.Scoped, contactID int6
 // hashNumbers rekeys the active sms and whatsapp Suppressions mine matches by the hash of their number, in two
 // statements: one whose hash stands already, active (a person erased before with the number), goes,
 // since that one refuses the number; the rest take the hash.
-func hashNumbers(ctx context.Context, s *ent.Scoped, mine predicate.Suppression) error {
+func hashNumbers(ctx context.Context, s *scoped.Scoped, mine predicate.Suppression) error {
 	active := []predicate.Suppression{mine, entsuppression.ChannelIn(channels.PhoneKeyed()...), entsuppression.LiftedAtIsNil()}
 	twin := func(sel *sql.Selector) {
 		t := sql.Table(entsuppression.Table).As("twin")
@@ -59,7 +59,7 @@ func hashNumbers(ctx context.Context, s *ent.Scoped, mine predicate.Suppression)
 	if _, err := s.Suppression().Delete().Where(append(active, twin)...).Exec(ctx); err != nil {
 		return err
 	}
-	return s.Suppression().Update().Where(active...).Modify(func(a *ent.ScopedAssign) {
+	return s.Suppression().Update().Where(active...).Modify(func(a *scoped.ScopedAssign) {
 		a.Set(entsuppression.FieldDestination, phone.HashSQL(func(b *sql.Builder) { b.Ident(entsuppression.FieldDestination) }))
 	}).Exec(ctx)
 }

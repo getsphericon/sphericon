@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -26,7 +27,7 @@ func TestAnInertUnsubscribeLinkRecordsNothingAndALiveOneRecords(t *testing.T) {
 	env := testhelper.Setup(t)
 	u := testhelper.Module[*unsubscriberecording.Link](env)
 	page := testhelper.Module[*unsubscriberecording.PreferencePage](env)
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 	optOuts := func() int {
 		return s.Unsubscribe().Query().Where(unsubscribes.FromSource(target.Source)).CountX(t.Context())
 	}
@@ -41,7 +42,7 @@ func TestAnInertUnsubscribeLinkRecordsNothingAndALiveOneRecords(t *testing.T) {
 	result, err := page.ApplyPreference(t.Context(), s, inert, unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceOptOut, Source: target.Source})
 	require.NoError(t, err)
 	assert.True(t, result.Test)
-	require.NoError(t, u.UnsubscribeOneClick(t.Context(), unsubscriberecording.HostedLink{Token: inertToken}, env.DB.Scoped))
+	require.NoError(t, u.UnsubscribeOneClick(t.Context(), unsubscriberecording.HostedLink{Token: inertToken}, env.Unscoped.Scoped))
 	assert.Equal(t, before, optOuts(), "an inert link opts no one out")
 
 	live, err := env.Tracker.ReadUnsub(env.UnsubscribeToken(t, target))

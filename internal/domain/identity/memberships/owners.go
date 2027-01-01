@@ -5,13 +5,14 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // The Owners of a Workspace (GLOSSARY "Role") are defined here and nowhere else: every
 // lookup, lock and notice that needs them goes through these functions.
 
 // Owners loads the owner Memberships of the Workspace s with their Users, oldest first.
-func (ms *Module) Owners(ctx context.Context, s *ent.Scoped) ([]*ent.Membership, error) {
+func (ms *Module) Owners(ctx context.Context, s *scoped.Scoped) ([]*ent.Membership, error) {
 	return s.Membership().Query().
 		Where(OwnerRole()).
 		WithUser().
@@ -37,7 +38,7 @@ func (ms *Module) ownersOf(workspaceIDs ...int64) *ent.MembershipQuery {
 // lockOwners locks the owner Memberships of the Workspace s for the transaction and returns
 // their ids. Locking first serializes concurrent Owner changes: the second waits, then reads
 // the committed outcome of the first.
-func lockOwners(ctx context.Context, s *ent.Scoped) ([]int64, error) {
+func lockOwners(ctx context.Context, s *scoped.Scoped) ([]int64, error) {
 	return s.Membership().Query().Where(OwnerRole()).ForUpdate().IDs(ctx)
 }
 
@@ -58,7 +59,7 @@ type SoleOwnership struct {
 // deadlock and abort with a database error, never read stale. Locking in ascending Workspace id
 // order makes two co-Owners leaving at once serialize on the Workspace: the later one reads the
 // earlier one's outcome.
-func (ms *Module) SoleOwnershipIn(ctx context.Context, unscoped *ent.Unscoped, userID int64) (SoleOwnership, error) {
+func (ms *Module) SoleOwnershipIn(ctx context.Context, unscoped *scoped.Unscoped, userID int64) (SoleOwnership, error) {
 	owners := map[int64][]int64{}
 	lock := func(held []*ent.Membership) error {
 		for _, m := range held {

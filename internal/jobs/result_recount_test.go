@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
@@ -31,7 +32,7 @@ func recount(t *testing.T, env *testhelper.TestEnv) {
 // recountOneClick works one batch of one Event of the Workspace's only run, which then yields.
 func recountOneClick(t *testing.T, env *testhelper.TestEnv, workspaceID int64) {
 	t.Helper()
-	s := env.DB.Scoped(workspaceID)
+	s := scoped.New(env.DB, workspaceID)
 	run := s.ResultRecount().Query().OnlyIDX(t.Context())
 	// test writes: the batch of the run is the operation under test
 	out := testhelper.Module[*workspaceresults.Module](env).Recount(t.Context(), s,
@@ -78,7 +79,7 @@ func requireEmporiumCredits(t *testing.T, env *testhelper.TestEnv, times int) {
 	t.Helper()
 	for contactID, messages := range emporiumHistories {
 		// A report counts by Broadcast and Step, not by Contact and message, so the rows are read.
-		credited, err := env.DB.Scoped(fixtures.EmporiumID).ResultCredit().Query().Where(resultcredit.ContactID(contactID)).All(t.Context())
+		credited, err := scoped.New(env.DB, fixtures.EmporiumID).ResultCredit().Query().Where(resultcredit.ContactID(contactID)).All(t.Context())
 		require.NoError(t, err)
 		ids := make([]int64, len(credited))
 		for i, c := range credited {
@@ -193,7 +194,7 @@ func TestAResultRemovedDuringItsRunLeavesNoCredit(t *testing.T) {
 	require.NoError(t, rita.SiteWorkspaceResultsDelete(t.Context(), params))
 	recount(t, env)
 
-	left, err := env.DB.Scoped(fixtures.EmporiumID).ResultCredit().Query().IDs(t.Context())
+	left, err := scoped.New(env.DB, fixtures.EmporiumID).ResultCredit().Query().IDs(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, left)
 }

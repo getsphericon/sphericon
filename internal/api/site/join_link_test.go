@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entuser "github.com/getsphericon/sphericon/ent/user"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
@@ -576,7 +577,7 @@ func TestTheNoticeOfAJoinGoesToTheCreatorOfTheLinkJoinedByNotOfTheCurrentOne(t *
 	require.NoError(t, err)
 	gus := events.SessionActor(fixtures.TidewaterAdminGusID, fixtures.TidewaterAdminGusName)
 	// test writes: the replacement between the join and its Notice is part of the rule under test
-	_, err = testhelper.Module[*joinlinks.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.TidewaterMillID), gus,
+	_, err = testhelper.Module[*joinlinks.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.TidewaterMillID), gus,
 		joinlinks.CreateInput{CreatorID: fixtures.TidewaterAdminGusID, Notify: true})
 	require.NoError(t, err)
 	mail := env.SystemMail.Messages()

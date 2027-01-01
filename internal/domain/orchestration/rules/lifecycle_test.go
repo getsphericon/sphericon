@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -33,7 +34,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-func acme(env *testhelper.TestEnv) *ent.Scoped { return env.DB.Scoped(fixtures.AcmeID) }
+func acme(env *testhelper.TestEnv) *scoped.Scoped { return scoped.New(env.DB, fixtures.AcmeID) }
 
 // A Rule with Firings is discarded by Delete: it leaves the list and stops firing, and it is still
 // read by id, inactive and marked deleted, with its Firings (ADR 0049, ADR 0098).
@@ -129,7 +130,7 @@ func TestARuleThatAppliesATagUsesItBeforeAndAfterPublish(t *testing.T) {
 	ctx := t.Context()
 	m := rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now)
 
-	usingTag := func(l *ent.WorkspaceLocked) ([]*ent.Rule, error) {
+	usingTag := func(l *scoped.WorkspaceLocked) ([]*ent.Rule, error) {
 		return rulesuse.New().UsingTag(ctx, l, "rule-inactive")
 	}
 	drafted, err := testhelper.UnderWorkspaceLock(t, env.Bus, acme(env), usingTag)
@@ -144,7 +145,7 @@ func TestARuleThatAppliesATagUsesItBeforeAndAfterPublish(t *testing.T) {
 }
 
 // usingVip reads the kept Rules that name the vip Tag.
-func usingVip(l *ent.WorkspaceLocked) ([]*ent.Rule, error) {
+func usingVip(l *scoped.WorkspaceLocked) ([]*ent.Rule, error) {
 	return rulesuse.New().UsingTag(context.Background(), l, "vip")
 }
 

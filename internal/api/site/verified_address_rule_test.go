@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -27,7 +28,7 @@ func emailAudienceOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) [
 	t.Helper()
 	audience, err := eligibility.BroadcastAudience(channels.Email, 0, 0, false)
 	require.NoError(t, err)
-	ids, err := env.DB.Scoped(workspaceID).Contact().Query().Where(audience).IDs(t.Context())
+	ids, err := scoped.New(env.DB, workspaceID).Contact().Query().Where(audience).IDs(t.Context())
 	require.NoError(t, err)
 	return ids
 }
@@ -35,7 +36,7 @@ func emailAudienceOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) [
 // verifiedOf is the Contacts of the Workspace whose address something verified.
 func verifiedOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []int64 {
 	t.Helper()
-	rows, err := env.DB.Scoped(workspaceID).Contact().Query().All(t.Context())
+	rows, err := scoped.New(env.DB, workspaceID).Contact().Query().All(t.Context())
 	require.NoError(t, err)
 	return lo.FilterMap(rows, func(c *ent.Contact, _ int) (int64, bool) { return c.ID, c.EmailVerifiedAt != nil })
 }
@@ -53,7 +54,7 @@ func TestAnOwnerTurnsTheVerifiedAddressRuleOnAndNobodyBecomesVerified(t *testing
 
 	require.NoError(t, err)
 	assert.True(t, rule.RequireVerifiedAddress)
-	workspace := env.DB.Scoped(fixtures.FormsMessageID)
+	workspace := scoped.New(env.DB, fixtures.FormsMessageID)
 	unverified, err := eligibility.New().Check(t.Context(), workspace, eligibility.CheckInput{
 		Channel: channels.Email, Destination: fixtures.ContactFormsMessageUnverifiedEmail, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
 	})

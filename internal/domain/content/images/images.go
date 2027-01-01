@@ -22,6 +22,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/image"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
@@ -116,7 +117,7 @@ func AtRoot(o origin.Origin) Base { return Base{origin: o} }
 // JPEG or a GIF, anything else refused), at most the module's limit, kept as it is under a new random
 // key with the type's extension, and served at the address built on in.Base, which the Image keeps
 // for good. A refused file is not stored.
-func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (*ent.Image, error) {
+func (m *Module) Upload(ctx context.Context, s *scoped.Scoped, in UploadInput) (*ent.Image, error) {
 	if m.bucket == nil {
 		return nil, ErrStorageNotConfigured
 	}
@@ -154,12 +155,12 @@ func (m *Module) Upload(ctx context.Context, s *ent.Scoped, in UploadInput) (*en
 
 // List is a page of the Workspace's Images, newest first, to reuse one by its address.
 // It reads only the rows, so it answers whether or not the Instance has storage.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[*ent.Image], error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, p pagination.Params) (pagination.Page[*ent.Image], error) {
 	return pagination.List(ctx, p, s.Image().Query().Order(ent.Desc(image.FieldCreatedAt), ent.Desc(image.FieldID)))
 }
 
 // Get reads one Image of the Workspace, or ErrImageNotFound.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Image, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Image, error) {
 	img, err := s.Image().Get(ctx, id)
 	return img, db.NotFoundAs(err, ErrImageNotFound)
 }
@@ -182,7 +183,7 @@ type File struct {
 
 // OpenOwn is Open for a key of the scope's Workspace, for its own Tracking host: a key of another
 // Workspace's Image is ErrNotFound there.
-func (m *Module) OpenOwn(ctx context.Context, s *ent.Scoped, key string) (File, error) {
+func (m *Module) OpenOwn(ctx context.Context, s *scoped.Scoped, key string) (File, error) {
 	own, err := s.Image().Query().Where(image.Key(key)).Exist(ctx)
 	if err != nil {
 		return File{}, fmt.Errorf("find image: %w", err)
@@ -228,7 +229,7 @@ const deleteConcurrency = 16
 // their deletion (DeleteFilesArgs) and deletes their rows. An Instance with no storage has no file
 // it could reach: it returns none, so the erase of a Workspace still finishes when the operator has
 // unset the storage since its uploads.
-func (m *Module) KeysOf(ctx context.Context, s *ent.Scoped, ids []int64) ([]string, error) {
+func (m *Module) KeysOf(ctx context.Context, s *scoped.Scoped, ids []int64) ([]string, error) {
 	if m.bucket == nil {
 		return nil, nil
 	}

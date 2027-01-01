@@ -19,6 +19,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
@@ -172,7 +173,7 @@ func (m *Module) validateTime(in Input) error {
 // atomically: either every Event is accepted or none is. A live Event of someone the Workspace does
 // not know creates the Contact as a claim (ADR 0396); a Backfill creates none and stays without a
 // Contact. An Event that fails validate refuses the whole batch with an events.ErrRejected.
-func (m *Module) Record(ctx context.Context, s *ent.Scoped, inputs []Input) error {
+func (m *Module) Record(ctx context.Context, s *scoped.Scoped, inputs []Input) error {
 	recordings, err := m.recordings(ctx, s, inputs)
 	if err != nil {
 		return err
@@ -205,7 +206,7 @@ type Outcome struct {
 	Warnings []Warning
 }
 
-func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []*recording, offset int) error {
+func (m *Module) record(ctx context.Context, s *scoped.Scoped, inputs []*recording, offset int) error {
 	for _, in := range inputs {
 		if in.refusal != nil {
 			return in.refusal
@@ -214,7 +215,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, inputs []*recording,
 	hasOrders := slices.ContainsFunc(inputs, func(in *recording) bool { return orders.IsOrderAction(in.Action) })
 	txCtx, cancel := batch.Commit(ctx)
 	defer cancel()
-	return m.bus.WithinScopedTx(txCtx, s, func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(txCtx, s, func(ts *scoped.Scoped) error {
 		if hasOrders {
 			// Before the first Contact write of the batch: one transaction at a time takes order
 			// facts into a Workspace.
@@ -262,7 +263,7 @@ func (in Input) keys() contacts.AliasKeys {
 // Workspace does not know with the Contact it creates (ADR 0396). It reads the domains of their
 // addresses, all together, so it runs before the transactions. An Event whose only key is an
 // address that cannot receive mail (ADR 0117) is refused, since it would be recorded of nobody.
-func (m *Module) recordings(ctx context.Context, s *ent.Scoped, inputs []Input) ([]*recording, error) {
+func (m *Module) recordings(ctx context.Context, s *scoped.Scoped, inputs []Input) ([]*recording, error) {
 	out := make([]*recording, len(inputs))
 	var (
 		unknown []int
@@ -301,7 +302,7 @@ func (m *Module) recordings(ctx context.Context, s *ent.Scoped, inputs []Input) 
 
 // claimContact creates the Contact of claim. A request that created the same person first wins the
 // key, and the Event is that Contact's, with nothing of the claim written or named as left out.
-func (m *Module) claimContact(ctx context.Context, ts *ent.Scoped, keys contacts.AliasKeys, claim contacts.UpsertInput) (BusinessPerson, error) {
+func (m *Module) claimContact(ctx context.Context, ts *scoped.Scoped, keys contacts.AliasKeys, claim contacts.UpsertInput) (BusinessPerson, error) {
 	result, err := m.contacts.UpsertIn(ctx, ts, createdvia.DataSource, claim)
 	switch {
 	case err == nil:
@@ -329,7 +330,7 @@ func leftOutOf(result contacts.Result) []businesseventprocessing.LeftOut {
 
 // collected is the Event in as the intake publishes it, before its Contact is resolved. External
 // API, tracker and Instance receipts have separate namespaces in the Workspace; source names the one.
-func (m *Module) collected(ts *ent.Scoped, in Input, source string) *events.CollectedEvent {
+func (m *Module) collected(ts *scoped.Scoped, in Input, source string) *events.CollectedEvent {
 	dedupID := ""
 	if in.ClientEventID != "" {
 		dedupID = events.DedupKey(source, ts.WorkspaceID(), in.ClientEventID)
@@ -354,7 +355,7 @@ func (m *Module) collected(ts *ent.Scoped, in Input, source string) *events.Coll
 
 // accept publishes collected through the order check, which holds the one rule of an Event's
 // identity. complete supplies any Track-specific effects after the identity is reserved.
-func (m *Module) accept(ctx context.Context, ts *ent.Scoped, in Input, collected *events.CollectedEvent, complete func() error) (ignored bool, err error) {
+func (m *Module) accept(ctx context.Context, ts *scoped.Scoped, in Input, collected *events.CollectedEvent, complete func() error) (ignored bool, err error) {
 	return m.orders.AcceptIn(causedBy(ctx, in), ts, collected, func(context.Context) error {
 		if orders.IsOrderAction(in.Action) {
 			if err := m.validateTime(in); err != nil {
@@ -374,7 +375,7 @@ func (m *Module) accept(ctx context.Context, ts *ent.Scoped, in Input, collected
 // no alias key to resolve, and the action is the Instance's own, which Record would refuse as
 // reserved. A repeat of in.ClientEventID is no new Event, and the id is in the Instance's own
 // namespace, which no customer's Event can take.
-func (m *Module) RecordFor(ctx context.Context, ts *ent.Scoped, contactID int64, in Input) error {
+func (m *Module) RecordFor(ctx context.Context, ts *scoped.Scoped, contactID int64, in Input) error {
 	collected := m.collected(ts, in, events.SourceInstance)
 	collected.ContactID = contactID
 	_, err := m.accept(ctx, ts, in, collected, nil)
@@ -387,7 +388,7 @@ func (m *Module) RecordFor(ctx context.Context, ts *ent.Scoped, contactID int64,
 // It stops before ctx's time is up, the Events left batch.ErrNotProcessed. A Backfill without a ClientEventID is refused, since a
 // load of history is repeated safely by its ids (ADR 0044). A batch of fewer or more Events than the
 // contract's EventBatch is refused whole.
-func (m *Module) RecordEach(ctx context.Context, s *ent.Scoped, inputs []Input) (batch.Result[Outcome], error) {
+func (m *Module) RecordEach(ctx context.Context, s *scoped.Scoped, inputs []Input) (batch.Result[Outcome], error) {
 	// The external API's entry (ADR 0260): each Event is counted as it is read, stored or refused.
 	var result batch.Result[Outcome]
 	err := eventintake.Intake(ctx, intakemetrics.APIEntry, len(inputs), func(ctx context.Context) error {

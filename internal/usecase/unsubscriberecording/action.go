@@ -3,7 +3,7 @@ package unsubscriberecording
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
@@ -27,7 +27,7 @@ type ActionOptOutInput struct {
 // one archived after the Rule was saved is still a source to leave. An opt-out that already
 // stands changes nothing, so a Firing run again records no second one. It is the caller's
 // ctx that says what caused it (events.CausedBy), so that the Event it records fires no Rule.
-func (u *Hand) OptOutByAction(ctx context.Context, s *ent.Scoped, in ActionOptOutInput) error {
+func (u *Hand) OptOutByAction(ctx context.Context, s *scoped.Scoped, in ActionOptOutInput) error {
 	destinations, err := u.consent.Destinations(ctx, s, in.ContactID, in.Channel)
 	if err != nil {
 		return err
@@ -49,7 +49,7 @@ func (u *Hand) OptOutByAction(ctx context.Context, s *ent.Scoped, in ActionOptOu
 	return nil
 }
 
-func (u *Hand) checkActionSource(ctx context.Context, s *ent.Scoped, in ActionOptOutInput) error {
+func (u *Hand) checkActionSource(ctx context.Context, s *scoped.Scoped, in ActionOptOutInput) error {
 	switch in.Channel {
 	case channels.Email:
 		return u.checkEmailHandSource(ctx, s, in.Source)

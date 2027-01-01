@@ -9,6 +9,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/importrights"
@@ -76,7 +77,7 @@ type StreamImport struct {
 // settings the app cannot use (ADR 0349). Credentials that the Provider refused do not hold them, unlike
 // what goes by TakesCalls: a held run shows as paused, while one that goes on is refused itself and fails
 // with the reason, which the Member then sees beside the stream.
-func streamsHeld(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, error) {
+func streamsHeld(ctx context.Context, s *scoped.Scoped, row *ent.Connection) (bool, error) {
 	if row.Paused {
 		return true, nil
 	}
@@ -101,7 +102,7 @@ func streamImport(state importstream.State, held bool) StreamImport {
 
 // ReadStreamImport reads what is kept of a stream's import, for a caller who may take what it
 // brings. It calls no Provider.
-func (m *Module) ReadStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand) (StreamImport, error) {
+func (m *Module) ReadStreamImport(ctx context.Context, s *scoped.Scoped, command StreamImportCommand) (StreamImport, error) {
 	if err := m.requireAuthority(ctx, s, command); err != nil {
 		return StreamImport{}, err
 	}
@@ -110,7 +111,7 @@ func (m *Module) ReadStreamImport(ctx context.Context, s *ent.Scoped, command St
 
 // ReadStreamImportWithoutAuthority is ReadStreamImport for whoever the surface admitted: it asks
 // nothing about what the stream brings.
-func (m *Module) ReadStreamImportWithoutAuthority(ctx context.Context, s *ent.Scoped, target ImportTarget) (StreamImport, error) {
+func (m *Module) ReadStreamImportWithoutAuthority(ctx context.Context, s *scoped.Scoped, target ImportTarget) (StreamImport, error) {
 	row, state, err := m.readImportStream(ctx, s, target.ConnectionID, target.StreamID)
 	if err != nil {
 		return StreamImport{}, err
@@ -183,7 +184,7 @@ func allowed(check func() error) error {
 
 // requireAuthority asks command.Authority about what the stream brings, which only its Provider
 // declares.
-func (m *Module) requireAuthority(ctx context.Context, s *ent.Scoped, command StreamImportCommand) error {
+func (m *Module) requireAuthority(ctx context.Context, s *scoped.Scoped, command StreamImportCommand) error {
 	row, err := m.readImportConnection(ctx, s, command.Target.ConnectionID)
 	if err != nil {
 		return err
@@ -216,7 +217,7 @@ func importSettings(access importAccess, settings importstream.Settings) (import
 }
 
 // SaveStreamImport saves what a stream's import reads. Changed settings end its run.
-func (m *Module) SaveStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand, settings importstream.Settings) (StreamImport, error) {
+func (m *Module) SaveStreamImport(ctx context.Context, s *scoped.Scoped, command StreamImportCommand, settings importstream.Settings) (StreamImport, error) {
 	if err := m.requireAuthority(ctx, s, command); err != nil {
 		return StreamImport{}, err
 	}
@@ -244,7 +245,7 @@ type StreamImportPatch struct {
 }
 
 // PatchStreamImport saves a change of what a stream's import reads, as SaveStreamImport does.
-func (m *Module) PatchStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand, patch StreamImportPatch) (StreamImport, error) {
+func (m *Module) PatchStreamImport(ctx context.Context, s *scoped.Scoped, command StreamImportCommand, patch StreamImportPatch) (StreamImport, error) {
 	saved, err := m.ReadStreamImport(ctx, s, command)
 	if err != nil {
 		return StreamImport{}, err
@@ -260,7 +261,7 @@ func (m *Module) PatchStreamImport(ctx context.Context, s *ent.Scoped, command S
 }
 
 // StartStreamImport starts a run from the beginning with the saved settings.
-func (m *Module) StartStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand) (StreamImport, error) {
+func (m *Module) StartStreamImport(ctx context.Context, s *scoped.Scoped, command StreamImportCommand) (StreamImport, error) {
 	return m.run(ctx, s, command, func(state importstream.State) (importstream.State, error) {
 		if state.Phase == importstream.InProgress {
 			return state, ErrImportRunning
@@ -271,7 +272,7 @@ func (m *Module) StartStreamImport(ctx context.Context, s *ent.Scoped, command S
 
 // ResumeStreamImport goes on with a paused or failed run from its position. A run that goes on
 // already is left as it is.
-func (m *Module) ResumeStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand) (StreamImport, error) {
+func (m *Module) ResumeStreamImport(ctx context.Context, s *scoped.Scoped, command StreamImportCommand) (StreamImport, error) {
 	return m.run(ctx, s, command, func(state importstream.State) (importstream.State, error) {
 		switch state.Phase {
 		case importstream.InProgress, importstream.Paused, importstream.Failed:
@@ -284,7 +285,7 @@ func (m *Module) ResumeStreamImport(ctx context.Context, s *ent.Scoped, command 
 
 // run sets a stream's import running from the position from gives, with its job, once the account
 // can read the stream with its saved settings.
-func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCommand, from func(importstream.State) (importstream.State, error)) (StreamImport, error) {
+func (m *Module) run(ctx context.Context, s *scoped.Scoped, command StreamImportCommand, from func(importstream.State) (importstream.State, error)) (StreamImport, error) {
 	if err := m.requireAuthority(ctx, s, command); err != nil {
 		return StreamImport{}, err
 	}
@@ -313,7 +314,7 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 	if _, err := importSettings(access, saved.Settings); err != nil {
 		return StreamImport{}, err
 	}
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *scoped.WorkspaceLocked) error {
 		ts := lock.Scope()
 		_, state, err := m.readImportStream(ctx, ts, id, streamID)
 		if err != nil {
@@ -355,13 +356,13 @@ func (m *Module) run(ctx context.Context, s *ent.Scoped, command StreamImportCom
 
 // PauseStreamImport stops a run until it is resumed. A page being read is dropped. An import that
 // does not run is left as it is.
-func (m *Module) PauseStreamImport(ctx context.Context, s *ent.Scoped, command StreamImportCommand) (StreamImport, error) {
+func (m *Module) PauseStreamImport(ctx context.Context, s *scoped.Scoped, command StreamImportCommand) (StreamImport, error) {
 	if err := m.requireAuthority(ctx, s, command); err != nil {
 		return StreamImport{}, err
 	}
 	target := command.Target
 	id, streamID := target.ConnectionID, target.StreamID
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *scoped.WorkspaceLocked) error {
 		ts := lock.Scope()
 		_, state, err := m.readImportStream(ctx, ts, id, streamID)
 		if err != nil || state.Phase != importstream.InProgress {
@@ -383,7 +384,7 @@ func (m *Module) PauseStreamImport(ctx context.Context, s *ent.Scoped, command S
 // import that fails is tried again after a growing wait, from the last committed page, and fails the
 // run after importFailureLimit in a row. A try of a Connection that is held or gone ends at once: the
 // sweeps queue it again (ImportsDue, ReconciliationsDue).
-func (m *Module) WorkStream(ctx context.Context, s *ent.Scoped, target ImportTarget, until time.Time) jobrun.Outcome {
+func (m *Module) WorkStream(ctx context.Context, s *scoped.Scoped, target ImportTarget, until time.Time) jobrun.Outcome {
 	for {
 		done, out := m.workStep(ctx, s, target)
 		if interrupted, cause := jobrun.Interrupted(ctx, out.Err); interrupted {
@@ -399,7 +400,7 @@ func (m *Module) WorkStream(ctx context.Context, s *ent.Scoped, target ImportTar
 }
 
 // workStep reads and commits one page of the stream; done ends the try with out.
-func (m *Module) workStep(ctx context.Context, s *ent.Scoped, target ImportTarget) (done bool, out jobrun.Outcome) {
+func (m *Module) workStep(ctx context.Context, s *scoped.Scoped, target ImportTarget) (done bool, out jobrun.Outcome) {
 	row, saved, err := m.readImportStream(ctx, s, target.ConnectionID, target.StreamID)
 	if errors.Is(err, ErrNotFound) {
 		return true, jobrun.Outcome{}
@@ -418,7 +419,7 @@ func (m *Module) workStep(ctx context.Context, s *ent.Scoped, target ImportTarge
 }
 
 // workPage reads and commits one page of a running import.
-func (m *Module) workPage(ctx context.Context, s *ent.Scoped, target ImportTarget, row *ent.Connection, saved importstream.State) (done bool, out jobrun.Outcome) {
+func (m *Module) workPage(ctx context.Context, s *scoped.Scoped, target ImportTarget, row *ent.Connection, saved importstream.State) (done bool, out jobrun.Outcome) {
 	access, err := m.requireImportStream(ctx, s, target.ConnectionID, target.StreamID)
 	switch {
 	case errors.Is(err, errStreamNotOffered):
@@ -451,8 +452,8 @@ func (m *Module) workPage(ctx context.Context, s *ent.Scoped, target ImportTarge
 // stopPage ends the Sync run of an import whose stream, or saved sync mode, the adapter no longer
 // offers: no retry helps. The import keeps its settings, its position and its phase, so a try that
 // finds it offered again goes on, in the same run.
-func (m *Module) stopPage(ctx context.Context, s *ent.Scoped, target ImportTarget, revision int64, code syncrun.ErrorCode) (bool, jobrun.Outcome) {
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
+func (m *Module) stopPage(ctx context.Context, s *scoped.Scoped, target ImportTarget, revision int64, code syncrun.ErrorCode) (bool, jobrun.Outcome) {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *scoped.WorkspaceLocked) error {
 		ts := lock.Scope()
 		_, state, err := m.readImportStream(ctx, ts, target.ConnectionID, target.StreamID)
 		if err != nil || state.Revision != revision {
@@ -469,7 +470,7 @@ func (m *Module) stopPage(ctx context.Context, s *ent.Scoped, target ImportTarge
 // failPage counts a failed read of the run at revision: the run waits to be tried again, or fails.
 // A run written meanwhile is read anew. A read held back, by the Provider's breaker or for want of
 // room in its share of the workers, counts nothing (ADR 0351): the run waits.
-func (m *Module) failPage(ctx context.Context, s *ent.Scoped, target ImportTarget, revision int64, cause error) (bool, jobrun.Outcome) {
+func (m *Module) failPage(ctx context.Context, s *scoped.Scoped, target ImportTarget, revision int64, cause error) (bool, jobrun.Outcome) {
 	if interrupted, cause := jobrun.Interrupted(ctx, cause); interrupted {
 		return true, jobrun.Outcome{Err: cause}
 	}
@@ -477,7 +478,7 @@ func (m *Module) failPage(ctx context.Context, s *ent.Scoped, target ImportTarge
 		return true, jobrun.Outcome{Wait: wait}
 	}
 	var wait time.Duration
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(lock *scoped.WorkspaceLocked) error {
 		ts := lock.Scope()
 		_, state, err := m.readImportStream(ctx, ts, target.ConnectionID, target.StreamID)
 		if err != nil || state.Revision != revision {
@@ -497,7 +498,7 @@ func (m *Module) failPage(ctx context.Context, s *ent.Scoped, target ImportTarge
 
 // countImportFailure counts one failed read into the state and records it in the run, which waits to
 // be tried again after wait, or fails for good, wait being zero.
-func (m *Module) countImportFailure(ctx context.Context, s *ent.Scoped, target ImportTarget, state *importstream.State, cause error) (wait time.Duration, err error) {
+func (m *Module) countImportFailure(ctx context.Context, s *scoped.Scoped, target ImportTarget, state *importstream.State, cause error) (wait time.Duration, err error) {
 	state.Progress.Failures++
 	givenUp := state.Progress.Failures >= importFailureLimit
 	state.Phase = importstream.InProgress

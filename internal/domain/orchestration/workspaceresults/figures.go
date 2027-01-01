@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 )
@@ -45,7 +46,7 @@ type BroadcastFiguresInput struct {
 
 // BroadcastFigures is the Figure of every Result of the list over the messages of the Broadcast, in
 // the list's order; empty while the list is.
-func (m *Module) BroadcastFigures(ctx context.Context, s *ent.Scoped, broadcastID int64, in BroadcastFiguresInput) ([]ResultFigure, error) {
+func (m *Module) BroadcastFigures(ctx context.Context, s *scoped.Scoped, broadcastID int64, in BroadcastFiguresInput) ([]ResultFigure, error) {
 	listed, err := m.List(ctx, s)
 	if err != nil || len(listed) == 0 {
 		return []ResultFigure{}, err
@@ -120,7 +121,7 @@ type LinkCount struct {
 // BroadcastLinkCounts is, by the URL of each link of the Broadcast's messages that earned a credit,
 // the count of each Result credited to a click of it, by the Result's id. A credit keeps the link of
 // the last click, so over the links a Result's counts add up to its count of BroadcastFigures.
-func (m *Module) BroadcastLinkCounts(ctx context.Context, s *ent.Scoped, broadcastID int64) (map[string][]LinkCount, error) {
+func (m *Module) BroadcastLinkCounts(ctx context.Context, s *scoped.Scoped, broadcastID int64) (map[string][]LinkCount, error) {
 	var rows []struct {
 		URL      string `json:"url"`
 		ResultID int64  `json:"result_id"`

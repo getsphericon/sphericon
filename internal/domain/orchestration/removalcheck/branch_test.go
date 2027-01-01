@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,7 +18,7 @@ import (
 // removal is refused, naming the Automations.
 func TestATagABranchConditionTestsIsRefusedNamingTheAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
-	refused := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
+	refused := underLock(t, env, fixtures.DefinitionsID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).Tag(t.Context(), s, fixtures.TagDefinitionsBranchName)
 	})
 
@@ -34,10 +34,10 @@ func TestATagABranchConditionTestsIsRefusedNamingTheAutomation(t *testing.T) {
 func TestACustomFieldABranchConditionTestsHoldsItsTypeAsARulesDoes(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	toNumber := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
+	toNumber := underLock(t, env, fixtures.DefinitionsID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsPlanKey, customfieldtype.Datetime)
 	})
-	toText := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
+	toText := underLock(t, env, fixtures.DefinitionsID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsPlanKey, customfieldtype.String)
 	})
 
@@ -50,7 +50,7 @@ func TestACustomFieldABranchConditionTestsHoldsItsTypeAsARulesDoes(t *testing.T)
 // (ADR 0153), is held against any retype, even to a type every test of it takes.
 func TestACustomFieldABranchsEventFilterNamesHoldsItAgainstAnyRetype(t *testing.T) {
 	env := testhelper.Setup(t)
-	toText := underLock(t, env, fixtures.DefinitionsID, func(s *ent.WorkspaceLocked) error {
+	toText := underLock(t, env, fixtures.DefinitionsID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDefinitionsTierKey, customfieldtype.String)
 	})
 

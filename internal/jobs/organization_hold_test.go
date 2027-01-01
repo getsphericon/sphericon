@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
@@ -31,7 +32,7 @@ func transactionalTo(ctx context.Context, env *testhelper.TestEnv, mod *outbound
 		from = "hello@mail.dispatch.test"
 	}
 	// test writes: the Transactional send is one of the surfaces under test
-	return mod.Send(ctx, env.DB.Scoped(workspaceID), outboundmessages.Request{
+	return mod.Send(ctx, scoped.New(env.DB, workspaceID), outboundmessages.Request{
 		Key: key, Destination: "receipt@example.com",
 		Ref: outboundmessages.TransactionalRef{}, Content: outboundmessages.EmailContent{Subject: "Receipt", Body: "<p>Received</p>", FromEmail: from},
 	})

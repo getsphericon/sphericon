@@ -9,6 +9,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
@@ -60,7 +61,7 @@ func (u *UseCase) PreviewEverywhere(ctx context.Context, c organizations.Caller,
 		return Everywhere{}, err
 	}
 	var out Everywhere
-	err = u.bus.WithinScopesTx(ctx, scopes, func(tx events.InTx, joined []*ent.Scoped) error {
+	err = u.bus.WithinScopesTx(ctx, scopes, func(tx events.InTx, joined []*scoped.Scoped) error {
 		p, err := u.personIn(ctx, tx, c, target)
 		if err != nil {
 			return err
@@ -152,8 +153,8 @@ func (u *UseCase) deactivateEverywhere(ctx context.Context, c organizations.Call
 	if err != nil {
 		return err
 	}
-	ids := lo.Map(scopes, func(s *ent.Scoped, _ int) int64 { return s.WorkspaceID() })
-	return u.bus.WithinWorkspaceLocksScopedTx(ctx, scopes, func(tx events.InTx, locked []*ent.Scoped) error {
+	ids := lo.Map(scopes, func(s *scoped.Scoped, _ int) int64 { return s.WorkspaceID() })
+	return u.bus.WithinWorkspaceLocksScopedTx(ctx, scopes, func(tx events.InTx, locked []*scoped.Scoped) error {
 		// A deletion of the person by themself locks their Memberships before their Invitations, the
 		// opposite of what follows: one of the two waits here, for the other to end.
 		target, err = u.users.HoldIn(ctx, tx, userID)
@@ -284,7 +285,7 @@ func (u *UseCase) personIn(ctx context.Context, tx events.InTx, c organizations.
 
 // targetOf is the User userID and the Workspaces a Deactivation everywhere by c reaches. Who is no
 // User is ErrPersonNotFound.
-func (u *UseCase) targetOf(ctx context.Context, c organizations.Caller, userID int64) (*ent.User, []*ent.Scoped, error) {
+func (u *UseCase) targetOf(ctx context.Context, c organizations.Caller, userID int64) (*ent.User, []*scoped.Scoped, error) {
 	if err := c.Require(orgrole.Owner); err != nil {
 		return nil, nil, err
 	}
@@ -302,7 +303,7 @@ func (u *UseCase) targetOf(ctx context.Context, c organizations.Caller, userID i
 // place is a Workspace where the person has access: its scope on the transaction, their Membership
 // and whether they are its only Owner.
 type place struct {
-	scope        *ent.Scoped
+	scope        *scoped.Scoped
 	membershipID int64
 	onlyOwner    bool
 }
@@ -311,13 +312,13 @@ type place struct {
 // and the others.
 type places struct {
 	active []place
-	others []*ent.Scoped
+	others []*scoped.Scoped
 }
 
 // placesIn reads the person's Membership in each Workspace of scopes, bound to the transaction,
 // under the lock of its Owner rows. Who has neither a Membership in one nor a role in the Organization is
 // ErrPersonNotFound.
-func (u *UseCase) placesIn(ctx context.Context, p person, scopes []*ent.Scoped) (places, error) {
+func (u *UseCase) placesIn(ctx context.Context, p person, scopes []*scoped.Scoped) (places, error) {
 	var out places
 	member := false
 	for _, ts := range scopes {

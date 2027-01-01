@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
@@ -116,7 +117,7 @@ func TestOverlappingStaffHoldsDeliverOneEpisodeWhileSuspended(t *testing.T) {
 	tick := attentionObserver(t, env, fixtures.WebhookThawingID)
 	require.Empty(t, tick(), "the suspension it observed is the baseline")
 
-	s := env.DB.Scoped(fixtures.ThawingID)
+	s := scoped.New(env.DB, fixtures.ThawingID)
 	// The fixture holds apply inside their window: the clock moves there between two observations.
 	clock.Set(now.Add(-testhelper.StaffHoldWindowAgo))
 	deliveries := tick()
@@ -169,7 +170,7 @@ func TestRenewingAnExpiredStaffHoldDeliversANewOpening(t *testing.T) {
 	require.Empty(t, tick())
 	renew := func() {
 		// test writes: renewing a lapsed hold, and extending an active one, is the operation under test: it opens a new episode, or keeps the start.
-		_, err := testhelper.Module[*holds.Holds](env).Set(t.Context(), env.DB.Scoped(fixtures.RenewalID), holds.SetInput{
+		_, err := testhelper.Module[*holds.Holds](env).Set(t.Context(), scoped.New(env.DB, fixtures.RenewalID), holds.SetInput{
 			Key: fixtures.HoldRenewalLapsedKey, SetBy: "service-a", Hold: holds.Input{ReasonCode: "review", Message: "Review pending", ExpiresAt: clock.Now().Add(time.Hour)},
 		})
 		require.NoError(t, err)

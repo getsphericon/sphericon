@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
@@ -225,7 +226,7 @@ func TestAMergeFindsTheSourcesInTheVisitsOfBoth(t *testing.T) {
 // mergeInto previews the Merge of the Contact gone into kept and returns what confirms it.
 func mergeInto(t *testing.T, env *testhelper.TestEnv, kept, gone int64) func() error {
 	t.Helper()
-	merges, acme := testhelper.Module[*contactmerge.UseCase](env), env.DB.Scoped(fixtures.AcmeID)
+	merges, acme := testhelper.Module[*contactmerge.UseCase](env), scoped.New(env.DB, fixtures.AcmeID)
 	choice := contactmerge.Choice{OtherID: gone}
 	preview, err := merges.Preview(t.Context(), acme, kept, choice)
 	require.NoError(t, err)
@@ -249,7 +250,7 @@ func TestAVisitAfterAClickIsOfTheMessage(t *testing.T) {
 	findSources(t, env)
 	first, next := sourcesOfAlice(t, env)
 
-	msg, err := env.DB.Scoped(fixtures.AcmeID).OutboundMessage().Get(t.Context(), fixtures.OutboundMessageTrackingSampleID)
+	msg, err := scoped.New(env.DB, fixtures.AcmeID).OutboundMessage().Get(t.Context(), fixtures.OutboundMessageTrackingSampleID)
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.ContactSourceKindMessage, opened.Value.Kind)
 	assert.Equal(t, testhelper.EID[externalapi.EntityID](*msg.BroadcastID), opened.Value.BroadcastID.Value)
@@ -265,7 +266,7 @@ func TestAVisitAfterAClickOnAnAutomationsMessageIsOfTheAutomation(t *testing.T) 
 
 	_, last := sourcesOfAlice(t, env)
 
-	msg, err := env.DB.Scoped(fixtures.AcmeID).OutboundMessage().Get(t.Context(), fixtures.OutboundMessageAutomationTrackedID)
+	msg, err := scoped.New(env.DB, fixtures.AcmeID).OutboundMessage().Get(t.Context(), fixtures.OutboundMessageAutomationTrackedID)
 	require.NoError(t, err)
 	assert.Equal(t, externalapi.ContactSourceKindMessage, last.Value.Kind)
 	assert.Equal(t, testhelper.EID[externalapi.EntityID](*msg.AutomationID), last.Value.AutomationID.Value)
@@ -304,11 +305,11 @@ func TestARefusalOfTrackingTakesTheMessageFromTheSource(t *testing.T) {
 	findSources(t, env)
 	found := kindsOfAlice(t, env)
 	require.Equal(t, "message, message", found)
-	msg, err := env.DB.Scoped(fixtures.AcmeID).OutboundMessage().Query().Where(outboundmessage.ID(fixtures.OutboundMessageTrackingSampleID)).Only(t.Context())
+	msg, err := scoped.New(env.DB, fixtures.AcmeID).OutboundMessage().Query().Where(outboundmessage.ID(fixtures.OutboundMessageTrackingSampleID)).Only(t.Context())
 	require.NoError(t, err)
 
 	// test writes: the reach-back of the refusal is what changes the Sources
-	err = testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	err = testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(t.Context(), scoped.New(env.DB, fixtures.AcmeID),
 		trackingwithdrawal.Refusal{Channel: channels.Email, Destination: msg.Destination})
 	require.NoError(t, err)
 	findSources(t, env)
@@ -450,7 +451,7 @@ func TestTheSameHostsLeftOutFindNothingAgain(t *testing.T) {
 // hosts ends the search of the one before.
 func TestALaterChangeEndsTheSearchOfTheOneBefore(t *testing.T) {
 	env := testhelper.Setup(t)
-	sources, acme := testhelper.Module[*contactsources.Module](env), env.DB.Scoped(fixtures.AcmeID)
+	sources, acme := testhelper.Module[*contactsources.Module](env), scoped.New(env.DB, fixtures.AcmeID)
 	visitsOf(t, env, fixtures.ContactAliceID, fixtures.ContactBobID)
 	env.DeleteJobs(t, contactsources.FindArgs{})
 	older := contactsources.FindAllArgs{WorkspaceID: fixtures.AcmeID, LeftOut: []string{"bank.example"}}
@@ -522,7 +523,7 @@ func visitsOf(t *testing.T, env *testhelper.TestEnv, contactIDs ...int64) {
 // foundOf are those of Alice and Bob whose Sources are kept.
 func foundOf(t *testing.T, env *testhelper.TestEnv) []int64 {
 	t.Helper()
-	rows := env.DB.Scoped(fixtures.AcmeID).ContactSource().Query().
+	rows := scoped.New(env.DB, fixtures.AcmeID).ContactSource().Query().
 		Where(contactsource.ContactIDIn(fixtures.ContactAliceID, fixtures.ContactBobID)).AllX(t.Context())
 	ids := lo.Uniq(lo.Map(rows, func(r *ent.ContactSource, _ int) int64 { return r.ContactID }))
 	slices.Sort(ids)
@@ -556,7 +557,7 @@ func TestAnErasureLeavesTheVisitsOfWhoUsedTheBrowserBefore(t *testing.T) {
 
 	again := kindsOfAlice(t, env)
 	assert.Equal(t, "paid_social, paid_social", again)
-	left, err := env.DB.Scoped(fixtures.AcmeID).Event().Query().
+	left, err := scoped.New(env.DB, fixtures.AcmeID).Event().Query().
 		Where(event.VisitorID(browser.VisitorID), event.Action(systemevent.VisitStarted)).All(t.Context())
 	require.NoError(t, err)
 	owners := lo.Map(left, func(e *ent.Event, _ int) int64 { return lo.FromPtr(e.ContactID) })
@@ -592,10 +593,10 @@ func TestAnErasureLeavesNoSource(t *testing.T) {
 	require.NoError(t, err)
 	findSources(t, env)
 
-	left, err := env.DB.Scoped(fixtures.AcmeID).ContactSource().Query().Where(contactsource.ContactID(fixtures.ContactAliceID)).Exist(t.Context())
+	left, err := scoped.New(env.DB, fixtures.AcmeID).ContactSource().Query().Where(contactsource.ContactID(fixtures.ContactAliceID)).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, left)
-	visits, err := env.DB.Scoped(fixtures.AcmeID).Event().Query().Where(event.Action(systemevent.VisitStarted)).All(t.Context())
+	visits, err := scoped.New(env.DB, fixtures.AcmeID).Event().Query().Where(event.Action(systemevent.VisitStarted)).All(t.Context())
 	require.NoError(t, err)
 	for _, visit := range visits {
 		assert.Nil(t, visit.ContactID)

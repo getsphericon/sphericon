@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -19,7 +20,7 @@ func TestASaveOnARevisionAlreadyMovedPastIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	read := env.AutomationRevision(ctx, t, fixtures.AutomationWinBackID)
 	first := []automationstep.Payload{automationstep.ApplyTag{Tag: "first"}}
 	second := []automationstep.Payload{automationstep.ApplyTag{Tag: "second"}}
@@ -42,7 +43,7 @@ func TestARenameAndADraftEditMoveTheRevisionOnce(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	read := env.AutomationRevision(ctx, t, fixtures.AutomationWinBackID)
 	name := "Renamed"
 	renamed := []automationstep.Payload{automationstep.ApplyTag{Tag: "renamed"}}
@@ -61,7 +62,7 @@ func TestAPublishOnARevisionAlreadyMovedPastPublishesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	read := env.AutomationRevision(ctx, t, fixtures.AutomationWinBackID)
 	name := "Moved meanwhile"
 	_, err := m.Update(ctx, s, fixtures.AutomationWinBackID, automations.UpdateInput{Revision: new(read), Name: &name})

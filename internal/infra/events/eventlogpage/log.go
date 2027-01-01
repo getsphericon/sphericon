@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -36,7 +37,7 @@ type LogFilter struct {
 
 // ListLog returns one page of the Workspace's Events matching f, the newest first by when they
 // happened (occurred_at), and by id among those of one moment (ADR 0342).
-func ListLog(ctx context.Context, s *ent.Scoped, f LogFilter, p pagination.Params) (pagination.Page[*ent.Event], error) {
+func ListLog(ctx context.Context, s *scoped.Scoped, f LogFilter, p pagination.Params) (pagination.Page[*ent.Event], error) {
 	q := s.Event().Query()
 	if f.Action != "" {
 		q = q.Where(event.ActionEQ(f.Action))
@@ -68,7 +69,7 @@ func ListLog(ctx context.Context, s *ent.Scoped, f LogFilter, p pagination.Param
 var ErrEventNotFound = validation.NotFound("events: event not found", i18n.ErrorsEventNotFound)
 
 // Read returns the Workspace's Event of the id, one made by software too, or ErrEventNotFound.
-func Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.Event, error) {
+func Read(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Event, error) {
 	e, err := s.Event().Get(ctx, id)
 	return e, db.NotFoundAs(err, ErrEventNotFound)
 }
@@ -83,7 +84,7 @@ func Read(ctx context.Context, s *ent.Scoped, id int64) (*ent.Event, error) {
 // for the events table in the ent query, as a source named events with the workspace_id column the
 // scope's predicate binds to. An Event's action is never empty (`NotEmpty` in the ent schema, and
 // ingest refuses an empty one), so the scan's first probe, which asks for the first action after the empty string, misses none.
-func DistinctActions(ctx context.Context, s *ent.Scoped) ([]string, error) {
+func DistinctActions(ctx context.Context, s *scoped.Scoped) ([]string, error) {
 	var actions []string
 	err := s.Event().Query().
 		Select(event.FieldAction).

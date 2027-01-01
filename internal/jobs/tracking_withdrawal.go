@@ -8,6 +8,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -71,7 +72,7 @@ func (*TrackingWithdrawalWorker) Timeout(*river.Job[TrackingWithdrawalArgs]) tim
 }
 
 func (w *TrackingWithdrawalWorker) Work(ctx context.Context, job *river.Job[TrackingWithdrawalArgs]) error {
-	return w.withdrawal.Withdraw(ctx, w.ent.Scoped(job.Args.WorkspaceID), trackingwithdrawal.Refusal{
+	return w.withdrawal.Withdraw(ctx, scoped.New(w.ent, job.Args.WorkspaceID), trackingwithdrawal.Refusal{
 		Channel: job.Args.Channel, Destination: job.Args.Destination,
 	})
 }
@@ -93,7 +94,7 @@ func NewWithdrawUngrantedWorker(client *ent.Client, withdrawal *trackingwithdraw
 }
 
 func (w *WithdrawUngrantedWorker) Work(ctx context.Context, job *river.Job[outboundmessages.WithdrawUngrantedArgs]) error {
-	got, err := w.withdrawal.WithdrawUngranted(ctx, w.ent.Scoped(job.Args.WorkspaceID), trackingwithdrawal.Ungranted{
+	got, err := w.withdrawal.WithdrawUngranted(ctx, scoped.New(w.ent, job.Args.WorkspaceID), trackingwithdrawal.Ungranted{
 		Before: job.Args.Before, After: job.Args.After,
 		Limit: outboundmessages.UngrantedBatch, Batches: outboundmessages.UngrantedBudget,
 	})

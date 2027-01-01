@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/tag"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -267,7 +268,7 @@ var editableEmailStepID = automationstep.MustParseID("e8ca8a35-46c4-53e4-bc98-00
 func TestASendStepKeepsItsFiguresAndKeysWhenAStepIsInsertedAboveIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	mod := testhelper.Module[*automations.Module](env)
 	stepper := stepperOf(env, resolvingTo(acceptingSender()))
 	early := int64(fixtures.AutomationRunPublishEditableBobID) // Bob's Enrollment, past its wait, stands on the email step

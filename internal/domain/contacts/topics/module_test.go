@@ -5,6 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/topics"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -15,7 +16,7 @@ import (
 func TestRestoreRefusesATakenName(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*topics.Module](env)
-	ws := env.DB.Scoped(fixtures.AcmeID)
+	ws := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 
 	// test writes: the Create of the archived Topic's name sets up the taken name
@@ -31,7 +32,7 @@ func TestRestoreRefusesATakenName(t *testing.T) {
 func TestRenameRefusesATakenName(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*topics.Module](env)
-	ws := env.DB.Scoped(fixtures.AcmeID)
+	ws := scoped.New(env.DB, fixtures.AcmeID)
 
 	// test writes: the refused rename is the operation under test
 	_, err := m.Update(t.Context(), ws, fixtures.TopicProductUpdatesID, topics.UpdateInput{Name: patch.Set(fixtures.TopicPromotionsName)})

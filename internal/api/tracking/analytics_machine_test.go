@@ -3,6 +3,7 @@ package tracking_test
 import (
 	"testing"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 
@@ -18,7 +19,7 @@ import (
 // scannedHours are the opens by hour of Scanned's last 30 days.
 func scannedHours(t *testing.T, env *testhelper.TestEnv) *analyticsreport.OpensByHour {
 	t.Helper()
-	report, err := testhelper.Module[*analyticsreport.UseCase](env).OpensByHour(t.Context(), env.DB.Scoped(fixtures.ScannedID), reportday.Last(30))
+	report, err := testhelper.Module[*analyticsreport.UseCase](env).OpensByHour(t.Context(), scoped.New(env.DB, fixtures.ScannedID), reportday.Last(30))
 	require.NoError(t, err)
 	return report
 }
@@ -27,7 +28,7 @@ func scannedHours(t *testing.T, env *testhelper.TestEnv) *analyticsreport.OpensB
 func scannedEmail(t *testing.T, env *testhelper.TestEnv) *analyticsreport.EmailReport {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	report, err := testhelper.Module[*analyticsreport.UseCase](env).Email(t.Context(), env.DB.Scoped(fixtures.ScannedID), reportday.Last(30))
+	report, err := testhelper.Module[*analyticsreport.UseCase](env).Email(t.Context(), scoped.New(env.DB, fixtures.ScannedID), reportday.Last(30))
 	require.NoError(t, err)
 	return report
 }

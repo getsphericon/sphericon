@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -23,7 +24,7 @@ import (
 func TestTheRouteOfTheDefaultCarriesItsIntegrationAndPace(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	route, err := newModule(env).Route(t.Context(), env.DB.Scoped(fixtures.DomRouteID), channels.Email, nil)
+	route, err := newModule(env).Route(t.Context(), scoped.New(env.DB, fixtures.DomRouteID), channels.Email, nil)
 
 	require.NoError(t, err)
 	assert.False(t, route.Held())
@@ -132,7 +133,7 @@ func TestTheRouteNeverGoesThroughAnotherChannelsIntegration(t *testing.T) {
 // of one Connection.
 func TestAStoppedConnectionHoldsEveryIntegrationThroughIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.MeridianID)
+	s := scoped.New(env.DB, fixtures.MeridianID)
 	account := *env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationMeridianStoppedID).ConnectionID
 	siblings := env.Unscoped.Integration.Query().
 		Where(integration.ConnectionID(account), integration.Enabled(true), integration.DiscardedAtIsNil(), integration.ChannelEQ(channels.Email)).
@@ -153,7 +154,7 @@ func TestAStoppedConnectionHoldsEveryIntegrationThroughIt(t *testing.T) {
 func TestASendInAWorkspaceWithNoDefaultIntegrationIsHeld(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*outboundmessages.Module](env)
-	globex := env.DB.Scoped(fixtures.GlobexID)
+	globex := scoped.New(env.DB, fixtures.GlobexID)
 
 	route, err := m.Route(t.Context(), globex, channels.Email, nil)
 	require.NoError(t, err)

@@ -3,7 +3,7 @@ package connections
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 )
@@ -18,12 +18,12 @@ func spendTarget(connectionID int64) ImportTarget {
 }
 
 // RecordSpendCall records a page in the run of the Connection's read of ad spend, as RecordFeedCall does.
-func (m *Module) RecordSpendCall(ctx context.Context, s *ent.Scoped, connectionID int64, call FeedCall) error {
+func (m *Module) RecordSpendCall(ctx context.Context, s *scoped.Scoped, connectionID int64, call FeedCall) error {
 	return m.recordCall(ctx, s, spendTarget(connectionID), syncrun.AdSpend, call)
 }
 
 // StopSpendRun ends the read under way short of its end, in the transaction of s that turns the reading off.
-func (m *Module) StopSpendRun(ctx context.Context, s *ent.Scoped, connectionID int64) error {
+func (m *Module) StopSpendRun(ctx context.Context, s *scoped.Scoped, connectionID int64) error {
 	return stopRun(ctx, s, spendTarget(connectionID), syncrun.AdSpend, m.now())
 }
 
@@ -36,6 +36,6 @@ type ListSpendRunsInput struct {
 
 // ListSpendRuns reads a page of the reads of the Connection's ad spend, newest first, for whoever the surface
 // admitted.
-func (m *Module) ListSpendRuns(ctx context.Context, s *ent.Scoped, connectionID int64, in ListSpendRunsInput) (pagination.Page[SyncRun], error) {
+func (m *Module) ListSpendRuns(ctx context.Context, s *scoped.Scoped, connectionID int64, in ListSpendRunsInput) (pagination.Page[SyncRun], error) {
 	return m.listRuns(ctx, s, spendTarget(connectionID), syncrun.AdSpend, in.Waits, in.Page)
 }

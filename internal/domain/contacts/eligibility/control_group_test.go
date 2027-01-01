@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -25,7 +25,7 @@ import (
 func checkContact(t *testing.T, env *testhelper.TestEnv, ws, contactID int64, mode eligibility.Mode) eligibility.Decision {
 	t.Helper()
 	c := env.Unscoped.Contact.GetX(t.Context(), contactID)
-	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(ws), eligibility.CheckInput{
+	d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, ws), eligibility.CheckInput{
 		Channel: channels.Email, Destination: lo.FromPtr(c.Email).String(), ContactID: contactID, Mode: mode,
 	})
 	require.NoError(t, err)
@@ -84,7 +84,7 @@ func TestAnAudienceLeavesTheControlGroupOut(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			s := env.DB.Scoped(fixtures.ControlledID)
+			s := scoped.New(env.DB, fixtures.ControlledID)
 
 			outsider := reaches(t, s, dest, mode, fixtures.ContactControlledOutsiderID)
 			member := reaches(t, s, dest, mode, fixtures.ContactControlledMemberID)
@@ -97,7 +97,7 @@ func TestAnAudienceLeavesTheControlGroupOut(t *testing.T) {
 
 func TestTheBroadcastAudienceLeavesTheControlGroupOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.ControlledID)
+	s := scoped.New(env.DB, fixtures.ControlledID)
 
 	audience, err := eligibility.BroadcastAudience(channels.Email, 0, 0, false)
 	require.NoError(t, err)
@@ -109,7 +109,7 @@ func TestTheBroadcastAudienceLeavesTheControlGroupOut(t *testing.T) {
 }
 
 // reaches reports whether the audience at dest in mode keeps the Contact.
-func reaches(t *testing.T, s *ent.Scoped, dest eligibility.Destination, mode eligibility.Mode, contactID int64) bool {
+func reaches(t *testing.T, s *scoped.Scoped, dest eligibility.Destination, mode eligibility.Mode, contactID int64) bool {
 	t.Helper()
 	ok, err := s.Contact().Query().Where(contact.ID(contactID), eligibility.Audience(dest, mode)).Exist(t.Context())
 	require.NoError(t, err)
@@ -121,7 +121,7 @@ func reaches(t *testing.T, s *ent.Scoped, dest eligibility.Destination, mode eli
 func TestReachableKeepsTheControlGroup(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	textable, err := env.DB.Scoped(fixtures.ControlledID).Contact().Query().
+	textable, err := scoped.New(env.DB, fixtures.ControlledID).Contact().Query().
 		Where(contact.ID(fixtures.ContactControlledMemberID), eligibility.Reachable(eligibility.PhoneDestination(), eligibility.Marketing(sendingsource.Automation(7)))).
 		Exist(t.Context())
 	require.NoError(t, err)

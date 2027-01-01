@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/rule"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
@@ -96,7 +97,7 @@ func (f ListFilter) terms() []rule.OrderOption {
 
 // List returns one page of the Workspace's Rules that f lets through, in its order, each with its
 // live and draft versions and when it last fired.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f ListFilter) (pagination.Page[Listed], error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, p pagination.Params, f ListFilter) (pagination.Page[Listed], error) {
 	page, err := pagination.List(ctx, p, listQuery(s, f).Order(f.terms()...))
 	if err != nil {
 		return pagination.Page[Listed]{}, err
@@ -109,7 +110,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f
 }
 
 // listQuery is the Rules f lets through, with their versions; its sort is not read.
-func listQuery(s *ent.Scoped, f ListFilter) *ent.RuleQuery {
+func listQuery(s *scoped.Scoped, f ListFilter) *ent.RuleQuery {
 	q := s.Rule().Query()
 	if f.Search != "" {
 		q.Where(rule.NameContainsFold(f.Search))
@@ -132,7 +133,7 @@ const lastFiringColumn = "last_fired_at"
 // lastFirings reads when each Rule of ids last fired, keyed by id, in one query: per Rule, its newest
 // Firing found through the (workspace_id, rule_id, id) index, so a Rule that fired often costs
 // no more than one that fired once. A Rule that never fired is absent.
-func lastFirings(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*time.Time, error) {
+func lastFirings(ctx context.Context, s *scoped.Scoped, ids []int64) (map[int64]*time.Time, error) {
 	if len(ids) == 0 {
 		return map[int64]*time.Time{}, nil
 	}

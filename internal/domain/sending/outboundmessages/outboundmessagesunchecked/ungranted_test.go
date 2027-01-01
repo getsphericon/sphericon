@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages/outboundmessagesunchecked"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -21,7 +22,7 @@ func withdrawals(env *testhelper.TestEnv) *outboundmessagesunchecked.Module {
 func TestTheWithdrawalByTheDefaultLeavesTheMessagesCreatedAfterTheTurn(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.GlobexID)
+	s := scoped.New(env.DB, fixtures.GlobexID)
 	turned := time.Now().Add(-2 * time.Hour) // before the usage message was created (outbound_messages.yml)
 
 	_, err := withdrawals(env).WithdrawUngrantedIn(ctx, s, outboundmessagesunchecked.UngrantedPage{Before: turned, Limit: 100})
@@ -37,7 +38,7 @@ func TestTheWithdrawalByTheDefaultLeavesTheMessagesCreatedAfterTheTurn(t *testin
 func TestTheWithdrawalByTheDefaultLeavesAMessageNotRenderedYet(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.GlobexID)
+	s := scoped.New(env.DB, fixtures.GlobexID)
 
 	_, err := withdrawals(env).WithdrawUngrantedIn(ctx, s, outboundmessagesunchecked.UngrantedPage{Before: time.Now(), Limit: 100})
 	require.NoError(t, err)

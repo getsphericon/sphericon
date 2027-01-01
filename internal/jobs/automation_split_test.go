@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -51,7 +52,7 @@ func enterSplitAt(t *testing.T, env *testhelper.TestEnv, contactID int64, at tim
 		// test writes: the trigger Event, occurring at the given time, is the entry under test: each Split Automation must draw a path for the Contact on it
 		occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, in)
 		// test writes: apply the occurrence whose effect on Enrollment is asserted below.
-		require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), occurrence))
+		require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), scoped.New(env.DB, fixtures.AcmeID), occurrence))
 	}
 }
 
@@ -152,7 +153,7 @@ func newDatedSplit(t *testing.T, at time.Time) *datedSplit {
 func (c *datedSplit) publish(d datetrigger.Date, steps ...automationstep.Step) int64 {
 	c.t.Helper()
 	ctx := c.t.Context()
-	dated := c.env.DB.Scoped(fixtures.JeDatedID)
+	dated := scoped.New(c.env.DB, fixtures.JeDatedID)
 	m := testhelper.Module[*automations.Module](c.env)
 	root := automationstep.Root(steps...)
 	// test writes: the moment a date-triggered Automation is published decides which occurrences it enrolls for (ADR 0126), and the one test

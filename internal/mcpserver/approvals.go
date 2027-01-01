@@ -16,7 +16,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/knownhosts"
@@ -57,7 +57,7 @@ type Sealer interface {
 
 // HostReviewer marks the hosts a Workspace never sent to (knownhosts.Module).
 type HostReviewer interface {
-	Review(ctx context.Context, s *ent.Scoped, hosts []contenthosts.Host) ([]knownhosts.Reviewed, error)
+	Review(ctx context.Context, s *scoped.Scoped, hosts []contenthosts.Host) ([]knownhosts.Reviewed, error)
 }
 
 // Approvals is what asking a person for an Approval needs.

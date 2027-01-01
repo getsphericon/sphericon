@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -36,7 +37,7 @@ func TestSiteContactsUpdateCarriesTheOptOutsToTheNewAddress(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, "moved@vantage.test", contact.Email)
-	carried, err := env.DB.Scoped(fixtures.VantageID).Unsubscribe().Query().Where(unsubscribe.Destination("moved@vantage.test")).Only(t.Context())
+	carried, err := scoped.New(env.DB, fixtures.VantageID).Unsubscribe().Query().Where(unsubscribe.Destination("moved@vantage.test")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, sendingsource.KindBroadcasts, carried.SendingSource)
 	assert.Equal(t, new(unsubscribevia.Manual), carried.Via)
@@ -56,7 +57,7 @@ func TestSiteContactsUpdateCarriesTheConsentAndNotTheVerification(t *testing.T) 
 
 	require.NoError(t, err)
 	assert.True(t, contact.EmailVerification.Null)
-	workspace := env.DB.Scoped(fixtures.SqConfirmerID)
+	workspace := scoped.New(env.DB, fixtures.SqConfirmerID)
 	carried, err := workspace.Confirmation().Query().Where(confirmation.Destination("moved@sqconfirmer.test")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.True(t, carried, "the consent follows the person")

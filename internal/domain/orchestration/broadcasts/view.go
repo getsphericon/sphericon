@@ -7,6 +7,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
@@ -97,7 +98,7 @@ func NewViews(m *Module, clicks *linkclick.Module, revenues *orders.Revenues, re
 
 // Get returns the view of one Broadcast of the Workspace with its figures, as a list shows it: what
 // its summary answers, whatever its Channel (ADR 0210).
-func (v *Views) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+func (v *Views) Get(ctx context.Context, s *scoped.Scoped, id int64) (View, error) {
 	b, err := v.m.Get(ctx, s, id)
 	if err != nil {
 		return View{}, err
@@ -107,7 +108,7 @@ func (v *Views) Get(ctx context.Context, s *ent.Scoped, id int64) (View, error) 
 
 // GetOn returns the view of one Broadcast of the Workspace on its Channel, its Progress, figures and
 // draft lint included: a Channel's own pages read it so (ADR 0210). A Broadcast of another Channel is ErrNotFound.
-func (v *Views) GetOn(ctx context.Context, s *ent.Scoped, on OnChannel) (View, error) {
+func (v *Views) GetOn(ctx context.Context, s *scoped.Scoped, on OnChannel) (View, error) {
 	b, err := v.m.GetOn(ctx, s, on)
 	if err != nil {
 		return View{}, err
@@ -117,7 +118,7 @@ func (v *Views) GetOn(ctx context.Context, s *ent.Scoped, on OnChannel) (View, e
 
 // UpdateOn applies a patch to a draft on its Channel (Module.UpdateOn) and returns its view as
 // GetOn reads it: a Channel's own contract answers its save with its read (ADR 0210).
-func (v *Views) UpdateOn(ctx context.Context, s *ent.Scoped, on OnChannel, f UpdateInput) (View, error) {
+func (v *Views) UpdateOn(ctx context.Context, s *scoped.Scoped, on OnChannel, f UpdateInput) (View, error) {
 	b, err := v.m.UpdateOn(ctx, s, on, f)
 	if err != nil {
 		return View{}, err
@@ -127,7 +128,7 @@ func (v *Views) UpdateOn(ctx context.Context, s *ent.Scoped, on OnChannel, f Upd
 
 // CreateRead makes a draft Broadcast (Module.Create) and returns its view as GetOn reads it: a
 // Channel's own contract answers its create with its read (ADR 0210).
-func (v *Views) CreateRead(ctx context.Context, s *ent.Scoped, f CreateInput) (View, error) {
+func (v *Views) CreateRead(ctx context.Context, s *scoped.Scoped, f CreateInput) (View, error) {
 	b, err := v.m.Create(ctx, s, f)
 	if err != nil {
 		return View{}, err
@@ -137,7 +138,7 @@ func (v *Views) CreateRead(ctx context.Context, s *ent.Scoped, f CreateInput) (V
 
 // read builds the view of the one Broadcast b as its own read shows it: its figures, its Progress,
 // its machine opens, what it earned, its split by Mailbox provider and, on a draft, its lint.
-func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View, error) {
+func (v *Views) read(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) (View, error) {
 	if b.SendState == sendstate.Draft {
 		return v.draft(ctx, s, b)
 	}
@@ -172,7 +173,7 @@ func (v *Views) read(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View
 // messages and no credited Orders, so its figures, Progress, revenue and Mailbox provider split are
 // empty without a read of them: its revenue is read only for the Reporting currency it is empty in,
 // and its lint is read.
-func (v *Views) draft(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View, error) {
+func (v *Views) draft(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) (View, error) {
 	view := View{Broadcast: b, Stats: Stats{Channel: b.Channel}, Variants: []VariantFigures{}}
 	segment, err := v.m.segmentRef(ctx, s, b)
 	if err != nil {
@@ -196,7 +197,7 @@ func (v *Views) draft(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (Vie
 
 // List returns one page of the Workspace's Broadcasts that f lets through, in its order, with their
 // figures: two grouped queries for the whole page, and no Progress.
-func (v *Views) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f ListFilter) (pagination.Page[View], error) {
+func (v *Views) List(ctx context.Context, s *scoped.Scoped, p pagination.Params, f ListFilter) (pagination.Page[View], error) {
 	page, err := v.m.List(ctx, s, p, f)
 	if err != nil {
 		return pagination.Page[View]{}, err
@@ -219,7 +220,7 @@ func (v *Views) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f 
 }
 
 // Send moves a draft or scheduled Broadcast to sending (Module.Send) and returns its view.
-func (v *Views) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (View, error) {
+func (v *Views) Send(ctx context.Context, s *scoped.Scoped, id, revision int64) (View, error) {
 	b, err := v.m.Send(ctx, s, id, revision)
 	if err != nil {
 		return View{}, err
@@ -240,7 +241,7 @@ type LocalScheduleInput struct {
 
 // Schedule schedules a draft or scheduled Broadcast by what the frontend names (Module.Schedule), read
 // on the Workspace's clock, and returns its view, with the Recipients it would take at that moment.
-func (v *Views) Schedule(ctx context.Context, s *ent.Scoped, id int64, in LocalScheduleInput) (View, error) {
+func (v *Views) Schedule(ctx context.Context, s *scoped.Scoped, id int64, in LocalScheduleInput) (View, error) {
 	schedule, err := in.Schedule.resolve(in.WorkspaceZone)
 	if err != nil {
 		return View{}, err
@@ -250,7 +251,7 @@ func (v *Views) Schedule(ctx context.Context, s *ent.Scoped, id int64, in LocalS
 
 // ScheduleAt schedules a draft or scheduled Broadcast at a moment (Module.Schedule) and returns its
 // view, with the Recipients it would take at that moment.
-func (v *Views) ScheduleAt(ctx context.Context, s *ent.Scoped, id int64, in ScheduleInput) (View, error) {
+func (v *Views) ScheduleAt(ctx context.Context, s *scoped.Scoped, id int64, in ScheduleInput) (View, error) {
 	scheduled, err := v.m.Schedule(ctx, s, id, in)
 	if err != nil {
 		return View{}, err
@@ -265,7 +266,7 @@ func (v *Views) ScheduleAt(ctx context.Context, s *ent.Scoped, id int64, in Sche
 }
 
 // Unschedule returns a scheduled Broadcast to draft (Module.Unschedule) and returns its view.
-func (v *Views) Unschedule(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+func (v *Views) Unschedule(ctx context.Context, s *scoped.Scoped, id int64) (View, error) {
 	b, err := v.m.Unschedule(ctx, s, id)
 	if err != nil {
 		return View{}, err
@@ -274,7 +275,7 @@ func (v *Views) Unschedule(ctx context.Context, s *ent.Scoped, id int64) (View, 
 }
 
 // SetSegment sets the Segment of a draft (Module.SetSegment) and returns its view.
-func (v *Views) SetSegment(ctx context.Context, s *ent.Scoped, id int64, in SetSegmentInput) (View, error) {
+func (v *Views) SetSegment(ctx context.Context, s *scoped.Scoped, id int64, in SetSegmentInput) (View, error) {
 	b, err := v.m.SetSegment(ctx, s, id, in)
 	if err != nil {
 		return View{}, err
@@ -284,7 +285,7 @@ func (v *Views) SetSegment(ctx context.Context, s *ent.Scoped, id int64, in SetS
 
 // Cancel ends a sending Broadcast (Module.Cancel) and returns its view, with the Recipients it left
 // unsent.
-func (v *Views) Cancel(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+func (v *Views) Cancel(ctx context.Context, s *scoped.Scoped, id int64) (View, error) {
 	cancelled, err := v.m.Cancel(ctx, s, id)
 	if err != nil {
 		return View{}, err
@@ -298,7 +299,7 @@ func (v *Views) Cancel(ctx context.Context, s *ent.Scoped, id int64) (View, erro
 }
 
 // Continue lifts a Broadcast's review Hold (Module.Continue) and returns its view.
-func (v *Views) Continue(ctx context.Context, s *ent.Scoped, id, revision int64) (View, error) {
+func (v *Views) Continue(ctx context.Context, s *scoped.Scoped, id, revision int64) (View, error) {
 	b, err := v.m.Continue(ctx, s, id, revision)
 	if err != nil {
 		return View{}, err
@@ -307,7 +308,7 @@ func (v *Views) Continue(ctx context.Context, s *ent.Scoped, id, revision int64)
 }
 
 // PickWinner picks the Winner of a Split test by hand (Module.PickWinner) and returns its view.
-func (v *Views) PickWinner(ctx context.Context, s *ent.Scoped, id, variantID int64) (View, error) {
+func (v *Views) PickWinner(ctx context.Context, s *scoped.Scoped, id, variantID int64) (View, error) {
 	b, err := v.m.PickWinner(ctx, s, id, variantID)
 	if err != nil {
 		return View{}, err
@@ -317,7 +318,7 @@ func (v *Views) PickWinner(ctx context.Context, s *ent.Scoped, id, variantID int
 
 // Archive puts a draft, sent, failed or cancelled Broadcast aside (Module.Archive) and returns its view: its
 // figures stay.
-func (v *Views) Archive(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+func (v *Views) Archive(ctx context.Context, s *scoped.Scoped, id int64) (View, error) {
 	b, err := v.m.Archive(ctx, s, id)
 	if err != nil {
 		return View{}, err
@@ -326,7 +327,7 @@ func (v *Views) Archive(ctx context.Context, s *ent.Scoped, id int64) (View, err
 }
 
 // Unarchive brings an archived Broadcast back to the lists (Module.Unarchive) and returns its view.
-func (v *Views) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+func (v *Views) Unarchive(ctx context.Context, s *scoped.Scoped, id int64) (View, error) {
 	b, err := v.m.Unarchive(ctx, s, id)
 	if err != nil {
 		return View{}, err
@@ -335,7 +336,7 @@ func (v *Views) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (View, e
 }
 
 // figured builds the view of b with its figures.
-func (v *Views) figured(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View, error) {
+func (v *Views) figured(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) (View, error) {
 	figures, err := v.m.StatsFor(ctx, s, b)
 	if err != nil {
 		return View{}, err
@@ -353,7 +354,7 @@ func (v *Views) figured(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (V
 
 // detailed builds the view of the one Broadcast b with its figures and, while it is sending, its
 // Progress at the Instance's now.
-func (v *Views) detailed(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (View, error) {
+func (v *Views) detailed(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) (View, error) {
 	d, err := v.m.Detail(ctx, s, b)
 	if err != nil {
 		return View{}, err
@@ -371,7 +372,7 @@ func (v *Views) detailed(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (
 
 // linted adds to a Broadcast's view the lint warnings of its content as it goes out (lintEmail). Only
 // email is linted, its stored body: its document's rendered HTML.
-func (v *Views) linted(ctx context.Context, s *ent.Scoped, view View) (View, error) {
+func (v *Views) linted(ctx context.Context, s *scoped.Scoped, view View) (View, error) {
 	b := view.Broadcast
 	switch b.Channel {
 	case channels.Email:
@@ -387,7 +388,7 @@ func (v *Views) linted(ctx context.Context, s *ent.Scoped, view View) (View, err
 
 // segmentRefs names the Segments the Broadcasts bs go to, keyed by Segment id, in one read for all of
 // them (ADR 0316): a Broadcast without an audience adds no key.
-func (m *Module) segmentRefs(ctx context.Context, s *ent.Scoped, bs ...*ent.Broadcast) (map[int64]*segments.Ref, error) {
+func (m *Module) segmentRefs(ctx context.Context, s *scoped.Scoped, bs ...*ent.Broadcast) (map[int64]*segments.Ref, error) {
 	ids := lo.Uniq(lo.FilterMap(bs, func(b *ent.Broadcast, _ int) (int64, bool) {
 		return lo.FromPtr(b.SegmentID), b.SegmentID != nil
 	}))
@@ -400,7 +401,7 @@ func (m *Module) segmentRefs(ctx context.Context, s *ent.Scoped, bs ...*ent.Broa
 
 // segmentRef names the Segment the Broadcast b goes to (segmentRefs), nil while its audience is not
 // chosen.
-func (m *Module) segmentRef(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (*segments.Ref, error) {
+func (m *Module) segmentRef(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) (*segments.Ref, error) {
 	named, err := m.segmentRefs(ctx, s, b)
 	return named[lo.FromPtr(b.SegmentID)], err
 }
@@ -430,7 +431,7 @@ type Report struct {
 }
 
 // Report reads the Broadcast's delivery figures (see Stats).
-func (v *Views) Report(ctx context.Context, s *ent.Scoped, id int64) (Report, error) {
+func (v *Views) Report(ctx context.Context, s *scoped.Scoped, id int64) (Report, error) {
 	b, err := v.m.Get(ctx, s, id)
 	if err != nil {
 		return Report{}, err
@@ -476,7 +477,7 @@ func standingOf(held map[int64]templatestanding.Standing, id int64) *templatesta
 
 // ReplaceTemplate picks another template for a held Broadcast (Module.ReplaceTemplate) and returns
 // its view as GetOn reads it.
-func (v *Views) ReplaceTemplate(ctx context.Context, s *ent.Scoped, id int64, in ReplaceTemplateInput) (View, error) {
+func (v *Views) ReplaceTemplate(ctx context.Context, s *scoped.Scoped, id int64, in ReplaceTemplateInput) (View, error) {
 	b, err := v.m.ReplaceTemplate(ctx, s, id, in)
 	if err != nil {
 		return View{}, err

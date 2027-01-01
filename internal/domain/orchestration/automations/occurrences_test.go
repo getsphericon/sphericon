@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -36,7 +37,7 @@ type dateCase struct {
 	t        *testing.T
 	env      *testhelper.TestEnv
 	clock    *testhelper.Clock
-	dated    *ent.Scoped
+	dated    *scoped.Scoped
 	module   *automations.Module
 	steps    *automations.StepExecution
 	contacts *contacts.Module
@@ -47,7 +48,7 @@ func newDateCase(t *testing.T, at time.Time) *dateCase {
 	clock := testhelper.NewClock(at)
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	return &dateCase{
-		t: t, env: env, clock: clock, dated: env.DB.Scoped(fixtures.OrDatedID),
+		t: t, env: env, clock: clock, dated: scoped.New(env.DB, fixtures.OrDatedID),
 		module: testhelper.Module[*automations.Module](env), steps: testhelper.Module[*automations.StepExecution](env),
 		contacts: testhelper.Module[*contacts.Module](env),
 	}
@@ -116,7 +117,7 @@ func (c *dateCase) beganAt(id, contactID int64) []time.Time {
 // skips is why each of the Contact's occurrences in the Automation was skipped.
 func (c *dateCase) skips(id, contactID int64) []automationstep.SkipReason {
 	c.t.Helper()
-	page, err := testhelper.Module[*automations.Module](c.env).SkippedEntries(c.t.Context(), c.env.DB.Scoped(fixtures.OrDatedID),
+	page, err := testhelper.Module[*automations.Module](c.env).SkippedEntries(c.t.Context(), scoped.New(c.env.DB, fixtures.OrDatedID),
 		pagination.Params{Page: 1, PageSize: 100}, automations.SkippedEntriesFilter{AutomationID: id, ContactID: contactID})
 	require.NoError(c.t, err)
 	return lo.Map(page.Items, func(e *ent.AutomationSkippedEntry, _ int) automationstep.SkipReason { return e.Reason })
@@ -183,7 +184,7 @@ func TestAnOccurrenceDuringLastYearsEnrollmentIsSkippedUntilItEnds(t *testing.T)
 	skipped := c.skips(id, fixtures.ContactOrDatedLocalID)
 	var exited bool
 	// test writes: the Exit under test ends last year's Enrollment, after which the next anniversary year enrolls the Contact again
-	err := c.env.Bus.WithinScopedTx(t.Context(), c.dated, func(ts *ent.Scoped) (err error) {
+	err := c.env.Bus.WithinScopedTx(t.Context(), c.dated, func(ts *scoped.Scoped) (err error) {
 		exited, err = c.module.Exit(t.Context(), ts, id, fixtures.ContactOrDatedLocalID)
 		return err
 	})

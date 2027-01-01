@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -29,7 +30,7 @@ func TestAFinalReportStampsNothingOnAMessageThatWasNotSent(t *testing.T) {
 			t.Run(message.channel+"/"+string(result), func(t *testing.T) {
 				env := testhelper.Setup(t)
 
-				err := outboundmessages.NewMessages().StampFinal(t.Context(), env.DB.Scoped(message.workspaceID), message.messageID, outboundmessages.StampFinalInput{Result: result, Code: "30003", At: time.Now()})
+				err := outboundmessages.NewMessages().StampFinal(t.Context(), scoped.New(env.DB, message.workspaceID), message.messageID, outboundmessages.StampFinalInput{Result: result, Code: "30003", At: time.Now()})
 
 				require.ErrorIs(t, err, lifecycle.ErrInvalidTransition)
 				got := env.Unscoped.OutboundMessage.GetX(t.Context(), message.messageID)

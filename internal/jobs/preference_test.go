@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -30,7 +31,7 @@ import (
 func TestPreferenceAndConfirmationMessagesShareTheSameDailyBudget(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.SqConfirmerID)
+	s := scoped.New(env.DB, fixtures.SqConfirmerID)
 	confirm := testhelper.Module[*confirmationrequests.Module](env)
 	preference := testhelper.Module[*preferencerequests.Module](env)
 
@@ -60,7 +61,7 @@ func TestPreferenceAndConfirmationMessagesShareTheSameDailyBudget(t *testing.T) 
 func TestPreferenceMailReachesAContactWhoLeftEverythingAndSkipsSuppression(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.SqConfirmerID)
+	s := scoped.New(env.DB, fixtures.SqConfirmerID)
 	requests := testhelper.Module[*preferencerequests.Module](env)
 	for _, email := range []string{fixtures.ContactSqConfirmerLeftEmail, fixtures.ContactSqConfirmerBouncedEmail} {
 		require.NoError(t, requests.Ask(ctx, s, preferencerequests.PageRequest{Target: linktarget.Preference{
@@ -90,7 +91,7 @@ func TestADeferredPreferenceLinkWaitsByTheRetryPolicy(t *testing.T) {
 	requests := preferencerequests.New(env.Bus, nil, newMod(env, resolvingTo(sender.sender)))
 
 	// test writes: delivering the link over the provider's spent quota is the operation under test: the job must wait by the retry policy
-	out := requests.Deliver(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID), preferencerequests.SendArgs{
+	out := requests.Deliver(t.Context(), scoped.New(env.DB, fixtures.SqConfirmerID), preferencerequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, Request: "first",
 		Channel: channels.Email, Destination: fixtures.ContactSqConfirmerAliceEmail,
 	}, jobrun.Attempt{Number: 1, Limit: 10})
@@ -114,12 +115,12 @@ func TestTheLastAttemptOfAPreferenceLinkWaitsOutALiveClaim(t *testing.T) {
 	last := jobrun.Attempt{Number: 10, Limit: 10}
 
 	// test writes: delivering the link on its last attempt is the operation under test: it must wait while another attempt holds the message
-	out := requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), args, last)
+	out := requests.Deliver(ctx, scoped.New(env.DB, fixtures.SqConfirmerID), args, last)
 
 	assert.Positive(t, out.Wait, "the job waits out the lease")
 	assertSettlesOnceTheLeaseIsOut(t, env, clock, sender, messagekind.Preference, func() jobrun.Outcome {
 		// test writes: the attempt after the lease is out is the operation under test: it must settle the message
-		return requests.Deliver(ctx, env.DB.Scoped(fixtures.SqConfirmerID), args, last)
+		return requests.Deliver(ctx, scoped.New(env.DB, fixtures.SqConfirmerID), args, last)
 	})
 }
 
@@ -129,7 +130,7 @@ func TestARetryOfAPreferenceLinkWithNoSenderSettlesTheMessage(t *testing.T) {
 	requests := preferencerequests.New(env.Bus, nil, newMod(env, resolvingTo(mailbox.sender)))
 
 	// test writes: the retry that no longer has an email to send by is the operation under test: it must settle the message
-	out := requests.Deliver(t.Context(), env.DB.Scoped(fixtures.DispatchID), preferencerequests.SendArgs{
+	out := requests.Deliver(t.Context(), scoped.New(env.DB, fixtures.DispatchID), preferencerequests.SendArgs{
 		WorkspaceID: fixtures.DispatchID, ContactID: fixtures.ContactDispatchDanID, Request: "not-set-up",
 		Channel: channels.Email, Destination: fixtures.ContactDispatchDanEmail,
 	}, jobrun.Attempt{Number: 2, Limit: 10})
@@ -143,7 +144,7 @@ func TestARetryOfAPreferenceLinkWithNoSenderSettlesTheMessage(t *testing.T) {
 
 func TestPreferenceSourcesRequireSentMessages(t *testing.T) {
 	env := testhelper.Setup(t)
-	scope := env.DB.Scoped(fixtures.BrightpathID)
+	scope := scoped.New(env.DB, fixtures.BrightpathID)
 	welcome := sendingsource.Automation(fixtures.AutomationBrightpathWelcomeSeriesID)
 	for _, scenario := range []struct {
 		name, destination string
@@ -172,7 +173,7 @@ func TestTelegramPreferenceFollowsTheOriginalBotThenTheOldestBinding(t *testing.
 		ctx := t.Context()
 		env.JtTelegram(t)
 		bot := env.JtTelegramB(t)
-		scope := env.DB.Scoped(fixtures.JtTelegramID)
+		scope := scoped.New(env.DB, fixtures.JtTelegramID)
 		out := testhelper.Module[*outboundmessages.Module](env)
 		botID := int64(fixtures.IntegrationJtTelegramBotBID)
 		// test writes: send the real message whose link identifies the original bot.
@@ -224,7 +225,7 @@ func requestTelegramPreference(t *testing.T, env *testhelper.TestEnv, token, acc
 func TestTelegramPreferenceIsUnavailableAfterTheRecipientStoppedTheChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	requests := testhelper.Module[*preferencerequests.Module](env)
-	scope := env.DB.Scoped(fixtures.LacunaID)
+	scope := scoped.New(env.DB, fixtures.LacunaID)
 	target := linktarget.Preference{
 		WorkspaceID: fixtures.LacunaID, Channel: channels.Telegram, Destination: "77409", IntegrationID: fixtures.IntegrationLacunaOtherTelegramID, // Dee on the second Lacuna bot.
 	}

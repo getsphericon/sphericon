@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
@@ -33,7 +34,7 @@ func windowKnown() predicate.Broadcast {
 // at. A Deferral keeps its send pending, so it does not shorten the window. It is called once the
 // audience's rows are written, by the plan and by finalize; it writes once, and with that write queues
 // the pick at the window's end (RunPickWinner).
-func settleTestWindow(ctx context.Context, bus *events.Bus, s *ent.Scoped, id int64, at time.Time) error {
+func settleTestWindow(ctx context.Context, bus *events.Bus, s *scoped.Scoped, id int64, at time.Time) error {
 	b, err := s.Broadcast().Query().
 		Where(broadcast.ID(id), broadcast.SendStateEQ(sendstate.Sending), broadcast.TestShareNotNil(),
 			broadcast.TestDurationNotNil(), broadcast.TestEndsAtIsNil()).
@@ -67,7 +68,7 @@ func settleTestWindow(ctx context.Context, bus *events.Bus, s *ent.Scoped, id in
 		return fmt.Errorf("read the test messages of broadcast %d: %w", id, err)
 	}
 	ends := last.Add(time.Duration(*b.TestDuration) * time.Hour)
-	record := func(ts *ent.Scoped) error {
+	record := func(ts *scoped.Scoped) error {
 		err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 			n, err := ts.Broadcast().Update().
 				Where(broadcast.ID(id), broadcast.TestEndsAtIsNil(), broadcast.SendStateEQ(sendstate.Sending)).

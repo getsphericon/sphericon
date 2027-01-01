@@ -19,6 +19,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -105,7 +106,7 @@ func callIDs(calls []hookCall) []string {
 func TestAnHTTPActionIsPendingWhileTheActionsAfterItRun(t *testing.T) {
 	env := testhelper.Setup(t)
 	rcv := newHookReceiver(t)
-	quahog := env.DB.Scoped(fixtures.QuahogID)
+	quahog := scoped.New(env.DB, fixtures.QuahogID)
 
 	// test writes: running the firing's actions is the operation under test: the HTTP action stays pending while the actions after it run
 	require.NoError(t, rules.NewRunner(rules.New(env.Cipher, env.Bus, testhelper.Module[*contacts.Module](env), testhelper.Module[*knownhosts.Module](env), testhelper.Module[*notifies.Module](env), time.Now), ruleEnroller(env), ruleOptOuter(env)).Run(t.Context(), quahog, fixtures.RuleFiringQuahogHookToRunID))

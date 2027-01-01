@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -29,7 +30,7 @@ func stepMessage(step automationstep.ID, engagement string) leaf {
 func outcomesOf(t *testing.T, messages map[automationstep.ID]condition.SentMessage, conds ...conditiontree.Branch) []conditiontree.Truth {
 	t.Helper()
 	env := testhelper.Setup(t)
-	got, err := condition.New(time.Now).Outcomes(t.Context(), env.DB.Scoped(fixtures.MassiveID), condition.OutcomesInput{ContactID: ann, Conditions: conds, Messages: messages})
+	got, err := condition.New(time.Now).Outcomes(t.Context(), scoped.New(env.DB, fixtures.MassiveID), condition.OutcomesInput{ContactID: ann, Conditions: conds, Messages: messages})
 	require.NoError(t, err)
 	return got
 }

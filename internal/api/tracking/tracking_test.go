@@ -20,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -215,7 +216,7 @@ func TestOneClickUnsubscribeStillRecordsTheDestinationAfterErasure(t *testing.T)
 	resp := env.Serve(req)
 
 	require.Equal(t, http.StatusNoContent, resp.Code)
-	row, err := env.DB.Scoped(fixtures.LeavingID).Unsubscribe().Query().Where(
+	row, err := scoped.New(env.DB, fixtures.LeavingID).Unsubscribe().Query().Where(
 		unsubscribe.Destination(erased), unsubscribes.FromSource(sendingsource.Broadcasts()),
 	).Only(t.Context())
 	require.NoError(t, err)
@@ -368,7 +369,7 @@ func TestARepeatedOneClickPostIsCountedOnce(t *testing.T) {
 	assert.Equal(t, http.StatusNoContent, resp.Code)
 	env.PerformEnqueuedJobs(t, jobs.BroadcastUnsubscribeEventArgs{})
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	stats, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), env.DB.Scoped(fixtures.LeavingID), fixtures.BroadcastLeavingID)
+	stats, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), scoped.New(env.DB, fixtures.LeavingID), fixtures.BroadcastLeavingID)
 	require.NoError(t, err)
 	recipient := env.Unscoped.BroadcastRecipient.GetX(t.Context(), fixtures.BroadcastRecipientLeavingLeftID)
 	optOuts := env.Unscoped.Unsubscribe.Query().Where(
@@ -418,7 +419,7 @@ func TestAOneClickUnsubscribeIsRecordedAsOneClick(t *testing.T) {
 	w := trackingPost(t, env, path)
 
 	require.Equal(t, http.StatusNoContent, w.Code)
-	row, err := env.DB.Scoped(fixtures.AcmeID).Unsubscribe().Query().Where(
+	row, err := scoped.New(env.DB, fixtures.AcmeID).Unsubscribe().Query().Where(
 		unsubscribe.Destination(fixtures.ContactAliceEmail), unsubscribes.FromSource(sendingsource.Broadcasts()),
 	).Only(t.Context())
 	require.NoError(t, err)
@@ -522,7 +523,7 @@ func TestInvalidUnsubscribeOpensTheInvalidPreferencePage(t *testing.T) {
 func figures(t *testing.T, env *testhelper.TestEnv, broadcastID int64) broadcasts.Stats {
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	got, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), env.DB.Scoped(fixtures.AcmeID), broadcastID)
+	got, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), scoped.New(env.DB, fixtures.AcmeID), broadcastID)
 	require.NoError(t, err)
 	return got[broadcastID]
 }

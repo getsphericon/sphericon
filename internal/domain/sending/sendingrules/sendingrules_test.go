@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
@@ -38,7 +39,7 @@ func newWorkspace(t *testing.T, env *testhelper.TestEnv) *ent.Workspace {
 func TestANewWorkspaceWritesNoCapOrWindowRow(t *testing.T) {
 	env := testhelper.Setup(t)
 	ws := newWorkspace(t, env)
-	s := env.DB.Scoped(ws.ID)
+	s := scoped.New(env.DB, ws.ID)
 
 	caps, err := s.FrequencyCap().Query().All(t.Context())
 	require.NoError(t, err)
@@ -65,7 +66,7 @@ func openEveryDay(start, end int) []window.OpenHours {
 // A Workspace with no row reads and sends under the defaults: three texts a day, from 8:00 to 20:00 local.
 func TestAWorkspaceWithNoRowsReadsAndSendsUnderTheDefaults(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.DomNoSendingRulesID)
+	s := scoped.New(env.DB, fixtures.DomNoSendingRulesID)
 
 	rules, err := testhelper.Module[*sendingrules.Module](env).Rules(t.Context(), s)
 	require.NoError(t, err)
@@ -91,7 +92,7 @@ func TestAWorkspaceWithNoRowsReadsAndSendsUnderTheDefaults(t *testing.T) {
 // window it left out are gone, as they were before the defaults, not given back.
 func TestAReplacementThatLeavesAChannelOutLiftsItsDefault(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.DomNoSendingRulesID)
+	s := scoped.New(env.DB, fixtures.DomNoSendingRulesID)
 	module := testhelper.Module[*sendingrules.Module](env)
 	read, err := module.Rules(t.Context(), s)
 	require.NoError(t, err)

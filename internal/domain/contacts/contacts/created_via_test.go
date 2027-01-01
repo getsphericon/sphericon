@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -19,7 +19,7 @@ import (
 func TestACreatedContactKeepsTheDoorItCameThrough(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 
 	// test writes: Create is the door under test
 	byHand, err := m.Create(t.Context(), acme, createdvia.Manual, contacts.CreateInput{Email: new("door-hand@example.com")})
@@ -39,7 +39,7 @@ func TestALaterUpsertLeavesCreatedViaUnchanged(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	again, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.StarkID), createdvia.Tracker, contacts.UpsertInput{Email: new(fixtures.ContactStarkManualEmail), FirstName: patch.Set("Sam")})
+	again, err := m.Upsert(t.Context(), scoped.New(env.DB, fixtures.StarkID), createdvia.Tracker, contacts.UpsertInput{Email: new(fixtures.ContactStarkManualEmail), FirstName: patch.Set("Sam")})
 	require.NoError(t, err)
 
 	assert.False(t, again.Created)
@@ -50,12 +50,12 @@ func TestALaterUpsertLeavesCreatedViaUnchanged(t *testing.T) {
 func TestRolledBackContactUpdatePublishesNoProfileFacts(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	m := testhelper.Module[*contacts.Module](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 	before, err := m.Get(ctx, acme, fixtures.ContactAliceID)
 	require.NoError(t, err)
 	rollback := errors.New("roll back profile change")
-	err = env.Bus.WithinScopedTx(ctx, acme, func(scope *ent.Scoped) error {
+	err = env.Bus.WithinScopedTx(ctx, acme, func(scope *scoped.Scoped) error {
 		_, err := m.UpsertIn(ctx, scope, createdvia.API, contacts.UpsertInput{
 			Email:     new(fixtures.ContactAliceEmail),
 			FirstName: patch.Set("Rolled Back"),

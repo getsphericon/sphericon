@@ -9,8 +9,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/emailtemplatetransactionaluse"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/content/emailtemplates"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/approval"
@@ -38,14 +38,14 @@ func New() *Module {
 
 // Referenced sets the Latch of the Template id: a Transactional send references it from now on.
 // A Template already latched keeps it as it is; the Latch is never cleared.
-func (m *Module) Referenced(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) Referenced(ctx context.Context, s *scoped.Scoped, id int64) error {
 	return m.templates.LatchTransactionalUse(ctx, s, id)
 }
 
 // RefuseEdit refuses an edit of the Template id once a Transactional send has referenced it:
 // ErrSendLocked in the context of an Agent connection without mcp:send (events.IsSendLocked), and
 // ErrNeedsApproval while the edit is held for a person's Approval.
-func (m *Module) RefuseEdit(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) RefuseEdit(ctx context.Context, s *scoped.Scoped, id int64) error {
 	used, err := s.EmailTemplateTransactionalUse().Query().
 		Where(emailtemplatetransactionaluse.TemplateID(id)).
 		Exist(ctx)

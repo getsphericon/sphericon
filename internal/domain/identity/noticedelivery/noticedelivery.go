@@ -22,7 +22,7 @@
 // among them, is worded from the facts its event carries, as they were when it happened.
 //
 // An event of a User's account belongs to no Workspace, and a Workspace's Owners are read across
-// the Instance by the Workspace's id, so there is no *ent.Scoped to take: this module holds the
+// the Instance by the Workspace's id, so there is no *scoped.Scoped to take: this module holds the
 // raw *ent.Client, one of the closed list of docs/architecture/workspace-scoping.md (Workspace scoping).
 package noticedelivery
 
@@ -45,6 +45,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -112,17 +113,17 @@ func NewAccountNotices(client *ent.Client, links *users.Links, providers *signin
 
 // Contacts says whether a Contact is still there.
 type Contacts interface {
-	Exists(ctx context.Context, s *ent.Scoped, id int64) (bool, error)
+	Exists(ctx context.Context, s *scoped.Scoped, id int64) (bool, error)
 }
 
 // Connections reads a Connection when the Notice of a change of its sending is issued.
 type Connections interface {
 	// Tell answers nil when what ev says no longer holds, or is of what Needs attention does not
 	// show: the change is not told.
-	Tell(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (*ConnectionNow, error)
+	Tell(ctx context.Context, s *scoped.Scoped, ev events.DomainEvent) (*ConnectionNow, error)
 	// Told records, on the transaction s that queues the Notices of ev, that the change is told, so
 	// that the end of it is, and says whether it still holds.
-	Told(ctx context.Context, s *ent.Scoped, ev events.DomainEvent) (bool, error)
+	Told(ctx context.Context, s *scoped.Scoped, ev events.DomainEvent) (bool, error)
 }
 
 // ConnectionNow is what a Notice says of a Connection that its event does not carry.
@@ -227,7 +228,7 @@ func (u *Module) queueTold(ctx context.Context, ev events.DomainEvent, notices [
 	if !told {
 		return queue(ctx, nil, notices)
 	}
-	return u.bus.WithinScopedTx(ctx, u.client.Scoped(workspaceID), func(ts *ent.Scoped) error {
+	return u.bus.WithinScopedTx(ctx, scoped.New(u.client, workspaceID), func(ts *scoped.Scoped) error {
 		stands, err := u.connections.Told(ctx, ts, ev)
 		if err != nil || !stands {
 			return err
@@ -405,7 +406,7 @@ func (u *Module) memberJoined(ctx context.Context, e *events.AuditEntry) ([]Noti
 	if err != nil {
 		return nil, err
 	}
-	scoped := u.client.Scoped(ws.ID)
+	scope := scoped.New(u.client, ws.ID)
 	way := joinWays[e.Action]
 	opens, told := way.opener(ws, e)
 	if !told {
@@ -415,14 +416,14 @@ func (u *Module) memberJoined(ctx context.Context, e *events.AuditEntry) ([]Noti
 	if err != nil {
 		return nil, fmt.Errorf("notice: the join entry names the target %q: %w", e.TargetID, err)
 	}
-	joiner, err := scoped.Membership().Query().Where(membership.UserID(joinerID), access.Active()).WithUser().Only(ctx)
+	joiner, err := scope.Membership().Query().Where(membership.UserID(joinerID), access.Active()).WithUser().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
 	if err != nil {
 		return nil, fmt.Errorf("notice: load the joiner %d of workspace %d: %w", joinerID, ws.ID, err)
 	}
-	opener, err := scoped.Membership().Query().Where(opens, access.Active()).WithUser().Only(ctx)
+	opener, err := scope.Membership().Query().Where(opens, access.Active()).WithUser().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
 	}
@@ -848,7 +849,7 @@ func (u *Module) invitationNotice(to, subject, invited, token string) Notice {
 // secondFactorRequired mails every Member of the Workspace who has no Second factor their deadline.
 // The Memberships are read now, so a requirement switched off again in between mails no one.
 func (u *Module) secondFactorRequired(ctx context.Context, e *identityevents.SecondFactorRequired) ([]Notice, error) {
-	members, err := u.client.Scoped(e.WorkspaceID).Membership().Query().Where(access.Active()).WithUser().WithWorkspace().All(ctx)
+	members, err := scoped.New(u.client, e.WorkspaceID).Membership().Query().Where(access.Active()).WithUser().WithWorkspace().All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("notice: load the members of workspace %d: %w", e.WorkspaceID, err)
 	}
@@ -868,7 +869,7 @@ func (u *Module) secondFactorRequired(ctx context.Context, e *identityevents.Sec
 // marketingEmailArmed tells every current member captured by the arming transaction, including
 // members who already meet the requirement. A departed member has no Workspace access to protect.
 func (u *Module) marketingEmailArmed(ctx context.Context, e *identityevents.MarketingEmailArmed) ([]Notice, error) {
-	members, err := u.client.Scoped(e.WorkspaceID).Membership().Query().Where(membership.IDIn(e.MembershipIDs...), access.Active()).
+	members, err := scoped.New(u.client, e.WorkspaceID).Membership().Query().Where(membership.IDIn(e.MembershipIDs...), access.Active()).
 		WithUser().WithWorkspace().All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("notice: load members at arming of workspace %d: %w", e.WorkspaceID, err)
@@ -891,7 +892,7 @@ func (u *Module) marketingEmailArmed(ctx context.Context, e *identityevents.Mark
 // secondFactorReminder reminds the Member of the claimed reminder that their grace ends at its
 // deadline, unless they have a Second factor by now or are no longer a Member.
 func (u *Module) secondFactorReminder(ctx context.Context, e *identityevents.SecondFactorReminderDue) ([]Notice, error) {
-	m, err := u.client.Scoped(e.WorkspaceID).Membership().Query().
+	m, err := scoped.New(u.client, e.WorkspaceID).Membership().Query().
 		Where(membership.ID(e.MembershipID), access.Active()).WithUser().WithWorkspace().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
@@ -1012,7 +1013,7 @@ func (u *Module) webhookDisabled(ctx context.Context, e *orchestrationevents.Web
 
 // toOwners is the notice, rendered from data, to every Owner of the Workspace with an address.
 func (u *Module) toOwners(ctx context.Context, workspaceID int64, subject, body i18n.ID, data map[string]any) ([]Notice, error) {
-	owners, err := u.owners.Owners(ctx, u.client.Scoped(workspaceID))
+	owners, err := u.owners.Owners(ctx, scoped.New(u.client, workspaceID))
 	if err != nil {
 		return nil, fmt.Errorf("notice: load the owners of workspace %d: %w", workspaceID, err)
 	}
@@ -1071,7 +1072,7 @@ func (u *Module) notify(ctx context.Context, e *orchestrationevents.NotifyQueued
 	if err != nil {
 		return nil, err
 	}
-	members, err := u.client.Scoped(e.WorkspaceID).Membership().Query().
+	members, err := scoped.New(u.client, e.WorkspaceID).Membership().Query().
 		Where(membership.IDIn(e.MembershipIDs...), access.Active()).WithUser().All(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("notice: load the members of notify in workspace %d: %w", e.WorkspaceID, err)

@@ -44,7 +44,7 @@ func (c checker) readIdent(cur inspector.Cursor, id *ast.Ident) {
 		}
 		return
 	}
-	if fn, ok := obj.(*types.Func); ok && fn.Pkg().Path() == entx.Path {
+	if fn, ok := obj.(*types.Func); ok && entx.Declares(fn.Pkg().Path()) {
 		c.readMethod(cur, fn)
 		return
 	}

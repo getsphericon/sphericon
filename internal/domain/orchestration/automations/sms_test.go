@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -25,7 +26,7 @@ import (
 
 func TestSmsReceivedTriggersExitsAndCompletesButSmsSentDoesNot(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	received, confirmed, sent := systemevent.SmsReceived, systemevent.SmsConfirmed, systemevent.MessageSent
 
@@ -57,7 +58,7 @@ func TestSmsReceivedTriggersExitsAndCompletesButSmsSentDoesNot(t *testing.T) {
 // email's, sms.delivered and sms.undelivered may start, end and complete an Automation (#1032).
 func TestSmsDeliveredAndUndeliveredTriggerExitAndComplete(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	delivered, undelivered := systemevent.MessageDelivered, systemevent.MessageUndelivered
 	sms := []channels.Channel{channels.SMS}
@@ -88,7 +89,7 @@ func TestSmsDeliveredAndUndeliveredTriggerExitAndComplete(t *testing.T) {
 // telegram.unsubscribed and email.unsubscribed may.
 func TestSmsUnsubscribedTriggersAndExits(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	unsubscribed, confirmed := systemevent.SmsUnsubscribed, systemevent.SmsConfirmed
 
@@ -112,7 +113,7 @@ func smsVia(id *int64, text string) automationstep.SMS {
 
 func TestPublishIsRefusedForAnSMSStepThatCannotSend(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	email := int64(fixtures.IntegrationAcmeDefaultID)
 	cases := map[string]*int64{
@@ -138,7 +139,7 @@ func TestPublishIsRefusedForAnSMSStepThatCannotSend(t *testing.T) {
 // AutomationOrSmsDraft is a draft whose one text Step names IntegrationOrSmsTwilio, the Workspace's default.
 func TestPublishSendsAnSMSStepThroughItsIntegration(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.OrSmsID)
+	s := scoped.New(env.DB, fixtures.OrSmsID)
 	m := testhelper.Module[*automations.Module](env)
 
 	// test writes: the Publish under test: it arms the text Step, whose Integration can send
@@ -154,7 +155,7 @@ func TestPublishSendsAnSMSStepThroughItsIntegration(t *testing.T) {
 
 func TestAnSMSStepNeedsATextThatRenders(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	// test writes: the Update under test: it refuses a text that does not render
 	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
@@ -167,7 +168,7 @@ func TestAnSMSStepNeedsATextThatRenders(t *testing.T) {
 // A blank SMS step is a draft in progress: it saves, and Publish refuses it.
 func TestABlankSMSStepIsRefusedAtPublish(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	// test writes: the Update under test: saving a blank text does not refuse
 	_, err := m.Update(t.Context(), s, fixtures.AutomationHoldDemoID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationHoldDemoID)),
@@ -186,7 +187,7 @@ func TestABlankSMSStepIsRefusedAtPublish(t *testing.T) {
 // A Provider sends up to 700 UCS-2 characters (eleven segments and more): 700 save, one more is refused.
 func TestSavingAnSMSStepOverTheLengthLimitIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	atLimit := strings.Repeat("☃", 700)
 

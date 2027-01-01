@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 
@@ -19,7 +19,7 @@ const (
 )
 
 // acceptedOrigin resolves the order scope and checks whether the Workspace accepts this feed.
-func acceptedOrigin(ctx context.Context, s *ent.Scoped, ev *events.CollectedEvent) (key string, ignored bool, err error) {
+func acceptedOrigin(ctx context.Context, s *scoped.Scoped, ev *events.CollectedEvent) (key string, ignored bool, err error) {
 	origin, err := originOf(ev.Properties)
 	if err != nil {
 		return "", false, eventintake.Reject(validation.TextOf(err))
@@ -35,7 +35,7 @@ func acceptedOrigin(ctx context.Context, s *ent.Scoped, ev *events.CollectedEven
 }
 
 // feedAccepted reports whether the Workspace takes new facts about origin from feed.
-func feedAccepted(ctx context.Context, s *ent.Scoped, origin orderorigin.Origin, feed orderorigin.Feed) (bool, error) {
+func feedAccepted(ctx context.Context, s *scoped.Scoped, origin orderorigin.Origin, feed orderorigin.Feed) (bool, error) {
 	w, err := s.Workspace(ctx)
 	if err != nil {
 		return false, fmt.Errorf("read the Workspace's authoritative order feeds: %w", err)

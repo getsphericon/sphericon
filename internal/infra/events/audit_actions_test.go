@@ -7,7 +7,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
@@ -18,7 +18,7 @@ import (
 // either side, fails here until the other side has it too; each surface's contract is then held to
 // the set by its converter, at generation.
 func TestAuditActionsAreWhatTheServerRecords(t *testing.T) {
-	recorded := slices.Concat(events.ExplicitAuditActions, lo.FlatMap(ent.ScopedEntities(), func(e *ent.ScopedEntity, _ int) []auditaction.Action {
+	recorded := slices.Concat(events.ExplicitAuditActions, lo.FlatMap(scoped.ScopedEntities(), func(e *scoped.ScopedEntity, _ int) []auditaction.Action {
 		return e.AuditActions
 	}))
 

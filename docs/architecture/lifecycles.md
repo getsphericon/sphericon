@@ -39,7 +39,7 @@ Integration sends with from the resolver a send builds its sender with
 (`messaging.EffectiveFrom`). Three easement components, one per context (`domain-contacts-removalcheck-readers`,
 `domain-sending-removalcheck-readers`, `domain-orchestration-removalcheck-readers`), own the five subpackages with `allow_importers:
 [domain-orchestration-removalcheck]` (ADR 0110), so no other package reads a holder and a new holder is a reader the Removal check adds. The Removal check and its readers
-take the scope of the Workspace lock, `*ent.WorkspaceLocked` (ADR 0108), so none of them runs
+take the scope of the Workspace lock, `*scoped.WorkspaceLocked` (ADR 0108), so none of them runs
 without it. A domain module that checks the holders of its own
 row (an Automation's archive) returns the same `*liveuse.Error`. `liveuse` is a leaf that holds no
 raw `*ent.Client`: it only maps rows to users and states these shapes.
@@ -60,8 +60,8 @@ API views and the version lifecycle. The shared reader neither queries nor execu
 a write that moves a use run in `events.Bus.WithinWorkspaceLockTx`, whose first statement takes the Workspace's transaction-scoped
 advisory lock, so a check never passes on work that becomes live before the removal commits. A
 write moves a use when, after it, live work uses a different row. The lock is a type: the bus hands
-its callback `*ent.WorkspaceLocked` (`ent/template/scoped_lock.tmpl`) and is the one caller of
-`ent.Scoped.LockWorkspace` (forbidigo). What needs the lock takes that type, so calling it without
+its callback `*scoped.WorkspaceLocked` (`ent/template/scoped/lock.tmpl`) and is the one caller of
+`scoped.Scoped.LockWorkspace` (forbidigo). What needs the lock takes that type, so calling it without
 the lock does not compile:
 
 - the readers of Live use and Definition use: the Removal check's methods, the `<module>use`
@@ -110,8 +110,8 @@ a Firing (`rules.recordFiring`) with its Rule share-locked while it still fires 
 `events.Bus.WithinDestinationLockTx`, whose first statements take the transaction-scoped advisory
 lock of each Destination the message is claimed for (`postgres.DestinationKey`, a 64-bit hash of the
 lock's kind, the Workspace, the Channel and the Destination), deduplicated and in ascending order, so
-two sends never wait for each other in a cycle. The bus hands its callback `*ent.DestinationLocked`
-(`ent/template/scoped_destination_lock.tmpl`) and is the one caller of `ent.Scoped.LockDestinations`
+two sends never wait for each other in a cycle. The bus hands its callback `*scoped.DestinationLocked`
+(`ent/template/scoped/destination_lock.tmpl`) and is the one caller of `scoped.Scoped.LockDestinations`
 (forbidigo). Which Destinations are locked is the `frequencycap` rule's (`frequencycap.Module.Within`):
 those a Frequency cap holds, by the Channel and the number's country; where none does, the type is
 handed out all the same and stands for no lock. Under the locks `Within` reads where each

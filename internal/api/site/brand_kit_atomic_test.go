@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -39,8 +40,8 @@ func TestSiteBrandKitFirstSaveIsAtomicWithItsStarterTemplates(t *testing.T) {
 	_, err := art.SiteBrandKitSave(t.Context(), form, params)
 
 	require.ErrorContains(t, err, "code 500")
-	kits := env.DB.Scoped(fixtures.VandelayID).BrandKit().Query().IDsX(t.Context())
+	kits := scoped.New(env.DB, fixtures.VandelayID).BrandKit().Query().IDsX(t.Context())
 	assert.Empty(t, kits, "no Brand kit without its starters")
-	templates := env.DB.Scoped(fixtures.VandelayID).EmailTemplate().Query().IDsX(t.Context())
+	templates := scoped.New(env.DB, fixtures.VandelayID).EmailTemplate().Query().IDsX(t.Context())
 	assert.Equal(t, []int64{fixtures.TemplateVandelayID}, templates, "no starter Template without the Brand kit")
 }

@@ -4,14 +4,15 @@ no wrapper of its own, and its settings are edited through the scope as the edit
 is confined to (Scoped.EditWorkspaceAt, ADR 0119). The edit writes through the Workspace's one write
 (write<N>, scoped.tmpl), which records it as an Audit entry when the Workspace is schema.Audited.
 */}}
-{{ define "scoped_tenant" }}
-{{ template "header" $ }}
+{{ define "scoped/tenant" }}
+{{ template "header" extend $ "Package" "scoped" }}
 {{ with tenant }}
 {{ $n := . }}
 {{ $N := $n.Name }}
 {{ $P := $n.Package }}
 
 import (
+	"{{ $.Config.Package }}"
 	"context"
 	"fmt"
 
@@ -22,13 +23,13 @@ import (
 
 // QueryWorkspace queries the scope's {{ $N }} row, for a read that asks about the row and what it
 // refers to in one statement, on the client of the scope.
-func (s *Scoped) QueryWorkspace() *{{ $N }}Query {
+func (s *Scoped) QueryWorkspace() *ent.{{ $N }}Query {
 	return s.c.{{ $N }}.Query().Where({{ $P }}.ID(s.ws))
 }
 
 // UpdateWorkspaceStanding confines a standing update to the scope's Workspace and runs
 // it through the same client, including when the scope is bound to a transaction.
-func (s *Scoped) UpdateWorkspaceStanding() *WorkspaceStandingUpdate {
+func (s *Scoped) UpdateWorkspaceStanding() *ent.WorkspaceStandingUpdate {
 	return s.c.WorkspaceStanding.Update().Where(workspacestanding.WorkspaceID(s.ws))
 }
 
@@ -39,7 +40,7 @@ func (s *Scoped) UpdateWorkspaceStanding() *WorkspaceStandingUpdate {
 type {{ $N }}ScopedUpdateOne struct {
 	s     *Scoped
 	where []predicate.{{ $N }}
-	set   []func(*{{ $N }}UpdateOne)
+	set   []func(*ent.{{ $N }}UpdateOne)
 	// edit is whether it is an edit (Edit{{ $N }}At): a miss is told as the owner refuses it, and
 	// an edit that sets nothing writes nothing.
 	edit bool
@@ -51,15 +52,15 @@ type {{ $N }}ScopedUpdateOne struct {
 }
 
 const (
-	TypeOf_{{ $N }}ScopedUpdateOne      = TypeScopedUpdate
+	TypeOf_{{ $N }}ScopedUpdateOne      = ent.TypeScopedUpdate
 	EntityOf_{{ $N }}ScopedUpdateOne    = "{{ $N }}"
-	RoleOf_{{ $N }}ScopedUpdateOne_Save  = RoleStep
-	RoleOf_{{ $N }}ScopedUpdateOne_Where = RoleStep
-	RoleOf_{{ $N }}ScopedUpdateOne_Exec = RoleStep
-	RoleOf_Scoped_Edit{{ $N }}At        = RoleStart
-	RoleOf_Scoped_Update{{ $N }}        = RoleStart
-	RoleOf_Scoped_UpdateWorkspaceStanding = RoleStart
-	RoleOf_Scoped_QueryWorkspace          = RoleRead
+	RoleOf_{{ $N }}ScopedUpdateOne_Save  = ent.RoleStep
+	RoleOf_{{ $N }}ScopedUpdateOne_Where = ent.RoleStep
+	RoleOf_{{ $N }}ScopedUpdateOne_Exec = ent.RoleStep
+	RoleOf_Scoped_Edit{{ $N }}At        = ent.RoleStart
+	RoleOf_Scoped_Update{{ $N }}        = ent.RoleStart
+	RoleOf_Scoped_UpdateWorkspaceStanding = ent.RoleStart
+	RoleOf_Scoped_QueryWorkspace          = ent.RoleRead
 )
 
 // Edit{{ $N }}At is the edit of the scope's {{ $N }} made on revision (ADR 0119): it writes only
@@ -79,13 +80,13 @@ func (x *{{ $N }}ScopedUpdateOne) Where(ps ...predicate.{{ $N }}) *{{ $N }}Scope
 }
 
 // get reads the scope's {{ $N }} as it is now on the scope s.
-func (x *{{ $N }}ScopedUpdateOne) get(ctx context.Context, s *Scoped) (*{{ $N }}, error) {
+func (x *{{ $N }}ScopedUpdateOne) get(ctx context.Context, s *Scoped) (*ent.{{ $N }}, error) {
 	return s.c.{{ $N }}.Get(ctx, s.ws)
 }
 
 // atRevision is the scope's {{ $N }} while it is at the revision of the edit, when the edit names
 // one.
-func (x *{{ $N }}ScopedUpdateOne) atRevision(s *Scoped) *{{ $N }}Query {
+func (x *{{ $N }}ScopedUpdateOne) atRevision(s *Scoped) *ent.{{ $N }}Query {
 	q := s.c.{{ $N }}.Query().Where(x.where...).Where({{ $P }}.ID(s.ws))
 	if x.at != nil {
 		q.Where({{ $P }}.Revision(*x.at))
@@ -100,12 +101,12 @@ func (s *Scoped) Update{{ $N }}() *{{ $N }}ScopedUpdateOne {
 	return &{{ $N }}ScopedUpdateOne{s: s}
 }
 
-{{ with extend $n "Node" $n "Builder" (print $N "ScopedUpdateOne") "Raw" (print $N "UpdateOne") "Mode" "update" "NoEdges" true }}
+{{ with extend $n "Node" $n "Builder" (print $N "ScopedUpdateOne") "Raw" (print "ent." $N "UpdateOne") "Mode" "update" "NoEdges" true }}
 	{{ template "helper/scopedsetters" . }}
 {{ end }}
 
 // Save updates the {{ $N }}{{ with auditOf $n }}, recorded as its {{ .Action }}.update Audit entry when its audited fields change{{ end }}.
-func (x *{{ $N }}ScopedUpdateOne) Save(ctx context.Context) (*{{ $N }}, error) {
+func (x *{{ $N }}ScopedUpdateOne) Save(ctx context.Context) (*ent.{{ $N }}, error) {
 	if x.edit && len(x.set) == 0 {
 		return x.unwritten(ctx)
 	}
@@ -113,18 +114,18 @@ func (x *{{ $N }}ScopedUpdateOne) Save(ctx context.Context) (*{{ $N }}, error) {
 	if x.at != nil {
 		where = append(where, {{ $P }}.Revision(*x.at))
 	}
-	var updated *{{ $N }}
-	err := x.s.write{{ $N }}(ctx, "{{ verb $n "update" }}", where, skipUnchanged, func(s *Scoped) (wrote[{{ $N }}], error) {
+	var updated *ent.{{ $N }}
+	err := x.s.write{{ $N }}(ctx, "{{ verb $n "update" }}", where, skipUnchanged, func(s *Scoped) (wrote[ent.{{ $N }}], error) {
 		b := s.c.{{ $N }}.UpdateOneID(s.ws).Where(where...)
 		for _, set := range x.set {
 			set(b)
 		}
 		var err error
 		updated, err = b.Save(ctx)
-		if x.edit && IsNotFound(err) {
-			return wrote[{{ $N }}]{}, x.missed(ctx, s)
+		if x.edit && ent.IsNotFound(err) {
+			return wrote[ent.{{ $N }}]{}, x.missed(ctx, s)
 		}
-		return wrote[{{ $N }}]{rows: []*{{ $N }}{updated}}, err
+		return wrote[ent.{{ $N }}]{rows: []*ent.{{ $N }}{updated}}, err
 	})
 	return written(updated, err)
 }

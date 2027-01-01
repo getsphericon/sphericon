@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -23,7 +24,7 @@ import (
 func TestUnsubscribeValidatesTheSourceAndIsIdempotent(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	_, err := testhelper.Module[*unsubscriberecording.Hand](env).OptOut(ctx, s, unsubscriberecording.OptOutInput{
 		Channel: channels.Email, Destination: "  ", Source: sendingsource.Broadcasts(),
@@ -58,7 +59,7 @@ func TestUnsubscribeAcceptsAnAutomationOfTheWorkspaceOnly(t *testing.T) {
 	ctx := t.Context()
 	source := sendingsource.Automation(fixtures.AutomationWelcomeSeriesID)
 
-	got, err := testhelper.Module[*unsubscriberecording.Hand](env).OptOut(ctx, env.DB.Scoped(fixtures.AcmeID), unsubscriberecording.OptOutInput{
+	got, err := testhelper.Module[*unsubscriberecording.Hand](env).OptOut(ctx, scoped.New(env.DB, fixtures.AcmeID), unsubscriberecording.OptOutInput{
 		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: source,
 	})
 	require.NoError(t, err)
@@ -66,7 +67,7 @@ func TestUnsubscribeAcceptsAnAutomationOfTheWorkspaceOnly(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, source, gotSource)
 
-	_, err = testhelper.Module[*unsubscriberecording.Hand](env).OptOut(ctx, env.DB.Scoped(fixtures.GlobexID), unsubscriberecording.OptOutInput{
+	_, err = testhelper.Module[*unsubscriberecording.Hand](env).OptOut(ctx, scoped.New(env.DB, fixtures.GlobexID), unsubscriberecording.OptOutInput{
 		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: source,
 	})
 	assert.ErrorIs(t, err, unsubscriberecording.ErrUnknownAutomation, "another Workspace's Automation is unknown")
@@ -76,7 +77,7 @@ func TestUnsubscribeAcceptsAnAutomationOfTheWorkspaceOnly(t *testing.T) {
 func TestAnOptOutByHandIsRecordedManual(t *testing.T) {
 	at := time.Date(2026, 11, 7, 12, 0, 0, 0, time.UTC)
 	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 
 	_, err := testhelper.Module[*unsubscriberecording.Hand](env).OptOut(t.Context(), acme, unsubscriberecording.OptOutInput{
 		Channel: channels.Email, Destination: "by-hand@example.com", Source: sendingsource.Broadcasts(),
@@ -95,7 +96,7 @@ func TestAnOptOutByHandIsRecordedManual(t *testing.T) {
 func TestAnOptOutByHandOfAnAutomationNamesIt(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := testhelper.Module[*unsubscriberecording.Hand](env).OptOut(t.Context(), env.DB.Scoped(fixtures.AcmeID), unsubscriberecording.OptOutInput{
+	_, err := testhelper.Module[*unsubscriberecording.Hand](env).OptOut(t.Context(), scoped.New(env.DB, fixtures.AcmeID), unsubscriberecording.OptOutInput{
 		Channel: channels.Email, Destination: fixtures.ContactAliceEmail, Source: sendingsource.Automation(fixtures.AutomationWelcomeSeriesID),
 	})
 	require.NoError(t, err)

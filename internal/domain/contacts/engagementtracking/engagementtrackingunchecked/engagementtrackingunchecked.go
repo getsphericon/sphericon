@@ -11,8 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/kernel/destkey"
 	"github.com/getsphericon/sphericon/internal/kernel/phone"
@@ -38,7 +38,7 @@ type EraseInput struct {
 // Unsubscribe is, so an address imported again is still not tracked. On sms and whatsapp it stays keyed by the
 // number's hash (phone.Hash) instead of the number, as an SMS opt-out does: the number leaves only
 // its hash.
-func (m *Module) Erase(ctx context.Context, s *ent.Scoped, in EraseInput) error {
+func (m *Module) Erase(ctx context.Context, s *scoped.Scoped, in EraseInput) error {
 	if len(in.Destinations) == 0 {
 		return nil
 	}
@@ -63,11 +63,11 @@ func (m *Module) Erase(ctx context.Context, s *ent.Scoped, in EraseInput) error 
 // hashRefusals rekeys the `denied` of each number to the number's hash. A number's consent stands
 // by the number or by its hash, never both (engagementtracking reads either and writes the one that
 // stands), so the hash is free.
-func hashRefusals(ctx context.Context, s *ent.Scoped, channel channels.Channel, numbers []string) error {
+func hashRefusals(ctx context.Context, s *scoped.Scoped, channel channels.Channel, numbers []string) error {
 	err := s.EngagementTrackingConsent().Update().Where(
 		engagementtrackingconsent.ChannelEQ(channel),
 		engagementtrackingconsent.DestinationIn(numbers...),
-	).Modify(func(a *ent.ScopedAssign) {
+	).Modify(func(a *scoped.ScopedAssign) {
 		a.Set(engagementtrackingconsent.FieldDestination, phone.HashSQL(func(b *sql.Builder) { b.Ident(engagementtrackingconsent.FieldDestination) }))
 	}).Exec(ctx)
 	if err != nil {

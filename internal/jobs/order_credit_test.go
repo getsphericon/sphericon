@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -36,7 +37,7 @@ func orderAfterClick(t *testing.T, env *testhelper.TestEnv, workspaceID, contact
 		Properties: map[string]any{"order_id": "CLICKED-1", "total": 20.0, "currency": "USD"},
 	})
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
-	o, err := env.DB.Scoped(workspaceID).Order().Query().Where(order.OrderID("CLICKED-1")).Only(t.Context())
+	o, err := scoped.New(env.DB, workspaceID).Order().Query().Where(order.OrderID("CLICKED-1")).Only(t.Context())
 	require.NoError(t, err)
 	return o
 }
@@ -114,7 +115,7 @@ func TestAGuestOrderRecordedAfterTheIdentifyIsTheContacts(t *testing.T) {
 		WorkspaceID: fixtures.AcmeID, VisitorID: guest.VisitorID, EventSourceID: *guest.EventSourceID, Action: orders.ActionCompleted,
 		Properties: map[string]any{"order_id": "LATE-1", "total": 20.0, "currency": "USD"},
 	})
-	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+	err := env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) error {
 		// test writes: the bind of the guest is the step after which the orders job is asserted to record the Order
 		_, err := testhelper.Module[*visitors.Module](env).BindIn(t.Context(), ts, visitors.BindInput{Visitor: guest, ContactID: fixtures.ContactAliceID})
 		return err
@@ -123,7 +124,7 @@ func TestAGuestOrderRecordedAfterTheIdentifyIsTheContacts(t *testing.T) {
 
 	env.PerformEnqueuedJobs(t, jobs.OrderEventArgs{})
 
-	late, err := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("LATE-1")).Only(t.Context())
+	late, err := scoped.New(env.DB, fixtures.AcmeID).Order().Query().Where(order.OrderID("LATE-1")).Only(t.Context())
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.ContactAliceID, lo.FromPtr(late.ContactID))
 }

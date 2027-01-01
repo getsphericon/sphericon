@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
@@ -166,7 +167,7 @@ func TestALineFilterMatchesTheAttributesOfALine(t *testing.T) {
 func recordOrderEvent(t *testing.T, env *testhelper.TestEnv, id string, at time.Time, action string, properties map[string]any) {
 	t.Helper()
 	// test writes: the operation under test, what the module makes of the lines of an Order on each Event of the shop
-	err := testhelper.Module[*eventrecording.Module](env).Record(t.Context(), env.DB.Scoped(fixtures.SegLinesSkuID), []eventrecording.Input{{
+	err := testhelper.Module[*eventrecording.Module](env).Record(t.Context(), scoped.New(env.DB, fixtures.SegLinesSkuID), []eventrecording.Input{{
 		Email: new(fixtures.ContactSegLinesSkuAliceEmail), Action: action, Properties: properties, OccurredAt: at, ClientEventID: id, Backfill: true,
 	}})
 	require.NoError(t, err)
@@ -284,7 +285,7 @@ func TestAnErasureLeavesTheLinesOfTheAnonymousOrder(t *testing.T) {
 	err := api.PrivacyErasuresCreate(t.Context(), form, externalapi.PrivacyErasuresCreateParams{})
 
 	require.NoError(t, err)
-	kept := env.DB.Scoped(fixtures.SegLinesErasureID).Order().Query().Where(order.OrderID("ER-1")).OnlyX(t.Context())
+	kept := scoped.New(env.DB, fixtures.SegLinesErasureID).Order().Query().Where(order.OrderID("ER-1")).OnlyX(t.Context())
 	assert.Nil(t, kept.ContactID)
 	assert.Equal(t, []map[string]any{{"sku": "X"}, {"sku": "Y", "name": "Cap"}}, kept.Lines)
 }

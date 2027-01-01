@@ -6,7 +6,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/conditioncheck"
@@ -39,7 +39,7 @@ func New(segs *segments.Module, conditions *condition.Module) *UseCase {
 }
 
 // Run counts the Contacts that match the Condition and, for a Broadcast, the eligible recipients.
-func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, in Input) (segments.Counts, error) {
+func (u *UseCase) Run(ctx context.Context, s *scoped.Scoped, in Input) (segments.Counts, error) {
 	if in.Condition != nil {
 		refused, err := u.checks.Segment(ctx, s, *in.Condition)
 		if err != nil {

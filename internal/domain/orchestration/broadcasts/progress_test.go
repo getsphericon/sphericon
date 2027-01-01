@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -24,7 +25,7 @@ import (
 func detailOf(t *testing.T, env *testhelper.TestEnv, workspaceID, broadcastID int64) broadcasts.Detail {
 	t.Helper()
 	ctx := t.Context()
-	detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(workspaceID), env.Unscoped.Broadcast.GetX(ctx, broadcastID))
+	detail, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, scoped.New(env.DB, workspaceID), env.Unscoped.Broadcast.GetX(ctx, broadcastID))
 	require.NoError(t, err)
 	return detail
 }
@@ -143,7 +144,7 @@ func TestProgressSaysWhenSendingGoesOnUnderASpentSendCap(t *testing.T) {
 	env := testhelper.SetupAtFixturesNow(t)
 
 	detail := detailOf(t, env, fixtures.BcCap2SpentID, fixtures.BroadcastBcCap2SpentPending3ID)
-	report, err := testhelper.Module[*broadcasts.Views](env).Report(t.Context(), env.DB.Scoped(fixtures.BcCap2SpentID), fixtures.BroadcastBcCap2SpentPending3ID)
+	report, err := testhelper.Module[*broadcasts.Views](env).Report(t.Context(), scoped.New(env.DB, fixtures.BcCap2SpentID), fixtures.BroadcastBcCap2SpentPending3ID)
 	require.NoError(t, err)
 
 	p := detail.Progress
@@ -174,7 +175,7 @@ func TestDetailHasProgressOnlyWhileSending(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	sent, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, env.DB.Scoped(fixtures.AcmeID), env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentID))
+	sent, err := testhelper.Module[*broadcasts.Module](env).Detail(ctx, scoped.New(env.DB, fixtures.AcmeID), env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastSentID))
 	require.NoError(t, err)
 	assert.Nil(t, sent.Progress)
 	assert.Equal(t, 11, sent.Stats.Sent)

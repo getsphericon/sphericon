@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -37,7 +38,7 @@ type importOperation func(context.Context, connections.ImportAuthority) error
 // importOperations are every operation on the stream at target that asks for an authority.
 func importOperations(t *testing.T, env *testhelper.TestEnv, target connections.ImportTarget) map[string]importOperation {
 	t.Helper()
-	m, s := testhelper.Module[*connections.Module](env), env.DB.Scoped(fixtures.AcmeID)
+	m, s := testhelper.Module[*connections.Module](env), scoped.New(env.DB, fixtures.AcmeID)
 	command := func(a connections.ImportAuthority) connections.StreamImportCommand {
 		return connections.StreamImportCommand{Target: target, Authority: a}
 	}
@@ -82,7 +83,7 @@ func importOperations(t *testing.T, env *testhelper.TestEnv, target connections.
 func connectImportStore(t *testing.T, env *testhelper.TestEnv) int64 {
 	t.Helper()
 	// test writes: authorize the store whose imports are asked for.
-	account, err := testhelper.Module[*connections.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), connections.CreateInput{
+	account, err := testhelper.Module[*connections.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), connections.CreateInput{
 		Name: "Store", ProviderID: providers.ID(testhelper.ImportStore{}.Manifest().GetProviderId()),
 		Authorization: map[string]string{"team": "example-team", "apiKey": "fixture-key"},
 	})

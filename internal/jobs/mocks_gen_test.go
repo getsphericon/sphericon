@@ -6,6 +6,7 @@ package jobs_test
 import (
 	"context"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"sync"
@@ -21,7 +22,7 @@ var _ outboundmessages.Senders = &SendersMock{}
 //
 //		// make and configure a mocked outboundmessages.Senders
 //		mockedSenders := &SendersMock{
-//			EmailSenderFunc: func(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
+//			EmailSenderFunc: func(ctx context.Context, s *scoped.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
 //				panic("mock out the EmailSender method")
 //			},
 //		}
@@ -32,7 +33,7 @@ var _ outboundmessages.Senders = &SendersMock{}
 //	}
 type SendersMock struct {
 	// EmailSenderFunc mocks the EmailSender method.
-	EmailSenderFunc func(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error)
+	EmailSenderFunc func(ctx context.Context, s *scoped.Scoped, integ *ent.Integration) (messaging.EmailSender, error)
 
 	// calls tracks calls to the methods.
 	calls struct {
@@ -41,7 +42,7 @@ type SendersMock struct {
 			// Ctx is the ctx argument value.
 			Ctx context.Context
 			// S is the s argument value.
-			S *ent.Scoped
+			S *scoped.Scoped
 			// Integ is the integ argument value.
 			Integ *ent.Integration
 		}
@@ -50,13 +51,13 @@ type SendersMock struct {
 }
 
 // EmailSender calls EmailSenderFunc.
-func (mock *SendersMock) EmailSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
+func (mock *SendersMock) EmailSender(ctx context.Context, s *scoped.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
 	if mock.EmailSenderFunc == nil {
 		panic("SendersMock.EmailSenderFunc: method is nil but Senders.EmailSender was just called")
 	}
 	callInfo := struct {
 		Ctx   context.Context
-		S     *ent.Scoped
+		S     *scoped.Scoped
 		Integ *ent.Integration
 	}{
 		Ctx:   ctx,
@@ -75,12 +76,12 @@ func (mock *SendersMock) EmailSender(ctx context.Context, s *ent.Scoped, integ *
 //	len(mockedSenders.EmailSenderCalls())
 func (mock *SendersMock) EmailSenderCalls() []struct {
 	Ctx   context.Context
-	S     *ent.Scoped
+	S     *scoped.Scoped
 	Integ *ent.Integration
 } {
 	var calls []struct {
 		Ctx   context.Context
-		S     *ent.Scoped
+		S     *scoped.Scoped
 		Integ *ent.Integration
 	}
 	mock.lockEmailSender.RLock()

@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -25,7 +26,7 @@ func planAudience(ctx context.Context, env *testhelper.TestEnv, mod *outboundmes
 		return nil, err
 	}
 	// test writes: planning the Broadcast's recipients, as the send worker does before the recipient jobs, is the engine step under test: each test asserts who is frozen as a recipient or what the plan refuses
-	return deliveryOf(env, mod).Plan(ctx, env.DB.Scoped(b.WorkspaceID), broadcastID)
+	return deliveryOf(env, mod).Plan(ctx, scoped.New(env.DB, b.WorkspaceID), broadcastID)
 }
 
 // deliverRecipient sends one recipient through the module, as the recipient worker does.
@@ -38,5 +39,5 @@ func deliverRecipient(ctx context.Context, env *testhelper.TestEnv, mod *outboun
 		return err
 	}
 	// test writes: delivering one recipient, as the recipient job does, is the engine step under test: each test asserts the send it makes and the record it leaves
-	return deliveryOf(env, mod).SendRecipient(ctx, env.DB.Scoped(rec.WorkspaceID), recipientID)
+	return deliveryOf(env, mod).SendRecipient(ctx, scoped.New(env.DB, rec.WorkspaceID), recipientID)
 }

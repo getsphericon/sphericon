@@ -10,13 +10,14 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
 // orderRows reads the Orders, those of nobody too: an Order outlives the Erasure of its buyer, which
 // stamps it, so it is sent again without them.
-func orderRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]record, error) {
+func orderRows(ctx context.Context, s *scoped.Scoped, span analyticsstore.Span) ([]record, error) {
 	orders, err := s.Order().Query().
 		Where(analyticsstore.Within[predicate.Order](span)).
 		Order(ent.Asc(order.FieldWrittenXid, order.FieldID)).
@@ -46,7 +47,7 @@ func orderRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]
 	return out, nil
 }
 
-func movementRows(ctx context.Context, s *ent.Scoped, span analyticsstore.Span) ([]record, error) {
+func movementRows(ctx context.Context, s *scoped.Scoped, span analyticsstore.Span) ([]record, error) {
 	movements, err := s.OrderMovement().Query().
 		Where(analyticsstore.Within[predicate.OrderMovement](span)).
 		Order(ent.Asc(ordermovement.FieldWrittenXid, ordermovement.FieldID)).

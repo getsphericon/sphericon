@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -29,7 +30,7 @@ func filterHolds(t *testing.T, env *testhelper.TestEnv, f conditiontree.EventFil
 	require.NoError(t, err)
 	on := condition.Document(json.RawMessage(doc))
 	holds := predicate.Contact(func(s *sql.Selector) { s.Where(path.On(on)) })
-	ok, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.ID(fixtures.ContactAliceID), holds).Exist(t.Context())
+	ok, err := scoped.New(env.DB, fixtures.AcmeID).Contact().Query().Where(contact.ID(fixtures.ContactAliceID), holds).Exist(t.Context())
 	require.NoError(t, err)
 	return ok
 }
@@ -90,7 +91,7 @@ func TestContactFieldNewValueFilterRejectsListsAndComparesBooleans(t *testing.T)
 	} {
 		on := condition.Document(json.RawMessage(scenario.doc))
 		holds := predicate.Contact(func(s *sql.Selector) { s.Where(path.On(on)) })
-		matched, err := env.DB.Scoped(fixtures.AcmeID).Contact().Query().Where(contact.ID(fixtures.ContactAliceID), holds).Exist(t.Context())
+		matched, err := scoped.New(env.DB, fixtures.AcmeID).Contact().Query().Where(contact.ID(fixtures.ContactAliceID), holds).Exist(t.Context())
 		require.NoError(t, err)
 		assert.Equal(t, scenario.want, matched, "%s", scenario.doc)
 	}

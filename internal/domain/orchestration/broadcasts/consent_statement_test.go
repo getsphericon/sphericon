@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -20,7 +21,7 @@ import (
 // statement: Unstated, or UnstatedConfirming with the verified address rule on.
 func scheduleIn(t *testing.T, env *testhelper.TestEnv, workspaceID, draftID int64) error {
 	t.Helper()
-	s := env.DB.Scoped(workspaceID)
+	s := scoped.New(env.DB, workspaceID)
 	revision := testhelper.BroadcastRevisionIn(t.Context(), t, s, draftID)
 	// test writes: arming marketing email is the operation under test: each caller asserts whether the Consent statement refuses it
 	_, err := testhelper.Module[*broadcasts.Module](env).Schedule(t.Context(), s, draftID,
@@ -36,7 +37,7 @@ func TestScheduleOfAnEmailBroadcastIsRefusedWithoutAConsentStatement(t *testing.
 	err := scheduleIn(t, env, fixtures.UnstatedID, fixtures.BroadcastUnstatedDraftID)
 
 	require.ErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
-	ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.UnstatedID))
+	ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), scoped.New(env.DB, fixtures.UnstatedID))
 	require.NoError(t, err)
 	assert.Nil(t, ws.MarketingEmailArmedAt)
 	got := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID)
@@ -48,7 +49,7 @@ func TestScheduleOfAnEmailBroadcastIsRefusedWithoutAConsentStatement(t *testing.
 // Send arms the Broadcast at once, so it is refused the same way.
 func TestSendOfAnEmailBroadcastIsRefusedWithoutAConsentStatement(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.UnstatedID)
+	s := scoped.New(env.DB, fixtures.UnstatedID)
 	revision := testhelper.BroadcastRevisionIn(t.Context(), t, s, fixtures.BroadcastUnstatedDraftID)
 
 	// test writes: arming marketing email is the operation under test: each caller asserts whether the Consent statement refuses it
@@ -61,7 +62,7 @@ func TestSendOfAnEmailBroadcastIsRefusedWithoutAConsentStatement(t *testing.T) {
 // After the statement the Broadcast is scheduled.
 func TestScheduleOfAnEmailBroadcastGoesThroughAfterTheConsentStatement(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.UnstatedID)
+	s := scoped.New(env.DB, fixtures.UnstatedID)
 	// test writes: the statement is the transition under test: the same arming that was refused goes through after it
 	_, err := testhelper.Module[*workspaces.Module](env).StateConsent(t.Context(), s, fixtures.UnstatedOwnerID)
 	require.NoError(t, err)
@@ -83,7 +84,7 @@ func TestAnEmailBroadcastNeedsNoConsentStatementOnASelfHostedInstance(t *testing
 	err := scheduleIn(t, env, fixtures.UnstatedID, fixtures.BroadcastUnstatedDraftID)
 
 	require.NoError(t, err)
-	ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.UnstatedID))
+	ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), scoped.New(env.DB, fixtures.UnstatedID))
 	require.NoError(t, err)
 	assert.Nil(t, ws.MarketingEmailArmedAt)
 	assert.Nil(t, ws.SecondFactorRequiredAt)

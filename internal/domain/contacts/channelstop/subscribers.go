@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
@@ -38,7 +38,7 @@ func (m *Module) Subscribers() []events.Subscriber {
 // react applies an observation in the order it occurred (ADR 0154): the envelope's time is when it
 // did (its ObservedAt, else when it was published). One older than the consent standing changes
 // nothing and is recorded as contact.consent_superseded for the Contacts the Destination is theirs.
-func (m *Module) react(ctx context.Context, s *ent.Scoped, env events.Envelope, ev events.DomainEvent) error {
+func (m *Module) react(ctx context.Context, s *scoped.Scoped, env events.Envelope, ev events.DomainEvent) error {
 	switch e := ev.(type) {
 	case *sendingevents.TelegramResumeObserved:
 		at := consentorder.Occurrence{At: env.OccurredAt, IntegrationID: e.IntegrationID, Sequence: e.Sequence}
@@ -86,7 +86,7 @@ func (m *Module) react(ctx context.Context, s *ent.Scoped, env events.Envelope, 
 
 // start reads a START a number texted on a phone Channel. One older than the Channel stop is
 // superseded for the Channel, even if it lifted an earlier WhatsApp source refusal.
-func (m *Module) start(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination, dedupID string, at time.Time) error {
+func (m *Module) start(ctx context.Context, s *scoped.Scoped, channel channels.Channel, destination, dedupID string, at time.Time) error {
 	// An erased person's return lifts the opt-out kept by the hash and records no consent.
 	if phone.IsHash(destination) {
 		_, err := m.unsubs.LiftStart(ctx, s, unsubscribes.LiftPhoneInput{Channel: channel, Number: destination, At: consentorder.At(at)})

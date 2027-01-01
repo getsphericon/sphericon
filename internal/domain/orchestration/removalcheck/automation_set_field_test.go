@@ -7,7 +7,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -21,7 +21,7 @@ import (
 func TestACustomFieldAnAutomationsSetFieldStepNamesIsRefusedAnyRetypeNamingTheAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 	retype := func(key string, to customfieldtype.Type) error {
-		return underLock(t, env, fixtures.DefinitionsID, func(l *ent.WorkspaceLocked) error {
+		return underLock(t, env, fixtures.DefinitionsID, func(l *scoped.WorkspaceLocked) error {
 			return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), l, key, to)
 		})
 	}

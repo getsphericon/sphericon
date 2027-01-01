@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -22,7 +23,7 @@ import (
 func subscribedAt(t *testing.T, env *testhelper.TestEnv, ws int64, p reportday.Period, now time.Time) *analyticsreport.SubscribedPeople {
 	t.Helper()
 	m := newReport(env, func() time.Time { return now })
-	report, err := m.SubscribedPeople(t.Context(), env.DB.Scoped(ws), p)
+	report, err := m.SubscribedPeople(t.Context(), scoped.New(env.DB, ws), p)
 	require.NoError(t, err)
 	return report
 }
@@ -117,7 +118,7 @@ func TestAZoneChangeMovesSubscriptionsToOtherDays(t *testing.T) {
 
 	// The zone change is the transition under test: the report re-buckets its whole history the moment the zone changes.
 	// test writes: the zone change is the operation under test: it must move the subscriptions to other days
-	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), env.DB.Scoped(fixtures.GothamID), nil, "UTC")
+	_, err := testhelper.Module[*workspaces.Module](env).SetTimezone(t.Context(), scoped.New(env.DB, fixtures.GothamID), nil, "UTC")
 	require.NoError(t, err)
 	inUTC := subscribedAt(t, env, fixtures.GothamID, reportday.Last(7), now)
 	email, emailInUTC := subscribedByDay(subscribedOn(inNewYork, channels.Email)), subscribedByDay(subscribedOn(inUTC, channels.Email))
@@ -153,7 +154,7 @@ func TestAWorkspaceWithoutSubscriptionChangesHasAZeroFilledSeriesOnEveryChannel(
 func TestTheCurrentNumberIsTheContactsABroadcastOnTheChannelWouldReach(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.TyrellID), reportday.Last(7))
+	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), scoped.New(env.DB, fixtures.TyrellID), reportday.Last(7))
 
 	require.NoError(t, err)
 	assert.Equal(t, map[channels.Channel]int{channels.Email: 3, channels.Telegram: 0, channels.SMS: 1, channels.WhatsApp: 0}, currentOf(report))
@@ -166,7 +167,7 @@ func TestTheCurrentNumberIsTheContactsABroadcastOnTheChannelWouldReach(t *testin
 func TestTheCurrentNumberCountsAContactOnceAcrossTheWorkspacesBots(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.LacunaID), reportday.Last(7))
+	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), scoped.New(env.DB, fixtures.LacunaID), reportday.Last(7))
 
 	require.NoError(t, err)
 	assert.Equal(t, map[channels.Channel]int{channels.Email: 0, channels.Telegram: 5, channels.SMS: 4, channels.WhatsApp: 0}, currentOf(report))
@@ -177,7 +178,7 @@ func TestTheCurrentNumberCountsAContactOnceAcrossTheWorkspacesBots(t *testing.T)
 func TestTheCurrentNumberLeavesOutTheBindingsOfADisabledBot(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), env.DB.Scoped(fixtures.BenchedID), reportday.Last(7))
+	report, err := newReport(env, env.FixturesNow).SubscribedPeople(t.Context(), scoped.New(env.DB, fixtures.BenchedID), reportday.Last(7))
 
 	require.NoError(t, err)
 	assert.Equal(t, 1, currentOf(report)[channels.Telegram])
@@ -190,7 +191,7 @@ func TestACarriedUnsubscribeIsNotCountedAsAnUnsubscribe(t *testing.T) {
 	env := testhelper.Setup(t)
 	now := time.Now()
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.StarkID)
+	s := scoped.New(env.DB, fixtures.StarkID)
 	id := int64(fixtures.ContactFollowedEmailID)
 	unsubscribedIn := func() int {
 		part := subscribedOn(subscribedAt(t, env, fixtures.StarkID, reportday.Last(7), now.Add(time.Hour)), channels.Email)

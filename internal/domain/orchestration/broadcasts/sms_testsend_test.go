@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,7 +19,7 @@ import (
 func TestSMSTestSendRefusesAnEmailOnlyAskAndFindsOnlyAnSMSBroadcast(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*broadcasts.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	emailOnly := m.SendSMSTest(t.Context(), s, fixtures.BroadcastSmsDraftID, outboundmessages.SMSTestAddress{Phone: "+14155550199", EmailOnly: true})
 	email := m.SendSMSTest(t.Context(), s, fixtures.BroadcastDraftID, outboundmessages.SMSTestAddress{Phone: "+14155550199"})

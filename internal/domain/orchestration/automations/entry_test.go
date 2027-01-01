@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -29,7 +30,7 @@ func handSourcedEvent(t *testing.T, env *testhelper.TestEnv, contactID int64, ac
 		WorkspaceID: workspaceID, ContactID: contactID, Action: action, DedupID: sourceID, OccurredAt: at,
 	}))
 	// test writes: the hand-over of the Event is what every caller exercises: the Entry policy decides on the history of those handed, and the caller asserts what it enrolled, exited or skipped
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(workspaceID), in))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), scoped.New(env.DB, workspaceID), in))
 }
 
 func testStoredSource(upstreamID string) string {
@@ -40,7 +41,7 @@ func testStoredSource(upstreamID string) string {
 func skippedOf(t *testing.T, env *testhelper.TestEnv, automationID, contactID int64) []*ent.AutomationSkippedEntry {
 	t.Helper()
 	workspaceID := env.Unscoped.Automation.GetX(t.Context(), automationID).WorkspaceID
-	page, err := testhelper.Module[*automations.Module](env).SkippedEntries(t.Context(), env.DB.Scoped(workspaceID),
+	page, err := testhelper.Module[*automations.Module](env).SkippedEntries(t.Context(), scoped.New(env.DB, workspaceID),
 		pagination.Params{Page: 1, PageSize: 100}, automations.SkippedEntriesFilter{AutomationID: automationID, ContactID: contactID})
 	require.NoError(t, err)
 	return page.Items
@@ -76,7 +77,7 @@ func moment(minutesAgo int) time.Time {
 // records `once`, with the Event that tried and its moment.
 func TestASecondTriggerAfterTheEnrollmentEndedRecordsOnce(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := contactIn(t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactDanielSqlID)
+	c := contactIn(t, scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactDanielSqlID)
 	handSourcedEvent(t, env, c.ID, "payment_failed", "evt-first", moment(30))
 	handSourcedEvent(t, env, c.ID, recoveryExit, "evt-exit", moment(20))
 
@@ -100,7 +101,7 @@ func TestASecondTriggerAfterTheEnrollmentEndedRecordsOnce(t *testing.T) {
 // Event's moment or before and not yet ended then.
 func TestATriggerThatOccurredWhileAnEnrollmentWasActiveRecordsActiveEnrollment(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := contactIn(t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactDanielSqlID)
+	c := contactIn(t, scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactDanielSqlID)
 	began, ended := moment(30), moment(10)
 	handSourcedEvent(t, env, c.ID, "payment_failed", "evt-first", began)
 	handSourcedEvent(t, env, c.ID, recoveryExit, "evt-exit", ended)
@@ -129,7 +130,7 @@ func TestATriggerThatOccurredWhileAnEnrollmentWasActiveRecordsActiveEnrollment(t
 // is not recorded again when it is handled again.
 func TestTheSameEventHandledTwiceMakesOneEnrollmentAndAtMostOneSkippedEntry(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := contactIn(t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactDanielSqlID)
+	c := contactIn(t, scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactDanielSqlID)
 	first, second := moment(20), moment(10)
 
 	handSourcedEvent(t, env, c.ID, "payment_failed", "evt-first", first)
@@ -150,7 +151,7 @@ func TestTheSameEventHandledTwiceMakesOneEnrollmentAndAtMostOneSkippedEntry(t *t
 func enrollOnFiring(t *testing.T, env *testhelper.TestEnv, automationID, contactID, firingID int64) bool {
 	t.Helper()
 	// test writes: EnrollOnRule is the operation under test: every caller asserts whether it enrolled
-	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), scoped.New(env.DB, fixtures.AcmeID),
 		automations.EnrollOnRuleInput{AutomationID: automationID, ContactID: contactID, FiringID: firingID, SourceID: "evt-not-stored"})
 	require.NoError(t, err)
 	return made.Enrolled
@@ -160,7 +161,7 @@ func enrollOnFiring(t *testing.T, env *testhelper.TestEnv, automationID, contact
 // checks records one skipped entry however often it runs.
 func TestTheSameFiringRunTwiceMakesOneEnrollmentAndAtMostOneSkippedEntry(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := contactIn(t, env.DB.Scoped(fixtures.AcmeID), fixtures.ContactAliceID)
+	c := contactIn(t, scoped.New(env.DB, fixtures.AcmeID), fixtures.ContactAliceID)
 
 	enrolled := enrollOnFiring(t, env, fixtures.AutomationPaymentRecoveryID, c.ID, fixtures.RuleFiringDoneID)
 	again := enrollOnFiring(t, env, fixtures.AutomationPaymentRecoveryID, c.ID, fixtures.RuleFiringDoneID)
@@ -189,7 +190,7 @@ func TestASkippedEntryOfAFiringOfAnotherContactIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// test writes: EnrollOnRule is the operation under test; the Firing is another Contact's
-	_, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	_, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(t.Context(), scoped.New(env.DB, fixtures.AcmeID),
 		automations.EnrollOnRuleInput{AutomationID: fixtures.AutomationCourseCompletionID, ContactID: fixtures.ContactAliceID, FiringID: fixtures.RuleFiringPendingID, SourceID: "evt-not-stored"})
 
 	require.ErrorContains(t, err, "belongs to another Contact")

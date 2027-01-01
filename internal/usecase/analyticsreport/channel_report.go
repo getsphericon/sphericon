@@ -7,10 +7,10 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/handedover"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
@@ -170,7 +170,7 @@ func splitByDay[R any](days reportday.Window, rows []R, dayOf func(R) string) pa
 // channelCounts counts the messages of chs sent in w per Channel, kind and Report day of their send
 // time, in one statement: the shared columns of ChannelRow and the Channel's own counts, each a
 // filtered count over the same rows.
-func channelCounts[R sharedRow](ctx context.Context, s *ent.Scoped, chs []channels.Channel, w reportday.Window, own ...ownCount) ([]R, error) {
+func channelCounts[R sharedRow](ctx context.Context, s *scoped.Scoped, chs []channels.Channel, w reportday.Window, own ...ownCount) ([]R, error) {
 	// Only a message the provider accepted is of the send cohort: an Unconfirmed one is counted
 	// apart, and has no opens or clicks to count.
 	accepted := outboundmessage.DeliveryStateEQ(deliverystate.Sent)
@@ -264,7 +264,7 @@ type actionDayRow struct {
 // actionCounts counts the Events of each of actions that occurred in each period of days (occurred_at,
 // ADR 0044) in one read over both: a Channel's unsubscribes and the messages it received. An
 // action with none is absent.
-func actionCounts(ctx context.Context, s *ent.Scoped, days reportday.Window, actions ...string) (pair[map[string]int], error) {
+func actionCounts(ctx context.Context, s *scoped.Scoped, days reportday.Window, actions ...string) (pair[map[string]int], error) {
 	rows, err := actionsByDay(ctx, s, days.WithPrevious(), actions...)
 	if err != nil {
 		return pair[map[string]int]{}, err
@@ -281,7 +281,7 @@ func actionCounts(ctx context.Context, s *ent.Scoped, days reportday.Window, act
 }
 
 // actionsByDay counts the Events of each of actions by the Report day they occurred on.
-func actionsByDay(ctx context.Context, s *ent.Scoped, w reportday.Window, actions ...string) ([]actionDayRow, error) {
+func actionsByDay(ctx context.Context, s *scoped.Scoped, w reportday.Window, actions ...string) ([]actionDayRow, error) {
 	var rows []actionDayRow
 	err := s.Event().Query().
 		Where(event.OccurredAtGTE(w.Since), event.OccurredAtLT(w.Until), event.ActionIn(actions...)).

@@ -13,8 +13,8 @@
 // entity. A write is a call of a method whose role starts a write (a create, an update, a delete, an
 // upsert, a move of the soft-delete mixins or of a Versioned definition's store), counted once
 // per receiver chain: `Create().OnConflictColumns(...)` is one write. A generic function instantiated
-// with a type whose kind builds a write (`stepOf[*ent.TagScopedDelete]`) writes that type's entity
-// where it is instantiated. The moves of `ent.VersionedStore` carry on a write already started: the
+// with a type whose kind builds a write (`stepOf[*scoped.TagScopedDelete]`) writes that type's entity
+// where it is instantiated. The moves of `scoped.VersionedStore` carry on a write already started: the
 // store is the owner's <N>VersionedStore, bound by the owner (counted there) and handed to the lifecycle in
 // internal/domain/orchestration/versioneddefinition.
 //

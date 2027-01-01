@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -38,7 +39,7 @@ func withdraw(t *testing.T, env *testhelper.TestEnv, workspaceID int64, which pr
 		Sources: testhelper.Module[*contactsources.Module](env),
 	}, time.Now)
 	var got reachbackunchecked.Progress
-	err := env.Bus.WithinScopedTx(ctx, env.DB.Scoped(workspaceID), func(ts *ent.Scoped) error {
+	err := env.Bus.WithinScopedTx(ctx, scoped.New(env.DB, workspaceID), func(ts *scoped.Scoped) error {
 		var err error
 		// test writes: Withdraw is the operation under test: every caller asserts the progress it reports and the messages it withdrew
 		got, err = m.Withdraw(ctx, ts, which, after)
@@ -53,7 +54,7 @@ func withdraw(t *testing.T, env *testhelper.TestEnv, workspaceID int64, which pr
 func broadcastClick(t *testing.T, env *testhelper.TestEnv) (bool, *ent.OutboundMessage) {
 	t.Helper()
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.EmporiumID)
+	s := scoped.New(env.DB, fixtures.EmporiumID)
 	clicked, err := s.Event().Query().Where(event.ID(fixtures.EventClickerBroadcastClickID)).Exist(ctx)
 	require.NoError(t, err)
 	msg, err := s.OutboundMessage().Get(ctx, fixtures.OutboundEmporiumBroadcastClickID)
@@ -68,7 +69,7 @@ func TestABatchWithdrawsTheDestinationsMessagesAndDeletesTheirClicks(t *testing.
 
 	got := withdraw(t, env, fixtures.ReachbackID, which, 0)
 
-	s := env.DB.Scoped(fixtures.ReachbackID)
+	s := scoped.New(env.DB, fixtures.ReachbackID)
 	clicked, err := s.Event().Query().Where(event.ID(fixtures.EventReachbackClickID)).Exist(t.Context())
 	require.NoError(t, err)
 	msg, err := s.OutboundMessage().Get(t.Context(), fixtures.OutboundReachbackClickID)
@@ -98,12 +99,12 @@ func TestASecondRunChangesNothingMore(t *testing.T) {
 	env := testhelper.Setup(t)
 	which := outboundmessages.OfDestination(channels.Email, fixtures.OutboundEmporiumBroadcastClickDestination)
 	withdraw(t, env, fixtures.EmporiumID, which, 0)
-	first, err := env.DB.Scoped(fixtures.EmporiumID).OutboundMessage().Get(t.Context(), fixtures.OutboundEmporiumBroadcastClickID)
+	first, err := scoped.New(env.DB, fixtures.EmporiumID).OutboundMessage().Get(t.Context(), fixtures.OutboundEmporiumBroadcastClickID)
 	require.NoError(t, err)
 
 	got := withdraw(t, env, fixtures.EmporiumID, which, 0)
 
-	again, err := env.DB.Scoped(fixtures.EmporiumID).OutboundMessage().Get(t.Context(), fixtures.OutboundEmporiumBroadcastClickID)
+	again, err := scoped.New(env.DB, fixtures.EmporiumID).OutboundMessage().Get(t.Context(), fixtures.OutboundEmporiumBroadcastClickID)
 	require.NoError(t, err)
 	assert.Equal(t, reachbackunchecked.Progress{Last: fixtures.OutboundEmporiumBroadcastClickID}, got)
 	assert.Equal(t, first.TrackingWithdrawnAt, again.TrackingWithdrawnAt, "the withdrawal keeps its first moment")
@@ -114,7 +115,7 @@ func TestASecondRunChangesNothingMore(t *testing.T) {
 func TestABatchTakesTheCreditsTheMessagesClicksEarned(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.BazaarID)
+	s := scoped.New(env.DB, fixtures.BazaarID)
 
 	withdraw(t, env, fixtures.BazaarID, outboundmessage.ID(fixtures.OutboundBazaarID), 0)
 

@@ -39,6 +39,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
@@ -208,7 +209,7 @@ func (t *Target) addresses() []string { return lo.Compact([]string{t.Email}) }
 func (t *Target) destinations() []string { return lo.Compact([]string{t.Email, t.Phone}) }
 
 // step is one part of the erasure, run inside the transaction.
-type step func(ctx context.Context, s *ent.Scoped, t *Target) error
+type step func(ctx context.Context, s *scoped.Scoped, t *Target) error
 
 // UseCase erases data subjects. Every call receives the Workspace-scoped client (ADR 0017) built by
 // the entry point; the use case opens the transaction the modules it calls join.
@@ -326,7 +327,7 @@ func New(bus *events.Bus, owners ErasureOwners, now func() time.Time) *UseCase {
 // happens or none. ErrContactNotFound means a Contact id names no Contact of the Workspace
 // (another Workspace's included). An address or a visitor id needs nothing to be found: the Erasure
 // runs its steps, succeeds and is recorded as any other.
-func (u *UseCase) Erase(ctx context.Context, s *ent.Scoped, id Identifier, by Requester) error {
+func (u *UseCase) Erase(ctx context.Context, s *scoped.Scoped, id Identifier, by Requester) error {
 	subj, err := id.checked()
 	if err != nil {
 		return err
@@ -335,7 +336,7 @@ func (u *UseCase) Erase(ctx context.Context, s *ent.Scoped, id Identifier, by Re
 	if err != nil {
 		return err
 	}
-	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return u.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return u.erase(ctx, ts, subj, by, origin)
 	})
 }
@@ -361,7 +362,7 @@ func (u *UseCase) EraseOfUsersIn(ctx context.Context, tx *ent.Client, userIDs ..
 			return err
 		}
 		for _, c := range held {
-			s := events.Unaudited(tx.Scoped(c.WorkspaceID))
+			s := events.Unaudited(scoped.New(tx, c.WorkspaceID))
 			if err := u.erase(ctx, s, subj, Requester{Kind: contactevents.RequestedByUser, ID: id}, intakemetrics.OriginInstance); err != nil {
 				return err
 			}
@@ -375,7 +376,7 @@ func (u *UseCase) EraseOfUsersIn(ctx context.Context, tx *ent.Client, userIDs ..
 // A Contact it erases is counted as erased from origin, the door the Erasure came through, once the
 // transaction committed (ADR 0260); an Erasure that finds no Contact, an address or a visitor id
 // alone, counts none.
-func (u *UseCase) erase(ctx context.Context, s *ent.Scoped, subj subject, by Requester, origin intakemetrics.Origin) error {
+func (u *UseCase) erase(ctx context.Context, s *scoped.Scoped, subj subject, by Requester, origin intakemetrics.Origin) error {
 	if err := u.holdDeliveries(ctx, s, subj); err != nil {
 		return err
 	}
@@ -440,7 +441,7 @@ func (u *UseCase) steps() []step {
 		u.eraseTracking,
 		// The Outbound message module deletes the short links of the Contact's messages and of the
 		// texts to the number, before anonymizeDelivery clears what they are found by.
-		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+		func(ctx context.Context, s *scoped.Scoped, t *Target) error {
 			return u.outbound.EraseShortLinks(ctx, s, t.ContactID, t.Phone)
 		},
 		// What repeats an Event that carries the subject's address or number, before the Events that
@@ -449,36 +450,36 @@ func (u *UseCase) steps() []step {
 		// The bus, which stores the Events, deletes the subject's customer-tracked Events and
 		// anonymizes its system Events in place.
 		// The Result credits of those Events go first, while the Events still say whose they are.
-		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+		func(ctx context.Context, s *scoped.Scoped, t *Target) error {
 			if which, ok := t.events().Events(); ok {
 				return u.results.EraseEventCredits(ctx, s, which)
 			}
 			return nil
 		},
-		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+		func(ctx context.Context, s *scoped.Scoped, t *Target) error {
 			return u.events.EraseSubject(ctx, s, t.events())
 		},
-		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+		func(ctx context.Context, s *scoped.Scoped, t *Target) error {
 			return u.attempts.EraseSubject(ctx, s, t.attempts())
 		},
 		// The Visitors, and with them their Bindings and Start tokens. Telegram opt-outs are not
 		// here: they are keyed by the user id and stay.
-		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+		func(ctx context.Context, s *scoped.Scoped, t *Target) error {
 			return u.visitors.EraseSubject(ctx, s, t.ContactID, t.Visitors)
 		},
 		// The Confirmation of the Contact's number that names no Contact; the Contact's own go with
 		// its row. Losing one fails safe (re-confirmation).
-		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+		func(ctx context.Context, s *scoped.Scoped, t *Target) error {
 			return u.confirmations.EraseNumber(ctx, s, t.Phone)
 		},
 		// What the services of the Connections said of the subject's addresses (ADR 0428); what they said
 		// of the Contact goes with its row.
-		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+		func(ctx context.Context, s *scoped.Scoped, t *Target) error {
 			return u.subscribers.EraseAddresses(ctx, s, t.addresses())
 		},
 		u.detachOptOuts,
 		// The Captured messages (Test inbox, ADR 0058) addressed to the subject's Destinations.
-		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+		func(ctx context.Context, s *scoped.Scoped, t *Target) error {
 			return u.captured.EraseTo(ctx, s, t.ContactID, t.addresses())
 		},
 		u.anonymizeDelivery,
@@ -487,19 +488,19 @@ func (u *UseCase) steps() []step {
 		u.eraseFromDeliveries,
 		// The person's Orders, which outlive them, before the row's foreign key would detach them
 		// without a stamp.
-		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+		func(ctx context.Context, s *scoped.Scoped, t *Target) error {
 			return u.orders.DetachContact(ctx, s, t.ContactID)
 		},
 		// The Contact itself. Its Custom field values go with the row, and its foreign keys delete
 		// its Tag links, Automation runs, Rule firings, Bindings, Start tokens and Confirmations and
 		// detach its Broadcast recipients, Unsubscribes and Suppressions.
-		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+		func(ctx context.Context, s *scoped.Scoped, t *Target) error {
 			return u.contacts.DeleteIn(ctx, s, t.ContactID)
 		},
 		// The removal the Analytics store (ADR 0347) and a Warehouse feed (ADR 0417) apply to their
 		// copies, in this transaction: a rolled-back Erasure leaves none. Without a Contact there is no row of
 		// one in a copy.
-		func(ctx context.Context, s *ent.Scoped, t *Target) error {
+		func(ctx context.Context, s *scoped.Scoped, t *Target) error {
 			if t.ContactID == 0 {
 				return nil
 			}
@@ -509,7 +510,7 @@ func (u *UseCase) steps() []step {
 	}
 }
 
-func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Target, error) {
+func (u *UseCase) resolve(ctx context.Context, s *scoped.Scoped, id subject) (*Target, error) {
 	c, err := u.findContact(ctx, s, id)
 	if err != nil {
 		return nil, err
@@ -547,7 +548,7 @@ func (u *UseCase) resolve(ctx context.Context, s *ent.Scoped, id subject) (*Targ
 // holdDeliveries locks the Business event deliveries that name the subject before the Erasure resolves and locks
 // its Contact (businesseventdeliveriesunchecked.Module.Hold). A Contact a delivery made or changed while the
 // Erasure waited for it has other names, so they are read again until they stay the same.
-func (u *UseCase) holdDeliveries(ctx context.Context, s *ent.Scoped, id subject) error {
+func (u *UseCase) holdDeliveries(ctx context.Context, s *scoped.Scoped, id subject) error {
 	var held businesseventdeliveriesunchecked.Subject
 	for {
 		c, err := u.namedContact(ctx, s, id)
@@ -579,7 +580,7 @@ func inDeliveries(c *ent.Contact, id subject) businesseventdeliveriesunchecked.S
 
 // findContact returns the Contact the identifier names, locked to the end of the transaction s is
 // bound to (contactlock), or nil when it names none (namedContact).
-func (u *UseCase) findContact(ctx context.Context, s *ent.Scoped, id subject) (*ent.Contact, error) {
+func (u *UseCase) findContact(ctx context.Context, s *scoped.Scoped, id subject) (*ent.Contact, error) {
 	c, err := u.namedContact(ctx, s, id)
 	if err != nil || c == nil {
 		return nil, err
@@ -595,7 +596,7 @@ func (u *UseCase) findContact(ctx context.Context, s *ent.Scoped, id subject) (*
 
 // namedContact reads the Contact the identifier names, or nil when it names none (an address or Visitor
 // without a Contact). A contact id that resolves to nothing is ErrContactNotFound.
-func (u *UseCase) namedContact(ctx context.Context, s *ent.Scoped, id subject) (*ent.Contact, error) {
+func (u *UseCase) namedContact(ctx context.Context, s *scoped.Scoped, id subject) (*ent.Contact, error) {
 	var (
 		c   *ent.Contact
 		err error
@@ -635,7 +636,7 @@ func (u *UseCase) namedContact(ctx context.Context, s *ent.Scoped, id subject) (
 // visitorRef is the Visitor the subject's visitor id names in its namespace: the tracker's, or the one
 // of the Workspace's Event source of that platform. found is false for a platform the Workspace has
 // no Event source of, which holds no Visitors.
-func visitorRef(ctx context.Context, s *ent.Scoped, id subject) (ref events.VisitorRef, found bool, err error) {
+func visitorRef(ctx context.Context, s *scoped.Scoped, id subject) (ref events.VisitorRef, found bool, err error) {
 	ref = events.VisitorRef{VisitorID: id.VisitorID, Namespace: id.VisitorNamespace}
 	platform, ok := id.VisitorNamespace.Platform()
 	if !ok {
@@ -652,7 +653,7 @@ func visitorRef(ctx context.Context, s *ent.Scoped, id subject) (ref events.Visi
 // contactless is the Target of an address or visitor id that has no Contact: the address, the number
 // or the Visitor itself. Whether anything refers to it is not asked: the steps find what does (ADR 0021).
 // A visitor id of a platform the Workspace has no Event source of names no Visitor, so its Target is empty.
-func contactless(ctx context.Context, s *ent.Scoped, id subject) (*Target, error) {
+func contactless(ctx context.Context, s *scoped.Scoped, id subject) (*Target, error) {
 	t := &Target{Email: id.Email.String(), Phone: id.Phone, IdentifierKind: id.kind(), InDeliveries: inDeliveries(nil, id)}
 	if id.VisitorID == "" {
 		return t, nil

@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/organizationtoken"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationaudit"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
@@ -51,7 +52,7 @@ var (
 
 // Module makes, lists, revokes and accepts Organization tokens and agent connections.
 type Module struct {
-	ent           *ent.Unscoped
+	ent           *scoped.Unscoped
 	bus           *events.Bus
 	organizations *organizations.Module
 	clients       *oauthclients.Module
@@ -60,7 +61,7 @@ type Module struct {
 }
 
 // New builds the module over the Instance clock.
-func New(unscoped *ent.Unscoped, bus *events.Bus, organizationModule *organizations.Module, clients *oauthclients.Module, now func() time.Time) *Module {
+func New(unscoped *scoped.Unscoped, bus *events.Bus, organizationModule *organizations.Module, clients *oauthclients.Module, now func() time.Time) *Module {
 	if now == nil {
 		panic("organizationtokens: the Instance clock is required")
 	}

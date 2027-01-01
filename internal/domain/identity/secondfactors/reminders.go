@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
@@ -24,7 +25,7 @@ const ReminderLead = 24 * time.Hour
 // an earlier grace (the requirement switched off and on again) does not count. It lists the
 // Memberships of every Workspace, so it takes the access across Workspaces u; each claim is scoped to the
 // Workspace of the Membership it loaded.
-func (m *WorkspaceFactors) RemindDeadlines(ctx context.Context, u *ent.Unscoped) error {
+func (m *WorkspaceFactors) RemindDeadlines(ctx context.Context, u *scoped.Unscoped) error {
 	now := m.factors.now()
 	members, err := u.Membership.Query().
 		Where(access.Active(), membership.HasWorkspaceWith(workspace.SecondFactorRequiredAtNotNil())).
@@ -56,8 +57,8 @@ func (m *WorkspaceFactors) RemindDeadlines(ctx context.Context, u *ent.Unscoped)
 
 // remindOnce claims the Membership's reminder for the grace that ends at deadline and publishes
 // it, in one transaction.
-func (m *WorkspaceFactors) remindOnce(ctx context.Context, s *ent.Scoped, ms *ent.Membership, deadline time.Time) error {
-	return m.factors.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *WorkspaceFactors) remindOnce(ctx context.Context, s *scoped.Scoped, ms *ent.Membership, deadline time.Time) error {
+	return m.factors.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		claimed, err := m.members.ClaimSecondFactorReminder(ctx, ts, ms, deadline.Add(-GracePeriod))
 		if err != nil || !claimed {
 			return err

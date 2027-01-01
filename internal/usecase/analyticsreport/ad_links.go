@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/adlinks"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitsource"
@@ -58,11 +59,11 @@ type AdLinks struct {
 // place. A paid medium, or a click ID with no medium, says an ad whatever the source. Only a click ID
 // beside a medium that names nothing known is left to the rule, which asks the source: of those the
 // doubtfulGroups largest are read.
-func (m *UseCase) AdLinks(ctx context.Context, s *ent.Scoped) (*AdLinks, error) {
+func (m *UseCase) AdLinks(ctx context.Context, s *scoped.Scoped) (*AdLinks, error) {
 	return readOver(ctx, m, s, reportday.Last(adLinkDays), adLinks)
 }
 
-func adLinks(ctx context.Context, s *ent.Scoped, window reportday.Window) (*AdLinks, error) {
+func adLinks(ctx context.Context, s *scoped.Scoped, window reportday.Window) (*AdLinks, error) {
 	out := &AdLinks{Links: adlinks.All(), From: window.First(), To: window.Last()}
 	visits := func() *ent.EventQuery {
 		return s.Event().Query().Where(event.Action(systemevent.VisitStarted),

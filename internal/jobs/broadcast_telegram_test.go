@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
@@ -142,7 +143,7 @@ func TestATelegramBroadcastPacesAtALoweredProviderLimit(t *testing.T) {
 	pacerBot(env)
 	id := int64(fixtures.BroadcastPacerTelegramChathamID)
 	del := testhelper.Module[*broadcasts.Delivery](env)
-	s := env.DB.Scoped(fixtures.PacerID)
+	s := scoped.New(env.DB, fixtures.PacerID)
 
 	// test writes: planning is the operation under test: it must freeze Ben, Eve and Fay, each bound in one chat
 	ids, err := del.Plan(ctx, s, id)
@@ -162,7 +163,7 @@ func TestATelegramBroadcastPacesAtALoweredProviderLimit(t *testing.T) {
 func TestATelegramBroadcastDoesNotReachAContactThroughItsVisitorsBinding(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	b := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastTelegramDraftID)
 	// The version the Broadcast pins once armed: its Segment's latest, all contacts here.
 	b.SegmentVersion = &env.Unscoped.Segment.GetX(ctx, lo.FromPtr(b.SegmentID)).Version
@@ -263,7 +264,7 @@ func TestATelegramBroadcastsUnsubscribeLinkAndButtonOptTheChatOutOfBroadcasts(t 
 	after := figuresOf(t, env, id)
 	assert.Equal(t, counted.Unsubscribed, after.Unsubscribed)
 
-	consent, err := testhelper.Module[*contactconsent.Module](env).Read(ctx, env.DB.Scoped(fixtures.LacunaID), fixtures.ContactLacunaBenID)
+	consent, err := testhelper.Module[*contactconsent.Module](env).Read(ctx, scoped.New(env.DB, fixtures.LacunaID), fixtures.ContactLacunaBenID)
 	require.NoError(t, err)
 	channel, ok := lo.Find(consent.Channels, func(c contactconsent.Channel) bool { return c.Channel == channels.Telegram })
 	require.True(t, ok)

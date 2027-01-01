@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/syncrun"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
@@ -43,11 +44,11 @@ type FeedCall struct {
 
 // RecordFeedCall records the call in the run of the table's load, in the transaction of s that moves the
 // table, and holds the Connection to its end. A deleted Connection keeps no runs.
-func (m *Module) RecordFeedCall(ctx context.Context, s *ent.Scoped, of FeedTable, call FeedCall) error {
+func (m *Module) RecordFeedCall(ctx context.Context, s *scoped.Scoped, of FeedTable, call FeedCall) error {
 	return m.recordCall(ctx, s, of.target(), syncrun.WarehouseFeed, call)
 }
 
-func (m *Module) recordCall(ctx context.Context, s *ent.Scoped, target ImportTarget, kind syncrun.Kind, call FeedCall) error {
+func (m *Module) recordCall(ctx context.Context, s *scoped.Scoped, target ImportTarget, kind syncrun.Kind, call FeedCall) error {
 	if _, err := lockConnection(ctx, s, target.ConnectionID); err != nil {
 		if errors.Is(err, ErrNotFound) {
 			return nil
@@ -71,7 +72,7 @@ func (m *Module) recordCall(ctx context.Context, s *ent.Scoped, target ImportTar
 	case call.More:
 		to = syncrun.Running
 	}
-	return moveRun(ctx, s, run, to, func(u *ent.ConnectionSyncRunScopedUpdate) {
+	return moveRun(ctx, s, run, to, func(u *scoped.ConnectionSyncRunScopedUpdate) {
 		u.AddProcessed(call.Rows)
 		if to != syncrun.Running {
 			u.SetFinishedAt(m.now())
@@ -84,7 +85,7 @@ func (m *Module) recordCall(ctx context.Context, s *ent.Scoped, target ImportTar
 
 // FeedRowsSent is how many rows of the table the customer's database took since the last load of it that came to an
 // end: a failed one goes on with the next try.
-func (m *Module) FeedRowsSent(ctx context.Context, s *ent.Scoped, of FeedTable) (int64, error) {
+func (m *Module) FeedRowsSent(ctx context.Context, s *scoped.Scoped, of FeedTable) (int64, error) {
 	ended, err := runsOf(s, of.target(), syncrun.WarehouseFeed).
 		Where(connectionsyncrun.RunStateIn(syncrun.Succeeded, syncrun.Stopped)).
 		Order(ent.Desc(connectionsyncrun.FieldID)).First(ctx)
@@ -101,18 +102,18 @@ func (m *Module) FeedRowsSent(ctx context.Context, s *ent.Scoped, of FeedTable) 
 
 // StopFeedRun ends the table's load that is under way short of its end, in the transaction of s that ends its feed
 // or starts the table over.
-func (m *Module) StopFeedRun(ctx context.Context, s *ent.Scoped, of FeedTable) error {
+func (m *Module) StopFeedRun(ctx context.Context, s *scoped.Scoped, of FeedTable) error {
 	return stopRun(ctx, s, of.target(), syncrun.WarehouseFeed, m.now())
 }
 
 // ListFeedRuns reads a page of the loads of the table, newest first, for whoever the surface admitted.
-func (m *Module) ListFeedRuns(ctx context.Context, s *ent.Scoped, of FeedTable, p pagination.Params) (pagination.Page[SyncRun], error) {
+func (m *Module) ListFeedRuns(ctx context.Context, s *scoped.Scoped, of FeedTable, p pagination.Params) (pagination.Page[SyncRun], error) {
 	return m.listRuns(ctx, s, of.target(), syncrun.WarehouseFeed, false, p)
 }
 
 // listRuns reads a page of the runs of kind. A running one of a Connection that takes no calls reads as paused, and
 // so does one that waits.
-func (m *Module) listRuns(ctx context.Context, s *ent.Scoped, of ImportTarget, kind syncrun.Kind, waits bool, p pagination.Params) (pagination.Page[SyncRun], error) {
+func (m *Module) listRuns(ctx context.Context, s *scoped.Scoped, of ImportTarget, kind syncrun.Kind, waits bool, p pagination.Params) (pagination.Page[SyncRun], error) {
 	var none pagination.Page[SyncRun]
 	row, err := readConnection(ctx, s, of.ConnectionID, bindingFields)
 	if err != nil {

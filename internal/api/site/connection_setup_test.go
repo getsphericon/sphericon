@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -35,7 +36,7 @@ func streamOf(account int64, stream string) connections.StreamImportCommand {
 // accountSenders are the senders saved on the account, which no response about the account shows.
 func accountSenders(t *testing.T, env *testhelper.TestEnv, workspace, account int64) []integrations.View {
 	t.Helper()
-	senders, err := testhelper.Module[*integrations.Module](env).All(t.Context(), env.DB.Scoped(workspace))
+	senders, err := testhelper.Module[*integrations.Module](env).All(t.Context(), scoped.New(env.DB, workspace))
 	require.NoError(t, err)
 	return lo.Filter(senders, func(sender integrations.View, _ int) bool {
 		return lo.FromPtr(sender.Row.ConnectionID) == account
@@ -50,7 +51,7 @@ func senderAddresses(senders []integrations.View) []string {
 // accountsNamed are the accounts of the Workspace saved under the name.
 func accountsNamed(t *testing.T, env *testhelper.TestEnv, workspace int64, name string) []int64 {
 	t.Helper()
-	ids, err := env.DB.Scoped(workspace).Connection().Query().Where(connection.Name(name)).IDs(t.Context())
+	ids, err := scoped.New(env.DB, workspace).Connection().Query().Where(connection.Name(name)).IDs(t.Context())
 	require.NoError(t, err)
 	return ids
 }

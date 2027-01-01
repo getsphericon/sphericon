@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -89,11 +90,11 @@ type TotalFigures struct {
 }
 
 // Overview computes the dashboard for the Workspace behind s over the window.
-func (m *UseCase) Overview(ctx context.Context, s *ent.Scoped, p reportday.Period) (*Overview, error) {
+func (m *UseCase) Overview(ctx context.Context, s *scoped.Scoped, p reportday.Period) (*Overview, error) {
 	return readOver(ctx, m, s, p, m.overviewIn)
 }
 
-func (m *UseCase) overviewIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*Overview, error) {
+func (m *UseCase) overviewIn(ctx context.Context, s *scoped.Scoped, days reportday.Window) (*Overview, error) {
 	total, err := s.Contact().Query().Count(ctx)
 	if err != nil {
 		return nil, err
@@ -121,7 +122,7 @@ func (m *UseCase) overviewIn(ctx context.Context, s *ent.Scoped, days reportday.
 	}, nil
 }
 
-func periodOf(ctx context.Context, s *ent.Scoped, w reportday.Window) (Period, error) {
+func periodOf(ctx context.Context, s *scoped.Scoped, w reportday.Window) (Period, error) {
 	newContacts, err := s.Contact().Query().Where(contact.CreatedAtGTE(w.Since), contact.CreatedAtLT(w.Until)).Count(ctx)
 	if err != nil {
 		return Period{}, err
@@ -133,7 +134,7 @@ func periodOf(ctx context.Context, s *ent.Scoped, w reportday.Window) (Period, e
 // in the period just before it. A Channel with none of them has no row, so the table is not padded
 // with zeros; one that stopped sending, or whose Integrations are gone, keeps its row while what it
 // sent is in either period, so the previous totals count its sends.
-func (m *UseCase) channelRows(ctx context.Context, s *ent.Scoped, days reportday.Window) ([]OverviewChannel, error) {
+func (m *UseCase) channelRows(ctx context.Context, s *scoped.Scoped, days reportday.Window) ([]OverviewChannel, error) {
 	live, err := liveChannels(ctx, s)
 	if err != nil {
 		return nil, err
@@ -179,7 +180,7 @@ func (m *UseCase) channelRows(ctx context.Context, s *ent.Scoped, days reportday
 }
 
 // liveChannels is the Channels the Workspace has a live Integration of, each once per Integration.
-func liveChannels(ctx context.Context, s *ent.Scoped) ([]channels.Channel, error) {
+func liveChannels(ctx context.Context, s *scoped.Scoped) ([]channels.Channel, error) {
 	var live []channels.Channel
 	err := s.Integration().Query().Where(integrations.Live()).Select(integration.FieldChannel).Scan(ctx, &live)
 	return live, err
@@ -190,7 +191,7 @@ func liveChannels(ctx context.Context, s *ent.Scoped) ([]channels.Channel, error
 // in w, whenever its Movements are dated, over the same messages, both sides selected by the one
 // list of predicates, as an Automation's period is (ADR 0191). The tracked messages are the row's
 // Tracked; their last send time closes the credit.
-func (m *UseCase) cohortPerRecipient(ctx context.Context, s *ent.Scoped, ch channels.Channel, w reportday.Window) (orders.PerRecipient, error) {
+func (m *UseCase) cohortPerRecipient(ctx context.Context, s *scoped.Scoped, ch channels.Channel, w reportday.Window) (orders.PerRecipient, error) {
 	cohort := []predicate.OutboundMessage{marketingOn(ch), outboundmessage.SentAtGTE(w.Since), outboundmessage.SentAtLT(w.Until)}
 	var rows []struct {
 		Count  int        `json:"count"`

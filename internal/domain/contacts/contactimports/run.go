@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactimportchunk"
 	"github.com/getsphericon/sphericon/ent/contactimportreportrow"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
@@ -84,12 +85,12 @@ func (RunArgs) InsertOpts() river.InsertOpts {
 // ErrAlreadyRunning; one whose mapping records a Suppression needs their Role to hold
 // suppressions:manage (ADR 0138). The saved mapping must still pass the checks of a complete
 // mapping (ADR 0288).
-func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, by *ent.Membership) (View, error) {
+func (m *Module) Run(ctx context.Context, s *scoped.Scoped, id int64, by *ent.Membership) (View, error) {
 	floor, err := m.contacts.Newest(ctx, s)
 	if err != nil {
 		return View{}, err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		imp, err := locked(ctx, ts, id)
 		if err != nil {
 			return err
@@ -103,7 +104,7 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, by *ent.Membe
 			}
 		}
 		err = constraints.Write(ctx, ts, func() error {
-			return m.machine(ts, imp.ID, func(u *ent.ContactImportScopedUpdate) {
+			return m.machine(ts, imp.ID, func(u *scoped.ContactImportScopedUpdate) {
 				u.SetStartedAt(m.now()).SetCheckpointContactFloor(floor).
 					SetMembershipID(by.ID).SetMemberName(by.Edges.User.Name)
 			}).FireCtx(ctx, triggerRun)
@@ -128,12 +129,12 @@ func (m *Module) Run(ctx context.Context, s *ent.Scoped, id int64, by *ent.Membe
 // has not ended, so none is queued beside it. After RunRecoveries the run fails instead, keeping
 // what it wrote and its report, so it no longer holds the Workspace's one run. An import no
 // longer running is left as it is.
-func (m *Module) Recover(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) Recover(ctx context.Context, s *scoped.Scoped, id int64) error {
 	imp, err := load(ctx, s, id)
 	if err != nil || imp.ProgressState != csvimport.ProgressStateRunning {
 		return err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		queued, err := m.bus.EnqueueNewIn(ctx, ts, RunArgs{WorkspaceID: ts.WorkspaceID(), ImportID: id}, nil)
 		if err != nil || !queued {
 			return err
@@ -169,7 +170,7 @@ var (
 // Cancel asks the running import id to stop: its job stops after the batch it is writing, and the
 // import ends `cancelled`, keeping what it wrote and its report. An import not running, or asked
 // to stop already, is ErrNotRunning.
-func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+func (m *Module) Cancel(ctx context.Context, s *scoped.Scoped, id int64) (View, error) {
 	imp, err := load(ctx, s, id)
 	if err != nil {
 		return View{}, err
@@ -212,7 +213,7 @@ type WorkInput struct {
 // it, and on the last try, or at once for a refusal, which no try passes, the import ends `failed`
 // with what it wrote kept; a try interrupted (jobrun.Interrupted) is no failure, and the next run
 // of its job resumes it. A try that paused yields: its job runs again at once, spending no attempt.
-func (m *Module) Work(ctx context.Context, s *ent.Scoped, in WorkInput) jobrun.Outcome {
+func (m *Module) Work(ctx context.Context, s *scoped.Scoped, in WorkInput) jobrun.Outcome {
 	paused, err := m.work(ctx, s, in)
 	if interrupted, cause := jobrun.Interrupted(ctx, err); interrupted {
 		return jobrun.Outcome{Err: cause}
@@ -233,7 +234,7 @@ func (m *Module) Work(ctx context.Context, s *ent.Scoped, in WorkInput) jobrun.O
 
 // work is Work's try, without the failure of the last. paused: the try reached its Until with rows
 // left; the next try resumes from the checkpoint.
-func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (paused bool, err error) {
+func (m *Module) work(ctx context.Context, s *scoped.Scoped, in WorkInput) (paused bool, err error) {
 	imp, err := load(ctx, s, in.ImportID)
 	if err != nil || imp.ProgressState != csvimport.ProgressStateRunning {
 		return false, err
@@ -288,7 +289,7 @@ func (m *Module) work(ctx context.Context, s *ent.Scoped, in WorkInput) (paused 
 // import's checkpoint. When the import is to stop instead (it is not running, a Member asked it to
 // stop, its Member left the Workspace, was Deactivated or lost contacts:import) it is ended `cancelled` and stop
 // is true.
-func (m *Module) gate(ctx context.Context, s *ent.Scoped, id int64) (batchRun, bool, error) {
+func (m *Module) gate(ctx context.Context, s *scoped.Scoped, id int64) (batchRun, bool, error) {
 	imp, err := load(ctx, s, id)
 	if err != nil || imp.ProgressState != csvimport.ProgressStateRunning {
 		return batchRun{}, true, err
@@ -305,7 +306,7 @@ func (m *Module) gate(ctx context.Context, s *ent.Scoped, id int64) (batchRun, b
 
 // fail ends the import id `failed` after its job's last try, as its Member while the Member is in
 // the Workspace; an import no longer running is left as it is.
-func (m *Module) fail(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) fail(ctx context.Context, s *scoped.Scoped, id int64) error {
 	imp, err := load(ctx, s, id)
 	if err != nil || imp.ProgressState != csvimport.ProgressStateRunning {
 		return err
@@ -320,7 +321,7 @@ func (m *Module) fail(ctx context.Context, s *ent.Scoped, id int64) error {
 // membership is the Membership of the Member who runs imp, with its User, and the Member's scope;
 // both nil once the Member left the Workspace or was Deactivated (ADR 0318): a Deactivated member
 // acts on nothing.
-func (m *Module) membership(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport) (*ent.Membership, *ent.Scoped, error) {
+func (m *Module) membership(ctx context.Context, s *scoped.Scoped, imp *ent.ContactImport) (*ent.Membership, *scoped.Scoped, error) {
 	if imp.MembershipID == nil {
 		return nil, nil, nil
 	}
@@ -338,10 +339,10 @@ func (m *Module) membership(ctx context.Context, s *ent.Scoped, imp *ent.Contact
 // file, in one transaction, and records its one contact.import Audit entry: as its Member while
 // they are in the Workspace (member), else as the system; with the Member who ran it, how it
 // ended, what it wrote, its mapping and its choices.
-func (m *Module) end(ctx context.Context, s *ent.Scoped, imp *ent.ContactImport, t trigger, member *ent.Scoped) error {
+func (m *Module) end(ctx context.Context, s *scoped.Scoped, imp *ent.ContactImport, t trigger, member *scoped.Scoped) error {
 	now := m.now()
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		err := m.machine(ts, imp.ID, func(u *ent.ContactImportScopedUpdate) {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
+		err := m.machine(ts, imp.ID, func(u *scoped.ContactImportScopedUpdate) {
 			u.SetEndedAt(now).SetReportExpiresAt(now.Add(ReportKept))
 		}).FireCtx(ctx, t)
 		if err != nil {
@@ -426,8 +427,8 @@ func mappingSummary(header []string, mapping csvimport.Mapping) []string {
 // batchRun writes the batches of one run.
 type batchRun struct {
 	m      *Module
-	s      *ent.Scoped
-	member *ent.Scoped
+	s      *scoped.Scoped
+	member *scoped.Scoped
 	rd     reading
 	imp    *ent.ContactImport
 	cause  events.Cause
@@ -437,7 +438,7 @@ type batchRun struct {
 type tally struct {
 	created, updated, refused, dropped int
 	optedOut, suppressed               int
-	report                             []*ent.ContactImportReportRowScopedCreate
+	report                             []*scoped.ContactImportReportRowScopedCreate
 	newest                             int64
 	seen                               map[int64]bool
 }
@@ -483,7 +484,7 @@ func (b batchRun) write(ctx context.Context, recs []record) error {
 		}
 	}
 	last := recs[len(recs)-1]
-	return b.m.bus.WithinScopedTx(ctx, b.s, func(ts *ent.Scoped) error {
+	return b.m.bus.WithinScopedTx(ctx, b.s, func(ts *scoped.Scoped) error {
 		if len(t.report) > 0 {
 			err := ts.ContactImportReportRow().CreateBulk(t.report...).
 				OnConflictColumns(contactimportreportrow.FieldWorkspaceID, contactimportreportrow.FieldContactImportID, contactimportreportrow.FieldRow).
@@ -555,7 +556,7 @@ func (t *tally) add(b batchRun, r readRecord, item batch.Item[contacts.Result]) 
 }
 
 // reportRow is the report's row of a record and its issues.
-func (b batchRun) reportRow(rec record, issues []csvimport.Issue) *ent.ContactImportReportRowScopedCreate {
+func (b batchRun) reportRow(rec record, issues []csvimport.Issue) *scoped.ContactImportReportRowScopedCreate {
 	return b.s.ContactImportReportRow().Create().
 		SetContactImportID(b.imp.ID).
 		SetRow(rec.row).

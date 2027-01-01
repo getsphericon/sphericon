@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -118,7 +118,7 @@ func TestATestSendToANumberAtItsCapGoesOut(t *testing.T) {
 func stopTia(t *testing.T, env *testhelper.TestEnv, chat string) {
 	t.Helper()
 	// test writes: the opt-out between the failed send and its retry is the subject: the retry is Skipped only because the chat the claim counted has left.
-	_, err := testhelper.Module[*unsubscribes.Module](env).Add(t.Context(), env.DB.Scoped(fixtures.DomTelegramID), unsubscribes.OptOut{
+	_, err := testhelper.Module[*unsubscribes.Module](env).Add(t.Context(), scoped.New(env.DB, fixtures.DomTelegramID), unsubscribes.OptOut{
 		Channel: channels.Telegram, Destination: chat, Source: sendingsource.Everything(),
 		ContactID: fixtures.ContactDomTelegramTiaID, Via: unsubscribevia.Block, At: consentorder.At(time.Now()),
 	})
@@ -144,7 +144,7 @@ var (
 	}
 )
 
-func (s capScenario) scope(env *testhelper.TestEnv) *ent.Scoped { return env.DB.Scoped(s.ws) }
+func (s capScenario) scope(env *testhelper.TestEnv) *scoped.Scoped { return scoped.New(env.DB, s.ws) }
 
 // marketing is the Broadcast email of key to the Workspace's reader.
 func (s capScenario) marketing(t *testing.T, env *testhelper.TestEnv, key string) outboundmessages.Request {
@@ -194,7 +194,7 @@ func TestATransactionalEmailIsNeitherCountedNorCapped(t *testing.T) {
 func TestTheProbeReadsTheCountAndTheReleaseMomentOfADestination(t *testing.T) {
 	env := testhelper.Setup(t)
 	const reader = "reader@capprobe.test"
-	scope := env.DB.Scoped(fixtures.CapProbeID)
+	scope := scoped.New(env.DB, fixtures.CapProbeID)
 	// The fixtures store their moments to the second.
 	start := env.FixturesNow().Truncate(time.Second).Add(-3 * time.Hour)
 	probe := func(at time.Time) frequencycap.Standing {
@@ -246,7 +246,7 @@ func TestARetryGoesOnlyToTheDestinationsItsClaimCounted(t *testing.T) {
 		return telegramToIn(t, env, bot, fixtures.ContactDomTelegramTiaID, fixtures.BroadcastDomTelegramHelloID, key)
 	}
 	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusNotFound, Description: "Not Found"})
-	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.DomTelegramID), tia("cap:retry"))
+	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, scoped.New(env.DB, fixtures.DomTelegramID), tia("cap:retry"))
 	require.ErrorContains(t, err, "404 provider_refused")
 
 	retry := sendTextIn(t, env, fixtures.DomTelegramID, tia("cap:retry"))
@@ -269,7 +269,7 @@ func TestARetryWhoseCountedDestinationsAreGoneIsSkipped(t *testing.T) {
 		return telegramToIn(t, env, bot, fixtures.ContactDomTelegramTiaID, fixtures.BroadcastDomTelegramHelloID, key)
 	}
 	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusNotFound, Description: "Not Found"})
-	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.DomTelegramID), tia("cap:gone"))
+	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, scoped.New(env.DB, fixtures.DomTelegramID), tia("cap:gone"))
 	require.ErrorContains(t, err, "404 provider_refused")
 	stopTia(t, env, tiaOtherChat)
 
@@ -293,11 +293,11 @@ func TestAHeldRetryWhoseCountedDestinationsAreGoneReleasesTheClaim(t *testing.T)
 		return telegramToIn(t, env, bot, fixtures.ContactDomTelegramTiaID, fixtures.BroadcastDomTelegramHelloID, "cap:held")
 	}
 	env.Telegram.FailOnce(telegramtest.SendMessage, telegramtest.Failure{Code: http.StatusNotFound, Description: "Not Found"})
-	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, env.DB.Scoped(fixtures.DomTelegramID), tia())
+	_, err := testhelper.Module[*outboundmessages.Module](env).Send(ctx, scoped.New(env.DB, fixtures.DomTelegramID), tia())
 	require.ErrorContains(t, err, "404 provider_refused")
 	stopTia(t, env, tiaOtherChat)
 	held := tia()
-	held.BeforePendingOutcome = func(context.Context, *ent.Scoped) (*outboundmessages.Result, error) {
+	held.BeforePendingOutcome = func(context.Context, *scoped.Scoped) (*outboundmessages.Result, error) {
 		return &outboundmessages.Result{Outcome: outboundmessages.Held, Hold: holdreason.HighBounces}, nil
 	}
 

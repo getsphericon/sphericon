@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
@@ -151,7 +152,7 @@ type OfSegment struct {
 
 // ListOfConnection returns the Ad audiences of the Connection, of whatever Segments, in id order, or
 // connections.ErrNotFound.
-func (m *Module) ListOfConnection(ctx context.Context, s *ent.Scoped, connectionID int64) ([]OfSegment, error) {
+func (m *Module) ListOfConnection(ctx context.Context, s *scoped.Scoped, connectionID int64) ([]OfSegment, error) {
 	if _, err := m.connections.Get(ctx, s, connectionID); err != nil {
 		return nil, err
 	}
@@ -174,7 +175,7 @@ func (m *Module) ListOfConnection(ctx context.Context, s *ent.Scoped, connection
 type Key struct{ SegmentID, ID int64 }
 
 // List returns the Ad audiences of the Segment, in id order, or segments.ErrNotFound.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, segmentID int64) (Listing, error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, segmentID int64) (Listing, error) {
 	if _, err := m.segments.Get(ctx, s, segmentID); err != nil {
 		return Listing{}, err
 	}
@@ -203,7 +204,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, segmentID int64) (List
 }
 
 // Get returns one Ad audience of the Segment.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, key Key) (Audience, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, key Key) (Audience, error) {
 	row, err := readRow(ctx, s, key)
 	if err != nil {
 		return Audience{}, err
@@ -218,7 +219,7 @@ func (m *Module) Get(ctx context.Context, s *ent.Scoped, key Key) (Audience, err
 	return items[0], nil
 }
 
-func readRow(ctx context.Context, s *ent.Scoped, key Key) (*ent.AdAudience, error) {
+func readRow(ctx context.Context, s *scoped.Scoped, key Key) (*ent.AdAudience, error) {
 	row, err := s.AdAudience().Query().Where(adaudience.ID(key.ID), adaudience.SegmentID(key.SegmentID)).WithSegmentVersion().Only(ctx)
 	return row, db.NotFoundAs(err, ErrNotFound)
 }
@@ -239,7 +240,7 @@ func (m *Module) platforms(ctx context.Context) (map[providers.ID]Platform, erro
 }
 
 // audiences reads what rows say beside their own columns, in one read of each kind.
-func (m *Module) audiences(ctx context.Context, s *ent.Scoped, rows []*ent.AdAudience) ([]Audience, error) {
+func (m *Module) audiences(ctx context.Context, s *scoped.Scoped, rows []*ent.AdAudience) ([]Audience, error) {
 	platforms, err := m.platforms(ctx)
 	if err != nil {
 		return nil, err

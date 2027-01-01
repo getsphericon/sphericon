@@ -6,7 +6,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adspendreadings"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 )
@@ -23,12 +23,12 @@ func (SweepAdSpendReadingsArgs) Kind() string { return "ad_spend_readings_sweep"
 type SweepAdSpendReadingsWorker struct {
 	river.WorkerDefaults[SweepAdSpendReadingsArgs]
 
-	unscoped *ent.Unscoped
+	unscoped *scoped.Unscoped
 	readings *adspendreadings.Module
 	now      func() time.Time
 }
 
-func NewSweepAdSpendReadingsWorker(unscoped *ent.Unscoped, readings *adspendreadings.Module, now func() time.Time) *SweepAdSpendReadingsWorker {
+func NewSweepAdSpendReadingsWorker(unscoped *scoped.Unscoped, readings *adspendreadings.Module, now func() time.Time) *SweepAdSpendReadingsWorker {
 	return &SweepAdSpendReadingsWorker{unscoped: unscoped, readings: readings, now: now}
 }
 
@@ -45,11 +45,11 @@ func (w *SweepAdSpendReadingsWorker) Work(ctx context.Context, _ *river.Job[Swee
 type ReadAdSpendWorker struct {
 	river.WorkerDefaults[adspendreadings.ReadArgs]
 
-	unscoped *ent.Unscoped
+	unscoped *scoped.Unscoped
 	readings *adspendreadings.Module
 }
 
-func NewReadAdSpendWorker(unscoped *ent.Unscoped, readings *adspendreadings.Module) *ReadAdSpendWorker {
+func NewReadAdSpendWorker(unscoped *scoped.Unscoped, readings *adspendreadings.Module) *ReadAdSpendWorker {
 	return &ReadAdSpendWorker{unscoped: unscoped, readings: readings}
 }
 

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -17,7 +17,7 @@ import (
 // endpoints. The webhooks consumer delegates to it, keeping durable delivery
 // (per-endpoint jobs, retries) in river.
 type WebhookDispatcher interface {
-	Dispatch(ctx context.Context, s *ent.Scoped, d WebhookDelivery) error
+	Dispatch(ctx context.Context, s *scoped.Scoped, d WebhookDelivery) error
 }
 
 // webhookPayload is the public JSON delivered to endpoints (and signed), the contract's
@@ -176,7 +176,7 @@ func BoundedProperties(props map[string]any) map[string]any {
 // ExactProperties are the properties of the stored Event of the id, each number as the json.Number it
 // was sent as, where the row ent reads has a float64: what is copied from an Event, or judged as its
 // copy will be, is read here. None for an Event with no properties, or no longer stored.
-func ExactProperties(ctx context.Context, s *ent.Scoped, id int64) (map[string]any, error) {
+func ExactProperties(ctx context.Context, s *scoped.Scoped, id int64) (map[string]any, error) {
 	read, err := db.ExactDocuments[map[string]any](ctx, s.Event().Query().Where(event.ID(id)).Modify, event.FieldProperties)
 	return read[id], err
 }

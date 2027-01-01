@@ -5,7 +5,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
@@ -65,7 +65,7 @@ type HostedLink struct {
 // (ErrLinkNotFound, ErrLinkInvalid). A link of another Channel, which no `List-Unsubscribe` header
 // carries, records as its page does. A test link, a Test send's or a Preview's (ADR 0256), is
 // answered as a live one and records nothing.
-func (u *Link) UnsubscribeOneClick(ctx context.Context, in HostedLink, scopeFor func(int64) *ent.Scoped) error {
+func (u *Link) UnsubscribeOneClick(ctx context.Context, in HostedLink, scopeFor func(int64) *scoped.Scoped) error {
 	link, err := u.tracker.ReadUnsub(in.Token)
 	if err != nil {
 		return ErrLinkInvalid

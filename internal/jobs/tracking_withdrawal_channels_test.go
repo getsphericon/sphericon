@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -50,7 +51,7 @@ func lumenTelegramStats(t *testing.T, env *testhelper.TestEnv, id int64) siteapi
 // lumenOrderNamed is the Lumen Order the shop sent under orderID, where its credit is kept.
 func lumenOrderNamed(t *testing.T, env *testhelper.TestEnv, orderID string) *ent.Order {
 	t.Helper()
-	o, err := env.DB.Scoped(fixtures.LumenID).Order().Query().Where(order.OrderID(orderID)).Only(t.Context())
+	o, err := scoped.New(env.DB, fixtures.LumenID).Order().Query().Where(order.OrderID(orderID)).Only(t.Context())
 	require.NoError(t, err)
 	return o
 }

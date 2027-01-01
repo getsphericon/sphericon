@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/conditioncheck"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/stepcheck"
@@ -96,7 +97,7 @@ var (
 // checkWaits checks what each Wait for event of the tree awaits against the Workspace: what its
 // matchers' filters name (conditioncheck.Module.Matcher), and its Condition
 // (conditioncheck.Module.WaitForEvent). A refusal is reported at the test that is wrong.
-func (m *DefinitionChecks) checkWaits(ctx context.Context, s *ent.Scoped, steps automationstep.Path) error {
+func (m *DefinitionChecks) checkWaits(ctx context.Context, s *scoped.Scoped, steps automationstep.Path) error {
 	for st, w := range automationstep.WaitsForEvents(steps) {
 		for i, matcher := range w.Matchers() {
 			refused, err := m.saved.Matcher(ctx, s, matcher)
@@ -128,7 +129,7 @@ func (m *DefinitionChecks) checkWaits(ctx context.Context, s *ent.Scoped, steps 
 // 0161): a name belongs to one Step id for the Automation's whole life, so `awaited.<name>` or
 // `http.<name>` never means two Steps. Called under the Workspace lock, so a concurrent save of the
 // Automation cannot slip a version past it.
-func checkStepNamesHeld(ctx context.Context, s *ent.Scoped, automationID int64, steps automationstep.Path) error {
+func checkStepNamesHeld(ctx context.Context, s *scoped.Scoped, automationID int64, steps automationstep.Path) error {
 	versions, err := s.AutomationVersion().Query().
 		Where(automationversion.AutomationID(automationID)).
 		Select(automationversion.FieldSteps).
@@ -232,7 +233,7 @@ func anyMatcher(workspaceID int64, matchers []eventmatcher.Matcher) (predicate.E
 // unknown are no match (ADR 0124). A Condition that no longer compiles (a Custom field it tests was
 // retyped since) is condition.ErrInvalid, which fails the Enrollment, as a Branch's does; any other
 // error is a failure to read.
-func (m *StepExecution) conditionHolds(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, index *automationstep.Index, w automationstep.WaitForEvent) (bool, error) {
+func (m *StepExecution) conditionHolds(ctx context.Context, s *scoped.Scoped, run *ent.AutomationRun, index *automationstep.Index, w automationstep.WaitForEvent) (bool, error) {
 	cond := w.Condition()
 	if cond == nil {
 		return true, nil
@@ -295,7 +296,7 @@ func satisfying(w awaitWindow) []predicate.Event {
 // reached the Step, without the Events the record says the wake declined; key is the Enrollment key
 // of the version it runs (nil for none). False when the Enrollment has no open record of the Step
 // (it left it).
-func (m *StepExecution) windowOf(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, key *string, step automationstep.ID, w automationstep.WaitForEvent) (awaitWindow, bool, error) {
+func (m *StepExecution) windowOf(ctx context.Context, s *scoped.Scoped, run *ent.AutomationRun, key *string, step automationstep.ID, w automationstep.WaitForEvent) (awaitWindow, bool, error) {
 	rec, err := openRecord(ctx, s, run.ID, step)
 	if err != nil || rec == nil {
 		return awaitWindow{}, false, err
@@ -319,7 +320,7 @@ func (m *StepExecution) windowOf(ctx context.Context, s *ent.Scoped, run *ent.Au
 
 // begunOnSource is the source id of the Event the Enrollment began on: its Trigger's, or the one
 // the Rule whose Firing enrolled it fired on; "" for none.
-func (m enrollmentEvents) begunOnSource(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun) (string, error) {
+func (m enrollmentEvents) begunOnSource(ctx context.Context, s *scoped.Scoped, run *ent.AutomationRun) (string, error) {
 	if run.TriggerSourceID != nil {
 		return *run.TriggerSourceID, nil
 	}
@@ -337,7 +338,7 @@ func (m enrollmentEvents) begunOnSource(ctx context.Context, s *ent.Scoped, run 
 // and found it false for is no candidate (declined), and the first other one is handled here, the
 // Condition read now, whatever an earlier Event's handling found. The move is the compare-and-set on the cursor, so a wake that committed
 // first leaves this job nothing to move.
-func (m *StepExecution) timeout(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, enrollmentKey *string, at place, w automationstep.WaitForEvent) error {
+func (m *StepExecution) timeout(ctx context.Context, s *scoped.Scoped, run *ent.AutomationRun, enrollmentKey *string, at place, w automationstep.WaitForEvent) error {
 	if run.ResumeAt != nil && run.ResumeAt.After(m.now()) {
 		return m.requeue(ctx, s, run.ID, automationstep.Step{ID: at.step, Payload: w}, *run.ResumeAt)
 	}
@@ -372,7 +373,7 @@ func (m *StepExecution) timeout(ctx context.Context, s *ent.Scoped, run *ent.Aut
 // endOnArrival applies the same goal and exit priority as OnEvent when the wait's own job beats the
 // Event consumer: at the deadline of a wait on an Event, and whenever the job of one on an open or a
 // click runs. What selected the arrival already checked its origin and time.
-func (m *StepExecution) endOnArrival(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, arrival *ent.Event) (bool, error) {
+func (m *StepExecution) endOnArrival(ctx context.Context, s *scoped.Scoped, run *ent.AutomationRun, arrival *ent.Event) (bool, error) {
 	v, err := s.AutomationVersion().Query().Where(automationversion.ID(run.VersionID)).Select(automationversion.FieldGoal, automationversion.FieldExits, automationversion.FieldEnrollmentKey).Only(ctx)
 	if err != nil {
 		return false, err
@@ -392,7 +393,7 @@ func (m *StepExecution) endOnArrival(ctx context.Context, s *ent.Scoped, run *en
 	if err != nil || !ends {
 		return false, err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		_, locked, err := m.lockContact(ctx, ts, run.ContactID)
 		if err != nil || !locked {
 			return err
@@ -408,7 +409,7 @@ func (m *StepExecution) endOnArrival(ctx context.Context, s *ent.Scoped, run *en
 // firstSatisfying is the first Event by occurrence, then as recorded, among those where selects; nil
 // for none: the one a Wait for event arrives on and keeps a copy of (satisfying, ADR 0136), and the
 // one that ends an Enrollment as it is made (endedSince).
-func firstSatisfying(ctx context.Context, s *ent.Scoped, where []predicate.Event) (*ent.Event, error) {
+func firstSatisfying(ctx context.Context, s *scoped.Scoped, where []predicate.Event) (*ent.Event, error) {
 	first, err := s.Event().Query().Where(where...).
 		Order(ent.Asc(event.FieldOccurredAt), ent.Asc(event.FieldID)).
 		First(ctx)
@@ -422,7 +423,7 @@ func firstSatisfying(ctx context.Context, s *ent.Scoped, where []predicate.Event
 // event the Event satisfies (satisfying, on the Event stored with ev.SourceID), each in a move of
 // its own that keeps a copy of the Event (ADR 0136). An Enrollment that left the Step, or that the
 // timeout moved first, is left as it is.
-func (m *StepExecution) wake(ctx context.Context, s *ent.Scoped, contactID int64, ev Event) error {
+func (m *StepExecution) wake(ctx context.Context, s *scoped.Scoped, contactID int64, ev Event) error {
 	if ev.SourceID == "" {
 		return nil // an Event with no stored row satisfies no wait
 	}
@@ -490,7 +491,7 @@ func (m *StepExecution) wake(ctx context.Context, s *ent.Scoped, contactID int64
 // decline records on the Enrollment runID's open record of the Wait for event step that its wake
 // handled the Event eventID and found the Condition false (ADR 0124): the timeout then never takes
 // `arrived` on it. A record the Enrollment left meanwhile is left as it is.
-func decline(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.ID, eventID int64) error {
+func decline(ctx context.Context, s *scoped.Scoped, runID int64, step automationstep.ID, eventID int64) error {
 	return s.AutomationStepRecord().Update().
 		Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(step), automationsteprecord.LeftAtIsNil()).
 		AppendDeclinedEventIds([]int64{eventID}).

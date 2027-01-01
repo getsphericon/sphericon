@@ -4,7 +4,7 @@
 // ones (Evaluate, the entry both the evaluation job and the tests call, no queue needed) and runs
 // a Firing's Actions (Runner.Run), including its pending HTTP Actions (ExecuteHTTP).
 //
-// It takes a *ent.Scoped on every call and holds no database client. It runs a tag Action through
+// It takes a *scoped.Scoped on every call and holds no database client. It runs a tag Action through
 // the Contacts and maps every Action's outcome to the Result its Firing stores; an Enroll Action is
 // done by an Enroller the caller supplies (internal/jobs), since the Automations import the Rules.
 // A pending HTTP Action is executed through the module, with the queue adapter supplying the
@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/rulefiring"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/ent/ruleversiontrigger"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -123,7 +124,7 @@ type Enrollment struct {
 // import the Rules, so the job runner fills it (internal/jobs, with the Step execution) and hands it
 // to NewRunner. Its error is mapped like a tag Action's (actionResult).
 type Enroller interface {
-	Enroll(ctx context.Context, s *ent.Scoped, in EnrollInput) (Enrollment, error)
+	Enroll(ctx context.Context, s *scoped.Scoped, in EnrollInput) (Enrollment, error)
 }
 
 // OptOutInput is a Record opt-out Action of a Firing: the Firing's Contact, the Channel of the
@@ -145,7 +146,7 @@ type OptOutOutcome struct {
 // so the job runner fills it (internal/jobs) and hands it to NewRunner, as it does the Enroller. Its
 // error is mapped like a tag Action's (actionResult).
 type OptOuter interface {
-	OptOut(ctx context.Context, s *ent.Scoped, in OptOutInput) (OptOutOutcome, error)
+	OptOut(ctx context.Context, s *scoped.Scoped, in OptOutInput) (OptOutOutcome, error)
 }
 
 // Module is the one place a Rule is written, validated, evaluated and run.
@@ -234,13 +235,13 @@ func definitionOf(v *ent.RuleVersion) definition {
 }
 
 // Create validates and stores an inactive Rule whose definition is its draft, version 1.
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*ent.Rule, error) {
+func (m *Module) Create(ctx context.Context, s *scoped.Scoped, in CreateInput) (*ent.Rule, error) {
 	name, err := validation.Name(in.Name)
 	if err != nil {
 		return nil, err
 	}
 	in.Name = name
-	owner := func(ctx context.Context, ts *ent.Scoped) (int64, error) {
+	owner := func(ctx context.Context, ts *scoped.Scoped) (int64, error) {
 		r, err := ts.Rule().Create().SetName(in.Name).SetActivityState(definitionstate.ActivityStateInactive).Save(ctx)
 		if err != nil {
 			return 0, err
@@ -255,7 +256,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, in CreateInput) (*en
 // never rewritten, so an edit changes what the Rule does only once it is published. The draft is
 // rewritten in place; a Rule with none gets one, the version above the newest. A definition equal
 // to the one it starts from stores nothing. The activity state is untouched.
-func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateInput) (*ent.Rule, error) {
+func (m *Module) Update(ctx context.Context, s *scoped.Scoped, id int64, in UpdateInput) (*ent.Rule, error) {
 	name, err := validation.NameOpt(in.Name)
 	if err != nil {
 		return nil, err
@@ -267,13 +268,13 @@ func (m *Module) Update(ctx context.Context, s *ent.Scoped, id int64, in UpdateI
 // versioned is the Rule's part of the lifecycle (versioneddefinition.Definition).
 type versioned struct{ m *Module }
 
-func (versioned) Store(s *ent.Scoped) ent.VersionedStore[ent.Rule, ent.RuleVersion] {
+func (versioned) Store(s *scoped.Scoped) scoped.VersionedStore[ent.Rule, ent.RuleVersion] {
 	return s.Rule().VersionedStore(withTriggers)
 }
 
 func (versioned) Equal(v *ent.RuleVersion, def definition) bool { return def.equal(definitionOf(v)) }
 
-func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, number int, draft *ent.RuleVersion, def definition) (int64, error) {
+func (versioned) Write(ctx context.Context, l *scoped.WorkspaceLocked, id int64, number int, draft *ent.RuleVersion, def definition) (int64, error) {
 	if draft != nil {
 		return draft.ID, rewrite(ctx, l, draft, def)
 	}
@@ -287,7 +288,7 @@ func (versioned) Write(ctx context.Context, l *ent.WorkspaceLocked, id int64, nu
 // Merge lays the fields of an edit over the version it starts from (nil for a new Rule) and
 // validates what it changes, under the Workspace lock. An http Action that names one of the base's
 // Actions by ID keeps the secrets it does not resend.
-func (v versioned) Merge(ctx context.Context, l *ent.WorkspaceLocked, base *ent.RuleVersion, in UpdateInput) (definition, error) {
+func (v versioned) Merge(ctx context.Context, l *scoped.WorkspaceLocked, base *ent.RuleVersion, in UpdateInput) (definition, error) {
 	m := v.m
 	s := l.Scope()
 	def := definition{condition: conditiontree.Rule{Group: conditiontree.Empty()}, actions: []ruleaction.Action{}}
@@ -349,7 +350,7 @@ var _ = db.Declare(
 
 // saveVersion stores a new version of the Rule with its Trigger events, under the Workspace lock:
 // it is Definition use of the Tags and Custom fields it names (ADR 0108).
-func saveVersion(ctx context.Context, l *ent.WorkspaceLocked, ruleID int64, number int, def definition) (*ent.RuleVersion, error) {
+func saveVersion(ctx context.Context, l *scoped.WorkspaceLocked, ruleID int64, number int, def definition) (*ent.RuleVersion, error) {
 	v, err := l.RuleVersion().Create().
 		SetRuleID(ruleID).
 		SetVersion(number).
@@ -365,7 +366,7 @@ func saveVersion(ctx context.Context, l *ent.WorkspaceLocked, ruleID int64, numb
 
 // rewrite replaces the definition of a draft in place, under the Workspace lock as saveVersion: no
 // Firing ever stands on a draft.
-func rewrite(ctx context.Context, l *ent.WorkspaceLocked, draft *ent.RuleVersion, def definition) error {
+func rewrite(ctx context.Context, l *scoped.WorkspaceLocked, draft *ent.RuleVersion, def definition) error {
 	if err := l.RuleVersion().UpdateOneID(draft.ID).SetCondition(def.condition).SetActions(def.actions).Exec(ctx); err != nil {
 		return err
 	}
@@ -377,7 +378,7 @@ func rewrite(ctx context.Context, l *ent.WorkspaceLocked, draft *ent.RuleVersion
 
 // Get returns one Rule of the Workspace with its live and draft versions, a deleted one too (kept
 // for its Firings, DiscardedAt set), so its Firings stay readable (ADR 0098).
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Rule, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Rule, error) {
 	r, err := withVersions(s.Rule().QueryWithDiscarded().Where(rule.ID(id))).Only(ctx)
 	return r, db.NotFoundAs(err, ErrNotFound)
 }
@@ -393,7 +394,7 @@ func withTriggers(q *ent.RuleVersionQuery) { q.WithTriggers(byAction) }
 // internal/domain/orchestration/versioneddefinition: its conditional write deactivates it and discards it, so it
 // never fires again, and it leaves the lists for good with its versions and Firings kept; Get still
 // reads it. Deleting a deleted Rule changes nothing.
-func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) Delete(ctx context.Context, s *scoped.Scoped, id int64) error {
 	return m.life.Discard(ctx, s, id)
 }
 
@@ -404,13 +405,13 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 // scope. A draft with no Actions does nothing, so it is refused (ErrInvalid), as is one that
 // enrolls in an Automation that is gone; a Rule with neither draft nor live version has nothing to
 // publish (ErrNothingToPublish). The old live version stays, with its Firings, as history.
-func (m *Module) Publish(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Rule, error) {
+func (m *Module) Publish(ctx context.Context, s *scoped.Scoped, id, revision int64) (*ent.Rule, error) {
 	return m.life.Publish(ctx, s, id, revision)
 }
 
 // Publishable refuses a version that cannot run: one with no Actions, or with an enroll Action
 // whose Automation is gone.
-func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, _ *ent.Rule, ver *ent.RuleVersion) error {
+func (v versioned) Publishable(ctx context.Context, l *scoped.WorkspaceLocked, _ *ent.Rule, ver *ent.RuleVersion) error {
 	if len(ver.Actions) == 0 {
 		return ErrInvalid.Reason("actions", i18n.Msg(i18n.ReasonsRuleNeedsAction, nil), nil)
 	}
@@ -429,13 +430,13 @@ func (v versioned) Publishable(ctx context.Context, l *ent.WorkspaceLocked, _ *e
 // Revert drops the Rule's draft: its live version is again the latest (ADR 0065). It is
 // authoring, and an audited write of the Rule. A Rule with no draft, or one never published
 // (whose draft is its whole definition), has nothing to revert (ErrNothingToRevert).
-func (m *Module) Revert(ctx context.Context, s *ent.Scoped, id int64, revision *int64) (*ent.Rule, error) {
+func (m *Module) Revert(ctx context.Context, s *scoped.Scoped, id int64, revision *int64) (*ent.Rule, error) {
 	return m.life.Revert(ctx, s, id, revision)
 }
 
 // Deactivate makes a Rule inactive: it stops firing, and keeps its live version. Deactivating an
 // inactive Rule leaves it as it is. It is authoring: it can only stop a Rule, never start one.
-func (m *Module) Deactivate(ctx context.Context, s *ent.Scoped, id int64) (*ent.Rule, error) {
+func (m *Module) Deactivate(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Rule, error) {
 	return m.life.Deactivate(ctx, s, id)
 }
 
@@ -447,7 +448,7 @@ type FiringsFilter struct {
 }
 
 // Firings returns one page of a Rule's Firings, newest first, a deleted Rule's too.
-func (m *Module) Firings(ctx context.Context, s *ent.Scoped, p pagination.Params, f FiringsFilter) (pagination.Page[*ent.RuleFiring], error) {
+func (m *Module) Firings(ctx context.Context, s *scoped.Scoped, p pagination.Params, f FiringsFilter) (pagination.Page[*ent.RuleFiring], error) {
 	// A deleted Rule's Firings stay readable (ADR 0098); an unknown Rule is its own error.
 	known, err := s.Rule().QueryWithDiscarded().Where(rule.ID(f.RuleID)).Exist(ctx)
 	if err != nil {
@@ -471,7 +472,7 @@ func byAction(q *ent.RuleVersionTriggerQuery) { q.Order(ent.Asc(ruleversiontrigg
 
 // validateCondition checks a Rule's Condition (conditioncheck.Module.Rule), refusing it at the test
 // that is wrong. A Rule's Condition may also test the triggering Event's properties, any key.
-func (m *Module) validateCondition(ctx context.Context, s *ent.Scoped, cond conditiontree.Rule) error {
+func (m *Module) validateCondition(ctx context.Context, s *scoped.Scoped, cond conditiontree.Rule) error {
 	refused, err := m.checks.Rule(ctx, s, cond)
 	if err != nil {
 		return err
@@ -561,7 +562,7 @@ func checkOptOut(i int, a ruleaction.OptOutMember) error {
 
 // requireOptOutSources refuses a Record opt-out whose Sending source is an Automation or a Topic the
 // Workspace does not have, naming it (UnknownOptOutSource).
-func (m *Module) requireOptOutSources(ctx context.Context, s *ent.Scoped, actions []ruleaction.Action) error {
+func (m *Module) requireOptOutSources(ctx context.Context, s *scoped.Scoped, actions []ruleaction.Action) error {
 	sources := lo.Map(actions, func(a ruleaction.Action, _ int) sendingsource.Source {
 		if a.Type != ruleaction.RecordOptOut {
 			return sendingsource.Source{}
@@ -595,7 +596,7 @@ func (u UnknownSource) Reason() i18n.Text {
 // Workspace does not have, nil when there is none. One archived is still a source to leave, as the
 // API's create of an Unsubscribe has it. It is the one check of a Record opt-out's source against
 // the Workspace, a Rule's Action and an Automation's Step alike.
-func (m *Module) UnknownOptOutSource(ctx context.Context, s *ent.Scoped, sources []sendingsource.Source) (*UnknownSource, error) {
+func (m *Module) UnknownOptOutSource(ctx context.Context, s *scoped.Scoped, sources []sendingsource.Source) (*UnknownSource, error) {
 	automationIDs := lo.FilterMap(sources, func(src sendingsource.Source, _ int) (int64, bool) { return src.AutomationID() })
 	foundAutomations, err := m.senders.KnownAutomations(ctx, s, automationIDs)
 	if err != nil {
@@ -637,7 +638,7 @@ func checkSetFieldValue(i int, v ruleaction.Value) error {
 
 // checkSetFields refuses a Set field the Workspace's catalogue cannot take (contacts.CheckFieldWrite,
 // the one check of it), naming the Action's field.
-func (m *Module) checkSetFields(ctx context.Context, s *ent.Scoped, actions []ruleaction.Action) error {
+func (m *Module) checkSetFields(ctx context.Context, s *scoped.Scoped, actions []ruleaction.Action) error {
 	keys := lo.FilterMap(actions, func(a ruleaction.Action, _ int) (string, bool) { return a.Field, a.Type == ruleaction.SetField })
 	fields, err := m.tags.CustomFieldsByKey(ctx, s, lo.Uniq(keys))
 	if err != nil {
@@ -721,7 +722,7 @@ func (ActionsArgs) Kind() string { return ActionsKind }
 // that it can still fire Rules; a row that is gone, or that names no Contact any more (an Erasure, a
 // withdrawal of tracking), fires none. recordedAt, which the row does not hold, decides whether a
 // Rule was already active.
-func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, rowID int64, recordedAt time.Time) error {
+func (m *Module) EvaluateOccurrence(ctx context.Context, s *scoped.Scoped, rowID int64, recordedAt time.Time) error {
 	row, err := s.Event().Query().Where(
 		event.ID(rowID),
 		event.ContactIDNotNil(),
@@ -762,7 +763,7 @@ func (m *Module) EvaluateOccurrence(ctx context.Context, s *ent.Scoped, rowID in
 //
 // It returns the ids of the Firings it wrote. It is queue-free apart from the enqueue inside the
 // transaction, so a test drives it directly.
-func (m *Module) Evaluate(ctx context.Context, s *ent.Scoped, ev Event) ([]int64, error) {
+func (m *Module) Evaluate(ctx context.Context, s *scoped.Scoped, ev Event) ([]int64, error) {
 	ev.Properties = events.BoundedProperties(ev.Properties)
 	active, err := s.Rule().Query().
 		Where(
@@ -827,7 +828,7 @@ func (m *Module) Evaluate(ctx context.Context, s *ent.Scoped, ev Event) ([]int64
 // holds evaluates a version's Condition for the Contact against its current data, as Evaluate
 // reads each candidate's (condition.Module.RulesHold): a Condition that no longer compiles (a
 // custom field it named has since been deleted) holds for nobody.
-func (m *Module) holds(ctx context.Context, s *ent.Scoped, cond conditiontree.Rule, ev Event) (bool, error) {
+func (m *Module) holds(ctx context.Context, s *scoped.Scoped, cond conditiontree.Rule, ev Event) (bool, error) {
 	held, err := m.conditions.RulesHold(ctx, s, condition.RulesHoldInput{ContactID: ev.ContactID, Conditions: []conditiontree.Rule{cond}, Properties: ev.Properties})
 	if err != nil {
 		return false, err
@@ -841,9 +842,9 @@ func (m *Module) holds(ctx context.Context, s *ent.Scoped, cond conditiontree.Ru
 // this transaction, so a Delete, a Deactivate or a Publish may have landed since. It share-locks
 // the Rule's row and checks it again under the lock: those moves lock the row exclusively, so each has
 // either committed before the check or waits for the Firing (ADR 0098, ADR 0099).
-func (m *Module) fire(ctx context.Context, s *ent.Scoped, v *ent.RuleVersion, ev Event) (int64, error) {
+func (m *Module) fire(ctx context.Context, s *scoped.Scoped, v *ent.RuleVersion, ev Event) (int64, error) {
 	var fired int64
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		live, still, err := shareFiring(ctx, ts, v, ev)
 		if err != nil || !still {
 			return err
@@ -876,7 +877,7 @@ type firingVersion struct {
 // Whether v is live is read by a statement of its own, after the lock: v's publication state is a
 // row of rule_versions, and a locking read that waited for a Publish re-checks only the locked
 // Rule row, while a subquery in it keeps the snapshot from before the wait.
-func shareFiring(ctx context.Context, s *ent.Scoped, v *ent.RuleVersion, ev Event) (firingVersion, bool, error) {
+func shareFiring(ctx context.Context, s *scoped.Scoped, v *ent.RuleVersion, ev Event) (firingVersion, bool, error) {
 	still, err := s.Rule().Query().
 		Where(
 			rule.ID(v.RuleID),
@@ -898,7 +899,7 @@ func shareFiring(ctx context.Context, s *ent.Scoped, v *ent.RuleVersion, ev Even
 // recordFiring writes the Firing of the share-locked Rule's live version for the Event. The Rule
 // fires once per Event: a redelivered Event, or the same Event raced, writes nothing (inserted
 // false).
-func recordFiring(ctx context.Context, s *ent.Scoped, live firingVersion, ev Event) (id int64, inserted bool, err error) {
+func recordFiring(ctx context.Context, s *scoped.Scoped, live firingVersion, ev Event) (id int64, inserted bool, err error) {
 	create := s.RuleFiring().Create().
 		SetRuleID(live.version.RuleID).
 		SetVersionID(live.version.ID).
@@ -939,7 +940,7 @@ func NewRunner(m *Module, enroller Enroller, optOuter OptOuter) *Runner {
 // Pending and its own job queued in the same transaction; the Actions after it do not wait for
 // it, and the Firing finishes when the last Pending one is recorded. A Firing that is gone (erased
 // with its Contact) or finished does nothing.
-func (r *Runner) Run(ctx context.Context, s *ent.Scoped, firingID int64) error {
+func (r *Runner) Run(ctx context.Context, s *scoped.Scoped, firingID int64) error {
 	m := r.m
 	f, err := s.RuleFiring().Get(ctx, firingID)
 	if ent.IsNotFound(err) || (err == nil && f.CompletedAt != nil) {
@@ -978,7 +979,7 @@ func (r *Runner) Run(ctx context.Context, s *ent.Scoped, firingID int64) error {
 // does, so a Tag it creates is audited; an Enroll Action that made no Enrollment is Skipped, naming
 // why (Enrollment.SkipDetail); any other outcome is actionResult's. An Action of a type nothing does
 // is Failed.
-func (r *Runner) runAction(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, index int, a ruleaction.Action) (res ruleaction.Result, deferred river.JobArgs, err error) {
+func (r *Runner) runAction(ctx context.Context, s *scoped.Scoped, f *ent.RuleFiring, index int, a ruleaction.Action) (res ruleaction.Result, deferred river.JobArgs, err error) {
 	m := r.m
 	switch a.Type {
 	case ruleaction.HTTP:
@@ -1013,7 +1014,7 @@ func (r *Runner) runAction(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring
 
 // asSystem returns s acting as the `system` actor (ADR 0022), for an Action that changes an
 // audited entity in the normal course of work.
-func (m *Module) asSystem(s *ent.Scoped) *ent.Scoped {
+func (m *Module) asSystem(s *scoped.Scoped) *scoped.Scoped {
 	return m.bus.Act(s, events.Actor{Kind: events.ActorSystem})
 }
 
@@ -1047,10 +1048,10 @@ type firingAction struct {
 // the job of a Pending Action write the same results. A new Result also queues the job deferred
 // (nil: none) its Action was handed to, in the same transaction. A Result already recorded (a retry of the
 // writer) changes nothing. It returns the Firing's results as stored.
-func (m *Module) record(ctx context.Context, s *ent.Scoped, action firingAction, res ruleaction.Result, deferred river.JobArgs) ([]ruleaction.Result, error) {
+func (m *Module) record(ctx context.Context, s *scoped.Scoped, action firingAction, res ruleaction.Result, deferred river.JobArgs) ([]ruleaction.Result, error) {
 	firingID, index, actionCount := action.firingID, action.index, action.count
 	var results []ruleaction.Result
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		f, err := ts.RuleFiring().Query().Where(rulefiring.ID(firingID)).ForUpdate().Only(ctx)
 		if err != nil {
 			return err
@@ -1080,7 +1081,7 @@ func (m *Module) record(ctx context.Context, s *ent.Scoped, action firingAction,
 
 // checkNotifies refuses a notify Action whose Members or text the Notify refuses, naming the
 // Action's field; at Publish (publish true) it refuses one on an Instance with no System sender.
-func (m *Module) checkNotifies(ctx context.Context, s *ent.Scoped, actions []ruleaction.Action, publish bool) error {
+func (m *Module) checkNotifies(ctx context.Context, s *scoped.Scoped, actions []ruleaction.Action, publish bool) error {
 	for i := range actions {
 		a := &actions[i]
 		if a.Type != ruleaction.Notify {
@@ -1103,7 +1104,7 @@ func (m *Module) checkNotifies(ctx context.Context, s *ent.Scoped, actions []rul
 
 // requireAutomations rechecks each Enroll target under the Workspace lock. A Rule requires
 // a kept Automation both when saving and when publishing.
-func requireAutomations(ctx context.Context, senders *messagesenders.Module, l *ent.WorkspaceLocked, actions []ruleaction.Action) error {
+func requireAutomations(ctx context.Context, senders *messagesenders.Module, l *scoped.WorkspaceLocked, actions []ruleaction.Action) error {
 	s := l.Scope()
 	named := lo.FilterMap(actions, func(a ruleaction.Action, _ int) (int64, bool) { return a.AutomationID, a.Type == ruleaction.Enroll })
 	if len(named) == 0 {
@@ -1140,7 +1141,7 @@ func requireAutomations(ctx context.Context, senders *messagesenders.Module, l *
 // ADR 0100). A draft enrolls nobody until it is published, and Publish refuses an archived
 // Automation, so neither a draft nor an inactive Rule counts. It reads under the Workspace lock, as
 // every reader of Live use does (ADR 0108).
-func (m *Module) ActiveEnrollingInto(ctx context.Context, l *ent.WorkspaceLocked, automationID int64) ([]*ent.Rule, error) {
+func (m *Module) ActiveEnrollingInto(ctx context.Context, l *scoped.WorkspaceLocked, automationID int64) ([]*ent.Rule, error) {
 	active, err := l.Rule().Query().
 		Where(rule.ActivityStateEQ(definitionstate.ActivityStateActive), rule.HasLiveVersion()).
 		WithLiveVersion().
@@ -1160,7 +1161,7 @@ func (m *Module) ActiveEnrollingInto(ctx context.Context, l *ent.WorkspaceLocked
 
 // FiringActions returns the Actions a Firing runs: those of the Rule version that fired, which is
 // never rewritten (ADR 0065), so an edit or a Publish after the Firing changes nothing it runs.
-func (m *Module) FiringActions(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring) ([]ruleaction.Action, error) {
+func (m *Module) FiringActions(ctx context.Context, s *scoped.Scoped, f *ent.RuleFiring) ([]ruleaction.Action, error) {
 	v, err := s.RuleVersion().Get(ctx, f.VersionID)
 	if err != nil {
 		return nil, fmt.Errorf("firing %d version: %w", f.ID, err)
@@ -1171,7 +1172,7 @@ func (m *Module) FiringActions(ctx context.Context, s *ent.Scoped, f *ent.RuleFi
 // pendingHTTP is the Firing's Actions, and whether the one at index is an http Action that still
 // waits for its call: a result already recorded, or an Action that is not an http one, leaves
 // nothing to do.
-func (m *Module) pendingHTTP(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, index int) ([]ruleaction.Action, bool, error) {
+func (m *Module) pendingHTTP(ctx context.Context, s *scoped.Scoped, f *ent.RuleFiring, index int) ([]ruleaction.Action, bool, error) {
 	actions, err := m.FiringActions(ctx, s, f)
 	if err != nil {
 		return nil, false, err
@@ -1185,7 +1186,7 @@ func (m *Module) pendingHTTP(ctx context.Context, s *ent.Scoped, f *ent.RuleFiri
 // transaction, once per Firing and Action position, and the Action is Succeeded when the Notice is
 // queued and Skipped, naming why, when it is not. It does not wait for the Notice, which is
 // delivered off the Firing and never fails it.
-func (r *Runner) notify(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, index int, a ruleaction.Action) (ruleaction.Result, river.JobArgs, error) {
+func (r *Runner) notify(ctx context.Context, s *scoped.Scoped, f *ent.RuleFiring, index int, a ruleaction.Action) (ruleaction.Result, river.JobArgs, error) {
 	m := r.m
 	rl, err := s.Rule().Query().Where(rule.ID(f.RuleID)).Only(ctx)
 	if err != nil {
@@ -1211,7 +1212,7 @@ func (r *Runner) notify(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, i
 // the Event lacks the property, the field's type does not read the value or the field is gone from
 // the catalogue: no data arrived, nothing broke. What it records carries the Firing's cause (Run),
 // so it fires no Rule.
-func (r *Runner) setField(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, a ruleaction.Action) (ruleaction.Result, error) {
+func (r *Runner) setField(ctx context.Context, s *scoped.Scoped, f *ent.RuleFiring, a ruleaction.Action) (ruleaction.Result, error) {
 	m := r.m
 	err := m.tags.WriteField(ctx, m.asSystem(s), f.ContactID, contacts.FieldWrite{Set: a.SetFieldMember, Source: f.Properties})
 	if reason, skipped := FieldWriteSkip(err); skipped {
@@ -1239,7 +1240,7 @@ func FieldWriteSkip(err error) (automationstep.SkipReason, bool) {
 // Destination on the Channel, with the Firing's cause (Run), so the Event it records fires no Rule.
 // A Contact with no Destination on the Channel is Skipped with `no_destination`: no data arrived,
 // nothing broke. An opt-out that already stands succeeds and changes nothing.
-func (r *Runner) recordOptOut(ctx context.Context, s *ent.Scoped, f *ent.RuleFiring, a ruleaction.Action) (ruleaction.Result, error) {
+func (r *Runner) recordOptOut(ctx context.Context, s *scoped.Scoped, f *ent.RuleFiring, a ruleaction.Action) (ruleaction.Result, error) {
 	out, err := r.optOuter.OptOut(ctx, s, OptOutInput{ContactID: f.ContactID, Channel: a.Channel, Source: a.SendingSource})
 	if err == nil && out.NoDestination {
 		return ruleaction.Result{Status: ruleaction.Skipped, Detail: string(automationstep.SkipNoDestination)}, nil

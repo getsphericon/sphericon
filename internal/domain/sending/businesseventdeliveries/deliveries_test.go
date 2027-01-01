@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -19,7 +20,7 @@ import (
 func TestARetryIsRefusedToAnAgentConnectionWithoutMcpSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	deliveries := testhelper.Module[*businesseventdeliveries.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	_, refused := deliveries.RetryDelivery(events.SendLocked(t.Context()), s, fixtures.BusinessEventDeliveryAcmeFailedID)
 	kept, err := deliveries.ReadDelivery(t.Context(), s, fixtures.BusinessEventDeliveryAcmeFailedID)
@@ -33,7 +34,7 @@ func TestARetryIsRefusedToAnAgentConnectionWithoutMcpSend(t *testing.T) {
 func TestAResumeThatQueuesDeliveriesIsRefusedToAnAgentConnectionWithoutMcpSend(t *testing.T) {
 	env := testhelper.Setup(t)
 	stores := testhelper.Module[*connections.Module](env)
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 
 	// test writes: the resume is the operation under test: it is refused before it queues a delivery.
 	_, refused := stores.SetPaused(events.SendLocked(t.Context()), s, fixtures.ConnectionInitechStoreID, false)

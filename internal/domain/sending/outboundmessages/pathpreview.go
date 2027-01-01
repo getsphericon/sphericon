@@ -7,7 +7,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -74,7 +74,7 @@ type PreviewAutomationStepInput struct {
 
 // PreviewAutomationStep renders the message with inert links and reads the sending checks at the supplied time.
 // It never claims a message, issues a live token, shortens a link or hands off to a provider.
-func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in PreviewAutomationStepInput) (PreviewSend, error) {
+func (m *Module) PreviewAutomationStep(ctx context.Context, s *scoped.Scoped, in PreviewAutomationStepInput) (PreviewSend, error) {
 	req := in.Request
 	ws, err := workspace(ctx, s)
 	if err != nil {
@@ -135,7 +135,7 @@ func (m *Module) PreviewAutomationStep(ctx context.Context, s *ent.Scoped, in Pr
 	return out, nil
 }
 
-func (m *Module) previewVerdict(ctx context.Context, s *ent.Scoped, ch channel, g gateResult, dest string, in PreviewAutomationStepInput) (PreviewSend, error) {
+func (m *Module) previewVerdict(ctx context.Context, s *scoped.Scoped, ch channel, g gateResult, dest string, in PreviewAutomationStepInput) (PreviewSend, error) {
 	req, at := in.Request, in.At
 	held := PreviewSend{Verdict: PreviewSkipped, HoldReason: &g.hold, StopsPath: true}
 	if g.hold != "" && g.dueRetry(m.now()) == nil {

@@ -7,18 +7,19 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
 // SettleIn ends a waiting delivery with the outcome of its processing: applied, ignored, a Conflict, or invalid for
 // one that cannot be processed. What settles drops its body and the digests of whom it names (ADR 0337).
-func (m *Module) SettleIn(ctx context.Context, ts *ent.Scoped, delivery *ent.BusinessEventDelivery, outcome businesseventprocessing.State) error {
+func (m *Module) SettleIn(ctx context.Context, ts *scoped.Scoped, delivery *ent.BusinessEventDelivery, outcome businesseventprocessing.State) error {
 	return m.move(ctx, ts, delivery, outcome)
 }
 
 // move takes the delivery from the state it was read in to next.
-func (m *Module) move(ctx context.Context, s *ent.Scoped, delivery *ent.BusinessEventDelivery, next businesseventprocessing.State) error {
+func (m *Module) move(ctx context.Context, s *scoped.Scoped, delivery *ent.BusinessEventDelivery, next businesseventprocessing.State) error {
 	return processingMachine(delivery.ProcessingState, lifecycle.Storage[businesseventprocessing.State]{
 		Write: func(ctx context.Context, from, to businesseventprocessing.State) (bool, error) {
 			update := s.BusinessEventDelivery().Update().Where(businesseventdelivery.ID(delivery.ID), businesseventdelivery.ProcessingStateEQ(from)).

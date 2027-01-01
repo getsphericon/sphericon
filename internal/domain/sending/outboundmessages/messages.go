@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -26,14 +27,14 @@ func NewMessages() *Messages { return &Messages{} }
 
 // Message is the Outbound message id of the Workspace of s, whatever asked for it, as it stands now:
 // its status moves as the provider reports on it. A message of another Workspace is ErrMessageNotFound.
-func (m *Messages) Message(ctx context.Context, s *ent.Scoped, id int64) (*ent.OutboundMessage, error) {
+func (m *Messages) Message(ctx context.Context, s *scoped.Scoped, id int64) (*ent.OutboundMessage, error) {
 	msg, err := s.OutboundMessage().Get(ctx, id)
 	return msg, db.NotFoundAs(err, ErrMessageNotFound)
 }
 
 // ForContact returns one page of the Outbound messages of a Contact, most recent first, whatever
 // asked for them and however they ended. ErrContactNotFound when the Workspace has no such Contact.
-func (m *Messages) ForContact(ctx context.Context, s *ent.Scoped, contactID int64, p pagination.Params) (pagination.Page[*ent.OutboundMessage], error) {
+func (m *Messages) ForContact(ctx context.Context, s *scoped.Scoped, contactID int64, p pagination.Params) (pagination.Page[*ent.OutboundMessage], error) {
 	if _, err := s.Contact().Get(ctx, contactID); err != nil {
 		return pagination.Page[*ent.OutboundMessage]{}, db.NotFoundAs(err, ErrContactNotFound)
 	}
@@ -98,6 +99,6 @@ func (f ListFilter) where() []predicate.OutboundMessage {
 
 // List returns one page of the Workspace's Outbound messages, most recent first, whatever asked for
 // them and however they ended, narrowed by f.
-func (m *Messages) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f ListFilter) (pagination.Page[*ent.OutboundMessage], error) {
+func (m *Messages) List(ctx context.Context, s *scoped.Scoped, p pagination.Params, f ListFilter) (pagination.Page[*ent.OutboundMessage], error) {
 	return pagination.List(ctx, p, s.OutboundMessage().Query().Where(f.where()...).Order(ent.Desc(outboundmessage.FieldID)))
 }

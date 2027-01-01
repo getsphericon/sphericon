@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -39,17 +40,17 @@ func TestExternalContactErasureByAVisitorIDNamesTheNamespaceOfThePlatform(t *tes
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			scoped := env.DB.Scoped(fixtures.VisitorNamespacesID)
+			scope := scoped.New(env.DB, fixtures.VisitorNamespacesID)
 			client := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.VisitorNamespacesID, apitokens.ScopeContactsErase))
 
 			err := client.VisitorsDelete(t.Context(), externalapi.VisitorsDeleteParams{VisitorID: sameID, VisitorNamespace: tc.namespace})
 
 			require.NoError(t, err)
-			rows, err := scoped.Visitor().Query().Where(visitor.VisitorID(sameID)).All(t.Context())
+			rows, err := scope.Visitor().Query().Where(visitor.VisitorID(sameID)).All(t.Context())
 			require.NoError(t, err)
 			left := lo.Map(rows, func(v *ent.Visitor, _ int) *int64 { return v.EventSourceID })
 			assert.ElementsMatch(t, tc.left, left)
-			actions, err := scoped.Event().Query().Where(event.ActionIn("Platform Viewed", "Tracker Viewed")).Order(event.ByAction()).Select(event.FieldAction).Strings(t.Context())
+			actions, err := scope.Event().Query().Where(event.ActionIn("Platform Viewed", "Tracker Viewed")).Order(event.ByAction()).Select(event.FieldAction).Strings(t.Context())
 			require.NoError(t, err)
 			assert.Equal(t, tc.actions, actions)
 		})

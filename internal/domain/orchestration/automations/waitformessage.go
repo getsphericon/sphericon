@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
@@ -55,7 +56,7 @@ func engagementActions(e conditiontree.Engagement, channel channels.Channel) []s
 // commits before this read, which sees its Event; one that comes after waits for the move to commit,
 // and the wake of its Event then finds the Enrollment on the wait. An open in the seconds between
 // the send and the Step is never left to the deadline (ADR 0124).
-func runHeard(ctx context.Context, s *ent.Scoped, runID int64, a automationstep.AwaitedMessage) (arrival.Heard, error) {
+func runHeard(ctx context.Context, s *scoped.Scoped, runID int64, a automationstep.AwaitedMessage) (arrival.Heard, error) {
 	run, err := s.AutomationRun().Get(ctx, runID)
 	if err != nil {
 		return arrival.Heard{}, err
@@ -84,7 +85,7 @@ func awaitedBy(st *automationstep.Step, read func(automationstep.AwaitedMessage)
 // job of its own that may not have run yet, so the recorded Event is read too, and a machine's open
 // or click, or loaded history, never counts (ADR 0053). The first such Event comes with it, nil for
 // none.
-func heardOf(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, a automationstep.AwaitedMessage) (arrival.Heard, *ent.Event, error) {
+func heardOf(ctx context.Context, s *scoped.Scoped, run *ent.AutomationRun, a automationstep.AwaitedMessage) (arrival.Heard, *ent.Event, error) {
 	msg, err := s.OutboundMessage().Query().
 		Where(outboundmessage.AutomationRunID(run.ID), outboundmessage.AutomationStepID(a.Step)).
 		First(ctx)
@@ -117,7 +118,7 @@ func heardOf(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, a autom
 // then; run early (a restart), it queues itself again for the deadline. An open or click that the
 // goal or an exit matches ends the Enrollment instead (endOnArrival, ADR 0133). The move is the
 // compare-and-set on the cursor, so a wake that committed first leaves this job nothing to move.
-func (m *StepExecution) awaitMessage(ctx context.Context, s *ent.Scoped, run *ent.AutomationRun, at place, w automationstep.WaitForEvent, a automationstep.AwaitedMessage) error {
+func (m *StepExecution) awaitMessage(ctx context.Context, s *scoped.Scoped, run *ent.AutomationRun, at place, w automationstep.WaitForEvent, a automationstep.AwaitedMessage) error {
 	rec, err := openRecord(ctx, s, run.ID, at.step)
 	if err != nil || rec == nil {
 		return err
@@ -150,7 +151,7 @@ func (m *StepExecution) awaitMessage(ctx context.Context, s *ent.Scoped, run *en
 // while the message still counts as tracked. An Event of a machine, loaded history or any other
 // Event wakes nothing, nor does one of a message no wait awaits; an Enrollment that left the Step,
 // or that the deadline moved first, is left as it is.
-func (m *StepExecution) wakeOnMessage(ctx context.Context, s *ent.Scoped, contactID int64, ev Event) error {
+func (m *StepExecution) wakeOnMessage(ctx context.Context, s *scoped.Scoped, contactID int64, ev Event) error {
 	if ev.SourceID == "" || !events.IsEngagement(ev.Action) {
 		return nil
 	}

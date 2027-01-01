@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -52,7 +53,7 @@ func TestABrokenEnvelopeNeverHoldsABroadcast(t *testing.T) {
 	broadcast, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastBouncegateDraftID)
 	require.NoError(t, err)
 	assert.Equal(t, sendstate.Sent, broadcast.SendState)
-	message, err := env.DB.Scoped(fixtures.BouncegateID).OutboundMessage().Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastBouncegateDraftID)).Only(t.Context())
+	message, err := scoped.New(env.DB, fixtures.BouncegateID).OutboundMessage().Query().Where(outboundmessage.BroadcastID(fixtures.BroadcastBouncegateDraftID)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, "reader@bouncegate.test", message.Destination)
 	assert.Equal(t, deliverystate.Sent, message.DeliveryState)

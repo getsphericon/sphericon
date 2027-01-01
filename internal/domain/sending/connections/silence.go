@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/silence"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -23,7 +24,7 @@ import (
 
 // HeardSilence stores what a send heard of the silence towards the account whose provider state read
 // is as the send found it.
-func (m *Module) HeardSilence(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProviderState, heard silence.Hearing) error {
+func (m *Module) HeardSilence(ctx context.Context, s *scoped.Scoped, read *ent.ConnectionProviderState, heard silence.Hearing) error {
 	id, now := read.ConnectionID, m.now()
 	move := silence.Hear(silenceOf(read), heard, now)
 	if move.Lapse {
@@ -43,11 +44,11 @@ func (m *Module) HeardSilence(ctx context.Context, s *ent.Scoped, read *ent.Conn
 // HeardAnswer ends the silence towards the account whose provider state read is as the caller found
 // it, and publishes its end when the Owners were told of it. An account read with no silence costs
 // nothing.
-func (m *Module) HeardAnswer(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProviderState) error {
+func (m *Module) HeardAnswer(ctx context.Context, s *scoped.Scoped, read *ent.ConnectionProviderState) error {
 	if read.SilenceStartedAt == nil {
 		return nil
 	}
-	return m.Within(ctx, s, func(ts *ent.Scoped) error {
+	return m.Within(ctx, s, func(ts *scoped.Scoped) error {
 		before, err := lockState(ctx, ts, read.ConnectionID)
 		if err != nil || before.SilenceStartedAt == nil {
 			return err
@@ -68,8 +69,8 @@ func (m *Module) HeardAnswer(ctx context.Context, s *ent.Scoped, read *ent.Conne
 // SettleSilence ends the silence towards the Connection id that has lapsed, and publishes, once, one
 // that is due to be told. A Connection that Needs attention does not show, or that nothing sends
 // through, is not told of (Standings).
-func (m *Module) SettleSilence(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.Within(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) SettleSilence(ctx context.Context, s *scoped.Scoped, id int64) error {
+	return m.Within(ctx, s, func(ts *scoped.Scoped) error {
 		before, err := lockState(ctx, ts, id)
 		if err != nil {
 			return err
@@ -109,7 +110,7 @@ func (m *Module) SettleSilence(ctx context.Context, s *ent.Scoped, id int64) err
 // MarkSilenceTold records, on the transaction s that queues the Notice of the silence that began at
 // since, that its Owners are told, and says whether it still runs: the end of one that was marked is
 // told, so one that ended meanwhile is not told of at all.
-func (m *Module) MarkSilenceTold(ctx context.Context, s *ent.Scoped, id int64, since time.Time) (bool, error) {
+func (m *Module) MarkSilenceTold(ctx context.Context, s *scoped.Scoped, id int64, since time.Time) (bool, error) {
 	before, err := lockState(ctx, s, id)
 	if err != nil || before.SilenceReportedAt == nil || before.SilenceStartedAt == nil ||
 		before.SilenceStartedAt.Sub(since).Abs() >= time.Microsecond {
@@ -127,13 +128,13 @@ func (m *Module) MarkSilenceTold(ctx context.Context, s *ent.Scoped, id int64, s
 	return err == nil, err
 }
 
-func lockState(ctx context.Context, s *ent.Scoped, id int64) (*ent.ConnectionProviderState, error) {
+func lockState(ctx context.Context, s *scoped.Scoped, id int64) (*ent.ConnectionProviderState, error) {
 	return s.ConnectionProviderState().Query().Where(connectionproviderstate.ConnectionID(id)).ForUpdate().Only(ctx)
 }
 
 // lapse ends the silence towards the Connection id if, under the lock, nothing has waited for it.
-func (m *Module) lapse(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.Within(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) lapse(ctx context.Context, s *scoped.Scoped, id int64) error {
+	return m.Within(ctx, s, func(ts *scoped.Scoped) error {
 		before, err := lockState(ctx, ts, id)
 		if err != nil || !silenceOf(before).Lapsed(m.now()) {
 			return err
@@ -143,7 +144,7 @@ func (m *Module) lapse(ctx context.Context, s *ent.Scoped, id int64) error {
 }
 
 // endSilence forgets the silence of before, the state as the transaction s locked it.
-func endSilence(ctx context.Context, s *ent.Scoped, before *ent.ConnectionProviderState) error {
+func endSilence(ctx context.Context, s *scoped.Scoped, before *ent.ConnectionProviderState) error {
 	return silenceMachine(before, lifecycle.Storage[silenceState]{
 		Write: func(ctx context.Context, _, _ silenceState) (bool, error) {
 			n, err := stateOf(s, before.ConnectionID).Where(connectionproviderstate.SilenceStartedAtNotNil()).
@@ -155,7 +156,7 @@ func endSilence(ctx context.Context, s *ent.Scoped, before *ent.ConnectionProvid
 }
 
 // startSilence starts the silence of move, unless another replica has: then there is nothing to add.
-func startSilence(ctx context.Context, s *ent.Scoped, id int64, move silence.Move) error {
+func startSilence(ctx context.Context, s *scoped.Scoped, id int64, move silence.Move) error {
 	// Read as none: the write is the judge of that, being conditional.
 	err := silenceMachine(&ent.ConnectionProviderState{}, lifecycle.Storage[silenceState]{
 		Write: func(ctx context.Context, _, _ silenceState) (bool, error) {
@@ -173,7 +174,7 @@ func startSilence(ctx context.Context, s *ent.Scoped, id int64, move silence.Mov
 
 // leaveOut moves the start of the silence of read on by the time the executor could not be reached,
 // unless it was heard of or reported since, and stores what was heard either way.
-func leaveOut(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProviderState, move silence.Move) error {
+func leaveOut(ctx context.Context, s *scoped.Scoped, read *ent.ConnectionProviderState, move silence.Move) error {
 	id := read.ConnectionID
 	err := silenceMachine(read, lifecycle.Storage[silenceState]{
 		Write: func(ctx context.Context, _, _ silenceState) (bool, error) {
@@ -191,7 +192,7 @@ func leaveOut(ctx context.Context, s *ent.Scoped, read *ent.ConnectionProviderSt
 
 // writeHeard stores when the running silence was heard of and until when something waits for it.
 // Each write is skipped where the row already says as much.
-func writeHeard(ctx context.Context, s *ent.Scoped, id int64, move silence.Move) error {
+func writeHeard(ctx context.Context, s *scoped.Scoped, id int64, move silence.Move) error {
 	if !move.HeardAt.IsZero() {
 		_, err := stateOf(s, id).Where(
 			connectionproviderstate.SilenceStartedAtNotNil(),

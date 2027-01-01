@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/dnstest"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -38,7 +39,7 @@ func TestBuildSignedMessageSignsVerified(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	domains := testhelper.Module[*sendingdomains.Module](env)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 
 	key, err := domains.DKIMKey(ctx, scope, "hello@mail.acme.com")
 	require.NoError(t, err)
@@ -69,7 +70,7 @@ func TestBuildSignedMessageRejectsUnverified(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	domains := testhelper.Module[*sendingdomains.Module](env)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 
 	key, err := domains.DKIMKey(ctx, scope, "hello@news.acme.com")
 	require.NoError(t, err)
@@ -154,7 +155,7 @@ func TestDKIMSignsListUnsubscribeHeadersAndSurvivesRefolding(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	domains := testhelper.Module[*sendingdomains.Module](env)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 
 	dom, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
@@ -194,7 +195,7 @@ func TestDKIMTransactionalLeavesOneClickOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	domains := testhelper.Module[*sendingdomains.Module](env)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 
 	dom, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)
@@ -225,7 +226,7 @@ func TestDKIMSignatureCryptoVerifies(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	domains := testhelper.Module[*sendingdomains.Module](env)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 
 	dom, err := env.Unscoped.SendingDomain.Get(ctx, fixtures.SendingDomainVerifiedID)
 	require.NoError(t, err)

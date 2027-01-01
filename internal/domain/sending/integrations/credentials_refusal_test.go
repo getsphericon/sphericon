@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -18,7 +19,7 @@ import (
 
 // standingOf is what the provider says of the account Integration id sends through: its
 // Connection's provider state (ADR 0327).
-func standingOf(t *testing.T, s *ent.Scoped, id int64) *ent.ConnectionProviderState {
+func standingOf(t *testing.T, s *scoped.Scoped, id int64) *ent.ConnectionProviderState {
 	t.Helper()
 	return reload(t, s, id).Edges.Connection.Edges.ProviderState
 }
@@ -29,9 +30,9 @@ func standing(env *testhelper.TestEnv) *integrations.Standing {
 
 // newCredentials is a save of new credentials of the Connection: it clears what the provider said of
 // the old ones (ADR 0327), in the transaction of the bus that every save runs in.
-func newCredentials(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, connectionID int64) {
+func newCredentials(t *testing.T, env *testhelper.TestEnv, s *scoped.Scoped, connectionID int64) {
 	t.Helper()
-	err := env.Bus.WithinScopedTx(t.Context(), s, func(ts *ent.Scoped) error {
+	err := env.Bus.WithinScopedTx(t.Context(), s, func(ts *scoped.Scoped) error {
 		// test writes: the save of new credentials is the operation under test: every caller asserts what it cleared
 		return testhelper.Module[*connections.Module](env).RenewCredentials(t.Context(), ts, connectionID)
 	})
@@ -43,7 +44,7 @@ func newCredentials(t *testing.T, env *testhelper.TestEnv, s *ent.Scoped, connec
 // (ADR 0109).
 func TestARefusalOfReplacedCredentialsDoesNotHoldTheConnection(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := int64(fixtures.IntegrationAcmeDefaultID)
 	sentWith := reload(t, s, id)
 	account := accountOf(t, s, id)
@@ -59,7 +60,7 @@ func TestARefusalOfReplacedCredentialsDoesNotHoldTheConnection(t *testing.T) {
 func TestDeliveryReceiptDoesNotFenceARefusalOfCurrentCredentials(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := int64(fixtures.IntegrationAcmeGenericAID)
 	sentWith := reload(t, s, id)
 
@@ -81,7 +82,7 @@ func TestDeliveryReceiptDoesNotFenceARefusalOfCurrentCredentials(t *testing.T) {
 // saving new ones lifts it.
 func TestASaveOfNewCredentialsLiftsTheRefusal(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := int64(fixtures.IntegrationAcmeDefaultID)
 	sentWith := reload(t, s, id)
 	account := accountOf(t, s, id)
@@ -102,7 +103,7 @@ func TestASaveOfNewCredentialsLiftsTheRefusal(t *testing.T) {
 // Integrations of Meridian send through one Connection, which the provider had stopped.
 func TestARefusalHoldsEveryIntegrationOfTheConnection(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.MeridianID)
+	s := scoped.New(env.DB, fixtures.MeridianID)
 	first, second := int64(fixtures.IntegrationMeridianDraftOnlyID), int64(fixtures.IntegrationMeridianNoEmailID)
 	firstRow, secondRow := reload(t, s, first), reload(t, s, second)
 	require.Equal(t, *firstRow.ConnectionID, *secondRow.ConnectionID, "the fixture Integrations share a Connection")
@@ -123,7 +124,7 @@ func TestARefusalHoldsEveryIntegrationOfTheConnection(t *testing.T) {
 func TestDeliveryReceiptDoesNotFenceARefusalOfTheSender(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := int64(fixtures.IntegrationAcmeGenericAID)
 	sentWith := reload(t, s, id)
 
@@ -138,7 +139,7 @@ func TestDeliveryReceiptDoesNotFenceARefusalOfTheSender(t *testing.T) {
 func TestARefusalOfASenderSavedSinceDoesNotHoldIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	id := int64(fixtures.IntegrationAcmeGenericAID)
 	sentWith := reload(t, s, id)
 	// test writes: a save of the sender lands while the send is out.

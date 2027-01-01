@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -52,7 +53,7 @@ func stopToldMachine(before *ent.ConnectionProviderState, storage lifecycle.Stor
 // Connection id, held by the reason the predicate of stands names, that its Owners are told, and says
 // whether it still holds. The check is the write's own, so a stop that ends at the same moment is
 // either marked and its end told, or neither.
-func (m *Module) MarkStopTold(ctx context.Context, s *ent.Scoped, id int64, stands predicate.ConnectionProviderState) (bool, error) {
+func (m *Module) MarkStopTold(ctx context.Context, s *scoped.Scoped, id int64, stands predicate.ConnectionProviderState) (bool, error) {
 	before, err := lockState(ctx, s, id)
 	if err != nil {
 		return false, err
@@ -70,7 +71,7 @@ func (m *Module) MarkStopTold(ctx context.Context, s *ent.Scoped, id int64, stan
 }
 
 // endStopTold forgets that the stop of before, the state as the transaction s locked it, was told.
-func endStopTold(ctx context.Context, s *ent.Scoped, before *ent.ConnectionProviderState) error {
+func endStopTold(ctx context.Context, s *scoped.Scoped, before *ent.ConnectionProviderState) error {
 	return stopToldMachine(before, lifecycle.Storage[stopTold]{
 		Write: func(ctx context.Context, _, _ stopTold) (bool, error) {
 			n, err := stateOf(s, before.ConnectionID).Where(connectionproviderstate.StopToldAtNotNil()).ClearStopToldAt().Save(ctx)

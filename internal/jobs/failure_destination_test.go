@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -24,7 +25,7 @@ func lastConfirmationToAlice(t *testing.T, env *testhelper.TestEnv, sender *Defa
 	t.Helper()
 	requests := confirmationrequests.New(env.Bus, nil, newMod(env, resolvingTo(sender)), nil, nil, time.Now)
 	// test writes: the attempt the provider refuses is the operation under test: every caller asserts the failure it leaves
-	out := requests.Deliver(t.Context(), env.DB.Scoped(fixtures.SqConfirmerID), confirmationrequests.SendArgs{
+	out := requests.Deliver(t.Context(), scoped.New(env.DB, fixtures.SqConfirmerID), confirmationrequests.SendArgs{
 		WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerAliceID, AskedBy: outboundmessages.AskedByWorkspace, Request: "quoted",
 		Destination: fixtures.ContactSqConfirmerAliceEmail,
 	}, jobrun.Attempt{Number: confirmationrequests.Attempts, Limit: confirmationrequests.Attempts})

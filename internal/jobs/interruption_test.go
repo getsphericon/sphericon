@@ -14,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
@@ -45,7 +46,7 @@ func TestAnInterruptedRecountDoesNotYield(t *testing.T) {
 	env.Unscoped.ResultRecount.Intercept(testhelper.Interrupting(shutDown))
 
 	// test writes: the interrupted try is the operation under test
-	out := testhelper.Module[*workspaceresults.Module](env).Recount(ctx, env.DB.Scoped(fixtures.AcmeID), workspaceresults.RecountInput{RecountID: 1})
+	out := testhelper.Module[*workspaceresults.Module](env).Recount(ctx, scoped.New(env.DB, fixtures.AcmeID), workspaceresults.RecountInput{RecountID: 1})
 
 	requireInterrupted(t, out)
 }
@@ -56,7 +57,7 @@ func TestAnInterruptedStreamReadDoesNotYield(t *testing.T) {
 	env.Unscoped.Connection.Intercept(testhelper.Interrupting(shutDown))
 
 	// test writes: the interrupted try is the operation under test
-	out := testhelper.Module[*connections.Module](env).WorkStream(ctx, env.DB.Scoped(fixtures.AcmeID), connections.ImportTarget{ConnectionID: 1, StreamID: "people"}, time.Now().Add(time.Minute))
+	out := testhelper.Module[*connections.Module](env).WorkStream(ctx, scoped.New(env.DB, fixtures.AcmeID), connections.ImportTarget{ConnectionID: 1, StreamID: "people"}, time.Now().Add(time.Minute))
 
 	requireInterrupted(t, out)
 }
@@ -72,7 +73,7 @@ func TestAnInterruptedWebhookDeliveryRecordsNothing(t *testing.T) {
 	before := env.Unscoped.WebhookAttempt.Query().IDsX(t.Context())
 
 	// test writes: the interrupted attempt is the operation under test
-	out := endpoints.Deliver(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.WebhookCodebasicsID,
+	out := endpoints.Deliver(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.WebhookCodebasicsID,
 		webhookendpoints.DeliverInput{DeliveryID: "msg_1", Attempt: jobrun.Attempt{Number: 1, Limit: 1}})
 
 	requireInterrupted(t, out)

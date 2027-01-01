@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/insights/attentionobservation"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -47,7 +48,7 @@ func observingWorkspace(t *testing.T, workspace, first int64) *observing {
 	return &observing{t: t, workspace: workspace, first: first, env: env, endpoints: testhelper.Module[*webhookendpoints.Module](env), editing: testhelper.Module[*webhookendpointediting.UseCase](env), module: testhelper.Module[*attentionobservation.Module](env)}
 }
 
-func (o *observing) scope() *ent.Scoped { return o.env.DB.Scoped(o.workspace) }
+func (o *observing) scope() *scoped.Scoped { return scoped.New(o.env.DB, o.workspace) }
 
 func (o *observing) endpoint(id int64) *ent.WebhookEndpoint {
 	o.t.Helper()
@@ -73,7 +74,7 @@ func (o *observing) subscribeToAttention() {
 func (o *observing) observe(blocked ...attentionobservation.BlockedItem) {
 	o.t.Helper()
 	ctx := o.t.Context()
-	require.NoError(o.t, o.env.Bus.WithinWorkspaceLockTx(ctx, o.scope(), func(l *ent.WorkspaceLocked) error {
+	require.NoError(o.t, o.env.Bus.WithinWorkspaceLockTx(ctx, o.scope(), func(l *scoped.WorkspaceLocked) error {
 		// test writes: Record is the operation under test: every caller asserts the items it observes and resolves
 		return o.module.Record(ctx, l, blocked)
 	}))

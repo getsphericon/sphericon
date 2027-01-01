@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/orderfact"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
 )
@@ -80,7 +81,7 @@ type restatement struct {
 
 // retain inserts one fact of the Order. A redelivery, under any of its Event, completion and
 // refund identities, inserts nothing and widens nothing.
-func (r *restatement) retain(ctx context.Context, s *ent.Scoped, kind orderfactkind.Kind, p Parsed, eventKey string, at time.Time) error {
+func (r *restatement) retain(ctx context.Context, s *scoped.Scoped, kind orderfactkind.Kind, p Parsed, eventKey string, at time.Time) error {
 	micro, nanos := sourceTime(at)
 	create := s.OrderFact().Create().SetOrderKey(orderKeyOf(s, r.ord)).SetKind(kind).
 		SetCurrency(r.ord.Currency).SetEventKey(eventKey).SetOccurredAt(micro).SetSubmicroNanos(nanos)
@@ -109,14 +110,14 @@ func (r *restatement) retain(ctx context.Context, s *ent.Scoped, kind orderfactk
 }
 
 // run restates the Order from the earliest fact retained, once; it does nothing when none was.
-func (r *restatement) run(ctx context.Context, s *ent.Scoped) error {
+func (r *restatement) run(ctx context.Context, s *scoped.Scoped) error {
 	if !r.retained {
 		return nil
 	}
 	return restate(ctx, s, r.ord, r.since, r.lines)
 }
 
-func orderKeyOf(s *ent.Scoped, ord *ent.Order) string {
+func orderKeyOf(s *scoped.Scoped, ord *ent.Order) string {
 	return orderKey(s.WorkspaceID(), ord.OrderID, ord.OriginKey)
 }
 
@@ -126,7 +127,7 @@ func orderKeyOf(s *ent.Scoped, ord *ent.Order) string {
 // The Order's lines are those of the last fact in that order that sent products (ADR 0162), so an
 // older Update that arrives later leaves the newer lines. Only a fact that sent them can change
 // the result (newLines); a refund, a cancellation and a fact without products leave them.
-func restate(ctx context.Context, s *ent.Scoped, ord *ent.Order, since time.Time, newLines bool) error {
+func restate(ctx context.Context, s *scoped.Scoped, ord *ent.Order, since time.Time, newLines bool) error {
 	facts, err := s.OrderFact().Query().Where(orderfact.OrderKey(orderKeyOf(s, ord))).
 		Order(ent.Asc(orderfact.FieldOccurredAt, orderfact.FieldSubmicroNanos, orderfact.FieldEventKey)).All(ctx)
 	if err != nil {
@@ -145,7 +146,7 @@ func restate(ctx context.Context, s *ent.Scoped, ord *ent.Order, since time.Time
 	// Completion makes the purchase available even to adjustments dated before it. Those
 	// adjustments move on their own days; the opening amount moves on the completion day.
 	b := balance{purchase: opening}
-	var movements []*ent.OrderMovementScopedCreate
+	var movements []*scoped.OrderMovementScopedCreate
 	for _, fact := range facts {
 		before := b.net()
 		b.apply(fact.Kind, fact.Total)
@@ -174,7 +175,7 @@ func restate(ctx context.Context, s *ent.Scoped, ord *ent.Order, since time.Time
 }
 
 // restateLines gives the Order the lines of the last of facts, in source order, that sent products.
-func restateLines(ctx context.Context, s *ent.Scoped, ord *ent.Order, facts []*ent.OrderFact) error {
+func restateLines(ctx context.Context, s *scoped.Scoped, ord *ent.Order, facts []*ent.OrderFact) error {
 	for _, fact := range slices.Backward(facts) {
 		if fact.Lines == nil {
 			continue

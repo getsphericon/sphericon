@@ -9,9 +9,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -36,7 +36,7 @@ type RecentActivity struct {
 
 var ErrReportDay = validation.Refuse("analytics: invalid report day", i18n.ErrorsReportDayInvalid)
 
-func (m *UseCase) RecentActivity(ctx context.Context, s *ent.Scoped, day string) (*RecentActivity, error) {
+func (m *UseCase) RecentActivity(ctx context.Context, s *scoped.Scoped, day string) (*RecentActivity, error) {
 	window, err := m.days(ctx, s, reportday.Last(1))
 	if err != nil {
 		return nil, err

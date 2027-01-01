@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -38,7 +39,7 @@ type OrganizationRoleChange struct {
 // the rules and the refusals. A Workspace that is not of the caller's Organization, or is deleted,
 // is workspaces.ErrNotFound.
 func (u *UseCase) ChangeRoleInOrganization(ctx context.Context, c organizations.Caller, in OrganizationRoleChangeInput) (OrganizationRoleChange, error) {
-	return u.organizationRoleChange(ctx, c, in, func(ts *ent.Scoped) (*ent.Membership, error) {
+	return u.organizationRoleChange(ctx, c, in, func(ts *scoped.Scoped) (*ent.Membership, error) {
 		m, _, err := u.changeRoleIn(ctx, ts, c, in)
 		return m, err
 	})
@@ -46,7 +47,7 @@ func (u *UseCase) ChangeRoleInOrganization(ctx context.Context, c organizations.
 
 // changeRoleIn is the change from the Organization on the Workspace ts, under its lock, with what
 // ends with it.
-func (u *UseCase) changeRoleIn(ctx context.Context, ts *ent.Scoped, c organizations.Caller, in OrganizationRoleChangeInput) (*ent.Membership, Admissions, error) {
+func (u *UseCase) changeRoleIn(ctx context.Context, ts *scoped.Scoped, c organizations.Caller, in OrganizationRoleChangeInput) (*ent.Membership, Admissions, error) {
 	m, err := u.memberships.ChangeRoleForOrganizationIn(ctx, ts, c.Owner(), in.change())
 	if err != nil {
 		return nil, Admissions{}, err
@@ -66,7 +67,7 @@ var errPreviewed = errors.New("teammembers: previewed")
 // back.
 func (u *UseCase) PreviewRoleChangeInOrganization(ctx context.Context, c organizations.Caller, in OrganizationRoleChangeInput) (OrganizationRoleChange, error) {
 	var out OrganizationRoleChange
-	_, err := u.organizationRoleChange(ctx, c, in, func(ts *ent.Scoped) (*ent.Membership, error) {
+	_, err := u.organizationRoleChange(ctx, c, in, func(ts *scoped.Scoped) (*ent.Membership, error) {
 		current, err := u.memberships.CheckRoleChangeForOrganizationIn(ctx, ts, c.Owner(), in.change())
 		if err != nil {
 			return nil, err
@@ -87,7 +88,7 @@ func (u *UseCase) PreviewRoleChangeInOrganization(ctx context.Context, c organiz
 }
 
 // organizationRoleChange runs write on the Workspace of in, under its lock.
-func (u *UseCase) organizationRoleChange(ctx context.Context, c organizations.Caller, in OrganizationRoleChangeInput, write func(ts *ent.Scoped) (*ent.Membership, error)) (OrganizationRoleChange, error) {
+func (u *UseCase) organizationRoleChange(ctx context.Context, c organizations.Caller, in OrganizationRoleChangeInput, write func(ts *scoped.Scoped) (*ent.Membership, error)) (OrganizationRoleChange, error) {
 	if err := c.Require(orgrole.Owner); err != nil {
 		return OrganizationRoleChange{}, err
 	}
@@ -96,7 +97,7 @@ func (u *UseCase) organizationRoleChange(ctx context.Context, c organizations.Ca
 		return OrganizationRoleChange{}, err
 	}
 	var out OrganizationRoleChange
-	err = u.locked(ctx, s, func(ts *ent.Scoped) error {
+	err = u.locked(ctx, s, func(ts *scoped.Scoped) error {
 		m, err := write(ts)
 		if err != nil {
 			return err

@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/setupchecklist"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -42,7 +43,7 @@ func TestTheFirstRealSendOfASurfaceThatCountsCompletesTheSetup(t *testing.T) {
 				OutboundMessageID: 1, Surface: tt.surface, Captured: tt.captured,
 			}))
 
-			at, err := testhelper.Module[*workspaces.Module](env).SetupCompletedAt(t.Context(), env.DB.Scoped(fixtures.AcmeID))
+			at, err := testhelper.Module[*workspaces.Module](env).SetupCompletedAt(t.Context(), scoped.New(env.DB, fixtures.AcmeID))
 			require.NoError(t, err)
 			assert.Equal(t, tt.want, at != nil)
 		})

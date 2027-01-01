@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
@@ -259,7 +260,7 @@ func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendSatisfiesNoWaitFor
 			clock := testhelper.NewClock(time.Now().UTC().Add(-3 * time.Hour).Truncate(time.Second))
 			env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 			ctx := t.Context()
-			halcyon := env.DB.Scoped(fixtures.HalcyonID)
+			halcyon := scoped.New(env.DB, fixtures.HalcyonID)
 			automationID, wait := waitingForAPurchase(t, env)
 			record := func(write func(string, map[string]any), action string, at time.Time) {
 				t.Helper()
@@ -295,7 +296,7 @@ func TestAnEventRecordedThroughAnAgentConnectionWithoutMCPSendSatisfiesNoWaitFor
 // and its stored Wait for event.
 func waitingForAPurchase(t *testing.T, env *testhelper.TestEnv) (int64, automationstep.Step) {
 	t.Helper()
-	live, err := testhelper.Module[*automations.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.HalcyonID), fixtures.AutomationHalcyonPurchaseID)
+	live, err := testhelper.Module[*automations.Module](env).Get(t.Context(), scoped.New(env.DB, fixtures.HalcyonID), fixtures.AutomationHalcyonPurchaseID)
 	require.NoError(t, err)
 	version, _ := versioneddefinition.LiveAndDraft(live)
 	return fixtures.AutomationHalcyonPurchaseID, version.Steps.Steps[0]

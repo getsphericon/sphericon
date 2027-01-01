@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -18,7 +19,7 @@ func TestAnUpsertClearsAnAttributeItIsGivenNullFor(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), createdvia.API, contacts.UpsertInput{
+	res, err := m.Upsert(t.Context(), scoped.New(env.DB, fixtures.AcmeID), createdvia.API, contacts.UpsertInput{
 		Email:    new(fixtures.ContactAliceEmail),
 		LastName: patch.Clear[string](),
 	})
@@ -32,7 +33,7 @@ func TestAnUpsertNeverOverwritesAnAliasKey(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
-	stark := env.DB.Scoped(fixtures.StarkID)
+	stark := scoped.New(env.DB, fixtures.StarkID)
 
 	res, err := m.Upsert(ctx, stark, createdvia.API, contacts.UpsertInput{Email: new(fixtures.ContactStarkAliasedEmail), Phone: new("+14155550114")})
 	require.NoError(t, err)
@@ -45,7 +46,7 @@ func TestTheBrowsersGuessesFillOnlyAnEmptyAttributeAndLoseToATrait(t *testing.T)
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 
 	created, err := m.Upsert(ctx, acme, createdvia.Tracker, contacts.UpsertInput{
 		Email: new("guessed@example.com"), GuessedTimeZone: new("Europe/Berlin"), GuessedLocale: new("de-de"),
@@ -73,7 +74,7 @@ func TestAnInvalidGuessIsIgnored(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*contacts.Module](env)
 
-	res, err := m.Upsert(t.Context(), env.DB.Scoped(fixtures.AcmeID), createdvia.Tracker, contacts.UpsertInput{
+	res, err := m.Upsert(t.Context(), scoped.New(env.DB, fixtures.AcmeID), createdvia.Tracker, contacts.UpsertInput{
 		Email: new("bad.guess@example.com"), GuessedTimeZone: new("Mars/Olympus"), GuessedLocale: new("not a tag"),
 	})
 	require.NoError(t, err)
@@ -86,7 +87,7 @@ func TestNoCustomFieldTakesTheKeyOfACoreAttribute(t *testing.T) {
 	m := testhelper.Module[*contacts.Module](env)
 
 	// test writes: the refused Create is the operation under test
-	_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), createdvia.Manual, contacts.CreateInput{
+	_, err := m.Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), createdvia.Manual, contacts.CreateInput{
 		Email: new("reserved@example.com"), CustomFields: map[string]any{"country": "DE"}})
 	assert.ErrorIs(t, err, contacts.ErrReservedKey)
 }

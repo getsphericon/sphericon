@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/inbound"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -24,7 +25,7 @@ import (
 func TestViewShowsTheIntegrationWithoutASecret(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	v, err := testhelper.Module[*integrations.Module](env).View(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.IntegrationAcmeSesID)
+	v, err := testhelper.Module[*integrations.Module](env).View(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.IntegrationAcmeSesID)
 
 	require.NoError(t, err)
 	assert.Equal(t, int64(fixtures.IntegrationAcmeSesID), v.Row.ID)
@@ -41,7 +42,7 @@ func TestViewShowsTheIntegrationWithoutASecret(t *testing.T) {
 func TestViewOfAnotherWorkspacesIntegrationIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	_, err := testhelper.Module[*integrations.Module](env).View(t.Context(), env.DB.Scoped(fixtures.GlobexID), fixtures.IntegrationAcmeSesID)
+	_, err := testhelper.Module[*integrations.Module](env).View(t.Context(), scoped.New(env.DB, fixtures.GlobexID), fixtures.IntegrationAcmeSesID)
 
 	require.ErrorIs(t, err, integrations.ErrNotFound)
 }
@@ -49,7 +50,7 @@ func TestViewOfAnotherWorkspacesIntegrationIsNotFound(t *testing.T) {
 // The list reads each Integration's view.
 func TestListAndAllShowEveryIntegrationAsItsView(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	all, err := testhelper.Module[*integrations.Module](env).All(t.Context(), s)
 	require.NoError(t, err)
@@ -78,9 +79,9 @@ func TestViewShowsWhyTheConnectionHoldsTheIntegration(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*integrations.Module](env)
 
-	held, err := m.View(t.Context(), env.DB.Scoped(fixtures.MeridianID), fixtures.IntegrationMeridianStoppedID)
+	held, err := m.View(t.Context(), scoped.New(env.DB, fixtures.MeridianID), fixtures.IntegrationMeridianStoppedID)
 	require.NoError(t, err)
-	free, err := m.View(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.IntegrationAcmeDefaultID)
+	free, err := m.View(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.IntegrationAcmeDefaultID)
 	require.NoError(t, err)
 
 	assert.Equal(t, holdreason.ProviderStopped, held.ConnectionHold)

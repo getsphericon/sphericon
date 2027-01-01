@@ -6,6 +6,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
@@ -68,7 +69,7 @@ func (a *Joining) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.
 	// The scope of a Workspace the User has no session in: the closed list of docs/architecture/workspace-scoping.md names
 	// this step, right after the Join domain row named the Workspace. It carries no actor, so
 	// the Membership insert is not audited on its own; the entry below is the one record.
-	ts := tx.Scoped(ws.ID)
+	ts := scoped.New(tx, ws.ID)
 	decision, err := decideJoinIn(ctx, ts, ws, u.ID, ws.DomainJoinEnabled)
 	if err != nil || decision.Outcome != signinjoin.JoinAsMember {
 		return nil, err
@@ -96,7 +97,7 @@ func (a *Joining) ApplyDomainJoinIn(ctx context.Context, tx *ent.Client, u *ent.
 
 // decideJoinIn reads the Membership of the User userID in ws through its scoped client ts and
 // takes the join decision (DecideJoin); switchOn says whether this way in is switched on.
-func decideJoinIn(ctx context.Context, ts *ent.Scoped, ws *ent.Workspace, userID int64, switchOn bool) (signinjoin.JoinDecision, error) {
+func decideJoinIn(ctx context.Context, ts *scoped.Scoped, ws *ent.Workspace, userID int64, switchOn bool) (signinjoin.JoinDecision, error) {
 	existing, err := ts.Membership().Query().Where(membership.UserID(userID)).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {
 		return signinjoin.JoinDecision{}, err

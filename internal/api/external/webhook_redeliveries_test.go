@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
@@ -121,13 +122,13 @@ func (h *webhookRedeliveriesHarness) askAgain(deliveryID string) {
 	h.t.Helper()
 	// test writes: an earlier or a further Redelivery, whose queued job no row can hold.
 	require.NoError(h.t, testhelper.Module[*webhookendpoints.Module](h.env).
-		RequestRedelivery(h.t.Context(), h.env.DB.Scoped(h.workspace), testhelper.Key(h.id), deliveryID))
+		RequestRedelivery(h.t.Context(), scoped.New(h.env.DB, h.workspace), testhelper.Key(h.id), deliveryID))
 }
 
 // endpointRow is the endpoint as the application reads it.
 func (h *webhookRedeliveriesHarness) endpointRow(id externalapi.EntityID) webhookendpoints.Endpoint {
 	h.t.Helper()
-	e, err := testhelper.Module[*webhookendpoints.Module](h.env).Get(h.t.Context(), h.env.DB.Scoped(h.workspace), testhelper.Key(id))
+	e, err := testhelper.Module[*webhookendpoints.Module](h.env).Get(h.t.Context(), scoped.New(h.env.DB, h.workspace), testhelper.Key(id))
 	require.NoError(h.t, err)
 	return e
 }

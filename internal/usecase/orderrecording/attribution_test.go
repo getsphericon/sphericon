@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -54,7 +55,7 @@ func record(t *testing.T, env *testhelper.TestEnv, ev orders.OrderEvent) *ent.Or
 // recordIn is record in the Workspace.
 func recordIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, ev orders.OrderEvent) *ent.Order {
 	t.Helper()
-	s := env.DB.Scoped(workspaceID)
+	s := scoped.New(env.DB, workspaceID)
 	// test writes: Prepare is the operation under test: every caller asserts the attribution of the Order it records
 	require.NoError(t, testhelper.Module[*orderrecording.UseCase](env).Prepare(t.Context(), s, ev))
 	// test writes: Record is the operation under test: every caller asserts the attribution of the Order it records
@@ -69,7 +70,7 @@ func orderOf(t *testing.T, env *testhelper.TestEnv, id string) *ent.Order {
 
 func orderIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, id string) *ent.Order {
 	t.Helper()
-	return env.DB.Scoped(workspaceID).Order().Query().Where(order.OrderID(id)).OnlyX(t.Context())
+	return scoped.New(env.DB, workspaceID).Order().Query().Where(order.OrderID(id)).OnlyX(t.Context())
 }
 
 // placeOrder is the Contact's Order Completed now.
@@ -160,7 +161,7 @@ func TestARefusalTakesTheCreditOffItsStep(t *testing.T) {
 	_, credited := clicksStepRevenue(t, env)
 
 	// test writes: the withdrawal is the operation under test: a refusal must take the credit off its step
-	err := testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(t.Context(), env.DB.Scoped(fixtures.EmporiumID),
+	err := testhelper.Module[*trackingwithdrawal.UseCase](env).Withdraw(t.Context(), scoped.New(env.DB, fixtures.EmporiumID),
 		trackingwithdrawal.Refusal{Channel: channels.Email, Destination: fixtures.OutboundEmporiumAutomationClickDestination})
 	require.NoError(t, err)
 
@@ -222,7 +223,7 @@ func TestTheWindowIsTheWorkspacesAndAChangeLaterMovesNoOrder(t *testing.T) {
 
 	// The window change is the transition under test: an Order recorded before it keeps the credit it got.
 	// test writes: the settings change is the operation under test: it must move no recorded order
-	_, err := testhelper.Module[*workspaces.Module](env).SetRevenueSettings(t.Context(), env.DB.Scoped(fixtures.EmporiumID), workspaces.SetRevenueSettingsInput{AttributionWindowDays: new(1)})
+	_, err := testhelper.Module[*workspaces.Module](env).SetRevenueSettings(t.Context(), scoped.New(env.DB, fixtures.EmporiumID), workspaces.SetRevenueSettingsInput{AttributionWindowDays: new(1)})
 	require.NoError(t, err)
 	second := placeOrder(t, env, fixtures.ContactClickerWindowChangeID, "C-2")
 
@@ -272,7 +273,7 @@ func TestAnOrderOfNoKnownContactIsUnattributed(t *testing.T) {
 // exists: its Movement goes to the Broadcast the Order is credited to.
 func TestAnEarlyRefundMovesTheRevenueOfTheMessageTheOrderIsCreditedTo(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.EmporiumID)
+	s := scoped.New(env.DB, fixtures.EmporiumID)
 	refund := orders.OrderEvent{
 		Action:     orders.ActionRefunded,
 		Properties: map[string]any{"order_id": "C-1", "total": 5.0, "currency": "USD"},

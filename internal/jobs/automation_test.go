@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -74,7 +75,7 @@ func stepOnce(t *testing.T, env *testhelper.TestEnv, mod *automations.StepExecut
 	t.Helper()
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
 	// test writes: the step execution is the engine step under test in every caller: each reads the Enrollment, the Step record and the queue the step leaves
-	return mod.Step(t.Context(), env.DB.Scoped(run.WorkspaceID), runID, env.CurrentStepID(t, runID))
+	return mod.Step(t.Context(), scoped.New(env.DB, run.WorkspaceID), runID, env.CurrentStepID(t, runID))
 }
 
 // queuedSteps are the args of the step jobs waiting in the queue.
@@ -103,7 +104,7 @@ func stepAt(t *testing.T, env *testhelper.TestEnv, runID int64) map[string]any {
 func stepRecordsOf(t *testing.T, env *testhelper.TestEnv, runID int64) []*ent.AutomationStepRecord {
 	t.Helper()
 	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	read, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), env.DB.Scoped(run.WorkspaceID), runID)
+	read, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), scoped.New(env.DB, run.WorkspaceID), runID)
 	require.NoError(t, err)
 	return read.Edges.StepRecords
 }
@@ -131,7 +132,7 @@ func enrollVia(t *testing.T, env *testhelper.TestEnv, automationID, contactID in
 		Event:     automations.Event{Action: trigger, OccurredAt: time.Now()},
 	})
 	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), occurrence))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), scoped.New(env.DB, fixtures.AcmeID), occurrence))
 	return enrollmentOf(t, env, automationID, contactID)
 }
 
@@ -191,7 +192,7 @@ func TestAutomationEnrollAndRun(t *testing.T) {
 		Event:     automations.Event{Action: trigger, OccurredAt: time.Now()},
 	})
 	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), occurrence))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, scoped.New(env.DB, fixtures.AcmeID), occurrence))
 	runIDs := enrollmentsOf(t, env, fixtures.AutomationJobsGreetingID, alice.ID)
 	assert.Equal(t, []int64{runID}, runIDs)
 
@@ -346,7 +347,7 @@ func TestAnEnrollmentOnAVersionOfNoStepsCompletesAsItBegins(t *testing.T) {
 	trigger := triggerOf(t, env, auto)
 
 	// test writes: Cleo's entry is the operation under test: an Enrollment begun on a live version of no Steps completes as it begins.
-	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.JeDatedID), testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.JeDatedID, automations.OnEventInput{
+	err := testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, scoped.New(env.DB, fixtures.JeDatedID), testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.JeDatedID, automations.OnEventInput{
 		ContactID: fixtures.ContactJeDatedCleoID, Event: automations.Event{Action: trigger, OccurredAt: time.Now()},
 	}))
 	require.NoError(t, err)
@@ -370,7 +371,7 @@ func TestAStepOfAnEnrollmentErasedWithItsContactEndsQuietly(t *testing.T) {
 	fs := newMailbox()
 
 	// test writes: the step of the Enrollment erased with its Contact is the operation under test: it must end quietly and send nothing
-	require.NoError(t, stepperOf(env, resolvingTo(fs.sender)).Step(ctx, env.DB.Scoped(fixtures.AcmeID), runID, stepID))
+	require.NoError(t, stepperOf(env, resolvingTo(fs.sender)).Step(ctx, scoped.New(env.DB, fixtures.AcmeID), runID, stepID))
 
 	assert.False(t, env.Unscoped.AutomationRun.Query().Where(automationrun.ID(runID)).ExistX(ctx), "the Enrollment went with its Contact")
 	assert.Empty(t, fs.sent())
@@ -420,7 +421,7 @@ func TestAutomationExitedMidStepStaysExitedAndTheLateStepFinishesQuietly(t *test
 
 	// The Contact unsubscribes while the step is already running: the provider lookup
 	// is inside the step, after the run was read.
-	resolver := &SendersMock{EmailSenderFunc: func(ctx context.Context, sc *ent.Scoped, _ *ent.Integration) (messaging.EmailSender, error) {
+	resolver := &SendersMock{EmailSenderFunc: func(ctx context.Context, sc *scoped.Scoped, _ *ent.Integration) (messaging.EmailSender, error) {
 		// test writes: the exit while the step is in flight is the operation under test: the late step must leave the Enrollment exited
 		_, err := env.ExitEnrollment(ctx, sc, run.AutomationID, run.ContactID)
 		require.NoError(t, err)
@@ -475,7 +476,7 @@ func TestWaitStepOnAnExitedRunDoesNotSetResumeAt(t *testing.T) {
 func TestPublishingAStepInsertedAboveLeavesTheEnrollmentOnItsStep(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	mod := testhelper.Module[*automations.Module](env)
 	runID := int64(fixtures.AutomationRunPublishEditableBobID)
 	queueStep(t, env, runID)

@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -58,7 +59,7 @@ func moves(ctx context.Context, row *ent.JoinDomain, t trigger) (bool, error) {
 // verification never clears another made since (the domain handed over and verified again), and a
 // stale move is lifecycle.ErrInvalidTransition. A move stamps at as the check time, and at is the
 // new verified_at too. ts is the scope of the transaction the move is written in.
-func verification(ts *ent.Scoped, row *ent.JoinDomain, at time.Time) *stateless.StateMachine {
+func verification(ts *scoped.Scoped, row *ent.JoinDomain, at time.Time) *stateless.StateMachine {
 	return table(row, lifecycle.Storage[state]{
 		Write: func(ctx context.Context, _, to state) (bool, error) {
 			upd := ts.JoinDomain().UpdateOneID(row.ID).SetLastCheckedAt(at)

@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -37,7 +38,7 @@ func TestAnErasureCountsTheContactItErasesUnderTheDoorOfItsRequester(t *testing.
 			metricstest.StartMetrics(t)
 
 			// test writes: Erase is the operation under test
-			err := testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.InitechID), contacterasure.Identifier{ContactID: fixtures.ContactErasableID}, tc.by)
+			err := testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), scoped.New(env.DB, fixtures.InitechID), contacterasure.Identifier{ContactID: fixtures.ContactErasableID}, tc.by)
 
 			require.NoError(t, err)
 			got := erased(t)(tc.origin)
@@ -51,7 +52,7 @@ func TestAnErasureOfAnUnknownKindOfRequesterIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
 	// test writes: Erase is the operation under test
-	err := testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.InitechID), contacterasure.Identifier{ContactID: fixtures.ContactErasableID}, contacterasure.Requester{Kind: "robot"})
+	err := testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), scoped.New(env.DB, fixtures.InitechID), contacterasure.Identifier{ContactID: fixtures.ContactErasableID}, contacterasure.Requester{Kind: "robot"})
 
 	require.ErrorContains(t, err, `no origin for a requester of kind "robot"`)
 	kept := contactExists(t, env, fixtures.ContactErasableID)

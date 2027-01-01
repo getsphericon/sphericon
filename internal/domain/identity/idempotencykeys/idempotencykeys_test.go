@@ -12,17 +12,18 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/idempotencykey"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func setup(t *testing.T) (*testhelper.Clock, *idempotencykeys.Module, *ent.Scoped) {
+func setup(t *testing.T) (*testhelper.Clock, *idempotencykeys.Module, *scoped.Scoped) {
 	t.Helper()
 	clock := testhelper.NewClock(time.Date(2027, 3, 1, 12, 0, 0, 0, time.UTC))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
-	return clock, testhelper.Module[*idempotencykeys.Module](env), env.DB.Scoped(fixtures.AcmeID)
+	return clock, testhelper.Module[*idempotencykeys.Module](env), scoped.New(env.DB, fixtures.AcmeID)
 }
 
 // The answers of the requests below: the first request of a key gives answer, and the request of
@@ -207,7 +208,7 @@ func TestPruneDeletesTheKeysPastTheirLifetime(t *testing.T) {
 // takenOver runs the first request of req, which outlives its lease; a second request takes the key
 // over and runs until the test lets it go. finishFirst is what the first request answers when it ends.
 // It returns the second request's result channel and, once the first has ended, the row the key holds.
-func takenOver(t *testing.T, clock *testhelper.Clock, keys *idempotencykeys.Module, s *ent.Scoped, req idempotencykeys.Request, first idempotencykeys.Answer, keepFirst bool) (release func() idempotencykeys.Outcome, before, after *ent.IdempotencyKey) {
+func takenOver(t *testing.T, clock *testhelper.Clock, keys *idempotencykeys.Module, s *scoped.Scoped, req idempotencykeys.Request, first idempotencykeys.Answer, keepFirst bool) (release func() idempotencykeys.Outcome, before, after *ent.IdempotencyKey) {
 	t.Helper()
 	started, let := make(chan struct{}), make(chan struct{})
 	done := make(chan idempotencykeys.Outcome, 1)

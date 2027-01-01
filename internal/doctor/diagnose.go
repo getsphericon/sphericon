@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/infra/httptelemetry"
@@ -80,7 +80,7 @@ func Diagnose(ctx context.Context, env string, s Seams, w io.Writer, asJSON bool
 			in.DBErr = err
 		} else {
 			defer cleanup.Close(db, "database")
-			in.DB, in.Ent = db, ent.NewUnscoped(entclient.Core.New(db))
+			in.DB, in.Ent = db, scoped.NewUnscoped(entclient.Core.New(db))
 		}
 	}
 

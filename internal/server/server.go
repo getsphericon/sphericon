@@ -25,7 +25,7 @@ import (
 	"go.opentelemetry.io/otel/trace"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -254,7 +254,7 @@ func New(cfg *config.Config, schema PendingMigrations, routes *PublicRoutes, dom
 // ExternalSecurity is the Bearer-token handler of /api and of /mcp, which rides the same token
 // auth: built from the external API's Deps, whose tokens module accepts a token, so both meet the
 // same Two-factor requirement and the same clock.
-func ExternalSecurity(unscoped *ent.Unscoped, deps *apiexternal.Deps) *apiauth.ExternalSecurityHandler {
+func ExternalSecurity(unscoped *scoped.Unscoped, deps *apiexternal.Deps) *apiauth.ExternalSecurityHandler {
 	return apiauth.NewExternalSecurityHandler(apiauth.ExternalSecurityDeps{
 		Ent: unscoped, Bus: deps.Bus, Tokens: deps.Tokens, OrganizationTokens: deps.OfOrganization.Tokens,
 	})

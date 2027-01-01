@@ -7,6 +7,7 @@ import (
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // Publication is one event of PublishManyIn: the event, and the Automations its chain passes through
@@ -87,14 +88,14 @@ func (p *txPublisher) storeEvents(ctx context.Context, batch []*sealed) error {
 	var stored []*sealed
 	for _, it := range batch {
 		if it.Projected {
-			rows = append(rows, eventCreate(ent.NewUnscoped(p.client), it.Envelope, it.Projection))
+			rows = append(rows, eventCreate(scoped.NewUnscoped(p.client), it.Envelope, it.Projection))
 			stored = append(stored, it)
 		}
 	}
 	if len(rows) == 0 {
 		return nil
 	}
-	saved, err := ent.NewUnscoped(p.client).Event.CreateBulk(rows...).Save(ctx)
+	saved, err := scoped.NewUnscoped(p.client).Event.CreateBulk(rows...).Save(ctx)
 	if err != nil {
 		return fmt.Errorf("store %d events: %w", len(rows), err)
 	}

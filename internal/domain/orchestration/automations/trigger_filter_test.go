@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -44,7 +45,7 @@ func handStoredAs(t *testing.T, env *testhelper.TestEnv, contactID int64, action
 	require.NoError(t, env.Bus.Publish(events.WithCause(t.Context(), cause), ev))
 	in := lastStored(t, env, contactID, action)
 	// test writes: OnEvent is the operation under test: every caller asserts whether the Event entered, exited or reached the goal
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), in))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), scoped.New(env.DB, fixtures.OrScenariosID), in))
 }
 
 // lastStored is the last stored Event of the action, as its trigger job hands it to the Automations.
@@ -65,7 +66,7 @@ func tagged(contactID int64, tag string) *contactevents.ContactTagChange {
 // one and is not a skipped entry (ADR 0133).
 func TestATriggerFilterOnTheTagEnrollsOnThatTagOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.OrScenariosID)
+	s := scoped.New(env.DB, fixtures.OrScenariosID)
 	id := int64(fixtures.AutomationFilteredOnTagID)
 	onTrial, onVip := contactIn(t, s, fixtures.ContactOrScenariosBeaID), contactIn(t, s, fixtures.ContactOrScenariosCydID)
 
@@ -88,7 +89,7 @@ const filteredOrderCompleted = "filtered_order_completed"
 // one.
 func TestATriggerFilterOnAPropertyEnrollsOnAMatchingEventOnly(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.OrScenariosID)
+	s := scoped.New(env.DB, fixtures.OrScenariosID)
 	id := int64(fixtures.AutomationFilteredOnStatusID)
 	paid, failed := contactIn(t, s, fixtures.ContactOrScenariosBeaID), contactIn(t, s, fixtures.ContactOrScenariosCydID)
 	order := func(contactID int64, status string) *events.CollectedEvent {
@@ -112,7 +113,7 @@ func TestATriggerFilterOnAPropertyEnrollsOnAMatchingEventOnly(t *testing.T) {
 // each with a filter that an order with no properties fails.
 func TestAnEventRunsTheSameQueriesForOneTriggerFilterAndSeveral(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.OrScenariosID)
+	s := scoped.New(env.DB, fixtures.OrScenariosID)
 	const buyer = fixtures.ContactOrScenariosBeaID
 	const sharedAction = "list_filter_order_completed"
 	order := func(action string) automations.OnEventInput {

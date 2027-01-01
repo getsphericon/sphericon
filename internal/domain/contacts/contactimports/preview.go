@@ -5,7 +5,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
@@ -50,7 +50,7 @@ type PreviewRow struct {
 // the distinct Tags, the opt-outs and Suppressions its refusal columns would record and the Custom
 // fields its run would create. Whether a row is new to the Workspace is not counted: it needs a
 // lookup per row.
-func (m *Module) Preview(ctx context.Context, s *ent.Scoped, id int64) (Preview, error) {
+func (m *Module) Preview(ctx context.Context, s *scoped.Scoped, id int64) (Preview, error) {
 	v, err := m.Get(ctx, s, id)
 	if err != nil {
 		return Preview{}, err
@@ -93,7 +93,7 @@ func (m *Module) Preview(ctx context.Context, s *ent.Scoped, id int64) (Preview,
 
 // judge adds to each previewed row the intake would see its verdict: its refusal, or the traits of
 // its address.
-func (m *Module) judge(ctx context.Context, s *ent.Scoped, rows []PreviewRow, read []readRow) error {
+func (m *Module) judge(ctx context.Context, s *scoped.Scoped, rows []PreviewRow, read []readRow) error {
 	at := lo.FilterMap(read, func(rr readRow, i int) (int, bool) { return i, rr.refusal == nil })
 	if len(at) == 0 {
 		return nil

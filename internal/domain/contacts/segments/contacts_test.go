@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -22,14 +23,14 @@ func idsOf(cs []*ent.Contact) []int64 {
 func makePro(t *testing.T, env *testhelper.TestEnv, id int64) {
 	t.Helper()
 	// test writes: the member added between two pages is the writer the keyset cursor is read against
-	err := env.DB.Scoped(fixtures.AcmeID).Contact().UpdateOneID(id).
+	err := scoped.New(env.DB, fixtures.AcmeID).Contact().UpdateOneID(id).
 		SetCustomFields(map[string]any{"plan": "pro"}).Exec(t.Context())
 	require.NoError(t, err)
 }
 
 // readMembers reads the Contacts of in a page of two at a time, calling between runs after each
 // page but the last, and returns what every page held.
-func readMembers(t *testing.T, m *segments.Module, ws *ent.Scoped, in segments.MembersInput, between func()) []int64 {
+func readMembers(t *testing.T, m *segments.Module, ws *scoped.Scoped, in segments.MembersInput, between func()) []int64 {
 	t.Helper()
 	pages, err := m.Members(t.Context(), ws, in)
 	require.NoError(t, err)
@@ -50,7 +51,7 @@ func readMembers(t *testing.T, m *segments.Module, ws *ent.Scoped, in segments.M
 func TestMembersReadsEachMemberOnceWhileMembersAreAdded(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*segments.Module](env)
-	ws := env.DB.Scoped(fixtures.AcmeID)
+	ws := scoped.New(env.DB, fixtures.AcmeID)
 	segmentID := int64(fixtures.SegmentProPlanID)
 	members := readMembers(t, m, ws, segments.MembersInput{SegmentID: &segmentID, PageSize: 1000}, nil)
 	require.Subset(t, members, []int64{fixtures.ContactLiamID, fixtures.ContactOptedOutOfWelcomeID, fixtures.ContactExportSubjectID},
@@ -81,7 +82,7 @@ func TestMembersWithoutASegmentReadsEveryContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*segments.Module](env)
 
-	read := readMembers(t, m, env.DB.Scoped(fixtures.TyrellID), segments.MembersInput{PageSize: 3}, nil)
+	read := readMembers(t, m, scoped.New(env.DB, fixtures.TyrellID), segments.MembersInput{PageSize: 3}, nil)
 
 	assert.Subset(t, read, []int64{
 		fixtures.TyrellMatrixCleanID, fixtures.TyrellMatrixSuppressedID, fixtures.TyrellMatrixUnsubEverythingID,
@@ -97,7 +98,7 @@ func TestMembersOfAnUnknownSegmentIsNotFound(t *testing.T) {
 	m := testhelper.Module[*segments.Module](env)
 	missing := int64(999999)
 
-	_, err := m.Members(t.Context(), env.DB.Scoped(fixtures.AcmeID), segments.MembersInput{SegmentID: &missing, PageSize: 10})
+	_, err := m.Members(t.Context(), scoped.New(env.DB, fixtures.AcmeID), segments.MembersInput{SegmentID: &missing, PageSize: 10})
 
 	require.ErrorIs(t, err, segments.ErrNotFound)
 }
@@ -109,6 +110,6 @@ func TestCountMembersOfAVersionTheSegmentLacksIsNotFound(t *testing.T) {
 	m := testhelper.Module[*segments.Module](env)
 	segmentID, missing := int64(fixtures.SegmentProPlanID), int64(1<<40)
 
-	_, err := m.CountMembers(t.Context(), env.DB.Scoped(fixtures.AcmeID), segments.MembersInput{SegmentID: &segmentID, Version: &missing})
+	_, err := m.CountMembers(t.Context(), scoped.New(env.DB, fixtures.AcmeID), segments.MembersInput{SegmentID: &segmentID, Version: &missing})
 	require.ErrorIs(t, err, segments.ErrVersionNotFound)
 }

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -60,7 +61,7 @@ func TestAnArrivingDeliveryKeepsTheDigestsOfThePeopleItNames(t *testing.T) {
 	posted := env.Serve(req)
 
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
-	kept, err := env.DB.Scoped(fixtures.AcmeID).BusinessEventDelivery().Query().
+	kept, err := scoped.New(env.DB, fixtures.AcmeID).BusinessEventDelivery().Query().
 		Where(businesseventdelivery.ConnectionID(fixtures.ConnectionAcmeSubscribedShopifyID)).Only(t.Context())
 	require.NoError(t, err)
 	// The digests in Acme (Workspace 1) of buyer@example.com, as deliveryperson's tests pin it, buyer-7 and +14155550107.
@@ -111,7 +112,7 @@ func TestAFractionOfAUnitIsKeptAsTheLinesQuantity(t *testing.T) {
 	require.Equal(t, http.StatusOK, posted.Code, posted.Body.String())
 	env.PerformEnqueuedJobs(t, jobs.ProcessBusinessEventDeliveryArgs{}, jobs.OrderEventArgs{})
 
-	recorded, err := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderIDHasSuffix("fixture-order-half")).Only(t.Context())
+	recorded, err := scoped.New(env.DB, fixtures.AcmeID).Order().Query().Where(order.OrderIDHasSuffix("fixture-order-half")).Only(t.Context())
 	require.NoError(t, err)
 	quantities := lo.Map(recorded.Lines, func(line map[string]any, _ int) string { return fmt.Sprint(line["quantity"]) })
 	assert.Equal(t, []string{"0.5"}, quantities)

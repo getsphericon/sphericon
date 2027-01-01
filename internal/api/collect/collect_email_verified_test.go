@@ -14,6 +14,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -30,7 +31,7 @@ func saysVerified(said string) collectapi.OptNilJSONObject {
 
 func starkByEmail(t *testing.T, env *testhelper.TestEnv, address string) *ent.Contact {
 	t.Helper()
-	c, err := env.DB.Scoped(fixtures.StarkID).Contact().Query().Where(contact.Email(emailaddress.Address(address))).Only(t.Context())
+	c, err := scoped.New(env.DB, fixtures.StarkID).Contact().Query().Where(contact.Email(emailaddress.Address(address))).Only(t.Context())
 	require.NoError(t, err)
 	return c
 }

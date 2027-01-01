@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerfeatures"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -41,13 +42,13 @@ type NotOffered struct {
 
 // NotOffered lists, for the Workspace's kept Connections that are not paused, the streams they have
 // configured or run and the topics they want that their adapter no longer offers.
-func (m *Module) NotOffered(ctx context.Context, s *ent.Scoped) ([]NotOffered, error) {
+func (m *Module) NotOffered(ctx context.Context, s *scoped.Scoped) ([]NotOffered, error) {
 	return m.notOfferedAmong(ctx, s, connection.Paused(false),
 		connection.Or(connection.HasImportStreams(), connection.HasTopicSubscriptions()))
 }
 
 // notOfferedAmong is what NotOffered says of the kept Connections that match where.
-func (m *Module) notOfferedAmong(ctx context.Context, s *ent.Scoped, where ...predicate.Connection) ([]NotOffered, error) {
+func (m *Module) notOfferedAmong(ctx context.Context, s *scoped.Scoped, where ...predicate.Connection) ([]NotOffered, error) {
 	rows, err := s.Connection().Query().
 		Where(append(where, connection.DiscardedAtIsNil())...).
 		Order(ent.Asc(connection.FieldID)).
@@ -103,7 +104,7 @@ func streamUsed(row *ent.ConnectionImportStream) bool {
 // streamOffered is the judgment of one kept stream of row: false for one its adapter no longer
 // declares at all, or, with a sync mode, no longer offers in it. A stream nothing is kept of is not
 // judged.
-func (m *Module) streamOffered(ctx context.Context, s *ent.Scoped, row *ent.Connection, streamID string, withSyncMode bool) (bool, error) {
+func (m *Module) streamOffered(ctx context.Context, s *scoped.Scoped, row *ent.Connection, streamID string, withSyncMode bool) (bool, error) {
 	kept, err := streamRow(ctx, s, row.ID, streamID)
 	if err != nil || kept == nil {
 		return err == nil, err
@@ -121,7 +122,7 @@ func (m *Module) streamOffered(ctx context.Context, s *ent.Scoped, row *ent.Conn
 
 // requireDeclaredStream refuses a kept stream its adapter no longer declares. It reads only the
 // manifest, so that the refusal says why also where the account could not be opened for it.
-func (m *Module) requireDeclaredStream(ctx context.Context, s *ent.Scoped, id int64, streamID string) error {
+func (m *Module) requireDeclaredStream(ctx context.Context, s *scoped.Scoped, id int64, streamID string) error {
 	row, err := m.readImportConnection(ctx, s, id)
 	if err != nil {
 		return err

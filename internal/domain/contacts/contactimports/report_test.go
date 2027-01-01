@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -16,7 +17,7 @@ import (
 func TestAReportIsDeletedOnlyOnceItsDownloadIsDelivered(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	imports := testhelper.Module[*contactimports.Module](env)
 	reports := testhelper.Module[*contactimports.Reports](env)
 	link, err := reports.ReportLink(ctx, acme, fixtures.ContactImportAcmeDoneID, "a-session")

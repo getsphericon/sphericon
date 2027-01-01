@@ -3,7 +3,7 @@ package preferencerequests
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -19,7 +19,7 @@ type LinkInput struct {
 }
 
 // AskFromLink sends a new proof when the existing link has no fresh proof and its Destination is reachable.
-func (m *Module) AskFromLink(ctx context.Context, s *ent.Scoped, in LinkInput, proof destinationproof.Proof) error {
+func (m *Module) AskFromLink(ctx context.Context, s *scoped.Scoped, in LinkInput, proof destinationproof.Proof) error {
 	if proof.Matches(s.WorkspaceID(), in.Target.Channel, in.Target.Destination) {
 		return nil
 	}
@@ -37,7 +37,7 @@ func (m *Module) AskFromLink(ctx context.Context, s *ent.Scoped, in LinkInput, p
 
 // FreshLinkTarget is where a fresh link for the Destination of a Preference page link goes: on
 // Telegram, through the bot the page speaks for.
-func (m *Module) FreshLinkTarget(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (linktarget.Preference, error) {
+func (m *Module) FreshLinkTarget(ctx context.Context, s *scoped.Scoped, target linktarget.Unsubscribe, link messagetoken.UnsubLink) (linktarget.Preference, error) {
 	fresh := linktarget.Preference{WorkspaceID: s.WorkspaceID(), Channel: target.Channel, Destination: target.Destination}
 	switch target.Channel {
 	case channels.Telegram:

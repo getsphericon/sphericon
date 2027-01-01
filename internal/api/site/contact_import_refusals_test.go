@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
@@ -102,7 +103,7 @@ func emailStates(t *testing.T, env *testhelper.TestEnv, addresses ...string) map
 		require.NotNil(t, c, a)
 		return c
 	})
-	states, err := eligibility.New().ChannelStates(t.Context(), env.DB.Scoped(fixtures.AcmeID), contacts)
+	states, err := eligibility.New().ChannelStates(t.Context(), scoped.New(env.DB, fixtures.AcmeID), contacts)
 	require.NoError(t, err)
 	return lo.SliceToMap(contacts, func(c *ent.Contact) (string, eligibility.ChannelState) {
 		return lo.FromPtr(c.Email).String(), states[c.ID][channels.Email]
@@ -216,7 +217,7 @@ func TestSiteContactImportsRunDoesNotCountAnSMSStopOlderThanTheNumbersReturn(t *
 	done := endedImport(t, env, imp)
 	assert.Equal(t, 0, done.Import.OptedOut, "the return came after")
 	imported := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.AcmeID), contact.Phone(returned)).OnlyX(t.Context())
-	consent, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), env.DB.Scoped(fixtures.AcmeID), imported.ID)
+	consent, err := testhelper.Module[*confirmations.Module](env).ReadContactSMS(t.Context(), scoped.New(env.DB, fixtures.AcmeID), imported.ID)
 	require.NoError(t, err)
 	assert.Nil(t, consent.OptOut)
 }
@@ -239,7 +240,7 @@ func TestSiteContactImportsRunSuppressesABouncedAddress(t *testing.T) {
 	states := emailStates(t, env, "ann.moved@example.com", "bob.moved@example.com")
 	assert.Equal(t, eligibility.StateSuppressed, states["ann.moved@example.com"].State)
 	assert.Equal(t, []sendingsource.Source{sendingsource.Broadcasts()}, scopes(states["bob.moved@example.com"]))
-	row := env.DB.Scoped(fixtures.AcmeID).Suppression().Query().Where(entsuppression.DestinationEQ("ann.moved@example.com")).OnlyX(t.Context())
+	row := scoped.New(env.DB, fixtures.AcmeID).Suppression().Query().Where(entsuppression.DestinationEQ("ann.moved@example.com")).OnlyX(t.Context())
 	assert.Equal(t, suppressionfact.Manual, row.Reason)
 	assert.Equal(t, suppressionfact.OriginImported, row.Origin)
 	told := lo.Map(env.EventJobs(t, jobs.WebhookEventArgs{}.Kind()), func(e events.Envelope, _ int) string { return e.Name })
@@ -271,7 +272,7 @@ func TestSiteContactImportsRunRecordsATelegramRefusalAtTheContactsBindings(t *te
 	assert.Equal(t, 1, done.Import.Suppressed)
 	assert.Equal(t, 1, done.ReportRows, "the row whose Contact has no Binding")
 	liam := contactByEmail(t, env, fixtures.ContactLiamEmail)
-	states, err := eligibility.New().ChannelStates(t.Context(), env.DB.Scoped(fixtures.AcmeID), []*ent.Contact{liam})
+	states, err := eligibility.New().ChannelStates(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []*ent.Contact{liam})
 	require.NoError(t, err)
 	assert.Equal(t, []sendingsource.Source{sendingsource.Broadcasts()}, scopes(states[liam.ID][channels.Telegram]))
 	assert.NotNil(t, states[liam.ID][channels.Telegram].Suppression, "the Suppression is of the Telegram user")
@@ -296,7 +297,7 @@ func TestARefusalColumnRecordingASuppressionNeedsSuppressionsManage(t *testing.T
 		in.Mapping.Columns = []csvimport.Column{savedEmail, savedRefusal(channels.Email, csvimport.RefusalSuppression, "bounced")}
 
 		// test writes: the saved mapping is the operation under test: it is refused by the role's permissions
-		_, err := testhelper.Module[*contactimports.Module](env).SaveMapping(t.Context(), env.DB.Scoped(fixtures.AcmeID), imp.Import.ID, in)
+		_, err := testhelper.Module[*contactimports.Module](env).SaveMapping(t.Context(), scoped.New(env.DB, fixtures.AcmeID), imp.Import.ID, in)
 
 		require.ErrorIs(t, err, lacking)
 	})
@@ -309,7 +310,7 @@ func TestARefusalColumnRecordingASuppressionNeedsSuppressionsManage(t *testing.T
 		in.Mapping.Columns = []csvimport.Column{savedEmail, savedRefusal(channels.Email, csvimport.RefusalEverything, "bounced")}
 
 		// test writes: the saved mapping is the operation under test: it is accepted by the role's permissions
-		_, err := testhelper.Module[*contactimports.Module](env).SaveMapping(t.Context(), env.DB.Scoped(fixtures.AcmeID), imp.Import.ID, in)
+		_, err := testhelper.Module[*contactimports.Module](env).SaveMapping(t.Context(), scoped.New(env.DB, fixtures.AcmeID), imp.Import.ID, in)
 
 		require.NoError(t, err)
 	})
@@ -321,7 +322,7 @@ func TestARefusalColumnRecordingASuppressionNeedsSuppressionsManage(t *testing.T
 		mary := importMember(t, env, fixtures.AcmeMemberMembershipID)
 
 		// test writes: the run is the operation under test: a Member's run of a mapping that records suppressions is refused
-		_, err := testhelper.Module[*contactimports.Module](env).Run(t.Context(), env.DB.Scoped(fixtures.AcmeID), imp.Import.ID, mary)
+		_, err := testhelper.Module[*contactimports.Module](env).Run(t.Context(), scoped.New(env.DB, fixtures.AcmeID), imp.Import.ID, mary)
 
 		require.ErrorIs(t, err, lacking)
 	})
@@ -432,7 +433,7 @@ func TestSiteContactImportsRunRecordsTrackingGrantsAndRefusals(t *testing.T) {
 // trackingOf is what the address of Acme said of Engagement tracking.
 func trackingOf(t *testing.T, env *testhelper.TestEnv, address string) engagementtracking.Reading {
 	t.Helper()
-	consent, err := testhelper.Module[*engagementtracking.Module](env).Of(t.Context(), env.DB.Scoped(fixtures.AcmeID), channels.Email, address)
+	consent, err := testhelper.Module[*engagementtracking.Module](env).Of(t.Context(), scoped.New(env.DB, fixtures.AcmeID), channels.Email, address)
 	require.NoError(t, err)
 	return consent.State
 }
@@ -491,7 +492,7 @@ func TestSiteContactImportsRunStopsTheNumberOfAnSMSRefusal(t *testing.T) {
 	done := endedImport(t, env, imp)
 	assert.Equal(t, 1, done.Import.OptedOut)
 	texter := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactTexterID)
-	states, err := eligibility.New().ChannelStates(t.Context(), env.DB.Scoped(fixtures.AcmeID), []*ent.Contact{texter})
+	states, err := eligibility.New().ChannelStates(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []*ent.Contact{texter})
 	require.NoError(t, err)
 	assert.Equal(t, eligibility.StateOptedOut, states[fixtures.ContactTexterID][channels.SMS].State)
 }

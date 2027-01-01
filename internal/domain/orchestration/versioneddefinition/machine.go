@@ -6,6 +6,7 @@ import (
 	"github.com/qmuntal/stateless"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
 
@@ -149,7 +150,7 @@ func (l *Lifecycle[O, V, E, B]) decide(ctx context.Context, before ent.VersionPo
 // move updates the owner before a body edit: the transaction holds its update lock until the
 // draft's write or removal commits. The generated writer also compares the loaded revision, and
 // writes rename (empty keeps the name) with the position.
-func (l *Lifecycle[O, V, E, B]) move(ctx context.Context, store ent.VersionedStore[O, V], before ent.VersionState[O, V], change Change, rename string, owner *O) error {
+func (l *Lifecycle[O, V, E, B]) move(ctx context.Context, store scoped.VersionedStore[O, V], before ent.VersionState[O, V], change Change, rename string, owner *O) error {
 	m := Machine(before.VersionPosition, change, l.errs,
 		func(ctx context.Context, after ent.VersionPosition) (bool, error) {
 			after.Rename = rename

@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -19,7 +19,7 @@ type DestinationReads struct{}
 func NewDestinationReads() *DestinationReads { return &DestinationReads{} }
 
 // holdsEmail reports whether a Contact in the Workspace currently holds the address.
-func (m *DestinationReads) holdsEmail(ctx context.Context, s *ent.Scoped, address emailaddress.Address) (bool, error) {
+func (m *DestinationReads) holdsEmail(ctx context.Context, s *scoped.Scoped, address emailaddress.Address) (bool, error) {
 	found, err := s.Contact().Query().Where(contact.EmailEQ(address)).Exist(ctx)
 	if err != nil {
 		return false, fmt.Errorf("look up the contact's email: %w", err)
@@ -28,7 +28,7 @@ func (m *DestinationReads) holdsEmail(ctx context.Context, s *ent.Scoped, addres
 }
 
 // holdsPhone reports whether a Contact in the Workspace currently holds the number.
-func (m *DestinationReads) holdsPhone(ctx context.Context, s *ent.Scoped, number string) (bool, error) {
+func (m *DestinationReads) holdsPhone(ctx context.Context, s *scoped.Scoped, number string) (bool, error) {
 	found, err := s.Contact().Query().Where(contact.PhoneEQ(number)).Exist(ctx)
 	if err != nil {
 		return false, fmt.Errorf("look up the contact's phone: %w", err)
@@ -37,7 +37,7 @@ func (m *DestinationReads) holdsPhone(ctx context.Context, s *ent.Scoped, number
 }
 
 // Holds reports whether any Contact in the Workspace holds the named Destination.
-func (m *DestinationReads) Holds(ctx context.Context, s *ent.Scoped, target linktarget.Unsubscribe) (bool, error) {
+func (m *DestinationReads) Holds(ctx context.Context, s *scoped.Scoped, target linktarget.Unsubscribe) (bool, error) {
 	switch target.Channel {
 	case channels.Email:
 		return m.holdsEmail(ctx, s, emailaddress.Address(target.Destination))

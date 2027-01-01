@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -13,7 +14,7 @@ import (
 
 // Bot is the bot the Ingest hook answers a button press through. A press is answered on a paused
 // account too, which a send does not go through (messaging.Resolver.TelegramBot).
-func (m *Ingest) Bot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (messaging.TelegramBot, error) {
+func (m *Ingest) Bot(ctx context.Context, s *scoped.Scoped, row *ent.Integration) (messaging.TelegramBot, error) {
 	if row.ConnectionID == nil {
 		return nil, fmt.Errorf("%w: integration %d has no account", messaging.ErrUnusableConfig, row.ID)
 	}
@@ -27,9 +28,9 @@ func (m *Ingest) Bot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (
 // SendAuthorization is how the sender resolver authorizes an account: authorize, which is
 // connections.Module.AuthorizeToSend, with why an account cannot send in messaging's words.
 func SendAuthorization(
-	authorize func(context.Context, *ent.Scoped, int64) (connections.OpenedAccount, error),
-) func(context.Context, *ent.Scoped, int64) (messaging.AccountAuthorization, error) {
-	return func(ctx context.Context, s *ent.Scoped, id int64) (messaging.AccountAuthorization, error) {
+	authorize func(context.Context, *scoped.Scoped, int64) (connections.OpenedAccount, error),
+) func(context.Context, *scoped.Scoped, int64) (messaging.AccountAuthorization, error) {
+	return func(ctx context.Context, s *scoped.Scoped, id int64) (messaging.AccountAuthorization, error) {
 		account, err := authorize(ctx, s, id)
 		// Before ErrNotFound: settings of a version that is not read are both.
 		if errors.Is(err, connections.ErrSettingsUnopened) {

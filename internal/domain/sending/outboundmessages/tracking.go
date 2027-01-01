@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 )
@@ -19,7 +20,7 @@ import (
 // once: a retry reads it and records nothing, and one that renders untracked over a tracked
 // decision does so because a refusal or the default withdrew the Destination's consent, whose
 // withdrawal reaches this message too. A claim taken over meanwhile is ErrInProgress.
-func (call *send) decideTracking(ctx context.Context, s *ent.Scoped, c claimed) (bool, error) {
+func (call *send) decideTracking(ctx context.Context, s *scoped.Scoped, c claimed) (bool, error) {
 	msg, targets := c.msg, c.targets
 	tracked := call.ch.tracks(call.req) && msg.TrackingWithdrawnAt == nil && (msg.TrackingDecidedAt == nil || msg.Tracked)
 	if tracked && msg.Destination == "" && len(targets) > 0 {
@@ -52,7 +53,7 @@ type trackingCheck struct {
 }
 
 // trackingAllowed reads the effective consent of each Destination without changing any rows.
-func (m *Recipients) trackingAllowed(ctx context.Context, s *ent.Scoped, in trackingCheck, targets []target) (bool, error) {
+func (m *Recipients) trackingAllowed(ctx context.Context, s *scoped.Scoped, in trackingCheck, targets []target) (bool, error) {
 	if !in.tracked {
 		return false, nil
 	}
@@ -71,7 +72,7 @@ func (m *Recipients) trackingAllowed(ctx context.Context, s *ent.Scoped, in trac
 // recordTracking records on the claimed message msg what its first render decided, with the moment
 // it decided, before the provider is called: once, so a retry, which reads the decision, records
 // nothing. A claim taken over meanwhile is ErrInProgress.
-func (m *Module) recordTracking(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, tracked bool) error {
+func (m *Module) recordTracking(ctx context.Context, s *scoped.Scoped, msg *ent.OutboundMessage, tracked bool) error {
 	if msg.TrackingDecidedAt != nil {
 		return nil
 	}
@@ -93,13 +94,13 @@ func (m *Module) recordTracking(ctx context.Context, s *ent.Scoped, msg *ent.Out
 }
 
 // render renders the claimed message msg for the Destination dest.
-func (call *send) render(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, dest string, tracked bool) (any, error) {
+func (call *send) render(ctx context.Context, s *scoped.Scoped, msg *ent.OutboundMessage, dest string, tracked bool) (any, error) {
 	return call.ch.render(ctx, s, rendering{req: call.req, messageID: msg.ID, dest: dest, ws: call.ws, delivers: !call.g.route.Captures()}, tracked)
 }
 
 // renderDecided renders msg for dest as decided (tracked) and records the decision once the render
 // succeeds: a message whose render failed decides nothing. A content error is the content's own.
-func (call *send) renderDecided(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, dest string, tracked bool) (any, error) {
+func (call *send) renderDecided(ctx context.Context, s *scoped.Scoped, msg *ent.OutboundMessage, dest string, tracked bool) (any, error) {
 	rendered, err := call.render(ctx, s, msg, dest, tracked)
 	if err != nil {
 		return nil, err

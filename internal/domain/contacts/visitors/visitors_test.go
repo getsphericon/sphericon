@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -34,7 +35,7 @@ func collect(t *testing.T, env *testhelper.TestEnv, workspaceID int64, evts ...v
 		evts[i].ClientEventID = lo.CoalesceOrEmpty(evts[i].ClientEventID, "evt-"+strconv.Itoa(i))
 	}
 	// test writes: the batch is the operation under test: each caller asserts what it recorded or refused
-	result, err := testhelper.Module[*visitors.Module](env).Collect(t.Context(), env.DB.Scoped(workspaceID), visitors.CollectInput{
+	result, err := testhelper.Module[*visitors.Module](env).Collect(t.Context(), scoped.New(env.DB, workspaceID), visitors.CollectInput{
 		Events: evts, SentAt: batchTime, MaxEventBytes: 1000,
 	})
 	require.NoError(t, err)

@@ -28,6 +28,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contactsource"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -115,11 +116,11 @@ func FromEvents(ps []events.Published) (river.JobArgs, error) {
 
 // LaterIn queues, in the transaction ts is bound to, the job that finds the Sources of the Contacts
 // again. An id of 0 is no Contact.
-func (m *Module) LaterIn(ctx context.Context, ts *ent.Scoped, contactIDs ...int64) error {
+func (m *Module) LaterIn(ctx context.Context, ts *scoped.Scoped, contactIDs ...int64) error {
 	return m.laterIn(ctx, ts, FindArgs{WorkspaceID: ts.WorkspaceID(), ContactIDs: contactIDs})
 }
 
-func (m *Module) laterIn(ctx context.Context, ts *ent.Scoped, args FindArgs) error {
+func (m *Module) laterIn(ctx context.Context, ts *scoped.Scoped, args FindArgs) error {
 	args.ContactIDs = lo.Uniq(lo.Compact(args.ContactIDs))
 	if len(args.ContactIDs) == 0 {
 		return nil
@@ -134,7 +135,7 @@ func (m *Module) laterIn(ctx context.Context, ts *ent.Scoped, args FindArgs) err
 // was found of them may repeat the value, so it goes at once. A Find of one of them ends before, or waits
 // for the transaction and reads the Events it leaves. The job stamps the Contacts and not this transaction, which
 // may hold other rows about them, and a Contact is locked before those (contactlock).
-func (m *Module) AnewIn(ctx context.Context, ts *ent.Scoped, contactIDs ...int64) error {
+func (m *Module) AnewIn(ctx context.Context, ts *scoped.Scoped, contactIDs ...int64) error {
 	ids := slices.Sorted(slices.Values(contactIDs))
 	for _, id := range ids {
 		if err := m.lock(ctx, ts, id); err != nil {
@@ -149,12 +150,12 @@ func (m *Module) AnewIn(ctx context.Context, ts *ent.Scoped, contactIDs ...int64
 
 // MergeIn is LaterIn for the Contact to, which a Merge has given the Events of from (ADR 0128). The rows of
 // from go with it. It takes no lock of the Sources: the Merge holds both Contacts, which a Find locks first.
-func (m *Module) MergeIn(ctx context.Context, ts *ent.Scoped, _, to int64) error {
+func (m *Module) MergeIn(ctx context.Context, ts *scoped.Scoped, _, to int64) error {
 	return m.LaterIn(ctx, ts, to)
 }
 
 // lock makes the writers of the Contact's Sources take turns until the transaction ts is bound to ends.
-func (m *Module) lock(ctx context.Context, ts *ent.Scoped, contactID int64) error {
+func (m *Module) lock(ctx context.Context, ts *scoped.Scoped, contactID int64) error {
 	return m.bus.LockIn(ctx, ts, postgres.WorkspaceKey("contact-sources", contactID))
 }
 
@@ -166,11 +167,11 @@ func LeftOut(ws *ent.Workspace) []string {
 }
 
 // LaterForAllIn is LaterIn for every Contact of the Workspace, after the change that made ws.
-func (m *Module) LaterForAllIn(ctx context.Context, ts *ent.Scoped, ws *ent.Workspace) error {
+func (m *Module) LaterForAllIn(ctx context.Context, ts *scoped.Scoped, ws *ent.Workspace) error {
 	return m.goOnIn(ctx, ts, FindAllArgs{WorkspaceID: ts.WorkspaceID(), LeftOut: LeftOut(ws)})
 }
 
-func (m *Module) goOnIn(ctx context.Context, ts *ent.Scoped, args FindAllArgs) error {
+func (m *Module) goOnIn(ctx context.Context, ts *scoped.Scoped, args FindAllArgs) error {
 	if err := m.bus.EnqueueIn(ctx, ts, args, nil); err != nil {
 		return fmt.Errorf("queue the job of all the Contacts' Sources: %w", err)
 	}
@@ -187,7 +188,7 @@ const (
 // FindAll finds the Sources of the Contacts after args.After, one after the other, until none is left or
 // the time until is past, when it queues the job that goes on after the last one it did. So every try
 // that ends moves on by a Contact at least.
-func (m *Module) FindAll(ctx context.Context, s *ent.Scoped, args FindAllArgs, until time.Time) error {
+func (m *Module) FindAll(ctx context.Context, s *scoped.Scoped, args FindAllArgs, until time.Time) error {
 	for {
 		ws, err := s.Workspace(ctx)
 		if err != nil {
@@ -227,13 +228,13 @@ func (m *Module) FindAll(ctx context.Context, s *ent.Scoped, args FindAllArgs, u
 	}
 }
 
-func (m *Module) goOn(ctx context.Context, s *ent.Scoped, args FindAllArgs) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error { return m.goOnIn(ctx, ts, args) })
+func (m *Module) goOn(ctx context.Context, s *scoped.Scoped, args FindAllArgs) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error { return m.goOnIn(ctx, ts, args) })
 }
 
 // findOrLeave is Find for one of many Contacts: a failure is logged and leaves the Contact to a job of its
 // own, which river tries again, so that it stops none of the others.
-func (m *Module) findOrLeave(ctx context.Context, s *ent.Scoped, contactID int64) error {
+func (m *Module) findOrLeave(ctx context.Context, s *scoped.Scoped, contactID int64) error {
 	bounded, cancel := context.WithTimeout(ctx, contactTimeout)
 	defer cancel()
 	err := m.Find(bounded, s, contactID)
@@ -245,12 +246,12 @@ func (m *Module) findOrLeave(ctx context.Context, s *ent.Scoped, contactID int64
 		return err
 	}
 	slog.WarnContext(ctx, "contact sources: a contact is left to a job of its own", "workspace_id", s.WorkspaceID(), "contact_id", contactID, "error", err)
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error { return m.LaterIn(ctx, ts, contactID) })
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error { return m.LaterIn(ctx, ts, contactID) })
 }
 
 // FindEach finds the Sources of each of the Contacts of args again, one transaction for each. One that fails
 // stops none of the others, and the failures are returned together.
-func (m *Module) FindEach(ctx context.Context, s *ent.Scoped, args FindArgs) error {
+func (m *Module) FindEach(ctx context.Context, s *scoped.Scoped, args FindArgs) error {
 	return errors.Join(lo.Map(args.ContactIDs, func(id int64, _ int) error { return m.find(ctx, s, id, args.Dropped) })...)
 }
 
@@ -260,13 +261,13 @@ func (m *Module) FindEach(ctx context.Context, s *ent.Scoped, args FindArgs) err
 // another person holds rows about this one when it asks for the Sources (AnewIn), so a Find that held them
 // while it waited for the Contact would close a circle with whoever has the Contact and waits for such a
 // row. A Contact that is gone is nothing to write.
-func (m *Module) Find(ctx context.Context, s *ent.Scoped, contactID int64) error {
+func (m *Module) Find(ctx context.Context, s *scoped.Scoped, contactID int64) error {
 	return m.find(ctx, s, contactID, false)
 }
 
 // find is Find, of Sources that were dropped or not (FindArgs.Dropped).
-func (m *Module) find(ctx context.Context, s *ent.Scoped, contactID int64, dropped bool) error {
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) find(ctx context.Context, s *scoped.Scoped, contactID int64, dropped bool) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		if _, err := m.locks.Lock(ctx, ts, contactID); err != nil {
 			return ent.MaskNotFound(err)
 		}
@@ -298,7 +299,7 @@ func (m *Module) find(ctx context.Context, s *ent.Scoped, contactID int64, dropp
 // step's of an Automation are: the job of the Event that asks for the evaluation and the job that finds
 // the Sources run in no order, so the Sources may still be those from before the Event (ADR 0425). A
 // Condition that reads none costs nothing. It runs outside a transaction of the caller's, as Find locks.
-func (m *Module) FindBeforeReading(ctx context.Context, s *ent.Scoped, contactID int64, conditions ...conditiontree.Group) error {
+func (m *Module) FindBeforeReading(ctx context.Context, s *scoped.Scoped, contactID int64, conditions ...conditiontree.Group) error {
 	if !slices.ContainsFunc(conditions, condition.ReadsSources) {
 		return nil
 	}
@@ -307,7 +308,7 @@ func (m *Module) FindBeforeReading(ctx context.Context, s *ent.Scoped, contactID
 
 // keep makes found the Contact's Sources, and says whether they were others. It writes nothing when they are
 // already.
-func (m *Module) keep(ctx context.Context, ts *ent.Scoped, contactID int64, found map[sourceposition.Position]moment) (changed bool, err error) {
+func (m *Module) keep(ctx context.Context, ts *scoped.Scoped, contactID int64, found map[sourceposition.Position]moment) (changed bool, err error) {
 	rows, err := ts.ContactSource().Query().Where(contactsource.ContactID(contactID)).All(ctx)
 	if err != nil {
 		return false, err
@@ -319,7 +320,7 @@ func (m *Module) keep(ctx context.Context, ts *ent.Scoped, contactID int64, foun
 	if _, err := ts.ContactSource().Delete().Where(contactsource.ContactID(contactID)).Exec(ctx); err != nil {
 		return false, err
 	}
-	return true, ts.ContactSource().CreateBulk(lo.MapToSlice(found, func(p sourceposition.Position, at moment) *ent.ContactSourceScopedCreate {
+	return true, ts.ContactSource().CreateBulk(lo.MapToSlice(found, func(p sourceposition.Position, at moment) *scoped.ContactSourceScopedCreate {
 		return ts.ContactSource().Create().
 			SetContactID(contactID).
 			SetPosition(p).
@@ -373,7 +374,7 @@ func at(c *ent.Contact, p sourceposition.Position) *ent.ContactSource {
 
 // history is the visits and the leads of one Contact.
 type history struct {
-	scope     *ent.Scoped
+	scope     *scoped.Scoped
 	contactID int64
 	excluded  []string
 }

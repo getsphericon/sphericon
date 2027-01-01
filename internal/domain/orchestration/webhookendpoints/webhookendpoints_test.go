@@ -25,6 +25,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -80,7 +81,7 @@ func moduleAllowing(t *testing.T, env *testhelper.TestEnv, rcv *receiver) *webho
 // and 101 (disabled). Workspace 2 owns endpoint 900.
 func TestCreateReturnsTheEndpointWithItsDecryptedStandardWebhooksSecret(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 
 	// test writes: the Create under test: it returns the endpoint with its decrypted Standard Webhooks secret
@@ -106,7 +107,7 @@ func TestCreateHonoursEnabledFalse(t *testing.T) {
 	env := testhelper.Setup(t)
 	off := false
 	// test writes: the Create under test: it honours enabled false
-	got, err := module(env, nil).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	got, err := module(env, nil).Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID),
 		webhookendpoints.CreateInput{URL: "https://example.com/off", Enabled: &off, Guard: noGuard})
 	require.NoError(t, err)
 	assert.NotNil(t, got.WebhookEndpoint.DisabledAt)
@@ -116,7 +117,7 @@ func TestCreateHonoursEnabledFalse(t *testing.T) {
 
 func TestDisablingAnEndpointThatIsOffKeepsItsMomentAndReason(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m := module(env, nil)
 	before, err := m.Get(t.Context(), acme, fixtures.WebhookCodebasicsGoneID)
 	require.NoError(t, err)
@@ -131,7 +132,7 @@ func TestDisablingAnEndpointThatIsOffKeepsItsMomentAndReason(t *testing.T) {
 
 func TestInvalidURLIsRefusedOnCreateAndUpdate(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m := module(env, nil)
 	ctx := t.Context()
 
@@ -152,7 +153,7 @@ func TestInvalidURLIsRefusedOnCreateAndUpdate(t *testing.T) {
 
 func TestUpdateChangesOnlyTheGivenFieldsAndKeepsTheSecret(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m := module(env, nil)
 	ctx := t.Context()
 
@@ -175,7 +176,7 @@ func TestUpdateChangesOnlyTheGivenFieldsAndKeepsTheSecret(t *testing.T) {
 
 func TestAuditEntryNeedsALicenseOnCreateAndUpdate(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 	audit := []string{events.NameAuditEntry}
 	auditReader := webhookendpoints.Authority{Audit: func() error { return nil }}
@@ -202,7 +203,7 @@ func TestAuditEntryNeedsALicenseOnCreateAndUpdate(t *testing.T) {
 func TestAKeptAuditEntryIsNotRedeliveredOnceTheFilterDropsIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	initech := env.DB.Scoped(fixtures.InitechID)
+	initech := scoped.New(env.DB, fixtures.InitechID)
 	rcv := newReceiver(t, "whsec_aW5pdGVjaC1hdWRpdC10ZXN0LXNpZ25pbmcta2V5", http.StatusOK)
 	m := moduleAllowing(t, env, rcv)
 	redeliver := func() error {
@@ -227,7 +228,7 @@ func TestListPagesTheWorkspaceAscendingByID(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := module(env, nil)
 	ctx := t.Context()
-	listed := env.DB.Scoped(fixtures.OrWebhookListID)
+	listed := scoped.New(env.DB, fixtures.OrWebhookListID)
 
 	page, err := m.List(ctx, listed, pagination.Params{Page: 1, PageSize: 1}, "")
 	require.NoError(t, err)
@@ -246,7 +247,7 @@ func TestListPagesTheWorkspaceAscendingByID(t *testing.T) {
 
 func TestDeleteAndWorkspaceIsolation(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m := module(env, nil)
 	ctx := t.Context()
 
@@ -333,7 +334,7 @@ const codebasicsSecret = "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw"
 // a receiver that holds either of them verifies it (ADR 0345).
 func TestRotateSecretSignsWithBothSecretsDuringTheOverlap(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 
 	rotation, err := module(env, nil).RotateSecret(ctx, acme, fixtures.WebhookCodebasicsID)
@@ -364,7 +365,7 @@ func TestRotateSecretSignsWithBothSecretsDuringTheOverlap(t *testing.T) {
 // After the overlap the previous secret signs no more.
 func TestRotateSecretSignsWithTheNewSecretOnlyAfterTheOverlap(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 	clock := testhelper.NewClock(time.Now().Add(-25 * time.Hour))
 	mod := moduleAt(env, clock.Now)
@@ -392,7 +393,7 @@ func TestRotateSecretSignsWithTheNewSecretOnlyAfterTheOverlap(t *testing.T) {
 // overlap has ended a rotation is allowed again.
 func TestRotateSecretIsRefusedDuringAnOverlap(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 	clock := testhelper.NewClock(time.Now())
 	mod := moduleAt(env, clock.Now)
@@ -416,7 +417,7 @@ func moduleAt(env *testhelper.TestEnv, now func() time.Time) *webhookendpoints.M
 func TestTestSendNamesTheVersionTheEndpointPins(t *testing.T) {
 	env := testhelper.Setup(t)
 	rcv := newReceiver(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", http.StatusOK)
-	hooked := env.DB.Scoped(fixtures.HookedID)
+	hooked := scoped.New(env.DB, fixtures.HookedID)
 	pinned, err := hooked.WebhookEndpoint().Get(t.Context(), fixtures.WebhookHookedPinnedID)
 	require.NoError(t, err)
 	const older apiversion.Version = "2026-01-01"
@@ -433,13 +434,13 @@ func TestTestSendNamesTheVersionTheEndpointPins(t *testing.T) {
 
 func TestRotateSecretOfAnotherWorkspaceIsNotFound(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, err := module(env, nil).RotateSecret(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.WebhookGlobexID)
+	_, err := module(env, nil).RotateSecret(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.WebhookGlobexID)
 	require.ErrorIs(t, err, webhookendpoints.ErrNotFound)
 }
 
 func TestTestSendDeliversASignedSampleOfTheChosenTypeAndReportsTheStatus(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	rcv := newReceiver(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", http.StatusAccepted)
 
 	res, err := moduleAllowing(t, env, rcv).TestSend(t.Context(), acme, fixtures.WebhookCodebasicsID, webhookendpoints.TestSendInput{EventType: "email.confirmed"})
@@ -468,13 +469,13 @@ func TestTestSendDeliversASignedSampleOfTheChosenTypeAndReportsTheStatus(t *test
 
 func TestTestSendReportsTheErrorKindAndLeavesTheFailureStateAlone(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 	rcv := newReceiver(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", http.StatusGone)
 	before, err := acme.WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsFailingID)).WithHealth().Only(ctx)
 	require.NoError(t, err)
 	require.NotNil(t, before.Edges.Health.ConsecutiveFailures)
-	hooked := env.DB.Scoped(fixtures.HookedID)
+	hooked := scoped.New(env.DB, fixtures.HookedID)
 	blockedBefore, err := hooked.WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookHookedLoopbackID)).WithHealth().Only(ctx)
 	require.NoError(t, err)
 	require.Nil(t, blockedBefore.Edges.Health.ConsecutiveFailures, "the loopback endpoint starts with no failure run")
@@ -509,7 +510,7 @@ func TestTestSendReportsTheErrorKindAndLeavesTheFailureStateAlone(t *testing.T) 
 
 func TestTestSendWorksOnADisabledEndpointAndRefusesABlankType(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 	rcv := newReceiver(t, "whsec_Y29kZWJhc2ljc19kaXNhYmxlZF9zZWNyZXQ=", http.StatusOK)
 	m := moduleAllowing(t, env, rcv)
@@ -529,7 +530,7 @@ func auditTarget(a *events.AuditEntry, _ int) string { return a.TargetID }
 
 func TestTestSendIsAuditedAsAWebhookEndpointTest(t *testing.T) {
 	env := testhelper.Setup(t)
-	acting := env.Bus.Act(env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: "7", Name: "John"})
+	acting := env.Bus.Act(scoped.New(env.DB, fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: "7", Name: "John"})
 	rcv := newReceiver(t, "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw", http.StatusOK)
 
 	_, err := moduleAllowing(t, env, rcv).TestSend(t.Context(), acting, fixtures.WebhookCodebasicsID, webhookendpoints.TestSendInput{EventType: systemevent.EmailOpened})
@@ -553,7 +554,7 @@ func TestTestSendIsAuditedAsAWebhookEndpointTest(t *testing.T) {
 // state are gone. Disabling it by hand drops the reason too, since the owner decided now.
 func TestEnablingClearsTheFailureStateAndTheDisabledReason(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m := module(env, nil)
 	ctx := t.Context()
 	on := true
@@ -608,7 +609,7 @@ func (r *recording) disabled() []*orchestrationevents.WebhookEndpointDisabled {
 	return testhelper.Queued[*orchestrationevents.WebhookEndpointDisabled](r.t, r.env, orchestrationevents.NameWebhookEndpointDisabled)
 }
 
-func (r *recording) scope() *ent.Scoped { return r.env.DB.Scoped(r.workspace) }
+func (r *recording) scope() *scoped.Scoped { return scoped.New(r.env.DB, r.workspace) }
 
 func (r *recording) endpoint() *ent.WebhookEndpoint {
 	r.t.Helper()
@@ -719,7 +720,7 @@ func TestRecordDeliveryDisablesOnA503WithRetryAfterAsOnAnyFailure(t *testing.T) 
 func TestRecordDeliveryDisablesWithoutASystemSender(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutSystemSender())
 	mod := webhookendpoints.New(env.Bus, env.Cipher, nil, webhook.NewClient(2*time.Second), httpcall.NewReceivers(time.Now), time.Now)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	e, err := acme.WebhookEndpoint().Query().Where(webhookendpoint.ID(fixtures.WebhookCodebasicsID)).WithHealth().Only(t.Context())
 	require.NoError(t, err)
 

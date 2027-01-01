@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -19,7 +20,7 @@ import (
 // Consent statement: Unstated, or UnstatedConfirming with the verified address rule on.
 func publishWinBack(t *testing.T, env *testhelper.TestEnv, workspaceID, automationID int64) error {
 	t.Helper()
-	s := env.DB.Scoped(workspaceID)
+	s := scoped.New(env.DB, workspaceID)
 	m := testhelper.Module[*automations.Module](env)
 	// test writes: arming marketing email is the operation under test: each caller asserts whether the Consent statement refuses it
 	_, err := m.Publish(t.Context(), s, automationID, testhelper.AutomationRevisionIn(t.Context(), t, s, automationID))
@@ -34,7 +35,7 @@ func TestPublishOfAnEmailStepIsRefusedWithoutAConsentStatement(t *testing.T) {
 	err := publishWinBack(t, env, fixtures.UnstatedID, fixtures.AutomationUnstatedWinBackID)
 	require.ErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
 
-	s := env.DB.Scoped(fixtures.UnstatedID)
+	s := scoped.New(env.DB, fixtures.UnstatedID)
 	m := testhelper.Module[*automations.Module](env)
 	// test writes: arming marketing email is the operation under test: each caller asserts whether the Consent statement refuses it
 	_, err = m.Publish(t.Context(), s, fixtures.AutomationUnstatedInactiveID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationUnstatedInactiveID))
@@ -46,7 +47,7 @@ func TestPublishOfAnEmailStepIsRefusedWithoutAConsentStatement(t *testing.T) {
 // the Workspace as it was before it stated its consent.
 func TestPublishAndResumeOfAnEmailAutomationGoThroughAfterTheConsentStatement(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.UnstatedID)
+	s := scoped.New(env.DB, fixtures.UnstatedID)
 	m := testhelper.Module[*automations.Module](env)
 	// test writes: arming is the operation under test: each Publish is asserted before and after the statement
 	_, refused := m.Publish(t.Context(), s, fixtures.AutomationUnstatedInactiveID, testhelper.AutomationRevisionIn(t.Context(), t, s, fixtures.AutomationUnstatedInactiveID))
@@ -96,7 +97,7 @@ func TestPublishingOrActivatingEmailLocksTheTwoFactorRequirement(t *testing.T) {
 			err := publishWinBack(t, env, fixtures.StatedConfirmingID, id)
 			require.NoError(t, err)
 
-			ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.StatedConfirmingID))
+			ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), scoped.New(env.DB, fixtures.StatedConfirmingID))
 			require.NoError(t, err)
 			require.NotNil(t, ws.MarketingEmailArmedAt)
 			assert.Equal(t, ws.MarketingEmailArmedAt, ws.SecondFactorRequiredAt)

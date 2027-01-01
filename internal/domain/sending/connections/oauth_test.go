@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -40,7 +41,7 @@ func TestTwoAuthorizationsCannotClaimTheSameStore(t *testing.T) {
 		cfg.ProviderOAuthApps = config.ProviderOAuthApps{"shopify": {ClientID: "fixture-app", ClientSecret: secret}}
 	}))
 	ctx := t.Context()
-	scope := env.Bus.Act(env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John"})
+	scope := env.Bus.Act(scoped.New(env.DB, fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John"})
 	accounts := testhelper.Module[*connections.Module](env)
 	connect := func(name string) error {
 		redirect, err := accounts.StartOAuth(ctx, scope, connections.OAuthStartInput{ProviderID: "shopify", Authorization: map[string]string{"shop": "fixture-store.myshopify.com"}, Name: name})

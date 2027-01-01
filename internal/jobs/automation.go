@@ -5,7 +5,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -32,13 +32,13 @@ func (EvaluateTriggerArgs) InsertOpts() river.InsertOpts {
 type EvaluateTriggerWorker struct {
 	river.WorkerDefaults[EvaluateTriggerArgs]
 
-	ent   *ent.Unscoped
+	ent   *scoped.Unscoped
 	steps *automations.StepExecution
 }
 
 // NewEvaluateTriggerWorker builds the worker that hands a stored Event to the Automations
 // (automations.StepExecution.OnStoredEvent): the Enrollments it ends and the ones it makes.
-func NewEvaluateTriggerWorker(unscoped *ent.Unscoped, steps *automations.StepExecution) *EvaluateTriggerWorker {
+func NewEvaluateTriggerWorker(unscoped *scoped.Unscoped, steps *automations.StepExecution) *EvaluateTriggerWorker {
 	return &EvaluateTriggerWorker{ent: unscoped, steps: steps}
 }
 
@@ -57,12 +57,12 @@ func (w *EvaluateTriggerWorker) Work(ctx context.Context, job *river.Job[Evaluat
 type RunStepWorker struct {
 	river.WorkerDefaults[automations.RunStepArgs]
 
-	ent *ent.Unscoped
+	ent *scoped.Unscoped
 	mod *automations.StepExecution
 }
 
 // NewRunStepWorker builds the worker over the Unscoped the job entry point scopes from (ADR 0017).
-func NewRunStepWorker(unscoped *ent.Unscoped, mod *automations.StepExecution) *RunStepWorker {
+func NewRunStepWorker(unscoped *scoped.Unscoped, mod *automations.StepExecution) *RunStepWorker {
 	return &RunStepWorker{ent: unscoped, mod: mod}
 }
 

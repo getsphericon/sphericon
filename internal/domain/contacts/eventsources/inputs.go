@@ -3,8 +3,8 @@ package eventsources
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventsource"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
@@ -18,7 +18,7 @@ type NewInput struct {
 }
 
 // AddInput makes a named input and its first Key, alongside the platform source if needed.
-func (m *Module) AddInput(ctx context.Context, s *ent.Scoped, change NewInput) (Issued, error) {
+func (m *Module) AddInput(ctx context.Context, s *scoped.Scoped, change NewInput) (Issued, error) {
 	name, err := validation.Name(change.Name)
 	if err != nil {
 		return Issued{}, err
@@ -27,7 +27,7 @@ func (m *Module) AddInput(ctx context.Context, s *ent.Scoped, change NewInput) (
 		return Issued{}, err
 	}
 	var out Issued
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			_, err := db.Inserted(ts.EventSource().Create().SetPlatform(change.Platform).

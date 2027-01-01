@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 const (
@@ -57,7 +58,7 @@ type Properties struct {
 // PropertiesOf reads the top-level properties of the Workspace's last Events of the action (the
 // propertiesSample latest by occurred_at, which the action's index serves). Properties have no
 // catalogue (ADR 0153), so this is a hint drawn from what was recorded, never a check.
-func PropertiesOf(ctx context.Context, s *ent.Scoped, action string) (Properties, error) {
+func PropertiesOf(ctx context.Context, s *scoped.Scoped, action string) (Properties, error) {
 	recent, err := s.Event().Query().
 		Where(event.Action(action)).
 		Order(ent.Desc(event.FieldOccurredAt), ent.Desc(event.FieldID)).

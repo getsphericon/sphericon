@@ -27,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
@@ -159,7 +160,7 @@ type ArmingOwners struct {
 // postal address is refused with outboundmessages.ErrPostalAddressRequired (ADR 0156), a Send route
 // that cannot send with outboundmessages.ErrRouteHeld, a From on no verified Sending domain with
 // ErrFromNotVerified, and content its Channel cannot send with ErrTextBlank or ErrTextTooLong.
-func (m *Module) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Broadcast, error) {
+func (m *Module) Send(ctx context.Context, s *scoped.Scoped, id, revision int64) (*ent.Broadcast, error) {
 	if err := m.checkTemplate(ctx, s, id, revision); err != nil {
 		return nil, err
 	}
@@ -176,9 +177,9 @@ func (m *Module) Send(ctx context.Context, s *ent.Scoped, id, revision int64) (*
 // the Broadcast would take at that moment (ADR 0149), counted in the claim's transaction on the
 // version it has just pinned, so a Broadcast whose audience cannot be resolved is not scheduled
 // (ErrAudienceUncountable).
-func (m *Module) Schedule(ctx context.Context, s *ent.Scoped, id int64, in ScheduleInput) (Scheduled, error) {
+func (m *Module) Schedule(ctx context.Context, s *scoped.Scoped, id int64, in ScheduleInput) (Scheduled, error) {
 	var recipients AudienceCount
-	counted := func(ctx context.Context, l *ent.WorkspaceLocked, b *ent.Broadcast) error {
+	counted := func(ctx context.Context, l *scoped.WorkspaceLocked, b *ent.Broadcast) error {
 		if err := m.armable(ctx, l, b); err != nil {
 			return err
 		}
@@ -229,13 +230,13 @@ type armed struct {
 }
 
 // clearSchedule drops every column of a schedule: Send now and Unschedule write it.
-func clearSchedule(u *ent.BroadcastScopedUpdate) {
+func clearSchedule(u *scoped.BroadcastScopedUpdate) {
 	u.ClearScheduledAt()
 	clearLocalTime(u)
 }
 
 // clearLocalTime drops the columns only a Local-time schedule has, which a moment replaces it with.
-func clearLocalTime(u *ent.BroadcastScopedUpdate) {
+func clearLocalTime(u *scoped.BroadcastScopedUpdate) {
 	u.ClearLocalDate()
 	u.ClearLocalTime()
 }
@@ -244,7 +245,7 @@ func clearLocalTime(u *ent.BroadcastScopedUpdate) {
 type Moment struct{ At time.Time }
 
 func (m Moment) arm(time.Time) (armed, error) {
-	return armed{runAt: m.At, write: func(u *ent.BroadcastScopedUpdate) {
+	return armed{runAt: m.At, write: func(u *scoped.BroadcastScopedUpdate) {
 		clearLocalTime(u)
 		u.SetScheduledAt(m.At)
 	}}, nil
@@ -340,7 +341,7 @@ func (l LocalTime) arm(now time.Time) (armed, error) {
 	if !now.Before(span.Start) {
 		return armed{}, ErrLocalTimePassed.With(i18n.Msg(i18n.ReasonsLocalTimeEarliest, map[string]any{"Time": l.Time, "Date": l.earliestDate(now).String()}))
 	}
-	return armed{runAt: span.Start, write: func(u *ent.BroadcastScopedUpdate) {
+	return armed{runAt: span.Start, write: func(u *scoped.BroadcastScopedUpdate) {
 		u.SetScheduledAt(span.Start)
 		u.SetLocalDate(l.Date.Midnight())
 		u.SetLocalTime(l.Time)
@@ -371,7 +372,7 @@ type Scheduled struct {
 
 // armable refuses a claimed Broadcast that cannot go out as written, with the first of the refusals
 // armingRules lists.
-func (m *Module) armable(ctx context.Context, l *ent.WorkspaceLocked, b *ent.Broadcast) error {
+func (m *Module) armable(ctx context.Context, l *scoped.WorkspaceLocked, b *ent.Broadcast) error {
 	for _, check := range m.armingRules(ctx, l.Scope(), b, func(in outboundmessages.ArmingChecksInput) []func() error { return m.out.ArmingChecks(ctx, l, in) }) {
 		if err := check(); err != nil {
 			return err
@@ -389,7 +390,7 @@ func (m *Module) armable(ctx context.Context, l *ent.WorkspaceLocked, b *ent.Bro
 // the first; the review gathers them all (ADR 0272), so one rule decides each refusal and the two
 // cannot drift. The Workspace is read in the claim's transaction, under the Workspace lock a
 // clearing of the postal address takes too.
-func (m *Module) armingRules(ctx context.Context, ts *ent.Scoped, b *ent.Broadcast, checks func(outboundmessages.ArmingChecksInput) []func() error) []func() error {
+func (m *Module) armingRules(ctx context.Context, ts *scoped.Scoped, b *ent.Broadcast, checks func(outboundmessages.ArmingChecksInput) []func() error) []func() error {
 	topic := func() error { return m.requireKeptTopic(ctx, ts, b) }
 	unsubscribe := func() error { return m.requireSMSUnsubscribe(ctx, ts, b) }
 	content, err := contentOf(b)
@@ -412,7 +413,7 @@ func fromRefusals(checks []func() error) []func() error {
 	})
 }
 
-func (m *Module) requireSMSUnsubscribe(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
+func (m *Module) requireSMSUnsubscribe(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) error {
 	switch b.Channel {
 	case channels.Email, channels.Telegram, channels.WhatsApp:
 		return nil
@@ -448,7 +449,7 @@ func fromRefusal(err error) error {
 // (outboundmessages.Module.CheckWhatsAppTemplate). It runs before the claim, since it calls Meta and
 // the claim holds the Workspace's lock. A Broadcast the claim would refuse for where it stands is
 // left to the claim.
-func (m *Module) checkTemplate(ctx context.Context, s *ent.Scoped, id, revision int64) error {
+func (m *Module) checkTemplate(ctx context.Context, s *scoped.Scoped, id, revision int64) error {
 	b, err := m.Get(ctx, s, id)
 	if errors.Is(err, ErrNotFound) {
 		return nil
@@ -464,7 +465,7 @@ func (m *Module) checkTemplate(ctx context.Context, s *ent.Scoped, id, revision 
 
 // templateRefusal is why the template of the WhatsApp Broadcast b refuses it, on its Variant's
 // content; nil for another Channel.
-func (m *Module) templateRefusal(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
+func (m *Module) templateRefusal(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) error {
 	contents, err := contentsOf(b)
 	if err != nil {
 		return err
@@ -510,7 +511,7 @@ func checkWritten(b *ent.Broadcast) error {
 // Unschedule returns a scheduled Broadcast to draft and drops its schedule. The
 // delayed job stays queued; when it fires it finds a draft and does nothing. Anything but a
 // scheduled Broadcast is ErrNotScheduled.
-func (m *Module) Unschedule(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
+func (m *Module) Unschedule(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Broadcast, error) {
 	err := tableOn(m.bus, m.segments).fire(ctx, s, id, change{trigger: triggerUnschedule}, m.now(), clearSchedule)
 	if err != nil {
 		return nil, err
@@ -535,8 +536,8 @@ type Cancelled struct {
 // handed over before Cancel can finish. A content Hold also freezes claims that have yet to
 // reach hand-over (ADR 0290). Anything but a sending Broadcast is ErrNotSending. Read the Unsent
 // count after the move from the Recipients already placed by its plan.
-func (m *Module) Cancel(ctx context.Context, s *ent.Scoped, id int64) (Cancelled, error) {
-	err := tableOn(m.bus, m.segments).fire(ctx, s, id, change{trigger: triggerCancel}, m.now(), func(u *ent.BroadcastScopedUpdate) {
+func (m *Module) Cancel(ctx context.Context, s *scoped.Scoped, id int64) (Cancelled, error) {
+	err := tableOn(m.bus, m.segments).fire(ctx, s, id, change{trigger: triggerCancel}, m.now(), func(u *scoped.BroadcastScopedUpdate) {
 		u.SetCancelledAt(m.now()).ClearHoldReason()
 	})
 	if err != nil {
@@ -574,9 +575,9 @@ type sendClaim struct {
 // Broadcast is Live use, so the claim
 // holds the Workspace's lock (ADR 0099): a removal that checks for Live use waits for it, or it for
 // the removal, and the one that waits reads what the other committed.
-func (c sendClaim) commit(ctx context.Context, s *ent.Scoped, at *time.Time, check func(context.Context, *ent.WorkspaceLocked, *ent.Broadcast) error) (*ent.Broadcast, error) {
+func (c sendClaim) commit(ctx context.Context, s *scoped.Scoped, at *time.Time, check func(context.Context, *scoped.WorkspaceLocked, *ent.Broadcast) error) (*ent.Broadcast, error) {
 	var claimed *ent.Broadcast
-	err := c.module.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+	err := c.module.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 		if err := c.arm(ctx, wl); err != nil {
 			return err
 		}
@@ -619,8 +620,8 @@ func (c sendClaim) commit(ctx context.Context, s *ent.Scoped, at *time.Time, che
 // takes the Workspace's lock (ADR 0108). The move lands only on a Broadcast that is not archived
 // (ADR 0109) and still at the requested revision (ADR 0119): the table names each refusal (ErrArchived,
 // ErrNotSendable, ErrRevisionChanged, in that order), and the write fences both again.
-func (c sendClaim) arm(ctx context.Context, wl *ent.WorkspaceLocked) error {
-	fenced := func(u *ent.BroadcastScopedUpdate) {
+func (c sendClaim) arm(ctx context.Context, wl *scoped.WorkspaceLocked) error {
+	fenced := func(u *scoped.BroadcastScopedUpdate) {
 		u.Where(broadcast.ArchivedAtIsNil(), broadcast.Revision(c.revision))
 		if c.write != nil {
 			c.write(u)
@@ -695,7 +696,7 @@ var (
 // CreateInput is a new draft Broadcast. A nil field is "not provided": it takes the schema
 // default. Content is required: its Channel is the Broadcast's, fixed from then on (ADR 0080).
 // SegmentID and IntegrationID reference rows of the same Workspace; the scoped client refuses a
-// foreign one with ent.ErrNotInWorkspace, and the Integration must be of the Broadcast's Channel.
+// foreign one with scoped.ErrNotInWorkspace, and the Integration must be of the Broadcast's Channel.
 // A nil SegmentID leaves the audience to be chosen later (ADR 0149): Send and Schedule refuse the
 // draft with ErrAudienceNotChosen until an edit names its Segment.
 type CreateInput struct {
@@ -757,7 +758,7 @@ var ErrVariantNotFound = validation.RefuseField(variantField(fieldname.ID), "bro
 // only when a write sets or changes the From, so a Broadcast held for a domain that lost
 // verification stays editable. The Integration plays no part: the identity is independent of it.
 // It returns the From in its Email case, domain in ASCII (ADR 0244), which is what is stored.
-func checkFrom(ctx context.Context, s *ent.Scoped, from string) (emailaddress.Address, error) {
+func checkFrom(ctx context.Context, s *scoped.Scoped, from string) (emailaddress.Address, error) {
 	address, err := validation.ParseEmail(fromEmailField, from)
 	if err != nil {
 		return "", err
@@ -782,7 +783,7 @@ func setsFrom(from *string, stored *emailaddress.Address) bool {
 // SMS Integration ErrChannelNoIntegration and an Integration of another Channel
 // ErrIntegrationOtherChannel; content that cannot render is emailrender.ErrInvalidContent, and an
 // email body is its document's render, stored as it renders.
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent.Broadcast, error) {
+func (m *Module) Create(ctx context.Context, s *scoped.Scoped, f CreateInput) (*ent.Broadcast, error) {
 	// A Broadcast always has a name: one left out is refused as blank.
 	name, err := validation.Name(lo.FromPtr(f.Name))
 	if err != nil {
@@ -818,7 +819,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 		return nil, err
 	}
 	var created *ent.Broadcast
-	err = m.bus.WithinOneEntryTx(ctx, s, func(ts *ent.Scoped) (*ent.AuditChange, error) {
+	err = m.bus.WithinOneEntryTx(ctx, s, func(ts *scoped.Scoped) (*scoped.AuditChange, error) {
 		q := ts.Broadcast().Create().
 			SetChannel(channel).
 			SetName(name).
@@ -829,7 +830,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, f CreateInput) (*ent
 			SetNillableTestShare(split.TestShare).
 			SetNillableWinnerMetric(split.WinnerMetric).
 			SetNillableTestDuration(split.TestDuration)
-		builders := make([]*ent.BroadcastVariantScopedCreate, len(contents))
+		builders := make([]*scoped.BroadcastVariantScopedCreate, len(contents))
 		for i, content := range contents {
 			// Both link settings start on as they did.
 			builders[i] = ts.BroadcastVariant().Create().SetPosition(i).SetLinkPreview(true).SetLinkTracking(true)
@@ -876,7 +877,7 @@ type refs struct {
 // checkRefs refuses a Topic, Segment or Integration that is missing or archived: an archived row
 // leaves new work (ADR 0049, ADR 0276). A Broadcast already pointing at one keeps it as history. An
 // Integration of another Channel than the Broadcast's never sends it (ADR 0074) and is refused too.
-func (m *Module) checkRefs(ctx context.Context, s *ent.Scoped, channel channels.Channel, r refs) error {
+func (m *Module) checkRefs(ctx context.Context, s *scoped.Scoped, channel channels.Channel, r refs) error {
 	if r.topicID != nil {
 		if err := keptTopic(ctx, m.topics, s, *r.topicID); err != nil {
 			return err
@@ -911,7 +912,7 @@ func (m *Module) checkRefs(ctx context.Context, s *ent.Scoped, channel channels.
 // armed), refusing one that is missing from the Workspace (ErrTopicNotFound) or archived
 // (ErrTopicArchived): an archived Topic takes no new sender (ADR 0276). A Broadcast already pointing
 // at one keeps it as history.
-func keptTopic(ctx context.Context, owner *topics.Module, s *ent.Scoped, id int64) error {
+func keptTopic(ctx context.Context, owner *topics.Module, s *scoped.Scoped, id int64) error {
 	t, err := owner.Get(ctx, s, id)
 	if errors.Is(err, topics.ErrNotFound) {
 		return ErrTopicNotFound
@@ -929,7 +930,7 @@ func keptTopic(ctx context.Context, owner *topics.Module, s *ent.Scoped, id int6
 // an archived Topic is neither scheduled nor sent (ADR 0276), until the Topic is restored or the
 // draft has another. It holds the Workspace's lock, as the Topic's archive does, so the two cannot
 // race.
-func (m *Module) requireKeptTopic(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) error {
+func (m *Module) requireKeptTopic(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) error {
 	if b.TopicID == nil {
 		return nil
 	}
@@ -939,7 +940,7 @@ func (m *Module) requireKeptTopic(ctx context.Context, s *ent.Scoped, b *ent.Bro
 // keptAudience is the Segment a draft Broadcast goes to, which leaving draft pins the latest version
 // of: ErrAudienceNotChosen while it names none (ADR 0149), the refusal of keptSegment for one that is
 // gone or archived. The move out of draft and the review both ask it, so they cannot drift.
-func keptAudience(ctx context.Context, owner *segments.Module, s *ent.Scoped, b *ent.Broadcast) (*ent.Segment, error) {
+func keptAudience(ctx context.Context, owner *segments.Module, s *scoped.Scoped, b *ent.Broadcast) (*ent.Segment, error) {
 	if b.SegmentID == nil {
 		return nil, ErrAudienceNotChosen
 	}
@@ -950,7 +951,7 @@ func keptAudience(ctx context.Context, owner *segments.Module, s *ent.Scoped, b 
 // is armed), refusing one that is missing from the Workspace (ErrSegmentNotFound) or archived
 // (ErrSegmentArchived, naming it): an archived Segment leaves new work (ADR 0100). A Broadcast
 // already pointing at one keeps it as history.
-func keptSegment(ctx context.Context, owner *segments.Module, s *ent.Scoped, id int64) (*ent.Segment, error) {
+func keptSegment(ctx context.Context, owner *segments.Module, s *scoped.Scoped, id int64) (*ent.Segment, error) {
 	seg, err := owner.Get(ctx, s, id)
 	if errors.Is(err, segments.ErrNotFound) {
 		return nil, ErrSegmentNotFound
@@ -965,7 +966,7 @@ func keptSegment(ctx context.Context, owner *segments.Module, s *ent.Scoped, id 
 }
 
 // Get returns one Broadcast of the Workspace; ErrNotFound for an unknown id.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Broadcast, error) {
 	return load(ctx, s, id)
 }
 
@@ -979,14 +980,14 @@ type OnChannel struct {
 // GetOn returns one Broadcast of the Workspace on its Channel, archived or not: a Channel's own
 // pages and contract read it so (ADR 0210). ErrNotFound for an unknown id, and for a Broadcast of
 // another Channel, which is not found through this one's.
-func (m *Module) GetOn(ctx context.Context, s *ent.Scoped, on OnChannel) (*ent.Broadcast, error) {
+func (m *Module) GetOn(ctx context.Context, s *scoped.Scoped, on OnChannel) (*ent.Broadcast, error) {
 	b, err := withVariants(s, s.Broadcast().QueryWithArchived().Where(broadcast.ID(on.ID), broadcast.ChannelEQ(on.Channel))).Only(ctx)
 	return b, db.NotFoundAs(err, ErrNotFound)
 }
 
 // ByIDs returns the Workspace's Broadcasts of the ids, archived or not, keyed by id, each with its
 // id, name and Channel only: an id the Workspace has no Broadcast of is not a key.
-func (m *Module) ByIDs(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]*ent.Broadcast, error) {
+func (m *Module) ByIDs(ctx context.Context, s *scoped.Scoped, ids []int64) (map[int64]*ent.Broadcast, error) {
 	if len(ids) == 0 {
 		return map[int64]*ent.Broadcast{}, nil
 	}
@@ -1004,7 +1005,7 @@ func (m *Module) ByIDs(ctx context.Context, s *ent.Scoped, ids []int64) (map[int
 // It keeps the own-address rule and the System
 // sender's cap while no Sending domain is verified (ADR 0041) and an Agent connection's one address
 // (ADR 0132). ErrNotFound for an unknown id and for a Broadcast of another Channel (ADR 0210).
-func (m *Module) SendEmailTest(ctx context.Context, s *ent.Scoped, id int64, to outboundmessages.EmailTestAddress) (outboundmessages.Result, error) {
+func (m *Module) SendEmailTest(ctx context.Context, s *scoped.Scoped, id int64, to outboundmessages.EmailTestAddress) (outboundmessages.Result, error) {
 	b, err := m.GetOn(ctx, s, OnChannel{Channel: channels.Email, ID: id})
 	if err != nil {
 		return outboundmessages.Result{}, err
@@ -1021,7 +1022,7 @@ func (m *Module) SendEmailTest(ctx context.Context, s *ent.Scoped, id int64, to 
 // rows, no tracking, never the audience. ErrNotFound for an unknown id and for a Broadcast of
 // another Channel (ADR 0210); a number that is no phone number with its country code is
 // outboundmessages.ErrTestPhoneInvalid.
-func (m *Module) SendSMSTest(ctx context.Context, s *ent.Scoped, id int64, to outboundmessages.SMSTestAddress) error {
+func (m *Module) SendSMSTest(ctx context.Context, s *scoped.Scoped, id int64, to outboundmessages.SMSTestAddress) error {
 	b, err := m.GetOn(ctx, s, OnChannel{Channel: channels.SMS, ID: id})
 	if err != nil {
 		return err
@@ -1045,12 +1046,12 @@ type ListFilter struct {
 }
 
 // List returns one page of the Workspace's Broadcasts that f lets through, in its order.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f ListFilter) (pagination.Page[*ent.Broadcast], error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, p pagination.Params, f ListFilter) (pagination.Page[*ent.Broadcast], error) {
 	return pagination.List(ctx, p, withVariants(s, listQuery(s, f)).Order(f.Order.terms()...))
 }
 
 // listQuery is the Broadcasts f lets through.
-func listQuery(s *ent.Scoped, f ListFilter) *ent.BroadcastQuery {
+func listQuery(s *scoped.Scoped, f ListFilter) *ent.BroadcastQuery {
 	q := s.Broadcast().Query()
 	if f.Archived {
 		q = s.Broadcast().QueryArchived()
@@ -1102,7 +1103,7 @@ func (o Order) terms() []broadcast.OrderOption {
 // also matches only the revision the edit was made on (ADR 0119): a Broadcast that moved past it is
 // ErrRevisionChanged and nothing is written. An edit that names none writes over whatever revision
 // the draft is at (ADR 0205).
-func (m *Module) UpdateOn(ctx context.Context, s *ent.Scoped, on OnChannel, f UpdateInput) (*ent.Broadcast, error) {
+func (m *Module) UpdateOn(ctx context.Context, s *scoped.Scoped, on OnChannel, f UpdateInput) (*ent.Broadcast, error) {
 	cur, err := m.GetOn(ctx, s, on)
 	if err != nil {
 		return nil, err
@@ -1111,7 +1112,7 @@ func (m *Module) UpdateOn(ctx context.Context, s *ent.Scoped, on OnChannel, f Up
 }
 
 // update applies a patch to the draft cur (UpdateOn).
-func (m *Module) update(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, f UpdateInput) (*ent.Broadcast, error) {
+func (m *Module) update(ctx context.Context, s *scoped.Scoped, cur *ent.Broadcast, f UpdateInput) (*ent.Broadcast, error) {
 	id := cur.ID
 	name, err := validation.NamePatch(f.Name)
 	if err != nil {
@@ -1139,8 +1140,8 @@ func (m *Module) update(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, 
 
 // writeDraft writes the patch of the draft id: its row and its Variants', in one transaction. The
 // row is locked first, so two edits of one revision cannot both write the content.
-func (m *Module) writeDraft(ctx context.Context, s *ent.Scoped, id int64, f UpdateInput) error {
-	return m.bus.WithinOneEntryTx(ctx, s, func(ts *ent.Scoped) (*ent.AuditChange, error) {
+func (m *Module) writeDraft(ctx context.Context, s *scoped.Scoped, id int64, f UpdateInput) error {
+	return m.bus.WithinOneEntryTx(ctx, s, func(ts *scoped.Scoped) (*scoped.AuditChange, error) {
 		cur, err := withVariants(ts, ts.Broadcast().QueryWithArchived().Where(broadcast.ID(id))).ForUpdate().Only(ctx)
 		if err != nil {
 			return nil, db.NotFoundAs(err, ErrNotFound)
@@ -1200,7 +1201,7 @@ func (m *Module) writeDraft(ctx context.Context, s *ent.Scoped, id int64, f Upda
 // writeVariants applies the patch's content to the Variants of the draft cur, adding and removing
 // those of a patch of the whole list, and returns them as written. The parts of the content that are
 // the Broadcast's own it sets on update.
-func (m *Module) writeVariants(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, update *ent.BroadcastScopedUpdateOne, f UpdateInput) ([]*ent.BroadcastVariant, error) {
+func (m *Module) writeVariants(ctx context.Context, s *scoped.Scoped, cur *ent.Broadcast, update *scoped.BroadcastScopedUpdateOne, f UpdateInput) ([]*ent.BroadcastVariant, error) {
 	rows := cur.Edges.Variants
 	apply := func(i int, row *ent.BroadcastVariant, content ContentPatch) (*ent.BroadcastVariant, error) {
 		edit := s.BroadcastVariant().UpdateOneID(row.ID)
@@ -1282,7 +1283,7 @@ func matchVariants(rows []*ent.BroadcastVariant, edits []VariantEdit) ([]*ent.Br
 
 // newVariant adds a Variant with its Channel's defaults at position, the one at index i of the
 // request.
-func (m *Module) newVariant(ctx context.Context, s *ent.Scoped, cur *ent.Broadcast, i, position int) (*ent.BroadcastVariant, error) {
+func (m *Module) newVariant(ctx context.Context, s *scoped.Scoped, cur *ent.Broadcast, i, position int) (*ent.BroadcastVariant, error) {
 	q := s.BroadcastVariant().Create().SetBroadcastID(cur.ID).SetPosition(position).SetLinkPreview(true).SetLinkTracking(true)
 	var content ContentInput
 	switch cur.Channel {
@@ -1321,7 +1322,7 @@ type SetSegmentInput struct {
 
 // SetSegment points a draft at a Segment, which chooses its audience (ADR 0149). It never schedules
 // or sends.
-func (m *Module) SetSegment(ctx context.Context, s *ent.Scoped, id int64, in SetSegmentInput) (*ent.Broadcast, error) {
+func (m *Module) SetSegment(ctx context.Context, s *scoped.Scoped, id int64, in SetSegmentInput) (*ent.Broadcast, error) {
 	if _, err := keptSegment(ctx, m.segments, s, in.SegmentID); err != nil {
 		// A foreign or unknown broadcast is still reported as such first.
 		if _, getErr := m.Get(ctx, s, id); getErr != nil {
@@ -1335,7 +1336,7 @@ func (m *Module) SetSegment(ctx context.Context, s *ent.Scoped, id int64, in Set
 // ClearSegment leaves a draft's audience to be chosen again (ADR 0149), on the Revision the change
 // was made on: Send and Schedule refuse it until a Segment is set. Clearing a cleared Segment
 // changes nothing but the Revision it is checked against.
-func (m *Module) ClearSegment(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Broadcast, error) {
+func (m *Module) ClearSegment(ctx context.Context, s *scoped.Scoped, id, revision int64) (*ent.Broadcast, error) {
 	return m.editDraft(ctx, s, id, editOfDraft(s, id, &revision).ClearSegmentID())
 }
 
@@ -1349,9 +1350,9 @@ var archivable = []sendstate.State{sendstate.Draft, sendstate.Sent, sendstate.Fa
 // ErrNotArchivable. Archiving an archived Broadcast changes nothing. It holds the Workspace's
 // lock, as a claim does, and the claim refuses an archived draft, so an Archive and a Schedule
 // that race cannot leave an archived Broadcast scheduled.
-func (m *Module) Archive(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
+func (m *Module) Archive(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Broadcast, error) {
 	var archived *ent.Broadcast
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 		err := wl.Broadcast().Archive(ctx, id, m.now(), broadcast.SendStateIn(archivable...))
 		if err != nil && !ent.IsNotFound(err) {
 			return err
@@ -1374,7 +1375,7 @@ func (m *Module) Archive(ctx context.Context, s *ent.Scoped, id int64) (*ent.Bro
 
 // Unarchive brings an archived Broadcast back to the lists, in the status it had, and returns it.
 // Unarchiving a Broadcast that is not archived changes nothing.
-func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
+func (m *Module) Unarchive(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Broadcast, error) {
 	err := s.Broadcast().Unarchive(ctx, id)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
@@ -1387,13 +1388,13 @@ func (m *Module) Unarchive(ctx context.Context, s *ent.Scoped, id int64) (*ent.B
 // the Broadcast is not the Workspace's (ErrNotFound), archived, past draft (ErrNotDraft, whatever its
 // revision: reading it again changes nothing), or a draft someone wrote since (ErrRevisionChanged).
 // A nil revision names none (ADR 0205).
-func editOfDraft(s *ent.Scoped, id int64, revision *int64) *ent.BroadcastScopedUpdateOne {
+func editOfDraft(s *scoped.Scoped, id int64, revision *int64) *scoped.BroadcastScopedUpdateOne {
 	return s.Broadcast().EditAt(id, revision).Where(broadcast.SendStateEQ(sendstate.Draft), broadcast.ArchivedAtIsNil()).
 		Refusing(ErrNotFound, ErrRevisionChanged, refuseArchived, refuseNotDraft)
 }
 
 // editDraft writes the edit of a draft (editOfDraft) and returns the draft.
-func (m *Module) editDraft(ctx context.Context, s *ent.Scoped, id int64, u *ent.BroadcastScopedUpdateOne) (*ent.Broadcast, error) {
+func (m *Module) editDraft(ctx context.Context, s *scoped.Scoped, id int64, u *scoped.BroadcastScopedUpdateOne) (*ent.Broadcast, error) {
 	_, err := u.Save(ctx)
 	if err != nil {
 		return nil, err

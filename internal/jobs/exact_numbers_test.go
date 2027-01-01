@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -153,7 +154,7 @@ func TestThePathPreviewReadsTheEventsNumbersAsTheEnrollmentDoes(t *testing.T) {
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
 	m := testhelper.Module[*automations.Module](env)
 
-	preview, err := m.PathPreview(t.Context(), env.DB.Scoped(fixtures.AcmeID), auto,
+	preview, err := m.PathPreview(t.Context(), scoped.New(env.DB, fixtures.AcmeID), auto,
 		automations.PathPreviewInput{ContactID: contactID, EventProperties: longNumbers()})
 	require.NoError(t, err)
 	demoRequestedBy(t, env, contactID, longNumbers())

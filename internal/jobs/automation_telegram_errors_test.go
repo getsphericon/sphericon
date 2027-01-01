@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -62,7 +63,7 @@ func TestATelegramUnauthorizedHoldsTheBotUntilItsTokenIsSavedAgain(t *testing.T)
 	heldJob := stepJob(t, env, runID, 0)
 	queued := queuedSteps(t, env)
 	assert.Equal(t, []map[string]any{heldJob}, queued, "the held step is asked again later")
-	route, err := testhelper.Module[*outboundmessages.Module](env).Route(ctx, env.DB.Scoped(fixtures.JtTelegramID), "telegram", new(testhelper.Key(bot.Integration.ID)))
+	route, err := testhelper.Module[*outboundmessages.Module](env).Route(ctx, scoped.New(env.DB, fixtures.JtTelegramID), "telegram", new(testhelper.Key(bot.Integration.ID)))
 	require.NoError(t, err)
 	assert.Equal(t, holdreason.ProviderRefused, route.Hold, "the Send route reports the Hold")
 	sentWhileHeld := env.QueuedMatching(t, systemevent.MessageSent, nil)
@@ -169,7 +170,7 @@ func heldTelegram(t *testing.T, env *testhelper.TestEnv) (testhelper.TelegramBot
 // holdOf is the Hold the Send route reports for the bot's Integration, empty when it sends.
 func holdOf(t *testing.T, env *testhelper.TestEnv, bot testhelper.TelegramBot) holdreason.Reason {
 	t.Helper()
-	route, err := testhelper.Module[*outboundmessages.Module](env).Route(t.Context(), env.DB.Scoped(fixtures.JtTelegramID), "telegram", new(testhelper.Key(bot.Integration.ID)))
+	route, err := testhelper.Module[*outboundmessages.Module](env).Route(t.Context(), scoped.New(env.DB, fixtures.JtTelegramID), "telegram", new(testhelper.Key(bot.Integration.ID)))
 	require.NoError(t, err)
 	return route.Hold
 }

@@ -4,8 +4,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/reputation"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
@@ -43,11 +43,11 @@ type DeliverabilityReport struct {
 // internal/domain/sending/reputation, the one place that counts, with its volume floor on the
 // Complaint rate; the core sets no limit on them. Beside them, the email messages sent in the window
 // are split by Mailbox provider (mailboxproviders.Split, ADR 0185), with no floor.
-func (m *UseCase) Deliverability(ctx context.Context, s *ent.Scoped, p reportday.Period) (*DeliverabilityReport, error) {
+func (m *UseCase) Deliverability(ctx context.Context, s *scoped.Scoped, p reportday.Period) (*DeliverabilityReport, error) {
 	return readOver(ctx, m, s, p, m.deliverabilityIn)
 }
 
-func (m *UseCase) deliverabilityIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*DeliverabilityReport, error) {
+func (m *UseCase) deliverabilityIn(ctx context.Context, s *scoped.Scoped, days reportday.Window) (*DeliverabilityReport, error) {
 	rates, err := m.rates.Rates(ctx, s, reputation.Window{Since: days.Since, Until: days.Until})
 	if err != nil {
 		return nil, err

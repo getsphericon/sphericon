@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/migrate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -64,7 +65,7 @@ func TestEveryReferenceToAContactHasAMergeDecision(t *testing.T) {
 func merge(t *testing.T, env *testhelper.TestEnv, workspaceID, id, other int64) {
 	t.Helper()
 	uc := testhelper.Module[*contactmerge.UseCase](env)
-	s := env.DB.Scoped(workspaceID)
+	s := scoped.New(env.DB, workspaceID)
 	choice := contactmerge.Choice{OtherID: other}
 	preview, err := uc.Preview(t.Context(), s, id, choice)
 	require.NoError(t, err)
@@ -157,7 +158,7 @@ func TestSharedBroadcastRecipientsKeepBothDeliveries(t *testing.T) {
 func TestAMergeRefusesAnInvalidPairAndAnOutdatedChoice(t *testing.T) {
 	env := testhelper.Setup(t)
 	uc := testhelper.Module[*contactmerge.UseCase](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 	_, err := uc.Preview(ctx, s, fixtures.ContactAliceID, contactmerge.Choice{OtherID: fixtures.ContactAliceID})
 	require.ErrorIs(t, err, contactmerge.ErrInvalidPair)
@@ -192,7 +193,7 @@ func TestAMergeCarriesADenialWithoutTrackingEvents(t *testing.T) {
 func TestAMergeOfAUsersContactWaitsForTheirDeletionAndHoldsNoContactMeanwhile(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	uc := testhelper.Module[*contactmerge.UseCase](env)
-	s := env.DB.Scoped(fixtures.ActivityDestinationID)
+	s := scoped.New(env.DB, fixtures.ActivityDestinationID)
 	choice := contactmerge.Choice{OtherID: fixtures.ContactActivityRheaID}
 	preview, err := uc.Preview(t.Context(), s, fixtures.ContactActivityCrmHeldID, choice)
 	require.NoError(t, err)

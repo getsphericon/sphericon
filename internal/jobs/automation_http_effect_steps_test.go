@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
@@ -45,7 +46,7 @@ func callShop(t *testing.T, env *testhelper.TestEnv, runID int64, body string) {
 	t.Helper()
 	stepper := automations.NewHTTPStepExecution(automations.NewStepExecution(env.Bus, nil, nil, noFence, time.Now), env.Cipher, answering(body), httpcall.NewReceivers(time.Now))
 	// test writes: ExecuteHTTP is the operation under test: it keeps the shop's answer for the Steps after it
-	outcome := stepper.ExecuteHTTP(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.ExecuteHTTPInput{
+	outcome := stepper.ExecuteHTTP(t.Context(), scoped.New(env.DB, fixtures.AcmeID), automations.ExecuteHTTPInput{
 		RunID: runID, StepID: env.CurrentStepID(t, runID), Attempt: jobrun.Attempt{Number: 1, Limit: 3, CreatedAt: time.Now()},
 	})
 	require.NoError(t, outcome.Err)

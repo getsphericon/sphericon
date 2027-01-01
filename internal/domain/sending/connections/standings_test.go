@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -21,7 +22,7 @@ import (
 func TestAStoppedConnectionIsOneStandingHoweverManyIntegrationsUseIt(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	standings, err := testhelper.Module[*connections.Module](env).Standings(t.Context(), env.DB.Scoped(fixtures.MeridianID))
+	standings, err := testhelper.Module[*connections.Module](env).Standings(t.Context(), scoped.New(env.DB, fixtures.MeridianID))
 
 	require.NoError(t, err)
 	shared := *env.Unscoped.Integration.GetX(t.Context(), fixtures.IntegrationMeridianStoppedID).ConnectionID

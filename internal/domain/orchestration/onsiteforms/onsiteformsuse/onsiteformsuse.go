@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -36,21 +37,21 @@ func New() *Module { return &Module{} }
 // edit of the Segment does not release the Tag; a draft pins nothing and follows the Segment's
 // latest version, which the Segment's own reader answers for. An archived form counts: restoring
 // it brings back the live version and its pin.
-func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name string) ([]*ent.OnsiteForm, error) {
+func (m *Module) UsingTag(ctx context.Context, l *scoped.WorkspaceLocked, name string) ([]*ent.OnsiteForm, error) {
 	return m.pinning(ctx, l, func(c conditiontree.Group) bool { return condition.NamesTag(c, name) })
 }
 
 // UnfitForCustomFieldType returns the Workspace's On-site forms, in id order, whose live version
 // pins a Segment version whose Condition tests the Custom field key with a leaf a field of type t
 // does not take, or names the field in an event test's filter (ADR 0153), as a Segment does.
-func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.OnsiteForm, error) {
+func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *scoped.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.OnsiteForm, error) {
 	return m.pinning(ctx, l, func(c conditiontree.Group) bool { return condition.HoldsCustomField(c, key, t) })
 }
 
 // ConfirmingFrom returns the Workspace's live On-site forms, in id order, whose submit sends the
 // confirmation email from an address on the domain: those that ask for an email, while marketing email
 // goes only to a Verified address (ADR 0428).
-func (m *Module) ConfirmingFrom(ctx context.Context, l *ent.WorkspaceLocked, domain string) ([]*ent.OnsiteForm, error) {
+func (m *Module) ConfirmingFrom(ctx context.Context, l *scoped.WorkspaceLocked, domain string) ([]*ent.OnsiteForm, error) {
 	ws, err := l.Scope().Workspace(ctx)
 	if err != nil {
 		return nil, err
@@ -63,7 +64,7 @@ func (m *Module) ConfirmingFrom(ctx context.Context, l *ent.WorkspaceLocked, dom
 
 // pinning returns the forms whose live version pins a Segment version whose Condition's root group
 // holds.
-func (m *Module) pinning(ctx context.Context, l *ent.WorkspaceLocked, holds func(conditiontree.Group) bool) ([]*ent.OnsiteForm, error) {
+func (m *Module) pinning(ctx context.Context, l *scoped.WorkspaceLocked, holds func(conditiontree.Group) bool) ([]*ent.OnsiteForm, error) {
 	pins, err := l.OnsiteFormVersion().Query().
 		Where(
 			onsiteformversion.PublicationStateEQ(definitionstate.PublicationStateLive),

@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/knownhost"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -45,7 +46,7 @@ var (
 // knownHosts is the hosts a send confirmed for Acme, which no answer of a send shows.
 func knownHosts(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	hosts, err := env.DB.Scoped(fixtures.AcmeID).KnownHost().Query().Select(knownhost.FieldHost).Strings(t.Context())
+	hosts, err := scoped.New(env.DB, fixtures.AcmeID).KnownHost().Query().Select(knownhost.FieldHost).Strings(t.Context())
 	require.NoError(t, err)
 	return hosts
 }

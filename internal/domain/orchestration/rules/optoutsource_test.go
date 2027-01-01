@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -17,7 +18,7 @@ import (
 func TestAnArchivedAutomationIsAKnownSourceOfARecordOptOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	archived := env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationArchivedID)
-	s := env.DB.Scoped(archived.WorkspaceID)
+	s := scoped.New(env.DB, archived.WorkspaceID)
 	m := testhelper.Module[*rules.Module](env)
 
 	known, err := m.UnknownOptOutSource(t.Context(), s, []sendingsource.Source{sendingsource.Automation(archived.ID)})

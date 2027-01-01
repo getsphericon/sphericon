@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -84,7 +85,7 @@ func TestAnEventErasedBeforeItsEvaluationsTouchesNothing(t *testing.T) {
 	})
 	erasure := testhelper.Module[*contacterasure.UseCase](env)
 	// test writes: the erasure between the publication and the jobs is the operation under test
-	require.NoError(t, erasure.Erase(ctx, env.DB.Scoped(fixtures.AcmeID),
+	require.NoError(t, erasure.Erase(ctx, scoped.New(env.DB, fixtures.AcmeID),
 		contacterasure.Identifier{ContactID: fixtures.ContactLiamID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken}))
 	firings := env.Unscoped.RuleFiring.Query().IDsX(ctx)
 	runs := env.Unscoped.AutomationRun.Query().IDsX(ctx)

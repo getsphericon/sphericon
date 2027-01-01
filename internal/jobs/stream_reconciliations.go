@@ -7,7 +7,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -28,12 +28,12 @@ func (SweepStreamReconciliationsArgs) Kind() string {
 type SweepStreamReconciliationsWorker struct {
 	river.WorkerDefaults[SweepStreamReconciliationsArgs]
 
-	unscoped    *ent.Unscoped
+	unscoped    *scoped.Unscoped
 	connections *connections.Module
 	now         func() time.Time
 }
 
-func NewSweepStreamReconciliationsWorker(unscoped *ent.Unscoped, accounts *connections.Module, now func() time.Time) *SweepStreamReconciliationsWorker {
+func NewSweepStreamReconciliationsWorker(unscoped *scoped.Unscoped, accounts *connections.Module, now func() time.Time) *SweepStreamReconciliationsWorker {
 	return &SweepStreamReconciliationsWorker{unscoped: unscoped, connections: accounts, now: now}
 }
 

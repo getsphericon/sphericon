@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 )
 
@@ -60,7 +61,7 @@ type plain struct {
 // archiving is a kind that is archived.
 type archiving struct{ plain }
 
-func (archiving) Archivable(context.Context, *ent.WorkspaceLocked, *ent.Automation) error {
+func (archiving) Archivable(context.Context, *scoped.WorkspaceLocked, *ent.Automation) error {
 	return nil
 }
 
@@ -74,10 +75,10 @@ func TestALifecycleArchivesOnlyAnArchivingKind(t *testing.T) {
 	archived := versioneddefinition.New[ent.Automation, ent.AutomationVersion, any, any](nil, archiving{}, approval, errs, time.Now)
 
 	_, err := discarded.Archive(t.Context(), nil, 1)
-	require.ErrorIs(t, err, ent.ErrNotArchivable)
+	require.ErrorIs(t, err, scoped.ErrNotArchivable)
 	_, err = discarded.Unarchive(t.Context(), nil, 1)
-	require.ErrorIs(t, err, ent.ErrNotArchivable)
-	require.ErrorIs(t, archived.Discard(t.Context(), nil, 1), ent.ErrNotDiscardable)
+	require.ErrorIs(t, err, scoped.ErrNotArchivable)
+	require.ErrorIs(t, archived.Discard(t.Context(), nil, 1), scoped.ErrNotDiscardable)
 }
 
 // A kind that is never archived names no Archived refusal: New takes NotFound for it.

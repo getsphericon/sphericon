@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/newsender"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -21,7 +22,7 @@ type NewSenders struct {
 }
 
 // newSendersOf is the NewSenders of each row, at the cost of one query for any number of them.
-func (m *Module) newSendersOf(ctx context.Context, s *ent.Scoped, rows []*ent.Connection) ([]NewSenders, error) {
+func (m *Module) newSendersOf(ctx context.Context, s *scoped.Scoped, rows []*ent.Connection) ([]NewSenders, error) {
 	ids := lo.Map(rows, func(row *ent.Connection, _ int) int64 { return row.ID })
 	found, err := s.Integration().Query().Where(integration.ConnectionIDIn(ids...)).
 		Select(integration.FieldConnectionID).All(ctx)

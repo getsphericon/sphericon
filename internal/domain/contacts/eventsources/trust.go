@@ -5,12 +5,13 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventsourceinput"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/inputtrust"
 )
 
-func changeTrustIn(ctx context.Context, s *ent.Scoped, input *ent.EventSourceInput, state inputtrust.State) error {
+func changeTrustIn(ctx context.Context, s *scoped.Scoped, input *ent.EventSourceInput, state inputtrust.State) error {
 	machine := lifecycle.New(lifecycle.Storage[inputtrust.State]{
 		Read: func(context.Context) (inputtrust.State, error) { return input.TrustState, nil },
 		Write: func(ctx context.Context, from, to inputtrust.State) (bool, error) {

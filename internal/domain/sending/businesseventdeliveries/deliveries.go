@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -35,7 +36,7 @@ var ErrSendLocked = validation.Denied("Business event delivery: processing it ne
 // first by id, with the total counted for this Connection (ADR 0342). It selects the metadata
 // only, never the stored order, which pagination.List cannot do. An unknown Connection is
 // refused as not found.
-func (m *Module) EventHistory(ctx context.Context, s *ent.Scoped, connectionID int64, p pagination.Params) (pagination.Page[*ent.BusinessEventDelivery], error) {
+func (m *Module) EventHistory(ctx context.Context, s *scoped.Scoped, connectionID int64, p pagination.Params) (pagination.Page[*ent.BusinessEventDelivery], error) {
 	if _, err := connectionOf(ctx, s, connectionID); err != nil {
 		return pagination.Page[*ent.BusinessEventDelivery]{}, err
 	}
@@ -61,7 +62,7 @@ var deliveryMetadata = []string{
 }
 
 // ReadDelivery reads one delivery of the scope's Workspace, with its operations, by its own id.
-func (m *Module) ReadDelivery(ctx context.Context, s *ent.Scoped, deliveryID int64) (*ent.BusinessEventDelivery, error) {
+func (m *Module) ReadDelivery(ctx context.Context, s *scoped.Scoped, deliveryID int64) (*ent.BusinessEventDelivery, error) {
 	delivery, err := s.BusinessEventDelivery().Query().Where(businesseventdelivery.ID(deliveryID)).Select(deliveryMetadata...).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, errDeliveryNotFound
@@ -72,12 +73,12 @@ func (m *Module) ReadDelivery(ctx context.Context, s *ent.Scoped, deliveryID int
 // RetryDelivery requeues a failed delivery and returns it as it stands after the retry. The
 // processing_state table refuses a delivery that is not failed with ErrDeliveryNotFailed, on every
 // surface, and an Agent connection without mcp:send is refused with ErrSendLocked.
-func (m *Module) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryID int64) (*ent.BusinessEventDelivery, error) {
+func (m *Module) RetryDelivery(ctx context.Context, s *scoped.Scoped, deliveryID int64) (*ent.BusinessEventDelivery, error) {
 	if events.IsSendLocked(ctx) {
 		return nil, ErrSendLocked
 	}
 	var retried *ent.BusinessEventDelivery
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		account, delivery, err := m.settleable(ctx, ts, deliveryID)
 		if err != nil {
@@ -112,8 +113,8 @@ func (m *Module) RetryDelivery(ctx context.Context, s *ent.Scoped, deliveryID in
 
 // DiscardEvent drops a failed delivery and its order data without applying it. A delivery that is not failed
 // is left as it is, so a repeated request changes nothing.
-func (m *Module) DiscardEvent(ctx context.Context, s *ent.Scoped, eventID int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) DiscardEvent(ctx context.Context, s *scoped.Scoped, eventID int64) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		account, event, err := m.settleable(ctx, ts, eventID)
 		if err != nil || event.ProcessingState != businesseventprocessing.Failed {
@@ -128,12 +129,12 @@ func (m *Module) DiscardEvent(ctx context.Context, s *ent.Scoped, eventID int64)
 
 // AcknowledgeConflict keeps the fact a Conflict disagreed with, and ends the Conflict's claim on Needs
 // attention. Acknowledging a delivery that is not an unacknowledged Conflict changes nothing.
-func (m *Module) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eventID int64) error {
+func (m *Module) AcknowledgeConflict(ctx context.Context, s *scoped.Scoped, eventID int64) error {
 	userID, err := events.UserOf(s.Actor())
 	if err != nil {
 		return err
 	}
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		account, event, err := m.settleable(ctx, ts, eventID)
 		if err != nil || event.ProcessingState != businesseventprocessing.Conflict {
@@ -154,7 +155,7 @@ func (m *Module) AcknowledgeConflict(ctx context.Context, s *ent.Scoped, eventID
 // nothing else would end them. A waiting or failed one is discarded with its order, and a Conflict nobody
 // acknowledged is settled with nobody named as having acknowledged it. The deliveries are locked in the order
 // of their ids, as the processing and an Erasure take them, and read without their bodies.
-func (m *Module) SettleAllIn(ctx context.Context, ts *ent.Scoped, connectionID int64) error {
+func (m *Module) SettleAllIn(ctx context.Context, ts *scoped.Scoped, connectionID int64) error {
 	deliveries, err := ts.BusinessEventDelivery().Query().
 		Where(businesseventdelivery.ConnectionID(connectionID), businesseventdelivery.Or(discardable(), unacknowledged())).
 		Order(ent.Asc(businesseventdelivery.FieldID)).ForUpdate().
@@ -180,7 +181,7 @@ func (m *Module) SettleAllIn(ctx context.Context, ts *ent.Scoped, connectionID i
 }
 
 // discardIn ends a delivery that waits or has failed without applying what is left of it.
-func (m *Module) discardIn(ctx context.Context, ts *ent.Scoped, delivery *ent.BusinessEventDelivery) error {
+func (m *Module) discardIn(ctx context.Context, ts *scoped.Scoped, delivery *ent.BusinessEventDelivery) error {
 	for position, operation := range delivery.Operations {
 		if operation.Unfinished() {
 			delivery.Operations[position].Outcome = businesseventprocessing.OperationDiscarded
@@ -197,7 +198,7 @@ func (m *Module) discardIn(ctx context.Context, ts *ent.Scoped, delivery *ent.Bu
 
 // acknowledgeIn settles a Conflict, by the User userID or, for 0, by nobody. One acknowledged already is
 // lifecycle.ErrInvalidTransition.
-func (m *Module) acknowledgeIn(ctx context.Context, ts *ent.Scoped, deliveryID, userID int64) error {
+func (m *Module) acknowledgeIn(ctx context.Context, ts *scoped.Scoped, deliveryID, userID int64) error {
 	now := m.now()
 	return lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		u := ts.BusinessEventDelivery().Update().
@@ -213,7 +214,7 @@ func (m *Module) acknowledgeIn(ctx context.Context, ts *ent.Scoped, deliveryID, 
 
 // settleable reads a delivery by its own id, with the Connection it belongs to, and holds it to the end of
 // the transaction: what an Erasure took from its operations meanwhile is not written back.
-func (m *Module) settleable(ctx context.Context, ts *ent.Scoped, eventID int64) (*ent.Connection, *ent.BusinessEventDelivery, error) {
+func (m *Module) settleable(ctx context.Context, ts *scoped.Scoped, eventID int64) (*ent.Connection, *ent.BusinessEventDelivery, error) {
 	event, err := ts.BusinessEventDelivery().Query().Where(businesseventdelivery.ID(eventID)).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil, errDeliveryNotFound
@@ -225,7 +226,7 @@ func (m *Module) settleable(ctx context.Context, ts *ent.Scoped, eventID int64) 
 	return account, event, err
 }
 
-func (m *Module) auditSettled(ctx context.Context, ts *ent.Scoped, account *ent.Connection, eventID int64, action auditaction.Action) error {
+func (m *Module) auditSettled(ctx context.Context, ts *scoped.Scoped, account *ent.Connection, eventID int64, action auditaction.Action) error {
 	return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 		WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: action,
 		TargetType: connection.Label, TargetID: strconv.FormatInt(account.ID, 10), TargetName: account.Name,
@@ -234,7 +235,7 @@ func (m *Module) auditSettled(ctx context.Context, ts *ent.Scoped, account *ent.
 }
 
 // connectionOf reads the Connection the deliveries are of, which a Member's request may name wrongly.
-func connectionOf(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
+func connectionOf(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Connection, error) {
 	row, err := s.Connection().Query().Where(connection.ID(id)).Select(connection.FieldID, connection.FieldName).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, errConnectionNotFound

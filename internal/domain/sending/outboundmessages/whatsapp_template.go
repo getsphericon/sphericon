@@ -6,7 +6,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/whatsapptemplate"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -32,15 +32,15 @@ var (
 // button. It reports false, with nothing checked, when the route has no number to read through, which
 // the route's own check refuses. It calls the Provider, so no caller holds the Workspace's lock over
 // it.
-func (m *Module) CheckWhatsAppTemplate(ctx context.Context, s *ent.Scoped, integrationID *int64, content WhatsAppContent) (bool, error) {
+func (m *Module) CheckWhatsAppTemplate(ctx context.Context, s *scoped.Scoped, integrationID *int64, content WhatsAppContent) (bool, error) {
 	return m.WhatsAppTemplateCheck()(ctx, s, integrationID, content)
 }
 
 // WhatsAppTemplateCheck is CheckWhatsAppTemplate over several messages: each number's templates are
 // read once.
-func (m *Module) WhatsAppTemplateCheck() func(context.Context, *ent.Scoped, *int64, WhatsAppContent) (bool, error) {
+func (m *Module) WhatsAppTemplateCheck() func(context.Context, *scoped.Scoped, *int64, WhatsAppContent) (bool, error) {
 	read := map[int64][]messaging.WhatsAppTemplate{}
-	return func(ctx context.Context, s *ent.Scoped, integrationID *int64, content WhatsAppContent) (bool, error) {
+	return func(ctx context.Context, s *scoped.Scoped, integrationID *int64, content WhatsAppContent) (bool, error) {
 		route, err := m.Route(ctx, s, channels.WhatsApp, integrationID)
 		if err != nil || route.Integration == nil {
 			return false, err
@@ -65,7 +65,7 @@ func (m *Module) WhatsAppTemplateCheck() func(context.Context, *ent.Scoped, *int
 
 // sampleUnsubscribeLink is a link that begins as every unsubscribe link of the Workspace does, "" when
 // the Instance makes none.
-func (m *Module) sampleUnsubscribeLink(ctx context.Context, s *ent.Scoped) (string, error) {
+func (m *Module) sampleUnsubscribeLink(ctx context.Context, s *scoped.Scoped) (string, error) {
 	if m.tracker == nil {
 		return "", nil
 	}

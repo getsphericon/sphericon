@@ -340,7 +340,7 @@ func (t *Tx) Commit() error {
 	return nil
 }
 
-// InTx is a client that may run in a transaction: the *ent.Client, and the *ent.Scoped bound to it.
+// InTx is a client that may run in a transaction: the *ent.Client, and the *scoped.Scoped bound to it.
 type InTx interface {
 	Underlying() (dialect.Tx, bool)
 }

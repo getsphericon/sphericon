@@ -11,6 +11,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/fieldvalue"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/intakemetrics"
@@ -61,8 +62,8 @@ type FieldWrite struct {
 }
 
 // WriteField does what the Set field says in a transaction of its own (WriteFieldIn).
-func (m *Module) WriteField(ctx context.Context, s *ent.Scoped, contactID int64, w FieldWrite) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) WriteField(ctx context.Context, s *scoped.Scoped, contactID int64, w FieldWrite) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return m.WriteFieldIn(ctx, ts, contactID, w)
 	})
 }
@@ -72,7 +73,7 @@ func (m *Module) WriteField(ctx context.Context, s *ent.Scoped, contactID int64,
 // value, and a property is the value of w's key in source (the Event the Rule fired on, the Event
 // the Enrollment began with, an earlier step's kept copy). A source with no such key is
 // ErrNoSuchProperty, and the writes refuse as writeField does.
-func (m *Module) WriteFieldIn(ctx context.Context, s *ent.Scoped, contactID int64, write FieldWrite) error {
+func (m *Module) WriteFieldIn(ctx context.Context, s *scoped.Scoped, contactID int64, write FieldWrite) error {
 	value, err := write.Value()
 	if err != nil {
 		return err
@@ -106,7 +107,7 @@ func (w FieldWrite) Value() (*any, error) {
 // clearing a field the Contact holds no value of, and a cleared value is recorded without one. The
 // write is the actor's of s; a write through no Agent connection carries no send-lock mark
 // (keepDates).
-func (m *Module) writeField(ctx context.Context, s *ent.Scoped, contactID int64, key string, value *any) error {
+func (m *Module) writeField(ctx context.Context, s *scoped.Scoped, contactID int64, key string, value *any) error {
 	locked, err := m.locks.Lock(ctx, s, contactID)
 	if err != nil {
 		return db.NotFoundAs(err, ErrNotFound)
@@ -138,7 +139,7 @@ func (m *Module) writeField(ctx context.Context, s *ent.Scoped, contactID int64,
 // (ErrCustomFieldType), each at its key. A text is trimmed, and nil or a blank one clears the value.
 // A value equal to the stored one is no edit and is kept unchecked, so a Contact sent back as it was
 // read is taken also when a retype left it a value its field no longer reads.
-func editedFields(ctx context.Context, s *ent.Scoped, stored, edits map[string]any) (map[string]any, error) {
+func editedFields(ctx context.Context, s *scoped.Scoped, stored, edits map[string]any) (map[string]any, error) {
 	changed := lo.OmitBy(edits, func(key string, value any) bool { return fieldvalue.Same(stored[key], value) })
 	defined, err := fieldTypes(ctx, s, changed)
 	if err != nil {
@@ -170,7 +171,7 @@ func editedFields(ctx context.Context, s *ent.Scoped, stored, edits map[string]a
 // Start token from it (ADR 0088), inside the transaction s is bound to. It writes nothing where the
 // Contact has a phone already or is gone, or another Contact holds the number: the number stays
 // there.
-func (m *Module) GivePhone(ctx context.Context, s *ent.Scoped, contactID int64, number string) error {
+func (m *Module) GivePhone(ctx context.Context, s *scoped.Scoped, contactID int64, number string) error {
 	locked, err := m.locks.Lock(ctx, s, contactID)
 	if ent.IsNotFound(err) {
 		return nil
@@ -198,7 +199,7 @@ func refuseType(key string, t customfieldtype.Type) error {
 }
 
 // PreviewFieldWrite resolves the value and the same catalogue checks as a live write.
-func (m *Module) PreviewFieldWrite(ctx context.Context, s *ent.Scoped, write FieldWrite) (*any, error) {
+func (m *Module) PreviewFieldWrite(ctx context.Context, s *scoped.Scoped, write FieldWrite) (*any, error) {
 	value, err := write.Value()
 	if err != nil {
 		return nil, err
@@ -209,7 +210,7 @@ func (m *Module) PreviewFieldWrite(ctx context.Context, s *ent.Scoped, write Fie
 	return value, nil
 }
 
-func (m *Module) checkFieldValue(ctx context.Context, s *ent.Scoped, key string, value *any) error {
+func (m *Module) checkFieldValue(ctx context.Context, s *scoped.Scoped, key string, value *any) error {
 	field, err := m.CustomFieldByKey(ctx, s, key)
 	if err != nil {
 		return err

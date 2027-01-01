@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -51,7 +52,7 @@ func New(segs *segments.Module) *UseCase { return &UseCase{segments: segs} }
 // while it is scheduled or sending; a form while its live version is published; an Ad audience until it is turned off. A draft pins
 // nothing and follows the Segment's latest version, so it is no use; neither is an archived
 // Broadcast or form.
-func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, segmentID int64) ([]Use, error) {
+func (u *UseCase) Run(ctx context.Context, s *scoped.Scoped, segmentID int64) ([]Use, error) {
 	if _, err := u.segments.Get(ctx, s, segmentID); err != nil {
 		return nil, err
 	}
@@ -80,20 +81,20 @@ func (u *UseCase) Run(ctx context.Context, s *ent.Scoped, segmentID int64) ([]Us
 }
 
 // atWork is the Ad audiences of the Segments that are not being turned off.
-func atWork(s *ent.Scoped, segmentIDs ...int64) *ent.AdAudienceQuery {
+func atWork(s *scoped.Scoped, segmentIDs ...int64) *ent.AdAudienceQuery {
 	return s.AdAudience().Query().
 		Where(adaudience.SegmentIDIn(segmentIDs...), adaudience.WantedStateEQ(adaudiencestate.WantedOn))
 }
 
 // armedBroadcasts is the scheduled and sending Broadcasts that pinned a version of the Segments.
-func armedBroadcasts(s *ent.Scoped, segmentIDs ...int64) *ent.BroadcastQuery {
+func armedBroadcasts(s *scoped.Scoped, segmentIDs ...int64) *ent.BroadcastQuery {
 	return s.Broadcast().Query().
 		Where(broadcast.SegmentIDIn(segmentIDs...), broadcast.SegmentVersionNotNil(),
 			broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending))
 }
 
 // liveForms is the live versions of the published On-site forms that pinned a version of the Segments.
-func liveForms(s *ent.Scoped, segmentIDs ...int64) *ent.OnsiteFormVersionQuery {
+func liveForms(s *scoped.Scoped, segmentIDs ...int64) *ent.OnsiteFormVersionQuery {
 	return s.OnsiteFormVersion().Query().
 		Where(onsiteformversion.SegmentIDIn(segmentIDs...), onsiteformversion.SegmentVersionNotNil(),
 			onsiteformversion.PublicationStateEQ(definitionstate.PublicationStateLive), onsiteformversion.PublishedAtNotNil(),
@@ -108,7 +109,7 @@ type Listed struct {
 
 // List returns one page of the Workspace's Segments that f lets through, in its order, each with the
 // number of its armed uses, which one query for each kind of use counts for the whole page.
-func (u *UseCase) List(ctx context.Context, s *ent.Scoped, p pagination.Params, f segments.ListFilter) (pagination.Page[Listed], error) {
+func (u *UseCase) List(ctx context.Context, s *scoped.Scoped, p pagination.Params, f segments.ListFilter) (pagination.Page[Listed], error) {
 	page, err := u.segments.List(ctx, s, p, f)
 	if err != nil {
 		return pagination.Page[Listed]{}, err

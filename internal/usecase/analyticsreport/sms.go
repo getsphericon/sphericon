@@ -8,8 +8,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/ratio"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -60,11 +60,11 @@ type smsRow struct {
 }
 
 // SMS computes the SMS report for the Workspace behind s over the window.
-func (m *UseCase) SMS(ctx context.Context, s *ent.Scoped, p reportday.Period) (*SMSReport, error) {
+func (m *UseCase) SMS(ctx context.Context, s *scoped.Scoped, p reportday.Period) (*SMSReport, error) {
 	return readOver(ctx, m, s, p, smsIn)
 }
 
-func smsIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*SMSReport, error) {
+func smsIn(ctx context.Context, s *scoped.Scoped, days reportday.Window) (*SMSReport, error) {
 	codes, err := undeliveredCodes(ctx, s, channels.SMS, days)
 	if err != nil {
 		return nil, err
@@ -85,7 +85,7 @@ func smsIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*SMSRepor
 }
 
 // smsCounts is SMS's rows of w: the shared counts and the delivery stamps.
-func smsCounts(ctx context.Context, s *ent.Scoped, w reportday.Window) ([]smsRow, error) {
+func smsCounts(ctx context.Context, s *scoped.Scoped, w reportday.Window) ([]smsRow, error) {
 	return channelCounts[smsRow](ctx, s, []channels.Channel{channels.SMS}, w,
 		ownCount{alias: "delivered", matching: outboundmessage.DeliveredAtNotNil()},
 		ownCount{alias: "undelivered", matching: outboundmessage.UndeliveredAtNotNil()},
@@ -119,7 +119,7 @@ func smsPoint(step reportday.Window, rows []smsRow) SMSPoint {
 
 // undeliveredCodes splits the undelivered messages of ch sent in each period of days by the code
 // stored with their stamp, in one read over both.
-func undeliveredCodes(ctx context.Context, s *ent.Scoped, ch channels.Channel, days reportday.Window) (pair[[]UndeliveredCode], error) {
+func undeliveredCodes(ctx context.Context, s *scoped.Scoped, ch channels.Channel, days reportday.Window) (pair[[]UndeliveredCode], error) {
 	w := days.WithPrevious()
 	type codeRow struct {
 		Day      string  `sql:"day"`

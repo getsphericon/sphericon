@@ -13,6 +13,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts/contactsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
@@ -45,9 +46,9 @@ func New(bus *events.Bus, check *removalcheck.Module, people *contacts.Module) *
 // The check and the edit run in one transaction under the Workspace's lock (ADR 0099), which saving
 // a Segment or a Rule and scheduling a Broadcast take too: one saved first is what the check finds,
 // and one saved after is checked against the new type. A rename takes the same path.
-func (u *UseCase) Update(ctx context.Context, s *ent.Scoped, id int64, in contacts.CustomFieldUpdateInput) (*ent.CustomField, error) {
+func (u *UseCase) Update(ctx context.Context, s *scoped.Scoped, id int64, in contacts.CustomFieldUpdateInput) (*ent.CustomField, error) {
 	var updated *ent.CustomField
-	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 		edit, err := u.edits.CustomFieldUpdateIn(ctx, wl, id, in)
 		if err != nil {
 			return err

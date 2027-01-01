@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -60,7 +61,7 @@ func rotated(t *testing.T) (rotation, retired *secrets.Cipher) {
 func TestReencryptRacingARuleEditKeepsTheEdit(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	module := testhelper.Module[*rules.Module](env)
 	draft := env.Unscoped.RuleVersion.GetX(ctx, fixtures.RuleSealedDraftVersionID)
 	rotation, retired := rotated(t)
@@ -89,7 +90,7 @@ func TestReencryptRacingARuleEditKeepsTheEdit(t *testing.T) {
 func TestReencryptRacingAnAutomationEditKeepsTheEdit(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	module := testhelper.Module[*automations.Module](env)
 	draft := env.Unscoped.AutomationVersion.GetX(ctx, fixtures.AutomationSealedDraftVersionID)
 	rotation, retired := rotated(t)
@@ -121,7 +122,7 @@ func TestReencryptRacingAnAutomationEditKeepsTheEdit(t *testing.T) {
 func TestReencryptGoesOnPastADraftRevertedMeanwhile(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	module := testhelper.Module[*rules.Module](env)
 	rotation, retired := rotated(t)
 	env.Unscoped.Rule.Intercept(raceOnRead(func(r *ent.Rule) int64 { return r.ID }, fixtures.RuleTagClickedID, func() {
@@ -145,7 +146,7 @@ func TestReencryptGoesOnPastADraftRevertedMeanwhile(t *testing.T) {
 func TestReencryptDuringAnEditLeavesTheDraftToTheNextRun(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed()) // the edit and the rotation hold transactions of their own
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	module := testhelper.Module[*rules.Module](env)
 	draft := env.Unscoped.RuleVersion.GetX(ctx, fixtures.RuleSealedDraftVersionID)
 	revision := testhelper.RuleRevisionIn(ctx, t, acme, fixtures.RuleSealedDraftID)

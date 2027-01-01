@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )
@@ -24,7 +25,7 @@ type EnrollmentsFilter struct {
 // Enrollments returns one page of an Automation's Enrollments, newest first, optionally only those
 // in one status, each read with what KeptEvents reads. ErrNotFound when the Workspace has no such
 // Automation.
-func (m *Module) Enrollments(ctx context.Context, s *ent.Scoped, p pagination.Params, f EnrollmentsFilter) (pagination.Page[*ent.AutomationRun], error) {
+func (m *Module) Enrollments(ctx context.Context, s *scoped.Scoped, p pagination.Params, f EnrollmentsFilter) (pagination.Page[*ent.AutomationRun], error) {
 	q, err := m.enrollmentsQuery(ctx, s, f)
 	if err != nil {
 		return pagination.Page[*ent.AutomationRun]{}, err
@@ -34,7 +35,7 @@ func (m *Module) Enrollments(ctx context.Context, s *ent.Scoped, p pagination.Pa
 
 // enrollmentsQuery is the Enrollments f lets through. ErrNotFound when the Workspace has no such
 // Automation.
-func (m *Module) enrollmentsQuery(ctx context.Context, s *ent.Scoped, f EnrollmentsFilter) (*ent.AutomationRunQuery, error) {
+func (m *Module) enrollmentsQuery(ctx context.Context, s *scoped.Scoped, f EnrollmentsFilter) (*ent.AutomationRunQuery, error) {
 	_, err := s.Automation().Get(ctx, f.AutomationID)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
@@ -58,7 +59,7 @@ func (m *Module) enrollmentsQuery(ctx context.Context, s *ent.Scoped, f Enrollme
 
 // ContactEnrollments returns one page of a Contact's Enrollments in every Automation, newest first,
 // each with its Automation, archived or not. The caller has read the Contact.
-func (m *Module) ContactEnrollments(ctx context.Context, s *ent.Scoped, contactID int64, p pagination.Params) (pagination.Page[*ent.AutomationRun], error) {
+func (m *Module) ContactEnrollments(ctx context.Context, s *scoped.Scoped, contactID int64, p pagination.Params) (pagination.Page[*ent.AutomationRun], error) {
 	return pagination.List(ctx, p, s.AutomationRun().Query().
 		Where(automationrun.ContactID(contactID)).
 		WithAutomation().
@@ -67,7 +68,7 @@ func (m *Module) ContactEnrollments(ctx context.Context, s *ent.Scoped, contactI
 
 // Enrollment returns one Enrollment, read with what KeptEvents reads. ErrEnrollmentNotFound when
 // the Workspace has no such Enrollment.
-func (m *Module) Enrollment(ctx context.Context, s *ent.Scoped, id int64) (*ent.AutomationRun, error) {
+func (m *Module) Enrollment(ctx context.Context, s *scoped.Scoped, id int64) (*ent.AutomationRun, error) {
 	r, err := withTimeline(s.AutomationRun().Query().Where(automationrun.ID(id))).Only(ctx)
 	return r, db.NotFoundAs(err, ErrEnrollmentNotFound)
 }

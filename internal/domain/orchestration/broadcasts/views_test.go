@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
@@ -30,7 +31,7 @@ func TestViewsCarryTheFigures(t *testing.T) {
 	env := testhelper.Setup(t)
 	v := testhelper.Module[*broadcasts.Views](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	page, err := v.List(ctx, s, pagination.Params{Page: 1, PageSize: 100}, broadcasts.ListFilter{})
 	require.NoError(t, err)
@@ -54,7 +55,7 @@ func TestViewsCreateReadReturnsTheWarningsOfTheRender(t *testing.T) {
 	doc := json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Fr\u200bee gift","styles":{}}]}]`)
 
 	// test writes: CreateRead is the operation under test: it returns the lint of the body it rendered.
-	got, err := v.CreateRead(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	got, err := v.CreateRead(t.Context(), scoped.New(env.DB, fixtures.AcmeID),
 		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: doc, FromEmail: &from}})
 	require.NoError(t, err)
 	codes := lo.Map(got.Warnings, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
@@ -69,7 +70,7 @@ func TestViewsReadLintsTheStoredBody(t *testing.T) {
 	v := testhelper.Module[*broadcasts.Views](env)
 	ctx := t.Context()
 
-	got, err := v.GetOn(ctx, env.DB.Scoped(fixtures.BcRelayID), broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastBcRelayDraftLintID})
+	got, err := v.GetOn(ctx, scoped.New(env.DB, fixtures.BcRelayID), broadcasts.OnChannel{Channel: channels.Email, ID: fixtures.BroadcastBcRelayDraftLintID})
 	require.NoError(t, err)
 	codes := lo.Map(got.Warnings, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
 	assert.Equal(t, []emailrender.Code{emailrender.CodeMissingUnsubscribeURL, emailrender.CodeMissingPostalAddress, emailrender.CodeHiddenCharacters}, codes)
@@ -80,7 +81,7 @@ func TestViewsReadLintsTheStoredBody(t *testing.T) {
 func TestViewsWarnOnANoReplySender(t *testing.T) {
 	env := testhelper.Setup(t)
 	v := testhelper.Module[*broadcasts.Views](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	senderFindings := func(t *testing.T, from *string) []string {
 		t.Helper()
 		name, subject := "Sender", "Hi"
@@ -114,7 +115,7 @@ func TestViewsReadNoSenderFromATestInbox(t *testing.T) {
 	inbox := int64(fixtures.IntegrationGlobexInboxID)
 
 	// test writes: CreateRead is the operation under test: its lint reads the From of a Test inbox, which is no sender to warn about.
-	got, err := v.CreateRead(t.Context(), env.DB.Scoped(fixtures.GlobexID), broadcasts.CreateInput{
+	got, err := v.CreateRead(t.Context(), scoped.New(env.DB, fixtures.GlobexID), broadcasts.CreateInput{
 		Name: &name, IntegrationID: &inbox, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: helloDoc},
 	})
 	require.NoError(t, err)
@@ -127,7 +128,7 @@ func TestViewsReadNoSenderFromATestInbox(t *testing.T) {
 func TestViewsReadOfADraftReadsNoFigures(t *testing.T) {
 	env := testhelper.Setup(t)
 	v := testhelper.Module[*broadcasts.Views](env)
-	s := env.DB.Scoped(fixtures.BcRelayID)
+	s := scoped.New(env.DB, fixtures.BcRelayID)
 	var mu sync.Mutex
 	var read []string
 	env.DB.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {

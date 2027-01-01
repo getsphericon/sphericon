@@ -3,6 +3,7 @@ package integrations_test
 import (
 	"context"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -25,7 +26,7 @@ func emailSender(provider providers.ID, connection int64, from string, extra ...
 // editConfig saves the config c of the Integration id of the Workspace ws, on its current revision.
 func editConfig(env *testhelper.TestEnv, ws, id int64, c integrations.ConfigInput) error {
 	// test writes: Update is the operation under test: every caller asserts what the new config changed
-	_, err := testhelper.Module[*integrations.Module](env).Update(context.Background(), env.DB.Scoped(ws), id,
+	_, err := testhelper.Module[*integrations.Module](env).Update(context.Background(), scoped.New(env.DB, ws), id,
 		integrations.UpdateInput{Revision: new(env.Unscoped.Integration.GetX(context.Background(), id).Revision), Config: patch.Set(c)})
 	return err
 }

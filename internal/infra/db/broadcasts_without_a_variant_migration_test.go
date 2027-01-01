@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/libs/email-editor/emailblocks"
@@ -24,7 +25,7 @@ func TestTheMigrationGivesABroadcastWithoutAVariantAnEmptyOne(t *testing.T) {
 
 	require.NoError(t, err)
 	client := ent.NewClient(ent.Driver(entsql.OpenDB("postgres", sqlDB)))
-	rows, err := client.Scoped(1).BroadcastVariant().Query().All(ctx)
+	rows, err := scoped.New(client, 1).BroadcastVariant().Query().All(ctx)
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []int64{1, 3, 4, 5, 6}, lo.Map(rows, func(v *ent.BroadcastVariant, _ int) int64 { return v.BroadcastID }))
 	of := lo.KeyBy(rows, func(v *ent.BroadcastVariant) int64 { return v.BroadcastID })
@@ -51,7 +52,7 @@ func TestTheMigrationGivesABroadcastWithoutAVariantAnEmptyOne(t *testing.T) {
 	require.NotNil(t, of[6])
 	assert.Equal(t, new("Written after the upgrade"), of[6].Subject)
 
-	unbranded, err := client.Scoped(2).BroadcastVariant().Query().Only(ctx)
+	unbranded, err := scoped.New(client, 2).BroadcastVariant().Query().Only(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, &emailblocks.Style{
 		BackgroundColor: "#ffffff", TextColor: "#111827", AccentColor: "#2563eb", ButtonTextColor: "#ffffff",

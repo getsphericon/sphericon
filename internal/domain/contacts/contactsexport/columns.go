@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/customfield"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -162,7 +163,7 @@ type layout struct {
 }
 
 // newLayout lays out the columns chosen, in their order.
-func newLayout(ctx context.Context, s *ent.Scoped, cols []Column) (layout, error) {
+func newLayout(ctx context.Context, s *scoped.Scoped, cols []Column) (layout, error) {
 	var l layout
 	for _, col := range cols {
 		switch col {

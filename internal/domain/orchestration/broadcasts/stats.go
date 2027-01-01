@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -209,7 +210,7 @@ func Pending() predicate.BroadcastRecipient {
 }
 
 // StatsFor is StatsOf for the given Broadcasts, each figure set carrying its Broadcast's Channel.
-func (m *Module) StatsFor(ctx context.Context, s *ent.Scoped, bs ...*ent.Broadcast) (map[int64]Stats, error) {
+func (m *Module) StatsFor(ctx context.Context, s *scoped.Scoped, bs ...*ent.Broadcast) (map[int64]Stats, error) {
 	ids := lo.Map(bs, func(b *ent.Broadcast, _ int) int64 { return b.ID })
 	out, err := m.StatsOf(ctx, s, ids...)
 	if err != nil {
@@ -232,7 +233,7 @@ type Earned struct {
 }
 
 // earned reads what the Broadcast id earned, over the tracked messages its Stats st count.
-func (v *Views) earned(ctx context.Context, s *ent.Scoped, id int64, st Stats) (Earned, error) {
+func (v *Views) earned(ctx context.Context, s *scoped.Scoped, id int64, st Stats) (Earned, error) {
 	revenue, err := v.revenues.CreditedToBroadcasts(ctx, s, id)
 	if err != nil {
 		return Earned{}, err
@@ -243,7 +244,7 @@ func (v *Views) earned(ctx context.Context, s *ent.Scoped, id int64, st Stats) (
 
 // earnedNothing is earned for a Broadcast that has no credited Orders yet, a draft: no Movement
 // is read, only the Reporting currency its empty figures are in.
-func (v *Views) earnedNothing(ctx context.Context, s *ent.Scoped, id int64) (Earned, error) {
+func (v *Views) earnedNothing(ctx context.Context, s *scoped.Scoped, id int64) (Earned, error) {
 	revenue, err := v.revenues.CreditedToBroadcasts(ctx, s)
 	if err != nil {
 		return Earned{}, err
@@ -254,7 +255,7 @@ func (v *Views) earnedNothing(ctx context.Context, s *ent.Scoped, id int64) (Ear
 // StatsOf reads the figures of the given Broadcasts from their rows, whatever their number and
 // their age (ADR 0215). A Broadcast with no rows yet has zero figures. Its revenue is not a figure
 // of these: only its own reads show it (Earned, ADR 0191).
-func (m *Module) StatsOf(ctx context.Context, s *ent.Scoped, ids ...int64) (map[int64]Stats, error) {
+func (m *Module) StatsOf(ctx context.Context, s *scoped.Scoped, ids ...int64) (map[int64]Stats, error) {
 	return statsOf(ctx, s, narrowed{}, ids)
 }
 
@@ -282,7 +283,7 @@ func (n narrowed) messagesOf(where ...predicate.OutboundMessage) []predicate.Out
 }
 
 // statsOf is StatsOf over the rows of within.
-func statsOf(ctx context.Context, s *ent.Scoped, within narrowed, ids []int64) (map[int64]Stats, error) {
+func statsOf(ctx context.Context, s *scoped.Scoped, within narrowed, ids []int64) (map[int64]Stats, error) {
 	if len(ids) == 0 {
 		return map[int64]Stats{}, nil
 	}
@@ -409,7 +410,7 @@ func statsOf(ctx context.Context, s *ent.Scoped, within narrowed, ids []int64) (
 // latest Deferral (ADR 0178): pending, on a Broadcast still sending. The cause is cleared once a
 // recipient's send is decided, and a recipient of a Broadcast that ended waits for nothing, whatever
 // its row still holds.
-func waitingOf(ctx context.Context, s *ent.Scoped, within narrowed, ids []int64, out map[int64]*Stats) error {
+func waitingOf(ctx context.Context, s *scoped.Scoped, within narrowed, ids []int64, out map[int64]*Stats) error {
 	var rows []struct {
 		BroadcastID int64               `json:"broadcast_id"`
 		Cause       deferralcause.Cause `json:"deferral_cause"`
@@ -439,7 +440,7 @@ func waitingOf(ctx context.Context, s *ent.Scoped, within narrowed, ids []int64,
 
 // readsOf counts into out the given Broadcasts' read messages, and adds to their delivered ones
 // those read with no delivery report before the read.
-func readsOf(ctx context.Context, s *ent.Scoped, within narrowed, ids []int64, out map[int64]*Stats) error {
+func readsOf(ctx context.Context, s *scoped.Scoped, within narrowed, ids []int64, out map[int64]*Stats) error {
 	var rows []struct {
 		BroadcastID int64 `sql:"broadcast_id"`
 		Read        int   `sql:"read"`
@@ -467,7 +468,7 @@ func readsOf(ctx context.Context, s *ent.Scoped, within narrowed, ids []int64, o
 // engagementOf counts into out the given Broadcasts' opened and clicked over their tracked
 // messages, their sent messages that are not tracked (ADR 0120) and when the last tracked one was
 // sent. "Tracked" is the Outbound message's one definition (outboundmessages.TrackedMessages).
-func engagementOf(ctx context.Context, s *ent.Scoped, within narrowed, ids []int64, out map[int64]*Stats) error {
+func engagementOf(ctx context.Context, s *scoped.Scoped, within narrowed, ids []int64, out map[int64]*Stats) error {
 	var engaged []struct {
 		BroadcastID int64 `json:"broadcast_id"`
 		Opened      int   `json:"opened"`
@@ -544,7 +545,7 @@ type VariantFigures struct {
 
 // variantFigures reads the figures of each Variant of b, in their order: none for a Broadcast that
 // is no Split test. b is loaded with its Variants.
-func (v *Views) variantFigures(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) ([]VariantFigures, error) {
+func (v *Views) variantFigures(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) ([]VariantFigures, error) {
 	if !isSplitTest(b) {
 		return []VariantFigures{}, nil
 	}

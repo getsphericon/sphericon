@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
@@ -67,7 +67,7 @@ func ObservationOf(env events.Envelope, ev events.DomainEvent) (Observation, boo
 
 // RecordObservation keeps the earliest observation regardless of delivery order or retries.
 // An anonymous Outbound message is still a report record; this updates no personal field.
-func (m *Messages) RecordObservation(ctx context.Context, s *ent.Scoped, o Observation) error {
+func (m *Messages) RecordObservation(ctx context.Context, s *scoped.Scoped, o Observation) error {
 	switch o.Action {
 	case systemevent.EmailOpened:
 		return stampOpened(ctx, s, o.MessageID, o.ObservedAt)

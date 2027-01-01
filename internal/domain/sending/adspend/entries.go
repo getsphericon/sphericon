@@ -12,6 +12,7 @@ import (
 	entadspend "github.com/getsphericon/sphericon/ent/adspend"
 	"github.com/getsphericon/sphericon/ent/adspendentry"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -97,7 +98,7 @@ func daysOf(first, last time.Time) int { return int(last.Sub(first)/(24*time.Hou
 
 // PreviewEntry says where else spend of the campaign is held on the days of an entry. It refuses what is
 // wrong in the entry itself, and keeps nothing.
-func (m *Module) PreviewEntry(ctx context.Context, s *ent.Scoped, in EntryInput) ([]Elsewhere, error) {
+func (m *Module) PreviewEntry(ctx context.Context, s *scoped.Scoped, in EntryInput) ([]Elsewhere, error) {
 	p, err := checkEntry(in)
 	if err != nil {
 		return nil, err
@@ -112,7 +113,7 @@ func (m *Module) PreviewEntry(ctx context.Context, s *ent.Scoped, in EntryInput)
 // takeDays waits for the turn to write the days of p, and refuses them as ErrDaysTaken when another
 // entry has one under the campaign's name and only one of the two gives its id. Two entries with the
 // same id, or with none, are the constraints' to refuse.
-func (m *Module) takeDays(ctx context.Context, ts *ent.Scoped, p period, others ...predicate.AdSpend) error {
+func (m *Module) takeDays(ctx context.Context, ts *scoped.Scoped, p period, others ...predicate.AdSpend) error {
 	if err := m.takeTurn(ctx, ts); err != nil {
 		return err
 	}
@@ -137,13 +138,13 @@ func (m *Module) takeDays(ctx context.Context, ts *ent.Scoped, p period, others 
 // CreateEntry keeps an entry and the rows of its days: the amount is spread evenly over them, the
 // smallest units left over on the first days, so the rows add up to it. A day an entry of the campaign
 // has already is ErrDaysTaken.
-func (m *Module) CreateEntry(ctx context.Context, s *ent.Scoped, in EntryInput) (*ent.AdSpendEntry, error) {
+func (m *Module) CreateEntry(ctx context.Context, s *scoped.Scoped, in EntryInput) (*ent.AdSpendEntry, error) {
 	p, err := checkEntry(in)
 	if err != nil {
 		return nil, err
 	}
 	var entry *ent.AdSpendEntry
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		if err := m.takeDays(ctx, ts, p); err != nil {
 			return err
 		}
@@ -163,19 +164,19 @@ func (m *Module) CreateEntry(ctx context.Context, s *ent.Scoped, in EntryInput) 
 }
 
 // GetEntry is an entry as it was made. An unknown id is ErrEntryNotFound.
-func (m *Module) GetEntry(ctx context.Context, s *ent.Scoped, id int64) (*ent.AdSpendEntry, error) {
+func (m *Module) GetEntry(ctx context.Context, s *scoped.Scoped, id int64) (*ent.AdSpendEntry, error) {
 	entry, err := s.AdSpendEntry().Get(ctx, id)
 	return entry, db.NotFoundAs(err, ErrEntryNotFound)
 }
 
 // UpdateEntry corrects an entry, its days spread anew. The row of a day that stays in the period keeps
 // its id. It refuses what CreateEntry does, and an unknown id as ErrEntryNotFound.
-func (m *Module) UpdateEntry(ctx context.Context, s *ent.Scoped, id int64, in EntryInput) error {
+func (m *Module) UpdateEntry(ctx context.Context, s *scoped.Scoped, id int64, in EntryInput) error {
 	p, err := checkEntry(in)
 	if err != nil {
 		return err
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		if err := m.takeDays(ctx, ts, p, entadspend.AdSpendEntryIDNEQ(id)); err != nil {
 			return err
 		}
@@ -192,7 +193,7 @@ func (m *Module) UpdateEntry(ctx context.Context, s *ent.Scoped, id int64, in En
 
 // respread makes the rows of the entry those of p: it deletes the days that left the period, writes
 // the ones that stay over and adds the new ones.
-func respread(ctx context.Context, ts *ent.Scoped, id int64, p period) error {
+func respread(ctx context.Context, ts *scoped.Scoped, id int64, p period) error {
 	_, err := ts.AdSpend().Delete().
 		Where(entadspend.AdSpendEntryID(id), entadspend.Or(entadspend.DayLT(p.FirstDay), entadspend.DayGT(p.LastDay))).
 		Exec(ctx)
@@ -223,23 +224,23 @@ func respread(ctx context.Context, ts *ent.Scoped, id int64, p period) error {
 }
 
 // addDays inserts the rows of days the entry has none of.
-func addDays(ctx context.Context, ts *ent.Scoped, id int64, rows []checked) error {
+func addDays(ctx context.Context, ts *scoped.Scoped, id int64, rows []checked) error {
 	if len(rows) == 0 {
 		return nil
 	}
 	return constraints.Write(ctx, ts, func() error {
-		return ts.AdSpend().CreateBulk(lo.Map(rows, func(r checked, _ int) *ent.AdSpendScopedCreate {
+		return ts.AdSpend().CreateBulk(lo.Map(rows, func(r checked, _ int) *scoped.AdSpendScopedCreate {
 			return create(ts, source{origin: adspendorigin.Manual}, r).SetAdSpendEntryID(id)
 		})...).Exec(ctx)
 	})
 }
 
 // DeleteEntry removes an entry with every row of it. An unknown id is ErrEntryNotFound.
-func (m *Module) DeleteEntry(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error { return deleteEntry(ctx, ts, id) })
+func (m *Module) DeleteEntry(ctx context.Context, s *scoped.Scoped, id int64) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error { return deleteEntry(ctx, ts, id) })
 }
 
-func deleteEntry(ctx context.Context, ts *ent.Scoped, id int64) error {
+func deleteEntry(ctx context.Context, ts *scoped.Scoped, id int64) error {
 	// The entry before its rows, as a correction locks them.
 	if _, err := ts.AdSpendEntry().Query().Where(adspendentry.ID(id)).ForUpdate().Only(ctx); err != nil {
 		return db.NotFoundAs(err, ErrEntryNotFound)

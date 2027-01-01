@@ -5,7 +5,7 @@ package messageobservation
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 )
@@ -24,7 +24,7 @@ func New(held *broadcasts.Module) *UseCase {
 // Record keeps the observation on its message (outboundmessages.Messages.RecordObservation), then, for
 // a hard bounce, lets the Broadcast the message belongs to judge its bounces
 // (broadcasts.Module.HoldOnBounces): a hold is decided over the stamps, so the stamp comes first.
-func (u *UseCase) Record(ctx context.Context, s *ent.Scoped, o outboundmessages.Observation) error {
+func (u *UseCase) Record(ctx context.Context, s *scoped.Scoped, o outboundmessages.Observation) error {
 	if err := u.messages.RecordObservation(ctx, s, o); err != nil {
 		return err
 	}

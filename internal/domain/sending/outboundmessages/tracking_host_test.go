@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
@@ -41,7 +42,7 @@ var readers = map[int64]string{
 func sendFrom(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module, ws int64, key, domain string) messaging.EmailMessage {
 	t.Helper()
 	// test writes: Send is the operation under test: every caller asserts the tracking host of the message it sends
-	res, err := m.Send(t.Context(), env.DB.Scoped(ws), outboundmessages.Request{
+	res, err := m.Send(t.Context(), scoped.New(env.DB, ws), outboundmessages.Request{
 		Ref:         broadcastIn(t, ws),
 		Key:         key,
 		Destination: readers[ws],
@@ -117,7 +118,7 @@ func TestTrackingHostLookupErrorIsRetriedNotFailed(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := tracked(env, trackingDomains(env))
-	scoped := env.DB.Scoped(fixtures.UmbrellaID)
+	scope := scoped.New(env.DB, fixtures.UmbrellaID)
 	lookup := errors.New("connection reset")
 
 	// The host lookup is the last Tracking domain query of a tracked send: count them on a first
@@ -133,7 +134,7 @@ func TestTrackingHostLookupErrorIsRetriedNotFailed(t *testing.T) {
 		})
 	}))
 	send := func(key string) (outboundmessages.Result, error) {
-		return m.Send(ctx, scoped, outboundmessages.Request{
+		return m.Send(ctx, scope, outboundmessages.Request{
 			Ref:         broadcastIn(t, fixtures.UmbrellaID),
 			Key:         key,
 			Destination: fixtures.ContactUmbrellaReaderEmail,

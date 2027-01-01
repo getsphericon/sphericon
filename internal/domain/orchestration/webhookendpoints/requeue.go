@@ -11,6 +11,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -56,7 +57,7 @@ const (
 //
 // A job under way may have read the endpoint before it started anew, and be put off after the sleeping
 // jobs were taken. So a second Requeue looks at those that were running until all of them have ended.
-func (m *Module) Requeue(ctx context.Context, s *ent.Scoped, args RequeueArgs, batch int) jobrun.Outcome {
+func (m *Module) Requeue(ctx context.Context, s *scoped.Scoped, args RequeueArgs, batch int) jobrun.Outcome {
 	// Read first: a job that falls asleep from here on is either among these or found by takeBack.
 	running, err := m.runningOf(ctx, s, args)
 	if err != nil {
@@ -83,7 +84,7 @@ func (m *Module) Requeue(ctx context.Context, s *ent.Scoped, args RequeueArgs, b
 		return jobrun.Outcome{Wait: runningWait}
 	}
 	args.WorkspaceID, args.Running = s.WorkspaceID(), running
-	return jobrun.Outcome{Err: m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return jobrun.Outcome{Err: m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return m.bus.EnqueueIn(ctx, ts, args, nil)
 	})}
 }
@@ -92,14 +93,14 @@ func (m *Module) Requeue(ctx context.Context, s *ent.Scoped, args RequeueArgs, b
 func senders() []string { return []string{DeliverArgs{}.Kind(), RedeliverArgs{}.Kind()} }
 
 // ofEndpoint is the match of the args of the senders of the endpoint of id.
-func ofEndpoint(s *ent.Scoped, id int64) (string, error) {
+func ofEndpoint(s *scoped.Scoped, id int64) (string, error) {
 	match, err := json.Marshal(map[string]any{jobkind.WorkspaceArg: s.WorkspaceID(), "endpoint_id": id})
 	return string(match), err
 }
 
 // runningOf is the jobs of the endpoint of args that are under way: any of them for the first run of a
 // Requeue, and those of args.Running for a later one.
-func (m *Module) runningOf(ctx context.Context, s *ent.Scoped, args RequeueArgs) ([]int64, error) {
+func (m *Module) runningOf(ctx context.Context, s *scoped.Scoped, args RequeueArgs) ([]int64, error) {
 	match, err := ofEndpoint(s, args.EndpointID)
 	if err != nil {
 		return nil, err
@@ -112,7 +113,7 @@ func (m *Module) runningOf(ctx context.Context, s *ent.Scoped, args RequeueArgs)
 		params = params.IDs(args.Running...)
 	}
 	var jobs []*rivertype.JobRow
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		var err error
 		jobs, err = m.bus.JobsIn(ctx, ts, params)
 		return err
@@ -127,7 +128,7 @@ func (m *Module) runningOf(ctx context.Context, s *ent.Scoped, args RequeueArgs)
 // river deletes a job only while it still sleeps, under the lock of its row, so one that came due, ran
 // or was taken by another Requeue is left to that. A job queued by a Requeue since the endpoint started
 // anew is not taken again: it sleeps for a pause or a failure that came later.
-func (m *Module) takeBack(ctx context.Context, s *ent.Scoped, args RequeueArgs, batch int) (int, error) {
+func (m *Module) takeBack(ctx context.Context, s *scoped.Scoped, args RequeueArgs, batch int) (int, error) {
 	match, err := ofEndpoint(s, args.EndpointID)
 	if err != nil {
 		return 0, err
@@ -137,7 +138,7 @@ func (m *Module) takeBack(ctx context.Context, s *ent.Scoped, args RequeueArgs, 
 		asleep = append(asleep, rivertype.JobStateRetryable)
 	}
 	taken := 0
-	_, err = m.holding(ctx, s, args.EndpointID, webhookendpoint.DisabledAtIsNil(), func(ts *ent.Scoped, e *ent.WebhookEndpoint) error {
+	_, err = m.holding(ctx, s, args.EndpointID, webhookendpoint.DisabledAtIsNil(), func(ts *scoped.Scoped, e *ent.WebhookEndpoint) error {
 		requeued, err := json.Marshal(map[string]any{"generation": generation(e)})
 		if err != nil {
 			return err
@@ -158,7 +159,7 @@ func (m *Module) takeBack(ctx context.Context, s *ent.Scoped, args RequeueArgs, 
 
 // parkTaken parks the deliveries of the jobs taken back from the queue, and queues the Redeliveries among
 // them again.
-func (m *Module) parkTaken(ctx context.Context, ts *ent.Scoped, e *ent.WebhookEndpoint, jobs []*rivertype.JobRow) error {
+func (m *Module) parkTaken(ctx context.Context, ts *scoped.Scoped, e *ent.WebhookEndpoint, jobs []*rivertype.JobRow) error {
 	var redeliveries []river.JobArgs
 	var deliveries []*rivertype.JobRow
 	for _, job := range jobs {
@@ -180,7 +181,7 @@ func (m *Module) parkTaken(ctx context.Context, ts *ent.Scoped, e *ent.WebhookEn
 }
 
 // moveJobs is moveKept for the deliveries the jobs send.
-func moveJobs(ctx context.Context, ts *ent.Scoped, id int64, on waitTrigger, jobs []*rivertype.JobRow) error {
+func moveJobs(ctx context.Context, ts *scoped.Scoped, id int64, on waitTrigger, jobs []*rivertype.JobRow) error {
 	if len(jobs) == 0 {
 		return nil
 	}
@@ -197,9 +198,9 @@ func moveJobs(ctx context.Context, ts *ent.Scoped, id int64, on waitTrigger, job
 
 // queueParked gives the next batch of the parked deliveries of the endpoint of id their jobs, the oldest
 // first, and says how many they were. Those past the retry horizon are given up.
-func (m *Module) queueParked(ctx context.Context, s *ent.Scoped, id int64, batch int) (int, error) {
+func (m *Module) queueParked(ctx context.Context, s *scoped.Scoped, id int64, batch int) (int, error) {
 	taken := 0
-	_, err := m.holding(ctx, s, id, webhookendpoint.DisabledAtIsNil(), func(ts *ent.Scoped, e *ent.WebhookEndpoint) error {
+	_, err := m.holding(ctx, s, id, webhookendpoint.DisabledAtIsNil(), func(ts *scoped.Scoped, e *ent.WebhookEndpoint) error {
 		parked, err := ts.WebhookDelivery().Query().
 			Where(webhookdelivery.WebhookEndpointID(id), inWait(webhookwait.Parked)).
 			Order(ent.Asc(webhookdelivery.FieldCreatedAt, webhookdelivery.FieldID)).Limit(batch).
@@ -220,7 +221,7 @@ func (m *Module) queueParked(ctx context.Context, s *ent.Scoped, id int64, batch
 
 // queueLive gives each parked delivery a job. One whose job of this generation has ended had its turn since
 // the endpoint started anew, by an older job that ran beside it, and waits for nothing.
-func (m *Module) queueLive(ctx context.Context, ts *ent.Scoped, e *ent.WebhookEndpoint, parked []*ent.WebhookDelivery) error {
+func (m *Module) queueLive(ctx context.Context, ts *scoped.Scoped, e *ent.WebhookEndpoint, parked []*ent.WebhookDelivery) error {
 	if len(parked) == 0 {
 		return nil
 	}
@@ -238,7 +239,7 @@ func (m *Module) queueLive(ctx context.Context, ts *ent.Scoped, e *ent.WebhookEn
 }
 
 // expireParked gives up the parked deliveries.
-func (m *Module) expireParked(ctx context.Context, ts *ent.Scoped, id int64, parked []*ent.WebhookDelivery) error {
+func (m *Module) expireParked(ctx context.Context, ts *scoped.Scoped, id int64, parked []*ent.WebhookDelivery) error {
 	if len(parked) == 0 {
 		return nil
 	}

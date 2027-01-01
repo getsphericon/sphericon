@@ -2,10 +2,10 @@
 // Owner proves control of with a DNS TXT record so that, in a later step, Users with an
 // address on it can join the Workspace. /ui is a thin adapter over it.
 //
-// It is a holder of an *ent.Unscoped (docs/architecture/workspace-scoping.md): a domain is verified by
+// It is a holder of a *scoped.Unscoped (docs/architecture/workspace-scoping.md): a domain is verified by
 // one Workspace across the Instance, so looking up who holds it, and moving it from the
 // Workspace that held it to the one that now proves it, happens before and across
-// Workspace scopes. Everything else goes through the caller's *ent.Scoped. The periodic
+// Workspace scopes. Everything else goes through the caller's *scoped.Scoped. The periodic
 // re-check of verified domains lists the due domains of every Workspace (Due), and the check of
 // one (Recheck) takes the scope of the Workspace its job names.
 package joindomains
@@ -22,6 +22,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/identityevents"
@@ -64,7 +65,7 @@ type Record struct {
 
 // Module holds the shared collaborators; it is stateless otherwise.
 type Module struct {
-	unscoped *ent.Unscoped
+	unscoped *scoped.Unscoped
 	bus      *events.Bus
 	lookup   domainname.TXTLookup
 	now      func() time.Time
@@ -74,7 +75,7 @@ type Module struct {
 // verification uses; now is the clock the check times are stamped with. A Workspace that loses a
 // verified domain publishes identityevents.JoinDomainLost in the transaction of the loss, which tells its
 // Owners (ADR 0105).
-func New(unscoped *ent.Unscoped, bus *events.Bus, lookup domainname.TXTLookup, now func() time.Time) *Module {
+func New(unscoped *scoped.Unscoped, bus *events.Bus, lookup domainname.TXTLookup, now func() time.Time) *Module {
 	return &Module{unscoped: unscoped, bus: bus, lookup: lookup, now: now}
 }
 
@@ -87,7 +88,7 @@ func RecordOf(d *ent.JoinDomain) Record {
 func Verified(d *ent.JoinDomain) bool { return d.VerifiedAt != nil }
 
 // List returns the Workspace's Join domains, ascending by id.
-func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.JoinDomain, error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped) ([]*ent.JoinDomain, error) {
 	return s.JoinDomain().Query().Order(ent.Asc(joindomain.FieldID)).All(ctx)
 }
 
@@ -95,7 +96,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped) ([]*ent.JoinDomain, er
 // (lower case, IDN as punycode); a malformed one is ErrInvalid, one the Workspace
 // already has is ErrAlreadyExists. Another Workspace's claim, pending or verified, never
 // blocks it.
-func (m *Module) Add(ctx context.Context, s *ent.Scoped, raw string) (*ent.JoinDomain, error) {
+func (m *Module) Add(ctx context.Context, s *scoped.Scoped, raw string) (*ent.JoinDomain, error) {
 	domain, ok := domainname.Normalize(raw)
 	if !ok {
 		return nil, ErrInvalid
@@ -103,7 +104,7 @@ func (m *Module) Add(ctx context.Context, s *ent.Scoped, raw string) (*ent.JoinD
 	token := "sphericon-join=" + rand.Text()
 
 	var row *ent.JoinDomain
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return constraints.Write(ctx, ts, func() error {
 			var cerr error
 			row, cerr = ts.JoinDomain().Create().SetDomain(domain).SetToken(token).Save(ctx)
@@ -118,7 +119,7 @@ func (m *Module) Add(ctx context.Context, s *ent.Scoped, raw string) (*ent.JoinD
 
 // Remove deletes the claim, and only the claim: Memberships are never touched. An unknown
 // id is ErrNotFound.
-func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
+func (m *Module) Remove(ctx context.Context, s *scoped.Scoped, id int64) error {
 	return db.NotFoundAs(s.JoinDomain().DeleteOneID(id).Exec(ctx), ErrNotFound)
 }
 
@@ -130,7 +131,7 @@ func (m *Module) Remove(ctx context.Context, s *ent.Scoped, id int64) error {
 // verified here is returned as it is. A check whose write loses to a concurrent change of the claim
 // (another check verified it first) is lifecycle.ErrInvalidTransition and changes nothing. An
 // unknown id is ErrNotFound.
-func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (*ent.JoinDomain, error) {
+func (m *Module) Verify(ctx context.Context, s *scoped.Scoped, id int64) (*ent.JoinDomain, error) {
 	row, err := s.JoinDomain().Get(ctx, id)
 	if err != nil {
 		return nil, db.NotFoundAs(err, ErrNotFound)
@@ -170,17 +171,17 @@ func (m *Module) Verify(ctx context.Context, s *ent.Scoped, id int64) (*ent.Join
 	now := m.now()
 	// Another Workspace that verified the domain between the lookup and the write is
 	// ErrHeldElsewhere (joindomain_domain).
-	markVerified := func(to *ent.Scoped) error {
+	markVerified := func(to *scoped.Scoped) error {
 		return constraints.Write(ctx, to, func() error {
 			return verification(to, row, now).FireCtx(ctx, prove)
 		})
 	}
 	if holder == nil {
-		err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error { return markVerified(ts) })
+		err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error { return markVerified(ts) })
 	} else {
 		// The holder's row goes first: the verified-only unique index admits one at a time. Only
 		// the verification whose record was just found gone is cleared.
-		err = m.bus.WithinHandOverTx(ctx, s, holder.WorkspaceID, func(to, from *ent.Scoped) error {
+		err = m.bus.WithinHandOverTx(ctx, s, holder.WorkspaceID, func(to, from *scoped.Scoped) error {
 			err := verification(from, holder, now).FireCtx(ctx, lose)
 			switch {
 			case errors.Is(err, lifecycle.ErrInvalidTransition):
@@ -224,7 +225,7 @@ func (m *Module) Due(ctx context.Context, limit int) ([]*ent.JoinDomain, error) 
 // not verified (it changed since the job was queued) is left alone. Memberships are never touched.
 // The domain is read through the scope of the Workspace the job names, so another Workspace's id is
 // ErrNotFound, as a removed domain is.
-func (m *Module) Recheck(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+func (m *Module) Recheck(ctx context.Context, s *scoped.Scoped, id int64) (bool, error) {
 	row, err := s.JoinDomain().Get(ctx, id)
 	if err != nil {
 		return false, db.NotFoundAs(err, ErrNotFound)
@@ -244,7 +245,7 @@ func (m *Module) Recheck(ctx context.Context, s *ent.Scoped, id int64) (bool, er
 		return false, events.Unaudited(s).JoinDomain().UpdateOneID(id).SetLastCheckedAt(m.now()).Exec(ctx)
 	}
 	system := m.bus.Act(s, events.Actor{Kind: events.ActorSystem})
-	err = m.bus.WithinScopedTx(ctx, system, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, system, func(ts *scoped.Scoped) error {
 		if err := verification(ts, row, m.now()).FireCtx(ctx, lose); err != nil {
 			return err
 		}
@@ -276,7 +277,7 @@ func (m *Module) Holder(ctx context.Context, domain string) (*ent.JoinDomain, er
 // HolderIn is Holder on the transaction tx, so a transaction can read the holder it is about
 // to join people to (the domain-join step of the users module). It reads the stored
 // verification only and never looks at DNS.
-func (m *Module) HolderIn(ctx context.Context, u *ent.Unscoped, domain string) (*ent.JoinDomain, error) {
+func (m *Module) HolderIn(ctx context.Context, u *scoped.Unscoped, domain string) (*ent.JoinDomain, error) {
 	row, err := u.JoinDomain.Query().
 		Where(joindomain.Domain(domain), joindomain.VerifiedAtNotNil()).
 		Only(ctx)
@@ -288,7 +289,7 @@ func (m *Module) HolderIn(ctx context.Context, u *ent.Unscoped, domain string) (
 
 // checked stamps the check time on a row whose state the check leaves as it was (not a configuration change, so it stays
 // out of the Audit log) and returns outcome, or the stamping error.
-func (m *Module) checked(ctx context.Context, s *ent.Scoped, row *ent.JoinDomain, outcome error) error {
+func (m *Module) checked(ctx context.Context, s *scoped.Scoped, row *ent.JoinDomain, outcome error) error {
 	err := events.Unaudited(s).JoinDomain().UpdateOneID(row.ID).SetLastCheckedAt(m.now()).Exec(ctx)
 	if err != nil {
 		return err

@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
@@ -86,7 +87,7 @@ func (j AccountJudgment) Changes(row *ent.Connection) (bool, error) {
 // authorization it was judged with. A sender's insert waits for the lock: its foreign key takes the
 // row. A judgment that changes nothing is not to be recorded: a write of the standing would move the
 // state a send's refusal is conditioned on (RecordRefused).
-func (*Module) LockJudged(ctx context.Context, s *ent.Scoped, row *ent.Connection) (bool, error) {
+func (*Module) LockJudged(ctx context.Context, s *scoped.Scoped, row *ent.Connection) (bool, error) {
 	_, err := s.Connection().Query().
 		Where(connection.ID(row.ID), connection.AuthorizationEncryptedEQ(row.AuthorizationEncrypted)).
 		ForUpdate().OnlyID(ctx)
@@ -99,13 +100,13 @@ func (*Module) LockJudged(ctx context.Context, s *ent.Scoped, row *ent.Connectio
 // RecordJudgment stores the judgment of the Connection id, which LockJudged holds on the
 // bus transaction s: settings that stop it, or are read again, are published
 // (announce).
-func (m *Module) RecordJudgment(ctx context.Context, s *ent.Scoped, id int64, j AccountJudgment) error {
+func (m *Module) RecordJudgment(ctx context.Context, s *scoped.Scoped, id int64, j AccountJudgment) error {
 	return m.changeStanding(ctx, s, id, func(*ent.ConnectionProviderState) (bool, error) {
 		return true, m.writeJudgment(ctx, s, id, j)
 	})
 }
 
-func (m *Module) writeJudgment(ctx context.Context, s *ent.Scoped, id int64, j AccountJudgment) error {
+func (m *Module) writeJudgment(ctx context.Context, s *scoped.Scoped, id int64, j AccountJudgment) error {
 	if j.fault != "" {
 		return stopSettings(ctx, s, id, j.fault, m.now())
 	}

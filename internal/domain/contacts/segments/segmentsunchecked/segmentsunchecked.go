@@ -13,6 +13,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -41,7 +42,7 @@ func New(bus *events.Bus, segs *segments.Module) *Module {
 // the delete of that Tag and the retype of that field check for it under the same lock. A nil
 // Condition is the empty group. It returns the Segment as segments.Module.Get reads it, with its
 // authors.
-func (m *Module) Create(ctx context.Context, ws *ent.Scoped, in segments.CreateInput) (*ent.Segment, error) {
+func (m *Module) Create(ctx context.Context, ws *scoped.Scoped, in segments.CreateInput) (*ent.Segment, error) {
 	name, err := validation.Name(in.Name)
 	if err != nil {
 		return nil, err
@@ -51,7 +52,7 @@ func (m *Module) Create(ctx context.Context, ws *ent.Scoped, in segments.CreateI
 		cond = *in.Condition
 	}
 	var seg *ent.Segment
-	err = m.bus.WithinWorkspaceLockTx(ctx, ws, func(wl *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, ws, func(wl *scoped.WorkspaceLocked) error {
 		if err := m.segments.Validate(ctx, wl.Scope(), cond); err != nil {
 			return err
 		}
@@ -73,14 +74,14 @@ func (m *Module) Create(ctx context.Context, ws *ent.Scoped, in segments.CreateI
 // being archived (ADR 0109) and on the revision it was made on (ADR 0119):
 // segments.ErrRevisionChanged when the Segment has moved past it; a missing one is
 // segments.ErrNotFound. It returns the Segment as segments.Module.Get reads it, with its authors.
-func (m *Module) Update(ctx context.Context, ws *ent.Scoped, id int64, in segments.UpdateInput) (*ent.Segment, error) {
+func (m *Module) Update(ctx context.Context, ws *scoped.Scoped, id int64, in segments.UpdateInput) (*ent.Segment, error) {
 	name, err := validation.NamePatch(in.Name)
 	if err != nil {
 		return nil, err
 	}
 	in.Name = name
 	var seg *ent.Segment
-	err = m.bus.WithinWorkspaceLockTx(ctx, ws, func(wl *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, ws, func(wl *scoped.WorkspaceLocked) error {
 		changed := false
 		var current *ent.Segment
 		if cond, ok := in.Condition.Get(); ok {
@@ -118,7 +119,7 @@ func (m *Module) Update(ctx context.Context, ws *ent.Scoped, id int64, in segmen
 // appendVersion writes the Segment version a save made (ADR 0316): the Segment's number and its
 // Condition as the save left them, with the scope's Author, none for a write that has one not.
 // The Segment's own row holds the number; the version row is immutable.
-func (m *Module) appendVersion(ctx context.Context, wl *ent.WorkspaceLocked, seg *ent.Segment) error {
+func (m *Module) appendVersion(ctx context.Context, wl *scoped.WorkspaceLocked, seg *ent.Segment) error {
 	author, err := wl.Scope().Author()
 	if err != nil {
 		return err

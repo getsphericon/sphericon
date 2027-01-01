@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -40,13 +41,13 @@ type senderRewrite struct {
 
 // save stores the rewrite over the settings it was made from: a sender edited or deleted since is
 // not found.
-func (r senderRewrite) save(ctx context.Context, s *ent.Scoped) error {
+func (r senderRewrite) save(ctx context.Context, s *scoped.Scoped) error {
 	return s.Integration().UpdateOneID(r.row.ID).
 		Where(integration.RevisionEQ(r.row.Revision), integration.ConfigEncryptedEQ(r.row.ConfigEncrypted)).
 		SetConfigEncrypted(r.sealed).Exec(ctx)
 }
 
-func saveRewrites(ctx context.Context, s *ent.Scoped, rewrites []senderRewrite) error {
+func saveRewrites(ctx context.Context, s *scoped.Scoped, rewrites []senderRewrite) error {
 	for _, rewrite := range rewrites {
 		if err := rewrite.save(ctx, s); err != nil {
 			return err
@@ -61,7 +62,7 @@ func saveRewrites(ctx context.Context, s *ent.Scoped, rewrites []senderRewrite) 
 // which changes nothing where the row was edited meanwhile, so a review cut short leaves the rest to
 // the next one. It returns ctx's error when cut short; a row that fails is logged and left for the
 // next.
-func (m *Module) ReviewSettings(ctx context.Context, u *ent.Unscoped) error {
+func (m *Module) ReviewSettings(ctx context.Context, u *scoped.Unscoped) error {
 	targets := m.connections.SettingsTargets(ctx)
 	if len(targets) == 0 {
 		return nil
@@ -91,7 +92,7 @@ func (m *Module) ReviewSettings(ctx context.Context, u *ent.Unscoped) error {
 	}
 }
 
-func (m *Module) reviewAccount(ctx context.Context, s *ent.Scoped, stored storedSettings) error {
+func (m *Module) reviewAccount(ctx context.Context, s *scoped.Scoped, stored storedSettings) error {
 	found, err := m.judgeSettings(ctx, stored)
 	// An executor that did not answer says nothing about the row.
 	if errors.Is(err, connections.ErrVerificationUnavailable) {
@@ -112,7 +113,7 @@ func (m *Module) reviewAccount(ctx context.Context, s *ent.Scoped, stored stored
 // version the manifest writes, so that the sender has an account beside it that reads the same. The
 // Provider is asked only to translate. It names the senders it rewrote, whose revision the rewrite
 // moved; nil is a sender with no account.
-func (m *Module) rewriteAccount(ctx context.Context, s *ent.Scoped, connectionID *int64) ([]int64, error) {
+func (m *Module) rewriteAccount(ctx context.Context, s *scoped.Scoped, connectionID *int64) ([]int64, error) {
 	if connectionID == nil {
 		return nil, nil
 	}
@@ -140,7 +141,7 @@ func (m *Module) rewriteAccount(ctx context.Context, s *ent.Scoped, connectionID
 }
 
 // sendersOf reads the kept senders of the account id for a judgment.
-func sendersOf(ctx context.Context, s *ent.Scoped, id int64) ([]*ent.Integration, error) {
+func sendersOf(ctx context.Context, s *scoped.Scoped, id int64) ([]*ent.Integration, error) {
 	return s.Integration().Query().Where(integration.ConnectionIDEQ(id)).
 		Order(ent.Asc(integration.FieldID)).Select(judgedFields...).All(ctx)
 }
@@ -204,12 +205,12 @@ func (m *Module) judgeSettings(ctx context.Context, stored storedSettings) (sett
 // Connection whose authorization changed since it was read, or one that gained a sender a rewrite of
 // the account would leave behind, is left alone: the judgment is of settings it no longer has. Most
 // rows of most reviews are as they were: they cost no transaction.
-func (m *Module) recordSettings(ctx context.Context, s *ent.Scoped, stored storedSettings, found settingsJudgment) (recorded bool, err error) {
+func (m *Module) recordSettings(ctx context.Context, s *scoped.Scoped, stored storedSettings, found settingsJudgment) (recorded bool, err error) {
 	changes, err := found.account.Changes(stored.account)
 	if err != nil || !changes && len(found.senders) == 0 {
 		return false, err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		locked, err := m.connections.LockJudged(ctx, ts, stored.account)
 		if err != nil || !locked {
 			return err
@@ -236,7 +237,7 @@ func (m *Module) recordSettings(ctx context.Context, s *ent.Scoped, stored store
 // translateSenders brings the senders of the account id to the version its new authorization is made
 // in. One the adapter cannot translate stays as it is, labelled with its own version: nothing is sent
 // through it until its Member saves it again.
-func (m *Module) translateSenders(ctx context.Context, s *ent.Scoped, id int64, outdated *connections.OutdatedSenders) ([]senderRewrite, error) {
+func (m *Module) translateSenders(ctx context.Context, s *scoped.Scoped, id int64, outdated *connections.OutdatedSenders) ([]senderRewrite, error) {
 	if outdated == nil {
 		return nil, nil
 	}

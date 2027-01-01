@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -37,14 +38,14 @@ func stepRequest(t *testing.T, env *testhelper.TestEnv, key string) outboundmess
 
 func TestASecondMessageForOneRecipientUnderAnotherKeyIsAFault(t *testing.T) {
 	env := testhelper.Setup(t)
-	_, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), recipientRequest(t, env, "other-key"))
+	_, err := newModule(env).Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), recipientRequest(t, env, "other-key"))
 	testhelper.AssertPgViolation(t, err, pgerrcode.UniqueViolation, "outbound_messages_workspace_id_broadcast_recipient_id_key")
 }
 
 func TestASecondMessageForOneStepUnderAnotherKeyIsAFault(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 	_, err := m.Send(t.Context(), scope, stepRequest(t, env, "step-key-1"))
 	require.NoError(t, err)
 	_, err = m.Send(t.Context(), scope, stepRequest(t, env, "step-key-2"))
@@ -54,7 +55,7 @@ func TestASecondMessageForOneStepUnderAnotherKeyIsAFault(t *testing.T) {
 func TestTheSameKeyForARecipientOrAStepReplays(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 
 	res, err := m.Send(t.Context(), scope, recipientRequest(t, env, "broadcast:1000"))
 	require.NoError(t, err)

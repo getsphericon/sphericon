@@ -58,6 +58,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/holds"
@@ -269,7 +270,7 @@ func (r Result) MessageOnly() bool {
 // Senders builds the EmailSender email's provider adapter sends through, for the Integration a
 // Send route resolved; a nil one is ErrNoProvider. *messaging.Resolver satisfies it.
 type Senders interface {
-	EmailSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error)
+	EmailSender(ctx context.Context, s *scoped.Scoped, integ *ent.Integration) (messaging.EmailSender, error)
 }
 
 // TestSendBudget meters Test sends from the System sender, per User and per Workspace
@@ -323,7 +324,7 @@ func (m *Module) Now() time.Time { return m.now() }
 
 // AsSystem returns s acting as the `system` actor (ADR 0022), for a job or automation
 // step that changes an audited entity in the normal course of work.
-func (m *Module) AsSystem(s *ent.Scoped) *ent.Scoped {
+func (m *Module) AsSystem(s *scoped.Scoped) *scoped.Scoped {
 	return m.bus.Act(s, events.Actor{Kind: events.ActorSystem})
 }
 
@@ -405,14 +406,14 @@ type Request struct {
 	// under, and refuses the claim with an error (ErrSourceMoved) when the sender no longer is what the
 	// send was checked under: the Automation's Topic (ADR 0276). It is the sender's own module's, as
 	// the sender's row is not the Outbound send's to read. Nil holds nothing.
-	HoldSource func(context.Context, *ent.Scoped) error
+	HoldSource func(context.Context, *scoped.Scoped) error
 
 	// Pause, when set, is how the caller lets go of what it holds around the send while the send
 	// waits for its slot under a rate per second (ADR 0409).
 	Pause Pause
 
 	// BeforePendingOutcome fences hand-over and decisions on pending claims against a source Hold.
-	BeforePendingOutcome func(context.Context, *ent.Scoped) (*Result, error)
+	BeforePendingOutcome func(context.Context, *scoped.Scoped) (*Result, error)
 
 	// Waited is how the send has waited at its place before this attempt, which its Outbound
 	// message keeps once decided (ADR 0178); the zero value for a send that has not waited.
@@ -499,7 +500,7 @@ func (r Request) validate() error {
 // Send performs one Outbound send. A returned error is a retryable infrastructure
 // failure (provider unreachable, database error, ErrInProgress); every decided
 // outcome — including Skipped, Failed and Held — is a Result with a nil error.
-func (m *Module) Send(ctx context.Context, s *ent.Scoped, req Request) (Result, error) {
+func (m *Module) Send(ctx context.Context, s *scoped.Scoped, req Request) (Result, error) {
 	if err := req.validate(); err != nil {
 		return Result{}, err
 	}
@@ -568,7 +569,7 @@ type send struct {
 	retry *templateRetry
 }
 
-func (call *send) run(ctx context.Context, s *ent.Scoped) (Result, error) {
+func (call *send) run(ctx context.Context, s *scoped.Scoped) (Result, error) {
 	// Where the message goes is the Channel's to resolve, read only and before the claim: a Channel
 	// of Bindings reads the Contact's Bindings of the routed Integration. A Contact with no
 	// Destination on the Channel has nothing to send to, and a target Send-eligibility forbids is
@@ -621,11 +622,11 @@ func (call *send) run(ctx context.Context, s *ent.Scoped) (Result, error) {
 }
 
 // sendClaimed renders and hands over the work claimed for this attempt.
-func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Result, error) {
+func (call *send) sendClaimed(ctx context.Context, s *scoped.Scoped, c claimed) (Result, error) {
 	msg, eligible := c.msg, c.targets
 	if len(eligible) == 0 {
 		// A claim taken over whose every Destination with a place is gone or ineligible since.
-		return call.m.decideOrRelease(ctx, s, call.req, msg, func(ts *ent.Scoped) (Result, error) {
+		return call.m.decideOrRelease(ctx, s, call.req, msg, func(ts *scoped.Scoped) (Result, error) {
 			return call.skip(ctx, ts, msg, skipreason.NoDestination)
 		})
 	}
@@ -674,9 +675,9 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 		}
 		c, rendered = w.claimed, w.rendered
 	}
-	var finalGate func(*ent.Scoped) (handOverResult, error)
+	var finalGate func(*scoped.Scoped) (handOverResult, error)
 	if isSMS {
-		finalGate = func(ts *ent.Scoped) (handOverResult, error) {
+		finalGate = func(ts *scoped.Scoped) (handOverResult, error) {
 			return call.smsAtHandOver(ctx, ts, sms)
 		}
 	}
@@ -718,7 +719,7 @@ func (call *send) sendClaimed(ctx context.Context, s *ent.Scoped, c claimed) (Re
 // provider refused is stored: a refusal is recorded only if nothing wrote the account's state since
 // the send read it. A send that is put off for a provider that does not answer waits for the account.
 // A failure is logged and changes nothing: the next send hears it again.
-func (call *send) hear(ctx context.Context, s *ent.Scoped, route Route, heard *providerexecutor.Heard, d delivery) {
+func (call *send) hear(ctx context.Context, s *scoped.Scoped, route Route, heard *providerexecutor.Heard, d delivery) {
 	ctx, cancel := outliving(ctx)
 	defer cancel()
 	var waitingUntil time.Time
@@ -731,14 +732,14 @@ func (call *send) hear(ctx context.Context, s *ent.Scoped, route Route, heard *p
 }
 
 // unrendered settles the claim msg whose render failed with err.
-func (call *send) unrendered(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, err error) (Result, error) {
+func (call *send) unrendered(ctx context.Context, s *scoped.Scoped, msg *ent.OutboundMessage, err error) (Result, error) {
 	if !isContentError(err) {
 		// The storage behind the content failed, not the content, or the claim was taken over:
 		// retry rather than record a message that could have been sent as Failed for good.
 		call.m.release(ctx, s, msg)
 		return Result{}, err
 	}
-	return call.m.decideOrRelease(ctx, s, call.req, msg, func(ts *ent.Scoped) (Result, error) {
+	return call.m.decideOrRelease(ctx, s, call.req, msg, func(ts *scoped.Scoped) (Result, error) {
 		return call.m.fail(ctx, ts, msg, messagefailure.Unrendered(err), outcomeInvalidContent)
 	})
 }
@@ -758,7 +759,7 @@ type slotted struct {
 // waitForSlot waits for the slot w took and settles what the wait came to (awaitSlot). A Result or an
 // error ends the send there; with neither it goes on with w, its targets and message those that are
 // still to be sent.
-func (call *send) waitForSlot(ctx context.Context, s *ent.Scoped, w *slotted, slot time.Duration) (*Result, error) {
+func (call *send) waitForSlot(ctx context.Context, s *scoped.Scoped, w *slotted, slot time.Duration) (*Result, error) {
 	msg := w.msg
 	kept, stopped, err := call.awaitSlot(ctx, s, w.claimed, slot)
 	if err != nil {
@@ -778,7 +779,7 @@ func (call *send) waitForSlot(ctx context.Context, s *ent.Scoped, w *slotted, sl
 	if stopped != nil {
 		switch stopped.Outcome {
 		case Skipped:
-			res, err := call.m.decideOrRelease(ctx, s, call.req, msg, func(ts *ent.Scoped) (Result, error) {
+			res, err := call.m.decideOrRelease(ctx, s, call.req, msg, func(ts *scoped.Scoped) (Result, error) {
 				return call.skip(ctx, ts, msg, stopped.SkippedReason)
 			})
 			call.m.giveBack(ctx, s, msg.ID, w.spent)
@@ -815,7 +816,7 @@ type delivery struct {
 }
 
 // settle records what the handoff came to and answers the send's Result.
-func (call *send) settle(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, rendered any, d delivery) (Result, error) {
+func (call *send) settle(ctx context.Context, s *scoped.Scoped, msg *ent.OutboundMessage, rendered any, d delivery) (Result, error) {
 	first, skip, unanswered := d.first, d.skip, d.unanswered
 	if first != nil {
 		return call.recordSent(ctx, s, msg, *first, renderedSubject(rendered))
@@ -833,7 +834,7 @@ func (call *send) settle(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMe
 	return call.skip(ctx, s, msg, skip)
 }
 
-func (call *send) settleRefusal(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, d delivery) (Result, error) {
+func (call *send) settleRefusal(ctx context.Context, s *scoped.Scoped, msg *ent.OutboundMessage, d delivery) (Result, error) {
 	// A refusal may be of a send whose attempt was cancelled while it waited for a place, with its
 	// hand-over marked: a mark left behind would end Unconfirmed a message that never left.
 	ctx, cancel := outliving(ctx)
@@ -879,7 +880,7 @@ func renderedSubject(rendered any) string {
 // recorded as one decided before the claim. A STOP or anything else that came while it waited is
 // read again from the top when it opens, and the Frequency cap only then. The Result is nil when the
 // send goes on, and the zero one with an error.
-func (m *Module) checkSendingWindow(ctx context.Context, s *ent.Scoped, req Request, eligible []target, at time.Time) (sendpolicy.Judgement, *Result, error) {
+func (m *Module) checkSendingWindow(ctx context.Context, s *scoped.Scoped, req Request, eligible []target, at time.Time) (sendpolicy.Judgement, *Result, error) {
 	judged, err := m.judgeWindow(ctx, s, req, eligible, at)
 	switch {
 	case err != nil:
@@ -896,7 +897,7 @@ func (m *Module) checkSendingWindow(ctx context.Context, s *ent.Scoped, req Requ
 // (sendpolicy.Kind.Waits) is judged by the window of its Channel that holds its number, the one target a
 // text has, and by the Contact's time zone; a Channel no window holds is open. Any other message is
 // open whatever the hour.
-func (m *Module) judgeWindow(ctx context.Context, s *ent.Scoped, req Request, targets []target, at time.Time) (sendpolicy.Judgement, error) {
+func (m *Module) judgeWindow(ctx context.Context, s *scoped.Scoped, req Request, targets []target, at time.Time) (sendpolicy.Judgement, error) {
 	policy := req.policy()
 	if !policy.Waits {
 		return sendpolicy.Judgement{Open: true}, nil
@@ -915,7 +916,7 @@ func (m *Module) judgeWindow(ctx context.Context, s *ent.Scoped, req Request, ta
 // recipients is the targets of req that Send-eligibility allows, read only: those its Channel
 // resolves through the route g (dest is the Request's own Destination), each checked on its own.
 // When none is left, skip says why: no_destination when the Channel resolves none.
-func (m *Recipients) recipients(ctx context.Context, s *ent.Scoped, req Request, ch channel, route Route, dest string) (eligible []target, skip skipreason.Reason, err error) {
+func (m *Recipients) recipients(ctx context.Context, s *scoped.Scoped, req Request, ch channel, route Route, dest string) (eligible []target, skip skipreason.Reason, err error) {
 	targets, err := ch.targets(ctx, s, req, route, dest)
 	if err != nil {
 		return nil, "", err
@@ -930,7 +931,7 @@ func (m *Recipients) recipients(ctx context.Context, s *ent.Scoped, req Request,
 // for the Request's Contact (its Control group, ADR 0163), fail-closed: an error is a check that
 // could not be made. When none passes, skip is the first
 // one's reason.
-func (m *Recipients) eligibleTargets(ctx context.Context, s *ent.Scoped, req Request, route Route, targets []target) (eligible []target, skip skipreason.Reason, err error) {
+func (m *Recipients) eligibleTargets(ctx context.Context, s *scoped.Scoped, req Request, route Route, targets []target) (eligible []target, skip skipreason.Reason, err error) {
 	onChannel := req.Channel()
 	for _, t := range targets {
 		dec, err := m.eligibility.Check(ctx, s, eligibility.CheckInput{Channel: onChannel, Destination: t.dest, ContactID: req.contactID(), Mode: req.Mode().Captured(route.Captures())})
@@ -958,7 +959,7 @@ func (m *Recipients) eligibleTargets(ctx context.Context, s *ent.Scoped, req Req
 // with the first refusal's description when none took it and one refused. A target whose answer never
 // came (messaging.ErrAmbiguous) is neither: unanswered says one such was met, and the message is
 // Unconfirmed when none took it (ADR 0245). spent learns what each call came to.
-func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendered any, route Route, spent *spending) delivery {
+func (call *send) deliver(ctx context.Context, s *scoped.Scoped, c claimed, rendered any, route Route, spent *spending) delivery {
 	messageID := c.msg.ID
 	origin := messaging.Origin{WorkspaceID: s.WorkspaceID(), OriginID: cmp.Or(call.req.broadcastID(), call.req.automationID()), OutboundMessageID: messageID, Surface: SurfaceOf(call.req.Kind()), Source: call.req.source()}
 	var d delivery
@@ -1037,7 +1038,7 @@ func (call *send) deliver(ctx context.Context, s *ent.Scoped, c claimed, rendere
 // stopOf is the Held or Deferral Result a provider's refusal of the first send means, nil when it
 // means neither. The error is the one to return with it: the refusal itself, or the failure to
 // remember it.
-func (call *send) stopOf(ctx context.Context, s *ent.Scoped, route Route, err error) (*Result, error) {
+func (call *send) stopOf(ctx context.Context, s *scoped.Scoped, route Route, err error) (*Result, error) {
 	if reason := heldBy(err); reason != "" {
 		if rerr := call.rememberHold(ctx, s, route, reason, refusedSenderOnly(err)); rerr != nil {
 			return nil, rerr
@@ -1065,7 +1066,7 @@ func (call *send) stopOf(ctx context.Context, s *ent.Scoped, route Route, err er
 
 // rememberHold stores what the provider refused for as long as the refusal stands, so that the sends
 // it holds do not ask the provider meanwhile. senderOnly says it refused this sender alone.
-func (call *send) rememberHold(ctx context.Context, s *ent.Scoped, route Route, reason holdreason.Reason, senderOnly bool) error {
+func (call *send) rememberHold(ctx context.Context, s *scoped.Scoped, route Route, reason holdreason.Reason, senderOnly bool) error {
 	switch {
 	case senderOnly:
 		// The sender's Integration holds until it is saved again, and the others of its Connection
@@ -1082,9 +1083,9 @@ func (call *send) rememberHold(ctx context.Context, s *ent.Scoped, route Route, 
 
 // dropTarget removes a target its provider said reaches no one, in a transaction of its own that
 // also frees the message's place at it, and returns the Skipped reason the target now has.
-func (call *send) dropTarget(ctx context.Context, s *ent.Scoped, t target, messageID int64) (skipreason.Reason, error) {
+func (call *send) dropTarget(ctx context.Context, s *scoped.Scoped, t target, messageID int64) (skipreason.Reason, error) {
 	var skip skipreason.Reason
-	err := call.m.freePlace(ctx, s, messageID, t, func(ts *ent.Scoped) error {
+	err := call.m.freePlace(ctx, s, messageID, t, func(ts *scoped.Scoped) error {
 		var err error
 		skip, err = call.ch.unreachable(ctx, ts, call, t, messageID)
 		return err
@@ -1094,8 +1095,8 @@ func (call *send) dropTarget(ctx context.Context, s *ent.Scoped, t target, messa
 
 // freePlace runs op in a transaction of its own that also frees the message's place at target t:
 // the message never reaches it (ADR 0178).
-func (m *Module) freePlace(ctx context.Context, s *ent.Scoped, messageID int64, t target, op func(*ent.Scoped) error) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) freePlace(ctx context.Context, s *scoped.Scoped, messageID int64, t target, op func(*scoped.Scoped) error) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		if err := op(ts); err != nil {
 			return err
 		}
@@ -1106,7 +1107,7 @@ func (m *Module) freePlace(ctx context.Context, s *ent.Scoped, messageID int64, 
 // refuse records that the provider refused the credentials of the Integration's Connection
 // (ProviderRefusedAt), which holds every Integration's Send route through it
 // (holdreason.ProviderRefused).
-func (m *Routing) refuse(ctx context.Context, s *ent.Scoped, integ *ent.Integration) error {
+func (m *Routing) refuse(ctx context.Context, s *scoped.Scoped, integ *ent.Integration) error {
 	if err := m.standing.RecordRefused(ctx, s, integ); err != nil {
 		return fmt.Errorf("outbound: hold the refused integration: %w", err)
 	}
@@ -1115,7 +1116,7 @@ func (m *Routing) refuse(ctx context.Context, s *ent.Scoped, integ *ent.Integrat
 
 // refuseSender records that the provider refused the Integration's sender alone, which holds that
 // Integration's Send route (holdreason.ProviderRefused).
-func (m *Routing) refuseSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) error {
+func (m *Routing) refuseSender(ctx context.Context, s *scoped.Scoped, integ *ent.Integration) error {
 	if err := m.standing.RecordSenderRefused(ctx, s, integ); err != nil {
 		return fmt.Errorf("outbound: hold the refused sender: %w", err)
 	}
@@ -1135,7 +1136,7 @@ var ErrContactErased = messagefailure.Cause(messagefailure.ContactErased)
 
 // contactErased reports whether the Request carries a Contact that no longer exists in
 // the Workspace. A send with no Contact (a Transactional address) is never erased here.
-func (m *Module) contactErased(ctx context.Context, s *ent.Scoped, req Request) (bool, error) {
+func (m *Module) contactErased(ctx context.Context, s *scoped.Scoped, req Request) (bool, error) {
 	c := req.Contact
 	if c == nil || c.WorkspaceID != s.WorkspaceID() {
 		// No Contact, or another Workspace's row (not "erased": the claim refuses it).
@@ -1149,7 +1150,7 @@ func (m *Module) contactErased(ctx context.Context, s *ent.Scoped, req Request) 
 // its Channel integrationID names (nil is that Channel's default), without sending or recording
 // anything. Planning code (Broadcast) calls it to fail or pause fast instead of finding out per
 // recipient; the answer is the same Send route and gate Send applies.
-func (m *Module) Preflight(ctx context.Context, s *ent.Scoped, content Content, integrationID *int64) (holdreason.Reason, error) {
+func (m *Module) Preflight(ctx context.Context, s *scoped.Scoped, content Content, integrationID *int64) (holdreason.Reason, error) {
 	ws, err := workspace(ctx, s)
 	if err != nil {
 		return "", err
@@ -1166,7 +1167,7 @@ type PreflightInput struct {
 
 // PreflightWith is Preflight for a caller that already holds the scope's Workspace row ws, as a
 // report that asks about many sends at once does.
-func (m *Module) PreflightWith(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, in PreflightInput) (holdreason.Reason, error) {
+func (m *Module) PreflightWith(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace, in PreflightInput) (holdreason.Reason, error) {
 	if in.Content == nil {
 		return "", errors.New("outbound: content required")
 	}
@@ -1180,7 +1181,7 @@ func (m *Module) PreflightWith(ctx context.Context, s *ent.Scoped, ws *ent.Works
 // provider. A message that already reached a final status keeps it, and a key no attempt claimed has
 // no message and the zero Result. A live claim is another attempt that may still reach the provider,
 // so nothing is failed and the error is ErrInProgress: the caller waits out the lease and asks again.
-func (m *Module) MarkFailed(ctx context.Context, s *ent.Scoped, key string, cause error) (Result, error) {
+func (m *Module) MarkFailed(ctx context.Context, s *scoped.Scoped, key string, cause error) (Result, error) {
 	msg, err := m.find(ctx, s, key)
 	if err != nil || msg == nil {
 		return Result{}, err
@@ -1207,12 +1208,12 @@ func (m *Module) leaseLive(msg *ent.OutboundMessage) bool {
 // failLapsed moves msg to Failed with failure, fenced by its lease: it matches only a claim whose
 // lease has run out, and is ErrInProgress for a final message or a live lease, one the caller looks
 // at again later.
-func (m *Module) failLapsed(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, failure string) (Result, error) {
+func (m *Module) failLapsed(ctx context.Context, s *scoped.Scoped, msg *ent.OutboundMessage, failure string) (Result, error) {
 	if err := m.moveToOutcome(ctx, s, msg, outcomeTransition{state: deliverystate.Failed, action: systemevent.MessageFailed, reason: outcomeRetriesExhausted}, []predicate.OutboundMessage{
 		outboundmessage.Attempt(msg.Attempt),
 		outboundmessage.HandedOverAtIsNil(),
 		m.lapsed(),
-	}, func(u *ent.OutboundMessageScopedUpdate) { u.SetFailure(failure) }); err != nil {
+	}, func(u *scoped.OutboundMessageScopedUpdate) { u.SetFailure(failure) }); err != nil {
 		return Result{}, err
 	}
 	return Result{Outcome: Failed, Failure: failure, MessageID: msg.ID}, nil
@@ -1220,7 +1221,7 @@ func (m *Module) failLapsed(ctx context.Context, s *ent.Scoped, msg *ent.Outboun
 
 // SourceStop says when a message's source stopped taking new messages (a cancelled Broadcast, ADR
 // 0150): nil while it still takes them.
-type SourceStop func(context.Context, *ent.Scoped) (*time.Time, error)
+type SourceStop func(context.Context, *scoped.Scoped) (*time.Time, error)
 
 // Failure is a Broadcast recipient's send that can never go out: the recipient (the Request key its
 // send is made under, and its Broadcast, recipient and Contact ids, which the caller maps from its
@@ -1239,7 +1240,7 @@ type Failure struct {
 	TopicID              int64
 	Cause                error
 	Stopped              SourceStop
-	BeforePendingOutcome func(context.Context, *ent.Scoped) (*Result, error)
+	BeforePendingOutcome func(context.Context, *scoped.Scoped) (*Result, error)
 }
 
 // FailRecipient ends a Broadcast recipient's send as Failed with cause, for a recipient that
@@ -1252,7 +1253,7 @@ type Failure struct {
 // the error is ErrInProgress: the caller waits out the lease and asks again. The source's stop is
 // asked as a claim asks it (Failure.Stopped): a failure recorded where no message was, and a claim
 // left behind after the stop, are withdrawn, and the recipient keeps no row.
-func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (Result, error) {
+func (m *Module) FailRecipient(ctx context.Context, s *scoped.Scoped, f Failure) (Result, error) {
 	cause, key := f.Cause, f.Key
 	msg, err := m.find(ctx, s, key)
 	if err != nil {
@@ -1261,7 +1262,7 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 	req := Request{Key: key, Ref: BroadcastRef{BroadcastID: f.BroadcastID, RecipientID: f.RecipientID, TopicID: eligibility.BroadcastTopic(f.Channel, f.TopicID)}, BeforePendingOutcome: f.BeforePendingOutcome}
 	if msg == nil {
 		var holder *ent.OutboundMessage
-		res, err := m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
+		res, err := m.beforePendingOutcome(ctx, s, req, func(ts *scoped.Scoped) (Result, error) {
 			create := ts.OutboundMessage().Create().
 				SetChannel(f.Channel).
 				SetIdempotencyKey(key).
@@ -1305,13 +1306,13 @@ func (m *Module) FailRecipient(ctx context.Context, s *ent.Scoped, f Failure) (R
 		// Handed to the provider, and the answer never came: never failed, never resent (ADR 0245).
 		return m.takeUnconfirmed(ctx, s, msg)
 	}
-	return m.beforePendingOutcome(ctx, s, req, func(ts *ent.Scoped) (Result, error) {
+	return m.beforePendingOutcome(ctx, s, req, func(ts *scoped.Scoped) (Result, error) {
 		return m.failLapsed(ctx, ts, msg, messagefailure.Of(cause))
 	})
 }
 
 // workspace loads the Workspace row the scoped client is confined to.
-func workspace(ctx context.Context, s *ent.Scoped) (*ent.Workspace, error) {
+func workspace(ctx context.Context, s *scoped.Scoped) (*ent.Workspace, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("outbound: load workspace %d: %w", s.WorkspaceID(), err)
@@ -1337,7 +1338,7 @@ func (g gateResult) captured() bool { return !g.route.DeliversOutside() }
 // deletion, suspension, Staff hold, in that priority; a Test send from the System sender passes it
 // too), then the Send route of content's Channel through the Integration integrationID names (nil
 // is that Channel's default) and its own hold, and the Channel's own check of content (through).
-func (m *Module) gate(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, content Content, integrationID *int64) (gateResult, error) {
+func (m *Module) gate(ctx context.Context, s *scoped.Scoped, ws *ent.Workspace, content Content, integrationID *int64) (gateResult, error) {
 	hold, err := m.holds.ReasonOf(ctx, s, ws)
 	if err != nil || hold != "" {
 		return gateResult{hold: hold}, err
@@ -1354,7 +1355,7 @@ func (m *Module) gate(ctx context.Context, s *ent.Scoped, ws *ent.Workspace, con
 // freeze: the route's own hold, then its adapter's (email: a verified Sending domain for the
 // effective From address). A hold keeps the route, and an adapter's the From it stopped at, for a
 // caller that names them (the Path preview).
-func (m *Module) through(ctx context.Context, s *ent.Scoped, route Route, content Content) (gateResult, error) {
+func (m *Module) through(ctx context.Context, s *scoped.Scoped, route Route, content Content) (gateResult, error) {
 	if route.Held() {
 		return gateResult{hold: route.Hold, route: route}, nil
 	}
@@ -1491,11 +1492,11 @@ func EnrollmentVariables(eventAction string, eventProperties map[string]any, kep
 // the send fact reaches the Event log iff the message is recorded as sent. The provider call
 // precedes this transaction, so delivery to the provider is at-least-once; the idempotency key and
 // the Event DedupID make a retry safe.
-func (call *send) recordSent(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, first accepted, subject string) (Result, error) {
+func (call *send) recordSent(ctx context.Context, s *scoped.Scoped, msg *ent.OutboundMessage, first accepted, subject string) (Result, error) {
 	now := call.m.now()
 	req, dest, receipt := call.req, first.to.dest, first.receipt
 	integ := first.integration
-	err := call.m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := call.m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		current, err := ts.OutboundMessage().Query().Where(ownsClaim(msg)...).
 			Select(outboundmessage.FieldContactID, outboundmessage.FieldDestination).ForUpdate().Only(ctx)
 		if ent.IsNotFound(err) {
@@ -1519,7 +1520,7 @@ func (call *send) recordSent(ctx context.Context, s *ent.Scoped, msg *ent.Outbou
 		// A lost fence: our claim was taken over while the provider call ran (we outlived
 		// the lease). The taker owns the record; rolling back keeps it, and its
 		// sent Event, the only ones.
-		if err := moveOrStale(ctx, ts, msg, deliverystate.Sent, func(upd *ent.OutboundMessageScopedUpdate) {
+		if err := moveOrStale(ctx, ts, msg, deliverystate.Sent, func(upd *scoped.OutboundMessageScopedUpdate) {
 			upd.SetSentAt(now)
 			// A Channel of Bindings had no Destination at the claim: it is the first that accepted.
 			if dest != "" {
@@ -1559,8 +1560,8 @@ func (call *send) recordSent(ctx context.Context, s *ent.Scoped, msg *ent.Outbou
 // recordOptedOut records that the person at target stopped at the provider, which refused the send
 // for it: the Channel's opt-out (channel.optedOut), in a transaction of its own that also frees the
 // message's place at it.
-func (call *send) recordOptedOut(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, t target, integrationID int64) error {
-	return call.m.freePlace(ctx, s, msg.ID, t, func(ts *ent.Scoped) error {
+func (call *send) recordOptedOut(ctx context.Context, s *scoped.Scoped, msg *ent.OutboundMessage, t target, integrationID int64) error {
+	return call.m.freePlace(ctx, s, msg.ID, t, func(ts *scoped.Scoped) error {
 		return call.ch.optedOut(ctx, ts, integrationID, stopObservation{msg: msg, to: t, at: call.m.now()})
 	})
 }

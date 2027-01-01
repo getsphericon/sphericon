@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -25,7 +26,7 @@ import (
 func TestAnImportThatOnlyAddsNewLeavesAKnownContactButForItsRefusals(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	intake := testhelper.Module[*contacts.Intake](env)
 	refusal := &engagementtracking.Observation{State: engagementtracking.Denied}
 
@@ -75,7 +76,7 @@ func TestAnImportMarksWhatItsRowsPublishAndAuditsNothingItself(t *testing.T) {
 	env := testhelper.Setup(t)
 	intake := testhelper.Module[*contacts.Intake](env)
 
-	out, err := intake.Import(t.Context(), env.DB.Scoped(fixtures.AcmeID), contacts.ImportInput{
+	out, err := intake.Import(t.Context(), scoped.New(env.DB, fixtures.AcmeID), contacts.ImportInput{
 		Cause: events.Import(42),
 		Rows:  []contacts.IntakeInput{{Email: new("caused@example.com")}},
 	})
@@ -101,7 +102,7 @@ func TestAnImportMarksWhatItsRowsPublishAndAuditsNothingItself(t *testing.T) {
 func TestAnImportRowWhoseKeysNameTwoContactsIsWrittenByTheKeysRank(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	intake := testhelper.Module[*contacts.Intake](env)
 
 	out, err := intake.Import(ctx, acme, contacts.ImportInput{
@@ -128,7 +129,7 @@ func TestAnImportRowWhoseKeysNameTwoContactsIsWrittenByTheKeysRank(t *testing.T)
 func TestABatchUpsertFillsTheContactNamedByEmailWithoutAnotherContactsPhone(t *testing.T) {
 	env := testhelper.Setup(t)
 	intake := testhelper.Module[*contacts.Intake](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	out, err := intake.UpsertBatch(t.Context(), acme, createdvia.API, []contacts.IntakeInput{{
 		Email: new(fixtures.ContactAliceEmail), Phone: new(fixtures.ContactTexterPhone), VouchedKeys: true, City: patch.Set("Lisbon"),
 	}})
@@ -145,7 +146,7 @@ func TestABatchUpsertFillsTheContactNamedByEmailWithoutAnotherContactsPhone(t *t
 // without a key and an address that is none are refused, a role's address is warned.
 func TestTheIntakeJudgesRowsWithoutWritingThem(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	intake := testhelper.Module[*contacts.Intake](env)
 
 	verdicts, err := intake.Verdicts(t.Context(), acme, []contacts.IntakeInput{
@@ -171,7 +172,7 @@ func TestTheIntakeJudgesRowsWithoutWritingThem(t *testing.T) {
 // preview reads.
 func TestAnImportRowWithALikelyTypoIsWrittenAsGivenAndWarned(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	intake := testhelper.Module[*contacts.Intake](env)
 	rows := []contacts.IntakeInput{{Email: new("ann@yaho.com")}, {Email: new("ben@gmail.com")}}
 
@@ -210,7 +211,7 @@ func TestAnImportRowWithATakenPhoneEndsTheSameInEveryForm(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
-			acme := env.DB.Scoped(fixtures.AcmeID)
+			acme := scoped.New(env.DB, fixtures.AcmeID)
 			intake := testhelper.Module[*contacts.Intake](env)
 			made, err := intake.Import(ctx, acme, contacts.ImportInput{Cause: events.Backfill(), Rows: []contacts.IntakeInput{{
 				Email: new(fixtures.ContactAliceEmail), Country: patch.Set("US"),
@@ -237,7 +238,7 @@ func TestAnImportLeavesOutANumberOfNoKnownCountry(t *testing.T) {
 	env := testhelper.Setup(t)
 	const local = "(415) 555-0199"
 
-	out, err := testhelper.Module[*contacts.Intake](env).Import(t.Context(), env.DB.Scoped(fixtures.AcmeID), contacts.ImportInput{
+	out, err := testhelper.Module[*contacts.Intake](env).Import(t.Context(), scoped.New(env.DB, fixtures.AcmeID), contacts.ImportInput{
 		Cause: events.Backfill(),
 		Rows: []contacts.IntakeInput{
 			{SubjectID: new("shopify:acme:43"), Email: new("new-customer@example.com"), Phone: new(local)},

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -42,7 +43,7 @@ type Deletion struct {
 // DeletionIn opens the deletion of the Integration with the id in the transaction l holds the
 // Workspace's lock in. An unknown id is integrations.ErrNotFound; a deleted Integration opens a
 // deletion that is Done.
-func (m *Module) DeletionIn(ctx context.Context, l *ent.WorkspaceLocked, id int64) (*Deletion, error) {
+func (m *Module) DeletionIn(ctx context.Context, l *scoped.WorkspaceLocked, id int64) (*Deletion, error) {
 	row, err := l.Integration().Get(ctx, id)
 	if ent.IsNotFound(err) {
 		return nil, integrations.ErrNotFound
@@ -64,7 +65,7 @@ func (d *Deletion) Done() bool { return d.row.DiscardedAt != nil }
 // picked. A sender that held its hook at its Provider lets go of it once the discard commits: the release
 // is a job queued in the transaction l is bound to, which must be one of the module's bus
 // (events.Bus.EnqueueIn). A deletion that is Done writes and queues nothing.
-func (m *Module) ApplyDeletion(ctx context.Context, l *ent.WorkspaceLocked, d *Deletion) error {
+func (m *Module) ApplyDeletion(ctx context.Context, l *scoped.WorkspaceLocked, d *Deletion) error {
 	if d.Done() {
 		return nil
 	}

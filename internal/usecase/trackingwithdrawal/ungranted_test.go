@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -22,7 +22,7 @@ func TestTheWithdrawalByTheDefaultContinuesAfterTheLastMessageItReached(t *testi
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	u := testhelper.Module[*trackingwithdrawal.UseCase](env)
-	s := env.DB.Scoped(fixtures.GlobexID)
+	s := scoped.New(env.DB, fixtures.GlobexID)
 	now := time.Now()
 
 	first, err := u.WithdrawUngranted(ctx, s, trackingwithdrawal.Ungranted{Before: now, Limit: 1, Batches: 1})
@@ -41,7 +41,7 @@ func TestTheWithdrawalByTheDefaultContinuesAfterTheLastMessageItReached(t *testi
 }
 
 // stillTracked is whether the Outbound message is still tracked.
-func stillTracked(t *testing.T, s *ent.Scoped, id int64) bool {
+func stillTracked(t *testing.T, s *scoped.Scoped, id int64) bool {
 	t.Helper()
 	msg, err := s.OutboundMessage().Get(t.Context(), id)
 	require.NoError(t, err)
@@ -54,7 +54,7 @@ func TestTheWithdrawalByTheDefaultStartsAfterItsCursor(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	u := testhelper.Module[*trackingwithdrawal.UseCase](env)
-	s := env.DB.Scoped(fixtures.GlobexID)
+	s := scoped.New(env.DB, fixtures.GlobexID)
 
 	progress, err := u.WithdrawUngranted(ctx, s, trackingwithdrawal.Ungranted{
 		Before: time.Now(), After: fixtures.OutboundMessageGlobexUsageID, Limit: 10, Batches: 1,

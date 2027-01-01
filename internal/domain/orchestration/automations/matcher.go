@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -16,7 +16,7 @@ import (
 
 // startsFrom reports, for each of matchers in their order, whether the stored Event of the action and
 // the source id starts an Enrollment of the Contact. The Event is read once for all of them.
-func startsFrom(ctx context.Context, s *ent.Scoped, matchers []eventmatcher.Matcher, action, sourceID string, contactID int64) ([]bool, error) {
+func startsFrom(ctx context.Context, s *scoped.Scoped, matchers []eventmatcher.Matcher, action, sourceID string, contactID int64) ([]bool, error) {
 	starts := make([]bool, len(matchers))
 	var tests []predicate.Event
 	var at []int
@@ -48,7 +48,7 @@ func startingOccurrence() predicate.Event {
 }
 
 // matchesEvent confirms that the named row exists and passes the selection and occurrence predicates.
-func matchesEvent(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, action string, row predicate.Event, extra ...predicate.Event) (bool, error) {
+func matchesEvent(ctx context.Context, s *scoped.Scoped, m eventmatcher.Matcher, action string, row predicate.Event, extra ...predicate.Event) (bool, error) {
 	if m.Action != action {
 		return false, nil
 	}
@@ -60,7 +60,7 @@ func matchesEvent(ctx context.Context, s *ent.Scoped, m eventmatcher.Matcher, ac
 }
 
 // storedMatch reports whether a stored Event passes all of where.
-func storedMatch(ctx context.Context, s *ent.Scoped, where ...predicate.Event) (bool, error) {
+func storedMatch(ctx context.Context, s *scoped.Scoped, where ...predicate.Event) (bool, error) {
 	matched, err := s.Event().Query().Where(where...).Exist(ctx)
 	if err != nil {
 		return false, fmt.Errorf("match stored event: %w", err)

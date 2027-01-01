@@ -13,8 +13,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
@@ -55,17 +55,17 @@ func erasingWorkspace(ctx context.Context) bool {
 
 // RecordContact records that the Contact contactID of the Workspace of s was erased, in the
 // transaction s is bound to, so the removal commits with the Erasure or not at all.
-func (m *Module) RecordContact(ctx context.Context, s *ent.Scoped, contactID int64) error {
+func (m *Module) RecordContact(ctx context.Context, s *scoped.Scoped, contactID int64) error {
 	return m.recordContact(ctx, s, analyticsremovalkind.Contact, contactID)
 }
 
 // RecordMergedContact records that the Contact contactID was merged into another, as RecordContact records an
 // Erasure: what it had stays, and is the other's.
-func (m *Module) RecordMergedContact(ctx context.Context, s *ent.Scoped, contactID int64) error {
+func (m *Module) RecordMergedContact(ctx context.Context, s *scoped.Scoped, contactID int64) error {
 	return m.recordContact(ctx, s, analyticsremovalkind.ContactMerged, contactID)
 }
 
-func (m *Module) recordContact(ctx context.Context, s *ent.Scoped, kind analyticsremovalkind.Kind, contactID int64) error {
+func (m *Module) recordContact(ctx context.Context, s *scoped.Scoped, kind analyticsremovalkind.Kind, contactID int64) error {
 	unscoped, err := m.bus.UnscopedIn(s)
 	if err != nil {
 		return err
@@ -77,7 +77,7 @@ func (m *Module) recordContact(ctx context.Context, s *ent.Scoped, kind analytic
 
 // RecordWorkspace records that the Workspace of s was erased with everything it owned, in the
 // transaction s is bound to: no Contact is named.
-func (m *Module) RecordWorkspace(ctx context.Context, s *ent.Scoped) error {
+func (m *Module) RecordWorkspace(ctx context.Context, s *scoped.Scoped) error {
 	unscoped, err := m.bus.UnscopedIn(s)
 	if err != nil {
 		return err
@@ -88,13 +88,13 @@ func (m *Module) RecordWorkspace(ctx context.Context, s *ent.Scoped) error {
 // Pruner deletes the removals past their retention. It is instance-wide, so it holds the access
 // across Workspaces.
 type Pruner struct {
-	unscoped *ent.Unscoped
+	unscoped *scoped.Unscoped
 	// now is the Instance clock: the age of the removals pruned.
 	now func() time.Time
 }
 
 // NewPruner builds the pruner over the access across Workspaces and the Instance clock.
-func NewPruner(unscoped *ent.Unscoped, now func() time.Time) *Pruner {
+func NewPruner(unscoped *scoped.Unscoped, now func() time.Time) *Pruner {
 	return &Pruner{unscoped: unscoped, now: now}
 }
 

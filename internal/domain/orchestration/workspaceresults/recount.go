@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/resultrecount"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -83,7 +84,7 @@ func Counting(r *ent.WorkspaceResult) *float32 {
 
 // startRecount writes the run of the Result over the past, with the Attribution window of this
 // moment, and queues its job.
-func (m *Module) startRecount(ctx context.Context, l *ent.WorkspaceLocked, resultID int64) error {
+func (m *Module) startRecount(ctx context.Context, l *scoped.WorkspaceLocked, resultID int64) error {
 	w, err := l.Scope().Workspace(ctx)
 	if err != nil {
 		return fmt.Errorf("read the Workspace: %w", err)
@@ -97,7 +98,7 @@ func (m *Module) startRecount(ctx context.Context, l *ent.WorkspaceLocked, resul
 
 // Unfinished is the job of every run of every Workspace that has not ended, for the sweep to queue
 // again those whose job is gone.
-func (m *Module) Unfinished(ctx context.Context, unscoped *ent.Unscoped) ([]RecountArgs, error) {
+func (m *Module) Unfinished(ctx context.Context, unscoped *scoped.Unscoped) ([]RecountArgs, error) {
 	runs, err := unscoped.ResultRecount.Query().
 		Order(ent.Asc(resultrecount.FieldID)).
 		Select(resultrecount.FieldID, resultrecount.FieldWorkspaceID).
@@ -121,7 +122,7 @@ type RecountInput struct {
 
 // Recount is a try of a run: batches from its checkpoint until the run ends, is gone or the try's
 // time is up, when it yields. A batch that fails wrote nothing, and the next try makes it again.
-func (m *Module) Recount(ctx context.Context, s *ent.Scoped, in RecountInput) jobrun.Outcome {
+func (m *Module) Recount(ctx context.Context, s *scoped.Scoped, in RecountInput) jobrun.Outcome {
 	for {
 		more, err := m.recountBatch(ctx, s, in)
 		if err != nil {
@@ -138,8 +139,8 @@ func (m *Module) Recount(ctx context.Context, s *ent.Scoped, in RecountInput) jo
 }
 
 // recountBatch walks the next batch of the run and reports whether one is left.
-func (m *Module) recountBatch(ctx context.Context, s *ent.Scoped, in RecountInput) (more bool, err error) {
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) recountBatch(ctx context.Context, s *scoped.Scoped, in RecountInput) (more bool, err error) {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		run, result, err := holdRecount(ctx, ts, in.RecountID)
 		if err != nil || run == nil {
 			return err
@@ -197,7 +198,7 @@ func (m *Module) recountBatch(ctx context.Context, s *ent.Scoped, in RecountInpu
 // holdRecount reads the run and its Result and holds both until the transaction ends, the Result
 // first, as a change of its matcher takes them. No run: it ended, or its Result was removed or
 // changed.
-func holdRecount(ctx context.Context, s *ent.Scoped, id int64) (*ent.ResultRecount, *ent.WorkspaceResult, error) {
+func holdRecount(ctx context.Context, s *scoped.Scoped, id int64) (*ent.ResultRecount, *ent.WorkspaceResult, error) {
 	seen, err := s.ResultRecount().Query().Where(resultrecount.ID(id)).Only(ctx)
 	if err != nil {
 		return nil, nil, ignoreNotFound(err)
@@ -227,7 +228,7 @@ type walkInput struct {
 }
 
 // walk is the next Events of the run after its checkpoint, oldest first.
-func walk(ctx context.Context, s *ent.Scoped, run *ent.ResultRecount, in walkInput) ([]*ent.Event, error) {
+func walk(ctx context.Context, s *scoped.Scoped, run *ent.ResultRecount, in walkInput) ([]*ent.Event, error) {
 	which := in.events
 	if run.CheckpointAt != nil {
 		which = append([]predicate.Event{
@@ -253,7 +254,7 @@ type clickBatch struct {
 
 // creditClicks credits the matching Events whose last click is one of the batch's, and answers how
 // many clicks, from the first, it did: all of them, unless they cover too many Events to read at once.
-func (m *Module) creditClicks(ctx context.Context, s *ent.Scoped, batch clickBatch) (int, error) {
+func (m *Module) creditClicks(ctx context.Context, s *scoped.Scoped, batch clickBatch) (int, error) {
 	clicks, candidates, err := candidatesOf(ctx, s, batch)
 	if err != nil || len(candidates) == 0 {
 		return len(clicks), err
@@ -287,7 +288,7 @@ func (m *Module) creditClicks(ctx context.Context, s *ent.Scoped, batch clickBat
 // candidatesOf is the matching Events the batch's Contacts had from its first click to the end of
 // the window of its last, and the clicks they are of: the batch's, or its first half, quarter and
 // so on while the Events are too many.
-func candidatesOf(ctx context.Context, s *ent.Scoped, batch clickBatch) (clicks, candidates []*ent.Event, err error) {
+func candidatesOf(ctx context.Context, s *scoped.Scoped, batch clickBatch) (clicks, candidates []*ent.Event, err error) {
 	clicks = batch.clicks
 	for {
 		which := []predicate.Event{
@@ -319,7 +320,7 @@ func contactsOf(clicks []*ent.Event) []int64 {
 
 // keepPast holds the Events found, so an Erasure of their person waits or is done, and keeps the
 // credit of each that is still of its Contact.
-func keepPast(ctx context.Context, s *ent.Scoped, resultID int64, found map[int64]*outboundmessages.PastClick) error {
+func keepPast(ctx context.Context, s *scoped.Scoped, resultID int64, found map[int64]*outboundmessages.PastClick) error {
 	for _, ids := range lo.Chunk(lo.Keys(found), recountInsert) {
 		held, err := s.Event().Query().
 			Where(event.IDIn(ids...), event.ContactIDNotNil()).
@@ -333,7 +334,7 @@ func keepPast(ctx context.Context, s *ent.Scoped, resultID int64, found map[int6
 		if len(held) == 0 {
 			continue
 		}
-		rows := lo.Map(held, func(ev *ent.Event, _ int) *ent.ResultCreditScopedCreate {
+		rows := lo.Map(held, func(ev *ent.Event, _ int) *scoped.ResultCreditScopedCreate {
 			click := found[ev.ID]
 			return creditRow(s, resultID, creditInput{event: ev, click: &click.Click, withdrawnAt: click.WithdrawnAt, runID: click.RunID})
 		})

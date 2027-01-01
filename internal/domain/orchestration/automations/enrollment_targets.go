@@ -5,6 +5,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/enrollmenttarget"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -17,7 +18,7 @@ type EnrollmentTargetFilter struct {
 
 // EnrollmentTargets applies the Enroll trigger rules to the kept Automations before counting
 // and paging. A date Trigger counts only on a live version.
-func (m *Module) EnrollmentTargets(ctx context.Context, s *ent.Scoped, p pagination.Params, filter EnrollmentTargetFilter) (pagination.Page[*ent.Automation], error) {
+func (m *Module) EnrollmentTargets(ctx context.Context, s *scoped.Scoped, p pagination.Params, filter EnrollmentTargetFilter) (pagination.Page[*ent.Automation], error) {
 	q := s.Automation().Query().Where(enrollmenttarget.EligibleTrigger())
 	if filter.SourceAutomationID != 0 {
 		q.Where(automation.IDNEQ(filter.SourceAutomationID))
@@ -38,7 +39,7 @@ type SavedEnrollmentTarget struct {
 
 // GetEnrollmentTarget resolves a saved ID independently of the suggestions and includes archived
 // references. A saved draft may keep an archived target, which still cannot be published.
-func (m *Module) GetEnrollmentTarget(ctx context.Context, s *ent.Scoped, sourceID, targetID int64) (SavedEnrollmentTarget, error) {
+func (m *Module) GetEnrollmentTarget(ctx context.Context, s *scoped.Scoped, sourceID, targetID int64) (SavedEnrollmentTarget, error) {
 	a, err := s.Automation().QueryWithArchived().Where(automation.ID(targetID)).WithLiveAndDraftVersions().Only(ctx)
 	if err != nil {
 		return SavedEnrollmentTarget{}, db.NotFoundAs(err, ErrNotFound)

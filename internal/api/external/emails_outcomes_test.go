@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/idempotencykey"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -117,7 +118,7 @@ func TestARetryWhileTheFirstSendHoldsTheKeyAnswers409(t *testing.T) {
 
 	var repeat *httptest.ResponseRecorder
 	// test writes: the Run holds the key while the retry arrives, which the test asserts
-	_, err = keys.Run(t.Context(), env.DB.Scoped(fixtures.AcmeID), held, func(ctx context.Context) (idempotencykeys.Answer, bool) {
+	_, err = keys.Run(t.Context(), scoped.New(env.DB, fixtures.AcmeID), held, func(ctx context.Context) (idempotencykeys.Answer, bool) {
 		req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/api/emails", strings.NewReader(body))
 		req.Header.Set("Authorization", "Bearer "+bearer)
 		req.Header.Set("Content-Type", "application/json")

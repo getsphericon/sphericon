@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -22,7 +23,7 @@ func TestTheMigrationThatDropsConfirmedOptInDeletesTheConfirmationsItAsserted(t 
 
 	require.NoError(t, err)
 	client := ent.NewClient(ent.Driver(entsql.OpenDB("postgres", sqlDB)))
-	kept, err := client.Scoped(1).Confirmation().Query().IDs(ctx)
+	kept, err := scoped.New(client, 1).Confirmation().Query().IDs(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, []int64{1}, kept)
 }

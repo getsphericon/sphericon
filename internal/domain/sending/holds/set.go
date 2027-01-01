@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	enthold "github.com/getsphericon/sphericon/ent/hold"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/holdbounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -103,7 +104,7 @@ type Change struct {
 // what in.Hold says). in.SetBy names who set it. The hold is refused when the rules of a hold
 // refuse it (its bounds, its action URL, its expiry against the clock and the module's maximum);
 // nothing is set then.
-func (h *Holds) Set(ctx context.Context, s *ent.Scoped, in SetInput) (Change, error) {
+func (h *Holds) Set(ctx context.Context, s *scoped.Scoped, in SetInput) (Change, error) {
 	now := h.now()
 	if err := in.Hold.check(now); err != nil {
 		return Change{}, err
@@ -208,7 +209,7 @@ type ClearInput struct {
 }
 
 // Clear removes a hold owned by the setter. Clearing a missing hold succeeds and changes nothing.
-func (h *Holds) Clear(ctx context.Context, s *ent.Scoped, in ClearInput) (Change, error) {
+func (h *Holds) Clear(ctx context.Context, s *scoped.Scoped, in ClearInput) (Change, error) {
 	owner := ownedBy(in.StaffMemberID)
 	existing, err := s.Hold().Query().Where(enthold.Key(in.Key), owner).Only(ctx)
 	if ent.IsNotFound(err) {

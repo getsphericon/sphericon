@@ -18,7 +18,7 @@ src/routes/**       ──tsr generate──▶ src/edition/routeTree.gen.ts   (
 src/edition/routeTree.gen.ts (`FileRoutesByTo`)  ──tools/pagegen──▶ internal/kernel/pagelinks/pages_gen.go (a link function per page of the app, named after its path, which the Instance's mails and redirects call)
 internal/kernel/paths (server-rendered pages linked from the SPA) ──tools/pagegen──▶ src/generated/serverPages.ts
 ent/schema/*.go     ──entc──▶ ent/*           (Go ORM)
-ent/schema/*.go + ent/template/*.tmpl  ──entc + internal/entgen──▶ ent/scoped*.go (scoped client: `client.Scoped(ws)`), ent/kinds.go (the manifest of kinds), ent/roles.go (the manifest of roles), ent/stateform.go, ent/revision.go, ent/unchanged.go (ent.IfChanged, the condition the Revision hook puts on an update)
+ent/schema/*.go + ent/template/*.tmpl  ──entc + internal/entgen──▶ ent/scoped/*.go (the scoped client, a package above ent: `scoped.New(client, ws)`), ent/author.go and ent/versioned.go (what its entities read back: `Record`, `LiveVersion`), ent/kinds.go (the manifest of kinds), ent/roles.go (the manifest of roles), ent/stateform.go, ent/revision.go, ent/unchanged.go (ent.IfChanged, the condition the Revision hook puts on an update)
 ent + gen/{site,external,staff}  ──goverter (tools/goverter)──▶ internal/api/{site,external,staff}/resources/converter_gen.go
 refusal members + each surface’s gen/* ──goverter──▶ the surface’s error mapping package (Problem Details)
 gen/{site,external,staff,collect} request bodies  ──goverter──▶ internal/api/{site,external,staff,collect}/resources/inputs_gen.go  (`Inputs`: bodies to module inputs, updates as internal/kernel/patch fields)
@@ -62,7 +62,12 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   templates of `ent/template` the classification's funcs, which have no side effects. A kind is never
   found by a column name. It does not import the generated `ent` package, so generation never depends
   on its previous output compiling.
-- **The scoped client keeps a write as a recipe** (`ent/template/scoped.tmpl`, ADR 0017). A wrapper
+- **The scoped client is a package of its own, `ent/scoped`**, above `ent`: Go compiles a package whole, and
+  the two together took a fifth more memory than `ent` alone. A template named `scoped/<file>`
+  (`ent/template/scoped/<file>.tmpl`) writes `ent/scoped/<file>.go` and names ent's types as `ent.<Type>`;
+  what is a method of ent's own types (`VersionState`, `LiveVersion`, `Record`) stays in a template of
+  package `ent` (`versioned.tmpl`, `author.tmpl`). `ent` never imports `ent/scoped`.
+- **The scoped client keeps a write as a recipe** (`ent/template/scoped/scoped.tmpl`, ADR 0017). A wrapper
   (`<N>ScopedCreate`, `<N>ScopedUpdateOne`, `<N>ScopedDelete`, …) holds its predicates and what its
   setters set, and builds the ent builder only when the write runs, on the client of the scope it runs
   on, so that client's hooks apply from the start. Every write of an entity goes through its one
@@ -71,7 +76,7 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   client, reads them after and records one entry per row whose audited fields changed (every row, for
   a Versioned definition's move: an edit of its draft changes only the version rows). The same write of an
   entity with `Authored` fields records the scope's Author in its author table when it creates a row or
-  changes one of those fields (`ent/template/scoped_author.tmpl`, ADR 0132); an entity marked
+  changes one of those fields (`ent/template/scoped/author.tmpl`, ADR 0132); an entity marked
   `AuthoredThrough` records it in the table of the entity its edges reach (a version on its owner, a
   version's Trigger event through the version). A template never
   touches ent's unexported fields: an ent upgrade can neither break the build there nor move a write
@@ -88,14 +93,15 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   migration generator reads the Workspace-owned tables from it (`internal/infra/devdb/tenantkeys.go`),
   its owner keys (`ent.OwnerKeys`, from `schema.OwnerKey` on an edge, ADR 0250) too,
   the Revision hook the types with a revision (`internal/app/entclient`), and the scoped client's
-  registry (`ent.ScopedEntities`) carries each entity's kind and wrapper type, which the tests of
+  registry (`scoped.ScopedEntities`) carries each entity's kind and wrapper type, which the tests of
   `internal/scopedclient` choose their entities by.
-- **The manifest of roles** (constants of `ent`, read by the analyzers of `tools/analyzers` through
+- **The manifest of roles** (constants of `ent` and, for the scoped client's types, of `ent/scoped`, read by the analyzers of `tools/analyzers` through
   `go/types`): `TypeOf_<Type>` and `EntityOf_<Type>` for every exported type (what it is and the
   entity it belongs to), `RoleOf_<Type>_<Method>` (`RoleRead`, `RoleStart`, `RoleStep` or `RoleNone`)
   for every exported method a template emits and for the reads and writes ent's own methods start, and
   `SetsState_`/`ClearsState_<Type>_<Method>` for the update and upsert methods that write a machine or
-  latch field. `ent/template/roles.tmpl` declares ent's own types (`ent/roles.go`) and `stateform.tmpl`
+  latch field. The vocabulary of both packages (`RoleStart`, `TypeWrapper`, …) and the form of a state field
+  (`StateForm<Entity><Field>`) are `ent`'s alone. `ent/template/roles.tmpl` declares ent's own types (`ent/roles.go`) and `stateform.tmpl`
   their state writes; every other template declares its constants beside the type or method it emits.
   The roles of ent's own methods are the list `roles.tmpl` keeps of the reads and writes ent generates
   (the client's `Create`…`DeleteOneID`, `Query`, `Get`, an edge's `Query<Edge>`, an entity's `Update`, a

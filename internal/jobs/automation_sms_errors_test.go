@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -74,7 +75,7 @@ func TestAnSMSAccountRefusalHoldsTheIntegrationUntilItsOwnerRepairsIt(t *testing
 			heldJob := stepJob(t, env, runID, 0)
 			queued := queuedSteps(t, env)
 			assert.Equal(t, []map[string]any{heldJob}, queued, "the held step is asked again later")
-			route, err := testhelper.Module[*outboundmessages.Module](env).Route(ctx, env.DB.Scoped(fixtures.JcSmsID), "sms", new(testhelper.Key(account.ID)))
+			route, err := testhelper.Module[*outboundmessages.Module](env).Route(ctx, scoped.New(env.DB, fixtures.JcSmsID), "sms", new(testhelper.Key(account.ID)))
 			require.NoError(t, err)
 			assert.Equal(t, holdreason.ProviderRefused, route.Hold)
 			attention := attentionOf(t, env, fixtures.JcSmsOwnerEmail, fixtures.JcSmsID)

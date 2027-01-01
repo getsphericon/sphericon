@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/optional"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/infra/logging"
 	"github.com/getsphericon/sphericon/internal/kernel/clientip"
@@ -24,16 +25,16 @@ const NameAuditEntry = "audit.entry"
 
 // Actor kinds of an Audit entry. Scopes built from a secret rather than a login carry
 // ActorIngest, which the seam never records. The kinds and the Actor type live in the
-// generated scoped client (package ent), which carries the actor of a scope.
+// generated scoped client (package ent/scoped), which carries the actor of a scope.
 const (
-	ActorUser     = ent.ActorUser
-	ActorAPIToken = ent.ActorAPIToken
-	ActorStaff    = ent.ActorStaff
+	ActorUser     = scoped.ActorUser
+	ActorAPIToken = scoped.ActorAPIToken
+	ActorStaff    = scoped.ActorStaff
 	// ActorOrganizationToken is an Organization token (ADR 0412).
-	ActorOrganizationToken = ent.ActorOrganizationToken
-	ActorService           = ent.ActorService
-	ActorSystem            = ent.ActorSystem
-	ActorIngest            = ent.ActorIngest
+	ActorOrganizationToken = scoped.ActorOrganizationToken
+	ActorService           = scoped.ActorService
+	ActorSystem            = scoped.ActorSystem
+	ActorIngest            = scoped.ActorIngest
 )
 
 // StaffKinds are the actor kinds of the platform's own staff identity, a human Staff member or a
@@ -51,24 +52,24 @@ const StaffLabel = "Sphericon staff"
 
 // Actor is who performed a change. Name is a display snapshot (a User's name) so the
 // entry stays readable after the actor is gone.
-type Actor = ent.Actor
+type Actor = scoped.Actor
 
 // CLIStaff is the actor of what platform staff does from the server's command line: a Staff
 // member named "cli", which customers see as every Staff member, StaffLabel (ADR 0022).
 func CLIStaff() Actor { return Actor{Kind: ActorStaff, ID: "cli"} }
 
 // Credential kinds: what an actor acted with (ADR 0132). The kinds and the Credential type live in
-// the generated scoped client (package ent), beside the Actor that carries them.
+// the generated scoped client (package ent/scoped), beside the Actor that carries them.
 const (
-	CredentialSession           = ent.CredentialSession
-	CredentialPersonalToken     = ent.CredentialPersonalToken
-	CredentialAgentConnection   = ent.CredentialAgentConnection
-	CredentialAPIToken          = ent.CredentialAPIToken
-	CredentialOrganizationToken = ent.CredentialOrganizationToken
+	CredentialSession           = scoped.CredentialSession
+	CredentialPersonalToken     = scoped.CredentialPersonalToken
+	CredentialAgentConnection   = scoped.CredentialAgentConnection
+	CredentialAPIToken          = scoped.CredentialAPIToken
+	CredentialOrganizationToken = scoped.CredentialOrganizationToken
 )
 
 // Credential is what an actor acted with; its zero value is none.
-type Credential = ent.ActorCredential
+type Credential = scoped.ActorCredential
 
 // SessionActor is the actor of what a User does in their own session in the app.
 func SessionActor(userID int64, userName string) Actor {
@@ -125,7 +126,7 @@ func OrganizationTokenActor(token ActorToken) Actor {
 }
 
 // ExplicitAuditActions lists the actions emitted by an explicit RecordAuditIn call (ADR 0022)
-// beyond those of the audited entities (ent.ScopedEntity.AuditActions): raw-client packages and
+// beyond those of the audited entities (scoped.ScopedEntity.AuditActions): raw-client packages and
 // actions that are not a row write. A test drives every one of them and compares with this list, so
 // adding an explicit path means listing it here, and TestAuditActionsAreWhatTheServerRecords holds
 // both lists to auditaction.Actions.
@@ -197,7 +198,7 @@ var ExplicitAuditActions = []auditaction.Action{
 }
 
 // The keys of one field's entry in an AuditEntry's Diff, the shape the scoped client's own
-// diffs have (ent/template/scoped_audit.tmpl).
+// diffs have (ent/template/scoped/audit.tmpl).
 const (
 	// DiffFrom is the value before the change; absent when the field was not set.
 	DiffFrom = "from"

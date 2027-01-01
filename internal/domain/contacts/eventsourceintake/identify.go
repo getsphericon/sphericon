@@ -5,7 +5,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/businessfacts"
@@ -35,7 +35,7 @@ import (
 // A message with both a userId and an anonymousId also binds the Event source's Visitor of that id
 // to the Contact and stitches its anonymous Events onto it, in the transaction of the upsert: a
 // claim leaves a Visitor of another Contact with that Contact, and a proven identify moves it.
-func (u *Messages) identify(ctx context.Context, s *ent.Scoped, in Input) (Result, error) {
+func (u *Messages) identify(ctx context.Context, s *scoped.Scoped, in Input) (Result, error) {
 	m := in.Message
 	seen, err := u.sources.Identified(ctx, s, in.SourceInput.ID, m.MessageID)
 	if err != nil {
@@ -69,7 +69,7 @@ func (u *Messages) identify(ctx context.Context, s *ent.Scoped, in Input) (Resul
 	var reason string
 	txCtx, cancel := batch.Commit(ctx)
 	defer cancel()
-	err = u.bus.WithinScopedTx(txCtx, s, func(ts *ent.Scoped) error {
+	err = u.bus.WithinScopedTx(txCtx, s, func(ts *scoped.Scoped) error {
 		current, err := u.sources.AdmitIn(ctx, ts, in.SourceInput.ID, in.KeyID)
 		if err != nil {
 			return err

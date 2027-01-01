@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
@@ -35,7 +36,7 @@ import (
 
 func changeEmail(t *testing.T, env *testhelper.TestEnv, id int64, to string) {
 	t.Helper()
-	s := env.DB.Scoped(fixtures.CarrierID)
+	s := scoped.New(env.DB, fixtures.CarrierID)
 	// test writes: the change of address is the operation under test, made through the frontend's update
 	_, err := testhelper.Module[*contacts.Module](env).Update(t.Context(), s, id, contacts.UpdateInput{
 		Origin: createdvia.Manual, Revision: new(testhelper.ContactRevisionIn(t.Context(), t, s, id)), Email: patch.Set(to),
@@ -77,7 +78,7 @@ func TestAnEmailChangeCarriesTheConfirmationToTheNewAddress(t *testing.T) {
 	require.NotNil(t, old, "the old address keeps its Confirmation")
 	assert.Equal(t, provenance.ImportedConfirmation, old.Provenance)
 
-	s := env.DB.Scoped(fixtures.CarrierID)
+	s := scoped.New(env.DB, fixtures.CarrierID)
 	fact := channelOf(t, env, s, id, channels.Email).Confirmation
 	require.NotNil(t, fact)
 	assert.Equal(t, provenance.Carried, fact.Provenance, "the Contact's consent says it was carried")
@@ -119,7 +120,7 @@ func TestAnEverythingOptOutOfTheNewAddressMeansNoConfirmation(t *testing.T) {
 
 func TestAPhoneChangeCarriesNoConfirmationAndAFilledOrClearedAddressCarriesNone(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.CarrierID)
+	s := scoped.New(env.DB, fixtures.CarrierID)
 	m := testhelper.Module[*contacts.Module](env)
 	id := int64(fixtures.ContactCarryPhoneID)
 
@@ -143,7 +144,7 @@ func TestAPhoneChangeCarriesNoConfirmationAndAFilledOrClearedAddressCarriesNone(
 // A Suppression of the new address stands: the carry lifts nothing.
 func TestASuppressionOfTheNewAddressStillStopsMailAfterTheCarry(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.CarrierID)
+	s := scoped.New(env.DB, fixtures.CarrierID)
 
 	changeEmail(t, env, fixtures.ContactCarrySuppressedID, fixtures.SuppressionCarryNewAddressDestination)
 
@@ -160,7 +161,7 @@ func TestASuppressionOfTheNewAddressStillStopsMailAfterTheCarry(t *testing.T) {
 // confirmation is one Event of the Contact, so two stand only once the carry has recorded its own.
 func TestASegmentOnTheConfirmedEventIncludesTheContactAfterTheCarry(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.CarrierID)
+	s := scoped.New(env.DB, fixtures.CarrierID)
 	id := int64(fixtures.ContactCarrySegmentID)
 	members := func() []int64 {
 		page, err := testhelper.Module[*segments.Module](env).ContactsList(t.Context(), s, segments.ContactsListInput{SegmentID: new(int64(fixtures.SegmentCarrierConfirmedLatelyID)), Page: pagination.Params{Page: 1, PageSize: 100}})

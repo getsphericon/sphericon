@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -32,7 +33,7 @@ func TestABranchsConditionsAreReadTrueFalseOrUnknown(t *testing.T) {
 		branchOf(negated(eventLeaf(systemevent.EmailOpened, "atLeast", 1, 0))),
 	}
 
-	got, err := condition.New(time.Now).Outcomes(t.Context(), env.DB.Scoped(fixtures.MassiveAnnRefusedID), condition.OutcomesInput{ContactID: fixtures.MassiveAnnRefusedAnnID, Conditions: conds, Properties: map[string]any{"amount": "10"}})
+	got, err := condition.New(time.Now).Outcomes(t.Context(), scoped.New(env.DB, fixtures.MassiveAnnRefusedID), condition.OutcomesInput{ContactID: fixtures.MassiveAnnRefusedAnnID, Conditions: conds, Properties: map[string]any{"amount": "10"}})
 
 	require.NoError(t, err)
 	assert.Equal(t, []conditiontree.Truth{
@@ -50,7 +51,7 @@ func TestATestThatReadsNoValueIsFalseInABranch(t *testing.T) {
 		branchOf(attribute("email", text("neq", "x@example.com")), eventLeaf(systemevent.MessageClicked, "atMost", 0, 0)),
 	}
 
-	got, err := condition.New(time.Now).Outcomes(t.Context(), env.DB.Scoped(fixtures.DuffID), condition.OutcomesInput{ContactID: tara, Conditions: conds})
+	got, err := condition.New(time.Now).Outcomes(t.Context(), scoped.New(env.DB, fixtures.DuffID), condition.OutcomesInput{ContactID: tara, Conditions: conds})
 
 	require.NoError(t, err)
 	assert.Equal(t, []conditiontree.Truth{conditiontree.TruthFalse, conditiontree.TruthFalse, conditiontree.TruthFalse}, got)
@@ -61,7 +62,7 @@ func TestATestThatReadsNoValueIsFalseInABranch(t *testing.T) {
 func TestABranchsConditionNamesOnlyTheWorkspacesCustomFields(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	refused, err := condition.New(time.Now).CheckBranch(t.Context(), env.DB.Scoped(fixtures.AcmeID), branchOf(customField("no_such_field", presence("set"))))
+	refused, err := condition.New(time.Now).CheckBranch(t.Context(), scoped.New(env.DB, fixtures.AcmeID), branchOf(customField("no_such_field", presence("set"))))
 
 	require.NoError(t, err)
 	require.ErrorContains(t, refused, `unknown custom field "no_such_field"`)
@@ -74,7 +75,7 @@ func TestABranchRefusesAListTestOfAnHTTPResponse(t *testing.T) {
 		"key": "products", "test": map[string]any{"kind": "list", "filter": opsGroup(prop("sku", text("eq", "Y")))},
 	})
 
-	refused, err := condition.New(time.Now).CheckBranch(t.Context(), env.DB.Scoped(fixtures.AcmeID), cond)
+	refused, err := condition.New(time.Now).CheckBranch(t.Context(), scoped.New(env.DB, fixtures.AcmeID), cond)
 
 	require.NoError(t, err)
 	require.ErrorContains(t, refused, `entry 0: unknown test kind "list"`)
@@ -97,7 +98,7 @@ func TestABranchsEventTestCountsOnlyTheEventsItsFilterPasses(t *testing.T) {
 		branchOf(clickedIn(fixtures.BroadcastDunderPromoID)),
 	}
 
-	got, err := condition.New(time.Now).Outcomes(t.Context(), env.DB.Scoped(fixtures.DunderID), condition.OutcomesInput{ContactID: fixtures.DunderPricingClickerID, Conditions: conds})
+	got, err := condition.New(time.Now).Outcomes(t.Context(), scoped.New(env.DB, fixtures.DunderID), condition.OutcomesInput{ContactID: fixtures.DunderPricingClickerID, Conditions: conds})
 
 	require.NoError(t, err)
 	assert.Equal(t, []conditiontree.Truth{conditiontree.TruthTrue, conditiontree.TruthFalse}, got)

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -52,7 +53,7 @@ func codes(findings []map[string]any) []string {
 // the message: here the invisible character in the subject.
 func TestMCPEmailLintReturnsWarningsAndSavesNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	templates := env.DB.Scoped(fixtures.AcmeID).EmailTemplate()
+	templates := scoped.New(env.DB, fixtures.AcmeID).EmailTemplate()
 	before := templates.Query().IDsX(t.Context())
 
 	got := lint(t, env, map[string]any{

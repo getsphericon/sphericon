@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/organizationdeletionblock"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationaudit"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -277,7 +278,7 @@ func blockOf(in DeletionBlockKey) []predicate.OrganizationDeletionBlock {
 	}
 }
 
-func blocksOf(ctx context.Context, u *ent.Unscoped, organizationID int64) ([]*ent.OrganizationDeletionBlock, error) {
+func blocksOf(ctx context.Context, u *scoped.Unscoped, organizationID int64) ([]*ent.OrganizationDeletionBlock, error) {
 	return u.OrganizationDeletionBlock.Query().
 		Where(organizationdeletionblock.OrganizationID(organizationID)).
 		Order(organizationdeletionblock.ByKey()).

@@ -14,8 +14,8 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/knownhost"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/ent/trackingdomain"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -54,9 +54,9 @@ type Reviewed struct {
 // each host first confirmed. Any other actor (a Personal token, an Agent connection, the Workspace's API
 // token, a job) confirms nothing. A host already known keeps its row, and a URL decided per
 // recipient has no host to confirm.
-func (m *Module) Confirm(ctx context.Context, s *ent.Scoped, hosts []contenthosts.Host) error {
+func (m *Module) Confirm(ctx context.Context, s *scoped.Scoped, hosts []contenthosts.Host) error {
 	actor := s.Actor()
-	if actor.Kind != ent.ActorUser || actor.Credential.Kind != ent.CredentialSession {
+	if actor.Kind != scoped.ActorUser || actor.Credential.Kind != scoped.CredentialSession {
 		return nil
 	}
 	names := named(hosts)
@@ -67,7 +67,7 @@ func (m *Module) Confirm(ctx context.Context, s *ent.Scoped, hosts []contenthost
 	if err != nil {
 		return fmt.Errorf("knownhosts: the confirming user: %w", err)
 	}
-	rows := lo.Map(names, func(h string, _ int) *ent.KnownHostScopedCreate {
+	rows := lo.Map(names, func(h string, _ int) *scoped.KnownHostScopedCreate {
 		return s.KnownHost().Create().SetHost(h).SetUserID(userID)
 	})
 	err = s.KnownHost().CreateBulk(rows...).
@@ -81,7 +81,7 @@ func (m *Module) Confirm(ctx context.Context, s *ent.Scoped, hosts []contenthost
 
 // Review marks each of the hosts new unless the scoped Workspace knows it: a Known host, one of
 // its Sending or Tracking domains, or one of the Instance's own hosts. Hosts compare exactly, so a subdomain of a known host is new.
-func (m *Module) Review(ctx context.Context, s *ent.Scoped, hosts []contenthosts.Host) ([]Reviewed, error) {
+func (m *Module) Review(ctx context.Context, s *scoped.Scoped, hosts []contenthosts.Host) ([]Reviewed, error) {
 	names := named(hosts)
 	known := map[string]bool{}
 	if len(names) > 0 {
@@ -96,7 +96,7 @@ func (m *Module) Review(ctx context.Context, s *ent.Scoped, hosts []contenthosts
 }
 
 // known is the set of names the scoped Workspace knows.
-func (m *Module) known(ctx context.Context, s *ent.Scoped, names []string) (map[string]bool, error) {
+func (m *Module) known(ctx context.Context, s *scoped.Scoped, names []string) (map[string]bool, error) {
 	confirmed, err := s.KnownHost().Query().Where(knownhost.HostIn(names...)).Select(knownhost.FieldHost).Strings(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("knownhosts: read the known hosts: %w", err)

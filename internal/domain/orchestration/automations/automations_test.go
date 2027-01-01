@@ -13,6 +13,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations/automationsuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
@@ -67,7 +68,7 @@ func TestCreateStoresAnInactiveAutomationWithEncodedSteps(t *testing.T) {
 	ctx := t.Context()
 
 	// test writes: the Create under test: the draft it stores, its steps encoded and its status
-	a, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
+	a, err := m.Create(ctx, scoped.New(env.DB, fixtures.AcmeID), automations.CreateInput{
 		Name: "Onboarding", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "signup"}},
 		Steps: steps(automationstep.ApplyTag{Tag: " new "}, automationstep.Wait{Seconds: 5}),
 	})
@@ -81,7 +82,7 @@ func TestCreateStoresAnInactiveAutomationWithEncodedSteps(t *testing.T) {
 	assert.Equal(t, "signup", draft.TriggerAction)
 
 	// test writes: the Create under test: a draft with no steps
-	bare, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{Name: "No steps", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "x"}}})
+	bare, err := m.Create(ctx, scoped.New(env.DB, fixtures.AcmeID), automations.CreateInput{Name: "No steps", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "x"}}})
 	require.NoError(t, err)
 	bareSteps := draftSteps(t, bare)
 	assert.Empty(t, bareSteps)
@@ -90,7 +91,7 @@ func TestCreateStoresAnInactiveAutomationWithEncodedSteps(t *testing.T) {
 // automationNames are the names of Acme's Automations.
 func automationNames(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	names, err := env.DB.Scoped(fixtures.AcmeID).Automation().Query().Select(automation.FieldName).Strings(t.Context())
+	names, err := scoped.New(env.DB, fixtures.AcmeID).Automation().Query().Select(automation.FieldName).Strings(t.Context())
 	require.NoError(t, err)
 	return names
 }
@@ -100,7 +101,7 @@ func TestInvalidStepsAreRefusedAndNothingIsStored(t *testing.T) {
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
 	before := automationNames(t, env)
-	welcomeBefore, err := m.Get(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
+	welcomeBefore, err := m.Get(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)
 	stepsBefore := draftSteps(t, welcomeBefore)
 
@@ -124,17 +125,17 @@ func TestInvalidStepsAreRefusedAndNothingIsStored(t *testing.T) {
 		},
 	} {
 		// test writes: the Create under test: it refuses an invalid step and stores nothing
-		_, err := m.Create(ctx, env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{Name: "x", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "y"}}, Steps: c.refused})
+		_, err := m.Create(ctx, scoped.New(env.DB, fixtures.AcmeID), automations.CreateInput{Name: "x", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "y"}}, Steps: c.refused})
 		require.ErrorIs(t, err, automations.ErrInvalidStep, name)
 		require.ErrorContains(t, err, c.names, name)
 
-		_, err = m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)), Steps: c.refused})
+		_, err = m.Update(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)), Steps: c.refused})
 		require.ErrorIs(t, err, automations.ErrInvalidStep, "update: "+name)
 	}
 
 	after := automationNames(t, env)
 	assert.ElementsMatch(t, before, after, "nothing was stored")
-	welcome, err := m.Get(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
+	welcome, err := m.Get(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)
 	stepsAfter := draftSteps(t, welcome)
 	assert.Equal(t, stepsBefore, stepsAfter, "a refused update leaves the steps as they were")
@@ -142,7 +143,7 @@ func TestInvalidStepsAreRefusedAndNothingIsStored(t *testing.T) {
 
 func TestListIsAscendingByIDWithinTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
-	page, err := testhelper.Module[*automations.Module](env).List(t.Context(), env.DB.Scoped(fixtures.AcmeID), pagination.Params{Page: 1, PageSize: 100}, automations.ListFilter{})
+	page, err := testhelper.Module[*automations.Module](env).List(t.Context(), scoped.New(env.DB, fixtures.AcmeID), pagination.Params{Page: 1, PageSize: 100}, automations.ListFilter{})
 	require.NoError(t, err)
 	// weak assert: Acme is shared, so its total is not pinned (rule 11); two items are what the order is checked over
 	require.Greater(t, page.TotalItems, 1)
@@ -157,10 +158,10 @@ func TestUpdateChangesOnlyWhatIsGivenAndKeepsTheStatus(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	before, err := m.Get(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
+	before, err := m.Get(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)
 
-	renamed, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), before.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), before.ID)), Name: new("Renamed"), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "new.trigger"}}})
+	renamed, err := m.Update(ctx, scoped.New(env.DB, fixtures.AcmeID), before.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, scoped.New(env.DB, fixtures.AcmeID), before.ID)), Name: new("Renamed"), Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "new.trigger"}}})
 	require.NoError(t, err)
 	assert.Equal(t, "Renamed", renamed.Name)
 	_, draft := versioneddefinition.LiveAndDraft(renamed)
@@ -170,7 +171,7 @@ func TestUpdateChangesOnlyWhatIsGivenAndKeepsTheStatus(t *testing.T) {
 	assert.Equal(t, stepsBefore, stepsAfter, "steps untouched when not given")
 	assert.Equal(t, before.ActivityState, renamed.ActivityState)
 
-	resteps, err := m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), before.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), before.ID)), Steps: steps(automationstep.Wait{Seconds: 1})})
+	resteps, err := m.Update(ctx, scoped.New(env.DB, fixtures.AcmeID), before.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, scoped.New(env.DB, fixtures.AcmeID), before.ID)), Steps: steps(automationstep.Wait{Seconds: 1})})
 	require.NoError(t, err)
 	restepped := draftSteps(t, resteps)
 	assert.Equal(t, []automationstep.Payload{automationstep.Wait{Seconds: 1}}, restepped)
@@ -181,10 +182,10 @@ func TestPublishAndDeactivateFlipTheStatus(t *testing.T) {
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
 
-	off, err := m.Deactivate(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
+	off, err := m.Deactivate(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID)
 	require.NoError(t, err)
 	assert.Equal(t, definitionstate.ActivityStateInactive, off.Automation.ActivityState)
-	on, err := m.Publish(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID, testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID))
+	on, err := m.Publish(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID, testhelper.AutomationRevisionIn(ctx, t, scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationWelcomeSeriesID))
 	require.NoError(t, err)
 	assert.Equal(t, definitionstate.ActivityStateActive, on.ActivityState)
 
@@ -199,7 +200,7 @@ func TestArchiveKeepsANeverPublishedAutomation(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	archived, err := m.Archive(ctx, s, fixtures.AutomationWinBackID)
 	require.NoError(t, err)
@@ -221,20 +222,20 @@ func TestOperationsNeverReachAnotherWorkspacesAutomation(t *testing.T) {
 	ctx := t.Context()
 	foreign := env.Unscoped.Automation.GetX(ctx, fixtures.AutomationGlobexID)
 
-	_, err := m.Get(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID)
+	_, err := m.Get(ctx, scoped.New(env.DB, fixtures.AcmeID), foreign.ID)
 	require.ErrorIs(t, err, automations.ErrNotFound)
-	_, err = m.Update(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), foreign.ID)), Name: new("hijacked")})
+	_, err = m.Update(ctx, scoped.New(env.DB, fixtures.AcmeID), foreign.ID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, scoped.New(env.DB, fixtures.AcmeID), foreign.ID)), Name: new("hijacked")})
 	require.ErrorIs(t, err, automations.ErrNotFound)
-	_, err = m.Publish(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID, testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), foreign.ID))
+	_, err = m.Publish(ctx, scoped.New(env.DB, fixtures.AcmeID), foreign.ID, testhelper.AutomationRevisionIn(ctx, t, scoped.New(env.DB, fixtures.AcmeID), foreign.ID))
 	require.ErrorIs(t, err, automations.ErrNotFound)
-	_, err = m.Deactivate(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID)
+	_, err = m.Deactivate(ctx, scoped.New(env.DB, fixtures.AcmeID), foreign.ID)
 	require.ErrorIs(t, err, automations.ErrNotFound)
-	_, err = m.Revert(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID, new(testhelper.AutomationRevisionIn(ctx, t, env.DB.Scoped(fixtures.AcmeID), foreign.ID)))
+	_, err = m.Revert(ctx, scoped.New(env.DB, fixtures.AcmeID), foreign.ID, new(testhelper.AutomationRevisionIn(ctx, t, scoped.New(env.DB, fixtures.AcmeID), foreign.ID)))
 	require.ErrorIs(t, err, automations.ErrNotFound)
-	_, err = m.Archive(ctx, env.DB.Scoped(fixtures.AcmeID), foreign.ID)
+	_, err = m.Archive(ctx, scoped.New(env.DB, fixtures.AcmeID), foreign.ID)
 	require.ErrorIs(t, err, automations.ErrNotFound)
 
-	_, err = m.Get(ctx, env.DB.Scoped(fixtures.AcmeID), 999999)
+	_, err = m.Get(ctx, scoped.New(env.DB, fixtures.AcmeID), 999999)
 	require.ErrorIs(t, err, automations.ErrNotFound, "an unknown id")
 
 	stored, err := env.Unscoped.Automation.Get(ctx, foreign.ID)
@@ -249,7 +250,7 @@ func TestAnArchivedAutomationIsNeitherPublishedNorDeactivated(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	_, err := m.Archive(ctx, acme, fixtures.AutomationNotifySlackID)
 	require.NoError(t, err)
 	before, err := m.Get(ctx, acme, fixtures.AutomationNotifySlackID)
@@ -271,10 +272,10 @@ func TestUsingTagCountsTheLiveVersionAndTheDraftOfKeptAutomations(t *testing.T) 
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	using := func() []string {
 		t.Helper()
-		got, err := testhelper.UnderWorkspaceLock(t, env.Bus, acme, func(l *ent.WorkspaceLocked) ([]*ent.Automation, error) {
+		got, err := testhelper.UnderWorkspaceLock(t, env.Bus, acme, func(l *scoped.WorkspaceLocked) ([]*ent.Automation, error) {
 			return automationsuse.New().UsingTag(ctx, l, fixtures.TagVipName)
 		})
 		require.NoError(t, err)
@@ -310,7 +311,7 @@ func TestEachEmailStepSavesTheIntegrationItSendsThrough(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	mailgun, smtp := int64(fixtures.IntegrationAcmeMailgunID), int64(fixtures.IntegrationAcmeDefaultID)
 
 	// test writes: the Create under test: each email step saves the Integration it sends through
@@ -338,7 +339,7 @@ func TestAnAutomationRefusesAStepIntegrationThatIsMissingOrArchived(t *testing.T
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	before := automationNames(t, env)
 
 	for name, id := range map[string]int64{"unknown": 999999, "archived": fixtures.IntegrationAcmeArchivedID} {
@@ -391,7 +392,7 @@ func TestSavingAnAutomationReadsTheBrandKitOnlyForAStepWithoutStyle(t *testing.T
 		mu.Lock()
 		kitReads = 0
 		mu.Unlock()
-		acme := env.DB.Scoped(fixtures.AcmeID)
+		acme := scoped.New(env.DB, fixtures.AcmeID)
 		_, err := m.Update(t.Context(), acme, fixtures.AutomationWelcomeSeriesID, automations.UpdateInput{
 			Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, acme, fixtures.AutomationWelcomeSeriesID)), Steps: steps(email),
 		})

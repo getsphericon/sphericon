@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -40,7 +41,7 @@ func orderCountWithin(op string, times, withinDays int) leaf {
 // its arguments.
 func compiledSQL(t *testing.T, env *testhelper.TestEnv, ws int64, l leaf) (query string, args []any) {
 	t.Helper()
-	p, err := condition.New(time.Now).Compile(t.Context(), env.DB.Scoped(ws), segmentOf(l))
+	p, err := condition.New(time.Now).Compile(t.Context(), scoped.New(env.DB, ws), segmentOf(l))
 	require.NoError(t, err)
 	sel := sql.Dialect(dialect.Postgres).Select(contact.FieldID).From(sql.Table(contact.Table))
 	p(sel)
@@ -147,7 +148,7 @@ func TestConditionCountsOnlyItsWorkspace(t *testing.T) {
 
 	matching := func(compiledIn, readIn int64, ids []int64, l leaf) []int64 {
 		t.Helper()
-		p, err := condition.New(time.Now).Compile(ctx, env.DB.Scoped(compiledIn), segmentOf(l))
+		p, err := condition.New(time.Now).Compile(ctx, scoped.New(env.DB, compiledIn), segmentOf(l))
 		require.NoError(t, err)
 		got, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(readIn), contact.IDIn(ids...), p).IDs(ctx)
 		require.NoError(t, err)

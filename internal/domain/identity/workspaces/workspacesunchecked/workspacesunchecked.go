@@ -25,6 +25,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -73,7 +74,7 @@ type EditInput struct {
 // (validation.Name), and a supplied address is checked against its country. An address equal to
 // the one stored is the form's read sent back (ADR 0206): it is kept as it is and not checked
 // again, so a rename saves an address a newer layout of its country would refuse.
-func (m *Module) EditIn(ctx context.Context, l *ent.WorkspaceLocked, in EditInput) (*Edit, error) {
+func (m *Module) EditIn(ctx context.Context, l *scoped.WorkspaceLocked, in EditInput) (*Edit, error) {
 	name, err := validation.Name(in.Name)
 	if err != nil {
 		return nil, err
@@ -121,7 +122,7 @@ func (e *Edit) ChangesTimezone() bool { return e.timezone != "" }
 // and returns the Workspace as it now reads: workspaces.ErrRevisionChanged when the Workspace has
 // moved past the revision, nothing written for an edit that changes nothing, and a change recorded
 // as a `workspace.update` Audit entry of the scope's actor (ADR 0022).
-func (m *Module) ApplyEdit(ctx context.Context, l *ent.WorkspaceLocked, e *Edit) (*ent.Workspace, error) {
+func (m *Module) ApplyEdit(ctx context.Context, l *scoped.WorkspaceLocked, e *Edit) (*ent.Workspace, error) {
 	upd := l.Scope().EditWorkspaceAt(e.revision).Refusing(workspaces.ErrNotFound, workspaces.ErrRevisionChanged).SetName(e.name)
 	if e.timezone != "" {
 		upd.SetTimezone(e.timezone)
@@ -323,7 +324,7 @@ func forgetCustomer(u *ent.WorkspaceUpdate) {
 // made on revision as every edit of its settings is (ADR 0119). It verifies no address. The use case checks
 // first, under the Workspace lock, that no live On-site form needs a confirmation email that is not set up.
 // Whichever way it is set, the person has decided, so the mark of the upgrade that left it off goes.
-func (m *Module) SetVerifiedAddressRule(ctx context.Context, l *ent.WorkspaceLocked, revision *int64, required bool) (*ent.Workspace, error) {
+func (m *Module) SetVerifiedAddressRule(ctx context.Context, l *scoped.WorkspaceLocked, revision *int64, required bool) (*ent.Workspace, error) {
 	return l.Scope().EditWorkspaceAt(revision).Refusing(workspaces.ErrNotFound, workspaces.ErrRevisionChanged).
 		SetRequireVerifiedAddress(required).ClearVerifiedAddressRuleHeldBackAt().Save(ctx)
 }
@@ -352,7 +353,7 @@ func (e *ConfirmationEmail) From() emailaddress.Address { return e.from }
 
 // SetConfirmationEmail writes the save e once the use case has verified its From: any other text
 // that is nil or blank goes back to the default.
-func (m *Module) SetConfirmationEmail(ctx context.Context, s *ent.Scoped, e *ConfirmationEmail) (*ent.Workspace, error) {
+func (m *Module) SetConfirmationEmail(ctx context.Context, s *scoped.Scoped, e *ConfirmationEmail) (*ent.Workspace, error) {
 	in := e.in
 	upd := s.EditWorkspaceAt(in.Revision).Refusing(workspaces.ErrNotFound, workspaces.ErrRevisionChanged).SetConfirmationFromEmail(e.from)
 	setOrClear(in.FromName, upd.SetConfirmationFromName, upd.ClearConfirmationFromName)
@@ -364,7 +365,7 @@ func (m *Module) SetConfirmationEmail(ctx context.Context, s *ent.Scoped, e *Con
 }
 
 // setOrClear sets a text setting to v trimmed, or clears it to its default when v is nil or blank.
-func setOrClear(v *string, set func(string) *ent.WorkspaceScopedUpdateOne, reset func() *ent.WorkspaceScopedUpdateOne) {
+func setOrClear(v *string, set func(string) *scoped.WorkspaceScopedUpdateOne, reset func() *scoped.WorkspaceScopedUpdateOne) {
 	if v != nil && strings.TrimSpace(*v) != "" {
 		set(strings.TrimSpace(*v))
 		return

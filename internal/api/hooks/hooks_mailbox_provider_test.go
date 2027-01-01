@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -24,7 +25,7 @@ const newDomainRecipient = "pat@brand-new.test"
 // acmeEventsTo is the ids of Acme's Events to address that where selects.
 func acmeEventsTo(t *testing.T, env *testhelper.TestEnv, address string, where predicate.Event) []int64 {
 	t.Helper()
-	ids, err := env.DB.Scoped(fixtures.AcmeID).Event().Query().Where(event.Email(emailaddress.Address(address)), where).IDs(t.Context())
+	ids, err := scoped.New(env.DB, fixtures.AcmeID).Event().Query().Where(event.Email(emailaddress.Address(address)), where).IDs(t.Context())
 	require.NoError(t, err)
 	return ids
 }

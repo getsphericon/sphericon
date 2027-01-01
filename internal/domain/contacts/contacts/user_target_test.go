@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -17,7 +17,7 @@ import (
 func writeSigner(t *testing.T, env *testhelper.TestEnv) (contacts.Result, error) {
 	t.Helper()
 	var written contacts.Result
-	err := env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.ActivityDestinationID), func(s *ent.Scoped) (err error) {
+	err := env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.ActivityDestinationID), func(s *scoped.Scoped) (err error) {
 		// test writes: the write of a User's Contact is the operation under test
 		written, err = testhelper.Module[*contacts.Module](env).UpsertUserIn(t.Context(), s, contacts.UserContact{
 			UserID: fixtures.ActivitySignerID, Name: fixtures.ActivitySignerName, ProvenEmail: new(fixtures.ActivitySignerEmail),
@@ -29,14 +29,14 @@ func writeSigner(t *testing.T, env *testhelper.TestEnv) (contacts.Result, error)
 
 // The write chooses the subscriber who holds the address, and waits for a change of it under way.
 func TestAUsersWriteIsRefusedWhenTheContactItChoseIsNoLongerTheirs(t *testing.T) {
-	for name, change := range map[string]func(*ent.ContactScopedUpdateOne){
-		"it refers to another User":      func(q *ent.ContactScopedUpdateOne) { q.SetUserID(fixtures.ActivityQuinnID) },
-		"it has an identity of its own":  func(q *ent.ContactScopedUpdateOne) { q.SetSubjectID("crm-signer") },
-		"it no longer holds the address": func(q *ent.ContactScopedUpdateOne) { q.SetEmail("moved@activitydestination.test") },
+	for name, change := range map[string]func(*scoped.ContactScopedUpdateOne){
+		"it refers to another User":      func(q *scoped.ContactScopedUpdateOne) { q.SetUserID(fixtures.ActivityQuinnID) },
+		"it has an identity of its own":  func(q *scoped.ContactScopedUpdateOne) { q.SetSubjectID("crm-signer") },
+		"it no longer holds the address": func(q *scoped.ContactScopedUpdateOne) { q.SetEmail("moved@activitydestination.test") },
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.Committed())
-			release := env.HoldOpen(t, env.DB.Scoped(fixtures.ActivityDestinationID), func(s *ent.Scoped) error {
+			release := env.HoldOpen(t, scoped.New(env.DB, fixtures.ActivityDestinationID), func(s *scoped.Scoped) error {
 				// test writes: the change that commits between the choice and the lock is what the write must see
 				q := s.Contact().UpdateOneID(fixtures.ContactActivitySignerID)
 				change(q)

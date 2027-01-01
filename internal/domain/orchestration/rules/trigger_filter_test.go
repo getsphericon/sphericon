@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -39,7 +40,7 @@ func TestEvaluateFiresOnlyTheRulesWhoseTriggerFilterTheEventPasses(t *testing.T)
 	env := testhelper.Setup(t)
 	ev := storedOrder(t, env, "rule_filter_shared", "refunded")
 
-	fired, err := testhelper.Module[*rules.Module](env).Evaluate(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), ev)
+	fired, err := testhelper.Module[*rules.Module](env).Evaluate(t.Context(), scoped.New(env.DB, fixtures.OrScenariosID), ev)
 
 	require.NoError(t, err)
 	ruleIDs := ruleIDsOf(t, env, fired)
@@ -48,7 +49,7 @@ func TestEvaluateFiresOnlyTheRulesWhoseTriggerFilterTheEventPasses(t *testing.T)
 
 func TestEvaluateRunsTheSameQueriesForOneTriggerFilterAndSeveral(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.OrScenariosID)
+	s := scoped.New(env.DB, fixtures.OrScenariosID)
 	m := testhelper.Module[*rules.Module](env)
 	alone := storedOrder(t, env, "rule_filter_alone", "failed")
 	shared := storedOrder(t, env, "rule_filter_shared", "failed")
@@ -77,7 +78,7 @@ func TestARuleRefusesATriggerFilterAtTheTestThatNamesAnUnknownForm(t *testing.T)
 	}}
 
 	// test writes: the refused Create is the operation under test
-	_, err := testhelper.Module[*rules.Module](env).Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), rules.CreateInput{Name: "form", TriggerEvents: triggers})
+	_, err := testhelper.Module[*rules.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), rules.CreateInput{Name: "form", TriggerEvents: triggers})
 
 	require.ErrorIs(t, err, rules.ErrUnknownReference)
 	var form *validation.FieldsError

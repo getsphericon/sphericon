@@ -18,6 +18,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -97,7 +98,7 @@ func TestALargeCallbackOfTextsKeepsItsSTOPOnARetry(t *testing.T) {
 			_, start := ev.(*sendingevents.SmsStartObserved)
 			return start && failing.Load()
 		},
-		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *scoped.Scoped, events.Envelope, events.DomainEvent) error {
 			return errors.New("the START cannot be recorded")
 		},
 	})
@@ -116,7 +117,7 @@ func TestALargeCallbackOfTextsKeepsItsSTOPOnARetry(t *testing.T) {
 // textable is Send-eligibility's decision for a marketing text of the Workspace to the number.
 func textable(t *testing.T, env *testhelper.TestEnv, workspaceID int64, number string) eligibility.Decision {
 	t.Helper()
-	dec, err := eligibility.New().Check(t.Context(), env.DB.Scoped(workspaceID), eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+	dec, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, workspaceID), eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	return dec
 }
@@ -250,7 +251,7 @@ func TestSTARTAfterSTOPLiftsTheOptOutWithAKeywordConfirmationAndTheNextTextGoesO
 	contact := env.Unscoped.Contact.GetX(t.Context(), int64(fixtures.ContactKrustyConfirmedID))
 	id := testhelper.Key(sms.ID)
 	// test writes: the text sent after the lift is the operation under test: it must go out
-	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(fixtures.KrustyID), outboundmessages.Request{
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), scoped.New(env.DB, fixtures.KrustyID), outboundmessages.Request{
 		Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastKrustySmsSentID}, Key: "sms:after-start", Destination: krustyNumber, Contact: contact,
 		Content: outboundmessages.SMSContent{Text: "Welcome back"}, IntegrationID: &id,
 	})

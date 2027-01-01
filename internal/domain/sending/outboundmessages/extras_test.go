@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -34,7 +35,7 @@ func TestSendTransactionalCarriesItsExtras(t *testing.T) {
 	req.Bcc = []string{"audit@example.com", "books@example.com"}
 	req.Attachments = []messaging.Attachment{file}
 
-	msg, err := newModule(env).SendTransactional(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+	msg, err := newModule(env).SendTransactional(t.Context(), scoped.New(env.DB, fixtures.AcmeID), req)
 	require.NoError(t, err)
 
 	assert.Equal(t, "a@example.com", msg.Destination)
@@ -51,7 +52,7 @@ func TestSendTransactionalCarriesItsExtras(t *testing.T) {
 // suppressed destination sends nothing to the copies either.
 func TestSendTransactionalSendsNoCopyToASuppressedAddress(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	m := newModule(env)
 	copies := receipt()
 	copies.Cc = []string{fixtures.SuppressionGhostBounceDestination, "books@example.com"}
@@ -76,7 +77,7 @@ func TestSendTransactionalSendsNoCopyToASuppressedAddress(t *testing.T) {
 func TestSendTransactionalRefusesExtrasThatCannotBeSent(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	file := func(name string, size int) messaging.Attachment {
 		return messaging.Attachment{Filename: name, Content: make([]byte, size)}
 	}

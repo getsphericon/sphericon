@@ -3,7 +3,7 @@ package eventsourceintake
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/trackingattempts"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -11,7 +11,7 @@ import (
 )
 
 // sampleDelivery records adapter outcomes without resolving identity or applying any live operation.
-func (*Messages) sampleDelivery(ctx context.Context, s *ent.Scoped, d delivery) error {
+func (*Messages) sampleDelivery(ctx context.Context, s *scoped.Scoped, d delivery) error {
 	parsedOrIgnored := false
 	for item, decodeErr := range d.Items {
 		d.Attempt.Call = item.Call

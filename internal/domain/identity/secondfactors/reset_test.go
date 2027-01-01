@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/passkey"
 	"github.com/getsphericon/sphericon/ent/recoverycode"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/secondfactor"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/secondfactors"
@@ -45,7 +46,7 @@ func olgaResets() memberships.Caller {
 func resetReese(t *testing.T, env *testhelper.TestEnv, caller memberships.Caller) error {
 	t.Helper()
 	// test writes: Reset is the operation under test: every caller asserts the refusal or the state it leaves
-	return testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(t.Context(), env.DB.Scoped(fixtures.OllivandersID), fixtures.OllivandersReeseMembershipID, caller)
+	return testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(t.Context(), scoped.New(env.DB, fixtures.OllivandersID), fixtures.OllivandersReeseMembershipID, caller)
 }
 
 // resetEntries are the published `user.second_factor_reset` Audit entries, oldest Workspace first.
@@ -66,11 +67,11 @@ func TestResetOfTheCallersOwnSecondFactorIsRefused(t *testing.T) {
 	jane := janeResets(events.Actor{Kind: events.ActorUser, ID: "2"})
 	jane.Membership.UserID = fixtures.OwnerJaneID
 	// test writes: Sam becomes an Owner, so that the refusal is for the reset of their own factor
-	_, err := testhelper.Module[*teammembers.UseCase](env).ChangeRole(ctx, env.DB.Scoped(fixtures.GlobexID), jane, memberships.ChangeRoleInput{ID: fixtures.GlobexSamMembershipID, Role: memberrole.Owner})
+	_, err := testhelper.Module[*teammembers.UseCase](env).ChangeRole(ctx, scoped.New(env.DB, fixtures.GlobexID), jane, memberships.ChangeRoleInput{ID: fixtures.GlobexSamMembershipID, Role: memberrole.Owner})
 	require.NoError(t, err)
 	sam := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "9"}, Membership: &ent.Membership{Role: memberrole.Owner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.SecondFactorSamID}}}}
 
-	err = testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.GlobexSamMembershipID, sam)
+	err = testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(ctx, scoped.New(env.DB, fixtures.GlobexID), fixtures.GlobexSamMembershipID, sam)
 
 	require.ErrorIs(t, err, memberships.ErrResetOwnSecondFactor)
 	st, err := testhelper.Module[*secondfactors.Module](env).Status(ctx, fixtures.SecondFactorSamID)
@@ -153,7 +154,7 @@ func TestResetIsRefusedWhenTheCallerIsNoMemberOfAnotherWorkspaceOfTheMember(t *t
 	ctx := t.Context()
 	before := env.DB.User.GetX(ctx, fixtures.SecondFactorSamID)
 
-	err := testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(ctx, env.DB.Scoped(fixtures.GlobexID), fixtures.GlobexSamMembershipID, janeResets(events.Actor{Kind: events.ActorUser, ID: "2"}))
+	err := testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(ctx, scoped.New(env.DB, fixtures.GlobexID), fixtures.GlobexSamMembershipID, janeResets(events.Actor{Kind: events.ActorUser, ID: "2"}))
 
 	require.ErrorIs(t, err, memberships.ErrSecondFactorResetElsewhere, "Sam also belongs to Umbrella, where Jane is no member")
 	st, err := testhelper.Module[*secondfactors.Module](env).Status(ctx, fixtures.SecondFactorSamID)
@@ -172,7 +173,7 @@ func TestResetIsRefusedWhenTheCallerIsAPlainMemberOfAnotherWorkspaceOfTheMember(
 	env, _ := setup(t)
 	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: memberrole.Admin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.DemotedAbeID}}}}
 
-	err := testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(t.Context(), env.DB.Scoped(fixtures.DomDemotedAbeHereID), fixtures.DemotedReeseHereMembershipID, abe)
+	err := testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(t.Context(), scoped.New(env.DB, fixtures.DomDemotedAbeHereID), fixtures.DemotedReeseHereMembershipID, abe)
 
 	require.ErrorIs(t, err, memberships.ErrSecondFactorResetElsewhere)
 	st, err := testhelper.Module[*secondfactors.Module](env).Status(t.Context(), fixtures.DemotedReeseID)
@@ -186,7 +187,7 @@ func TestResetIsRefusedWhenTheMemberIsAnOwnerOfAnotherWorkspaceTheCallerOnlyAdmi
 	env, _ := setup(t)
 	abe := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "abe"}, Membership: &ent.Membership{Role: memberrole.Admin, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.OwnedAbeID}}}}
 
-	err := testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(t.Context(), env.DB.Scoped(fixtures.DomOwnedReeseHereID), fixtures.OwnedReeseHereMembershipID, abe)
+	err := testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(t.Context(), scoped.New(env.DB, fixtures.DomOwnedReeseHereID), fixtures.OwnedReeseHereMembershipID, abe)
 
 	require.ErrorIs(t, err, memberships.ErrSecondFactorResetElsewhere)
 	st, err := testhelper.Module[*secondfactors.Module](env).Status(t.Context(), fixtures.OwnedReeseID)
@@ -202,7 +203,7 @@ func TestResetWithoutASecondFactorChangesNothing(t *testing.T) {
 	require.NoError(t, err)
 	john := memberships.Caller{Actor: events.Actor{Kind: events.ActorUser, ID: "1"}, Membership: &ent.Membership{Role: memberrole.Owner, Edges: ent.MembershipEdges{User: &ent.User{ID: fixtures.OwnerJohnID}}}}
 
-	err = testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(ctx, env.DB.Scoped(fixtures.AcmeID), fixtures.AcmeAdminMembershipID, john)
+	err = testhelper.Module[*secondfactors.WorkspaceFactors](env).Reset(ctx, scoped.New(env.DB, fixtures.AcmeID), fixtures.AcmeAdminMembershipID, john)
 	require.ErrorIs(t, err, secondfactors.ErrNothingToReset)
 
 	after, err := env.DB.User.Get(ctx, admin)

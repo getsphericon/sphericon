@@ -8,7 +8,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/whatsappuserkey"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/waitingobservation"
@@ -27,7 +27,7 @@ func New() *Module { return &Module{} }
 // Erase deletes the user id keys of number, unless a WhatsApp opt-out of it stands: then they stay
 // by the number's hash, so a later stop under an id and a send to the number still meet (ADR 0155).
 // The observations of a key go with it.
-func (m *Module) Erase(ctx context.Context, s *ent.Scoped, number string) error {
+func (m *Module) Erase(ctx context.Context, s *scoped.Scoped, number string) error {
 	keys := destkey.Keys(channels.WhatsApp, number)
 	stands, err := s.Unsubscribe().Query().
 		Where(unsubscribe.ChannelEQ(channels.WhatsApp), unsubscribe.DestinationIn(keys...)).
@@ -51,7 +51,7 @@ func (m *Module) Erase(ctx context.Context, s *ent.Scoped, number string) error 
 // NumbersOfContact is the numbers of the keys the Contact's changes of identifiers made, for Erase to
 // take with the Contact's own. A key with no number is kept while an opt-out waits under it for one
 // (ADR 0155), and deleted when none does.
-func (m *Module) NumbersOfContact(ctx context.Context, s *ent.Scoped, contactID int64) ([]string, error) {
+func (m *Module) NumbersOfContact(ctx context.Context, s *scoped.Scoped, contactID int64) ([]string, error) {
 	if contactID == 0 {
 		return nil, nil
 	}

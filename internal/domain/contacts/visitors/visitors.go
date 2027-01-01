@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
@@ -129,7 +130,7 @@ type BindInput struct {
 // Contact (orders.AttachVisitorIn). A claim leaves a Visitor of another Contact where it is and
 // stitches nothing. It returns the Visitor as it was seen, before the
 // bind, whose Bindings a proven Identify hands over.
-func (m *Module) BindIn(ctx context.Context, s *ent.Scoped, in BindInput) (*ent.Visitor, error) {
+func (m *Module) BindIn(ctx context.Context, s *scoped.Scoped, in BindInput) (*ent.Visitor, error) {
 	ref, err := in.Visitor.checked()
 	if err != nil {
 		return nil, err
@@ -170,7 +171,7 @@ func (m *Module) BindIn(ctx context.Context, s *ent.Scoped, in BindInput) (*ent.
 // EnsureIn returns the Visitor visitorID (VisitorID), creating it when it has not been seen; a
 // Visitor that exists is left as it is. A chat started on its behalf binds to it
 // (internal/domain/contacts/bindings).
-func (m *Module) EnsureIn(ctx context.Context, s *ent.Scoped, visitorID string) (*ent.Visitor, error) {
+func (m *Module) EnsureIn(ctx context.Context, s *scoped.Scoped, visitorID string) (*ent.Visitor, error) {
 	visitorID, err := VisitorID(visitorID)
 	if err != nil {
 		return nil, err
@@ -200,7 +201,7 @@ var _ = db.Declare(
 // the browser sees start, is taken (recordVisit). Any other error ends the batch
 // and is returned: the client sends all of it again, and the events recorded before are not repeated.
 // Every Visitor of the batch is marked seen at the one time the batch arrived.
-func (m *Module) Collect(ctx context.Context, s *ent.Scoped, in CollectInput) (batch.Result[struct{}], error) {
+func (m *Module) Collect(ctx context.Context, s *scoped.Scoped, in CollectInput) (batch.Result[struct{}], error) {
 	result := batch.Result[struct{}]{Items: make([]batch.Item[struct{}], len(in.Events))}
 	// The tracker's entry (ADR 0260): each Event is counted as it is read, stored or refused; an
 	// Event after the one that failed is not stored either, so it counts as refused too.
@@ -225,7 +226,7 @@ func (m *Module) Collect(ctx context.Context, s *ent.Scoped, in CollectInput) (b
 // collection is one batch as it is recorded.
 type collection struct {
 	module *Module
-	scoped *ent.Scoped
+	scoped *scoped.Scoped
 	now    time.Time
 	in     CollectInput
 	// resolved is the identified Visitors of the batch: it is mostly one device's, so the Contact found
@@ -247,7 +248,7 @@ func (c *collection) record(ctx context.Context, evt CollectEventInput) error {
 		DedupID: events.DedupKey(events.SourceCollect, c.scoped.WorkspaceID(), evt.ClientEventID),
 	}
 	who, known := c.resolved[ev.VisitorID]
-	if err := c.module.bus.WithinScopedTx(ctx, c.scoped, func(ts *ent.Scoped) error {
+	if err := c.module.bus.WithinScopedTx(ctx, c.scoped, func(ts *scoped.Scoped) error {
 		_, err := c.module.orders.AcceptIn(ctx, ts, ev, func(context.Context) error {
 			if !known {
 				var err error
@@ -325,11 +326,11 @@ func (r Ref) checked() (Ref, error) {
 // SeeIn creates the Visitor ref names when it has not been seen and marks it seen now, inside the
 // transaction ts is bound to, and says which Contact it is, if any: an Event of an anonymousId an
 // identify has bound belongs to its Contact.
-func (m *Module) SeeIn(ctx context.Context, ts *ent.Scoped, ref Ref) (Identity, error) {
+func (m *Module) SeeIn(ctx context.Context, ts *scoped.Scoped, ref Ref) (Identity, error) {
 	return resolveIdentity(ctx, ts, ref, m.now())
 }
 
-func resolveIdentity(ctx context.Context, s *ent.Scoped, ref Ref, now time.Time) (Identity, error) {
+func resolveIdentity(ctx context.Context, s *scoped.Scoped, ref Ref, now time.Time) (Identity, error) {
 	vis, err := findOrCreateVisitor(ctx, s, ref, now)
 	if err != nil {
 		return Identity{}, err
@@ -385,7 +386,7 @@ func CheckClientEventID(id string) error {
 
 // findOrCreateVisitor creates the Visitor visitorID seen now, or marks the one there seen now: one
 // statement, so two batches of a new device do not race to create it.
-func findOrCreateVisitor(ctx context.Context, s *ent.Scoped, ref Ref, now time.Time) (*ent.Visitor, error) {
+func findOrCreateVisitor(ctx context.Context, s *scoped.Scoped, ref Ref, now time.Time) (*ent.Visitor, error) {
 	ref, err := ref.checked()
 	if err != nil {
 		return nil, err
@@ -395,7 +396,7 @@ func findOrCreateVisitor(ctx context.Context, s *ent.Scoped, ref Ref, now time.T
 		SetNillableEventSourceID(ref.EventSourceID).
 		SetLastSeenAt(now).
 		OnConflictColumns(visitor.FieldWorkspaceID, visitor.FieldEventSourceID, visitor.FieldVisitorID).
-		Update(func(u *ent.VisitorScopedUpsert) { u.UpdateLastSeenAt().UpdateUpdatedAt() }).
+		Update(func(u *scoped.VisitorScopedUpsert) { u.UpdateLastSeenAt().UpdateUpdatedAt() }).
 		ID(ctx)
 	if err != nil {
 		return nil, err

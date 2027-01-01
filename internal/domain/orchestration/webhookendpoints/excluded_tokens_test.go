@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -28,7 +29,7 @@ func TestTheTokensLeftOutJoinTheEndpointsAuditEntry(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := module(env, nil)
 	ctx := t.Context()
-	acting := env.Bus.Act(env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: "7", Name: "John"})
+	acting := env.Bus.Act(scoped.New(env.DB, fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: "7", Name: "John"})
 	edit := func(in webhookendpoints.UpdateInput) {
 		in.Guard = noGuard
 		_, err := m.Update(ctx, acting, fixtures.WebhookCodebasicsID, in)
@@ -56,7 +57,7 @@ func TestTheTokensLeftOutJoinTheEndpointsAuditEntry(t *testing.T) {
 // A new endpoint's one Audit entry holds the API tokens it leaves out.
 func TestANewEndpointsAuditEntryHoldsTheTokensItLeavesOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	acting := env.Bus.Act(env.DB.Scoped(fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: "7", Name: "John"})
+	acting := env.Bus.Act(scoped.New(env.DB, fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: "7", Name: "John"})
 
 	// test writes: the Create under test
 	made, err := module(env, nil).Create(t.Context(), acting, webhookendpoints.CreateInput{
@@ -75,7 +76,7 @@ func TestANewEndpointsAuditEntryHoldsTheTokensItLeavesOut(t *testing.T) {
 
 // keptOf keeps in the Workspace the delivery of an event of a change the API token made (0 for none), and
 // returns the ids of the endpoints it is kept for, ascending.
-func keptOf(t *testing.T, s *ent.Scoped, bus *events.Bus, delivery events.WebhookDelivery, tokenID int64) []int64 {
+func keptOf(t *testing.T, s *scoped.Scoped, bus *events.Bus, delivery events.WebhookDelivery, tokenID int64) []int64 {
 	t.Helper()
 	delivery.ID = "evt-of-" + testhelper.ID(tokenID)
 	delivery.ChangeSource = events.ChangeSource{APITokenID: tokenID}
@@ -93,7 +94,7 @@ func keptOf(t *testing.T, s *ent.Scoped, bus *events.Bus, delivery events.Webhoo
 // SxCursorWebhookA names SxCursorTokenContacts, SxCursorWebhookB nothing.
 func TestOnlyTheEndpointThatNamesTheTokenLeavesOutItsChanges(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.SxCursorID)
+	s := scoped.New(env.DB, fixtures.SxCursorID)
 	created := events.WebhookDelivery{Name: systemevent.ContactCreated}
 	both := []int64{fixtures.SxCursorWebhookAID, fixtures.SxCursorWebhookBID}
 
@@ -110,7 +111,7 @@ func TestOnlyTheEndpointThatNamesTheTokenLeavesOutItsChanges(t *testing.T) {
 // selects Audit entries and names InitechTemplatesToken.
 func TestAnExplicitlySelectedEventOfTheNamedTokenIsLeftOut(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 	entry := events.WebhookDelivery{Name: events.NameAuditEntry, Explicit: true}
 
 	byNamed := keptOf(t, s, env.Bus, entry, fixtures.InitechTemplatesTokenID)

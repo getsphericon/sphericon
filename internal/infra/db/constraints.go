@@ -42,7 +42,7 @@ func Declare(cs ...Constraint) Constraints {
 	return Constraints{list: slices.Clone(cs)}
 }
 
-// Savepointer is the handle a write runs on, an *ent.Client or an *ent.Scoped: it runs a function
+// Savepointer is the handle a write runs on, an *ent.Client or a *scoped.Scoped: it runs a function
 // under a savepoint of the transaction it is bound to, or as it is when it is bound to none.
 type Savepointer interface {
 	Savepoint(ctx context.Context, fn func() error) error
@@ -53,7 +53,7 @@ type Savepointer interface {
 // error of the write is read against the declarations: a unique or exclusion violation of a
 // constraint declared a refusal is that refusal; any other error, a fault's or a foreign key's
 // violation included, is returned unchanged (a scoped write has already read the violation of a
-// composite Workspace key as ent.ErrNotInWorkspace, which the savepoint then returns as it is).
+// composite Workspace key as scoped.ErrNotInWorkspace, which the savepoint then returns as it is).
 func (cs Constraints) Write(ctx context.Context, on Savepointer, write func() error) error {
 	return cs.read(on.Savepoint(ctx, write))
 }

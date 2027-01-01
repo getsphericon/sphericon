@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizationaudit"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
@@ -25,7 +26,7 @@ import (
 // retention window, as unlicensed: the refusal every surface answers alike.
 func TestTheAuditLogOfAnInstanceWithoutItsLicenseIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	log := auditlog.New(nil, testhelper.Module[*workspaces.Module](env))
 
 	_, err := log.Page(t.Context(), s, auditlog.Query{Page: pagination.Params{Page: 1, PageSize: 10}})
@@ -57,7 +58,7 @@ type storedLog struct {
 
 func (storedLog) RetentionLicensed() bool { return true }
 
-func (l storedLog) List(_ context.Context, _ *ent.Scoped, _ events.AuditFilter, p pagination.Params) (pagination.Page[*ent.AuditEntry], error) {
+func (l storedLog) List(_ context.Context, _ *scoped.Scoped, _ events.AuditFilter, p pagination.Params) (pagination.Page[*ent.AuditEntry], error) {
 	return pagination.NewPage(l.entries, p, len(l.entries)), nil
 }
 
@@ -70,7 +71,7 @@ func TestACustomerReadsAStaffMembersEntryWithoutTheirIdentity(t *testing.T) {
 	require.NotNil(t, stored.IP)
 	log := auditlog.New(storedLog{entries: []*ent.AuditEntry{stored}}, nil)
 
-	page, err := log.Page(t.Context(), env.DB.Scoped(fixtures.InitechID), auditlog.Query{Page: pagination.Params{Page: 1, PageSize: 10}})
+	page, err := log.Page(t.Context(), scoped.New(env.DB, fixtures.InitechID), auditlog.Query{Page: pagination.Params{Page: 1, PageSize: 10}})
 
 	require.NoError(t, err)
 	want := auditlog.View{
@@ -94,7 +95,7 @@ func TestAViewShowsOnlyTheFieldsThatChanged(t *testing.T) {
 
 func TestTheRetentionWindowIsSetReadAndCleared(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	log := auditlog.New(storedLog{}, testhelper.Module[*workspaces.Module](env))
 
 	set, err := log.SetRetention(t.Context(), s, nil, new(90))
@@ -113,7 +114,7 @@ func TestARetentionWindowOutsideTheContractsBoundsIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 	log := auditlog.New(storedLog{}, testhelper.Module[*workspaces.Module](env))
 
-	_, err := log.SetRetention(t.Context(), env.DB.Scoped(fixtures.AcmeID), nil, new(0))
+	_, err := log.SetRetention(t.Context(), scoped.New(env.DB, fixtures.AcmeID), nil, new(0))
 
 	require.ErrorIs(t, err, validation.ErrOutOfRange)
 	assert.Nil(t, env.DB.Workspace.GetX(t.Context(), fixtures.AcmeID).RetentionDays, "the window stays unset")

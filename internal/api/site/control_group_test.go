@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -31,7 +32,7 @@ type heldPeriod struct {
 // heldPeriods are the periods of the Workspace's Control group, the newest first.
 func heldPeriods(t *testing.T, env *testhelper.TestEnv, workspaceID int64) []heldPeriod {
 	t.Helper()
-	rows, err := env.DB.Scoped(workspaceID).ControlGroupPeriod().Query().Order(ent.Desc(controlgroupperiod.FieldStartedAt)).All(t.Context())
+	rows, err := scoped.New(env.DB, workspaceID).ControlGroupPeriod().Query().Order(ent.Desc(controlgroupperiod.FieldStartedAt)).All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(rows, func(p *ent.ControlGroupPeriod, _ int) heldPeriod {
 		return heldPeriod{Share: p.Share, Running: p.EndedAt == nil}

@@ -7,7 +7,7 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -415,7 +415,7 @@ func (rd reading) timeOf(r *rowState, at int, cells []string) time.Time {
 
 // checkedTopics refuses a refusal column that names a Topic the Workspace has not or has archived:
 // a mapping offers no archived Topic (ADR 0276), looked up once for every column.
-func (m *Module) checkedTopics(ctx context.Context, s *ent.Scoped, columns []csvimport.Column) error {
+func (m *Module) checkedTopics(ctx context.Context, s *scoped.Scoped, columns []csvimport.Column) error {
 	var ids []int64
 	for _, col := range columns {
 		for _, v := range lo.FromPtr(col.Fact).Refusals {

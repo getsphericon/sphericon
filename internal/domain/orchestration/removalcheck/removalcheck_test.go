@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -17,9 +17,9 @@ import (
 
 // underLock runs check in a transaction of the Workspace holding its lock (ADR 0099, ADR 0108), as
 // every removal that checks a row runs it, and returns what it answered.
-func underLock(t *testing.T, env *testhelper.TestEnv, workspaceID int64, check func(*ent.WorkspaceLocked) error) error {
+func underLock(t *testing.T, env *testhelper.TestEnv, workspaceID int64, check func(*scoped.WorkspaceLocked) error) error {
 	t.Helper()
-	_, answer := testhelper.UnderWorkspaceLock(t, env.Bus, env.DB.Scoped(workspaceID), func(l *ent.WorkspaceLocked) (struct{}, error) {
+	_, answer := testhelper.UnderWorkspaceLock(t, env.Bus, scoped.New(env.DB, workspaceID), func(l *scoped.WorkspaceLocked) (struct{}, error) {
 		return struct{}{}, check(l)
 	})
 	return answer
@@ -30,10 +30,10 @@ func underLock(t *testing.T, env *testhelper.TestEnv, workspaceID int64, check f
 func TestATagNamedByDefinitionsIsRefusedNamingThemInOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	vip := underLock(t, env, fixtures.AcmeID, func(s *ent.WorkspaceLocked) error {
+	vip := underLock(t, env, fixtures.AcmeID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).Tag(t.Context(), s, fixtures.TagVipName)
 	})
-	newsletter := underLock(t, env, fixtures.AcmeID, func(s *ent.WorkspaceLocked) error {
+	newsletter := underLock(t, env, fixtures.AcmeID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).Tag(t.Context(), s, fixtures.TagNewsletterName)
 	})
 
@@ -52,7 +52,7 @@ func TestATagNamedByDefinitionsIsRefusedNamingThemInOrder(t *testing.T) {
 func TestATagNamedOnlyInAnArmedBroadcastsPinnedVersionIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	refused := underLock(t, env, fixtures.AcmeID, func(s *ent.WorkspaceLocked) error {
+	refused := underLock(t, env, fixtures.AcmeID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).Tag(t.Context(), s, fixtures.TagRenewalDueName)
 	})
 
@@ -64,7 +64,7 @@ func TestATagNamedOnlyInAnArmedBroadcastsPinnedVersionIsRefused(t *testing.T) {
 func TestATagNothingNamesPasses(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	answer := underLock(t, env, fixtures.AcmeID, func(s *ent.WorkspaceLocked) error {
+	answer := underLock(t, env, fixtures.AcmeID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).Tag(t.Context(), s, fixtures.TagUnusedName)
 	})
 
@@ -77,10 +77,10 @@ func TestATagNothingNamesPasses(t *testing.T) {
 func TestACustomFieldRetypeIsRefusedOnlyByALeafTheNewTypeDoesNotTake(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	endsOn := underLock(t, env, fixtures.DuffID, func(s *ent.WorkspaceLocked) error {
+	endsOn := underLock(t, env, fixtures.DuffID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDuffEndsOnKey, customfieldtype.String)
 	})
-	hasIt := underLock(t, env, fixtures.DuffID, func(s *ent.WorkspaceLocked) error {
+	hasIt := underLock(t, env, fixtures.DuffID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).CustomFieldRetype(t.Context(), s, fixtures.CustomFieldDuffHasItKey, customfieldtype.String)
 	})
 
@@ -95,7 +95,7 @@ func TestACustomFieldRetypeIsRefusedOnlyByALeafTheNewTypeDoesNotTake(t *testing.
 func TestAnIntegrationLiveWorkSendsThroughIsRefusedNamingItInOrder(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	refused := underLock(t, env, fixtures.MeridianID, func(s *ent.WorkspaceLocked) error {
+	refused := underLock(t, env, fixtures.MeridianID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).Integration(t.Context(), s, fixtures.IntegrationMeridianDefaultID)
 	})
 
@@ -110,7 +110,7 @@ func TestAnIntegrationLiveWorkSendsThroughIsRefusedNamingItInOrder(t *testing.T)
 func TestAnIntegrationOnlyADraftSendsThroughPasses(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	answer := underLock(t, env, fixtures.MeridianID, func(s *ent.WorkspaceLocked) error {
+	answer := underLock(t, env, fixtures.MeridianID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).Integration(t.Context(), s, fixtures.IntegrationMeridianDraftOnlyID)
 	})
 
@@ -123,7 +123,7 @@ func TestAnIntegrationOnlyADraftSendsThroughPasses(t *testing.T) {
 func TestASendingDomainIsRefusedThroughTheFromOfTheIntegrationASendGoesThrough(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	refused := underLock(t, env, fixtures.MeridianID, func(s *ent.WorkspaceLocked) error {
+	refused := underLock(t, env, fixtures.MeridianID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).SendingDomain(t.Context(), s, fixtures.SendingDomainMeridianRelayDomain)
 	})
 
@@ -137,14 +137,14 @@ func TestASendingDomainIsRefusedThroughTheFromOfTheIntegrationASendGoesThrough(t
 // it resumes: the stored From holds the domain all the same.
 func TestASendingDomainIsRefusedThroughTheFromOfAnIntegrationWhoseAccountIsPaused(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.MeridianID)
+	s := scoped.New(env.DB, fixtures.MeridianID)
 	relay, err := s.Integration().Get(t.Context(), fixtures.IntegrationMeridianRelayID)
 	require.NoError(t, err)
 	// test writes: the account the relay sends through, paused
 	_, err = testhelper.Module[*connections.Module](env).SetPaused(t.Context(), s, *relay.ConnectionID, true)
 	require.NoError(t, err)
 
-	refused := underLock(t, env, fixtures.MeridianID, func(s *ent.WorkspaceLocked) error {
+	refused := underLock(t, env, fixtures.MeridianID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).SendingDomain(t.Context(), s, fixtures.SendingDomainMeridianRelayDomain)
 	})
 
@@ -158,10 +158,10 @@ func TestASendingDomainIsRefusedThroughTheFromOfAnIntegrationWhoseAccountIsPause
 func TestASendingDomainIsRefusedThroughABroadcastsOwnFromAndNotByHistory(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	news := underLock(t, env, fixtures.MeridianID, func(s *ent.WorkspaceLocked) error {
+	news := underLock(t, env, fixtures.MeridianID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).SendingDomain(t.Context(), s, fixtures.SendingDomainMeridianNewsDomain)
 	})
-	mail := underLock(t, env, fixtures.MeridianID, func(s *ent.WorkspaceLocked) error {
+	mail := underLock(t, env, fixtures.MeridianID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).SendingDomain(t.Context(), s, fixtures.SendingDomainMeridianMailDomain)
 	})
 
@@ -176,7 +176,7 @@ func TestASendingDomainIsRefusedThroughABroadcastsOwnFromAndNotByHistory(t *test
 func TestThePostalAddressIsHeldByTheMarketingEmailStillToSend(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	refused := underLock(t, env, fixtures.AcmeID, func(s *ent.WorkspaceLocked) error {
+	refused := underLock(t, env, fixtures.AcmeID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).PostalAddress(t.Context(), s)
 	})
 
@@ -191,7 +191,7 @@ func TestThePostalAddressIsHeldByTheMarketingEmailStillToSend(t *testing.T) {
 func TestATextStillToSendDoesNotHoldThePostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	answer := underLock(t, env, fixtures.TextScheduledID, func(s *ent.WorkspaceLocked) error {
+	answer := underLock(t, env, fixtures.TextScheduledID, func(s *scoped.WorkspaceLocked) error {
 		return testhelper.Module[*removalcheck.Module](env).PostalAddress(t.Context(), s)
 	})
 

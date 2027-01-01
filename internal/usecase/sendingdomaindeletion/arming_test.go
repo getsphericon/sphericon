@@ -6,6 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
@@ -36,7 +37,7 @@ func TestArmingAndRemovingTheRowsASendNeeds(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := t.Context()
 			env := testhelper.Setup(t)
-			s := env.DB.Scoped(fixtures.SendRaceID)
+			s := scoped.New(env.DB, fixtures.SendRaceID)
 			sends := testhelper.Module[*broadcasts.Module](env)
 			revision := testhelper.BroadcastRevisionIn(ctx, t, s, fixtures.BroadcastSendRaceDraftID)
 			automation := testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationSendRaceID)
@@ -97,7 +98,7 @@ func requireArmingRefusal(t *testing.T, err, want error, first string) {
 func TestDeletingADomainAfterAFromChangeSeesTheAutomationItNowServes(t *testing.T) {
 	ctx := t.Context()
 	env := testhelper.Setup(t, testhelper.WorkspaceMailThroughExecutor())
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	revision := testhelper.IntegrationRevisionIn(ctx, t, s, fixtures.IntegrationAcmeDefaultID)
 	config := integrations.ConfigInput{Generic: &integrations.GenericConfig{ProviderID: providers.ID("smtp"), Channel: channels.Email, ConnectionID: new(int64(fixtures.ConnectionAcmeDefaultRelayID)), Values: map[string]string{"from": "hello@" + fixtures.SendingDomainVerifiedDomain}}}
 	// test writes: changing the From moves the live Automation to the domain being deleted.

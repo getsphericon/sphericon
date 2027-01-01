@@ -6,8 +6,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
@@ -24,7 +24,7 @@ type Check struct{}
 func New() *Check { return &Check{} }
 
 // HasFrom reports whether a kept, verified Sending domain covers from.
-func (c *Check) HasFrom(ctx context.Context, s *ent.Scoped, from emailaddress.Address) (bool, error) {
+func (c *Check) HasFrom(ctx context.Context, s *scoped.Scoped, from emailaddress.Address) (bool, error) {
 	domain := from.Domain()
 	if domain == "" {
 		return false, nil
@@ -44,12 +44,12 @@ func (e *UnverifiedFromError) Error() string {
 }
 
 // RequireFrom checks a write moving Live use under the lock that also guards deletion (ADR 0140).
-func (c *Check) RequireFrom(ctx context.Context, l *ent.WorkspaceLocked, from emailaddress.Address, integration string) error {
+func (c *Check) RequireFrom(ctx context.Context, l *scoped.WorkspaceLocked, from emailaddress.Address, integration string) error {
 	return c.ReviewFrom(ctx, l.Scope(), from, integration)
 }
 
 // ReviewFrom previews the same refusal for a read-only review.
-func (c *Check) ReviewFrom(ctx context.Context, s *ent.Scoped, from emailaddress.Address, integration string) error {
+func (c *Check) ReviewFrom(ctx context.Context, s *scoped.Scoped, from emailaddress.Address, integration string) error {
 	ok, err := c.HasFrom(ctx, s, from)
 	if err != nil || ok {
 		return err

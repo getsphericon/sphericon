@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -169,7 +170,7 @@ func TestAnAnswerOfAnAccountsFormIsTheConsentOnlyWhereItIsPickedAndTicked(t *tes
 				known, err := env.Unscoped.Contact.Query().Where(contact.WorkspaceID(fixtures.DesksideID), contact.Email(newLead)).Exist(t.Context())
 				require.NoError(t, err)
 				assert.True(t, known)
-				next, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.DesksideID), eligibility.CheckInput{
+				next, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.DesksideID), eligibility.CheckInput{
 					Channel: channels.Email, Destination: newLead, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
 				})
 				require.NoError(t, err)

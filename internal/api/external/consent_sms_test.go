@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -28,7 +29,7 @@ import (
 // smsDecision is Send-eligibility of a number on sms for a Broadcast in Acme.
 func smsDecision(t *testing.T, env *testhelper.TestEnv, number string) eligibility.Decision {
 	t.Helper()
-	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+	d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.AcmeID), eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 	require.NoError(t, err)
 	return d
 }
@@ -59,7 +60,7 @@ func TestAnAPIAssertedSMSConfirmationRecordsItsEvidenceAndMakesTheNumberEligible
 	assert.Equal(t, fixtures.ContactTexterPhone, created.Destination)
 	assert.Equal(t, externalapi.ConfirmationProvenanceImported, created.Provenance)
 	assert.Equal(t, "Acme", created.Brand.Value)
-	storedID, err := env.DB.Scoped(fixtures.AcmeID).Confirmation().Query().Where(confirmation.DestinationEQ(fixtures.ContactTexterPhone)).OnlyID(t.Context())
+	storedID, err := scoped.New(env.DB, fixtures.AcmeID).Confirmation().Query().Where(confirmation.DestinationEQ(fixtures.ContactTexterPhone)).OnlyID(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, entityIDString(storedID), created.ID)
 	after := smsDecision(t, env, fixtures.ContactTexterPhone)
@@ -103,7 +104,7 @@ func TestAnImportedConfirmationReplacesACarriedOne(t *testing.T) {
 	answer, err := c.ConfirmationsCreate(t.Context(), imported, externalapi.ConfirmationsCreateParams{})
 
 	require.NoError(t, err)
-	rows, err := env.DB.Scoped(fixtures.AcmeID).Confirmation().Query().Where(confirmation.DestinationEQ(address)).All(t.Context())
+	rows, err := scoped.New(env.DB, fixtures.AcmeID).Confirmation().Query().Where(confirmation.DestinationEQ(address)).All(t.Context())
 	require.NoError(t, err)
 	stored := lo.Map(rows, func(r *ent.Confirmation, _ int) string {
 		return fmt.Sprintf("%s %s %q %q %q", entityIDString(r.ID), r.Provenance, lo.FromPtr(r.Wording), lo.FromPtr(r.Source), lo.FromPtr(r.Brand))
@@ -128,7 +129,7 @@ func TestAnSMSConfirmationIsRefused(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-			confirmations := env.DB.Scoped(fixtures.AcmeID).Confirmation().Query()
+			confirmations := scoped.New(env.DB, fixtures.AcmeID).Confirmation().Query()
 			before, err := confirmations.Clone().IDs(t.Context())
 			require.NoError(t, err)
 

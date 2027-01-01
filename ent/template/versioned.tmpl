@@ -1,0 +1,191 @@
+{{/*
+The reading half of a Versioned definition (ADR 0065, GLOSSARY: Versioned definition). Which version is
+live and which is the draft is the version's own publication_state; the owner keeps no pointer, so the
+readers get them from what this file generates: <N>Query.WithLiveVersion and WithLiveAndDraftVersions,
+<N>.LiveVersion and DraftVersion, and the predicates HasLiveVersion(With) and HasDraftVersion(With) of
+the owner's package (where/additional/versioned). The store that writes the state is the scoped
+client's (scoped/versioned.tmpl).
+*/}}
+{{ define "versioned" }}
+{{ template "header" $ }}
+
+{{ $nodes := versionedNodes }}
+import (
+	"slices"
+	"time"
+
+	"entgo.io/ent/dialect/sql"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	{{- range $n := $nodes }}
+	{{- $V := versionOf $n }}
+	"{{ $.Config.Package }}/{{ $V.Package }}"
+	{{- end }}
+)
+
+// VersionPosition is what a Versioned definition's machine moves: its activity state, its deletion
+// markers and which version is live and which the draft, read from the versions' publication
+// state. A zero id means that there is no version in that position.
+type VersionPosition struct {
+    Active    bool
+    Archived  bool
+    Discarded bool
+    LiveID    int64
+    DraftID   int64
+    // Rename is the name a move writes with its position, so a rename and a draft edit made by one
+    // save are one write of the row and move its revision once; empty keeps the name.
+    Rename string
+}
+
+// VersionState is a loaded position and its versions. Revision (ADR 0119) fences every write,
+// including an edit that rewrites the same draft, so a stale reader cannot accept an unchanged
+// activity state; Name is the row's, which a rename compares with.
+type VersionState[O, V any] struct {
+    VersionPosition
+    Row         *O
+    ID          int64
+    Name        string
+    Revision    int64
+    ActivatedAt *time.Time
+    Live        *V
+    Draft       *V
+}
+
+const (
+	TypeOf_VersionPosition               = TypeOther
+	EntityOf_VersionPosition             = ""
+	TypeOf_VersionState                  = TypeOther
+	EntityOf_VersionState                = ""
+)
+
+{{ range $n := $nodes }}
+{{ $N := $n.Name }}
+{{ $V := versionOf $n }}
+{{ $VP := $V.Package }}
+{{ $R := archivable $n }}
+
+// VersionState returns the {{ $N }}'s state and its live version and draft among the versions
+// loaded on its edge (WithLiveAndDraftVersions).
+func ({{ $n.Receiver }} *{{ $N }}) VersionState() VersionState[{{ $N }}, {{ $V.Name }}] {
+    st := VersionState[{{ $N }}, {{ $V.Name }}]{
+        Row: {{ $n.Receiver }},
+        ID: {{ $n.Receiver }}.ID,
+        Name: {{ $n.Receiver }}.Name,
+        Revision: {{ $n.Receiver }}.Revision,
+        ActivatedAt: {{ $n.Receiver }}.ActivatedAt,
+        Live: {{ $n.Receiver }}.LiveVersion(),
+        Draft: {{ $n.Receiver }}.DraftVersion(),
+    }
+    st.Active = {{ $n.Receiver }}.ActivityState == definitionstate.ActivityStateActive
+    {{- if $R }}
+    st.Archived = {{ $n.Receiver }}.ArchivedAt != nil
+    {{- else }}
+    st.Discarded = {{ $n.Receiver }}.DiscardedAt != nil
+    {{- end }}
+    if st.Live != nil {
+        st.LiveID = st.Live.ID
+    }
+    if st.Draft != nil {
+        st.DraftID = st.Draft.ID
+    }
+    return st
+}
+
+// LiveVersion returns the {{ $N }}'s live version among the versions loaded on its edge
+// (WithLiveVersion, WithLiveAndDraftVersions), nil when it has none or none was loaded.
+func ({{ $n.Receiver }} *{{ $N }}) LiveVersion() *{{ $V.Name }} {
+    return {{ $n.Receiver }}.versionIn(definitionstate.PublicationStateLive)
+}
+
+// DraftVersion returns the {{ $N }}'s draft among the versions loaded on its edge
+// (WithLiveAndDraftVersions), nil when it has none or none was loaded.
+func ({{ $n.Receiver }} *{{ $N }}) DraftVersion() *{{ $V.Name }} {
+    return {{ $n.Receiver }}.versionIn(definitionstate.PublicationStateDraft)
+}
+
+func ({{ $n.Receiver }} *{{ $N }}) versionIn(state definitionstate.PublicationState) *{{ $V.Name }} {
+    for _, v := range {{ $n.Receiver }}.Edges.Versions {
+        if v.PublicationState == state {
+            return v
+        }
+    }
+    return nil
+}
+
+const (
+    RoleOf_{{ $N }}_VersionState = RoleNone
+    RoleOf_{{ $N }}_LiveVersion  = RoleNone
+    RoleOf_{{ $N }}_DraftVersion = RoleNone
+)
+
+// WithLiveVersion loads the {{ $N }}'s live version on its versions edge, which LiveVersion
+// reads; opts shape the version query (its child rows, its columns).
+func (q *{{ $N }}Query) WithLiveVersion(opts ...func(*{{ $V.Name }}Query)) *{{ $N }}Query {
+    return q.withPublication(opts, definitionstate.PublicationStateLive)
+}
+
+// WithLiveAndDraftVersions loads the {{ $N }}'s live version and draft on its versions edge, which
+// LiveVersion, DraftVersion and VersionState read. It replaces what WithLiveVersion or
+// WithVersions loaded: the query loads its versions once.
+func (q *{{ $N }}Query) WithLiveAndDraftVersions(opts ...func(*{{ $V.Name }}Query)) *{{ $N }}Query {
+    return q.withPublication(opts, definitionstate.PublicationStateLive, definitionstate.PublicationStateDraft)
+}
+
+// withPublication loads the versions in the states; a query that selects its columns keeps the
+// publication state, which LiveVersion and DraftVersion read.
+func (q *{{ $N }}Query) withPublication(opts []func(*{{ $V.Name }}Query), states ...definitionstate.PublicationState) *{{ $N }}Query {
+    return q.WithVersions(func(vq *{{ $V.Name }}Query) {
+        for _, opt := range opts {
+            opt(vq)
+        }
+        vq.Where({{ $VP }}.PublicationStateIn(states...))
+        vq.Modify(func(s *sql.Selector) {
+            if column := s.C({{ $VP }}.FieldPublicationState); !slices.Contains(s.SelectedColumns(), column) {
+                s.AppendSelect(column)
+            }
+        })
+    })
+}
+
+const (
+    RoleOf_{{ $N }}Query_WithLiveVersion          = RoleStep
+    RoleOf_{{ $N }}Query_WithLiveAndDraftVersions = RoleStep
+)
+
+{{ end }}
+{{ end }}
+
+
+{{/* The owner package's predicates on its live version and draft: a Versioned definition keeps no
+pointer, so they filter its versions edge by the version's publication state. */}}
+{{ define "where/additional/versioned" }}
+{{- with $V := versionOf $ }}
+// HasLiveVersion reports whether the {{ $.Name }} has a live version.
+func HasLiveVersion() predicate.{{ $.Name }} {
+	return HasVersionsWith(predicate.{{ $V.Name }}(sql.FieldEQ("publication_state", "live")))
+}
+
+// HasLiveVersionWith reports whether the {{ $.Name }}'s live version meets preds.
+func HasLiveVersionWith(preds ...predicate.{{ $V.Name }}) predicate.{{ $.Name }} {
+	return HasVersionsWith(append(preds, predicate.{{ $V.Name }}(sql.FieldEQ("publication_state", "live")))...)
+}
+
+// HasDraftVersion reports whether the {{ $.Name }} has a draft.
+func HasDraftVersion() predicate.{{ $.Name }} {
+	return HasVersionsWith(predicate.{{ $V.Name }}(sql.FieldEQ("publication_state", "draft")))
+}
+
+// HasDraftVersionWith reports whether the {{ $.Name }}'s draft meets preds.
+func HasDraftVersionWith(preds ...predicate.{{ $V.Name }}) predicate.{{ $.Name }} {
+	return HasVersionsWith(append(preds, predicate.{{ $V.Name }}(sql.FieldEQ("publication_state", "draft")))...)
+}
+
+// ReadsOf_<function> names the entities the helpers above read besides the {{ $.Name }}.
+const (
+	ReadsOf_HasLiveVersion      = "{{ $V.Name }}"
+	ReadsOf_HasLiveVersionWith  = "{{ $V.Name }}"
+	ReadsOf_HasDraftVersion     = "{{ $V.Name }}"
+	ReadsOf_HasDraftVersionWith = "{{ $V.Name }}"
+)
+{{- end }}
+{{ end }}

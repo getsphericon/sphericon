@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -268,9 +268,9 @@ func TestTheReportOfCampaignsFindsTheSourceOfAnOrderByEveryWayAPersonCame(t *tes
 // campaign with spend is no longer said to have no visits.
 func TestTheReportOfCampaignsSaysThatVisitsNameTooManyCampaigns(t *testing.T) {
 	env := testhelper.Setup(t)
-	events := env.DB.Scoped(fixtures.AdstockID).Event()
+	events := scoped.New(env.DB, fixtures.AdstockID).Event()
 	for _, numbers := range lo.Chunk(lo.Range(10_000), 2_500) {
-		builders := make([]*ent.EventScopedCreate, len(numbers))
+		builders := make([]*scoped.EventScopedCreate, len(numbers))
 		for i, n := range numbers {
 			// test writes: a state no row can hold, 10,000 campaigns that only this report reads
 			builders[i] = events.Create().SetAction("visit.started").SetOccurredAt(spendDay(t, "2026-06-01").Add(12 * time.Hour)).

@@ -46,11 +46,11 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
 	entbinding "github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entsuppression "github.com/getsphericon/sphericon/ent/suppression"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -98,7 +98,7 @@ type CheckInput struct {
 // It is anchored on the Workspace's Suppression query so it runs through the scoped
 // client; HAVING TRUE turns the select into a single-group one, so exactly one row
 // comes back whether or not the Workspace has any Suppression.
-func (m *Module) Check(ctx context.Context, s *ent.Scoped, in CheckInput) (Decision, error) {
+func (m *Module) Check(ctx context.Context, s *scoped.Scoped, in CheckInput) (Decision, error) {
 	channel, mode := in.Channel, in.Mode
 	if !mode.valid() {
 		return Decision{}, errNoMode

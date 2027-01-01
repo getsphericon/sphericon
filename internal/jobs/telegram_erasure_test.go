@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
@@ -29,7 +30,7 @@ import (
 func eraseContact(t *testing.T, env *testhelper.TestEnv, contactID int64) {
 	t.Helper()
 	// test writes: the Erasure of the Contact is the operation under test of every caller: each asserts what it removes of the Contact's data and what it keeps (its Telegram data and refusal, the address in its notices' source ids)
-	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), scoped.New(env.DB, fixtures.AcmeID),
 		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken}))
 }
 
@@ -54,7 +55,7 @@ func TestErasingABoundContactRemovesTheStampOfItsReturn(t *testing.T) {
 func TestErasingABoundContactRemovesItsTelegramDataAndKeepsItsOptOut(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.JtTelegramID)
+	s := scoped.New(env.DB, fixtures.JtTelegramID)
 	bot := env.JtTelegram(t)
 	const user = 801001
 	automationID := int64(fixtures.AutomationJtTelegramErasureID)

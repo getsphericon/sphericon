@@ -6,6 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/usecase/unsubscriberecording"
@@ -25,7 +26,7 @@ func (env *TestEnv) TryOptOutByLink(t *testing.T, target linktarget.Unsubscribe)
 	link, err := env.Tracker.ReadPreference(env.UnsubscribeToken(t, target))
 	require.NoError(t, err)
 	// test writes: the opt-out a person makes on the Preference page, which the calling test checks.
-	_, err = Module[*unsubscriberecording.PreferencePage](env).ApplyPreference(t.Context(), env.DB.Scoped(target.WorkspaceID), link,
+	_, err = Module[*unsubscriberecording.PreferencePage](env).ApplyPreference(t.Context(), scoped.New(env.DB, target.WorkspaceID), link,
 		unsubscriberecording.PreferenceChange{Action: unsubscriberecording.PreferenceOptOut, Source: target.Source})
 	return err
 }
@@ -36,7 +37,7 @@ func (env *TestEnv) OptOutByOneClick(t *testing.T, target linktarget.Unsubscribe
 	t.Helper()
 	// test writes: the one-click opt-out, which the calling test checks.
 	err := Module[*unsubscriberecording.Link](env).UnsubscribeOneClick(t.Context(),
-		unsubscriberecording.HostedLink{Token: env.UnsubscribeToken(t, target)}, env.DB.Scoped)
+		unsubscriberecording.HostedLink{Token: env.UnsubscribeToken(t, target)}, env.Unscoped.Scoped)
 	require.NoError(t, err)
 }
 

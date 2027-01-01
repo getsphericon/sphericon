@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/eventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -74,9 +74,9 @@ func TestAnEventIsCountedWrittenOnlyOnceItsTransactionCommitted(t *testing.T) {
 	env := testhelper.Setup(t)
 	metricstest.StartMetrics(t)
 	ctx := intakemetrics.WithEntry(t.Context(), intakemetrics.TrackerEntry)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	publish := func(action string, after error) error {
-		return env.Bus.WithinScopedTx(ctx, acme, func(ts *ent.Scoped) error {
+		return env.Bus.WithinScopedTx(ctx, acme, func(ts *scoped.Scoped) error {
 			ev := &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, VisitorID: "v-1", Action: action}
 			err := env.Bus.ReserveAndPublishIn(ctx, ts, ev, func(context.Context, bool) (bool, error) { return true, nil })
 			require.NoError(t, err)

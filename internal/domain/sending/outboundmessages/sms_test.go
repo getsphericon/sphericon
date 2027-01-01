@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -52,7 +52,7 @@ func textToIn(t *testing.T, env *testhelper.TestEnv, account testhelper.SMSSende
 }
 
 // dmTexter is the scope of the Workspace the texts of these tests are sent in.
-func dmTexter(env *testhelper.TestEnv) *ent.Scoped { return env.DB.Scoped(fixtures.DmTexterID) }
+func dmTexter(env *testhelper.TestEnv) *scoped.Scoped { return scoped.New(env.DB, fixtures.DmTexterID) }
 
 // connectConfirmedTexter is DmTexter's SMS Integration, whose texter ContactDomTexter
 // holds the Confirmation of its phone.
@@ -65,7 +65,7 @@ func connectConfirmedTexter(t *testing.T, env *testhelper.TestEnv) testhelper.SM
 func sendTextIn(t *testing.T, env *testhelper.TestEnv, ws int64, req outboundmessages.Request) outboundmessages.Result {
 	t.Helper()
 	// test writes: Send is the operation under test: every caller asserts the result of the text
-	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), env.DB.Scoped(ws), req)
+	res, err := testhelper.Module[*outboundmessages.Module](env).Send(t.Context(), scoped.New(env.DB, ws), req)
 	require.NoError(t, err)
 	return res
 }

@@ -9,7 +9,7 @@ import (
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
@@ -21,7 +21,7 @@ var errUnresolvedNotification = errors.New("notification needs an account read")
 // resolveBusinessDelivery runs the provider read outside the Workspace lock. The winning read
 // stores its whole ordered result before any operation is attempted. Later retries continue from
 // those exact facts even if the provider object has since changed.
-func (m *Module) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id int64) (bool, error) {
+func (m *Module) resolveBusinessDelivery(ctx context.Context, s *scoped.Scoped, id int64) (bool, error) {
 	event, err := m.deliveries.Pending(ctx, s, id)
 	if err != nil || event == nil {
 		return false, err
@@ -70,7 +70,7 @@ func (m *Module) resolveBusinessDelivery(ctx context.Context, s *ent.Scoped, id 
 		}
 	}
 	ready := false
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		current, err := m.deliveries.HoldPendingIn(ctx, ts, id)
 		if err != nil || current == nil {

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -18,7 +19,7 @@ type EventSourceAuth struct {
 	Source *ent.EventSource
 	Input  *ent.EventSourceInput
 	key    *ent.EventSourceKey
-	Scoped *ent.Scoped
+	Scoped *scoped.Scoped
 }
 
 // EventSourceSecurity authenticates the Key an Event source's platform sends as a bearer. The
@@ -66,7 +67,7 @@ func (h *EventSourceSecurity) authenticate(ctx context.Context, platform eventso
 	}
 	input := key.Edges.EventSourceInput
 	source := input.Edges.EventSource
-	return &EventSourceAuth{Source: source, Input: input, key: key, Scoped: events.Ingest(h.ent.Scoped(source.WorkspaceID))}, nil
+	return &EventSourceAuth{Source: source, Input: input, key: key, Scoped: events.Ingest(scoped.New(h.ent, source.WorkspaceID))}, nil
 }
 
 // KeyID identifies the credential to recheck before a live write.

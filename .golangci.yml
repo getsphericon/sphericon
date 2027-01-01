@@ -166,26 +166,26 @@ linters:
         # ADR 0065: the activity state of a Versioned definition (an Automation, a Rule) and the
         # publication state of its versions move only through the lifecycle in
         # internal/domain/orchestration/versioneddefinition, which calls the generated <N>VersionedStore through
-        # ent.VersionedStore (the statemoment analyzer refuses any other write of either machine). Its
+        # scoped.VersionedStore (the statemoment analyzer refuses any other write of either machine). Its
         # live version and draft are read through what the store generates (WithLiveVersion,
         # LiveVersion, HasLiveVersionWith and the draft's), never by filtering the state by hand.
-        - pattern: ^ent\.\w*VersionedStore(\[.*\])?\.(CompareAndSwap|DeleteDraft)$
-          pkg: '^github\.com/getsphericon/sphericon/ent$'
+        - pattern: ^scoped\.\w*VersionedStore(\[.*\])?\.(CompareAndSwap|DeleteDraft)$
+          pkg: '^github\.com/getsphericon/sphericon/ent/scoped$'
           msg: a Versioned definition moves only through internal/domain/orchestration/versioneddefinition (ADR 0065); call the module's Update, Publish or Revert
         - pattern: ^(automationversion|ruleversion)\.(PublicationState(EQ|NEQ|In|NotIn)|FieldPublicationState)$
           pkg: '^github\.com/getsphericon/sphericon/ent/(automationversion|ruleversion)$'
           msg: read a Versioned definition's live version and draft through the generated helpers (WithLiveVersion, WithLiveAndDraftVersions, LiveVersion, DraftVersion, HasLiveVersionWith, HasDraftVersionWith; ADR 0065), not by its versions' publication state
-        # ADR 0108: the scope of the Workspace lock, *ent.WorkspaceLocked, is handed out by the
+        # ADR 0108: the scope of the Workspace lock, *scoped.WorkspaceLocked, is handed out by the
         # events bus alone, whose WithinWorkspaceLockTx takes the lock as the first statement of its
         # transaction, before any row lock.
-        - pattern: ^ent\.Scoped\.LockWorkspace$
-          pkg: '^github\.com/getsphericon/sphericon/ent$'
+        - pattern: ^scoped\.Scoped\.LockWorkspace$
+          pkg: '^github\.com/getsphericon/sphericon/ent/scoped$'
           msg: the Workspace lock is taken only by events.Bus.WithinWorkspaceLockTx (ADR 0108), first in its transaction; run the write there
-        # ADR 0178: the scope of the Destination locks, *ent.DestinationLocked, is handed out by the
+        # ADR 0178: the scope of the Destination locks, *scoped.DestinationLocked, is handed out by the
         # events bus alone, whose WithinDestinationLockTx takes the locks as the first statements of
         # its transaction, in one order, before any row lock.
-        - pattern: ^ent\.Scoped\.LockDestinations$
-          pkg: '^github\.com/getsphericon/sphericon/ent$'
+        - pattern: ^scoped\.Scoped\.LockDestinations$
+          pkg: '^github\.com/getsphericon/sphericon/ent/scoped$'
           msg: the Destination locks are taken only by events.Bus.WithinDestinationLockTx (ADR 0178), first in its transaction; run the claim there
         # The driver of a client's transaction is unscoped: only the events bus reads it, through
         # events.InTx, to publish and queue in that transaction.

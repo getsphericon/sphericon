@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
@@ -61,7 +62,7 @@ type TelegramStop struct {
 // than the user's opt-out state (a return of theirs occurred later) changes nothing and is
 // recorded as contact.consent_superseded (ADR 0154). Run it inside the bus transaction s is bound
 // to.
-func (m *Module) StopTelegram(ctx context.Context, s *ent.Scoped, st TelegramStop) error {
+func (m *Module) StopTelegram(ctx context.Context, s *scoped.Scoped, st TelegramStop) error {
 	stopped, err := m.stopTelegram(ctx, s, st)
 	if err != nil {
 		return err
@@ -91,7 +92,7 @@ type TelegramLinkStop struct {
 // The Events are keyed by the opt-out the stop wrote, not by the link: a `/start` lifts an opt-out
 // of everything, and a later click on the same link is a new opt-out with new Events. Run it
 // inside the bus transaction s is bound to.
-func (m *Module) StopTelegramByLink(ctx context.Context, s *ent.Scoped, in TelegramLinkStop) (TelegramStopped, error) {
+func (m *Module) StopTelegramByLink(ctx context.Context, s *scoped.Scoped, in TelegramLinkStop) (TelegramStopped, error) {
 	return m.stopTelegram(ctx, s, TelegramStop{
 		Destination: in.Destination, Source: in.Source, Via: events.UnsubscribedByLink, At: in.At, IntegrationID: in.IntegrationID,
 		ContactID: in.ContactID, BroadcastID: in.BroadcastID, AutomationID: in.AutomationID, OutboundMessageID: in.OutboundMessageID,
@@ -123,7 +124,7 @@ func (d TelegramStopped) ContactID() int64 { return d.contactID }
 // opt-out, named for the stop's own Contact or else the first the user is Bound to, or
 // contact.consent_superseded keyed by st.DedupKey. The Events of a new opt-out derive their keys
 // from the fact's for a stop in the chat (st.DedupKey), from the opt-out's own for a link.
-func (m *Module) stopTelegram(ctx context.Context, s *ent.Scoped, st TelegramStop) (TelegramStopped, error) {
+func (m *Module) stopTelegram(ctx context.Context, s *scoped.Scoped, st TelegramStop) (TelegramStopped, error) {
 	contactIDs, err := contactsOf(ctx, s, st.Destination)
 	if err != nil {
 		return TelegramStopped{}, err
@@ -171,7 +172,7 @@ func (m *Module) stopTelegram(ctx context.Context, s *ent.Scoped, st TelegramSto
 // its message came from, and a press of the button on a received message is attributed to it
 // (message.unsubscribed). A stop that wrote nothing records nothing. Run it inside the bus
 // transaction of the stop.
-func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d TelegramStopped) error {
+func (m *Module) PublishTelegramStop(ctx context.Context, s *scoped.Scoped, d TelegramStopped) error {
 	if !d.recorded {
 		return nil
 	}
@@ -205,7 +206,7 @@ func (m *Module) PublishTelegramStop(ctx context.Context, s *ent.Scoped, d Teleg
 // unblock counts as blocking counts as a stop, and restarting a blocked bot unblocks it before its
 // `/start`, which then lifts nothing. A `/start` that bound the chat anew has telegram.bound, its
 // caller's, as the evidence. Run it inside the bus transaction of the observation.
-func (m *Module) publishTelegramReturn(ctx context.Context, s *ent.Scoped, e *sendingevents.TelegramResumeObserved, at time.Time) error {
+func (m *Module) publishTelegramReturn(ctx context.Context, s *scoped.Scoped, e *sendingevents.TelegramResumeObserved, at time.Time) error {
 	switch e.By {
 	case sendingevents.ResumedByStart, sendingevents.ResumedByUnblock:
 	case sendingevents.ResumedByBinding:
@@ -227,7 +228,7 @@ func (m *Module) publishTelegramReturn(ctx context.Context, s *ent.Scoped, e *se
 
 // eachContact calls publish with each Contact of ids, read under contactlock, in order: one gone
 // since has nobody to name and is skipped.
-func eachContact(ctx context.Context, s *ent.Scoped, ids []int64, publish func(*ent.Contact) error) error {
+func eachContact(ctx context.Context, s *scoped.Scoped, ids []int64, publish func(*ent.Contact) error) error {
 	for _, id := range ids {
 		c, err := contactlock.New().Reference(ctx, s, contact.ID(id))
 		if ent.IsNotFound(err) {
@@ -246,7 +247,7 @@ func eachContact(ctx context.Context, s *ent.Scoped, ids []int64, publish func(*
 // contactsOf are the Contacts a Telegram Destination is Bound to on any bot of the Workspace by
 // their own Bindings, in the order the Bindings were made; a Visitor's Binding reaches no Contact
 // (ADR 0171).
-func contactsOf(ctx context.Context, s *ent.Scoped, destination string) ([]int64, error) {
+func contactsOf(ctx context.Context, s *scoped.Scoped, destination string) ([]int64, error) {
 	ids, err := bindings.NewReads().TelegramUserContacts(ctx, s, destination)
 	if err != nil {
 		return nil, fmt.Errorf("list bindings: %w", err)
@@ -265,7 +266,7 @@ var ErrTelegramSource = validation.RefuseField(fieldname.SendingSource, "consent
 // comes from the link in a message (the unsubscribe use case), or from an import
 // (events.UnsubscribedByImported), which keeps an opt-out of `broadcasts` as the link recorded it
 // in the Workspace it came from (ADR 0138). Idempotent.
-func (m *Module) TelegramUnsubscribe(ctx context.Context, s *ent.Scoped, in HandStop) (*ent.Unsubscribe, error) {
+func (m *Module) TelegramUnsubscribe(ctx context.Context, s *scoped.Scoped, in HandStop) (*ent.Unsubscribe, error) {
 	dest, err := unsubscribes.Destination(channels.Telegram, in.Destination)
 	if err != nil {
 		return nil, err
@@ -274,7 +275,7 @@ func (m *Module) TelegramUnsubscribe(ctx context.Context, s *ent.Scoped, in Hand
 		return nil, ErrTelegramSource
 	}
 	at := in.occurredAt(m.now)
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return m.StopTelegram(ctx, ts, TelegramStop{
 			Destination: dest, Via: in.Via, At: at, Source: in.Source,
 			DedupKey: in.Via + ":" + dest + ":" + strconv.FormatInt(at.UnixNano(), 10),

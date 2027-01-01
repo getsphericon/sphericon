@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -328,16 +329,16 @@ func (env *TestEnv) claimBroadcast(t *testing.T, b *ent.Broadcast) {
 		return
 	}
 	// test writes: the Send that claims the Broadcast: callers assert what it delivers and its send state
-	_, err := Module[*broadcasts.Module](env).Send(t.Context(), env.DB.Scoped(b.WorkspaceID), b.ID, b.Revision)
+	_, err := Module[*broadcasts.Module](env).Send(t.Context(), scoped.New(env.DB, b.WorkspaceID), b.ID, b.Revision)
 	require.NoError(t, err)
 }
 
 // ExitEnrollment ends the Contact's active Enrollment in the Automation through the automations
 // module in a transaction of the env's bus on the Workspace of s. It reports whether one was
 // ended.
-func (env *TestEnv) ExitEnrollment(ctx context.Context, s *ent.Scoped, automationID, contactID int64) (bool, error) {
+func (env *TestEnv) ExitEnrollment(ctx context.Context, s *scoped.Scoped, automationID, contactID int64) (bool, error) {
 	var exited bool
-	err := env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := env.Bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		var err error
 		// test writes: the helper is the Automation exit whose result callers assert
 		exited, err = Module[*automations.Module](env).Exit(ctx, ts, automationID, contactID)

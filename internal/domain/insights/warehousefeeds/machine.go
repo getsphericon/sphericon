@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -41,7 +42,7 @@ type hindrance struct {
 
 // moveFeed moves the feed, or answers that nothing moved: a feed that stands where the trigger leads stays as it
 // is, and so does one that a load is asked of.
-func moveFeed(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeed, on trigger, by hindrance) (moved bool, err error) {
+func moveFeed(ctx context.Context, s *scoped.Scoped, row *ent.WarehouseFeed, on trigger, by hindrance) (moved bool, err error) {
 	storage := lifecycle.Storage[warehousefeedstate.State]{
 		Write: func(ctx context.Context, from, to warehousefeedstate.State) (bool, error) {
 			n, err := s.WarehouseFeed().Update().Where(warehousefeed.ID(row.ID), warehousefeed.FeedStateEQ(from)).
@@ -72,7 +73,7 @@ func moveFeed(ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeed, on tri
 
 // moveLoad moves the table to its next step, and writes with it what the step changes.
 func moveLoad(
-	ctx context.Context, s *ent.Scoped, row *ent.WarehouseFeedTable, on trigger, change func(update *ent.WarehouseFeedTableScopedUpdate),
+	ctx context.Context, s *scoped.Scoped, row *ent.WarehouseFeedTable, on trigger, change func(update *scoped.WarehouseFeedTableScopedUpdate),
 ) error {
 	storage := lifecycle.Storage[warehousefeedstate.LoadState]{
 		Write: func(ctx context.Context, from, to warehousefeedstate.LoadState) (bool, error) {

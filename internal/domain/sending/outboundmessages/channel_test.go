@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -24,7 +25,7 @@ func TestARecipientGivenUpBeforeAClaimRecordsTheBroadcastsChannel(t *testing.T) 
 	b := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastPacerSmsHelloID)
 	rec := env.Unscoped.BroadcastRecipient.GetX(ctx, env.RecipientOf(ctx, b.ID, fixtures.ContactPacerAdaID))
 
-	res, err := newModule(env).FailRecipient(ctx, env.DB.Scoped(fixtures.PacerID), recipientFailure(b, rec, errors.New("content did not render")))
+	res, err := newModule(env).FailRecipient(ctx, scoped.New(env.DB, fixtures.PacerID), recipientFailure(b, rec, errors.New("content did not render")))
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Failed, res.Outcome)

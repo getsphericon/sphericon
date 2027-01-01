@@ -9,6 +9,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/fieldvalue"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -19,7 +20,7 @@ import (
 // given the value it held records nothing; a field that has a value where it had none, or none
 // where it had one, counts, and a cleared one is recorded without a value. Keys are recorded in
 // order, so a write of several fields publishes them alike every time.
-func (m *Module) publishFieldChanges(ctx context.Context, s *ent.Scoped, c *ent.Contact, before map[string]any) error {
+func (m *Module) publishFieldChanges(ctx context.Context, s *scoped.Scoped, c *ent.Contact, before map[string]any) error {
 	for _, key := range changedFields(before, c.CustomFields) {
 		if err := m.bus.PublishIn(ctx, s, &contactevents.ContactFieldChanged{
 			WorkspaceID: s.WorkspaceID(), ContactID: c.ID, Email: lo.FromPtr(c.Email).String(), Key: key, Value: fieldvalue.Stored(c.CustomFields[key]),
@@ -43,7 +44,7 @@ func changedFields(before, after map[string]any) []string {
 
 // Only explicit profile changes are recorded. Browser guesses can fill the time zone and locale
 // during Identify, but are derived data and do not produce a profile fact.
-func (m *Module) publishCoreChanges(ctx context.Context, s *ent.Scoped, before, after *ent.Contact, core Core) error {
+func (m *Module) publishCoreChanges(ctx context.Context, s *scoped.Scoped, before, after *ent.Contact, core Core) error {
 	fields := []struct {
 		name     string
 		explicit bool

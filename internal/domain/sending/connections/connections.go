@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connectionsubscribers"
@@ -113,7 +114,7 @@ type CreateInput struct {
 	Authorization map[string]string
 }
 
-func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (Account, error) {
+func (m *Module) Create(ctx context.Context, s *scoped.Scoped, input CreateInput) (Account, error) {
 	account, err := m.PrepareAccount(ctx, input)
 	if err != nil {
 		return Account{}, err
@@ -121,7 +122,7 @@ func (m *Module) Create(ctx context.Context, s *ent.Scoped, input CreateInput) (
 	// An account-free Provider's account has no authorization to change.
 	account.controls.ChangeAuthorization = !account.setup.AccountFree
 	var row *ent.Connection
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) (err error) {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) (err error) {
 		row, err = m.insertAccount(ctx, ts, account)
 		return err
 	})
@@ -213,13 +214,13 @@ func (m *Module) sealEdited(setup providercatalog.Setup, authorization, changes 
 	return secrets.SealJSON(m.cipher, authorization)
 }
 
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Connection, error) {
 	return readConnection(ctx, s, id, metadataFields)
 }
 
 var oauthMetadataFields = append(slices.Clone(metadataFields), connection.FieldAuthorizationEncrypted)
 
-func readDetails(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
+func readDetails(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Connection, error) {
 	row, err := s.Connection().Query().Where(connection.ID(id)).Select(oauthMetadataFields...).WithSystemState().Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
@@ -243,7 +244,7 @@ type Details struct {
 }
 
 // Details reads the account and the last recorded grant.
-func (m *Module) Details(ctx context.Context, s *ent.Scoped, id int64) (Details, error) {
+func (m *Module) Details(ctx context.Context, s *scoped.Scoped, id int64) (Details, error) {
 	row, err := readDetails(ctx, s, id)
 	if err != nil {
 		return Details{}, err
@@ -282,7 +283,7 @@ func (m *Module) Details(ctx context.Context, s *ent.Scoped, id int64) (Details,
 	}, nil
 }
 
-func readConnection(ctx context.Context, s *ent.Scoped, id int64, fields []string) (*ent.Connection, error) {
+func readConnection(ctx context.Context, s *scoped.Scoped, id int64, fields []string) (*ent.Connection, error) {
 	row, err := s.Connection().Query().Where(connection.ID(id)).Select(fields...).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil, ErrNotFound
@@ -301,7 +302,7 @@ var bindingFields = append(slices.Clone(accountFields), connection.FieldExternal
 
 // readAccount reads a Connection that matches where with its sealed settings. With active set, a
 // paused one is ErrNotFound.
-func readAccount(ctx context.Context, s *ent.Scoped, id int64, active bool, where ...predicate.Connection) (*ent.Connection, error) {
+func readAccount(ctx context.Context, s *scoped.Scoped, id int64, active bool, where ...predicate.Connection) (*ent.Connection, error) {
 	query := s.Connection().Query().Where(connection.ID(id)).Where(where...)
 	if active {
 		query.Where(connection.Paused(false))
@@ -368,7 +369,7 @@ func (p *PreparedUpdate) ReplacesAuthorization() bool { return p.sealed != "" }
 // PrepareUpdate checks an edit and asks the Provider about a new authorization, outside any
 // transaction. The caller saves it with ApplyUpdate and renews the senders of the account
 // (integrations.Module.UpdateConnection).
-func (m *Module) PrepareUpdate(ctx context.Context, s *ent.Scoped, id int64, input UpdateInput) (*PreparedUpdate, error) {
+func (m *Module) PrepareUpdate(ctx context.Context, s *scoped.Scoped, id int64, input UpdateInput) (*PreparedUpdate, error) {
 	name, err := validation.Name(input.Name)
 	if err != nil {
 		return nil, err
@@ -512,7 +513,7 @@ func (m *Module) translateAccount(ctx context.Context, setup providercatalog.Set
 
 // ApplyUpdate saves a prepared edit on the transaction s. A new authorization replaces only the one
 // it was checked against, and a named revision only the Connection the edit was made on.
-func (m *Module) ApplyUpdate(ctx context.Context, s *ent.Scoped, p *PreparedUpdate) (*ent.Connection, error) {
+func (m *Module) ApplyUpdate(ctx context.Context, s *scoped.Scoped, p *PreparedUpdate) (*ent.Connection, error) {
 	update := s.Connection().EditAt(p.id, p.revision).Where(connection.DiscardedAtIsNil()).SetName(p.name)
 	p.maxPerSecond.Apply(update.SetMaxPerSecond, update.ClearMaxPerSecond)
 	p.maxPerDay.Apply(update.SetMaxPerDay, update.ClearMaxPerDay)
@@ -557,7 +558,7 @@ func (p *PreparedUpdate) refuseReplaced(row *ent.Connection) error {
 }
 
 // requireRevision refuses an edit of the Connection id made on another revision than it is at.
-func requireRevision(ctx context.Context, s *ent.Scoped, id, revision int64) error {
+func requireRevision(ctx context.Context, s *scoped.Scoped, id, revision int64) error {
 	row, err := readConnection(ctx, s, id, []string{connection.FieldRevision})
 	if err != nil {
 		return err
@@ -597,14 +598,14 @@ var metadataFields = []string{
 	connection.FieldCreatedAt, connection.FieldRevision,
 }
 
-func (m *Module) SetPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (Account, error) {
+func (m *Module) SetPaused(ctx context.Context, s *scoped.Scoped, id int64, paused bool) (Account, error) {
 	row, err := m.setPaused(ctx, s, id, paused)
 	return m.accountOrError(ctx, s, row, err)
 }
 
-func (m *Module) setPaused(ctx context.Context, s *ent.Scoped, id int64, paused bool) (*ent.Connection, error) {
+func (m *Module) setPaused(ctx context.Context, s *scoped.Scoped, id int64, paused bool) (*ent.Connection, error) {
 	var row *ent.Connection
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		current, err := m.Get(ctx, l.Scope(), id)
 		if err != nil {
 			return err
@@ -649,7 +650,7 @@ type Dependencies struct {
 	DiscardedDeliveries int64
 }
 
-func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dependencies, error) {
+func (m *Module) Dependencies(ctx context.Context, s *scoped.Scoped, id int64) (Dependencies, error) {
 	current, err := m.Get(ctx, s, id)
 	if err != nil {
 		return Dependencies{}, err
@@ -680,8 +681,8 @@ func (m *Module) Dependencies(ctx context.Context, s *ent.Scoped, id int64) (Dep
 	}, nil
 }
 
-func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) Delete(ctx context.Context, s *scoped.Scoped, id int64) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		scope := l.Scope()
 		// A deleted Connection is read-only to its owner (ADR 0100) and this module's reads hide it:
 		// deleting it again is not found, where Discard would find no kept row to stamp.
@@ -741,7 +742,7 @@ func (m *Module) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
 
 // adAudiencesInUse tells whether any Ad audience keeps a list through the Connection, or has one
 // still to be deleted there (ADR 0402).
-func adAudiencesInUse(ctx context.Context, s *ent.Scoped, connectionID int64) (bool, error) {
+func adAudiencesInUse(ctx context.Context, s *scoped.Scoped, connectionID int64) (bool, error) {
 	return s.AdAudience().Query().Where(adaudience.ConnectionID(connectionID)).Exist(ctx)
 }
 
@@ -763,6 +764,6 @@ func deleteBlocker(current *ent.Connection, uses usesOf) DeleteBlocker {
 	}
 }
 
-func senders(s *ent.Scoped, id int64) *ent.IntegrationQuery {
+func senders(s *scoped.Scoped, id int64) *ent.IntegrationQuery {
 	return s.Integration().Query().Where(integration.ConnectionIDEQ(id))
 }

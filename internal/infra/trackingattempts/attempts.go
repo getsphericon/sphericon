@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
@@ -28,7 +29,7 @@ import (
 const Retention = 24 * time.Hour
 
 // Prune deletes the attempts past their Retention, batchSize rows at a time.
-func Prune(ctx context.Context, unscoped *ent.Unscoped, now time.Time, batchSize int) error {
+func Prune(ctx context.Context, unscoped *scoped.Unscoped, now time.Time, batchSize int) error {
 	expired := db.BatchBy(batchSize, trackingattempt.FieldCreatedAt, trackingattempt.CreatedAtLT(now.Add(-Retention)))
 	_, err := drain.Batches(batchSize, func() (int, error) {
 		return unscoped.TrackingAttempt.Delete().Where(expired).Exec(ctx)
@@ -61,8 +62,8 @@ type Result struct {
 
 // Begin persists sanitized input before intake can race with Erasure. Finishing updates
 // only surviving rows, so a completed request cannot recreate an erased diagnostic payload.
-func (r *Request) Begin(ctx context.Context, s *ent.Scoped, items []map[string]any, status Result) ([]*ent.TrackingAttempt, error) {
-	builders := make([]*ent.TrackingAttemptScopedCreate, 0, len(items))
+func (r *Request) Begin(ctx context.Context, s *scoped.Scoped, items []map[string]any, status Result) ([]*ent.TrackingAttempt, error) {
+	builders := make([]*scoped.TrackingAttemptScopedCreate, 0, len(items))
 	for _, payload := range items {
 		read := func(key string) string { value, _ := payload[key].(string); return strings.TrimSpace(value) }
 		present := read("identityToken") != ""
@@ -104,7 +105,7 @@ type Settlement struct {
 // Finish settles the attempts of a request in one statement, however many they are. It settles
 // them whatever became of ctx, within batch.RecordTimeout: a sender that hung up or a request out
 // of time would otherwise leave them pending.
-func (r *Request) Finish(ctx context.Context, s *ent.Scoped, settled []Settlement) error {
+func (r *Request) Finish(ctx context.Context, s *scoped.Scoped, settled []Settlement) error {
 	if len(settled) == 0 {
 		return nil
 	}
@@ -125,7 +126,7 @@ func (r *Request) Finish(ctx context.Context, s *ent.Scoped, settled []Settlemen
 		}},
 		{trackingattempt.FieldContactID, func(d Settlement) (any, bool) { return d.Result.ContactID, d.Result.ContactID != 0 }},
 	}
-	return s.TrackingAttempt().Update().Where(trackingattempt.IDIn(ids...)).Modify(func(a *ent.ScopedAssign) {
+	return s.TrackingAttempt().Update().Where(trackingattempt.IDIn(ids...)).Modify(func(a *scoped.ScopedAssign) {
 		for _, column := range columns {
 			if value, found := byRow(column.name, settled, column.pick); found {
 				a.Set(column.name, value)

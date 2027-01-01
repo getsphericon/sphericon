@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -49,14 +50,14 @@ func firstVariant(b *ent.Broadcast) (*ent.BroadcastVariant, error) {
 // withVariants loads a Broadcast's Variants with it, in their order. The eager load names the
 // Workspace of s: ent filters it by the Broadcast alone, and the table's index starts with the
 // Workspace.
-func withVariants(s *ent.Scoped, q *ent.BroadcastQuery) *ent.BroadcastQuery {
+func withVariants(s *scoped.Scoped, q *ent.BroadcastQuery) *ent.BroadcastQuery {
 	return q.WithVariants(func(v *ent.BroadcastVariantQuery) {
 		v.Where(broadcastvariant.WorkspaceID(s.WorkspaceID())).Order(ent.Asc(broadcastvariant.FieldPosition))
 	})
 }
 
 // getWithVariants reads the Broadcast id of the Workspace, archived or not, with its Variants.
-func getWithVariants(ctx context.Context, s *ent.Scoped, id int64) (*ent.Broadcast, error) {
+func getWithVariants(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Broadcast, error) {
 	return withVariants(s, s.Broadcast().QueryWithArchived().Where(broadcast.ID(id))).Only(ctx)
 }
 
@@ -83,9 +84,9 @@ type editedVariants struct {
 func (v editedVariants) diff() map[string]any {
 	switch {
 	case v.before == nil && len(v.after) == 1:
-		return ent.AuditDiff(nil, auditedContent(v.after[0]), nil)
+		return scoped.AuditDiff(nil, auditedContent(v.after[0]), nil)
 	case len(v.before) == 1 && len(v.after) == 1:
-		return ent.AuditDiff(auditedContent(v.before[0]), auditedContent(v.after[0]), nil)
+		return scoped.AuditDiff(auditedContent(v.before[0]), auditedContent(v.after[0]), nil)
 	}
 	all := func(rows []*ent.BroadcastVariant) map[string]any {
 		if rows == nil {
@@ -93,7 +94,7 @@ func (v editedVariants) diff() map[string]any {
 		}
 		return map[string]any{auditVariants: lo.Map(rows, func(r *ent.BroadcastVariant, _ int) map[string]any { return auditedContent(r) })}
 	}
-	return ent.AuditDiff(all(v.before), all(v.after), nil)
+	return scoped.AuditDiff(all(v.before), all(v.after), nil)
 }
 
 // changed reports whether the edit changed the content: a save that changes nothing moves no
@@ -126,8 +127,8 @@ func auditedContent(v *ent.BroadcastVariant) map[string]any {
 // the content lives in rows that are not audited, so it joins the entry of the Broadcast's own write
 // (events.Bus.WithinOneEntryTx). A nil before is a create. The action is that of an edit which
 // changes no audited field of the Broadcast, and so has no entry to join.
-func contentChange(b *ent.Broadcast, edited editedVariants) *ent.AuditChange {
-	return &ent.AuditChange{
+func contentChange(b *ent.Broadcast, edited editedVariants) *scoped.AuditChange {
+	return &scoped.AuditChange{
 		Action:     auditaction.BroadcastUpdate,
 		TargetType: broadcast.Label,
 		TargetID:   strconv.FormatInt(b.ID, 10),

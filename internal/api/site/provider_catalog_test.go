@@ -31,6 +31,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -165,7 +166,7 @@ func TestSiteConnectionsCreateRefusesAProviderThatNeedsAnUpgrade(t *testing.T) {
 // connectionNamed says whether Courier has a Connection of the name.
 func connectionNamed(t *testing.T, env *testhelper.TestEnv, name siteapi.Name) bool {
 	t.Helper()
-	saved, err := env.DB.Scoped(fixtures.CourierID).Connection().Query().Where(connection.Name(string(name))).Exist(t.Context())
+	saved, err := scoped.New(env.DB, fixtures.CourierID).Connection().Query().Where(connection.Name(string(name))).Exist(t.Context())
 	require.NoError(t, err)
 	return saved
 }

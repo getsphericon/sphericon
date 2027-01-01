@@ -3,6 +3,7 @@ package tracking_test
 import (
 	"testing"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/usecase/analyticsreport"
 
@@ -25,7 +26,7 @@ import (
 // emailReportOf is the Workspace's email report of the last 7 days, as its use case computes it.
 func emailReportOf(t *testing.T, env *testhelper.TestEnv, workspaceID int64) *analyticsreport.EmailReport {
 	t.Helper()
-	report, err := testhelper.Module[*analyticsreport.UseCase](env).Email(t.Context(), env.DB.Scoped(workspaceID), reportday.Last(7))
+	report, err := testhelper.Module[*analyticsreport.UseCase](env).Email(t.Context(), scoped.New(env.DB, workspaceID), reportday.Last(7))
 	require.NoError(t, err)
 	return report
 }

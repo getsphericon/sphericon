@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -134,7 +135,7 @@ func (u *Module) ofConnection(ctx context.Context, c sendingevents.Connection, n
 // readConnection reads the Connection of ev in the Workspace as it is now, nil when the change is
 // not to be told: one undone before its Notice is issued is not.
 func (u *Module) readConnection(ctx context.Context, workspaceID int64, ev events.DomainEvent) (*ConnectionNow, error) {
-	now, err := u.connections.Tell(ctx, u.client.Scoped(workspaceID), ev)
+	now, err := u.connections.Tell(ctx, scoped.New(u.client, workspaceID), ev)
 	if err != nil {
 		return nil, fmt.Errorf("notice: read what %q says of a connection: %w", ev.EventName(), err)
 	}

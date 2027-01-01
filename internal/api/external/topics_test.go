@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/topic"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -23,7 +24,7 @@ import (
 // topicNames are the names of the Topics in the Workspace's rows, kept or archived.
 func topicNames(t *testing.T, env *testhelper.TestEnv, archived bool) []string {
 	t.Helper()
-	rows, err := env.DB.Scoped(fixtures.AcmeID).Topic().QueryWithArchived().Where(lo.Ternary(archived, topic.ArchivedAtNotNil(), topic.ArchivedAtIsNil())).All(t.Context())
+	rows, err := scoped.New(env.DB, fixtures.AcmeID).Topic().QueryWithArchived().Where(lo.Ternary(archived, topic.ArchivedAtNotNil(), topic.ArchivedAtIsNil())).All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(rows, func(r *ent.Topic, _ int) string { return r.Name })
 }
@@ -43,7 +44,7 @@ func TestExternalTopicsCreate(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "Receipts", created.Response.Name)
 	assert.Equal(t, testhelper.ETag(int64(created.Response.Revision)), created.ETag)
-	row, err := env.DB.Scoped(fixtures.AcmeID).Topic().Get(t.Context(), testhelper.Key(created.Response.ID))
+	row, err := scoped.New(env.DB, fixtures.AcmeID).Topic().Get(t.Context(), testhelper.Key(created.Response.ID))
 	require.NoError(t, err)
 	assert.Equal(t, "Receipts", row.Name)
 	assert.Equal(t, int64(created.Response.Revision), row.Revision)
@@ -98,7 +99,7 @@ func TestExternalTopicsRename(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, "Invoices", renamed.Response.Name)
-	row, err := env.DB.Scoped(fixtures.AcmeID).Topic().Get(t.Context(), fixtures.TopicPromotionsID)
+	row, err := scoped.New(env.DB, fixtures.AcmeID).Topic().Get(t.Context(), fixtures.TopicPromotionsID)
 	require.NoError(t, err)
 	assert.Equal(t, "Invoices", row.Name)
 	assert.Equal(t, int64(renamed.Response.Revision), row.Revision)
@@ -112,7 +113,7 @@ func TestExternalTopicsRenameOnAStaleRevisionIsRefused(t *testing.T) {
 		externalapi.TopicsUpdateParams{TopicID: entityIDString(fixtures.TopicOptlineTwiceNamedID), IfMatch: testhelper.ETag(1)})
 
 	testhelper.ExternalRefusal(t, err, http.StatusPreconditionFailed)
-	row, err := env.DB.Scoped(fixtures.OptlineID).Topic().Get(t.Context(), fixtures.TopicOptlineTwiceNamedID)
+	row, err := scoped.New(env.DB, fixtures.OptlineID).Topic().Get(t.Context(), fixtures.TopicOptlineTwiceNamedID)
 	require.NoError(t, err)
 	assert.Equal(t, fixtures.TopicOptlineTwiceNamedName, row.Name)
 }
@@ -124,7 +125,7 @@ func TestExternalTopicsArchive(t *testing.T) {
 	archived, err := c.TopicsArchive(t.Context(), externalapi.TopicsArchiveParams{TopicID: entityIDString(fixtures.TopicPromotionsID)})
 
 	require.NoError(t, err)
-	row, err := env.DB.Scoped(fixtures.AcmeID).Topic().QueryWithArchived().Where(topic.ID(fixtures.TopicPromotionsID)).Only(t.Context())
+	row, err := scoped.New(env.DB, fixtures.AcmeID).Topic().QueryWithArchived().Where(topic.ID(fixtures.TopicPromotionsID)).Only(t.Context())
 	require.NoError(t, err)
 	require.NotNil(t, row.ArchivedAt)
 	assert.Equal(t, row.ArchivedAt.UTC().Truncate(time.Second), time.Time(archived.Response.ArchivedAt.Value).UTC(), "the answer is in whole seconds")
@@ -140,7 +141,7 @@ func TestExternalTopicsRestore(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.True(t, restored.Response.ArchivedAt.IsNull())
-	row, err := env.DB.Scoped(fixtures.OptlineID).Topic().Get(t.Context(), fixtures.TopicOptlineArchivedID)
+	row, err := scoped.New(env.DB, fixtures.OptlineID).Topic().Get(t.Context(), fixtures.TopicOptlineArchivedID)
 	require.NoError(t, err)
 	assert.Nil(t, row.ArchivedAt)
 }
@@ -185,7 +186,7 @@ func TestExternalARestoreIsRefusedWhenTheNameIsTaken(t *testing.T) {
 
 	conflict := testhelper.ExternalRefusal(t, err, http.StatusConflict)
 	assert.Contains(t, conflict.Detail.Value, fixtures.TopicOptlineOffersName)
-	row, err := env.DB.Scoped(fixtures.OptlineID).Topic().QueryWithArchived().Where(topic.ID(fixtures.TopicOptlineRenamedAwayID)).Only(t.Context())
+	row, err := scoped.New(env.DB, fixtures.OptlineID).Topic().QueryWithArchived().Where(topic.ID(fixtures.TopicOptlineRenamedAwayID)).Only(t.Context())
 	require.NoError(t, err)
 	assert.NotNil(t, row.ArchivedAt)
 }

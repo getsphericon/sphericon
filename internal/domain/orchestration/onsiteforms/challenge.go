@@ -12,7 +12,7 @@ import (
 
 	altcha "github.com/altcha-org/altcha-lib-go/v2"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // The work of a proof: the solver hashes each counter from zero up to the one the challenge was made
@@ -84,7 +84,7 @@ func (c SignedChallenge) altcha() altcha.Challenge {
 	}
 }
 
-func (m *Submissions) Challenge(_ context.Context, s *ent.Scoped, f Filling) (Challenge, error) {
+func (m *Submissions) Challenge(_ context.Context, s *scoped.Scoped, f Filling) (Challenge, error) {
 	f.FillingID = strings.TrimSpace(f.FillingID)
 	if !f.valid() {
 		return Challenge{}, ErrProof
@@ -113,7 +113,7 @@ func (m *Submissions) Challenge(_ context.Context, s *ent.Scoped, f Filling) (Ch
 }
 
 // verifyProof reports whether the proof holds for the filling, and when its challenge was issued.
-func (m *Submissions) verifyProof(s *ent.Scoped, f Filling, proof Proof) (time.Time, bool) {
+func (m *Submissions) verifyProof(s *scoped.Scoped, f Filling, proof Proof) (time.Time, bool) {
 	if !f.valid() || !m.now().Before(time.UnixMilli(proof.ExpiresAt)) {
 		return time.Time{}, false
 	}

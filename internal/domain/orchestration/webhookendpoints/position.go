@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
@@ -62,14 +63,14 @@ func HealthOf(e *ent.WebhookEndpoint) *ent.WebhookEndpointHealth {
 }
 
 // withHealth reads the endpoint id with its health, the position a change is judged from.
-func withHealth(ctx context.Context, ts *ent.Scoped, id int64) (*ent.WebhookEndpoint, error) {
+func withHealth(ctx context.Context, ts *scoped.Scoped, id int64) (*ent.WebhookEndpoint, error) {
 	return ts.WebhookEndpoint().Query().Where(webhookendpoint.ID(id)).WithHealth().Only(ctx)
 }
 
 // withSharing reads the endpoint id with its health, and all the endpoints of the Workspace that have its
 // URL, itself among them. e is nil when it is gone. The rows are read by one statement and their health
 // after it, so that a pause is never read beside the generations that were raised when it ended.
-func withSharing(ctx context.Context, ts *ent.Scoped, id int64) (e *ent.WebhookEndpoint, sharing []*ent.WebhookEndpoint, err error) {
+func withSharing(ctx context.Context, ts *scoped.Scoped, id int64) (e *ent.WebhookEndpoint, sharing []*ent.WebhookEndpoint, err error) {
 	sameURL := func(s *sql.Selector) {
 		own := sql.Table(webhookendpoint.Table).As("own")
 		s.Where(sql.In(s.C(webhookendpoint.FieldURL), sql.Select(own.C(webhookendpoint.FieldURL)).From(own).Where(sql.EQ(own.C(webhookendpoint.FieldID), id))))
@@ -82,7 +83,7 @@ func withSharing(ctx context.Context, ts *ent.Scoped, id int64) (e *ent.WebhookE
 // atRun is the compare-and-swap of the health of e (ADR 0109): the update of its row only while it
 // holds the run loaded in this transaction. The counter and the series start also protect a
 // same-moment move; the last write's moment alone would not.
-func atRun(ts *ent.Scoped, e *ent.WebhookEndpoint) *ent.WebhookEndpointHealthScopedUpdate {
+func atRun(ts *scoped.Scoped, e *ent.WebhookEndpoint) *scoped.WebhookEndpointHealthScopedUpdate {
 	return ts.WebhookEndpointHealth().Update().Where(runOf(e)...)
 }
 
@@ -113,7 +114,7 @@ func deliveredRunOf(e *ent.WebhookEndpoint) []predicate.WebhookEndpointHealth {
 // keepRun is the compare of a delivery's success that writes nothing, on a healthy endpoint: it
 // holds while the run and the endpoint are still as the delivery read them, and one that moved is
 // errHealthConflict.
-func keepRun(ctx context.Context, ts *ent.Scoped, e *ent.WebhookEndpoint) error {
+func keepRun(ctx context.Context, ts *scoped.Scoped, e *ent.WebhookEndpoint) error {
 	kept, err := ts.WebhookEndpointHealth().Query().Where(deliveredRunOf(e)...).Exist(ctx)
 	if err == nil && !kept {
 		return errHealthConflict
@@ -123,7 +124,7 @@ func keepRun(ctx context.Context, ts *ent.Scoped, e *ent.WebhookEndpoint) error 
 
 // swapRun saves u, a write of atRun: a run that moved since it was loaded is errHealthConflict, and
 // the transaction is retried from a fresh read.
-func swapRun(ctx context.Context, u *ent.WebhookEndpointHealthScopedUpdate) error {
+func swapRun(ctx context.Context, u *scoped.WebhookEndpointHealthScopedUpdate) error {
 	n, err := u.Save(ctx)
 	if err == nil && n == 0 {
 		return errHealthConflict
@@ -132,7 +133,7 @@ func swapRun(ctx context.Context, u *ent.WebhookEndpointHealthScopedUpdate) erro
 }
 
 // clearFailures ends the endpoint's failure run.
-func clearFailures(u *ent.WebhookEndpointHealthScopedUpdate) {
+func clearFailures(u *scoped.WebhookEndpointHealthScopedUpdate) {
 	u.ClearConsecutiveFailures().ClearFailingSince().ClearLastErrorKind().
 		ClearLastErrorStatus().ClearLastFailureAt()
 }

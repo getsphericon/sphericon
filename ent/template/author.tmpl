@@ -1,0 +1,110 @@
+{{/*
+The Author of a write and the rows that keep it (ADR 0132, GLOSSARY: Author). The scoped client records
+the Author of its writes (scoped/author.tmpl) and the entities give back what they keep, so the type
+stands below both.
+*/}}
+{{ define "author" }}
+{{ template "header" $ }}
+
+import (
+	"time"
+
+	{{- range $w := authorTables }}
+	"{{ $.Config.Package }}/{{ $w.Package }}"
+	{{- end }}
+	"github.com/getsphericon/sphericon/internal/vocabulary/authorkind"
+)
+
+// Author is who wrote a change to an authored object (ADR 0132): a User in the app, an API token
+// (the Workspace's, or a Personal token with its User) or an Agent connection (with its User and its
+// client's self-declared name and host). A User or a token is its row id while it exists, nil once
+// it is gone; the names are snapshots taken at the write. Its zero value (Kind "") is no author.
+type Author struct {
+	Kind       authorkind.Kind
+	UserID     *int64
+	UserName   string
+	TokenID    *int64
+	TokenName  string
+	ClientName string
+	ClientHost string
+}
+
+// AuthorRecord is an Author as an author table keeps it: with its first write since the object was
+// last approved and its last write.
+type AuthorRecord struct {
+	Author
+	FirstWriteAt time.Time
+	LastWriteAt  time.Time
+}
+
+const (
+	TypeOf_Author             = TypeOther
+	EntityOf_Author           = ""
+	TypeOf_AuthorRecord       = TypeOther
+	EntityOf_AuthorRecord     = ""
+)
+
+// unsnapshot is a stored name as an Author carries it: "" for none.
+func unsnapshot(v *string) string {
+	if v == nil {
+		return ""
+	}
+	return *v
+}
+
+const RoleOf_SegmentVersion_Record = RoleNone
+
+// Record is who made a Segment version as an AuthorRecord, with the version's time as both of its
+// writes (a version is written once, ADR 0316); false for a version nobody wrote (the migration's
+// first version, a job), which has no kind.
+func (e *SegmentVersion) Record() (AuthorRecord, bool) {
+	if e.Kind == nil {
+		return AuthorRecord{}, false
+	}
+	return AuthorRecord{
+		Author: Author{
+			Kind:       *e.Kind,
+			UserID:     e.UserID,
+			UserName:   unsnapshot(e.UserName),
+			TokenID:    e.TokenID,
+			TokenName:  unsnapshot(e.TokenName),
+			ClientName: unsnapshot(e.ClientName),
+			ClientHost: unsnapshot(e.ClientHost),
+		},
+		FirstWriteAt: e.CreatedAt,
+		LastWriteAt:  e.CreatedAt,
+	}, true
+}
+
+{{ range $w := authorTables }}
+{{- $O := (authorObject $w).Name }}
+{{- $W := $w.Name }}
+
+// Record is the {{ $W }} as an AuthorRecord: its first write is the row's creation, its last write
+// the row's last update.
+func (e *{{ $W }}) Record() AuthorRecord {
+	return AuthorRecord{
+		Author: Author{
+			Kind:       e.Kind,
+			UserID:     e.UserID,
+			UserName:   unsnapshot(e.UserName),
+			TokenID:    e.TokenID,
+			TokenName:  unsnapshot(e.TokenName),
+			ClientName: unsnapshot(e.ClientName),
+			ClientHost: unsnapshot(e.ClientHost),
+		},
+		FirstWriteAt: e.CreatedAt,
+		LastWriteAt:  e.UpdatedAt,
+	}
+}
+
+const RoleOf_{{ $W }}_Record = RoleNone
+
+// {{ $W }}sEarliestFirst orders the {{ $W }} rows by their first write, then by id: the order every
+// list of a {{ $O }}'s authors takes (an eager load's WithAuthors included).
+func {{ $W }}sEarliestFirst(q *{{ $W }}Query) {
+	q.Order(Asc({{ $w.Package }}.FieldCreatedAt), Asc({{ $w.Package }}.FieldID))
+}
+
+{{ end }}
+{{ end }}

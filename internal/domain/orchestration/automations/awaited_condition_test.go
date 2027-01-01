@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
@@ -142,7 +143,7 @@ func TestATestOfTheAwaitedEventNamingNoWaitForEventBeforeItIsRefused(t *testing.
 // recordOf is the Enrollment's record of the Step the version's root path holds at i.
 func (f awaitedFlow) recordOf(t *testing.T, runID int64, i int) (*ent.AutomationStepRecord, automationstep.Step) {
 	t.Helper()
-	ctx, s := t.Context(), f.env.DB.Scoped(fixtures.OrScenariosID)
+	ctx, s := t.Context(), scoped.New(f.env.DB, fixtures.OrScenariosID)
 	m := testhelper.Module[*automations.Module](f.env)
 	live, err := m.Get(ctx, s, f.automationID)
 	require.NoError(t, err)

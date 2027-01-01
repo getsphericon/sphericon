@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/origin"
@@ -45,7 +46,7 @@ func (m *Module) savedReception(row *ent.Connection) (receptionSettings, error) 
 	return settings, err
 }
 
-func (m *Module) Reception(ctx context.Context, s *ent.Scoped, id int64, ingest origin.Origin) (Reception, error) {
+func (m *Module) Reception(ctx context.Context, s *scoped.Scoped, id int64, ingest origin.Origin) (Reception, error) {
 	row, err := readConnection(ctx, s, id, []string{connection.FieldProviderID, connection.FieldReceptionKey, connection.FieldReceptionVerificationEncrypted})
 	if err != nil {
 		return Reception{}, err
@@ -69,7 +70,7 @@ type ConfigureReceptionInput struct {
 	Origin           origin.Origin
 }
 
-func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64, in ConfigureReceptionInput) (Reception, error) {
+func (m *Module) ConfigureReception(ctx context.Context, s *scoped.Scoped, id int64, in ConfigureReceptionInput) (Reception, error) {
 	consentQuestions := in.ConsentQuestions
 	row, err := readConnection(ctx, s, id, []string{connection.FieldProviderID, connection.FieldReceptionVerificationEncrypted})
 	if err != nil {
@@ -92,7 +93,7 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 	accepted := receptionSettings{ConsentQuestions: consentQuestions}
 	var key string
 	var renewed []topicCall
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		// Held before its subscriptions are written, as a replaced authorization does (RenewCredentials).
 		current, err := lockConnection(ctx, ts, id)
@@ -151,7 +152,7 @@ func (m *Module) ConfigureReception(ctx context.Context, s *ent.Scoped, id int64
 // checkConsentQuestions accepts the picked questions the service's forms have. Forms of the account are read from
 // the service, outside every transaction, and only for a pick that changes: a saved one stands though its form has
 // since been archived, and an unavailable service does not keep the rest from being saved.
-func (m *Module) checkConsentQuestions(ctx context.Context, s *ent.Scoped, row *ent.Connection, definition *v1.EventReception, picks map[string]string) error {
+func (m *Module) checkConsentQuestions(ctx context.Context, s *scoped.Scoped, row *ent.Connection, definition *v1.EventReception, picks map[string]string) error {
 	if !definition.GetAccountConsentForms() {
 		return providercatalog.ValidateConsentQuestions(definition, picks)
 	}
@@ -172,7 +173,7 @@ func (m *Module) checkConsentQuestions(ctx context.Context, s *ent.Scoped, row *
 }
 
 // ConsentForms reads the forms of the Connection's account whose questions can record consent.
-func (m *Module) ConsentForms(ctx context.Context, s *ent.Scoped, id int64) (providercatalog.ConsentFormList, error) {
+func (m *Module) ConsentForms(ctx context.Context, s *scoped.Scoped, id int64) (providercatalog.ConsentFormList, error) {
 	binding, err := m.GetAccountBinding(ctx, s, id, false)
 	if err != nil {
 		return providercatalog.ConsentFormList{}, err
@@ -200,7 +201,7 @@ type Verification struct {
 
 // ReceptionVerification opens only the material that the signature of a callback needs, at the
 // address key names.
-func (m *Module) ReceptionVerification(ctx context.Context, s *ent.Scoped, row *ent.Connection, key string) (Verification, error) {
+func (m *Module) ReceptionVerification(ctx context.Context, s *scoped.Scoped, row *ent.Connection, key string) (Verification, error) {
 	reception, err := m.catalog.DirectReception(ctx, row.ProviderID)
 	if err != nil {
 		return Verification{}, err
@@ -287,14 +288,14 @@ func hookAddress(key string, base origin.Origin) string {
 }
 
 // BusinessEventConnection reads only the fields needed to apply an accepted delivery.
-func (m *Module) BusinessEventConnection(ctx context.Context, s *ent.Scoped, id int64) (*ent.Connection, error) {
+func (m *Module) BusinessEventConnection(ctx context.Context, s *scoped.Scoped, id int64) (*ent.Connection, error) {
 	return readConnection(ctx, s, id, []string{connection.FieldProviderID, connection.FieldExternalAccount, connection.FieldPaused, connection.FieldReceptionVerificationEncrypted,
 		connection.FieldProviderAccountID, connection.FieldWonDealsCountedSince})
 }
 
 // DirectAddress is the Connection's own callback address, empty while it has none: one not saved yet,
 // or one that was never given a key.
-func (m *Module) DirectAddress(ctx context.Context, s *ent.Scoped, id int64, ingest origin.Origin) (string, error) {
+func (m *Module) DirectAddress(ctx context.Context, s *scoped.Scoped, id int64, ingest origin.Origin) (string, error) {
 	if id == 0 {
 		return "", nil
 	}

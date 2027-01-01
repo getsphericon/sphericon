@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/tags"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -26,7 +27,7 @@ var everything = pagination.Params{Page: 1, PageSize: 100}
 
 func TestListReturnsTheWorkspaceCatalogue(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme, globex := env.DB.Scoped(fixtures.AcmeID), env.DB.Scoped(fixtures.GlobexID)
+	acme, globex := scoped.New(env.DB, fixtures.AcmeID), scoped.New(env.DB, fixtures.GlobexID)
 	m := tags.New()
 
 	got, err := m.List(t.Context(), acme, "", everything)
@@ -47,7 +48,7 @@ func TestListReturnsTheWorkspaceCatalogue(t *testing.T) {
 
 func TestForContactListsOnlyItsTags(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme, globex := env.DB.Scoped(fixtures.AcmeID), env.DB.Scoped(fixtures.GlobexID)
+	acme, globex := scoped.New(env.DB, fixtures.AcmeID), scoped.New(env.DB, fixtures.GlobexID)
 	m := tags.New()
 	ctx := t.Context()
 
@@ -69,14 +70,14 @@ func TestForContactListsOnlyItsTags(t *testing.T) {
 // creates nothing, and the Tag keeps the name it was first written with (tagname).
 func TestANameDifferingInCaseIsTheSameTag(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 	before, err := acme.Tag().Query().Order(ent.Asc(tag.FieldID)).IDs(ctx)
 	require.NoError(t, err)
 
 	var got *ent.Tag
 	require.NoError(t, env.Bus.WithinTx(ctx, func(tx *ent.Client) error {
-		got, err = tags.New().EnsureIn(ctx, tx.Scoped(fixtures.AcmeID), " VIP ")
+		got, err = tags.New().EnsureIn(ctx, scoped.New(tx, fixtures.AcmeID), " VIP ")
 		return err
 	}))
 

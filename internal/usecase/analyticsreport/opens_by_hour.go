@@ -5,8 +5,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -28,11 +28,11 @@ type OpensByHour struct {
 // OpensByHour counts the human opens of the window by hour of day and day of week, both read in
 // the Workspace time zone (ADR 0057). Machine opens (ADR 0053) are in no cell. An open happened
 // when its `occurred_at` says (ADR 0044).
-func (m *UseCase) OpensByHour(ctx context.Context, s *ent.Scoped, p reportday.Period) (*OpensByHour, error) {
+func (m *UseCase) OpensByHour(ctx context.Context, s *scoped.Scoped, p reportday.Period) (*OpensByHour, error) {
 	return readOver(ctx, m, s, p, opensByHourIn)
 }
 
-func opensByHourIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*OpensByHour, error) {
+func opensByHourIn(ctx context.Context, s *scoped.Scoped, days reportday.Window) (*OpensByHour, error) {
 	var rows []struct {
 		Weekday int `sql:"weekday"`
 		Hour    int `sql:"hour"`

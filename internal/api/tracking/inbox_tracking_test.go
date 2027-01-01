@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -48,7 +49,7 @@ func broadcastStatsOf(t *testing.T, env *testhelper.TestEnv, message *ent.Outbou
 	t.Helper()
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
 	id := lo.FromPtr(message.BroadcastID)
-	stats, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), env.DB.Scoped(message.WorkspaceID), id)
+	stats, err := testhelper.Module[*broadcasts.Module](env).StatsOf(t.Context(), scoped.New(env.DB, message.WorkspaceID), id)
 	require.NoError(t, err)
 	return stats[id]
 }

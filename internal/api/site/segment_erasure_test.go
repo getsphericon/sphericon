@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
@@ -196,7 +197,7 @@ func TestInterruptedSegmentErasureShowsItsProgress(t *testing.T) {
 		Wants: func(_ events.Envelope, event events.DomainEvent) bool {
 			return event.EventName() == events.NameAuditEntry
 		},
-		Handle: func(context.Context, *ent.Scoped, events.Envelope, events.DomainEvent) error {
+		Handle: func(context.Context, *scoped.Scoped, events.Envelope, events.DomainEvent) error {
 			return errors.New("interrupted Bulk erasure publication")
 		},
 	})

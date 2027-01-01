@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspacestanding"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -32,7 +32,7 @@ func pass(t *testing.T, env *testhelper.TestEnv, day int, at time.Duration) bool
 	t.Helper()
 	now := time.Now().Add(-time.Duration(day)*24*time.Hour + at)
 	rates := reputation.New(testhelper.Module[*reputation.Module](env).ComplaintFloor(), func() time.Time { return now })
-	uc := deliverabilitywarning.New(testhelper.Module[*ent.Unscoped](env), env.Bus, rates, testhelper.Module[*workspaces.Module](env))
+	uc := deliverabilitywarning.New(testhelper.Module[*scoped.Unscoped](env), env.Bus, rates, testhelper.Module[*workspaces.Module](env))
 	due, err := uc.Due(t.Context())
 	require.NoError(t, err)
 	require.Contains(t, due, int64(fixtures.VandelayID))
@@ -110,7 +110,7 @@ func TestAWarnedWorkspaceThatIsThenSuspendedByHandEndsItsEpisode(t *testing.T) {
 	require.NoError(t, err)
 	now := time.Now().Add(-inWarningDay * 24 * time.Hour)
 	rates := reputation.New(testhelper.Module[*reputation.Module](env).ComplaintFloor(), func() time.Time { return now })
-	uc := deliverabilitywarning.New(testhelper.Module[*ent.Unscoped](env), env.Bus, rates, testhelper.Module[*workspaces.Module](env))
+	uc := deliverabilitywarning.New(testhelper.Module[*scoped.Unscoped](env), env.Bus, rates, testhelper.Module[*workspaces.Module](env))
 	due, err := uc.Due(t.Context())
 	require.NoError(t, err)
 	require.Contains(t, due, int64(fixtures.VandelayID), "a marked Workspace is judged again whatever its state")

@@ -8,7 +8,7 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/postgres"
 )
@@ -19,7 +19,7 @@ import (
 var ErrNotInBusTx = errors.New("events: the client is not bound to a transaction of this bus")
 
 // InTx is a client that may run in a transaction: the *ent.Client a Within… method hands out, and
-// the *ent.Scoped, *ent.WorkspaceLocked and *ent.DestinationLocked bound to it.
+// the *scoped.Scoped, *scoped.WorkspaceLocked and *scoped.DestinationLocked bound to it.
 type InTx interface {
 	Underlying() (dialect.Tx, bool)
 }
@@ -145,17 +145,17 @@ func (b *Bus) UnfinishedIn(ctx context.Context, in InTx, kind string, match map[
 // Only the bus builds the Unscoped of a transaction, so a module asks it here and builds none
 // itself; the client of a pool, of a plain ent.Tx or of another bus's transaction finds none
 // (ErrNotInBusTx), as PublishIn's does.
-func (b *Bus) UnscopedIn(in InTx) (*ent.Unscoped, error) {
+func (b *Bus) UnscopedIn(in InTx) (*scoped.Unscoped, error) {
 	pub, err := b.publisherOf(in)
 	if err != nil {
 		return nil, err
 	}
-	return ent.NewUnscoped(pub.client), nil
+	return scoped.NewUnscoped(pub.client), nil
 }
 
 // JoinIn is the scope s bound to the bus transaction tx, for an operation that writes in several
 // Workspaces in one transaction: an audited write through it publishes its entry there.
-func (b *Bus) JoinIn(tx InTx, s *ent.Scoped) (*ent.Scoped, error) {
+func (b *Bus) JoinIn(tx InTx, s *scoped.Scoped) (*scoped.Scoped, error) {
 	pub, err := b.publisherOf(tx)
 	if err != nil {
 		return nil, err

@@ -17,6 +17,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/downloadlink"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	apiauth "github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -36,7 +37,7 @@ import (
 func preparedCSVExport(t *testing.T, env *testhelper.TestEnv, workspaceID int64, in contactsexport.LinkInput) siteapi.SiteContactCsvExportsDownloadParams {
 	t.Helper()
 	// test writes: a state no row can hold: a one-time link is bound to the session the calling test minted
-	link, err := testhelper.Module[*contactsexport.Module](env).Link(t.Context(), env.DB.Scoped(workspaceID), in)
+	link, err := testhelper.Module[*contactsexport.Module](env).Link(t.Context(), scoped.New(env.DB, workspaceID), in)
 	require.NoError(t, err)
 	return siteapi.SiteContactCsvExportsDownloadParams{WorkspaceID: eid(workspaceID), Token: link.Token}
 }
@@ -161,7 +162,7 @@ func TestSiteContactCsvExportsDownloadRefusesAUsedLink(t *testing.T) {
 		Session: session, Columns: []contactsexport.Column{contactsexport.ColumnEmail},
 	})
 	// test writes: a sequence under test: the first use of the link is what the request is refused for
-	_, err := testhelper.Module[*contactsexport.Module](env).Open(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	_, err := testhelper.Module[*contactsexport.Module](env).Open(t.Context(), scoped.New(env.DB, fixtures.AcmeID),
 		contactsexport.OpenInput{Token: params.Token, Session: session})
 	require.NoError(t, err)
 

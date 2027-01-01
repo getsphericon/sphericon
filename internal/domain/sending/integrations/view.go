@@ -10,6 +10,7 @@ import (
 	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/integration"
 	"github.com/getsphericon/sphericon/ent/integrationproviderstate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providerlimit"
@@ -59,7 +60,7 @@ type View struct {
 }
 
 // View reads the Integration of the id as a View. An unknown id is ErrNotFound.
-func (m *Module) View(ctx context.Context, s *ent.Scoped, id int64) (View, error) {
+func (m *Module) View(ctx context.Context, s *scoped.Scoped, id int64) (View, error) {
 	row, err := m.Get(ctx, s, id)
 	if err != nil {
 		return View{}, err
@@ -69,19 +70,19 @@ func (m *Module) View(ctx context.Context, s *ent.Scoped, id int64) (View, error
 
 // externalIntegrations selects kept senders for real messages, excluding those of a Built-in
 // provider (a generic sender with no Connection).
-func externalIntegrations(s *ent.Scoped) *ent.IntegrationQuery {
+func externalIntegrations(s *scoped.Scoped) *ent.IntegrationQuery {
 	return s.Integration().Query().Where(integration.ConnectionIDNotNil()).
 		Order(ent.Asc(integration.FieldID))
 }
 
 // ExternalSenders lists the Workspace's real senders for setup, including disabled ones, each with its
 // Connection and the provider state of that.
-func (m *Module) ExternalSenders(ctx context.Context, s *ent.Scoped) ([]*ent.Integration, error) {
+func (m *Module) ExternalSenders(ctx context.Context, s *scoped.Scoped) ([]*ent.Integration, error) {
 	return externalIntegrations(s).WithProviderState().WithConnection(func(q *ent.ConnectionQuery) { q.WithProviderState() }).All(ctx)
 }
 
 // All reads every kept Integration of the Workspace as a View, ascending by id.
-func (m *Module) All(ctx context.Context, s *ent.Scoped) ([]View, error) {
+func (m *Module) All(ctx context.Context, s *scoped.Scoped) ([]View, error) {
 	rows, err := withState(s).Order(ent.Asc(integration.FieldID)).All(ctx)
 	if err != nil {
 		return nil, err
@@ -90,7 +91,7 @@ func (m *Module) All(ctx context.Context, s *ent.Scoped) ([]View, error) {
 }
 
 // List reads one page of the Workspace's kept Integrations as Views, ascending by id.
-func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (pagination.Page[View], error) {
+func (m *Module) List(ctx context.Context, s *scoped.Scoped, p pagination.Params) (pagination.Page[View], error) {
 	page, err := pagination.List(ctx, p, withState(s).Order(ent.Asc(integration.FieldID)))
 	if err != nil {
 		return pagination.Page[View]{}, err
@@ -105,7 +106,7 @@ func (m *Module) List(ctx context.Context, s *ent.Scoped, p pagination.Params) (
 }
 
 // viewOf is the View of one row, the answer of a read or of a write of it.
-func (m *Module) viewOf(ctx context.Context, s *ent.Scoped, row *ent.Integration) (View, error) {
+func (m *Module) viewOf(ctx context.Context, s *scoped.Scoped, row *ent.Integration) (View, error) {
 	views, err := m.views(ctx, s, []*ent.Integration{row})
 	if err != nil {
 		return View{}, err
@@ -114,7 +115,7 @@ func (m *Module) viewOf(ctx context.Context, s *ent.Scoped, row *ent.Integration
 }
 
 // views builds the View of each row.
-func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) ([]View, error) {
+func (m *Module) views(ctx context.Context, s *scoped.Scoped, rows []*ent.Integration) ([]View, error) {
 	if err := loadStates(ctx, s, rows); err != nil {
 		return nil, err
 	}
@@ -187,7 +188,7 @@ func (m *Module) views(ctx context.Context, s *ent.Scoped, rows []*ent.Integrati
 // loadStates reads, in one query each, the provider state (ADR 0168) of each row read without it
 // and the Connection of each with the state of its own (ADR 0327): the row a write returns carries
 // none. A Connection deleted since is read too, as a deleted Integration still names it.
-func loadStates(ctx context.Context, s *ent.Scoped, rows []*ent.Integration) error {
+func loadStates(ctx context.Context, s *scoped.Scoped, rows []*ent.Integration) error {
 	unstated := make(map[int64]*ent.Integration, len(rows))
 	unconnected := make(map[int64][]*ent.Integration, len(rows))
 	for _, row := range rows {

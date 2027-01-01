@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/tag"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -40,7 +40,7 @@ func diffJSON(t *testing.T, e *events.AuditEntry) string {
 func TestAuditedTagWritesRecordActorActionAndDiff(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.Bus.Act(env.DB.Scoped(acme), johnActor)
+	s := env.Bus.Act(scoped.New(env.DB, acme), johnActor)
 
 	// test writes: the audited create through the scoped wrapper records its entry and diff
 	created, err := s.Tag().Create().SetName("audited").SetNameKey("audited").Save(ctx)
@@ -73,7 +73,7 @@ func TestAuditedTagWritesRecordActorActionAndDiff(t *testing.T) {
 func TestAuditedBulkWritesRecordOneEntryPerRow(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.Bus.Act(env.DB.Scoped(acme), johnActor)
+	s := env.Bus.Act(scoped.New(env.DB, acme), johnActor)
 
 	// test writes: an audited bulk create through the scoped wrapper records one entry per row
 	_, err := s.Tag().CreateBulk(s.Tag().Create().SetName("bulk-a").SetNameKey("bulk-a"), s.Tag().Create().SetName("bulk-b").SetNameKey("bulk-b")).Save(ctx)
@@ -98,7 +98,7 @@ func TestAuditedBulkWritesRecordOneEntryPerRow(t *testing.T) {
 func TestAuditedWriteRollsBackWithItsTransaction(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.Bus.Act(env.DB.Scoped(acme), johnActor)
+	s := env.Bus.Act(scoped.New(env.DB, acme), johnActor)
 	boom := errors.New("boom")
 
 	// A failed audited write (unique name) leaves no entry.
@@ -109,7 +109,7 @@ func TestAuditedWriteRollsBackWithItsTransaction(t *testing.T) {
 	assert.Empty(t, entries)
 
 	// An outer transaction that rolls back takes the entry with it.
-	err = env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = env.Bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		// test writes: an audited create rolled back with its transaction leaves no entry
 		require.NoError(t, ts.Tag().Create().SetName("rolled-back").SetNameKey("rolled-back").Exec(ctx))
 		return boom
@@ -117,12 +117,12 @@ func TestAuditedWriteRollsBackWithItsTransaction(t *testing.T) {
 	require.ErrorIs(t, err, boom)
 	entries = auditEntries(t, env)
 	assert.Empty(t, entries)
-	exists, err := env.DB.Scoped(acme).Tag().Query().Where(tag.Name("rolled-back")).Exist(ctx)
+	exists, err := scoped.New(env.DB, acme).Tag().Query().Where(tag.Name("rolled-back")).Exist(ctx)
 	require.NoError(t, err)
 	assert.False(t, exists)
 
 	// One that commits keeps the mutation and the entry, under the scope's actor.
-	require.NoError(t, env.Bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	require.NoError(t, env.Bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		// test writes: an audited create committed with its transaction keeps its entry under the scope's actor
 		return ts.Tag().Create().SetName("kept").SetNameKey("kept").Exec(ctx)
 	}))
@@ -134,14 +134,14 @@ func TestAuditedWriteRollsBackWithItsTransaction(t *testing.T) {
 
 type countingOpener struct{ calls int }
 
-func (o *countingOpener) WithinAuditTx(context.Context, *ent.Scoped, func(*ent.Scoped) error) error {
+func (o *countingOpener) WithinAuditTx(context.Context, *scoped.Scoped, func(*scoped.Scoped) error) error {
 	o.calls++
 	return errors.New("a joined scope must not open a transaction")
 }
 
-type recordingPublisher struct{ changes []ent.AuditChange }
+type recordingPublisher struct{ changes []scoped.AuditChange }
 
-func (p *recordingPublisher) PublishAudit(_ context.Context, _ int64, c ent.AuditChange) error {
+func (p *recordingPublisher) PublishAudit(_ context.Context, _ int64, c scoped.AuditChange) error {
 	p.changes = append(p.changes, c)
 	return nil
 }
@@ -152,24 +152,24 @@ func (p *recordingPublisher) PublishAudit(_ context.Context, _ int64, c ent.Audi
 func TestAuditedWriteJoinsTheTransactionOfItsScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	opener, pub := &countingOpener{}, &recordingPublisher{}
-	s := env.DB.Scoped(acme).As(johnActor, opener).InTx(env.DB, pub)
+	s := scoped.New(env.DB, acme).As(johnActor, opener).InTx(env.DB, pub)
 
 	// test writes: an audited create in a scope bound to a transaction joins it instead of opening one
 	require.NoError(t, s.Tag().Create().SetName("joined").SetNameKey("joined").Exec(t.Context()))
 
 	assert.Zero(t, opener.calls)
-	actions := lo.Map(pub.changes, func(c ent.AuditChange, _ int) auditaction.Action { return c.Action })
+	actions := lo.Map(pub.changes, func(c scoped.AuditChange, _ int) auditaction.Action { return c.Action })
 	require.Equal(t, []auditaction.Action{"tag.create"}, actions)
 	assert.Equal(t, johnActor, pub.changes[0].Actor)
 }
 
 func TestAuditedActorWithoutAnOpenerIsAnError(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(acme).As(johnActor, nil)
+	s := scoped.New(env.DB, acme).As(johnActor, nil)
 
 	// test writes: an audited create of a scope with no opener is refused
 	err := s.Tag().Create().SetName("no-opener").SetNameKey("no-opener").Exec(t.Context())
-	require.ErrorIs(t, err, ent.ErrAuditUnavailable)
+	require.ErrorIs(t, err, scoped.ErrAuditUnavailable)
 }
 
 // Ingest and actor-less scopes take the plain path: no transaction, no entry. The same
@@ -179,11 +179,11 @@ func TestIngestAndAnonymousScopesAreNeverAudited(t *testing.T) {
 	ctx := t.Context()
 
 	// test writes: an ingest scope's create takes the plain path with no entry
-	require.NoError(t, events.Ingest(env.DB.Scoped(acme)).Tag().Create().SetName("ingested").SetNameKey("ingested").Exec(ctx))
+	require.NoError(t, events.Ingest(scoped.New(env.DB, acme)).Tag().Create().SetName("ingested").SetNameKey("ingested").Exec(ctx))
 	// test writes: an actor-less scope's create takes the plain path with no entry
-	require.NoError(t, env.DB.Scoped(acme).Tag().Create().SetName("anonymous").SetNameKey("anonymous").Exec(ctx))
+	require.NoError(t, scoped.New(env.DB, acme).Tag().Create().SetName("anonymous").SetNameKey("anonymous").Exec(ctx))
 	// test writes: a system actor's create is recorded and labelled
-	require.NoError(t, env.Bus.Act(env.DB.Scoped(acme), events.Actor{Kind: events.ActorSystem}).Tag().Create().SetName("by-system").SetNameKey("by-system").Exec(ctx))
+	require.NoError(t, env.Bus.Act(scoped.New(env.DB, acme), events.Actor{Kind: events.ActorSystem}).Tag().Create().SetName("by-system").SetNameKey("by-system").Exec(ctx))
 
 	got := auditEntries(t, env)
 	targets := lo.Map(got, func(e *events.AuditEntry, _ int) string { return string(e.Action) + ":" + e.TargetName })
@@ -196,7 +196,7 @@ func TestIngestAndAnonymousScopesAreNeverAudited(t *testing.T) {
 func TestAuditedUpsertRecordsOnlyTheInsert(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.Bus.Act(env.DB.Scoped(acme), johnActor)
+	s := env.Bus.Act(scoped.New(env.DB, acme), johnActor)
 	upsert := func(name string) error {
 		// test writes: an audited upsert through the scoped wrapper records only the insert
 		return s.Tag().Create().SetName(name).SetNameKey(name).OnConflictColumns(tag.FieldNameKey, tag.FieldWorkspaceID).DoNothing().Exec(ctx)
@@ -211,7 +211,7 @@ func TestAuditedUpsertRecordsOnlyTheInsert(t *testing.T) {
 
 	// test writes: an audited upsert that updates on conflict is refused
 	err := s.Tag().Create().SetName("x").SetNameKey("x").OnConflictColumns(tag.FieldNameKey, tag.FieldWorkspaceID).Ignore().Exec(ctx)
-	require.ErrorIs(t, err, ent.ErrAuditUpsert)
+	require.ErrorIs(t, err, scoped.ErrAuditUpsert)
 }
 
 // A sensitive field records only that it changed, never its value; this is the one
@@ -219,9 +219,9 @@ func TestAuditedUpsertRecordsOnlyTheInsert(t *testing.T) {
 func TestAuditDiffRedactsSensitiveFields(t *testing.T) {
 	sensitive := map[string]bool{"secret": true}
 
-	created := ent.AuditDiff(nil, map[string]any{"name": "n", "secret": "s3"}, sensitive)
-	updated := ent.AuditDiff(map[string]any{"name": "n", "secret": "old"}, map[string]any{"name": "n", "secret": "new"}, sensitive)
-	deleted := ent.AuditDiff(map[string]any{"name": "n", "secret": "old"}, nil, sensitive)
+	created := scoped.AuditDiff(nil, map[string]any{"name": "n", "secret": "s3"}, sensitive)
+	updated := scoped.AuditDiff(map[string]any{"name": "n", "secret": "old"}, map[string]any{"name": "n", "secret": "new"}, sensitive)
+	deleted := scoped.AuditDiff(map[string]any{"name": "n", "secret": "old"}, nil, sensitive)
 
 	assert.Equal(t, map[string]any{"name": map[string]any{"to": "n"}, "secret": "changed"}, created)
 	assert.Equal(t, map[string]any{"secret": "changed"}, updated, "an unchanged field is absent")
@@ -239,10 +239,10 @@ func TestAuditDiffRedactsSensitiveFields(t *testing.T) {
 func TestEveryAuditedEntityEmitsOnCreateAndDeleteButNotOnAnUnchangedUpdate(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.Bus.Act(env.DB.Scoped(acme), johnActor)
+	s := env.Bus.Act(scoped.New(env.DB, acme), johnActor)
 
-	entities := ent.ScopedEntities()
-	auditedEntities := lo.Filter(entities, func(e *ent.ScopedEntity, _ int) bool { return len(e.AuditActions) > 0 })
+	entities := scoped.ScopedEntities()
+	auditedEntities := lo.Filter(entities, func(e *scoped.ScopedEntity, _ int) bool { return len(e.AuditActions) > 0 })
 	require.Subset(t, names(auditedEntities), []string{"Tag", "Automation", "Integration"})
 	for _, e := range auditedEntities {
 		ids, err := e.IDs(ctx, env.DB, acme)
@@ -253,13 +253,13 @@ func TestEveryAuditedEntityEmitsOnCreateAndDeleteButNotOnAnUnchangedUpdate(t *te
 		require.NotEmpty(t, foreign, e.Name)
 		// The scope without an actor writes no entry, so a singleton makes room for the planted row
 		// unaudited.
-		clearSingleton(ctx, t, env.DB.Scoped(acme), e, ids)
+		clearSingleton(ctx, t, scoped.New(env.DB, acme), e, ids)
 		before := len(auditEntries(t, env))
 
 		// Create a row by planting a copy of Globex's (no unique clash with Acme's rows),
 		// pointing its references at Acme rows.
 		remap := remapInto(ctx, t, env.DB, entities, acme)
-		_, err = e.Replant(ctx, s, foreign[0], ent.ReplantCreate, remap)
+		_, err = e.Replant(ctx, s, foreign[0], scoped.ReplantCreate, remap)
 		require.NoError(t, err, e.Name)
 		// The planted row is the one Acme gained: the sequence may hand out an id below a fixture row's.
 		after, err := e.IDs(ctx, env.DB, acme)

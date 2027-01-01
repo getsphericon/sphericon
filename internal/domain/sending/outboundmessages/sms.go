@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactlock"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -46,15 +47,15 @@ func (SMSContent) Channel() channels.Channel { return channels.SMS }
 // PhoneSenders builds the sender an SMS or a WhatsApp Integration is, for the Integration a Send
 // route resolved. *messaging.Resolver satisfies it.
 type PhoneSenders interface {
-	SMSSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.SMSSender, error)
-	WhatsAppSender(ctx context.Context, s *ent.Scoped, integ *ent.Integration) (messaging.WhatsAppSender, error)
+	SMSSender(ctx context.Context, s *scoped.Scoped, integ *ent.Integration) (messaging.SMSSender, error)
+	WhatsAppSender(ctx context.Context, s *scoped.Scoped, integ *ent.Integration) (messaging.WhatsAppSender, error)
 }
 
 // smsChannel is SMS's part of the Outbound send: the renderer of the text and the adapter over the
 // Integration's account. The Contact's phone, in E.164, is its Destination.
 type smsChannel struct{ m *Module }
 
-func (smsChannel) adapter(ctx context.Context, s *ent.Scoped, routes *Routing, integ *ent.Integration) (Adapter, error) {
+func (smsChannel) adapter(ctx context.Context, s *scoped.Scoped, routes *Routing, integ *ent.Integration) (Adapter, error) {
 	if routes.phones == nil {
 		return nil, messaging.ErrNoProvider
 	}
@@ -66,13 +67,13 @@ func (smsChannel) adapter(ctx context.Context, s *ent.Scoped, routes *Routing, i
 }
 
 // targets is the Contact's phone: one number, which the Request carries as its Destination.
-func (smsChannel) targets(_ context.Context, _ *ent.Scoped, _ Request, _ Route, dest string) ([]target, error) {
+func (smsChannel) targets(_ context.Context, _ *scoped.Scoped, _ Request, _ Route, dest string) ([]target, error) {
 	return destinationTarget(dest), nil
 }
 
 // unreachable suppresses a number the provider reports reaches no handset, like a hard bounce: no
 // send on the Channel goes to it again, and the message is Skipped as suppressed.
-func (c smsChannel) unreachable(ctx context.Context, s *ent.Scoped, call *send, to target, messageID int64) (skipreason.Reason, error) {
+func (c smsChannel) unreachable(ctx context.Context, s *scoped.Scoped, call *send, to target, messageID int64) (skipreason.Reason, error) {
 	// This transaction may write a destination-only Suppression if the Contact is already gone.
 	if err := c.m.bus.LockIn(ctx, s, suppressions.DestinationLockKey(s, channels.SMS, to.dest)); err != nil {
 		return "", err
@@ -86,7 +87,7 @@ func (c smsChannel) unreachable(ctx context.Context, s *ent.Scoped, call *send, 
 }
 
 // optedOut reports the provider's semantic verdict without attributing a prior stop to this send.
-func (c smsChannel) optedOut(ctx context.Context, s *ent.Scoped, _ int64, stop stopObservation) error {
+func (c smsChannel) optedOut(ctx context.Context, s *scoped.Scoped, _ int64, stop stopObservation) error {
 	return c.m.bus.PublishIn(ctx, s, &sendingevents.SmsStopObserved{WorkspaceID: s.WorkspaceID(), Phone: stop.to.dest, Via: events.UnsubscribedByRefusedSend, DedupID: fmt.Sprintf("sms-send:%d/opted-out", stop.msg.ID), ObservedAt: stop.at})
 }
 
@@ -111,7 +112,7 @@ var ErrSMSUnsubscribeRequired = validation.Refuse("outbound: SMS unsubscribe lin
 	Args(map[string]any{"Tag": liquid.MergeTag(emailrender.UnsubscribeURLTag)})
 
 // CheckSMSUnsubscribe checks content when arming a marketing send on its effective route.
-func (m *Module) CheckSMSUnsubscribe(ctx context.Context, s *ent.Scoped, integrationID *int64, text string) error {
+func (m *Module) CheckSMSUnsubscribe(ctx context.Context, s *scoped.Scoped, integrationID *int64, text string) error {
 	route, err := m.Route(ctx, s, channels.SMS, integrationID)
 	if err != nil {
 		return err
@@ -142,7 +143,7 @@ func (smsChannel) tracks(req Request) bool {
 // send (messageID 0) gets the Workspace's message-less short links, so it shows the same form. A
 // text that does not render, or renders to nothing, is the message's own failure, the same on every
 // attempt.
-func (c smsChannel) render(ctx context.Context, s *ent.Scoped, in rendering, tracked bool) (any, error) {
+func (c smsChannel) render(ctx context.Context, s *scoped.Scoped, in rendering, tracked bool) (any, error) {
 	req, messageID := in.req, in.messageID
 	content, err := smsContentOf(req.Content)
 	if err != nil {
@@ -176,7 +177,7 @@ func (c smsChannel) render(ctx context.Context, s *ent.Scoped, in rendering, tra
 // smsAtHandOver rechecks the effective route after taking the source's fence. A route that is no
 // longer the one capacity was reserved on reserves its own, and the send is put off when it would
 // have to wait for it: nothing waits inside this transaction.
-func (call *send) smsAtHandOver(ctx context.Context, s *ent.Scoped, msg smsMessage) (handOverResult, error) {
+func (call *send) smsAtHandOver(ctx context.Context, s *scoped.Scoped, msg smsMessage) (handOverResult, error) {
 	route, err := call.m.route(ctx, s, channels.SMS, call.req.IntegrationID, true)
 	if err != nil {
 		return handOverResult{}, err
@@ -212,7 +213,7 @@ type smsAdapter struct {
 // DeliversOutside: an account's texts reach the carriers.
 func (smsAdapter) DeliversOutside() bool { return true }
 
-func (smsAdapter) prepare(_ context.Context, _ *ent.Scoped, content Content) (sendAs, holdreason.Reason, error) {
+func (smsAdapter) prepare(_ context.Context, _ *scoped.Scoped, content Content) (sendAs, holdreason.Reason, error) {
 	if _, err := smsContentOf(content); err != nil {
 		return sendAs{}, "", err
 	}
@@ -277,10 +278,10 @@ func (e smsContentRefusalError) Error() string {
 	return ReasonMessageRefused + ": " + e.provider.Reason()
 }
 
-func (m *Module) recordContentRefusal(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, refusal smsContentRefusalError) (Result, error) {
+func (m *Module) recordContentRefusal(ctx context.Context, s *scoped.Scoped, msg *ent.OutboundMessage, refusal smsContentRefusalError) (Result, error) {
 	failure := refusal.Error()
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
-		if err := moveOrStale(ctx, ts, msg, deliverystate.Failed, func(u *ent.OutboundMessageScopedUpdate) {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
+		if err := moveOrStale(ctx, ts, msg, deliverystate.Failed, func(u *scoped.OutboundMessageScopedUpdate) {
 			u.SetFailure(failure)
 		}); err != nil {
 			return err
@@ -329,7 +330,7 @@ func previewVariables() map[string]any {
 // editor's Preview (ADR 0210): the text with its merge tags, filters and conditions evaluated and
 // its links as written, and the parts it takes, the links counted as short links when tracked. It
 // stores and sends nothing. A text that does not render is emailrender.ErrInvalidContent on `text`.
-func (m *Module) PreviewSMS(ctx context.Context, s *ent.Scoped, content SMSContent) (SMSPreview, error) {
+func (m *Module) PreviewSMS(ctx context.Context, s *scoped.Scoped, content SMSContent) (SMSPreview, error) {
 	text, err := liquid.Render(content.Text, previewVariables())
 	if err != nil {
 		return SMSPreview{}, emailrender.InvalidContent("text", validation.TextOf(err))

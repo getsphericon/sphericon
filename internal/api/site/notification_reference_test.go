@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -56,7 +57,7 @@ func deskCallback(t *testing.T, address string, callback *v1.VerifyCallbackReque
 // desksideAddress is the address that takes the callbacks of the desk.
 func desksideAddress(t *testing.T, env *testhelper.TestEnv, connectionID int64) string {
 	t.Helper()
-	address, err := testhelper.Module[*connections.Module](env).DirectAddress(t.Context(), env.DB.Scoped(fixtures.DesksideID), connectionID, "")
+	address, err := testhelper.Module[*connections.Module](env).DirectAddress(t.Context(), scoped.New(env.DB, fixtures.DesksideID), connectionID, "")
 	require.NoError(t, err)
 	return address
 }

@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -17,7 +18,7 @@ import (
 
 // BroadcastHistory reads retained scheduling evidence for Broadcasts returned to draft.
 type BroadcastHistory interface {
-	PreviouslyScheduledBroadcasts(ctx context.Context, s *ent.Scoped) ([]int64, error)
+	PreviouslyScheduledBroadcasts(ctx context.Context, s *scoped.Scoped) ([]int64, error)
 }
 
 // ArmingEvidence checks whether a Workspace previously armed marketing email.
@@ -36,14 +37,14 @@ func NewArmingEvidence(au *automations.Module, bc *broadcasts.Module, history Br
 // UseCase applies the arming policy during startup, after migrations and before serving.
 type UseCase struct {
 	mode       config.Mode
-	unscoped   *ent.Unscoped
+	unscoped   *scoped.Unscoped
 	bus        *events.Bus
 	workspaces *workspaces.Module
 	evidence   *ArmingEvidence
 }
 
 // New builds the upgrade pass with the Instance mode and access to scope each Workspace.
-func New(mode config.Mode, unscoped *ent.Unscoped, bus *events.Bus, ws *workspaces.Module, evidence *ArmingEvidence) *UseCase {
+func New(mode config.Mode, unscoped *scoped.Unscoped, bus *events.Bus, ws *workspaces.Module, evidence *ArmingEvidence) *UseCase {
 	return &UseCase{mode: mode, unscoped: unscoped, bus: bus, workspaces: ws, evidence: evidence}
 }
 
@@ -81,8 +82,8 @@ func (u *UseCase) Apply(ctx context.Context) error {
 	}
 }
 
-func (u *UseCase) applyWorkspace(ctx context.Context, s *ent.Scoped) error {
-	return u.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (u *UseCase) applyWorkspace(ctx context.Context, s *scoped.Scoped) error {
+	return u.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		s := l.Scope()
 		ws, err := s.Workspace(ctx)
 		if ent.IsNotFound(err) {
@@ -101,7 +102,7 @@ func (u *UseCase) applyWorkspace(ctx context.Context, s *ent.Scoped) error {
 
 // hasPriorArming checks live scheduling evidence before reading retained history for Broadcasts
 // that may have been returned to draft.
-func (u *ArmingEvidence) hasPriorArming(ctx context.Context, s *ent.Scoped) (bool, error) {
+func (u *ArmingEvidence) hasPriorArming(ctx context.Context, s *scoped.Scoped) (bool, error) {
 	armed, err := u.broadcasts.HasPriorMarketingEmailArming(ctx, s, nil)
 	if err != nil || armed {
 		return armed, err

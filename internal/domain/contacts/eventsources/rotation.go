@@ -6,6 +6,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventsourcekey"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
@@ -37,9 +38,9 @@ func previousKey(input *ent.EventSourceInput) *PreviousKey {
 }
 
 // RotateKey issues a replacement and schedules expiry of its predecessor in the same transaction.
-func (m *Module) RotateKey(ctx context.Context, s *ent.Scoped, inputID int64) (Issued, error) {
+func (m *Module) RotateKey(ctx context.Context, s *scoped.Scoped, inputID int64) (Issued, error) {
 	var out Issued
-	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err := m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		return constraints.Write(ctx, ts, func() error {
 			now := m.now().Truncate(time.Microsecond)
@@ -88,7 +89,7 @@ type KeyView struct {
 }
 
 // Keys lists an input's valid Keys: the current one, then a rotation's predecessor with the end of its overlap.
-func (m *Module) Keys(ctx context.Context, s *ent.Scoped, inputID int64) ([]KeyView, error) {
+func (m *Module) Keys(ctx context.Context, s *scoped.Scoped, inputID int64) ([]KeyView, error) {
 	input, err := findInput(ctx, s, inputID, m.now())
 	if err != nil {
 		return nil, err
@@ -101,8 +102,8 @@ func (m *Module) Keys(ctx context.Context, s *ent.Scoped, inputID int64) ([]KeyV
 }
 
 // RetireKey invalidates one Key of the input; a Key it does not hold is not found.
-func (m *Module) RetireKey(ctx context.Context, s *ent.Scoped, inputID, keyID int64) error {
-	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+func (m *Module) RetireKey(ctx context.Context, s *scoped.Scoped, inputID, keyID int64) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		input, err := findInput(ctx, ts, inputID, m.now())
 		if err != nil {

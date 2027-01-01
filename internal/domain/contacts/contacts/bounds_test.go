@@ -6,6 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
@@ -18,7 +19,7 @@ import (
 // through a contract that does.
 func TestANamePastTheLimitIsRefusedOnEveryWrite(t *testing.T) {
 	env := testhelper.Setup(t)
-	ctx, s := t.Context(), env.DB.Scoped(fixtures.AcmeID)
+	ctx, s := t.Context(), scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*contacts.Module](env)
 	long := strings.Repeat("n", 256)
 

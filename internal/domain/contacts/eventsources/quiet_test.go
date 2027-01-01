@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -19,7 +20,7 @@ func TestAConnectedEventSourceIsQuietFromADayToAWeekAfterItsLastDelivery(t *test
 	clock := testhelper.NewClock(time.Now())
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	sources := testhelper.Module[*eventsources.Module](env)
-	s := env.DB.Scoped(fixtures.HushedID)
+	s := scoped.New(env.DB, fixtures.HushedID)
 	views, err := sources.List(t.Context(), s)
 	require.NoError(t, err)
 	primary, found := lo.Find(views, func(row eventsources.InputView) bool {
@@ -54,7 +55,7 @@ func TestAConnectedEventSourceIsQuietFromADayToAWeekAfterItsLastDelivery(t *test
 func TestAConnectedEventSourceThatNeverDeliveredIsNotQuiet(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	rows, err := testhelper.Module[*eventsources.Module](env).Quiet(t.Context(), env.DB.Scoped(fixtures.StarkID))
+	rows, err := testhelper.Module[*eventsources.Module](env).Quiet(t.Context(), scoped.New(env.DB, fixtures.StarkID))
 
 	require.NoError(t, err)
 	assert.Empty(t, rows)

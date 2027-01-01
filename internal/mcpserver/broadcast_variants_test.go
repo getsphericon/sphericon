@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -25,7 +26,7 @@ func TestMCPBroadcastCarriesItsVariants(t *testing.T) {
 	// test writes: the SMS Broadcast with one Variant is stored, the one with nine is refused
 	made := call(t, s, "sms_broadcasts_create", map[string]any{"name": "One variant", "variants": []any{variant}})
 	refused := call(t, s, "sms_broadcasts_create", map[string]any{"name": "Nine variants", "variants": slices.Repeat([]any{variant}, 9)})
-	stored := env.DB.Scoped(fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name("Nine variants")).ExistX(ctx)
+	stored := scoped.New(env.DB, fixtures.AcmeID).Broadcast().Query().Where(broadcast.Name("Nine variants")).ExistX(ctx)
 
 	require.False(t, made.IsError, made.Text)
 	answer := decode(t, made.Text)

@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -75,10 +76,10 @@ func (m *Module) openToken(row *ent.Connection, keys accountKeys) (oauthAuthoriz
 // the kept one is about to expire or is refused, the token the Provider no longer takes. One that
 // itself replaced a refused token lately stays. One change serves everyone who needs it: the others
 // wait for it.
-func (m *Module) authorizeKeyed(ctx context.Context, s *ent.Scoped, account OpenedAccount, refused string) (OpenedAccount, error) {
+func (m *Module) authorizeKeyed(ctx context.Context, s *scoped.Scoped, account OpenedAccount, refused string) (OpenedAccount, error) {
 	keys := keysOf(account.Authorization)
 	var token oauthAuthorization
-	needs := func(_ context.Context, _ *ent.Scoped, current *ent.Connection) (needed bool, err error) {
+	needs := func(_ context.Context, _ *scoped.Scoped, current *ent.Connection) (needed bool, err error) {
 		if current.AuthorizationEncrypted != account.sealed {
 			return false, errSettingsChanged
 		}
@@ -102,7 +103,7 @@ func (m *Module) authorizeKeyed(ctx context.Context, s *ent.Scoped, account Open
 	}
 	if needed {
 		ask := func(ctx context.Context) (*v1.OAuthResponse, error) { return m.askToken(ctx, account, token) }
-		_, err = m.changeGrantBy(ctx, s, row, ask, func(ctx context.Context, ts *ent.Scoped, current *ent.Connection, response *v1.OAuthResponse) error {
+		_, err = m.changeGrantBy(ctx, s, row, ask, func(ctx context.Context, ts *scoped.Scoped, current *ent.Connection, response *v1.OAuthResponse) error {
 			// The refresh token may be spent, so what it brought is kept for the same keys sealed anew. Other
 			// keys, which an edit saved meanwhile, have a token of their own.
 			saved, err := secrets.OpenJSON[map[string]string](m.cipher, current.AuthorizationEncrypted)
@@ -183,7 +184,7 @@ func (m *Module) sealToken(response *v1.OAuthResponse, keys accountKeys, replace
 // CallAs makes call as the account of binding, and once more with another token when the Provider refused
 // the one it has before it expired, which its owner may have ended there: call says so in refused. When no
 // second call answers, the first answer stands, beside the error of why.
-func (m *Module) CallAs[T any](ctx context.Context, s *ent.Scoped, binding AccountBinding, call func(AccountBinding) (answer T, refused bool, err error)) (T, error) {
+func (m *Module) CallAs[T any](ctx context.Context, s *scoped.Scoped, binding AccountBinding, call func(AccountBinding) (answer T, refused bool, err error)) (T, error) {
 	first, refused, err := call(binding)
 	if binding.keyed == nil || !refused {
 		return first, err
@@ -206,7 +207,7 @@ func (m *Module) CallAs[T any](ctx context.Context, s *ent.Scoped, binding Accou
 
 // inspectAccount asks the Provider about the account of binding, and returns it with the token the
 // answer is about.
-func (m *Module) inspectAccount(ctx context.Context, s *ent.Scoped, binding AccountBinding) (AccountBinding, providercatalog.Inspection, error) {
+func (m *Module) inspectAccount(ctx context.Context, s *scoped.Scoped, binding AccountBinding) (AccountBinding, providercatalog.Inspection, error) {
 	asked := binding
 	inspection, err := m.CallAs(ctx, s, binding, func(as AccountBinding) (providercatalog.Inspection, bool, error) {
 		asked = as
@@ -218,7 +219,7 @@ func (m *Module) inspectAccount(ctx context.Context, s *ent.Scoped, binding Acco
 
 // inspectKeyed gives a saved keyed account a token the Provider takes, if there is one, and what the
 // Provider says of the account and of its Warehouse feed, unless feed is empty.
-func (m *Module) inspectKeyed(ctx context.Context, s *ent.Scoped, account OpenedAccount, feed string) (OpenedAccount, providercatalog.Inspection, error) {
+func (m *Module) inspectKeyed(ctx context.Context, s *scoped.Scoped, account OpenedAccount, feed string) (OpenedAccount, providercatalog.Inspection, error) {
 	account, err := m.authorizeKeyed(ctx, s, account, "")
 	if err != nil {
 		return OpenedAccount{}, providercatalog.Inspection{}, err
@@ -231,7 +232,7 @@ func (m *Module) inspectKeyed(ctx context.Context, s *ent.Scoped, account Opened
 
 // checkEdited checks the edited authorization of a saved account, previous being the one it replaces.
 // Keys that stay keep their token, and an edit to another account's asks for none.
-func (m *Module) checkEdited(ctx context.Context, s *ent.Scoped, account OpenedAccount, previous map[string]string) (authorizationCheck, error) {
+func (m *Module) checkEdited(ctx context.Context, s *scoped.Scoped, account OpenedAccount, previous map[string]string) (authorizationCheck, error) {
 	if account.Setup.Keyed && keysOf(previous) == keysOf(account.Authorization) {
 		var err error
 		if account, _, err = m.inspectKeyed(ctx, s, account, ""); err != nil {
@@ -242,7 +243,7 @@ func (m *Module) checkEdited(ctx context.Context, s *ent.Scoped, account OpenedA
 }
 
 // checkKeyed checks a keyed account, whose keys may bring no token.
-func (m *Module) checkKeyed(ctx context.Context, s *ent.Scoped, account OpenedAccount, feed string) (CheckReport, error) {
+func (m *Module) checkKeyed(ctx context.Context, s *scoped.Scoped, account OpenedAccount, feed string) (CheckReport, error) {
 	_, inspection, err := m.inspectKeyed(ctx, s, account, feed)
 	if refused, ok := errors.AsType[*issueError](err); ok {
 		access := CheckUnavailable

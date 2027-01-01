@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/hold"
 	"github.com/getsphericon/sphericon/ent/organizationhold"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/organizations"
@@ -187,7 +188,7 @@ func TestClearOnOrganizationLeavesAWorkspacesHoldOfTheSameKey(t *testing.T) {
 func TestClearOfAWorkspacesHoldLeavesTheOrganizationsOfTheSameKey(t *testing.T) {
 	env := testhelper.Setup(t)
 	module := testhelper.Module[*holds.Holds](env)
-	mill := env.DB.Scoped(fixtures.TidewaterMillID)
+	mill := scoped.New(env.DB, fixtures.TidewaterMillID)
 
 	// test writes: clearing the Workspace's hold is the operation under test
 	_, err := module.Clear(t.Context(), mill, holds.ClearInput{Key: fixtures.HoldTidewaterMillKey})

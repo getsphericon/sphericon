@@ -4,8 +4,8 @@ package bindingsunchecked
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/binding"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 )
 
@@ -16,7 +16,7 @@ type Module struct{}
 func New() *Module { return &Module{} }
 
 // MergeIn moves the merged Contact's history to the survivor under both Contact locks (ADR 0128).
-func (m *Module) MergeIn(ctx context.Context, s *ent.Scoped, from, to int64) error {
+func (m *Module) MergeIn(ctx context.Context, s *scoped.Scoped, from, to int64) error {
 	if err := s.Binding().Update().Where(binding.ContactID(from)).SetContactID(to).Exec(ctx); err != nil {
 		return err
 	}

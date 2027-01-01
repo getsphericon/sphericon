@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -41,7 +42,7 @@ func confirmationTo(t *testing.T, env *testhelper.TestEnv, key string, contactID
 // header, no pixel, no rewritten link. The link names the address and its Contact.
 func TestConfirmationEmailCarriesItsLinkAndNothingOfMarketing(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	res, err := newModule(env).Send(t.Context(), s, confirmationTo(t, env, "confirmation:test", fixtures.ContactAliceID, outboundmessages.AskedByWorkspace))
 	require.NoError(t, err)
@@ -82,7 +83,7 @@ func TestConfirmationEmailCarriesItsLinkAndNothingOfMarketing(t *testing.T) {
 // button stays, and still carries the link.
 func TestConfirmationEmailCarriesTheWorkspacesButtonLabelAndClosingLineAsText(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	email := acmeConfirmation
 	email.ButtonLabel, email.Closing = "Yes <i>I confirm</i> ☃", `Not you, Zoé? "Nothing" will <script>happen</script>.`
 	c := env.Unscoped.Contact.GetX(t.Context(), fixtures.ContactAliceID)
@@ -110,7 +111,7 @@ func TestConfirmationEmailCarriesTheWorkspacesButtonLabelAndClosingLineAsText(t 
 // the person's goes out.
 func TestConfirmationEmailIsCheckedInTheModeOfWhoAsked(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := newModule(env)
 
 	byWorkspace, err := m.Send(t.Context(), s, confirmationTo(t, env, "confirmation:ws", fixtures.ContactUnsubscribedEverythingID, outboundmessages.AskedByWorkspace))

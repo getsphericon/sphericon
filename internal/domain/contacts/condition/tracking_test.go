@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -33,7 +34,7 @@ type consentConditions struct {
 func (c consentConditions) matching(l leaf) []int64 {
 	c.t.Helper()
 	ctx := context.Background()
-	s := c.env.DB.Scoped(c.ws)
+	s := scoped.New(c.env.DB, c.ws)
 	p, err := condition.New(time.Now).Compile(ctx, s, segmentOf(l))
 	require.NoError(c.t, err)
 	ids, err := s.Contact().Query().Where(p).IDs(ctx)
@@ -44,7 +45,7 @@ func (c consentConditions) matching(l leaf) []int64 {
 // everyone is the ids of every Contact of the Workspace.
 func (c consentConditions) everyone() []int64 {
 	c.t.Helper()
-	ids, err := c.env.DB.Scoped(c.ws).Contact().Query().IDs(context.Background())
+	ids, err := scoped.New(c.env.DB, c.ws).Contact().Query().IDs(context.Background())
 	require.NoError(c.t, err)
 	return ids
 }

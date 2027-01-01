@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
@@ -20,7 +20,7 @@ func TestASnapshotsQueriesArePlannedForTheirValues(t *testing.T) {
 	bus := testhelper.Module[*events.Bus](env)
 	var mode string
 
-	err := bus.WithinSnapshotTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+	err := bus.WithinSnapshotTx(t.Context(), scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) error {
 		tx, ok := ts.Underlying()
 		require.True(t, ok, "the snapshot is not a transaction")
 		var rows sql.Rows

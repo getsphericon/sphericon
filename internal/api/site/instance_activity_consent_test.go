@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
@@ -87,7 +88,7 @@ func changeMailingsConsent(t *testing.T, env *testhelper.TestEnv, user *siteapi.
 func emailState(t *testing.T, env *testhelper.TestEnv, contactID int64) eligibility.State {
 	t.Helper()
 	c := storedContact(t, env, contactID)
-	states, err := eligibility.New().States(t.Context(), env.DB.Scoped(c.WorkspaceID), []*ent.Contact{c})
+	states, err := eligibility.New().States(t.Context(), scoped.New(env.DB, c.WorkspaceID), []*ent.Contact{c})
 	require.NoError(t, err)
 	return states[c.ID][channels.Email]
 }

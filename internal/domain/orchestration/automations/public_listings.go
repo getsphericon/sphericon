@@ -4,8 +4,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
 // PublicListing is what a Preference page shows of an Automation: its recipient-facing name and the
@@ -18,7 +18,7 @@ type PublicListing struct {
 
 // PublicListings reads the PublicListing of existing Automations, including archived ones. A missing
 // map key means the Automation no longer exists.
-func (m *Module) PublicListings(ctx context.Context, s *ent.Scoped, ids []int64) (map[int64]PublicListing, error) {
+func (m *Module) PublicListings(ctx context.Context, s *scoped.Scoped, ids []int64) (map[int64]PublicListing, error) {
 	listings := make(map[int64]PublicListing, len(ids))
 	if len(ids) == 0 {
 		return listings, nil

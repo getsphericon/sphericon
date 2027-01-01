@@ -9,6 +9,7 @@ import (
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -44,7 +45,7 @@ var ErrSettingsUnusable = fmt.Errorf("%w: the settings of its account cannot be 
 type Resolver struct {
 	cipher       *secrets.Cipher
 	executor     providerexecutor.Providers
-	authorize    func(context.Context, *ent.Scoped, int64) (AccountAuthorization, error)
+	authorize    func(context.Context, *scoped.Scoped, int64) (AccountAuthorization, error)
 	builtIn      BuiltIn
 	sealedConfig SealedConfig
 	feedback     Feedback
@@ -58,7 +59,7 @@ func WithFeedback(f Feedback) ResolverOption { return func(r *Resolver) { r.feed
 
 // BuiltIn builds the email sender of a Built-in provider, which has no account (ADR 0327), for the
 // Integration id of the Workspace of s.
-type BuiltIn func(s *ent.Scoped, id int64, config GenericSenderConfig) (EmailSender, error)
+type BuiltIn func(s *scoped.Scoped, id int64, config GenericSenderConfig) (EmailSender, error)
 
 // WithBuiltIn lets the Resolver build the senders of the Built-in provider. Without it they are
 // ErrUnusableConfig.
@@ -67,7 +68,7 @@ func WithBuiltIn(build BuiltIn) ResolverOption {
 }
 
 // SealedConfig reads the sealed config of an Integration as it stands now, for its owner.
-type SealedConfig func(ctx context.Context, s *ent.Scoped, integrationID int64) (string, error)
+type SealedConfig func(ctx context.Context, s *scoped.Scoped, integrationID int64) (string, error)
 
 // WithSealedConfig lets a send read a config again when a rewrite of its account committed beside
 // it. Without it such a sender is not sent through.
@@ -77,7 +78,7 @@ func WithSealedConfig(read SealedConfig) ResolverOption {
 
 // NewResolver wires the resolver with the executor the Providers are reached through and the
 // authorization of a sender's account, which another module opens.
-func NewResolver(cipher *secrets.Cipher, executor providerexecutor.Providers, authorize func(context.Context, *ent.Scoped, int64) (AccountAuthorization, error), opts ...ResolverOption) *Resolver {
+func NewResolver(cipher *secrets.Cipher, executor providerexecutor.Providers, authorize func(context.Context, *scoped.Scoped, int64) (AccountAuthorization, error), opts ...ResolverOption) *Resolver {
 	r := &Resolver{cipher: cipher, executor: executor, authorize: authorize}
 	for _, o := range opts {
 		o(r)
@@ -86,7 +87,7 @@ func NewResolver(cipher *secrets.Cipher, executor providerexecutor.Providers, au
 }
 
 // EmailSender is the sender of an email Integration, which counts its outcomes.
-func (r *Resolver) EmailSender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (EmailSender, error) {
+func (r *Resolver) EmailSender(ctx context.Context, s *scoped.Scoped, row *ent.Integration) (EmailSender, error) {
 	config, account, err := r.open(ctx, s, row, channels.Email)
 	if errors.Is(err, ErrNoConnection) {
 		return r.builtInSender(ctx, s, row.ID, config)
@@ -107,7 +108,7 @@ func (r *Resolver) EmailSender(ctx context.Context, s *ent.Scoped, row *ent.Inte
 
 // builtInSender is the sender of the Integration id, which has no Connection: ErrNoConnection unless
 // its Provider is a Built-in provider by its manifest (ADR 0319, ADR 0327).
-func (r *Resolver) builtInSender(ctx context.Context, s *ent.Scoped, id int64, config GenericSenderConfig) (EmailSender, error) {
+func (r *Resolver) builtInSender(ctx context.Context, s *scoped.Scoped, id int64, config GenericSenderConfig) (EmailSender, error) {
 	manifest, _ := r.executor.Manifest(ctx, string(config.ProviderID))
 	if holdreason.HeldForNoConnection(false, manifest.GetBuiltIn()) {
 		return nil, fmt.Errorf("integration %d, provider %q: %w", id, config.ProviderID, ErrNoConnection)
@@ -123,7 +124,7 @@ func (r *Resolver) builtInSender(ctx context.Context, s *ent.Scoped, id int64, c
 }
 
 // SMSSender is the sender of an SMS Integration.
-func (r *Resolver) SMSSender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (SMSSender, error) {
+func (r *Resolver) SMSSender(ctx context.Context, s *scoped.Scoped, row *ent.Integration) (SMSSender, error) {
 	config, account, err := r.openNumber(ctx, s, row, channels.SMS)
 	if err != nil {
 		return nil, err
@@ -132,7 +133,7 @@ func (r *Resolver) SMSSender(ctx context.Context, s *ent.Scoped, row *ent.Integr
 }
 
 // WhatsAppSender is the sender of a WhatsApp Integration.
-func (r *Resolver) WhatsAppSender(ctx context.Context, s *ent.Scoped, row *ent.Integration) (WhatsAppSender, error) {
+func (r *Resolver) WhatsAppSender(ctx context.Context, s *scoped.Scoped, row *ent.Integration) (WhatsAppSender, error) {
 	config, account, err := r.openNumber(ctx, s, row, channels.WhatsApp)
 	if err != nil {
 		return nil, err
@@ -141,7 +142,7 @@ func (r *Resolver) WhatsAppSender(ctx context.Context, s *ent.Scoped, row *ent.I
 }
 
 // TelegramBot is the bot of a Telegram Integration.
-func (r *Resolver) TelegramBot(ctx context.Context, s *ent.Scoped, row *ent.Integration) (TelegramBot, error) {
+func (r *Resolver) TelegramBot(ctx context.Context, s *scoped.Scoped, row *ent.Integration) (TelegramBot, error) {
 	_, account, err := r.open(ctx, s, row, channels.Telegram)
 	if err != nil {
 		return nil, err
@@ -150,7 +151,7 @@ func (r *Resolver) TelegramBot(ctx context.Context, s *ent.Scoped, row *ent.Inte
 }
 
 // openNumber is open for a Channel whose sender is a number or a name saved with it.
-func (r *Resolver) openNumber(ctx context.Context, s *ent.Scoped, row *ent.Integration, channel channels.Channel) (GenericSenderConfig, AccountAuthorization, error) {
+func (r *Resolver) openNumber(ctx context.Context, s *scoped.Scoped, row *ent.Integration, channel channels.Channel) (GenericSenderConfig, AccountAuthorization, error) {
 	config, account, err := r.open(ctx, s, row, channel)
 	if err == nil && config.Address == "" {
 		err = fmt.Errorf("%w: integration %d has no address", ErrUnusableConfig, row.ID)
@@ -161,7 +162,7 @@ func (r *Resolver) openNumber(ctx context.Context, s *ent.Scoped, row *ent.Integ
 // open reads what the sender of row is built from: its config and the authorization of its account,
 // in one settings version. ErrNoProvider when row is nil, ErrNoConnection, with the config, when it
 // has no account, and an error when it is an Integration of another Channel.
-func (r *Resolver) open(ctx context.Context, s *ent.Scoped, row *ent.Integration, channel channels.Channel) (config GenericSenderConfig, account AccountAuthorization, err error) {
+func (r *Resolver) open(ctx context.Context, s *scoped.Scoped, row *ent.Integration, channel channels.Channel) (config GenericSenderConfig, account AccountAuthorization, err error) {
 	if row == nil {
 		return config, account, ErrNoProvider
 	}
@@ -201,7 +202,7 @@ func (r *Resolver) read(id int64, sealed string) (GenericSenderConfig, error) {
 // send carries with both (ADR 0349). The config and the account are read one after the other, so a
 // rewrite may commit between them: a config of another version is read once more, and one still
 // apart from its account is not sent through.
-func (r *Resolver) inVersion(ctx context.Context, s *ent.Scoped, id int64, config GenericSenderConfig, version uint32) (GenericSenderConfig, error) {
+func (r *Resolver) inVersion(ctx context.Context, s *scoped.Scoped, id int64, config GenericSenderConfig, version uint32) (GenericSenderConfig, error) {
 	for reread := false; ; reread = true {
 		if config.SettingsVersion == 0 || config.SettingsVersion == version {
 			return config, nil

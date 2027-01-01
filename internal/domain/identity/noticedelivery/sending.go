@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/infra/throttle"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -95,7 +96,7 @@ func (u *Module) deliver(ctx context.Context, m Message) error {
 }
 
 func (u *Module) contactExists(ctx context.Context, workspaceID, contactID int64) (bool, error) {
-	exists, err := u.contacts.Exists(ctx, u.client.Scoped(workspaceID), contactID)
+	exists, err := u.contacts.Exists(ctx, scoped.New(u.client, workspaceID), contactID)
 	if err != nil {
 		return false, fmt.Errorf("notice: find contact %d of workspace %d: %w", contactID, workspaceID, err)
 	}

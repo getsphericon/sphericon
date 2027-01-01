@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -34,7 +35,7 @@ func TestExternalUnsubscribesCreateRecordsATopic(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, externalapi.SendingSourceKindTopic, created.Response.SendingSource.Kind)
 			assert.Equal(t, entityIDString(id), created.Response.SendingSource.TopicID.Value)
-			row, err := env.DB.Scoped(fixtures.AcmeID).Unsubscribe().Get(t.Context(), testhelper.Key(created.Response.ID))
+			row, err := scoped.New(env.DB, fixtures.AcmeID).Unsubscribe().Get(t.Context(), testhelper.Key(created.Response.ID))
 			require.NoError(t, err)
 			assert.Equal(t, id, lo.FromPtr(row.TopicID))
 			published := testhelper.Queued[*contactevents.EmailUnsubscribed](t, env, systemevent.EmailUnsubscribed)
@@ -55,7 +56,7 @@ func TestExternalUnsubscribesCreateRepeatedForATopicRecordsNothing(t *testing.T)
 	}, externalapi.UnsubscribesCreateParams{})
 
 	require.NoError(t, err)
-	rows, err := env.DB.Scoped(fixtures.OptlineID).Unsubscribe().Query().
+	rows, err := scoped.New(env.DB, fixtures.OptlineID).Unsubscribe().Query().
 		Where(unsubscribe.DestinationEQ(fixtures.ContactOptlineTopicLeftEmail)).All(t.Context())
 	require.NoError(t, err)
 	left := lo.Map(rows, func(r *ent.Unsubscribe, _ int) int64 { return lo.FromPtr(r.TopicID) })

@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -117,7 +118,7 @@ func segmentBatch(t *testing.T, env *testhelper.TestEnv, names ...string) {
 // Contact user-1 names.
 func storedEvents(t *testing.T, env *testhelper.TestEnv, action string) []string {
 	t.Helper()
-	rows, err := env.DB.Scoped(fixtures.StarkID).Event().Query().Where(event.Action(action)).Order(ent.Asc(event.FieldID)).All(t.Context())
+	rows, err := scoped.New(env.DB, fixtures.StarkID).Event().Query().Where(event.Action(action)).Order(ent.Asc(event.FieldID)).All(t.Context())
 	require.NoError(t, err)
 	out := make([]string, len(rows))
 	for i, e := range rows {
@@ -142,7 +143,7 @@ func problemOf(t *testing.T, rec *httptest.ResponseRecorder) string {
 // attemptOutcomes is the outcome of each tracking attempt under source, newest first.
 func attemptOutcomes(t *testing.T, env *testhelper.TestEnv, source string) []string {
 	t.Helper()
-	rows, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.Source(source)).
+	rows, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().Where(trackingattempt.Source(source)).
 		Order(ent.Desc(trackingattempt.FieldCreatedAt, trackingattempt.FieldID)).All(t.Context())
 	require.NoError(t, err)
 	out := make([]string, len(rows))
@@ -211,7 +212,7 @@ func TestAMessageIdIsDedupedInTheNamespaceOfItsOwnEventSource(t *testing.T) {
 	deliverOK(t, env, delivery{path: rudderPath, key: rudderKey, body: takenTrack(t)})
 
 	outcomes := attemptOutcomes(t, env, "rudderstack")
-	stored, err := env.DB.Scoped(fixtures.StarkID).Event().Query().Where(event.Action("Subscription Renewed")).All(t.Context())
+	stored, err := scoped.New(env.DB, fixtures.StarkID).Event().Query().Where(event.Action("Subscription Renewed")).All(t.Context())
 	require.NoError(t, err)
 	actions := lo.Map(stored, func(e *ent.Event, _ int) string { return e.Action })
 	assert.Equal(t, []string{"accepted"}, outcomes)
@@ -241,7 +242,7 @@ func TestARevokedKeyAnswers401(t *testing.T) {
 	env := setup(t)
 	sources := testhelper.Module[*eventsources.Module](env)
 	// test writes: revoking the key is the operation whose 401 the test asserts
-	err := sources.RevokeKey(t.Context(), env.DB.Scoped(fixtures.StarkID), fixtures.EventSourceStarkSegmentDefaultID)
+	err := sources.RevokeKey(t.Context(), scoped.New(env.DB, fixtures.StarkID), fixtures.EventSourceStarkSegmentDefaultID)
 	require.NoError(t, err)
 
 	rec := deliverSegment(t, env, "track_server")
@@ -271,7 +272,7 @@ func TestAKeyIsGoodUntilItExpires(t *testing.T) {
 			rec := deliver(t, env, delivery{path: segmentPath, key: key, body: recorded(t, "segment", "track_server")})
 
 			assert.Equal(t, tc.want, rec.Code, rec.Body.String())
-			kept, err := env.DB.Scoped(fixtures.StarkID).Event().Query().Where(event.Action("Subscription Renewed")).Select(event.FieldAction).Strings(t.Context())
+			kept, err := scoped.New(env.DB, fixtures.StarkID).Event().Query().Where(event.Action("Subscription Renewed")).Select(event.FieldAction).Strings(t.Context())
 			require.NoError(t, err)
 			assert.ElementsMatch(t, tc.kept, kept)
 		})
@@ -365,7 +366,7 @@ func TestEveryRequestIsAnAttemptUnderItsPlatformAndNoRowHoldsTheKey(t *testing.T
 
 			deliver(t, env, tc.d)
 
-			rows, err := env.DB.Scoped(fixtures.StarkID).TrackingAttempt().Query().All(t.Context())
+			rows, err := scoped.New(env.DB, fixtures.StarkID).TrackingAttempt().Query().All(t.Context())
 			require.NoError(t, err)
 			attempts := lo.Map(rows, func(r *ent.TrackingAttempt, _ int) string {
 				return strings.Join([]string{r.Source, r.Action, r.ClientEventID, r.SubjectID}, "|")

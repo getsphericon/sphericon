@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -23,12 +24,12 @@ import (
 func keptFor(t *testing.T, env *testhelper.TestEnv, name string, contactID int64) []int64 {
 	t.Helper()
 	// test writes: the keeping of a delivery is the operation under test
-	err := webhookendpoints.NewSubscriptions(env.Bus, time.Now).Keep(t.Context(), env.DB.Scoped(fixtures.InitechID), events.WebhookDelivery{
+	err := webhookendpoints.NewSubscriptions(env.Bus, time.Now).Keep(t.Context(), scoped.New(env.DB, fixtures.InitechID), events.WebhookDelivery{
 		Name: name, ID: "evt-contact", ContactID: contactID,
 		Body: func(context.Context) ([]byte, error) { return []byte("{}"), nil },
 	})
 	require.NoError(t, err)
-	kept, err := env.DB.Scoped(fixtures.InitechID).WebhookDelivery().Query().Where(webhookdelivery.DeliveryID("evt-contact")).All(t.Context())
+	kept, err := scoped.New(env.DB, fixtures.InitechID).WebhookDelivery().Query().Where(webhookdelivery.DeliveryID("evt-contact")).All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(kept, func(d *ent.WebhookDelivery, _ int) int64 { return d.WebhookEndpointID })
 }

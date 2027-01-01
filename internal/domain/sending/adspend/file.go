@@ -19,6 +19,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
@@ -95,7 +96,7 @@ type WrongRow struct {
 }
 
 // PreviewFile reads a file and says what it holds. It keeps nothing.
-func (m *Module) PreviewFile(ctx context.Context, s *ent.Scoped, in FileInput) (File, error) {
+func (m *Module) PreviewFile(ctx context.Context, s *scoped.Scoped, in FileInput) (File, error) {
 	r, err := read(in)
 	if err != nil {
 		return File{}, err
@@ -114,7 +115,7 @@ func (m *Module) PreviewFile(ctx context.Context, s *ent.Scoped, in FileInput) (
 // account, campaign and day, and says what became of the file as PreviewFile does. The rows are of one
 // load, made by the Member of loader, by which they are undone at once (UndoLoad). All of it is one
 // transaction, so a load that fails leaves nothing.
-func (m *Module) LoadFile(ctx context.Context, s *ent.Scoped, in FileInput, loader *ent.Membership) (File, error) {
+func (m *Module) LoadFile(ctx context.Context, s *scoped.Scoped, in FileInput, loader *ent.Membership) (File, error) {
 	r, err := read(in)
 	if err != nil {
 		return File{}, err

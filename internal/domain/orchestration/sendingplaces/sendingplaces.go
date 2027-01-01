@@ -10,7 +10,7 @@ import (
 	"github.com/riverqueue/river"
 	"github.com/riverqueue/river/rivertype"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/places"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -58,13 +58,13 @@ func New(bus *events.Bus, queue Queue, now func() time.Time) *Places {
 
 // LockIn makes the transaction s is bound to the one that counts and fills the account's places, until
 // it ends: two jobs that end at once count them one after the other.
-func (p *Places) LockIn(ctx context.Context, s *ent.Scoped, account Account) error {
+func (p *Places) LockIn(ctx context.Context, s *scoped.Scoped, account Account) error {
 	return p.bus.LockIn(ctx, s, p.queue.key(s.WorkspaceID(), account.Name))
 }
 
 // JobsIn is the jobs that name the account's places and have not ended, in the order they were
 // queued.
-func (p *Places) JobsIn(ctx context.Context, s *ent.Scoped, account Account) ([]*rivertype.JobRow, error) {
+func (p *Places) JobsIn(ctx context.Context, s *scoped.Scoped, account Account) ([]*rivertype.JobRow, error) {
 	filter, err := p.Metadata(s, account)
 	if err != nil {
 		return nil, err
@@ -85,20 +85,20 @@ func (p *Places) JobsIn(ctx context.Context, s *ent.Scoped, account Account) ([]
 }
 
 // Metadata is what a job carries to take one of the account's places.
-func (p *Places) Metadata(s *ent.Scoped, account Account) (json.RawMessage, error) {
+func (p *Places) Metadata(s *scoped.Scoped, account Account) (json.RawMessage, error) {
 	return json.Marshal(map[string]int64{placesMetadata: p.queue.key(s.WorkspaceID(), account.Name)})
 }
 
 // Window is how many jobs the account queues now: its limit's window, or what its calls were seen to
 // carry where that is less.
-func (p *Places) Window(s *ent.Scoped, account Account) int {
+func (p *Places) Window(s *scoped.Scoped, account Account) int {
 	return p.carried.window(p.queue.key(s.WorkspaceID(), account.Name), account.Window)
 }
 
 // Observe learns from what a send through route came to how much the account carries. The account is
 // read only where it changes something: for a refusal, and for a send while some account is bounded. A
 // failed read loses the observation and nothing else.
-func (p *Places) Observe(ctx context.Context, s *ent.Scoped, route Route, res outboundmessages.Result) {
+func (p *Places) Observe(ctx context.Context, s *scoped.Scoped, route Route, res outboundmessages.Result) {
 	answered := res.Outcome == outboundmessages.Sent
 	if !res.NoPlace && (!answered || !p.carried.bounded()) {
 		return

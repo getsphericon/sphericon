@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -20,7 +21,7 @@ import (
 
 // recordingSenders resolves every Integration to fs and records which one each send went through.
 func recordingSenders(fs *mailbox, through *[]int64) *SendersMock {
-	return &SendersMock{EmailSenderFunc: func(_ context.Context, _ *ent.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
+	return &SendersMock{EmailSenderFunc: func(_ context.Context, _ *scoped.Scoped, integ *ent.Integration) (messaging.EmailSender, error) {
 		*through = append(*through, integ.ID)
 		return fs.sender, nil
 	}}
@@ -63,7 +64,7 @@ func TestAnEditWithoutThePublishScopeChangesNothingThatSends(t *testing.T) {
 		Event:     automations.Event{Action: "job_hijacked", OccurredAt: time.Now()},
 	})
 	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), occurrence))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, scoped.New(env.DB, fixtures.AcmeID), occurrence))
 	runIDs := enrollmentsOf(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
 	assert.Empty(t, runIDs, "the draft's Trigger enrolls nobody")
 	runID := enrollVia(t, env, fixtures.AutomationJobsGreetingID, fixtures.ContactAliceID)
@@ -99,7 +100,7 @@ func TestAfterPublishTheNextEnrollmentFollowsTheNewVersion(t *testing.T) {
 		Event:     automations.Event{Action: "job_drafted_new", OccurredAt: time.Now()},
 	})
 	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, env.DB.Scoped(fixtures.AcmeID), occurrence))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(ctx, scoped.New(env.DB, fixtures.AcmeID), occurrence))
 	enrollmentOf(t, env, fixtures.AutomationJeGreetingDraftedID, fixtures.ContactBobID, "the published Trigger enrolls")
 
 	fs := newMailbox()

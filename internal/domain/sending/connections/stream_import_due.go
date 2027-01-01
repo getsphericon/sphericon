@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/connectionproviderstate"
 	"github.com/getsphericon/sphericon/ent/connectionsyncrun"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/drain"
@@ -31,14 +32,14 @@ const syncRunLifetime = 30 * 24 * time.Hour
 // ImportsDue lists, across Workspaces, the running imports of the kept, unheld Connections of the
 // live Workspaces: those the periodic sweep queues a job for, one whose job waits or works already
 // getting none beside it.
-func (m *Module) ImportsDue(ctx context.Context, u *ent.Unscoped) ([]DueStream, error) {
+func (m *Module) ImportsDue(ctx context.Context, u *scoped.Unscoped) ([]DueStream, error) {
 	return dueStreams(ctx, u, connectionimportstream.ImportStateEQ(importstream.InProgress), connectionimportstream.HasConnectionWith(unheld()...))
 }
 
 // ReconciliationsDue lists, across Workspaces, the streams whose reconciliation is due, of the
 // kept, unheld and authorized Connections of the live Workspaces. One that stays due until its
 // window is read whole is listed again and gets no second job.
-func (m *Module) ReconciliationsDue(ctx context.Context, u *ent.Unscoped) ([]DueStream, error) {
+func (m *Module) ReconciliationsDue(ctx context.Context, u *scoped.Unscoped) ([]DueStream, error) {
 	return dueStreams(ctx, u, connectionimportstream.ReconcileAtLTE(m.now()),
 		connectionimportstream.HasConnectionWith(append(unheld(), connection.AuthorizationEncryptedNEQ(""))...))
 }
@@ -52,7 +53,7 @@ func unheld() []predicate.Connection {
 	}
 }
 
-func dueStreams(ctx context.Context, u *ent.Unscoped, where ...predicate.ConnectionImportStream) ([]DueStream, error) {
+func dueStreams(ctx context.Context, u *scoped.Unscoped, where ...predicate.ConnectionImportStream) ([]DueStream, error) {
 	rows, err := u.ConnectionImportStream.Query().
 		Where(where...).
 		Order(ent.Asc(connectionimportstream.FieldID)).
@@ -69,7 +70,7 @@ func dueStreams(ctx context.Context, u *ent.Unscoped, where ...predicate.Connect
 
 // PruneSyncRuns deletes, across Workspaces and in bounded batches, the runs that finished more than
 // 30 days ago.
-func (m *Module) PruneSyncRuns(ctx context.Context, u *ent.Unscoped) (int, error) {
+func (m *Module) PruneSyncRuns(ctx context.Context, u *scoped.Unscoped) (int, error) {
 	finishedBefore := connectionsyncrun.FinishedAtLTE(m.now().Add(-syncRunLifetime))
 	return drain.Batches(drain.Size, func() (int, error) {
 		return u.ConnectionSyncRun.Delete().Where(db.BatchBy(drain.Size, connectionsyncrun.FieldFinishedAt, finishedBefore)).Exec(ctx)

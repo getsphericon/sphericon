@@ -7,9 +7,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqljson"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
@@ -50,11 +50,11 @@ func (p SubscribedPoint) plus(o SubscribedPoint) SubscribedPoint {
 }
 
 // SubscribedPeople computes the report for the Workspace behind s over the window.
-func (m *UseCase) SubscribedPeople(ctx context.Context, s *ent.Scoped, p reportday.Period) (*SubscribedPeople, error) {
+func (m *UseCase) SubscribedPeople(ctx context.Context, s *scoped.Scoped, p reportday.Period) (*SubscribedPeople, error) {
 	return readOver(ctx, m, s, p, subscribedPeopleIn)
 }
 
-func subscribedPeopleIn(ctx context.Context, s *ent.Scoped, days reportday.Window) (*SubscribedPeople, error) {
+func subscribedPeopleIn(ctx context.Context, s *scoped.Scoped, days reportday.Window) (*SubscribedPeople, error) {
 	all := channels.All()
 	out := &SubscribedPeople{Channels: make([]ChannelSubscribers, 0, len(all))}
 	for _, ch := range all {
@@ -80,7 +80,7 @@ func subscribedPeopleIn(ctx context.Context, s *ent.Scoped, days reportday.Windo
 }
 
 // subscribedNow counts the Contacts a marketing Broadcast to dest would reach now (ADR 0149).
-func subscribedNow(ctx context.Context, s *ent.Scoped, dest eligibility.Destination) (int, error) {
+func subscribedNow(ctx context.Context, s *scoped.Scoped, dest eligibility.Destination) (int, error) {
 	return s.Contact().Query().Where(eligibility.Audience(dest, eligibility.Marketing(sendingsource.Broadcasts()))).Count(ctx)
 }
 
@@ -89,7 +89,7 @@ func subscribedNow(ctx context.Context, s *ent.Scoped, dest eligibility.Destinat
 // Destinations (eligibility.BroadcastAudience); on WhatsApp the phone with WhatsApp's own consent. A Telegram Broadcast reaches the Bindings of the
 // one bot it goes through; the Channel's audience is a Binding on any bot of the Workspace that can
 // send, kept and enabled, a Contact counting once.
-func subscribersDestination(ctx context.Context, s *ent.Scoped, ch channels.Channel) (eligibility.Destination, error) {
+func subscribersDestination(ctx context.Context, s *scoped.Scoped, ch channels.Channel) (eligibility.Destination, error) {
 	switch ch {
 	case channels.Email:
 		return eligibility.EmailDestination(), nil
@@ -129,7 +129,7 @@ func subscriptionActions(ch channels.Channel) (subscribed []string, unsubscribed
 // (occurred_at, ADR 0044). No Event is deleted by age (ADR 0215), so the flow is as long as the
 // window.
 // No machine filter applies: only opens and clicks are made by software (ADR 0053).
-func subscriptionsByDay(ctx context.Context, s *ent.Scoped, days reportday.Window, ch channels.Channel) (map[string]SubscribedPoint, error) {
+func subscriptionsByDay(ctx context.Context, s *scoped.Scoped, days reportday.Window, ch channels.Channel) (map[string]SubscribedPoint, error) {
 	subscribed, unsubscribed := subscriptionActions(ch)
 	var rows []struct {
 		Day          string `sql:"day"`

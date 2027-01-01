@@ -3,18 +3,18 @@ package instancestates
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 )
 
 // Starts tells a new database from one an Instance runs on, before the Instance has the keys the
 // other operations are built with (ADR 0376).
 type Starts struct {
-	ent *ent.Unscoped
+	ent *scoped.Unscoped
 }
 
 // NewStarts builds the question over the Instance state row.
-func NewStarts(unscoped *ent.Unscoped) *Starts {
+func NewStarts(unscoped *scoped.Unscoped) *Starts {
 	return &Starts{ent: unscoped}
 }
 

@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 
 	integrationexecutor "github.com/getsphericon/integrations/executor"
@@ -78,7 +79,7 @@ func TestVonageBroadcastKeepsManagedAttributionAfterDefaultChanges(t *testing.T)
 			}, siteapi.SiteIntegrationsUpdateParams{WorkspaceID: workspace, IntegrationID: override.ID})
 			require.NoError(t, err)
 			require.True(t, promoted.IsDefault)
-			scope := env.DB.Scoped(fixtures.LacunaID)
+			scope := scoped.New(env.DB, fixtures.LacunaID)
 			msg := scope.OutboundMessage().Query().Where(outboundmessage.BroadcastID(broadcastID)).OnlyX(ctx)
 			assert.Equal(t, deliverystate.Sent, msg.DeliveryState)
 			assert.Equal(t, new(providerMessageID), msg.ProviderMessageID)
@@ -92,7 +93,7 @@ func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, acto
 	t.Helper()
 	ctx := t.Context()
 	// test writes: provision the default sender and a separate Connection for the explicit route.
-	primary, err := testhelper.Module[*integrations.Module](env).ProvisionManaged(ctx, env.DB.Scoped(fixtures.LacunaID),
+	primary, err := testhelper.Module[*integrations.Module](env).ProvisionManaged(ctx, scoped.New(env.DB, fixtures.LacunaID),
 		integrations.ManagedInput{
 			IsDefault: true,
 			Channel:   channels.SMS,

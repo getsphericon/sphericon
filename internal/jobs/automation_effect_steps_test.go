@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
@@ -55,7 +56,7 @@ func notifyStep(members []int64, text string) automationstep.Step {
 func effectAutomation(t *testing.T, env *testhelper.TestEnv, name string, steps ...automationstep.Step) int64 {
 	t.Helper()
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	// test writes: the Automation under test is made and published through the module that owns it
 	created, err := m.Create(ctx, s, automations.CreateInput{
@@ -82,7 +83,7 @@ func demoRequestedBy(t *testing.T, env *testhelper.TestEnv, contactID int64, pro
 // customFieldOf is what the Contact's Custom field key holds.
 func customFieldOf(t *testing.T, env *testhelper.TestEnv, contactID int64, key string) any {
 	t.Helper()
-	c, err := testhelper.Module[*contacts.Module](env).Get(t.Context(), env.DB.Scoped(fixtures.AcmeID), contactID)
+	c, err := testhelper.Module[*contacts.Module](env).Get(t.Context(), scoped.New(env.DB, fixtures.AcmeID), contactID)
 	require.NoError(t, err)
 	return c.CustomFields[key]
 }
@@ -208,7 +209,7 @@ func TestAStepJobRunTwiceWritesAndNotifiesOnce(t *testing.T) {
 
 	for pos := range 2 {
 		// test writes: the repeated execution of the Step is the operation under test: it must do nothing new
-		err := testhelper.Module[*automations.StepExecution](env).Step(t.Context(), env.DB.Scoped(fixtures.AcmeID), runID, env.StepIDAt(t, runID, pos))
+		err := testhelper.Module[*automations.StepExecution](env).Step(t.Context(), scoped.New(env.DB, fixtures.AcmeID), runID, env.StepIDAt(t, runID, pos))
 		require.NoError(t, err)
 	}
 	env.PerformEnqueuedJobs(t, automations.RunStepArgs{})
@@ -276,7 +277,7 @@ func TestANotifyStepOverTheCapIsSkippedWithItsReason(t *testing.T) {
 func TestPublishingANotifyStepWithNoSystemSenderIsRefused(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutSystemSender())
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	// test writes: the draft is saved; the Publish under test is the refusal
 	created, err := m.Create(ctx, s, automations.CreateInput{
@@ -302,11 +303,11 @@ func TestAnErasureAfterANotifyStepLeavesNoNoticeToSend(t *testing.T) {
 	// test writes: the entry is the operation under test here, it enrolls and queues the first Step
 	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, in)
 	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
-	require.NoError(t, steps.OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), occurrence))
+	require.NoError(t, steps.OnEvent(t.Context(), scoped.New(env.DB, fixtures.AcmeID), occurrence))
 	env.RunQueuedSteps(t, steps)
 
 	// test writes: the Erasure under test
-	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), scoped.New(env.DB, fixtures.AcmeID),
 		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken}))
 	env.PerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNotifyNoticeArgs{})
 
@@ -316,7 +317,7 @@ func TestAnErasureAfterANotifyStepLeavesNoNoticeToSend(t *testing.T) {
 // A Set field on a field the save does not know, or with a literal its type does not read, is refused.
 func TestASetFieldStepIsRefusedAtSaveForItsFieldAndLiteral(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	save := func(st automationstep.Step) error {
 		// test writes: the Create under test
@@ -339,7 +340,7 @@ func TestASetFieldStepIsRefusedAtSaveForItsFieldAndLiteral(t *testing.T) {
 func TestASetFieldStepWhoseChangeMatchesItsOwnTriggerIsSkippedAsACycle(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := testhelper.Module[*automations.Module](env)
 	// test writes: the Automation under test, which starts on a change of a field and sets one
 	created, err := m.Create(ctx, s, automations.CreateInput{
@@ -368,7 +369,7 @@ func TestASetFieldStepWhoseChangeMatchesItsOwnTriggerIsSkippedAsACycle(t *testin
 func TestASetFieldStepOfAnOlderVersionWhoseFieldChangedTypeIsSkippedAsATypeMismatch(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	auto := effectAutomation(t, env, "Older", setFieldStep("courses_completed", literal(5)), automationstep.New(automationstep.End{}))
 	contactID := notifyContact(t, env, "lead@example.org", "Lena")
 	publishIn(ctx, t, env, &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, ContactID: contactID, Action: demoRequested})
@@ -423,7 +424,7 @@ func TestASetFieldStepOnADateFieldLetsTheDateTriggerEnrollAtTheNextOccurrence(t 
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now))
 	effectAutomation(t, env, "Dates", setFieldStep(fixtures.CustomFieldAcmeRenewalOnKey, literal("2027-03-14")))
 	m := testhelper.Module[*automations.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	// test writes: the date Automation that starts on the field, published so the date scheduler reaches it
 	dated, err := m.Create(t.Context(), s, automations.CreateInput{
 		Name: "Renewal", Trigger: automations.DateTrigger{Date: datetrigger.Date{

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -36,7 +37,7 @@ func TestAnImportRecordsWhatsAppConsentAndRefusals(t *testing.T) {
 	env.PerformEnqueuedJobs(t, contactimports.RunArgs{})
 	decision := func(number string) eligibility.Decision {
 		t.Helper()
-		d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.WhatsApp, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+		d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.AcmeID), eligibility.CheckInput{Channel: channels.WhatsApp, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 		require.NoError(t, err)
 		return d
 	}

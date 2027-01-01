@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/bouncestop"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -42,7 +43,7 @@ func heldForReview(b *ent.Broadcast) bool {
 // a Broadcast that is not an email Broadcast that is sending, and one whose bounces a person has
 // accepted (Continue) change nothing. The time it was held is kept. It is idempotent: a
 // Broadcast already held for its bounces is left as it is.
-func (m *Module) HoldOnBounces(ctx context.Context, s *ent.Scoped, messageID int64) error {
+func (m *Module) HoldOnBounces(ctx context.Context, s *scoped.Scoped, messageID int64) error {
 	origin, err := outboundmessages.NewMessages().FindOrigin(ctx, s, messageID)
 	if err != nil || origin.BroadcastID == 0 {
 		return err
@@ -87,12 +88,12 @@ func (m *Module) HoldOnBounces(ctx context.Context, s *ent.Scoped, messageID int
 
 // Continue lifts a review Hold and records its acceptance in the Audit log. It checks
 // the Member's revision, latches the decision, and queues a wake for the pending Recipients.
-func (m *Module) Continue(ctx context.Context, s *ent.Scoped, id, revision int64) (*ent.Broadcast, error) {
+func (m *Module) Continue(ctx context.Context, s *scoped.Scoped, id, revision int64) (*ent.Broadcast, error) {
 	userID, err := events.UserOf(s.Actor())
 	if err != nil {
 		return nil, err
 	}
-	err = m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err = m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		b, err := ts.Broadcast().Query().Where(broadcast.ID(id)).
 			Select(broadcast.FieldID, broadcast.FieldHoldReason).Only(ctx)
 		if err != nil {
@@ -143,20 +144,20 @@ func refuseNotHeldForReview(b *ent.Broadcast) error {
 // backlog and gets a new job as a place is free; the snoozed one finds the recipient decided and ends. A
 // Broadcast no longer sending, or held again, is
 // lifecycle.ErrInvalidTransition (a stale wake); one with nothing left to send settles.
-func (d *Delivery) resume(ctx context.Context, s *ent.Scoped, id int64) error {
+func (d *Delivery) resume(ctx context.Context, s *scoped.Scoped, id int64) error {
 	return d.wake(ctx, s, id, func() error { return d.putBack(ctx, s, id) })
 }
 
 // release is the wake of a pick (ADR 0152), which gave the rest its place in the backlog (releaseRest):
 // it records the pace and fills the places, as resume does. Nothing snoozed the jobs of the test share,
 // so a Recipient of it still to go keeps its job, or the wait of its Deferral.
-func (d *Delivery) release(ctx context.Context, s *ent.Scoped, id int64) error {
+func (d *Delivery) release(ctx context.Context, s *scoped.Scoped, id int64) error {
 	return d.wake(ctx, s, id, func() error { return nil })
 }
 
 // wake schedules the sends Broadcast id has left, once back has put in the backlog those that lost
 // their place.
-func (d *Delivery) wake(ctx context.Context, s *ent.Scoped, id int64, back func() error) error {
+func (d *Delivery) wake(ctx context.Context, s *scoped.Scoped, id int64, back func() error) error {
 	b, err := load(ctx, s, id)
 	if err != nil {
 		return err
@@ -182,7 +183,7 @@ func (d *Delivery) wake(ctx context.Context, s *ent.Scoped, id int64, back func(
 
 // putBack returns the queued pending Recipients of Broadcast id to the backlog, each from now, or from
 // its due moment when that is later (ADR 0157).
-func (d *Delivery) putBack(ctx context.Context, s *ent.Scoped, id int64) error {
+func (d *Delivery) putBack(ctx context.Context, s *scoped.Scoped, id int64) error {
 	now := d.now()
 	// The rest of a Split test waiting for its Winner has no place in the backlog to return to.
 	b, err := s.Broadcast().Query().Where(broadcast.ID(id)).Select(broadcast.FieldTestShare).Only(ctx)

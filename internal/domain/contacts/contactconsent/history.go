@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -148,7 +149,7 @@ type factEvent struct {
 // Events; current is each Channel's Destinations it holds now. The consent rows are read once: those
 // of the Destinations held now, of the ones the Contact's own Events name, and of the ones its own
 // rows name, which eligibility.ConsentRows finds itself.
-func (m *Module) readHistory(ctx context.Context, s *ent.Scoped, c *ent.Contact, current map[channels.Channel][]string) (historyRead, error) {
+func (m *Module) readHistory(ctx context.Context, s *scoped.Scoped, c *ent.Contact, current map[channels.Channel][]string) (historyRead, error) {
 	r := historyRead{destinations: map[channels.Channel][]held{}, facts: map[eligibility.NamedDestination][]factEvent{}}
 	for _, ch := range channels.All() {
 		for _, d := range current[ch] {

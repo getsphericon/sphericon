@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
@@ -24,7 +25,7 @@ func TestTheMigrationSettlesTheDeliveriesOfDeletedConnections(t *testing.T) {
 	_, err := db.Migrate(ctx, sqlDB)
 
 	require.NoError(t, err)
-	s := ent.NewClient(ent.Driver(entsql.OpenDB("postgres", sqlDB))).Scoped(1)
+	s := scoped.New(ent.NewClient(ent.Driver(entsql.OpenDB("postgres", sqlDB))), 1)
 	rows, err := s.BusinessEventDelivery().Query().Order(ent.Asc(businesseventdelivery.FieldID)).All(ctx)
 	require.NoError(t, err)
 	byID := lo.KeyBy(rows, func(row *ent.BusinessEventDelivery) int64 { return row.ID })

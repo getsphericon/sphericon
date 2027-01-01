@@ -10,6 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/dealturn"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/vocabulary/dealturnkind"
@@ -21,14 +22,14 @@ var _ = db.Declare(db.Fault("dealturn_workspace_id_deal_key_kind_turned_at", "a 
 // Deal is one deal of a CRM whose winnings are Orders (ADR 0426), with the turns its reports made known.
 // The caller holds the Workspace's orders lock (LockIntake) for as long as it uses it.
 type Deal struct {
-	s      *ent.Scoped
+	s      *scoped.Scoped
 	origin string
 	key    string
 	id     string
 }
 
 // NewDeal is the deal id of the CRM's account origin.
-func NewDeal(s *ent.Scoped, origin orderorigin.Origin, id string) *Deal {
+func NewDeal(s *scoped.Scoped, origin orderorigin.Origin, id string) *Deal {
 	scope := originKey(s.WorkspaceID(), origin)
 	return &Deal{s: s, origin: scope, key: financialKey(s.WorkspaceID(), "deal:"+scope, id), id: id}
 }
@@ -132,7 +133,7 @@ func (d *Deal) keep(ctx context.Context, kind dealturnkind.Kind, at time.Time, h
 
 // WonWithoutOrder is how many deals of origin won since then made no Order, for want of an amount or a
 // currency. It is counted from the winnings kept, so no report waits for another to add to a figure.
-func (m *Module) WonWithoutOrder(ctx context.Context, s *ent.Scoped, origin orderorigin.Origin, since time.Time) (int, error) {
+func (m *Module) WonWithoutOrder(ctx context.Context, s *scoped.Scoped, origin orderorigin.Origin, since time.Time) (int, error) {
 	count, err := s.DealTurn().Query().Where(
 		dealturn.OriginKey(originKey(s.WorkspaceID(), origin)), dealturn.KindEQ(dealturnkind.Won), dealturn.HasOrder(false), dealturn.TurnedAtGTE(since),
 	).Count(ctx)
@@ -143,7 +144,7 @@ func (m *Module) WonWithoutOrder(ctx context.Context, s *ent.Scoped, origin orde
 }
 
 // OtherOrigins reports whether the Workspace has an Order that is not of origin.
-func (m *Module) OtherOrigins(ctx context.Context, s *ent.Scoped, origin orderorigin.Origin) (bool, error) {
+func (m *Module) OtherOrigins(ctx context.Context, s *scoped.Scoped, origin orderorigin.Origin) (bool, error) {
 	own := originKey(s.WorkspaceID(), origin)
 	// Each side of the own origin is one step into the index, however many Orders the own one has.
 	for _, other := range []predicate.Order{order.OriginKeyLT(own), order.OriginKeyGT(own)} {

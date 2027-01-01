@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -44,7 +45,7 @@ func deliverMessages(t *testing.T, env *testhelper.TestEnv, messages ...string) 
 // visits is "<time> <properties>" of each visit of the Workspace, in the order they happened.
 func visits(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
-	rows, err := env.DB.Scoped(fixtures.StarkID).Event().Query().
+	rows, err := scoped.New(env.DB, fixtures.StarkID).Event().Query().
 		Where(event.Action(systemevent.VisitStarted)).Order(event.ByOccurredAt()).All(t.Context())
 	require.NoError(t, err)
 	out := make([]string, len(rows))

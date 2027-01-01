@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -43,7 +44,7 @@ func TestWhatsAppTestSendBuildsTheTemplateRequest(t *testing.T) {
 	first := testhelper.Key(string(env.first))
 
 	// test writes: the Test send is the operation under test
-	err := out.SendWhatsAppTest(t.Context(), env.DB.Scoped(fixtures.ChatlineID), outboundmessages.SendWhatsAppTestInput{Content: springSale(), Phone: fixtures.ContactChatlineTessPhone, IntegrationID: &first})
+	err := out.SendWhatsAppTest(t.Context(), scoped.New(env.DB, fixtures.ChatlineID), outboundmessages.SendWhatsAppTestInput{Content: springSale(), Phone: fixtures.ContactChatlineTessPhone, IntegrationID: &first})
 
 	require.NoError(t, err)
 	sent := env.marketingSends()
@@ -82,7 +83,7 @@ func (e whatsAppEnv) send(t *testing.T, key string, integrationID externalapi.En
 	t.Helper()
 	id := testhelper.Key(string(integrationID))
 	// test writes: the send is the operation under test.
-	res, err := testhelper.Module[*outboundmessages.Module](e.TestEnv).Send(t.Context(), e.DB.Scoped(fixtures.ChatlineID), outboundmessages.Request{
+	res, err := testhelper.Module[*outboundmessages.Module](e.TestEnv).Send(t.Context(), scoped.New(e.DB, fixtures.ChatlineID), outboundmessages.Request{
 		Ref: outboundmessages.BroadcastRef{BroadcastID: fixtures.BroadcastChatlineSentID},
 		Key: key, Destination: fixtures.ContactChatlineTessPhone, Content: content, IntegrationID: &id,
 	})

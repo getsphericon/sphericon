@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 	"github.com/getsphericon/sphericon/internal/domain/instance/stateless/reportschedule"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
@@ -22,7 +22,7 @@ func NewTelemetryReceiver(url string, client *http.Client) (*telemetryapi.Client
 
 // Telemetry builds the Instance's Telemetry report and sends it when due.
 type Telemetry struct {
-	ent      *ent.Unscoped
+	ent      *scoped.Unscoped
 	env      Environment
 	now      func() time.Time
 	host     TelemetryHost
@@ -31,7 +31,7 @@ type Telemetry struct {
 }
 
 // NewTelemetry builds the preview and sender. A nil receiver allows previews without sending.
-func NewTelemetry(unscoped *ent.Unscoped, env Environment, now func() time.Time, host TelemetryHost, receiver *telemetryapi.Client, log *slog.Logger) *Telemetry {
+func NewTelemetry(unscoped *scoped.Unscoped, env Environment, now func() time.Time, host TelemetryHost, receiver *telemetryapi.Client, log *slog.Logger) *Telemetry {
 	if now == nil {
 		panic("instancestates: the module needs the Instance clock")
 	}

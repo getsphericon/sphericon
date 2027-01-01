@@ -5,7 +5,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
@@ -15,13 +15,13 @@ import (
 type LateNoticeWorker struct {
 	river.WorkerDefaults[callbackinterpretation.LateNoticeArgs]
 
-	ent    *ent.Unscoped
+	ent    *scoped.Unscoped
 	ingest *callbackinterpretation.Module
 }
 
 // NewLateNoticeWorker builds the worker over the Unscoped the job entry point scopes from and
 // the Callback interpretation the container built (ADR 0111).
-func NewLateNoticeWorker(unscoped *ent.Unscoped, ingest *callbackinterpretation.Module) *LateNoticeWorker {
+func NewLateNoticeWorker(unscoped *scoped.Unscoped, ingest *callbackinterpretation.Module) *LateNoticeWorker {
 	return &LateNoticeWorker{ent: unscoped, ingest: ingest}
 }
 

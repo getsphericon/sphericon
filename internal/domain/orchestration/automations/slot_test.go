@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/connectionlimiter"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -35,7 +36,7 @@ import (
 // second, so that the second of two Automation sends waits for its slot.
 type slotWaiting struct {
 	env          *testhelper.TestEnv
-	s            *ent.Scoped
+	s            *scoped.Scoped
 	connectionID int64
 	// during is what happens while the send waits for its slot.
 	during func(context.Context) error
@@ -49,7 +50,7 @@ func newSlotWaiting(t *testing.T, ch channels.Channel) *slotWaiting {
 	w.env = testhelper.Setup(t, testhelper.Committed(), testhelper.WithClock(clock.Now), testhelper.WithSlotWait(func(ctx context.Context, _ time.Duration) error {
 		return w.during(ctx)
 	}))
-	w.s = w.env.DB.Scoped(fixtures.AcmeID)
+	w.s = scoped.New(w.env.DB, fixtures.AcmeID)
 	// The SMS Steps name their Integration; the email ones go through the default.
 	named := map[channels.Channel]*int64{channels.SMS: new(int64(fixtures.IntegrationAcmeSmsID))}
 	integ, err := integrations.NewRoutes().ForSend(t.Context(), w.s, ch, named[ch])

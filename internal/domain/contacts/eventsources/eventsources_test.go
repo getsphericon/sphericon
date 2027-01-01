@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -16,7 +17,7 @@ import (
 func TestIssuingAKeyMakesThePlatformsEventSourceOnceAndResolvesTheKeyToTheWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	sources := testhelper.Module[*eventsources.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 
 	first, err := sources.AddInput(ctx, s, eventsources.NewInput{Platform: "segment", Name: "Website"})
@@ -36,7 +37,7 @@ func TestIssuingAKeyMakesThePlatformsEventSourceOnceAndResolvesTheKeyToTheWorksp
 func TestARevokedKeyResolvesToNoOneAndANewKeyReopensTheSameEventSource(t *testing.T) {
 	env := testhelper.Setup(t)
 	sources := testhelper.Module[*eventsources.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 	issued, err := sources.AddInput(ctx, s, eventsources.NewInput{Platform: "segment", Name: "Website"})
 	require.NoError(t, err)
@@ -63,7 +64,7 @@ func TestARevokedKeyResolvesToNoOneAndANewKeyReopensTheSameEventSource(t *testin
 func TestAPlatformThatNeverConnectedHasNothingToRevokeOrDeclare(t *testing.T) {
 	env := testhelper.Setup(t)
 	sources := testhelper.Module[*eventsources.Module](env)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	require.ErrorIs(t, sources.RevokeKey(t.Context(), s, 1), eventsources.ErrNotFound)
 	_, err := sources.Update(t.Context(), s, eventsources.UpdateInput{InputID: 1, Name: "Backend", ServerOnly: true})

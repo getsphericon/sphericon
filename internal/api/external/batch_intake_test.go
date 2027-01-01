@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/tag"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -34,7 +35,7 @@ func emailDecision(t *testing.T, env *testhelper.TestEnv, address string) eligib
 // emailDecisionIn is emailDecision in the Workspace.
 func emailDecisionIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, address string) eligibility.Decision {
 	t.Helper()
-	d, err := eligibility.New().Check(t.Context(), env.DB.Scoped(workspaceID), eligibility.CheckInput{
+	d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, workspaceID), eligibility.CheckInput{
 		Channel: channels.Email, Destination: address, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
 	})
 	require.NoError(t, err)

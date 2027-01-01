@@ -9,9 +9,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
@@ -60,7 +60,7 @@ func identifyAs(t *testing.T, env *testhelper.TestEnv, ref visitors.Ref) {
 
 func identifyContact(t *testing.T, env *testhelper.TestEnv, ref visitors.Ref, contactID int64) {
 	t.Helper()
-	require.NoError(t, env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+	require.NoError(t, env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) error {
 		// test writes: the bind of an Event source's Visitor is the Identify whose credit is asserted
 		_, err := testhelper.Module[*visitors.Module](env).BindIn(t.Context(), ts, visitors.BindInput{Visitor: ref, ContactID: contactID})
 		return err
@@ -209,12 +209,12 @@ func TestAGuestsOrderStaysUncreditedOnceTheyAreIdentified(t *testing.T) {
 	figure := aliceFigure(t, env, payment)
 	assert.EqualValues(t, 0, figure.Count)
 
-	o, err := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("GUEST-1")).Only(t.Context())
+	o, err := scoped.New(env.DB, fixtures.AcmeID).Order().Query().Where(order.OrderID("GUEST-1")).Only(t.Context())
 	require.NoError(t, err)
 	assert.EqualValues(t, fixtures.ContactAliceID, lo.FromPtr(o.ContactID))
 	assert.Nil(t, o.CreditedMessageID)
 	// No report reads an Order Event's credits by themselves, so the rows are read.
-	credited, err := env.DB.Scoped(fixtures.AcmeID).ResultCredit().Query().Where(resultcredit.ContactID(fixtures.ContactAliceID)).All(t.Context())
+	credited, err := scoped.New(env.DB, fixtures.AcmeID).ResultCredit().Query().Where(resultcredit.ContactID(fixtures.ContactAliceID)).All(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, credited)
 }

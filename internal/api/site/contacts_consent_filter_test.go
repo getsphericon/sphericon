@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactsexport"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -163,7 +164,7 @@ func TestTheFilteredListExportsTheContactsItShows(t *testing.T) {
 
 	require.NoError(t, err)
 	// test writes: following the link is how the Contacts the export selected are read, and it uses the link up
-	file, err := testhelper.Module[*contactsexport.Module](env).Open(t.Context(), env.DB.Scoped(fixtures.DuffID),
+	file, err := testhelper.Module[*contactsexport.Module](env).Open(t.Context(), scoped.New(env.DB, fixtures.DuffID),
 		contactsexport.OpenInput{Token: path.Base(link.URL), Session: session})
 	require.NoError(t, err)
 	body, err := io.ReadAll(seqreader.New(file.Chunks))
@@ -179,7 +180,7 @@ func TestContactCsvExportHoldsTheChannelStates(t *testing.T) {
 	session := env.SiteToken(t, fixtures.VantageOwnerVeraEmail, nil)
 	vera := env.SiteWithToken(t, session)
 	// test writes: a one-time link is bound to the session minted by this test, so no fixture can hold it
-	link, err := testhelper.Module[*contactsexport.Module](env).Link(t.Context(), env.DB.Scoped(fixtures.VantageID), contactsexport.LinkInput{
+	link, err := testhelper.Module[*contactsexport.Module](env).Link(t.Context(), scoped.New(env.DB, fixtures.VantageID), contactsexport.LinkInput{
 		Session: session,
 		Columns: []contactsexport.Column{
 			contactsexport.ColumnEmail, contactsexport.ColumnEmailChannel, contactsexport.ColumnSMSChannel,

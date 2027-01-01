@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -87,7 +88,7 @@ func assertBroadcast(t *testing.T, env *testhelper.TestEnv, c addressCase, captu
 // a Check and of an Audience read is the one contacts.VerificationOf reads of the Contact.
 func TestTheVerifiedAddressRuleIsTheLastLayerOnEmail(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.ConfirmingID)
+	s := scoped.New(env.DB, fixtures.ConfirmingID)
 	for name, c := range addressCases {
 		t.Run(name+", rule on", func(t *testing.T) {
 			row, err := s.Contact().Get(t.Context(), c.id)
@@ -134,7 +135,7 @@ func besideUnverified(captured bool) (within, unverified []int64) {
 // and who only the rule blocks, and unverified is true of the latter; an earlier negative is in neither.
 func TestTheBroadcastAudienceBesideUnverified(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.ConfirmingID)
+	s := scoped.New(env.DB, fixtures.ConfirmingID)
 	for _, captured := range []bool{false, true} {
 		within, unverified := eligibility.BroadcastAudienceBesideUnverified(0, captured)
 		wantWithin, wantUnverified := besideUnverified(captured)

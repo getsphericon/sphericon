@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
@@ -133,7 +134,7 @@ func TestTestSendOfATokenNeverGoesFromTheSystemSender(t *testing.T) {
 		outboundmessages.NewTestDelivery(env.SystemMail, nil, testhelper.Module[*users.Module](env), time.Now),
 		testhelper.Module[*outboundmessages.WorkspacePolicy](env),
 	)
-	token := env.Bus.Act(env.DB.Scoped(fixtures.GlobexID), events.Actor{Kind: events.ActorAPIToken, ID: "1"})
+	token := env.Bus.Act(scoped.New(env.DB, fixtures.GlobexID), events.Actor{Kind: events.ActorAPIToken, ID: "1"})
 
 	res, err := m.SendTest(t.Context(), token, outboundmessages.TestRequest{
 		To: fixtures.OwnerJaneEmail, Content: outboundmessages.EmailContent{Subject: "[Test] Hi", Body: htmlBody},
@@ -150,7 +151,7 @@ func TestRenderForShowIsWhatATestSendSendsAndSendsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*outboundmessages.Module](env)
 	content := outboundmessages.EmailContent{Subject: "Hi", Body: "<p>Hello <a href=\"https://dest.test/a\">there</a></p>"}
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	shown, err := m.RenderForShow(t.Context(), s, content)
 	require.NoError(t, err)

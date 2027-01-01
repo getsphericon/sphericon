@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/destinationproof"
@@ -17,7 +18,7 @@ import (
 func TestPreferenceTrackingRequiresProofOnlyForGrant(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	tracking := testhelper.Module[*engagementtracking.Module](env)
 	target := linktarget.Unsubscribe{WorkspaceID: fixtures.AcmeID, Channel: channels.Email, Destination: fixtures.ContactAliceEmail}
 

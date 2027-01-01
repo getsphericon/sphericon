@@ -7,6 +7,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joinlink"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/identity/stateless/signinjoin"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -62,7 +63,7 @@ func (a *Joining) JoinByLinkIn(ctx context.Context, tx *ent.Client, u *ent.User,
 		return nil, err
 	}
 	ws := link.Edges.Workspace
-	ts := tx.Scoped(ws.ID)
+	ts := scoped.New(tx, ws.ID)
 	// The link has no switch: it stands while the row does.
 	decision, err := decideJoinIn(ctx, ts, ws, u.ID, true)
 	if err != nil {

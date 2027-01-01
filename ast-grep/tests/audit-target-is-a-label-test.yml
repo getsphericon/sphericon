@@ -5,7 +5,7 @@ valid:
     	return &events.AuditEntry{Action: events.ActionMembershipUpdate, TargetType: membership.Label, TargetID: m.ID}
     }
   - |
-    var change = ent.AuditChange{TargetType: targetAuditLog}
+    var change = scoped.AuditChange{TargetType: targetAuditLog}
 invalid:
   - |
     func entry(m *ent.Membership) *events.AuditEntry {

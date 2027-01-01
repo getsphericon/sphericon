@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -82,7 +83,7 @@ func TestTheServerLiftRecordsTheTopicReturnedTo(t *testing.T) {
 		lo.Map(returned, func(event *contactevents.EmailResubscribed, _ int) returnedTo {
 			return returnedTo{event.Source, event.TopicID, event.Via}
 		}))
-	left, err := env.DB.Scoped(fixtures.OptlineID).Unsubscribe().Query().
+	left, err := scoped.New(env.DB, fixtures.OptlineID).Unsubscribe().Query().
 		Where(unsubscribe.DestinationEQ(fixtures.ContactOptlineTopicLeftEmail)).All(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.TopicOptlineArchivedID}, lo.Map(left, func(r *ent.Unsubscribe, _ int) int64 { return lo.FromPtr(r.TopicID) }))
@@ -214,7 +215,7 @@ func TestAMembersOptOutTakesOverAnAPIOne(t *testing.T) {
 	hand := testhelper.Module[*unsubscriberecording.Hand](env)
 
 	// test writes: the opt-out a Member records by hand is the operation under test
-	_, err := hand.OptOut(t.Context(), env.DB.Scoped(fixtures.OptlineID), unsubscriberecording.OptOutInput{
+	_, err := hand.OptOut(t.Context(), scoped.New(env.DB, fixtures.OptlineID), unsubscriberecording.OptOutInput{
 		Channel: channels.Email, Destination: fixtures.ContactOptlineServerLeftEmail, Source: sendingsource.Broadcasts(),
 	})
 
@@ -347,7 +348,7 @@ func TestATakeoverLeavesABroadcastsUnsubscribeCountUnchanged(t *testing.T) {
 		OutboundMessageID: fixtures.OutboundMessageOptlineMailedID,
 	})
 
-	row, err := env.DB.Scoped(fixtures.OptlineID).Unsubscribe().Query().Where(unsubscribe.DestinationEQ(fixtures.ContactOptlineMailedEmail)).Only(t.Context())
+	row, err := scoped.New(env.DB, fixtures.OptlineID).Unsubscribe().Query().Where(unsubscribe.DestinationEQ(fixtures.ContactOptlineMailedEmail)).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, unsubscribevia.Link, lo.FromPtr(row.Via), "the link took the row over")
 	counted := env.JobsOf(t, jobs.BroadcastUnsubscribeEventArgs{}.Kind())

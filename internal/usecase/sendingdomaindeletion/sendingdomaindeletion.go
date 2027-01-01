@@ -13,7 +13,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/removalcheck"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains/sendingdomainsunchecked"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -43,8 +43,8 @@ func New(bus *events.Bus, check *removalcheck.Module, now func() time.Time) *Use
 // confirmation email while marketing email goes only to a Verified address. A sent or failed Broadcast is history and does not block. Deleting
 // a deleted domain changes nothing; an unknown id is sendingdomains.ErrNotFound. The read, the
 // check and the discard hold the Workspace's lock (ADR 0099), so no work becomes live between them.
-func (u *UseCase) Delete(ctx context.Context, s *ent.Scoped, id int64) error {
-	return u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {
+func (u *UseCase) Delete(ctx context.Context, s *scoped.Scoped, id int64) error {
+	return u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *scoped.WorkspaceLocked) error {
 		deletion, err := u.unchecked.DeletionIn(ctx, wl, id)
 		if err != nil || deletion.Done() {
 			return err

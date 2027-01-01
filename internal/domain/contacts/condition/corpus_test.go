@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/fixtures/conditioncorpus"
@@ -23,7 +23,7 @@ func TestCorpusOnTheCorrelatedSubqueries(t *testing.T) {
 	env := testhelper.Setup(t)
 	for _, c := range conditioncorpus.Cases() {
 		t.Run(c.Name, func(t *testing.T) {
-			matched, leftOut := conditioncorpus.Verdicts(t, condition.New(time.Now), env.DB.Scoped(c.Workspace), c)
+			matched, leftOut := conditioncorpus.Verdicts(t, condition.New(time.Now), scoped.New(env.DB, c.Workspace), c)
 			conditioncorpus.AssertVerdicts(t, c, matched, leftOut)
 		})
 	}
@@ -36,10 +36,10 @@ func TestCorpusThroughTheSetPath(t *testing.T) {
 	bus := testhelper.Module[*events.Bus](env)
 	for _, c := range conditioncorpus.Cases() {
 		t.Run(c.Name, func(t *testing.T) {
-			s := env.DB.Scoped(c.Workspace)
+			s := scoped.New(env.DB, c.Workspace)
 			var source *postgresSource
 			var matched, leftOut []int64
-			err := bus.WithinSnapshotTx(t.Context(), s, func(ts *ent.Scoped) error {
+			err := bus.WithinSnapshotTx(t.Context(), s, func(ts *scoped.Scoped) error {
 				// The source reads through the transaction: the test database holds one connection.
 				source = newPostgresSource(condition.New(time.Now), ts)
 				m, err := condition.NewReadingSets(time.Now, source).WithSetsOf(t.Context(), ts, c.Condition)
@@ -66,7 +66,7 @@ func (r refusingSets) Sets(context.Context, int64, []condition.SetTest) (conditi
 // An evaluation of one Contact compiles by the correlated subqueries and never consults the port.
 func TestEvaluationsOfOneContactNeverConsultThePort(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.MassiveID)
+	s := scoped.New(env.DB, fixtures.MassiveID)
 	m := condition.NewReadingSets(time.Now, refusingSets{t})
 	opened := ruleOf(eventLeaf("page_view", "atLeast", 1, 7), orderCount("atLeast", 1))
 
@@ -82,11 +82,11 @@ func TestEvaluationsOfOneContactNeverConsultThePort(t *testing.T) {
 func TestASourceAnsweringNoneLeavesTheReadOnPostgres(t *testing.T) {
 	env := testhelper.Setup(t)
 	bus := testhelper.Module[*events.Bus](env)
-	s := env.DB.Scoped(fixtures.MassiveID)
+	s := scoped.New(env.DB, fixtures.MassiveID)
 	g := conditiontree.Segment{Group: opsGroup(eventLeaf("page_view", "atLeast", 1, 0))}
 
 	var matched []int64
-	err := bus.WithinSnapshotTx(t.Context(), s, func(ts *ent.Scoped) error {
+	err := bus.WithinSnapshotTx(t.Context(), s, func(ts *scoped.Scoped) error {
 		m, err := condition.NewReadingSets(time.Now, condition.CoreSets).WithSetsOf(t.Context(), ts, g)
 		require.NoError(t, err)
 		p, err := m.Compile(t.Context(), ts, g)
@@ -102,14 +102,14 @@ func TestASourceAnsweringNoneLeavesTheReadOnPostgres(t *testing.T) {
 // postgresSource is the source newPostgresSource makes.
 type postgresSource struct {
 	m     *condition.Module
-	s     *ent.Scoped
+	s     *scoped.Scoped
 	Asked [][]condition.SetTest
 }
 
 // newPostgresSource is a source of the port that answers each test from Postgres, by the correlated
 // subqueries of m over the Workspace of s: the set path proven equal to the compiler's own before any
 // store exists. It records what it was asked in Asked.
-func newPostgresSource(m *condition.Module, s *ent.Scoped) *postgresSource {
+func newPostgresSource(m *condition.Module, s *scoped.Scoped) *postgresSource {
 	return &postgresSource{m: m, s: s}
 }
 

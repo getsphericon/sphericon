@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/narrow"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 )
@@ -77,7 +78,7 @@ type runVersion struct {
 // loadByID reads the version id for a step: its tree from the kept ones when the version was not
 // written since, else read with the steps, decoded and kept under the updated_at of the same read,
 // so a rewrite that lands between the two reads is read again by the next step.
-func (t *versionTrees) loadByID(ctx context.Context, s *ent.Scoped, id int64) (runVersion, error) {
+func (t *versionTrees) loadByID(ctx context.Context, s *scoped.Scoped, id int64) (runVersion, error) {
 	head, err := s.AutomationVersion().Query().
 		Where(automationversion.ID(id)).
 		Select(versionHead...).
@@ -93,7 +94,7 @@ var versionHead = []string{automationversion.FieldVersion, automationversion.Fie
 
 // loadFromHead loads a version whose head (versionHead) is read already, as an eager load of the runs
 // standing on it reads it.
-func (t *versionTrees) loadFromHead(ctx context.Context, s *ent.Scoped, head *ent.AutomationVersion) (runVersion, error) {
+func (t *versionTrees) loadFromHead(ctx context.Context, s *scoped.Scoped, head *ent.AutomationVersion) (runVersion, error) {
 	id := head.ID
 	if tree, ok := t.cache.GetIfPresent(treeKey{id: id, updated: head.UpdatedAt.UnixMicro()}); ok {
 		return runVersion{id: id, number: head.Version, enrollmentKey: head.EnrollmentKey, index: tree.index}, nil

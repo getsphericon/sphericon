@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/arrival"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -35,7 +36,7 @@ var _ = db.Declare(
 )
 
 // calendarOf is what a Wait until reads of the Contact c in its Workspace (contactCalendar).
-func calendarOf(ctx context.Context, s *ent.Scoped, c *ent.Contact) (automationstep.Contact, error) {
+func calendarOf(ctx context.Context, s *scoped.Scoped, c *ent.Contact) (automationstep.Contact, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return automationstep.Contact{}, err
@@ -62,7 +63,7 @@ func contactCalendar(c *ent.Contact, workspaceZone *string) (automationstep.Cont
 }
 
 // runCalendar is calendarOf the Contact of the Enrollment runID.
-func runCalendar(ctx context.Context, s *ent.Scoped, runID int64) (automationstep.Contact, error) {
+func runCalendar(ctx context.Context, s *scoped.Scoped, runID int64) (automationstep.Contact, error) {
 	c, err := s.AutomationRun().Query().Where(automationrun.ID(runID)).QueryContact().Only(ctx)
 	if err != nil {
 		return automationstep.Contact{}, err
@@ -73,7 +74,7 @@ func runCalendar(ctx context.Context, s *ent.Scoped, runID int64) (automationste
 // reach records that the Enrollment runID reached the Step of the id at now, with what the Step
 // decided then: a wait's due moment, why a Wait until let it go on at once, or the path a Wait for
 // event on an open or a click knew of at once, beside its deadline.
-func reach(ctx context.Context, s *ent.Scoped, runID int64, stepID automationstep.ID, now time.Time, d automationstep.Due) error {
+func reach(ctx context.Context, s *scoped.Scoped, runID int64, stepID automationstep.ID, now time.Time, d automationstep.Due) error {
 	return s.AutomationStepRecord().Create().
 		SetRunID(runID).
 		SetStepID(stepID).
@@ -85,7 +86,7 @@ func reach(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 }
 
 // openRecord is the record of the Step the Enrollment runID reached and has not left, nil for none.
-func openRecord(ctx context.Context, s *ent.Scoped, runID int64, step automationstep.ID) (*ent.AutomationStepRecord, error) {
+func openRecord(ctx context.Context, s *scoped.Scoped, runID int64, step automationstep.ID) (*ent.AutomationStepRecord, error) {
 	rec, err := s.AutomationStepRecord().Query().
 		Where(automationsteprecord.RunID(runID), automationsteprecord.StepID(step), automationsteprecord.LeftAtIsNil()).
 		Only(ctx)
@@ -140,7 +141,7 @@ type keptEvent struct {
 // later Step reads the name as absent. The lock holds a deletion off until the move commits, and the
 // refusal then finds the copy and clears it. It is taken before the Enrollment's own row is moved,
 // in the order an Erasure deletes the Contact's Events and then its Enrollments.
-func stillKept(ctx context.Context, s *ent.Scoped, how leaving) (leaving, error) {
+func stillKept(ctx context.Context, s *scoped.Scoped, how leaving) (leaving, error) {
 	if how.path == nil || how.path.arrivedOn == nil {
 		return how, nil
 	}
@@ -168,7 +169,7 @@ func stillKept(ctx context.Context, s *ent.Scoped, how leaving) (leaving, error)
 // its reason, down its path, or done. The left moment is a latch (ADR 0109), written once with the
 // outcome; the caller has moved the Enrollment off the Step, so a record already left, or none, is
 // a broken invariant, not a lost race.
-func leave(ctx context.Context, s *ent.Scoped, runID int64, stepID automationstep.ID, now time.Time, how leaving) error {
+func leave(ctx context.Context, s *scoped.Scoped, runID int64, stepID automationstep.ID, now time.Time, how leaving) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		u := s.AutomationStepRecord().Update().
 			Where(
@@ -217,7 +218,7 @@ func leave(ctx context.Context, s *ent.Scoped, runID int64, stepID automationste
 // arrived on (ADR 0136) and the response bodies their HTTP steps kept (ADR 0161), in the move that ends
 // them: nothing reads them after, and an Enrollment's records are kept for its reports. The rest of each record
 // stays, why an HTTP step dropped a body included.
-func clearKept(ctx context.Context, s *ent.Scoped, runIDs []int64) error {
+func clearKept(ctx context.Context, s *scoped.Scoped, runIDs []int64) error {
 	if err := clearKeptWhere(ctx, s, automationsteprecord.RunIDIn(runIDs...), automationsteprecord.AwaitedEventIDNotNil()); err != nil {
 		return err
 	}
@@ -229,7 +230,7 @@ func clearKept(ctx context.Context, s *ent.Scoped, runIDs []int64) error {
 
 // clearKeptWhere clears the copy of an awaited Event that each Step record where selects keeps,
 // all three of its columns together. The rest of each record stays.
-func clearKeptWhere(ctx context.Context, s *ent.Scoped, where ...predicate.AutomationStepRecord) error {
+func clearKeptWhere(ctx context.Context, s *scoped.Scoped, where ...predicate.AutomationStepRecord) error {
 	return s.AutomationStepRecord().Update().
 		Where(where...).
 		ClearAwaitedEventID().
@@ -242,7 +243,7 @@ func clearKeptWhere(ctx context.Context, s *ent.Scoped, where ...predicate.Autom
 // failure, left the Step each stood on then, with no outcome: its end says why. An Enrollment made
 // already ended, or one of a version of no Steps, stands on no Step it reached, so it has no open
 // record and nothing is left.
-func leaveOnEnd(ctx context.Context, s *ent.Scoped, runIDs []int64, endedAt time.Time) error {
+func leaveOnEnd(ctx context.Context, s *scoped.Scoped, runIDs []int64, endedAt time.Time) error {
 	err := lifecycle.Latch(ctx, func(ctx context.Context) (bool, error) {
 		n, err := s.AutomationStepRecord().Update().
 			Where(automationsteprecord.RunIDIn(runIDs...), automationsteprecord.LeftAtIsNil()).

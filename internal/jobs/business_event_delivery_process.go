@@ -5,7 +5,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventintake"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -16,11 +16,11 @@ type ProcessBusinessEventDeliveryArgs = businesseventdeliveries.ProcessBusinessE
 type ProcessBusinessEventDeliveryWorker struct {
 	river.WorkerDefaults[ProcessBusinessEventDeliveryArgs]
 
-	ent    *ent.Unscoped
+	ent    *scoped.Unscoped
 	intake *businesseventintake.Module
 }
 
-func NewProcessBusinessEventDeliveryWorker(client *ent.Unscoped, intake *businesseventintake.Module) *ProcessBusinessEventDeliveryWorker {
+func NewProcessBusinessEventDeliveryWorker(client *scoped.Unscoped, intake *businesseventintake.Module) *ProcessBusinessEventDeliveryWorker {
 	return &ProcessBusinessEventDeliveryWorker{ent: client, intake: intake}
 }
 

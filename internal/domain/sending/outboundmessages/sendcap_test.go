@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/suspension"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -150,7 +151,7 @@ func TestTransactionalSendsIgnoreTheSendCapButSpendIt(t *testing.T) {
 	ctx := t.Context()
 
 	for i := range 3 {
-		res, err := m.Send(ctx, env.DB.Scoped(fixtures.DomCap2ID), transactional(fmt.Sprintf("tx:%d", i), "buyer@example.com"))
+		res, err := m.Send(ctx, scoped.New(env.DB, fixtures.DomCap2ID), transactional(fmt.Sprintf("tx:%d", i), "buyer@example.com"))
 		require.NoError(t, err)
 		require.Equal(t, outboundmessages.Sent, res.Outcome, "Transactional is never deferred")
 	}
@@ -169,7 +170,7 @@ func TestARaisedSendCapStillCountsTheTransactionalSendsPastTheOldOne(t *testing.
 	m := sendCapModule(env)
 	send := sendIn(fixtures.DomCap2ID, fixtures.ContactDomCap2ID)
 	for i := range 3 {
-		res, err := m.Send(t.Context(), env.DB.Scoped(fixtures.DomCap2ID), transactional(fmt.Sprintf("tx:%d", i), "buyer@example.com"))
+		res, err := m.Send(t.Context(), scoped.New(env.DB, fixtures.DomCap2ID), transactional(fmt.Sprintf("tx:%d", i), "buyer@example.com"))
 		require.NoError(t, err)
 		require.Equal(t, outboundmessages.Sent, res.Outcome)
 	}
@@ -229,7 +230,7 @@ func TestTheSendCapAndTheProviderLimitAreSpentTogetherOrNotAtAll(t *testing.T) {
 		first := send(t, m, env, "bc:1")
 		require.Equal(t, outboundmessages.Sent, first.Outcome)
 		// A Transactional message takes a token, so the next send is two short.
-		tx, err := m.Send(t.Context(), env.DB.Scoped(fixtures.DomCap2Sec1ID), transactional("tx:1", "a@example.com"))
+		tx, err := m.Send(t.Context(), scoped.New(env.DB, fixtures.DomCap2Sec1ID), transactional("tx:1", "a@example.com"))
 		require.NoError(t, err)
 		require.Equal(t, outboundmessages.Sent, tx.Outcome)
 		for range 3 {

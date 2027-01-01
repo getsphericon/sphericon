@@ -19,7 +19,7 @@ import (
 	"github.com/ogen-go/ogen/middleware"
 	"github.com/oklog/ulid/v2"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
@@ -36,7 +36,7 @@ import (
 // operation is one that takes Events or an Identify: whose scope it runs under, the source and call
 // an attempt records, and the entry its Events are counted under.
 type operation struct {
-	scoped func(context.Context) *ent.Scoped
+	scoped func(context.Context) *scoped.Scoped
 	source string
 	entry  intakemetrics.Entry
 	call   trackingcall.Call

@@ -4,6 +4,7 @@ import (
 	"context"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/consentorder"
@@ -26,7 +27,7 @@ type copyRefusal struct {
 	source  sendingsource.Source
 }
 
-func (u *UseCase) destinations(ctx context.Context, s *ent.Scoped, p *plan) error {
+func (u *UseCase) destinations(ctx context.Context, s *scoped.Scoped, p *plan) error {
 	p.dropped = make(map[channels.Channel]string)
 	a, b := p.pair.Survivor, p.pair.Other
 	if a.SubjectID != nil && b.SubjectID != nil {
@@ -54,7 +55,7 @@ type addresses struct {
 	takeOther     bool
 }
 
-func (u *UseCase) refusals(ctx context.Context, s *ent.Scoped, p *plan, ch channels.Channel, pair addresses) error {
+func (u *UseCase) refusals(ctx context.Context, s *scoped.Scoped, p *plan, ch channels.Channel, pair addresses) error {
 	if pair.takeOther {
 		pair.kept, pair.dropped = pair.dropped, pair.kept
 	}
@@ -97,7 +98,7 @@ func (u *UseCase) refusals(ctx context.Context, s *ent.Scoped, p *plan, ch chann
 	return nil
 }
 
-func (u *UseCase) copyRefusals(ctx context.Context, s *ent.Scoped, p *plan) error {
+func (u *UseCase) copyRefusals(ctx context.Context, s *scoped.Scoped, p *plan) error {
 	for _, r := range p.copies {
 		if r.source.IsZero() {
 			recorded, err := u.owners.Tracking.RecordIn(ctx, s, engagementtracking.RecordInput{Channel: r.channel, Destination: r.to, State: engagementtracking.Denied, Provenance: provenance.Merge})

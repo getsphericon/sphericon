@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -61,7 +62,7 @@ func TestALinkIsRefusedOnAnotherWorkspacesHostAndServedOnItsOwn(t *testing.T) {
 	require.ErrorIs(t, garbagePreference, unsubscriberecording.ErrLinkInvalid)
 	require.ErrorIs(t, garbageConfirmation, unsubscriberecording.ErrLinkInvalid)
 
-	s := env.DB.Scoped(fixtures.InitechID)
+	s := scoped.New(env.DB, fixtures.InitechID)
 	scopeFor := testhelper.Module[*workspaces.Module](env).LinkScope
 	foreignOneClick := u.UnsubscribeOneClick(t.Context(), unsubscriberecording.HostedLink{Token: unsubToken, HostWorkspaceID: foreign}, scopeFor)
 	garbageOneClick := u.UnsubscribeOneClick(t.Context(), unsubscriberecording.HostedLink{Token: "garbage"}, scopeFor)

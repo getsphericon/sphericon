@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
@@ -42,7 +43,7 @@ type Listed struct {
 
 // listing reads what the list shows beside each Automation of the page, in a bounded number of
 // queries whatever the page's size.
-func (m *Module) listing(ctx context.Context, s *ent.Scoped, page pagination.Page[*ent.Automation]) (pagination.Page[Listed], error) {
+func (m *Module) listing(ctx context.Context, s *scoped.Scoped, page pagination.Page[*ent.Automation]) (pagination.Page[Listed], error) {
 	live := lo.Filter(page.Items, func(a *ent.Automation, _ int) bool { return a.LiveVersion() != nil })
 	ids := lo.Map(live, func(a *ent.Automation, _ int) int64 { return a.ID })
 	counts, err := m.countsOf(ctx, s, live, ids)
@@ -66,7 +67,7 @@ func (m *Module) listing(ctx context.Context, s *ent.Scoped, page pagination.Pag
 // by id: Needs attention's read (the same unsendable), over them, so the list and the report cannot
 // disagree. Only an active, kept Automation has one, and the Workspace is read only when one of them
 // sends.
-func (m *Module) holdsOf(ctx context.Context, s *ent.Scoped, as []*ent.Automation) (map[int64]Unsendable, error) {
+func (m *Module) holdsOf(ctx context.Context, s *scoped.Scoped, as []*ent.Automation) (map[int64]Unsendable, error) {
 	senders := lo.Filter(as, func(a *ent.Automation, _ int) bool { return active(a) && len(sendSteps(a.LiveVersion())) > 0 })
 	if len(senders) == 0 {
 		return map[int64]Unsendable{}, nil
@@ -93,7 +94,7 @@ type enrollmentCount struct {
 // countsOf counts the Enrollments of the Automations as, whose ids are ids, keyed by id: the ones in
 // progress and the ones that entered in one grouped query over the Enrollment indexes, and the failed
 // ones through Needs attention's read, narrowed to these Automations.
-func (m *Module) countsOf(ctx context.Context, s *ent.Scoped, as []*ent.Automation, ids []int64) (map[int64]*Counts, error) {
+func (m *Module) countsOf(ctx context.Context, s *scoped.Scoped, as []*ent.Automation, ids []int64) (map[int64]*Counts, error) {
 	if len(ids) == 0 {
 		return map[int64]*Counts{}, nil
 	}

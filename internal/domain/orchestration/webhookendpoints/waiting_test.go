@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -21,7 +22,7 @@ func TestABacklogOfSeveralBatchesGoesOutInTheOrderItWasKept(t *testing.T) {
 	rcv := newReceiver(t, codebasicsSecret, http.StatusNoContent) // the order is checked, not the signatures
 	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(rcv.srv.URL))
 	mod := testhelper.Module[*webhookendpoints.Module](env)
-	noticing := env.DB.Scoped(fixtures.NoticingID)
+	noticing := scoped.New(env.DB, fixtures.NoticingID)
 	_, err := mod.Update(t.Context(), noticing, fixtures.WebhookNoticingDisabledID, webhookendpoints.UpdateInput{Enabled: patch.Set(true), Guard: noGuard})
 	require.NoError(t, err)
 

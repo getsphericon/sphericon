@@ -19,6 +19,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/templatehold"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -303,7 +304,7 @@ func TestOnlyABroadcastHeldForItsTemplateTakesAnother(t *testing.T) {
 	env := chatline(t)
 
 	// test writes: the refused replacement is the operation under test.
-	_, err := testhelper.Module[*broadcasts.Module](env.TestEnv).ReplaceTemplate(t.Context(), env.DB.Scoped(fixtures.ChatlineID), fixtures.BroadcastChatlineDraftID, broadcasts.ReplaceTemplateInput{
+	_, err := testhelper.Module[*broadcasts.Module](env.TestEnv).ReplaceTemplate(t.Context(), scoped.New(env.DB, fixtures.ChatlineID), fixtures.BroadcastChatlineDraftID, broadcasts.ReplaceTemplateInput{
 		Revision: 1, Content: plainTemplate(),
 	})
 

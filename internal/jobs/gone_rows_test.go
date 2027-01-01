@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joindomains"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -34,7 +35,7 @@ func workOnce(t *testing.T, env *testhelper.TestEnv, args river.JobArgs) *rivert
 func TestTheCheckOfARemovedJoinDomainEndsOnItsFirstAttempt(t *testing.T) {
 	env := testhelper.Setup(t)
 	// test writes: the removal whose waiting check is asserted to end
-	err := testhelper.Module[*joindomains.Module](env).Remove(t.Context(), env.DB.Scoped(fixtures.JtJoinID), fixtures.JoinDomainJtJoinVerifiedID)
+	err := testhelper.Module[*joindomains.Module](env).Remove(t.Context(), scoped.New(env.DB, fixtures.JtJoinID), fixtures.JoinDomainJtJoinVerifiedID)
 	require.NoError(t, err)
 
 	check := workOnce(t, env, jobs.VerifyJoinDomainArgs{WorkspaceID: fixtures.JtJoinID, JoinDomainID: fixtures.JoinDomainJtJoinVerifiedID})

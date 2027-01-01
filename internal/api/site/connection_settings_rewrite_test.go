@@ -15,6 +15,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
@@ -184,14 +185,14 @@ func TestSettingsSweepKeepsAnEditSavedMeanwhile(t *testing.T) {
 	}{
 		"authorization": {func(a *versionedApps) error {
 			// test writes: a sequence under test, an edit in the middle of the job's rewrite.
-			_, err := testhelper.Module[*integrations.Module](a.env).UpdateConnection(a.t.Context(), a.env.DB.Scoped(fixtures.GazetteID), fixtures.ConnectionGazetteID,
+			_, err := testhelper.Module[*integrations.Module](a.env).UpdateConnection(a.t.Context(), scoped.New(a.env.DB, fixtures.GazetteID), fixtures.ConnectionGazetteID,
 				connections.UpdateInput{Name: "Gazette account", Authorization: map[string]string{"apiKey": "second-key"}})
 			return err
 		}, "second-key", "Acme Gazette"},
 		"sender": {func(a *versionedApps) error {
 			account := int64(fixtures.ConnectionGazetteID)
 			// test writes: a sequence under test, an edit in the middle of the job's rewrite.
-			_, err := testhelper.Module[*integrations.Module](a.env).Update(a.t.Context(), a.env.DB.Scoped(fixtures.GazetteID), fixtures.IntegrationGazetteID,
+			_, err := testhelper.Module[*integrations.Module](a.env).Update(a.t.Context(), scoped.New(a.env.DB, fixtures.GazetteID), fixtures.IntegrationGazetteID,
 				integrations.UpdateInput{Config: patch.Set(integrations.ConfigInput{Generic: &integrations.GenericConfig{
 					ProviderID: integrationstest.VersionedMailProviderID, ConnectionID: &account, Channel: channels.Email,
 					Values: map[string]string{"mailbox": versionedSenderAddress, "byline": "Acme Weekly", "pool": "shared"},

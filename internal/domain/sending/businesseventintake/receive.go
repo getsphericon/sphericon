@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/businesseventdeliveries"
@@ -28,7 +29,7 @@ import (
 
 // Module receives the Business events of Connections and records them.
 type Module struct {
-	client      *ent.Unscoped
+	client      *scoped.Unscoped
 	bus         *events.Bus
 	deliveries  *businesseventdeliveries.Module
 	connections *connections.Module
@@ -37,7 +38,7 @@ type Module struct {
 }
 
 // New builds the intake over the access across Workspaces a callback is found with, before its Workspace is known.
-func New(client *ent.Unscoped, bus *events.Bus, deliveries *businesseventdeliveries.Module, accounts *connections.Module, recording *eventrecording.Module, callbacks providerexec.CallbackExecutor) *Module {
+func New(client *scoped.Unscoped, bus *events.Bus, deliveries *businesseventdeliveries.Module, accounts *connections.Module, recording *eventrecording.Module, callbacks providerexec.CallbackExecutor) *Module {
 	return &Module{client: client, bus: bus, deliveries: deliveries, connections: accounts, recording: recording, callbacks: callbacks}
 }
 
@@ -143,7 +144,7 @@ func (m *Module) accept(ctx context.Context, row *ent.Connection, delivery *v1.B
 		return err
 	}
 	scope := events.Ingest(m.client.Scoped(row.WorkspaceID))
-	return m.bus.WithinWorkspaceLockTx(ctx, scope, func(l *ent.WorkspaceLocked) error {
+	return m.bus.WithinWorkspaceLockTx(ctx, scope, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		query := ts.Connection().Query().Where(connection.ID(row.ID), connection.HasWorkspaceWith(workspaces.Live()))
 		if row.ReceptionVerificationEncrypted == "" {

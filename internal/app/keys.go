@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/config"
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/app/entclient"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
@@ -59,5 +59,5 @@ func servedBefore(ctx context.Context, url string) (bool, error) {
 		return false, err
 	}
 	defer cleanup.Close(sqlDB, "database")
-	return instancestates.NewStarts(ent.NewUnscoped(entclient.Core.New(sqlDB))).Any(ctx)
+	return instancestates.NewStarts(scoped.NewUnscoped(entclient.Core.New(sqlDB))).Any(ctx)
 }

@@ -16,7 +16,7 @@ import (
 	"github.com/samber/lo"
 	"google.golang.org/protobuf/types/known/structpb"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/confirmations"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
@@ -128,7 +128,7 @@ func (m *Module) prepareCustomers(ctx context.Context, source Source, page *v1.R
 		}
 	}
 	intake := m.people.PrepareBackfill(ctx, rows)
-	return func(ctx context.Context, ts *ent.Scoped, applied *Applied) error {
+	return func(ctx context.Context, ts *scoped.Scoped, applied *Applied) error {
 		covered, err := m.subscribers.CoveredIn(ctx, ts, source.ConnectionID, lo.FilterMap(page.GetOperations(), func(operation *v1.ImportOperation, _ int) (string, bool) {
 			email := operation.GetCustomer().GetEmail()
 			return email, email != ""
@@ -198,7 +198,7 @@ func sayingOf(customer *v1.Customer, item batch.Item[contacts.Result]) subscribe
 // unsubscribed there, whatever became of the customer's row, as the CSV import does (ADR 0138). A
 // return to marketing later than the store's record stands (ADR 0154), and a refusal the store
 // repeats without its time is not a new one (ADR 0384).
-func (m *Module) recordStoreSubscription(ctx context.Context, ts *ent.Scoped, store storeIdentity, email *string, subscription *v1.EmailSubscription) error {
+func (m *Module) recordStoreSubscription(ctx context.Context, ts *scoped.Scoped, store storeIdentity, email *string, subscription *v1.EmailSubscription) error {
 	if email == nil {
 		return nil
 	}

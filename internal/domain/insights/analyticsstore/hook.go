@@ -8,6 +8,7 @@ import (
 	entgo "entgo.io/ent"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 )
@@ -65,19 +66,19 @@ type scanner interface {
 func removal(m entgo.Mutation) (kind analyticsremovalkind.Kind, client *ent.Client, matched scanner, ok bool) {
 	switch mu := m.(type) {
 	case *ent.EventMutation:
-		q := ent.NewUnscoped(mu.Client()).Event.Query().Where(mu.Predicates()...)
+		q := scoped.NewUnscoped(mu.Client()).Event.Query().Where(mu.Predicates()...)
 		return analyticsremovalkind.Event, mu.Client(), q.Select("id", "workspace_id"), true
 	case *ent.OrderMutation:
-		q := ent.NewUnscoped(mu.Client()).Order.Query().Where(mu.Predicates()...)
+		q := scoped.NewUnscoped(mu.Client()).Order.Query().Where(mu.Predicates()...)
 		return analyticsremovalkind.Order, mu.Client(), q.Select("id", "workspace_id"), true
 	case *ent.OrderMovementMutation:
-		q := ent.NewUnscoped(mu.Client()).OrderMovement.Query().Where(mu.Predicates()...)
+		q := scoped.NewUnscoped(mu.Client()).OrderMovement.Query().Where(mu.Predicates()...)
 		return analyticsremovalkind.OrderMovement, mu.Client(), q.Select("id", "workspace_id"), true
 	case *ent.TagMutation:
-		q := ent.NewUnscoped(mu.Client()).Tag.Query().Where(mu.Predicates()...)
+		q := scoped.NewUnscoped(mu.Client()).Tag.Query().Where(mu.Predicates()...)
 		return analyticsremovalkind.Tag, mu.Client(), q.Select("id", "workspace_id"), true
 	case *ent.AdSpendMutation:
-		q := ent.NewUnscoped(mu.Client()).AdSpend.Query().Where(mu.Predicates()...)
+		q := scoped.NewUnscoped(mu.Client()).AdSpend.Query().Where(mu.Predicates()...)
 		return analyticsremovalkind.AdSpend, mu.Client(), q.Select("id", "workspace_id"), true
 	}
 	return "", nil, nil, false
@@ -85,7 +86,7 @@ func removal(m entgo.Mutation) (kind analyticsremovalkind.Kind, client *ent.Clie
 
 // record records a removal of kind for each of rows.
 func record(ctx context.Context, client *ent.Client, kind analyticsremovalkind.Kind, rows []row) error {
-	unscoped := ent.NewUnscoped(client)
+	unscoped := scoped.NewUnscoped(client)
 	for chunk := range slices.Chunk(rows, removalChunk) {
 		creates := make([]*ent.AnalyticsRemovalCreate, len(chunk))
 		for i, r := range chunk {

@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -20,7 +21,7 @@ import (
 func TestOnlyABroadcastToSendHeldByItsOwnSourceIsHeld(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	held, err := testhelper.Module[*broadcasts.Module](env).Held(t.Context(), env.DB.Scoped(fixtures.MeridianID))
+	held, err := testhelper.Module[*broadcasts.Module](env).Held(t.Context(), scoped.New(env.DB, fixtures.MeridianID))
 
 	require.NoError(t, err)
 	ids := lo.Map(held, func(b *ent.Broadcast, _ int) int64 { return b.ID })
@@ -30,7 +31,7 @@ func TestOnlyABroadcastToSendHeldByItsOwnSourceIsHeld(t *testing.T) {
 
 func TestABroadcastFailedBeforeTheMomentAskedIsNotFailedSinceIt(t *testing.T) {
 	env := testhelper.Setup(t)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	failedAt := *env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastFailedID).FailedAt
 	m := testhelper.Module[*broadcasts.Module](env)
 
@@ -49,7 +50,7 @@ func TestABroadcastFailedBeforeTheMomentAskedIsNotFailedSinceIt(t *testing.T) {
 // judged on a clock at the fixtures' now, which their times (in 2 and 3 hours) count from.
 func overSendCap(t *testing.T, env *testhelper.TestEnv, workspaceID int64, perDay int) []broadcasts.OverLimit {
 	t.Helper()
-	over, err := testhelper.Module[*broadcasts.Module](env).ScheduledOverLimits(t.Context(), env.DB.Scoped(workspaceID), &perDay)
+	over, err := testhelper.Module[*broadcasts.Module](env).ScheduledOverLimits(t.Context(), scoped.New(env.DB, workspaceID), &perDay)
 	require.NoError(t, err)
 	return over
 }
@@ -57,7 +58,7 @@ func overSendCap(t *testing.T, env *testhelper.TestEnv, workspaceID int64, perDa
 // startOf is when the Broadcast id of the Workspace is scheduled to start.
 func startOf(t *testing.T, env *testhelper.TestEnv, workspaceID, id int64) time.Time {
 	t.Helper()
-	b, err := env.DB.Scoped(workspaceID).Broadcast().Get(t.Context(), id)
+	b, err := scoped.New(env.DB, workspaceID).Broadcast().Get(t.Context(), id)
 	require.NoError(t, err)
 	return *b.ScheduledAt
 }

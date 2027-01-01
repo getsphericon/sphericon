@@ -8,6 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships/access"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -52,7 +53,7 @@ type ChangeRoleInput struct {
 // A target outside the Workspace is ErrMemberNotFound. The caller's right to manage members, and
 // their Role, are read again under the locks (RequireMemberIn), as in every change below. The Invitations and the Join link of a member
 // whose new Role may not invite are the use case's to end in the same transaction (teammembers).
-func (ms *Module) ChangeRoleIn(ctx context.Context, ts *ent.Scoped, caller Caller, in ChangeRoleInput) (*ent.Membership, error) {
+func (ms *Module) ChangeRoleIn(ctx context.Context, ts *scoped.Scoped, caller Caller, in ChangeRoleInput) (*ent.Membership, error) {
 	callerRole, target, owners, err := ms.lockedChange(ctx, ts, caller, membership.ID(in.ID))
 	if err != nil {
 		return nil, err
@@ -67,7 +68,7 @@ func (ms *Module) ChangeRoleIn(ctx context.Context, ts *ent.Scoped, caller Calle
 }
 
 // changeRoleLocked is the Role change of target, read and judged under the locks of lockedTarget.
-func (ms *Module) changeRoleLocked(ctx context.Context, ts *ent.Scoped, actor events.Actor, target *ent.Membership, role memberrole.Role) (*ent.Membership, error) {
+func (ms *Module) changeRoleLocked(ctx context.Context, ts *scoped.Scoped, actor events.Actor, target *ent.Membership, role memberrole.Role) (*ent.Membership, error) {
 	m, err := ts.Membership().UpdateOneID(target.ID).SetRole(role).Save(ctx)
 	if err != nil {
 		return nil, err
@@ -82,7 +83,7 @@ func (ms *Module) changeRoleLocked(ctx context.Context, ts *ent.Scoped, actor ev
 // RaiseToAdminIn makes target, a member loaded with its User, an admin on behalf of actor, inside
 // the bus transaction ts is bound to, and records `membership.update`. A Membership of another Role
 // is left as it is: nothing is lowered and nothing recorded.
-func (ms *Module) RaiseToAdminIn(ctx context.Context, ts *ent.Scoped, actor events.Actor, target *ent.Membership) error {
+func (ms *Module) RaiseToAdminIn(ctx context.Context, ts *scoped.Scoped, actor events.Actor, target *ent.Membership) error {
 	if !IsMember(target.Role) {
 		return nil
 	}
@@ -99,7 +100,7 @@ func (ms *Module) RaiseToAdminIn(ctx context.Context, ts *ent.Scoped, actor even
 // Membership held, and the Invitations and the Join link they made (ADR 0354), are the use case's to
 // end in the same transaction (teammembers): this module sits below apitokens, invitations and
 // joinlinks. A target outside the Workspace is ErrMemberNotFound, one already deactivated ErrMemberDeactivated. The returned Membership carries its User.
-func (ms *Module) DeactivateIn(ctx context.Context, ts *ent.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
+func (ms *Module) DeactivateIn(ctx context.Context, ts *scoped.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
 	if err := ms.HoldManagerIn(ctx, ts, caller.Membership.UserID); err != nil {
 		return nil, err
 	}
@@ -120,7 +121,7 @@ type deactivator struct {
 }
 
 // deactivateLocked is the Deactivation of target, read under the locks of lockedTarget, by by.
-func (ms *Module) deactivateLocked(ctx context.Context, ts *ent.Scoped, by deactivator, target *ent.Membership, owners int) (*ent.Membership, error) {
+func (ms *Module) deactivateLocked(ctx context.Context, ts *scoped.Scoped, by deactivator, target *ent.Membership, owners int) (*ent.Membership, error) {
 	// Deactivation takes access from the Owner the way a demotion to no Role would.
 	if err := checkOwnerChange(by.role, target, owners, ""); err != nil {
 		return nil, err
@@ -145,7 +146,7 @@ func (ms *Module) deactivateLocked(ctx context.Context, ts *ent.Scoped, by deact
 // ChangeRoleIn (owners:manage for an Owner's), and records `membership.reactivate`. Nothing revoked
 // at the deactivation comes back. A target outside the Workspace is ErrMemberNotFound, one with
 // access ErrMemberNotDeactivated. The returned Membership carries its User.
-func (ms *Module) ReactivateIn(ctx context.Context, ts *ent.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
+func (ms *Module) ReactivateIn(ctx context.Context, ts *scoped.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
 	callerRole, target, owners, err := ms.lockedChange(ctx, ts, caller, membership.ID(targetID))
 	if err != nil {
 		return nil, err
@@ -155,7 +156,7 @@ func (ms *Module) ReactivateIn(ctx context.Context, ts *ent.Scoped, caller Calle
 
 // reactivateLocked is the Reactivation of target, read under the locks of lockedTarget, by actor who
 // acts with the Role callerRole.
-func (ms *Module) reactivateLocked(ctx context.Context, ts *ent.Scoped, actor events.Actor, callerRole memberrole.Role, target *ent.Membership, owners int) (*ent.Membership, error) {
+func (ms *Module) reactivateLocked(ctx context.Context, ts *scoped.Scoped, actor events.Actor, callerRole memberrole.Role, target *ent.Membership, owners int) (*ent.Membership, error) {
 	if err := checkOwnerChange(callerRole, target, owners, target.Role); err != nil {
 		return nil, err
 	}
@@ -180,7 +181,7 @@ func (ms *Module) reactivateLocked(ctx context.Context, ts *ent.Scoped, actor ev
 // target outside the Workspace is ErrMemberNotFound, one with access ErrMemberNotDeactivated: only
 // a Deactivation takes a member out. The Invitations and the Join link they made are the use case's to
 // end in the same transaction (teammembers); it returns the Membership deleted, with its User.
-func (ms *Module) DeleteForGoodIn(ctx context.Context, ts *ent.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
+func (ms *Module) DeleteForGoodIn(ctx context.Context, ts *scoped.Scoped, caller Caller, targetID int64) (*ent.Membership, error) {
 	callerRole, target, owners, err := ms.lockedChange(ctx, ts, caller, membership.ID(targetID))
 	if err != nil {
 		return nil, err
@@ -209,14 +210,14 @@ func RefuseOnlyOwnerLeaving(err error) error {
 }
 
 // LeaveIn removes User userID's own Membership through the scope ts, inside the bus transaction
-// ts is bound to (ts comes from Bus.WithinScopedTx, or from tx.Scoped in a caller's own bus
+// ts is bound to (ts comes from Bus.WithinScopedTx, or from scoped.New in a caller's own bus
 // transaction), and publishes there. The User is the actor of the
 // `membership.delete` Audit entry, named by the User row. It locks the Workspace's Owner
 // rows first, like every Owner change, and refuses the only Owner with ErrRemoveLastOwner.
 // A User with no Membership in the Workspace is an ent NotFound error. User deletion
 // (ADR 0050) calls it once per Workspace in its own transaction. It returns the Membership deleted,
 // with its User.
-func (ms *Module) LeaveIn(ctx context.Context, ts *ent.Scoped, userID int64) (*ent.Membership, error) {
+func (ms *Module) LeaveIn(ctx context.Context, ts *scoped.Scoped, userID int64) (*ent.Membership, error) {
 	self, err := ms.LockSelfIn(ctx, ts, userID)
 	if err != nil {
 		return nil, err
@@ -239,7 +240,7 @@ type Self struct {
 // LockSelfIn locks the Workspace's Owner rows, then loads User userID's own Membership with its
 // User, the count of Owners, and the User as the actor of the Audit entry, inside the transaction
 // ts is bound to. It writes nothing: the leaves of a Membership read their target through it.
-func (ms *Module) LockSelfIn(ctx context.Context, ts *ent.Scoped, userID int64) (Self, error) {
+func (ms *Module) LockSelfIn(ctx context.Context, ts *scoped.Scoped, userID int64) (Self, error) {
 	target, owners, err := lockedTarget(ctx, ts, membership.UserID(userID))
 	if err != nil {
 		return Self{}, err
@@ -251,7 +252,7 @@ func (ms *Module) LockSelfIn(ctx context.Context, ts *ent.Scoped, userID int64) 
 // removeLocked applies the Owner invariants to removing target (whose Workspace's owner
 // rows the caller holds locked), deletes it and records the Audit entry in the bus transaction ts
 // is bound to.
-func (ms *Module) removeLocked(ctx context.Context, ts *ent.Scoped, actor events.Actor, callerRole memberrole.Role, target *ent.Membership, owners int) error {
+func (ms *Module) removeLocked(ctx context.Context, ts *scoped.Scoped, actor events.Actor, callerRole memberrole.Role, target *ent.Membership, owners int) error {
 	// Removal is a demotion to no Role at all: it is never the owner Role.
 	if err := checkOwnerChange(callerRole, target, owners, ""); err != nil {
 		return err
@@ -275,7 +276,7 @@ func RemovalAudit(workspaceID int64, actor events.Actor, target *ent.Membership)
 // one, source organization; a member or admin is raised; a Deactivated member gets their access
 // back. An owner with access is left as they are: nothing is written or recorded. It never lowers a
 // Role, so no Owner rule refuses it.
-func (ms *Module) TakeOwnershipIn(ctx context.Context, ts *ent.Scoped, userID int64, actor events.Actor) error {
+func (ms *Module) TakeOwnershipIn(ctx context.Context, ts *scoped.Scoped, userID int64, actor events.Actor) error {
 	if _, err := lockOwners(ctx, ts); err != nil {
 		return err
 	}
@@ -331,7 +332,7 @@ func membershipAudit(workspaceID int64, actor events.Actor, action auditaction.A
 // lockedTarget locks the Workspace's owner rows, then loads the one Membership matching
 // target with its User and returns the count of owners. Locking first serializes
 // concurrent Owner changes: the second waits, then reads the committed outcome of the first.
-func lockedTarget(ctx context.Context, ts *ent.Scoped, target predicate.Membership) (*ent.Membership, int, error) {
+func lockedTarget(ctx context.Context, ts *scoped.Scoped, target predicate.Membership) (*ent.Membership, int, error) {
 	ownerIDs, err := lockOwners(ctx, ts)
 	if err != nil {
 		return nil, 0, err
@@ -349,7 +350,7 @@ func lockedTarget(ctx context.Context, ts *ent.Scoped, target predicate.Membersh
 // lockedChange is lockedTarget for a change the member caller makes: after the Owner rows are
 // locked it reads the caller's own Membership again, refusing one who may no longer manage members,
 // and returns the Role they hold now. A target outside the Workspace is ErrMemberNotFound.
-func (ms *Module) lockedChange(ctx context.Context, ts *ent.Scoped, caller Caller, target predicate.Membership) (memberrole.Role, *ent.Membership, int, error) {
+func (ms *Module) lockedChange(ctx context.Context, ts *scoped.Scoped, caller Caller, target predicate.Membership) (memberrole.Role, *ent.Membership, int, error) {
 	m, owners, err := lockedTarget(ctx, ts, target)
 	if err != nil && !ent.IsNotFound(err) {
 		return "", nil, 0, err

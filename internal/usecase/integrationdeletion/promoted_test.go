@@ -5,6 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -18,7 +19,7 @@ import (
 func TestDeletingAPromotedIntegrationSeesTheLiveSendsItTookOver(t *testing.T) {
 	ctx := t.Context()
 	env := testhelper.Setup(t)
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 	revision := testhelper.IntegrationRevisionIn(ctx, t, scope, fixtures.IntegrationAcmeSesID)
 	// test writes: the promotion moves live sends to the Integration being deleted.
 	_, err := testhelper.Module[*integrations.Module](env).Update(ctx, scope, fixtures.IntegrationAcmeSesID, integrations.UpdateInput{Revision: &revision, IsDefault: patch.Set(true)})

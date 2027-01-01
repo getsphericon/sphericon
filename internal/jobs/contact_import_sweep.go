@@ -6,7 +6,7 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactimports"
 	"github.com/getsphericon/sphericon/internal/jobs/jobextension"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
@@ -20,16 +20,16 @@ type SweepContactImportsArgs struct{}
 func (SweepContactImportsArgs) Kind() string { return "contact_imports_sweep" }
 
 // SweepContactImportsWorker runs the sweep of the imports of every Workspace. It is Instance-wide,
-// so it hands the module an *ent.Unscoped.
+// so it hands the module a *scoped.Unscoped.
 type SweepContactImportsWorker struct {
 	river.WorkerDefaults[SweepContactImportsArgs]
 
 	imports *contactimports.Module
-	ent     *ent.Unscoped
+	ent     *scoped.Unscoped
 }
 
 // NewSweepContactImportsWorker builds the sweep of the imports of imports over client.
-func NewSweepContactImportsWorker(imports *contactimports.Module, unscoped *ent.Unscoped) *SweepContactImportsWorker {
+func NewSweepContactImportsWorker(imports *contactimports.Module, unscoped *scoped.Unscoped) *SweepContactImportsWorker {
 	return &SweepContactImportsWorker{imports: imports, ent: unscoped}
 }
 
@@ -68,11 +68,11 @@ type RecoverContactImportWorker struct {
 	river.WorkerDefaults[RecoverContactImportArgs]
 
 	imports *contactimports.Module
-	ent     *ent.Unscoped
+	ent     *scoped.Unscoped
 }
 
 // NewRecoverContactImportWorker builds the check of an import's job over client.
-func NewRecoverContactImportWorker(imports *contactimports.Module, unscoped *ent.Unscoped) *RecoverContactImportWorker {
+func NewRecoverContactImportWorker(imports *contactimports.Module, unscoped *scoped.Unscoped) *RecoverContactImportWorker {
 	return &RecoverContactImportWorker{imports: imports, ent: unscoped}
 }
 

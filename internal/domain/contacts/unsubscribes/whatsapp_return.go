@@ -7,6 +7,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -25,7 +26,7 @@ type StartLift struct {
 // LiftStart applies a keyword to the Channel stop and, on WhatsApp, to each
 // source independently. A later refusal on one source never protects another.
 // The returned sources are the WhatsApp Events the caller owes the holder.
-func (m *Module) LiftStart(ctx context.Context, s *ent.Scoped, in LiftPhoneInput) (StartLift, error) {
+func (m *Module) LiftStart(ctx context.Context, s *scoped.Scoped, in LiftPhoneInput) (StartLift, error) {
 	channel, err := m.LiftPhone(ctx, s, in)
 	if err != nil {
 		return StartLift{}, err
@@ -79,7 +80,7 @@ type WhatsAppReturn struct {
 
 // PublishWhatsAppReturn publishes one Event per lifted source. A keyword can
 // lift many sources, each with its own deduplication key.
-func (m *Module) PublishWhatsAppReturn(ctx context.Context, s *ent.Scoped, c *ent.Contact, r WhatsAppReturn) error {
+func (m *Module) PublishWhatsAppReturn(ctx context.Context, s *scoped.Scoped, c *ent.Contact, r WhatsAppReturn) error {
 	automation, _ := r.Source.AutomationID()
 	topic, _ := r.Source.TopicID()
 	dedup := r.DedupID

@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/engagementtrackingconsent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/consentstamps/consentstampsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking/engagementtrackingunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
@@ -28,7 +29,7 @@ import (
 // when the Contact row goes. A lifted Suppression honors nothing, so it goes with the Contact. On
 // sms and whatsapp the rows keep refusing the number by its hash, never by the number itself (ADR 0021): the
 // phone leaves only its hash.
-func (u *UseCase) detachOptOuts(ctx context.Context, s *ent.Scoped, t *Target) error {
+func (u *UseCase) detachOptOuts(ctx context.Context, s *scoped.Scoped, t *Target) error {
 	if err := u.optOuts.ErasePhone(ctx, s, t.ContactID, t.Phone); err != nil {
 		return err
 	}
@@ -40,7 +41,7 @@ func (u *UseCase) detachOptOuts(ctx context.Context, s *ent.Scoped, t *Target) e
 // an opt-out stands (ADR 0155). It comes
 // before eraseConsentStamps, so it takes a key's row before a stamp's, as a stop that arrives by a
 // user id does.
-func (u *UseCase) eraseWhatsAppKeys(ctx context.Context, s *ent.Scoped, t *Target) error {
+func (u *UseCase) eraseWhatsAppKeys(ctx context.Context, s *scoped.Scoped, t *Target) error {
 	numbers, err := u.unsubs.PhoneNumbersOf(ctx, s, channels.WhatsApp, t.ContactID)
 	if err != nil {
 		return err
@@ -63,7 +64,7 @@ func (u *UseCase) eraseWhatsAppKeys(ctx context.Context, s *ent.Scoped, t *Targe
 
 // Consent stays keyed by Destination after a merge. A dropped identifier can
 // be claimed by a new Contact, whose consent this Erasure must leave alone.
-func (u *UseCase) findMergedTracking(ctx context.Context, s *ent.Scoped, t *Target) error {
+func (u *UseCase) findMergedTracking(ctx context.Context, s *scoped.Scoped, t *Target) error {
 	rows, err := s.EngagementTrackingConsent().Query().Where(engagementtrackingconsent.ErasureContactID(t.ContactID)).All(ctx)
 	if err != nil {
 		return err
@@ -87,7 +88,7 @@ func (u *UseCase) findMergedTracking(ctx context.Context, s *ent.Scoped, t *Targ
 // deletions: an observation in flight holds its stamp first and the Contact after, so the Erasure,
 // which holds the Contact, waits for it here rather than in the middle of rows that observation
 // writes next.
-func (u *UseCase) eraseConsentStamps(ctx context.Context, s *ent.Scoped, t *Target) error {
+func (u *UseCase) eraseConsentStamps(ctx context.Context, s *scoped.Scoped, t *Target) error {
 	for _, d := range t.mergedTracking {
 		if err := u.eraseStampsOf(ctx, s, d.channel, d.address, u.optOutStands(s, d.channel, d.address)); err != nil {
 			return err
@@ -113,7 +114,7 @@ func (u *UseCase) eraseConsentStamps(ctx context.Context, s *ent.Scoped, t *Targ
 
 // erasePhoneStamps erases the stamps of the Contact's phone on channel, and of the numbers it had
 // before whose opt-outs on channel still name it.
-func (u *UseCase) erasePhoneStamps(ctx context.Context, s *ent.Scoped, t *Target, channel channels.Channel) error {
+func (u *UseCase) erasePhoneStamps(ctx context.Context, s *scoped.Scoped, t *Target, channel channels.Channel) error {
 	numbers, err := u.unsubs.PhoneNumbersOf(ctx, s, channel, t.ContactID)
 	if err != nil {
 		return err
@@ -135,7 +136,7 @@ func (u *UseCase) erasePhoneStamps(ctx context.Context, s *ent.Scoped, t *Target
 
 // optOutStands answers whether the opt-out of destination on channel from a source, kept by the
 // Destination, stands (email and Telegram).
-func (u *UseCase) optOutStands(s *ent.Scoped, channel channels.Channel, destination string) standingStop {
+func (u *UseCase) optOutStands(s *scoped.Scoped, channel channels.Channel, destination string) standingStop {
 	return func(ctx context.Context, source sendingsource.Source) (bool, error) {
 		_, err := u.unsubs.Get(ctx, s, unsubscribes.Key{Channel: channel, Destination: destination, Source: source})
 		if ent.IsNotFound(err) {
@@ -152,7 +153,7 @@ type standingStop = func(ctx context.Context, source sendingsource.Source) (bool
 // reports, and that of a tracking refusal the Erasure keeps. The refusal is read at this step's own
 // turn, as withdrawRefused reads it at its own: one an observation commits while the Erasure waits
 // for its consent stamp (eraseConsentStamps) is one withdrawRefused must still find.
-func (u *UseCase) eraseStampsOf(ctx context.Context, s *ent.Scoped, channel channels.Channel, destination string, standing standingStop) error {
+func (u *UseCase) eraseStampsOf(ctx context.Context, s *scoped.Scoped, channel channels.Channel, destination string, standing standingStop) error {
 	denied, err := u.tracking.Refused(ctx, s, channel, destination)
 	if err != nil {
 		return err
@@ -171,7 +172,7 @@ func (u *UseCase) eraseStampsOf(ctx context.Context, s *ent.Scoped, channel chan
 // (ADR 0113). A run after the job finds the messages withdrawn and nothing left to delete, and so
 // does the job when it runs after the Erasure, which leaves it queued (ADR 0021). It reads the
 // refusals before eraseTracking rekeys a number's to its hash.
-func (u *UseCase) withdrawRefused(ctx context.Context, s *ent.Scoped, t *Target) error {
+func (u *UseCase) withdrawRefused(ctx context.Context, s *scoped.Scoped, t *Target) error {
 	for _, d := range t.held() {
 		denied, err := u.tracking.Refused(ctx, s, d.channel, d.address)
 		if err != nil {
@@ -189,7 +190,7 @@ func (u *UseCase) withdrawRefused(ctx context.Context, s *ent.Scoped, t *Target)
 
 // withdrawFrom runs the reach-back of d a batch at a time, every batch in the Erasure's
 // transaction.
-func (u *UseCase) withdrawFrom(ctx context.Context, s *ent.Scoped, d heldDestination) error {
+func (u *UseCase) withdrawFrom(ctx context.Context, s *scoped.Scoped, d heldDestination) error {
 	which := outboundmessages.OfDestination(d.channel, d.address)
 	var after int64
 	for {
@@ -228,7 +229,7 @@ func (t *Target) held() []heldDestination {
 // eraseTracking deletes the tracking grants of the subject's addresses, phone and Telegram users
 // and keeps their refusals, the phone's by its hash (ADR 0120). It comes after eraseConsentStamps,
 // which reads the refusals to keep their times.
-func (u *UseCase) eraseTracking(ctx context.Context, s *ent.Scoped, t *Target) error {
+func (u *UseCase) eraseTracking(ctx context.Context, s *scoped.Scoped, t *Target) error {
 	held := make([]engagementtrackingunchecked.EraseInput, 0, 4+len(t.mergedTracking))
 	held = append(held,
 		engagementtrackingunchecked.EraseInput{Channel: channels.Email, Destinations: t.addresses()},
@@ -251,7 +252,7 @@ func (u *UseCase) eraseTracking(ctx context.Context, s *ent.Scoped, t *Target) e
 // Contact's own rows: the kept webhook deliveries that name it, about no Contact or about another who
 // had it before, and the copies of an Event the Enrollments and Rule Firings of that other Contact
 // keep, and its Sources, which its visits may have given the address. The Events that carry it say who that is, so it runs before they lose it.
-func (u *UseCase) eraseCopies(ctx context.Context, s *ent.Scoped, t *Target) error {
+func (u *UseCase) eraseCopies(ctx context.Context, s *scoped.Scoped, t *Target) error {
 	var carrying []predicate.Event
 	if t.Email != "" {
 		carrying = append(carrying, event.Email(emailaddress.Address(t.Email)))
@@ -289,7 +290,7 @@ func (u *UseCase) eraseCopies(ctx context.Context, s *ent.Scoped, t *Target) err
 // the Contact reference, which their foreign key sets null when the Contact row goes. The places
 // those messages took under the Frequency cap go before them, found by the Contact the anonymizing
 // clears: they name the Destination, and its count restarts (ADR 0178).
-func (u *UseCase) anonymizeDelivery(ctx context.Context, s *ent.Scoped, t *Target) error {
+func (u *UseCase) anonymizeDelivery(ctx context.Context, s *scoped.Scoped, t *Target) error {
 	if err := u.counts.EraseContact(ctx, s, t.ContactID, t.destinations()); err != nil {
 		return err
 	}
@@ -301,14 +302,14 @@ func (u *UseCase) anonymizeDelivery(ctx context.Context, s *ent.Scoped, t *Targe
 
 // eraseFromDeliveries removes the subject from the Business event deliveries that wait or have failed and name
 // it by its address, its number or its subject_id (ADR 0337); each settles as any other.
-func (u *UseCase) eraseFromDeliveries(ctx context.Context, s *ent.Scoped, t *Target) error {
+func (u *UseCase) eraseFromDeliveries(ctx context.Context, s *scoped.Scoped, t *Target) error {
 	return u.deliveries.ErasePerson(ctx, s, t.InDeliveries)
 }
 
 // publishErased emits the PII-free contact.erased Event in the erasure's transaction, which s is
 // bound to, once per Erasure. The subject id travels in the message for the webhook delivery
 // and is not stored on the Event (contactevents.ContactErased.Project).
-func (u *UseCase) publishErased(ctx context.Context, s *ent.Scoped, t *Target) error {
+func (u *UseCase) publishErased(ctx context.Context, s *scoped.Scoped, t *Target) error {
 	return u.bus.PublishIn(ctx, s, &contactevents.ContactErased{
 		WorkspaceID:    s.WorkspaceID(),
 		SubjectID:      t.SubjectID,

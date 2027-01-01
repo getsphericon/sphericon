@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/resultcredit"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/ent/workspaceresult"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
@@ -42,7 +43,7 @@ func MayCount(action string) bool {
 // Result names, or of no Contact, costs no click lookup, and one no click earns is credited to
 // nothing. A Result that has credited an Event already keeps its credit, so it is safe to repeat. An
 // Event that is gone is nothing to credit. Each Event is credited in a transaction of its own.
-func (m *Module) Credit(ctx context.Context, s *ent.Scoped, eventRowIDs []int64) error {
+func (m *Module) Credit(ctx context.Context, s *scoped.Scoped, eventRowIDs []int64) error {
 	listed, err := m.List(ctx, s)
 	if err != nil || len(listed) == 0 {
 		return err
@@ -64,7 +65,7 @@ func (m *Module) Credit(ctx context.Context, s *ent.Scoped, eventRowIDs []int64)
 		if len(named) == 0 {
 			continue
 		}
-		err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+		err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 			return m.credit(ctx, ts, ev.ID, named)
 		})
 		if err != nil {
@@ -75,7 +76,7 @@ func (m *Module) Credit(ctx context.Context, s *ent.Scoped, eventRowIDs []int64)
 }
 
 // credit is Credit of one Event in its transaction, over the Results of ids.
-func (m *Module) credit(ctx context.Context, s *ent.Scoped, eventRowID int64, ids []int64) error {
+func (m *Module) credit(ctx context.Context, s *scoped.Scoped, eventRowID int64, ids []int64) error {
 	// The Event is held: an Erasure either commits first, and the Event is gone or names no
 	// Contact, or waits and deletes the credit made here.
 	ev, err := s.Event().Query().Where(event.ID(eventRowID)).ForShare().Only(ctx)
@@ -101,7 +102,7 @@ func (m *Module) credit(ctx context.Context, s *ent.Scoped, eventRowID int64, id
 }
 
 // creditOf is the click that earned the Event of a Contact, none when nothing did.
-func (m *Module) creditOf(ctx context.Context, s *ent.Scoped, ev *ent.Event) (creditInput, error) {
+func (m *Module) creditOf(ctx context.Context, s *scoped.Scoped, ev *ent.Event) (creditInput, error) {
 	if ev.Action == orders.ActionCompleted {
 		return m.orderCreditOf(ctx, s, ev)
 	}
@@ -124,7 +125,7 @@ func (m *Module) creditOf(ctx context.Context, s *ent.Scoped, ev *ent.Event) (cr
 }
 
 // orderCreditOf is creditOf for an Order Completed: its Order's credit, with the link of that click.
-func (m *Module) orderCreditOf(ctx context.Context, s *ent.Scoped, ev *ent.Event) (creditInput, error) {
+func (m *Module) orderCreditOf(ctx context.Context, s *scoped.Scoped, ev *ent.Event) (creditInput, error) {
 	held, err := m.orders.CreditOf(ctx, s, ev.Properties)
 	if err != nil || held == nil || held.ContactID != *ev.ContactID {
 		return creditInput{}, err
@@ -152,7 +153,7 @@ const stitchedPart = 200
 // CreditStitched credits (Credit) the Events an Identify stitched from a Visitor onto its Contact
 // (ADR 0404): each as of its own time. It reads a part of those a Result of the list names and queues
 // the job of the next part. A Visitor that is gone, or a list that is empty, is nothing to credit.
-func (m *Module) CreditStitched(ctx context.Context, s *ent.Scoped, args visitors.EventsStitchedArgs) error {
+func (m *Module) CreditStitched(ctx context.Context, s *scoped.Scoped, args visitors.EventsStitchedArgs) error {
 	vis, err := s.Visitor().Query().Where(visitor.ID(args.VisitorRowID)).Only(ctx)
 	if ent.IsNotFound(err) {
 		return nil
@@ -186,7 +187,7 @@ func (m *Module) CreditStitched(ctx context.Context, s *ent.Scoped, args visitor
 		return nil
 	}
 	args.AfterEventID = part[len(part)-1].ID
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return m.bus.EnqueueIn(ctx, ts, args, nil)
 	})
 }
@@ -194,7 +195,7 @@ func (m *Module) CreditStitched(ctx context.Context, s *ent.Scoped, args visitor
 // matching is the Results of ids the Event of the row eventRowID matches. Their rows are held until
 // the transaction ends, so a change of a matcher, which drops the Result's credits, waits for the
 // credit made here and drops it too.
-func (m *Module) matching(ctx context.Context, s *ent.Scoped, eventRowID int64, ids []int64) ([]int64, error) {
+func (m *Module) matching(ctx context.Context, s *scoped.Scoped, eventRowID int64, ids []int64) ([]int64, error) {
 	results, err := s.WorkspaceResult().Query().
 		Where(workspaceresult.IDIn(ids...)).
 		Order(ent.Asc(workspaceresult.FieldID)).
@@ -247,7 +248,7 @@ type creditInput struct {
 }
 
 // record keeps the click's credit of the Event for each of the Results, once each.
-func record(ctx context.Context, s *ent.Scoped, in creditInput) error {
+func record(ctx context.Context, s *scoped.Scoped, in creditInput) error {
 	click := in.click
 	if _, ok := click.Source.(lastclick.AutomationSource); ok {
 		msg, err := s.OutboundMessage().Query().Where(outboundmessage.ID(click.MessageID)).
@@ -272,7 +273,7 @@ func creditKey() []string {
 }
 
 // creditRow is the credit of one Event for one Result, to insert.
-func creditRow(s *ent.Scoped, resultID int64, in creditInput) *ent.ResultCreditScopedCreate {
+func creditRow(s *scoped.Scoped, resultID int64, in creditInput) *scoped.ResultCreditScopedCreate {
 	ev, click := in.event, in.click
 	create := s.ResultCredit().Create().
 		SetResultID(resultID).SetEventID(ev.ID).SetContactID(*ev.ContactID).SetOccurredAt(ev.OccurredAt).
@@ -293,7 +294,7 @@ func creditRow(s *ent.Scoped, resultID int64, in creditInput) *ent.ResultCreditS
 // refusal of tracking by their Destination leaves no credit its clicks earned (ADR 0120). Run it in
 // the transaction that holds the messages' rows, so a credit found meanwhile waits for it and finds
 // the message withdrawn.
-func (m *Module) ClearCredits(ctx context.Context, s *ent.Scoped, messageIDs []int64) error {
+func (m *Module) ClearCredits(ctx context.Context, s *scoped.Scoped, messageIDs []int64) error {
 	if len(messageIDs) == 0 {
 		return nil
 	}
@@ -307,7 +308,7 @@ func (m *Module) ClearCredits(ctx context.Context, s *ent.Scoped, messageIDs []i
 // Workspace's default turned to `dont_track` withdrew their tracking (ADR 0120): the credit stays in
 // a count and leaves every rate, as its message does (ADR 0191). Run it in the transaction that
 // withdraws the messages and holds their rows. A credit marked before keeps its first moment.
-func (m *Module) MarkCreditsWithdrawn(ctx context.Context, s *ent.Scoped, messageIDs []int64) error {
+func (m *Module) MarkCreditsWithdrawn(ctx context.Context, s *scoped.Scoped, messageIDs []int64) error {
 	if len(messageIDs) == 0 {
 		return nil
 	}

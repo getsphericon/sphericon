@@ -16,6 +16,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
@@ -32,7 +33,7 @@ func TestIdentifyCreatesTheContactBindsTheDeviceAndStitchesEarlierEvents(t *test
 	// The fixtures hold an earlier anonymous event from the device, and one from another device.
 	const device, otherDevice = fixtures.EventAnonymousFirstVisitorID, fixtures.EventAnonymousSecondVisitorID
 
-	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{
+	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, scoped.New(env.DB, fixtures.AcmeID), visitoridentification.Input{
 		VisitorID: "  " + device + " ",
 		Email:     new("Visitor@Example.com"),
 		Traits:    map[string]any{"plan": "pro"},
@@ -60,8 +61,8 @@ func TestIdentifyReusesAnExistingContactAndDevice(t *testing.T) {
 	ctx := t.Context()
 	input := visitoridentification.Input{VisitorID: "dev-known", Email: new(fixtures.ContactAliceEmail)}
 
-	require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), input))
-	require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), input), "identify is idempotent")
+	require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, scoped.New(env.DB, fixtures.AcmeID), input))
+	require.NoError(t, testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, scoped.New(env.DB, fixtures.AcmeID), input), "identify is idempotent")
 
 	v, err := env.Unscoped.Visitor.Query().Where(visitor.WorkspaceID(fixtures.AcmeID), visitor.VisitorID("dev-known")).Only(ctx)
 	require.NoError(t, err)
@@ -79,7 +80,7 @@ func TestIdentifyThatChangesNothingLeavesTheContactAsItWas(t *testing.T) {
 	ctx := t.Context()
 	identify := func(plan string) {
 		t.Helper()
-		err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{
+		err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, scoped.New(env.DB, fixtures.AcmeID), visitoridentification.Input{
 			VisitorID: fixtures.EventAnonymousFirstVisitorID,
 			Email:     new("repeat@example.com"),
 			Traits:    map[string]any{"plan": plan, "firstName": "Rita"},
@@ -103,7 +104,7 @@ func TestIdentifyThatChangesNothingLeavesTheContactAsItWas(t *testing.T) {
 	unchanged, _ := stored()
 	assert.Equal(t, revision, unchanged, "a claim never replaces")
 
-	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{
+	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, scoped.New(env.DB, fixtures.AcmeID), visitoridentification.Input{
 		VisitorID: fixtures.EventAnonymousFirstVisitorID,
 		Email:     new("repeat@example.com"),
 		Traits:    map[string]any{"lastName": "Levi"},
@@ -120,7 +121,7 @@ func TestAClaimLeavesAVisitorOfAnotherContactWhereItIs(t *testing.T) {
 	ctx := t.Context()
 	identify := func(email string) {
 		t.Helper()
-		err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{
+		err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, scoped.New(env.DB, fixtures.AcmeID), visitoridentification.Input{
 			VisitorID: "dev-claimed", Email: new(email),
 		})
 		require.NoError(t, err)
@@ -143,7 +144,7 @@ func TestAClaimFillsNoAliasKeyOfAContactThatExists(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{
+	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, scoped.New(env.DB, fixtures.AcmeID), visitoridentification.Input{
 		VisitorID: "dev-phone", Email: new(fixtures.ContactAliceEmail), Phone: new("+14155550199"), SubjectID: new("claimed-subject"),
 	})
 	require.NoError(t, err)
@@ -160,7 +161,7 @@ func TestAClaimFillsNoAliasKeyOfAContactThatExists(t *testing.T) {
 func TestIdentifyRepeatingTraitsOfEveryTypeLeavesTheRevision(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	typed := env.DB.Scoped(fixtures.TypedTraitsID)
+	typed := scoped.New(env.DB, fixtures.TypedTraitsID)
 	traits := map[string]any{
 		"seats":    4,
 		"ratio":    json.Number("2.5"),
@@ -190,10 +191,10 @@ func TestIdentifyRefusesWhatCannotBeIdentified(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{VisitorID: "   ", Email: new("a@example.com")})
+	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, scoped.New(env.DB, fixtures.AcmeID), visitoridentification.Input{VisitorID: "   ", Email: new("a@example.com")})
 	require.ErrorIs(t, err, visitors.ErrVisitorIDRequired)
 
-	err = testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{VisitorID: "dev-x"})
+	err = testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, scoped.New(env.DB, fixtures.AcmeID), visitoridentification.Input{VisitorID: "dev-x"})
 	require.ErrorIs(t, err, contacts.ErrIdentityRequired)
 	devices, err := env.Unscoped.Visitor.Query().Where(visitor.VisitorID("dev-x")).All(ctx)
 	require.NoError(t, err)
@@ -207,7 +208,7 @@ func TestIdentifyRefusesFieldsLongerThanTheContract(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, env.DB.Scoped(fixtures.AcmeID), visitoridentification.Input{
+	err := testhelper.Module[*visitoridentification.UseCase](env).Identify(ctx, scoped.New(env.DB, fixtures.AcmeID), visitoridentification.Input{
 		VisitorID: "dev-overlong",
 		SubjectID: new(strings.Repeat("s", 256)),
 		Phone:     new(strings.Repeat("1", 33)),
@@ -228,7 +229,7 @@ func TestIdentifyRefusesFieldsLongerThanTheContract(t *testing.T) {
 func TestAProvenIdentifyRefusesATokenWhoseKeyIsLongerThanTheContract(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	token, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"sub": strings.Repeat("s", 256), "exp": time.Now().Add(time.Minute).Unix(),
 	}).SignedString([]byte(fixtures.IdentitySecretAcmeSecret))

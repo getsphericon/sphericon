@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventrecording"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -27,7 +28,7 @@ func unserializable() map[string]any { return map[string]any{"bad": make(chan in
 
 func TestRecordCarriesTheEmailAndPhoneSnapshot(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, newModule(env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{
+	require.NoError(t, newModule(env).Record(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{
 		{SubjectID: "s-1", Action: "page_view", Email: new("nobody@example.com"), Phone: new("+15550100")},
 	}))
 
@@ -42,7 +43,7 @@ func TestRecordCarriesTheEmailAndPhoneSnapshot(t *testing.T) {
 func TestRecordIsAtomicAcrossTheBatch(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := newModule(env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{
+	err := newModule(env).Record(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{
 		{SubjectID: "ok", Action: "page_view"},
 		{SubjectID: "bad", Action: "page_view", Properties: unserializable()},
 	})
@@ -56,7 +57,7 @@ func TestRecordIsAtomicAcrossTheBatch(t *testing.T) {
 func TestRecordEachIsolatesItems(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	errs, err := newModule(env).RecordEach(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{
+	errs, err := newModule(env).RecordEach(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{
 		{SubjectID: "s-1", Action: "page_view"},
 		{SubjectID: "  ", Action: "page_view"},
 		{SubjectID: "s-3", Action: ""},
@@ -84,7 +85,7 @@ func TestRecordEachIsolatesItems(t *testing.T) {
 func TestRecordEachRefusesABatchOutsideTheContractsBounds(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	tooMany := make([]eventrecording.Input, 1001)
 	for i := range tooMany {
 		tooMany[i] = eventrecording.Input{SubjectID: "s-1", Action: "page_view"}
@@ -103,7 +104,7 @@ func TestRecordEachRefusesABatchOutsideTheContractsBounds(t *testing.T) {
 func TestRecordRefusesAClientEventIDTooLong(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := newModule(env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{
+	err := newModule(env).Record(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{
 		{SubjectID: "s-1", Action: "page_view", ClientEventID: strings.Repeat("a", 256)},
 	})
 
@@ -114,7 +115,7 @@ func TestRecordRefusesAClientEventIDTooLong(t *testing.T) {
 
 func TestRecordMarksBackfilledEvents(t *testing.T) {
 	env := testhelper.Setup(t)
-	require.NoError(t, newModule(env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{
+	require.NoError(t, newModule(env).Record(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{
 		{SubjectID: "s-1", Action: "purchase", Backfill: true, OccurredAt: testNow.AddDate(-1, 0, 0)},
 		{SubjectID: "s-2", Action: "purchase"},
 	}))
@@ -134,7 +135,7 @@ func TestRecordSkipsAnEventItAlreadyStored(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	m := newModule(env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	in := eventrecording.Input{SubjectID: "s-1", Action: "purchase", ClientEventID: "order-1"}
 
 	require.NoError(t, m.Record(ctx, acme, []eventrecording.Input{in}))
@@ -167,7 +168,7 @@ func TestRecordRefusesReservedActions(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
 	for _, action := range []string{systemevent.EmailOpened, " Email.Clicked", systemevent.EmailConfirmed, systemevent.ContactCreated, systemevent.TelegramBound, " Telegram.Unbound"} {
-		err := m.Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{{SubjectID: "s-1", Action: action}})
+		err := m.Record(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{{SubjectID: "s-1", Action: action}})
 		reason := rejected(t, err)
 		assert.Contains(t, reason, "reserved", action)
 	}
@@ -178,7 +179,7 @@ func TestRecordRefusesReservedActions(t *testing.T) {
 func TestRecordRefusesALiveEventThatIsHistory(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 
 	stale := eventrecording.Input{SubjectID: "s-1", Action: "purchase", OccurredAt: testNow.Add(-liveWindow - time.Hour)}
 	err := m.Record(t.Context(), acme, []eventrecording.Input{stale})
@@ -197,7 +198,7 @@ func TestRecordRefusesALiveEventThatIsHistory(t *testing.T) {
 func TestBackfillNeedsATimeThatHasPassed(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	ctx := t.Context()
 
 	errs, err := m.RecordEach(ctx, acme, []eventrecording.Input{
@@ -219,7 +220,7 @@ func TestRecordPublishesARepeatedClientEventIDOnceInABatch(t *testing.T) {
 	env := testhelper.Setup(t)
 	in := eventrecording.Input{SubjectID: "s-1", Action: "purchase", ClientEventID: "order-1"}
 
-	require.NoError(t, newModule(env).Record(t.Context(), env.DB.Scoped(fixtures.AcmeID), []eventrecording.Input{in, in}))
+	require.NoError(t, newModule(env).Record(t.Context(), scoped.New(env.DB, fixtures.AcmeID), []eventrecording.Input{in, in}))
 
 	got := queuedCollected(t, env)
 	dedupIDs := lo.Map(got, func(e *events.CollectedEvent, _ int) string { return e.DedupID })
@@ -233,7 +234,7 @@ func TestRecordPublishesARepeatedClientEventIDOnceInABatch(t *testing.T) {
 func TestADoorMayRecordALateLiveEventAsABackfill(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	late := testNow.Add(-liveWindow - time.Hour)
 
 	err := m.Record(t.Context(), acme, []eventrecording.Input{{SubjectID: "s-refused", Action: "purchase", OccurredAt: late}})
@@ -253,7 +254,7 @@ func TestADoorMayRecordALateLiveEventAsABackfill(t *testing.T) {
 func TestADoorHasItsOwnClientEventIDNamespace(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := newModule(env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 
 	require.NoError(t, m.Record(t.Context(), acme, []eventrecording.Input{
 		{SubjectID: "s-1", Action: "page_view", ClientEventID: "m-1"},
@@ -271,13 +272,13 @@ func TestADoorHasItsOwnClientEventIDNamespace(t *testing.T) {
 func TestRecordAnonymousPublishesTheNamespaceOfTheEventSource(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	scope := env.DB.Scoped(fixtures.AcmeID)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
 	input, err := scope.EventSourceInput().Get(t.Context(), fixtures.EventSourceAcmeRudderStackDefaultID)
 	require.NoError(t, err)
 	delivery := eventrecording.SourceDelivery{
 		Input:    input,
 		Platform: "rudderstack",
-		Admit:    func(context.Context, *ent.Scoped) error { return nil },
+		Admit:    func(context.Context, *scoped.Scoped) error { return nil },
 	}
 	require.NoError(t, newModule(env).RecordAnonymous(t.Context(), scope, delivery, eventrecording.AnonymousInput{
 		VisitorID: "rs-anonymous",

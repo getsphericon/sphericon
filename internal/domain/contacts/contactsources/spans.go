@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitsource"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitstart"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sourcekind"
@@ -49,7 +50,7 @@ const (
 // LastIn is the last Source in each of the Spans that is not direct, by the same rule as the Sources kept of a
 // Contact; nil when the Span has none. The Events are read as they are now, from the newest of each Span
 // back, so a long history costs no more than a short one unless its visits are direct.
-func (*Module) LastIn(ctx context.Context, s *ent.Scoped, spans []Span) ([]*visitsource.Source, error) {
+func (*Module) LastIn(ctx context.Context, s *scoped.Scoped, spans []Span) ([]*visitsource.Source, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("read the hosts the Workspace leaves out: %w", err)
@@ -84,7 +85,7 @@ type nearby map[int64][]*ent.Event
 
 // readNear reads what is near the visits among evs: the clicks that may have led to each, and the visits
 // that may have come of those clicks before it.
-func readNear(ctx context.Context, s *ent.Scoped, evs []*ent.Event) (nearby, error) {
+func readNear(ctx context.Context, s *scoped.Scoped, evs []*ent.Event) (nearby, error) {
 	visits := lo.Filter(evs, func(ev *ent.Event, _ int) bool { return ev.Action == systemevent.VisitStarted })
 	rows, err := eventsIn(ctx, s, lo.Map(visits, func(ev *ent.Event, _ int) Span {
 		// The moment of the visit counts, and Postgres keeps moments to the microsecond.
@@ -150,7 +151,7 @@ type read struct {
 const spanColumn = "span_no"
 
 // eventsIn reads the Events in each of the Spans, the newest first.
-func eventsIn(ctx context.Context, s *ent.Scoped, spans []Span, r read) ([][]*ent.Event, error) {
+func eventsIn(ctx context.Context, s *scoped.Scoped, spans []Span, r read) ([][]*ent.Event, error) {
 	out := make([][]*ent.Event, len(spans))
 	if len(spans) == 0 {
 		return out, nil

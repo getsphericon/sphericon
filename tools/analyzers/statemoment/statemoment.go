@@ -146,7 +146,7 @@ func declaredWrite(pass *analysis.Pass, sel *ast.SelectorExpr) (write, bool) {
 		return write{}, false
 	}
 	entity := entx.EntityOf(named)
-	form := entx.StateForm(named.Obj().Pkg(), entity, field)
+	form := entx.StateForm(named, entity, field)
 	if form == "" {
 		return write{}, false
 	}
@@ -237,7 +237,7 @@ func fencedRoots(pass *analysis.Pass, body *ast.BlockStmt) map[types.Object]bool
 	return fenced
 }
 
-// isWhere reports whether sel names the Where of a type of the ent package: a builder's condition.
+// isWhere reports whether sel names the Where of a type of ent or of the scoped client: a builder's condition.
 func isWhere(info *types.Info, sel *ast.SelectorExpr) bool {
 	if sel.Sel.Name != "Where" {
 		return false

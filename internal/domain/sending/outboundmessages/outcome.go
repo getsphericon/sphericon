@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -26,18 +27,18 @@ const (
 
 // withinOutcome joins the transaction protecting the decision when the caller
 // already holds one. The row and its event always commit together.
-func (m *Module) withinOutcome(ctx context.Context, s *ent.Scoped, write func(*ent.Scoped) error) error {
+func (m *Module) withinOutcome(ctx context.Context, s *scoped.Scoped, write func(*scoped.Scoped) error) error {
 	if _, inTx := s.Underlying(); inTx {
 		return write(s)
 	}
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return write(ts)
 	})
 }
 
 // publishOutcome reads the winning row in its write transaction. A concurrent
 // Erasure may have cleared the identity since the attempt last read the message.
-func (m *Module) publishOutcome(ctx context.Context, s *ent.Scoped, id int64, action, reason, contactEmail string) error {
+func (m *Module) publishOutcome(ctx context.Context, s *scoped.Scoped, id int64, action, reason, contactEmail string) error {
 	msg, err := s.OutboundMessage().Get(ctx, id)
 	if err != nil {
 		return err
@@ -73,8 +74,8 @@ type outcomeTransition struct {
 
 // moveToOutcome moves msg to outcome under fence, set writing the move's other columns, and
 // publishes the outcome's Event in the same transaction. A lost fence is ErrInProgress.
-func (m *Module) moveToOutcome(ctx context.Context, s *ent.Scoped, msg *ent.OutboundMessage, outcome outcomeTransition, fence []predicate.OutboundMessage, set func(*ent.OutboundMessageScopedUpdate)) error {
-	return m.withinOutcome(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) moveToOutcome(ctx context.Context, s *scoped.Scoped, msg *ent.OutboundMessage, outcome outcomeTransition, fence []predicate.OutboundMessage, set func(*scoped.OutboundMessageScopedUpdate)) error {
+	return m.withinOutcome(ctx, s, func(ts *scoped.Scoped) error {
 		err := move(ctx, ts, msg, fence, outcome.state, set)
 		if errors.Is(err, lifecycle.ErrInvalidTransition) {
 			return ErrInProgress // the fence no longer holds: the claim moved under us

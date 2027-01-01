@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/durationpb"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -39,7 +40,7 @@ const (
 func (e *reachEnv) sync(ctx context.Context, workspaceID, audienceID int64) error {
 	ctx = providerexecutor.InWorkers(ctx, jobkind.QueueAdAudiences, jobs.Queues()[jobkind.QueueAdAudiences].MaxWorkers)
 	// test writes: the job is the operation under test
-	return testhelper.Module[*adaudiences.Module](e.TestEnv).Sync(ctx, e.DB.Scoped(workspaceID), audienceID)
+	return testhelper.Module[*adaudiences.Module](e.TestEnv).Sync(ctx, scoped.New(e.DB, workspaceID), audienceID)
 }
 
 // holds gives the platform the list 1 under the name of the Ad audience, with two people who are in no fixture.

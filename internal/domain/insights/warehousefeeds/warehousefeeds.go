@@ -13,6 +13,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/warehousefeed"
 	"github.com/getsphericon/sphericon/ent/warehousefeedtable"
 	"github.com/getsphericon/sphericon/internal/domain/insights/analyticsstore"
@@ -85,7 +86,7 @@ type Feed struct {
 }
 
 // Get is the feed of the Connection, or connections.ErrNotFound.
-func (m *Module) Get(ctx context.Context, s *ent.Scoped, connectionID int64) (Feed, error) {
+func (m *Module) Get(ctx context.Context, s *scoped.Scoped, connectionID int64) (Feed, error) {
 	account, err := m.connections.Get(ctx, s, connectionID)
 	if err != nil {
 		return Feed{}, err
@@ -135,12 +136,12 @@ func (m *Module) unanswered(tables []*ent.WarehouseFeedTable) map[warehousefeeds
 }
 
 // TurnedOn says whether the Connection has a feed, one that is paused too.
-func (m *Module) TurnedOn(ctx context.Context, s *ent.Scoped, connectionID int64) (bool, error) {
+func (m *Module) TurnedOn(ctx context.Context, s *scoped.Scoped, connectionID int64) (bool, error) {
 	return s.WarehouseFeed().Query().Where(turnedOn(connectionID)).Exist(ctx)
 }
 
 // Connections are the Connections that have a feed, a paused one too.
-func (m *Module) Connections(ctx context.Context, s *ent.Scoped) (map[int64]bool, error) {
+func (m *Module) Connections(ctx context.Context, s *scoped.Scoped) (map[int64]bool, error) {
 	rows, err := s.WarehouseFeed().Query().Where(warehousefeed.FeedStateNEQ(warehousefeedstate.FeedOff)).All(ctx)
 	if err != nil {
 		return nil, err
@@ -149,7 +150,7 @@ func (m *Module) Connections(ctx context.Context, s *ent.Scoped) (map[int64]bool
 }
 
 // LastLoads is when a table of each Connection's feed was last loaded whole, for those that were.
-func (m *Module) LastLoads(ctx context.Context, s *ent.Scoped) (map[int64]*time.Time, error) {
+func (m *Module) LastLoads(ctx context.Context, s *scoped.Scoped) (map[int64]*time.Time, error) {
 	rows, err := s.WarehouseFeedTable().Query().Where(warehousefeedtable.LastLoadedAtNotNil()).WithFeed().
 		Order(ent.Asc(warehousefeedtable.FieldLastLoadedAt)).All(ctx)
 	if err != nil {
@@ -170,7 +171,7 @@ type TurnOnInput struct {
 // holds a table of the same name the feed did not make is refused, and so is one that does not answer. A feed
 // that was turned off loads everything once more into its own tables (turnOnAgain), but for those of a later
 // release (ours).
-func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Feed, error) {
+func (m *Module) TurnOn(ctx context.Context, s *scoped.Scoped, in TurnOnInput) (Feed, error) {
 	if err := m.requireOwnPlace(ctx, s, in.ConnectionID); err != nil {
 		return Feed{}, err
 	}
@@ -178,7 +179,7 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Fee
 	if err != nil {
 		return Feed{}, err
 	}
-	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *ent.WorkspaceLocked) error {
+	err = m.bus.WithinWorkspaceLockTx(ctx, s, func(l *scoped.WorkspaceLocked) error {
 		ts := l.Scope()
 		account, err := m.connections.Get(ctx, ts, in.ConnectionID)
 		if err != nil {
@@ -217,13 +218,13 @@ func (m *Module) TurnOn(ctx context.Context, s *ent.Scoped, in TurnOnInput) (Fee
 }
 
 // addTable gives the feed the table, whose whole history is due at once.
-func (m *Module) addTable(ctx context.Context, s *ent.Scoped, feedID int64, name warehousefeedstate.Table, from beginning) (*ent.WarehouseFeedTable, error) {
+func (m *Module) addTable(ctx context.Context, s *scoped.Scoped, feedID int64, name warehousefeedstate.Table, from beginning) (*ent.WarehouseFeedTable, error) {
 	return atStart(s.WarehouseFeedTable().Create(), name, from).SetFeedID(feedID).SetTableName(name).
 		SetLoadState(warehousefeedstate.LoadFirst).SetNextLoadAt(m.now()).Save(ctx)
 }
 
 // start makes the feed run, with the tables it had when it was turned off.
-func (m *Module) start(ctx context.Context, s *ent.Scoped, in TurnOnInput) (*ent.WarehouseFeed, error) {
+func (m *Module) start(ctx context.Context, s *scoped.Scoped, in TurnOnInput) (*ent.WarehouseFeed, error) {
 	row, err := s.WarehouseFeed().Query().Where(warehousefeed.ConnectionID(in.ConnectionID)).WithTables().Only(ctx)
 	if ent.IsNotFound(err) {
 		return s.WarehouseFeed().Create().SetConnectionID(in.ConnectionID).
@@ -239,7 +240,7 @@ func (m *Module) start(ctx context.Context, s *ent.Scoped, in TurnOnInput) (*ent
 }
 
 // requireOwnPlace refuses a Connection whose database cannot take the feed now.
-func (m *Module) requireOwnPlace(ctx context.Context, s *ent.Scoped, connectionID int64) error {
+func (m *Module) requireOwnPlace(ctx context.Context, s *scoped.Scoped, connectionID int64) error {
 	account, err := m.connections.Get(ctx, s, connectionID)
 	if err != nil {
 		return err
@@ -267,7 +268,7 @@ func (m *Module) requireOwnPlace(ctx context.Context, s *ent.Scoped, connectionI
 
 const diffInterval = "interval"
 
-func (m *Module) record(ctx context.Context, s *ent.Scoped, account *ent.Connection, feed *ent.WarehouseFeed, made *change) error {
+func (m *Module) record(ctx context.Context, s *scoped.Scoped, account *ent.Connection, feed *ent.WarehouseFeed, made *change) error {
 	return m.bus.RecordAuditIn(ctx, s, &events.AuditEntry{
 		WorkspaceID: s.WorkspaceID(), Actor: s.Actor(), Action: made.action, TargetName: account.Name,
 		TargetType: warehousefeed.Label, TargetID: strconv.FormatInt(feed.ID, 10), Diff: made.diff,

@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -106,7 +107,7 @@ func tryEventLists(t *testing.T, triggerSKU, purchaseSKU string) (flow awaitedFl
 	// Committed: the Steps run through the run fence, which holds a connection beside the step's own.
 	clock := testhelper.NewClock(time.Now().UTC().Truncate(time.Second))
 	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.Committed())
-	ctx, s := t.Context(), env.DB.Scoped(fixtures.OrScenariosID)
+	ctx, s := t.Context(), scoped.New(env.DB, fixtures.OrScenariosID)
 	const automationID = fixtures.AutomationChecksEventListsID
 	version := liveVersionOf(t, env, automationID)
 	flow = awaitedFlow{env: env, automationID: automationID}

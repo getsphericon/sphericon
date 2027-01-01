@@ -9,8 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -34,8 +34,8 @@ func accept(t *testing.T, env *testhelper.TestEnv, action, orderID, dedupID stri
 	maps.Copy(props, extra)
 	ev := &events.CollectedEvent{WorkspaceID: fixtures.AcmeID, SubjectID: "lines-buyer", Action: action, Properties: props, DedupID: dedupID}
 	m := testhelper.Module[*orders.Module](env)
-	scoped := env.DB.Scoped(fixtures.AcmeID)
-	return env.Bus.WithinScopedTx(t.Context(), scoped, func(ts *ent.Scoped) error {
+	scope := scoped.New(env.DB, fixtures.AcmeID)
+	return env.Bus.WithinScopedTx(t.Context(), scope, func(ts *scoped.Scoped) error {
 		// test writes: the intake is the operation under test: every caller asserts that it accepts the repeat or refuses it
 		_, err := m.AcceptIn(t.Context(), ts, ev, func(context.Context) error { return nil })
 		return err
@@ -99,7 +99,7 @@ func TestARepeatWithProductsWhereTheFirstHadNoneIsAcceptedAndTheOrderKeepsNoLine
 	err := accept(t, env, orders.ActionCompleted, "fixture-order-1", "", products([]any{product("A", 1.0)}))
 
 	require.NoError(t, err)
-	ord, err := env.DB.Scoped(fixtures.AcmeID).Order().Query().Where(order.OrderID("fixture-order-1")).Only(t.Context())
+	ord, err := scoped.New(env.DB, fixtures.AcmeID).Order().Query().Where(order.OrderID("fixture-order-1")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Empty(t, ord.Lines)
 }

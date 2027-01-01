@@ -30,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookattempt"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
@@ -163,7 +164,7 @@ func job[T river.JobArgs](args T) *river.Job[T] {
 // endpoint and event, while another event still reaches the same endpoint.
 func TestDispatchRetriedQueuesEachDeliveryOnce(t *testing.T) {
 	e := newRiverEnv(t)
-	initech := e.DB.Scoped(fixtures.InitechID)
+	initech := scoped.New(e.DB, fixtures.InitechID)
 
 	require.NoError(t, jobs.NewWebhookDispatcher(e.Bus, time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
 	require.NoError(t, jobs.NewWebhookDispatcher(e.Bus, time.Now).Dispatch(e.workCtx(), initech, emptyDelivery(events.NameAuditEntry, "d-1")))
@@ -270,7 +271,7 @@ func TestDeliverWebhookWorkerRemembersFailures(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 	rcv := newWebhookReceiver(t)
-	ws := env.DB.Scoped(fixtures.AcmeID)
+	ws := scoped.New(env.DB, fixtures.AcmeID)
 
 	clock := time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)
 	target := rcv.srv.URL // where the endpoint's deliveries go

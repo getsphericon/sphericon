@@ -8,6 +8,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
@@ -55,7 +56,7 @@ func inWait(state webhookwait.State) predicate.WebhookDelivery {
 
 // moveWait fires the trigger on the deliveries of ids, which the transaction of ts read in the state
 // before and holds locked.
-func moveWait(ctx context.Context, ts *ent.Scoped, before webhookwait.State, on waitTrigger, ids ...int64) error {
+func moveWait(ctx context.Context, ts *scoped.Scoped, before webhookwait.State, on waitTrigger, ids ...int64) error {
 	return waitMachine(before, lifecycle.Storage[webhookwait.State]{
 		Write: func(ctx context.Context, from, to webhookwait.State) (bool, error) {
 			update := ts.WebhookDelivery().Update().Where(webhookdelivery.IDIn(ids...), inWait(from))
@@ -72,7 +73,7 @@ func moveWait(ctx context.Context, ts *ent.Scoped, before webhookwait.State, on 
 
 // moveKept fires the trigger on the kept deliveries of the ids to the endpoint of id. One that is gone
 // (erased with its Contact, or aged out) waits for nothing.
-func moveKept(ctx context.Context, ts *ent.Scoped, id int64, on waitTrigger, deliveryIDs ...string) error {
+func moveKept(ctx context.Context, ts *scoped.Scoped, id int64, on waitTrigger, deliveryIDs ...string) error {
 	kept, err := ts.WebhookDelivery().Query().
 		Where(webhookdelivery.WebhookEndpointID(id), webhookdelivery.DeliveryIDIn(deliveryIDs...)).
 		Order(ent.Asc(webhookdelivery.FieldCreatedAt, webhookdelivery.FieldID)).
@@ -97,9 +98,9 @@ func idsOf(deliveries []*ent.WebhookDelivery) []int64 {
 // holding runs do in a transaction that holds the row of the endpoint of id, and reports whether the
 // endpoint is in the state: one that is not, or is gone, is left alone. An enable, a disable or a new URL
 // under way either commits first, and do sees it, or waits for do.
-func (m *Module) holding(ctx context.Context, s *ent.Scoped, id int64, state predicate.WebhookEndpoint, do func(ts *ent.Scoped, e *ent.WebhookEndpoint) error) (bool, error) {
+func (m *Module) holding(ctx context.Context, s *scoped.Scoped, id int64, state predicate.WebhookEndpoint, do func(ts *scoped.Scoped, e *ent.WebhookEndpoint) error) (bool, error) {
 	held := false
-	err := m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	err := m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		e, err := ts.WebhookEndpoint().Query().Where(webhookendpoint.ID(id), state).ForShare().Only(ctx)
 		if ent.IsNotFound(err) {
 			return nil
@@ -116,8 +117,8 @@ func (m *Module) holding(ctx context.Context, s *ent.Scoped, id int64, state pre
 // park leaves the kept delivery without a job until its endpoint is enabled, and reports false when
 // the endpoint is not disabled any more. An enable at the same moment either commits first, and the
 // delivery is not parked, or its Requeue finds the delivery parked.
-func (m *Module) park(ctx context.Context, s *ent.Scoped, id int64, deliveryID string) (bool, error) {
-	return m.holding(ctx, s, id, webhookendpoint.DisabledAtNotNil(), func(ts *ent.Scoped, _ *ent.WebhookEndpoint) error {
+func (m *Module) park(ctx context.Context, s *scoped.Scoped, id int64, deliveryID string) (bool, error) {
+	return m.holding(ctx, s, id, webhookendpoint.DisabledAtNotNil(), func(ts *scoped.Scoped, _ *ent.WebhookEndpoint) error {
 		return moveKept(ctx, ts, id, park, deliveryID)
 	})
 }
@@ -125,8 +126,8 @@ func (m *Module) park(ctx context.Context, s *ent.Scoped, id int64, deliveryID s
 // parkRedelivery is park for a Redelivery that finds the endpoint disabled: its delivery is sent after the
 // enable. One that waits already is sent then anyway. One past the retry horizon would not be, so it is
 // given up here, with an attempt that says so.
-func (m *Module) parkRedelivery(ctx context.Context, s *ent.Scoped, id int64, deliveryID string) (bool, error) {
-	return m.holding(ctx, s, id, webhookendpoint.DisabledAtNotNil(), func(ts *ent.Scoped, _ *ent.WebhookEndpoint) error {
+func (m *Module) parkRedelivery(ctx context.Context, s *scoped.Scoped, id int64, deliveryID string) (bool, error) {
+	return m.holding(ctx, s, id, webhookendpoint.DisabledAtNotNil(), func(ts *scoped.Scoped, _ *ent.WebhookEndpoint) error {
 		kept, err := ts.WebhookDelivery().Query().
 			Where(webhookdelivery.WebhookEndpointID(id), webhookdelivery.DeliveryID(deliveryID), inWait(settled)).
 			Select(webhookdelivery.FieldID, webhookdelivery.FieldDeliveryID, webhookdelivery.FieldEventType, webhookdelivery.FieldCreatedAt).
@@ -151,8 +152,8 @@ func (m *Module) pastHorizon(kept *ent.WebhookDelivery) bool {
 }
 
 // expire gives up the kept delivery whose turn came past the retry horizon.
-func (m *Module) expire(ctx context.Context, s *ent.Scoped, id int64, kept *ent.WebhookDelivery) error {
-	return m.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+func (m *Module) expire(ctx context.Context, s *scoped.Scoped, id int64, kept *ent.WebhookDelivery) error {
+	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		if err := moveKept(ctx, ts, id, settle, kept.DeliveryID); err != nil {
 			return err
 		}

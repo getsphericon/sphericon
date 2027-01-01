@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/notifies"
@@ -50,7 +51,7 @@ func handEvent(t *testing.T, env *testhelper.TestEnv, contactID int64, action st
 	// test writes: OnEvent is the operation under test: every caller asserts whether the Event ended the Enrollment
 	occurrence := testhelper.PublishedAutomationOccurrence(t.Context(), t, env, fixtures.AcmeID, in)
 	// test writes: apply the occurrence whose effect on Enrollment is asserted below.
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.AcmeID), occurrence))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), scoped.New(env.DB, fixtures.AcmeID), occurrence))
 }
 
 // onlyRun is the Contact's one Enrollment in the Automation: the test fails unless exactly one is
@@ -96,7 +97,7 @@ func recoveryRun(t *testing.T, env *testhelper.TestEnv) (runID, contactID int64)
 func TestTheGoalEventEndsTheEnrollmentAsGoalReached(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	runID, contactID := recoveryRun(t, env)
 
 	handEvent(t, env, contactID, recoveryGoal, time.Now())
@@ -136,7 +137,7 @@ func TestAnEnrollmentEndedByAnEventLeavesTheStepItStoodOn(t *testing.T) {
 
 			handEvent(t, env, contactID, action, at)
 
-			ended, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), env.DB.Scoped(fixtures.AcmeID), runID)
+			ended, err := testhelper.Module[*automations.Module](env).Enrollment(t.Context(), scoped.New(env.DB, fixtures.AcmeID), runID)
 			require.NoError(t, err)
 			records := ended.Edges.StepRecords
 			recordedSteps := lo.Map(records, func(r *ent.AutomationStepRecord, _ int) automationstep.ID { return r.StepID })
@@ -152,7 +153,7 @@ func TestAnEnrollmentEndedByAnEventLeavesTheStepItStoodOn(t *testing.T) {
 // sent late, does not end it.
 func TestAnEventThatOccurredBeforeTheEnrollmentBeganEndsNothing(t *testing.T) {
 	env := testhelper.Setup(t)
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	c := contactIn(t, s, fixtures.ContactDanielSqlID)
 	triggered := time.Now().Add(-time.Hour)
 	runID := triggerRecovery(t, env, c.ID, triggered)
@@ -170,7 +171,7 @@ func TestAnEventThatOccurredBeforeTheEnrollmentBeganEndsNothing(t *testing.T) {
 func TestAnEventAfterTheTriggerEndsAnEnrollmentMadeAfterIt(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	c := contactIn(t, s, fixtures.ContactDanielSqlID)
 	triggered := time.Now().Add(-2 * time.Minute)
 	paid := triggered.Add(time.Minute)
@@ -192,7 +193,7 @@ func TestAnEventAfterTheTriggerEndsAnEnrollmentMadeAfterIt(t *testing.T) {
 func TestAnEnrollmentEndsWhenItsEndingEventOccurred(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	c := contactIn(t, s, fixtures.ContactDanielSqlID)
 	triggered := time.Now().Add(-2 * time.Hour)
 	paid := triggered.Add(time.Hour)
@@ -228,7 +229,7 @@ func TestAnEnrollmentMadeEndedEndsWhenThatEventOccurred(t *testing.T) {
 func TestAStepEndsAnEnrollmentAtTheStepExecutionsClock(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	at := time.Date(2026, 3, 12, 9, 30, 0, 0, time.UTC)
 	steps := automations.NewStepExecution(env.Bus, testhelper.Module[*outboundmessages.Module](env), automations.NewStepEffects(testhelper.Module[*contacts.Module](env), testhelper.Module[*notifies.Module](env), nil), noFence, func() time.Time { return at })
 
@@ -306,7 +307,7 @@ func TestAnEnrollmentEndsByTheEventsOfTheVersionItStandsOn(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	runID, contactID := recoveryRun(t, env)
 
 	_, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID)),
@@ -330,7 +331,7 @@ func TestAnEnrollmentEndsByTheEventsOfTheVersionItStandsOn(t *testing.T) {
 func TestARuleEnrollmentWithoutItsStoredEventBeginsNow(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	earliest := time.Now().Add(-time.Microsecond) // began_at is kept to the microsecond
 
 	made, err := testhelper.Module[*automations.StepExecution](env).EnrollOnRule(ctx, s, automations.EnrollOnRuleInput{
@@ -351,7 +352,7 @@ func TestCreateKeepsExitAndGoalEventsInTheDraft(t *testing.T) {
 	paid := propertyEq(t, "status", "paid")
 
 	// test writes: the Create under test: it keeps the exit and goal events in the draft, trimmed and without repeats
-	created, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), automations.CreateInput{
+	created, err := m.Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), automations.CreateInput{
 		Name: "Upsell", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "plan_limit_reached"}},
 		ExitEvents: []eventmatcher.Matcher{
 			{Action: "account_closed"}, {Action: " account_closed"}, {Action: "account_closed", Filter: paid}, {Action: systemevent.EmailUnsubscribed},
@@ -395,7 +396,7 @@ func TestCreateRefusesAnExitOrGoalEventThatCannotEndAnEnrollment(t *testing.T) {
 			tc.in.Name = "Refused"
 
 			// test writes: the Create under test: it refuses an exit or goal event that cannot end an Enrollment
-			_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), tc.in)
+			_, err := m.Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), tc.in)
 
 			require.ErrorIs(t, err, tc.want)
 		})
@@ -422,7 +423,7 @@ func TestASaveAcceptsExitAndGoalEventsSharingAnAction(t *testing.T) {
 			tc.in.Name = "Accepted"
 
 			// test writes: the Create under test: it accepts exit and goal events that share an action
-			_, err := m.Create(t.Context(), env.DB.Scoped(fixtures.AcmeID), tc.in)
+			_, err := m.Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), tc.in)
 
 			require.NoError(t, err)
 		})
@@ -435,7 +436,7 @@ func TestUpdateAcceptsATriggerOnAStoredExitEventsAction(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 
-	_, err := m.Update(t.Context(), env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, env.DB.Scoped(fixtures.AcmeID), fixtures.AutomationPaymentRecoveryID)),
+	_, err := m.Update(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(t.Context(), t, scoped.New(env.DB, fixtures.AcmeID), fixtures.AutomationPaymentRecoveryID)),
 		Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: recoveryExit}},
 	})
 
@@ -448,7 +449,7 @@ func TestEditingExitAndGoalEventsWritesTheDraft(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 
 	updated, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID)),
 		ExitEvents: &[]eventmatcher.Matcher{}, GoalEvent: patch.Set(eventmatcher.Matcher{Action: "invoice_paid"}),
@@ -474,7 +475,7 @@ func TestSavingUnchangedExitAndGoalEventsStoresNothing(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*automations.Module](env)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	exits := []eventmatcher.Matcher{{Action: recoveryExit}, {Action: "order.closed", Filter: propertyEq(t, "status", "cancelled")}}
 	goal := patch.Set(eventmatcher.Matcher{Action: "order.closed", Filter: propertyEq(t, "status", "paid")})
 	_, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID)),

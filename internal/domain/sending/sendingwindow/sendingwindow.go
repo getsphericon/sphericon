@@ -13,6 +13,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	entwindow "github.com/getsphericon/sphericon/ent/sendingwindow"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/sendpolicy"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -28,7 +29,7 @@ func New() *Module { return &Module{} }
 // Rule reads the Sending window rule of the scoped Workspace's Channel ch from its window rows; the
 // rule decides (sendpolicy.WindowRule.Judge). A Channel no window holds (channels.Channel.HasSendingWindow)
 // has a rule with none.
-func (m *Module) Rule(ctx context.Context, s *ent.Scoped, ch channels.Channel) (sendpolicy.WindowRule, error) {
+func (m *Module) Rule(ctx context.Context, s *scoped.Scoped, ch channels.Channel) (sendpolicy.WindowRule, error) {
 	countries := map[string]window.Window{}
 	takes := ch.TakesCountry()
 	if !ch.HasSendingWindow() {

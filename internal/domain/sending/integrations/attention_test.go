@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -16,7 +17,7 @@ import (
 // limitSpent is whether the Connection of the Integration of Limits sent its Provider limit per day.
 func limitSpent(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 	t.Helper()
-	limits := env.DB.Scoped(fixtures.DomLimitsID)
+	limits := scoped.New(env.DB, fixtures.DomLimitsID)
 	spent, err := testhelper.Module[*integrations.Attention](env).OverProviderLimit(t.Context(), limits)
 	require.NoError(t, err)
 	connectionID := *env.Unscoped.Integration.GetX(t.Context(), id).ConnectionID

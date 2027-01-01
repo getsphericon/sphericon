@@ -21,6 +21,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
@@ -273,7 +274,7 @@ func TestSiteImportedTicketClosuresCountInASegment(t *testing.T) {
 
 	require.NoError(t, err)
 	preview := testhelper.Module[*segmentpreview.UseCase](env)
-	counts, err := preview.Run(t.Context(), env.DB.Scoped(fixtures.TopicDeskID), segmentpreview.Input{Condition: &closedATicket, Sample: 10})
+	counts, err := preview.Run(t.Context(), scoped.New(env.DB, fixtures.TopicDeskID), segmentpreview.Input{Condition: &closedATicket, Sample: 10})
 	require.NoError(t, err)
 	matched := lo.Map(counts.Contacts, func(contact *ent.Contact, _ int) int64 { return contact.ID })
 	assert.Equal(t, []int64{fixtures.ContactTopicDeskNiaID}, matched)

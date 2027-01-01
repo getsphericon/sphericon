@@ -5,6 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -16,7 +17,7 @@ var apiRequester = contacterasure.Requester{Kind: contactevents.RequestedByAPITo
 func TestAnErasureNamesExactlyOneIdentifier(t *testing.T) {
 	env := testhelper.Setup(t)
 	erasure := testhelper.Module[*contacterasure.UseCase](env)
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 
 	neither := erasure.Erase(t.Context(), acme, contacterasure.Identifier{}, apiRequester)
 	both := erasure.Erase(t.Context(), acme, contacterasure.Identifier{Address: new(fixtures.ContactAliceEmail), VisitorID: new("vis-1")}, apiRequester)
@@ -35,7 +36,7 @@ func TestAnErasureNamesExactlyOneIdentifier(t *testing.T) {
 func TestAnErasureByAnAddressThatIsNotOnePlainAddressIsRefused(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	err := testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), env.DB.Scoped(fixtures.AcmeID),
+	err := testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), scoped.New(env.DB, fixtures.AcmeID),
 		contacterasure.Identifier{Address: new("Alice <" + fixtures.ContactAliceEmail + ">")}, apiRequester)
 
 	require.ErrorIs(t, err, contacterasure.ErrInvalidAddress)

@@ -12,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/order"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -29,7 +30,7 @@ const addressOnlyCustomer = "gone@initech.test"
 // storeDelivery reads a delivery of the Initech store, with the order it keeps.
 func storeDelivery(t *testing.T, env *testhelper.TestEnv, id int64) (*ent.BusinessEventDelivery, *integrationv1.Order) {
 	t.Helper()
-	row, err := env.DB.Scoped(fixtures.InitechID).BusinessEventDelivery().Get(t.Context(), id)
+	row, err := scoped.New(env.DB, fixtures.InitechID).BusinessEventDelivery().Get(t.Context(), id)
 	require.NoError(t, err)
 	var kept integrationv1.BusinessEvents
 	require.NoError(t, proto.Unmarshal(row.NormalizedDelivery, &kept))
@@ -94,7 +95,7 @@ func TestAPrivacyRequestOfAnAddressNoContactHoldsRemovesItFromItsUnsettledStoreO
 // and creates no Contact; settled, it keeps no customer digest.
 func TestAStoreOrderAppliedAfterAnErasureHasNoKnownContact(t *testing.T) {
 	env := testhelper.Setup(t)
-	scope := env.DB.Scoped(fixtures.InitechID)
+	scope := scoped.New(env.DB, fixtures.InitechID)
 	eraseErasable(t, env)
 	owner := env.SiteActor(t, fixtures.InitechOwnerOlgaEmail)
 
@@ -124,7 +125,7 @@ func TestAStoreOrderAppliedAfterAnErasureHasNoKnownContact(t *testing.T) {
 func TestTheLookupCountsTheUnsettledStoreOrdersOfTheAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	erasure := testhelper.Module[*contacterasure.UseCase](env)
-	initech := env.DB.Scoped(fixtures.InitechID)
+	initech := scoped.New(env.DB, fixtures.InitechID)
 
 	held, err := erasure.Lookup(t.Context(), initech, fixtures.ContactErasableEmail)
 	require.NoError(t, err)

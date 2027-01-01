@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
@@ -32,7 +33,7 @@ func New() *Module { return &Module{} }
 // pinned Segment version names the Tag by its name, in id order (ADR 0316). The Condition keeps the
 // name, not an id, so deleting the Tag would change who they reach. A draft follows its Segment, which
 // answers for itself; a finished Broadcast resolves nothing any more.
-func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name string) ([]*ent.Broadcast, error) {
+func (m *Module) UsingTag(ctx context.Context, l *scoped.WorkspaceLocked, name string) ([]*ent.Broadcast, error) {
 	return armedWhere(ctx, l, func(c conditiontree.Segment) bool { return condition.NamesTag(c.Group, name) })
 }
 
@@ -41,7 +42,7 @@ func (m *Module) UsingTag(ctx context.Context, l *ent.WorkspaceLocked, name stri
 // type t does not take (ADR 0316), so retyping the field would fail their planning, or names the
 // field in an event test's filter (ADR 0153), which any retype would leave naming a field that is
 // not there. A draft follows its Segment, which answers for itself.
-func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.Broadcast, error) {
+func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *scoped.WorkspaceLocked, key string, t customfieldtype.Type) ([]*ent.Broadcast, error) {
 	return armedWhere(ctx, l, func(c conditiontree.Segment) bool { return condition.HoldsCustomField(c.Group, key, t) })
 }
 
@@ -49,7 +50,7 @@ func (m *Module) UnfitForCustomFieldType(ctx context.Context, l *ent.WorkspaceLo
 // id order: the Live use that holds a Topic against its archive (ADR 0276), since they send under it
 // when they go out. A draft sends nothing until it is scheduled, and its Schedule is refused while the
 // Topic is archived; a finished or archived Broadcast is history.
-func (m *Module) ScheduledInTopic(ctx context.Context, l *ent.WorkspaceLocked, topicID int64) ([]*ent.Broadcast, error) {
+func (m *Module) ScheduledInTopic(ctx context.Context, l *scoped.WorkspaceLocked, topicID int64) ([]*ent.Broadcast, error) {
 	return l.Broadcast().Query().
 		Where(broadcast.TopicID(topicID), broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending)).
 		Order(ent.Asc(broadcast.FieldID)).
@@ -59,7 +60,7 @@ func (m *Module) ScheduledInTopic(ctx context.Context, l *ent.WorkspaceLocked, t
 
 // armedWhere returns the armed Broadcasts whose pinned Segment version's Condition satisfies holds,
 // in id order.
-func armedWhere(ctx context.Context, l *ent.WorkspaceLocked, holds func(conditiontree.Segment) bool) ([]*ent.Broadcast, error) {
+func armedWhere(ctx context.Context, l *scoped.WorkspaceLocked, holds func(conditiontree.Segment) bool) ([]*ent.Broadcast, error) {
 	armed, err := l.Broadcast().Query().
 		Where(broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending), broadcast.SegmentIDNotNil(), broadcast.SegmentVersionNotNil()).
 		Order(ent.Asc(broadcast.FieldID)).
@@ -80,7 +81,7 @@ func armedWhere(ctx context.Context, l *ent.WorkspaceLocked, holds func(conditio
 // scheduled or sending Broadcast, through the Integration its Send route takes and from its own
 // From. A draft sends nothing until it is scheduled (ADR 0065); a sent or failed Broadcast is
 // history.
-func (m *Module) LiveSends(ctx context.Context, l *ent.WorkspaceLocked) ([]liveuse.Send, error) {
+func (m *Module) LiveSends(ctx context.Context, l *scoped.WorkspaceLocked) ([]liveuse.Send, error) {
 	live, err := l.Broadcast().Query().
 		Where(broadcast.SendStateIn(sendstate.Scheduled, sendstate.Sending)).
 		Order(ent.Asc(broadcast.FieldID)).

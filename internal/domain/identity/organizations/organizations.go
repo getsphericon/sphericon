@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/membership"
 	"github.com/getsphericon/sphericon/ent/organization"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/idempotencykeys"
@@ -74,7 +75,7 @@ func (c Caller) Owner() memberships.OrganizationOwner {
 // may act in it.
 type Module struct {
 	mode           config.Mode
-	unscoped       *ent.Unscoped
+	unscoped       *scoped.Unscoped
 	audit          *organizationaudit.Log
 	bus            *events.Bus
 	keys           *idempotencykeys.Module
@@ -93,7 +94,7 @@ type Modules struct {
 }
 
 // New builds the module with the Instance's Mode, which says how Workspaces are grouped.
-func New(mode config.Mode, unscoped *ent.Unscoped, bus *events.Bus, mods Modules) *Module {
+func New(mode config.Mode, unscoped *scoped.Unscoped, bus *events.Bus, mods Modules) *Module {
 	return &Module{mode: mode, unscoped: unscoped, bus: bus, audit: organizationaudit.New(), keys: mods.Keys,
 		workspaces: mods.Workspaces, memberships: mods.Memberships, defaultSendCap: mods.DefaultSendCap}
 }
@@ -142,7 +143,7 @@ func (m *Module) NamingDueIn(ctx context.Context, tx *ent.Client, userID int64) 
 	return m.namingDue(ctx, u, userID)
 }
 
-func (m *Module) namingDue(ctx context.Context, u *ent.Unscoped, userID int64) (bool, error) {
+func (m *Module) namingDue(ctx context.Context, u *scoped.Unscoped, userID int64) (bool, error) {
 	role, err := u.OrganizationRole.Query().Where(entorganizationrole.UserID(userID)).Exist(ctx)
 	if err != nil || role {
 		return false, err

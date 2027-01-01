@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/integration"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -17,7 +18,7 @@ import (
 // An entity with the DiscardMixin is discarded for good: its scoped wrapper has Discard and no
 // Delete, Undiscard, Restore or archive, and only Purge (Workspace erasure) removes it (ADR 0100).
 func TestDiscardableEntityHasDiscardAndNoDeleteOrUndiscard(t *testing.T) {
-	discardable := lo.Filter(ent.ScopedEntities(), func(e *ent.ScopedEntity, _ int) bool { return e.Discardable })
+	discardable := lo.Filter(scoped.ScopedEntities(), func(e *scoped.ScopedEntity, _ int) bool { return e.Discardable })
 	require.Subset(t, names(discardable), []string{"Integration", "SendingDomain", "Rule"})
 	for _, e := range discardable {
 		wrapper := e.Wrapper
@@ -35,7 +36,7 @@ func TestDiscardableEntityHasDiscardAndNoDeleteOrUndiscard(t *testing.T) {
 // An entity neither archived nor discarded is deleted: its scoped wrapper has Delete and none of
 // the operations of a row put aside (ADR 0049).
 func TestDeletableEntityHasDeleteAndNoDiscardOrArchive(t *testing.T) {
-	deletable := lo.Filter(ent.ScopedEntities(), func(e *ent.ScopedEntity, _ int) bool { return !e.PutAside() })
+	deletable := lo.Filter(scoped.ScopedEntities(), func(e *scoped.ScopedEntity, _ int) bool { return !e.PutAside() })
 	require.Subset(t, names(deletable), []string{"Tag", "EmailTemplate", "WebhookEndpoint", "Membership"})
 	for _, e := range deletable {
 		wrapper := e.Wrapper
@@ -55,7 +56,7 @@ func TestDeletableEntityHasDeleteAndNoDiscardOrArchive(t *testing.T) {
 func TestDiscardHidesFromListsAndKeepsByIDReads(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(acme)
+	s := scoped.New(env.DB, acme)
 	id := int64(fixtures.IntegrationAcmeGenericAID)
 
 	require.NoError(t, s.Integration().Discard(ctx, id, time.Now()))
@@ -77,7 +78,7 @@ func TestDiscardHidesFromListsAndKeepsByIDReads(t *testing.T) {
 func TestDiscardIsFencedByStateAndWorkspace(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(acme)
+	s := scoped.New(env.DB, acme)
 	id := int64(fixtures.IntegrationAcmeGenericAID)
 
 	require.NoError(t, s.Integration().Discard(ctx, id, time.Now()))

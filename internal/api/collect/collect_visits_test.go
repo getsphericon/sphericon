@@ -15,6 +15,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/event"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	collectapi "github.com/getsphericon/sphericon/gen/collect"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -43,7 +44,7 @@ func visitAgo(t *testing.T, ago time.Duration, properties map[string]string) col
 // visitsOf is the properties of each visit stored for the browser, in the order they happened.
 func visitsOf(t *testing.T, env *testhelper.TestEnv, visitorID string) []map[string]any {
 	t.Helper()
-	rows, err := env.DB.Scoped(fixtures.AcmeID).Event().Query().
+	rows, err := scoped.New(env.DB, fixtures.AcmeID).Event().Query().
 		Where(event.VisitorID(visitorID), event.Action(systemevent.VisitStarted)).Order(event.ByOccurredAt()).All(t.Context())
 	require.NoError(t, err)
 	out := make([]map[string]any, len(rows))
@@ -151,7 +152,7 @@ func TestLiveEventsKeepAVisitWithoutTheRestOfItsAddresses(t *testing.T) {
 
 			env.Serve(req)
 
-			attempt, err := env.DB.Scoped(fixtures.AcmeID).TrackingAttempt().Query().Where(trackingattempt.VisitorID(visitingBrowser)).Only(t.Context())
+			attempt, err := scoped.New(env.DB, fixtures.AcmeID).TrackingAttempt().Query().Where(trackingattempt.VisitorID(visitingBrowser)).Only(t.Context())
 			require.NoError(t, err)
 			assert.Equal(t, tc.want, attempt.Payload["properties"])
 		})

@@ -25,6 +25,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/authattempt"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/ratelimit"
@@ -406,7 +407,7 @@ func (a *Attempts) TakeLinkConfirmation(ctx context.Context, workspaceID int64, 
 // TakeConfirmationIn reserves a Form submit's confirmation in the same transaction as the job that
 // sends it, under both caps: anyone can type an address into a form. A refusal leaves that
 // transaction usable and both counters as they were.
-func (a *Attempts) TakeConfirmationIn(ctx context.Context, bus *events.Bus, scope *ent.Scoped, destination emailaddress.Address) (ratelimit.Refusal, error) {
+func (a *Attempts) TakeConfirmationIn(ctx context.Context, bus *events.Bus, scope *scoped.Scoped, destination emailaddress.Address) (ratelimit.Refusal, error) {
 	client, err := bus.UnscopedIn(scope)
 	if err != nil {
 		return ratelimit.Refusal{}, err

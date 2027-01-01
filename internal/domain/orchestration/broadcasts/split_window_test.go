@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -42,7 +43,7 @@ func TestTheLastTwoSendsOfASplitTestAlwaysLeaveItsWindow(t *testing.T) {
 			env := testhelper.SetupAtFixturesNow(t)
 			ctx := t.Context()
 			mod := testhelper.Module[*broadcasts.Module](env)
-			s := env.DB.Scoped(fixtures.DuetID)
+			s := scoped.New(env.DB, fixtures.DuetID)
 			now := env.FixturesNow()
 			env.Unscoped.BroadcastRecipient.Intercept(afterRead(nth, func() {
 				// test writes: the other send, decided between two reads of this finalizer

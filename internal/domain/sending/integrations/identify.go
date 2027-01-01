@@ -7,7 +7,7 @@ import (
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -16,7 +16,7 @@ import (
 )
 
 // identifySender fills read-only sender fields from the account's available Capability.
-func (m *Module) identifySender(ctx context.Context, s *ent.Scoped, in GenericConfig, use providercatalog.SenderUse, values map[string]string) error {
+func (m *Module) identifySender(ctx context.Context, s *scoped.Scoped, in GenericConfig, use providercatalog.SenderUse, values map[string]string) error {
 	if !slices.ContainsFunc(slices.Collect(maps.Values(use.Schema.Properties)), func(f providercatalog.Field) bool { return f.ReadOnly }) {
 		return nil
 	}
@@ -57,7 +57,7 @@ func (m *Module) identifySender(ctx context.Context, s *ent.Scoped, in GenericCo
 
 // senderAccount is the account a sender is written for: the one its own transaction inserts, or the
 // Connection it names.
-func (m *Module) senderAccount(ctx context.Context, s *ent.Scoped, in GenericConfig) (connections.OpenedAccount, error) {
+func (m *Module) senderAccount(ctx context.Context, s *scoped.Scoped, in GenericConfig) (connections.OpenedAccount, error) {
 	if in.pending != nil {
 		return in.pending.OpenedAccount(), nil
 	}

@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -55,7 +56,7 @@ type cancelingSenders struct {
 	sender messaging.EmailSender
 }
 
-func (s cancelingSenders) EmailSender(context.Context, *ent.Scoped, *ent.Integration) (messaging.EmailSender, error) {
+func (s cancelingSenders) EmailSender(context.Context, *scoped.Scoped, *ent.Integration) (messaging.EmailSender, error) {
 	s.cancel()
 	return s.sender, nil
 }
@@ -84,7 +85,7 @@ func TestSendRejectsIncompleteRequests(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			req := transactional("tx:invalid", "a@example.com")
 			tc.mutate(&req)
-			_, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+			_, err := m.Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), req)
 			assert.ErrorContains(t, err, tc.want)
 		})
 	}
@@ -96,21 +97,21 @@ func TestSendInfrastructureErrorsAreReturnedNotDecided(t *testing.T) {
 		env := testhelper.Setup(t)
 		ctx, cancel := context.WithCancel(t.Context())
 		cancel()
-		_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:cancel", "a@example.com"))
+		_, err := newModule(env).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional("tx:cancel", "a@example.com"))
 		assert.ErrorIs(t, err, context.Canceled)
 	})
 
 	t.Run("unknown workspace", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		req := transactional("tx:nows", "a@example.com")
-		_, err := newModule(env).Send(t.Context(), env.DB.Scoped(987654), req)
+		_, err := newModule(env).Send(t.Context(), scoped.New(env.DB, 987654), req)
 		assert.ErrorContains(t, err, "load workspace 987654")
 	})
 
 	t.Run("sender cannot be resolved", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		m := emailModule(env, senders{err: errors.New("vault down")}, nil, outboundmessages.Config{}, time.Now)
-		_, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), transactional("tx:nosender", "a@example.com"))
+		_, err := m.Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), transactional("tx:nosender", "a@example.com"))
 		require.ErrorContains(t, err, "resolve sender")
 		assert.ErrorContains(t, err, "vault down")
 	})
@@ -120,7 +121,7 @@ func TestSendInfrastructureErrorsAreReturnedNotDecided(t *testing.T) {
 		ctx, cancel := context.WithCancel(t.Context())
 		defer cancel()
 		m := emailModule(env, cancelingSenders{cancel: cancel, sender: env.CustomerMail}, nil, outboundmessages.Config{}, time.Now)
-		_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:domaindb", "a@example.com"))
+		_, err := m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional("tx:domaindb", "a@example.com"))
 		assert.ErrorContains(t, err, "check sending domain")
 	})
 }
@@ -130,7 +131,7 @@ func TestSendInfrastructureErrorsAreReturnedNotDecided(t *testing.T) {
 func TestSendAndPreflightAgreeOnAStaffHold(t *testing.T) {
 	env, clock := testhelper.SetupInStaffHoldWindow(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := newModule(env)
 	agree := func(key string, want holdreason.Reason) {
 		t.Helper()
@@ -165,11 +166,11 @@ func TestDeletionIsReportedBeforeSuspensionAndStaffHolds(t *testing.T) {
 	ctx := t.Context()
 	m := newModule(env)
 
-	res, err := m.Send(ctx, env.DB.Scoped(fixtures.FrozenID), transactional("tx:susp", "a@example.com"))
+	res, err := m.Send(ctx, scoped.New(env.DB, fixtures.FrozenID), transactional("tx:susp", "a@example.com"))
 	require.NoError(t, err)
 	assert.Equal(t, holdreason.WorkspaceSuspended, res.Hold)
 
-	res, err = m.Send(ctx, env.DB.Scoped(fixtures.FrozenDoomedID), transactional("tx:both", "a@example.com"))
+	res, err = m.Send(ctx, scoped.New(env.DB, fixtures.FrozenDoomedID), transactional("tx:both", "a@example.com"))
 	require.NoError(t, err)
 	assert.Equal(t, holdreason.WorkspacePendingDeletion, res.Hold)
 	assert.Empty(t, env.CustomerMail.Messages())
@@ -180,18 +181,18 @@ func TestDeletionIsReportedBeforeSuspensionAndStaffHolds(t *testing.T) {
 func TestACoreOnlyInstanceIgnoresStaffHoldsButHonorsDeletionAndSuspension(t *testing.T) {
 	env, _ := testhelper.SetupInStaffHoldWindow(t, testhelper.WithoutLicense())
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	m := emailModule(env, senders{sender: env.CustomerMail}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), outboundmessages.Config{}, time.Now)
 
 	res, err := m.Send(ctx, s, transactional("tx:core", "a@example.com"))
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, res.Outcome, "the Staff hold is ignored")
 
-	res, err = m.Send(ctx, env.DB.Scoped(fixtures.FrozenID), transactional("tx:core-susp", "a@example.com"))
+	res, err = m.Send(ctx, scoped.New(env.DB, fixtures.FrozenID), transactional("tx:core-susp", "a@example.com"))
 	require.NoError(t, err)
 	assert.Equal(t, holdreason.WorkspaceSuspended, res.Hold)
 
-	res, err = m.Send(ctx, env.DB.Scoped(fixtures.FrozenDoomedID), transactional("tx:core-del", "a@example.com"))
+	res, err = m.Send(ctx, scoped.New(env.DB, fixtures.FrozenDoomedID), transactional("tx:core-del", "a@example.com"))
 	require.NoError(t, err)
 	assert.Equal(t, holdreason.WorkspacePendingDeletion, res.Hold)
 }
@@ -201,7 +202,7 @@ func TestACoreOnlyInstanceIgnoresStaffHoldsButHonorsDeletionAndSuspension(t *tes
 func TestWithLeaseControlsWhenAClaimCanBeTakenOver(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	s := env.DB.Scoped(fixtures.AcmeID)
+	s := scoped.New(env.DB, fixtures.AcmeID)
 	const key = "tx:lease-config"
 	req := transactional(key, "lease.demo@codebasics.dev")
 	var during *ent.OutboundMessage
@@ -230,11 +231,11 @@ func TestReplayReportsSkippedAndFailedOutcomes(t *testing.T) {
 	m := newModule(env)
 
 	skipped := transactional("tx:skip", suppressd)
-	first, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), skipped)
+	first, err := m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), skipped)
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Skipped, first.Outcome)
 	assert.Equal(t, skipreason.Suppressed, first.SkippedReason)
-	again, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), skipped)
+	again, err := m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), skipped)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Skipped, again.Outcome)
 	assert.Equal(t, skipreason.Suppressed, again.SkippedReason)
@@ -243,10 +244,10 @@ func TestReplayReportsSkippedAndFailedOutcomes(t *testing.T) {
 
 	broken := transactional("tx:broken", "a@example.com")
 	broken.Content = outboundmessages.EmailContent{Subject: "{% if %}broken", Body: htmlBody}
-	first, err = m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), broken)
+	first, err = m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), broken)
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Failed, first.Outcome)
-	again, err = m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), broken)
+	again, err = m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), broken)
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Failed, again.Outcome)
 	assert.Equal(t, first.Failure, again.Failure)
@@ -267,7 +268,7 @@ func TestComposeBindsContactFieldsWithRequestVariablesWinning(t *testing.T) {
 		CustomFields: map[string]any{"nick": "countess", "first_name": "SHADOW", "plan": "free"},
 	}
 	req.Variables = map[string]any{"plan": "pro"}
-	res, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+	res, err := m.Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), req)
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 	msgs := env.CustomerMail.Messages()
@@ -278,7 +279,7 @@ func TestComposeBindsContactFieldsWithRequestVariablesWinning(t *testing.T) {
 	bare := transactional("tx:bind-bare", "bare@example.com")
 	bare = withSubject(bare, "[{{ first_name }}][{{ email }}]")
 	bare.Contact = &ent.Contact{}
-	bareRes, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), bare)
+	bareRes, err := m.Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), bare)
 	require.NoError(t, err)
 	msgs = env.CustomerMail.Messages()
 	require.Equal(t, []int64{res.MessageID, bareRes.MessageID}, outboundIDs(msgs))
@@ -291,7 +292,7 @@ func TestTrackedMarketingSendRewritesLinksAndAddsPixel(t *testing.T) {
 	req.Track = true
 	req = withBody(req, `<p><a href="https://example.com/x">go</a></p>`)
 
-	res, err := newModule(env).Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), req)
+	res, err := newModule(env).Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), req)
 	require.NoError(t, err)
 	require.Equal(t, outboundmessages.Sent, res.Outcome)
 
@@ -351,7 +352,7 @@ func TestClaimRecordsTheRefOfItsKindOnTheMessage(t *testing.T) {
 			req := transactional("refs:"+name, "refs@example.com")
 			req.ContactID = fixtures.ContactAliceID
 			req.Ref = tc.ref
-			res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
+			res, err := newModule(env).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), req)
 			require.NoError(t, err)
 
 			row := env.Unscoped.OutboundMessage.GetX(ctx, res.MessageID)
@@ -373,7 +374,7 @@ func TestClaimErrors(t *testing.T) {
 			}
 			return next.Mutate(ctx, m)
 		})
-		_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:insert", "a@example.com"))
+		_, err := newModule(env).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional("tx:insert", "a@example.com"))
 		require.ErrorContains(t, err, "disk full")
 		assert.Empty(t, env.CustomerMail.Messages())
 	})
@@ -393,7 +394,7 @@ func TestClaimErrors(t *testing.T) {
 			}
 			return next.Mutate(ctx, m)
 		})
-		res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:race", "a@example.com"))
+		res, err := newModule(env).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional("tx:race", "a@example.com"))
 		require.NoError(t, err)
 		assert.Equal(t, outboundmessages.Sent, res.Outcome)
 		assert.True(t, res.Replayed)
@@ -413,7 +414,7 @@ func TestClaimErrors(t *testing.T) {
 			}
 			return next.Mutate(ctx, m)
 		})
-		_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:race", "a@example.com"))
+		_, err := newModule(env).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional("tx:race", "a@example.com"))
 		require.ErrorIs(t, err, outboundmessages.ErrInProgress)
 		assert.Empty(t, env.CustomerMail.Messages())
 	})
@@ -432,7 +433,7 @@ func TestClaimErrors(t *testing.T) {
 			}
 			return next.Mutate(ctx, m)
 		})
-		res, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:race", "a@example.com"))
+		res, err := newModule(env).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional("tx:race", "a@example.com"))
 		require.NoError(t, err)
 		assert.Equal(t, outboundmessages.Sent, res.Outcome)
 		sent := env.CustomerMail.Messages()
@@ -448,7 +449,7 @@ func TestClaimErrors(t *testing.T) {
 			}
 			return next.Mutate(ctx, m)
 		})
-		_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:ghost", "a@example.com"))
+		_, err := newModule(env).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional("tx:ghost", "a@example.com"))
 		require.ErrorContains(t, err, "held no row")
 		assert.Empty(t, env.CustomerMail.Messages())
 	})
@@ -472,7 +473,7 @@ func TestClaimErrors(t *testing.T) {
 			})
 		})
 		env.DB.Intercept(lag) // the claim's re-read runs in its transaction, which inherits it
-		_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:findfail", "a@example.com"))
+		_, err := newModule(env).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional("tx:findfail", "a@example.com"))
 		assert.ErrorContains(t, err, "replica lag")
 	})
 
@@ -484,7 +485,7 @@ func TestClaimErrors(t *testing.T) {
 			}
 			return next.Mutate(ctx, m)
 		})
-		_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional(staleClaimKey, "lease.demo@codebasics.dev"))
+		_, err := newModule(env).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional(staleClaimKey, "lease.demo@codebasics.dev"))
 		require.ErrorContains(t, err, "write refused")
 		assert.Empty(t, env.CustomerMail.Messages())
 	})
@@ -502,7 +503,7 @@ func TestClaimErrors(t *testing.T) {
 			}
 			return next.Mutate(ctx, m)
 		})
-		_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional(staleClaimKey, "lease.demo@codebasics.dev"))
+		_, err := newModule(env).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional(staleClaimKey, "lease.demo@codebasics.dev"))
 		require.ErrorIs(t, err, outboundmessages.ErrInProgress)
 		assert.Empty(t, env.CustomerMail.Messages())
 	})
@@ -521,7 +522,7 @@ func TestEligibilityFailureFailsClosedBeforeAnyClaim(t *testing.T) {
 		})
 	}))
 
-	_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:elig", "a@example.com"))
+	_, err := newModule(env).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional("tx:elig", "a@example.com"))
 	require.ErrorContains(t, err, "rule store unavailable")
 	assert.Empty(t, env.CustomerMail.Messages(), "fail closed: nothing is sent when eligibility cannot be checked")
 	rows := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.WorkspaceID(fixtures.AcmeID), outboundmessage.IdempotencyKey("tx:elig")).IDsX(ctx)
@@ -539,7 +540,7 @@ func TestFinishErrors(t *testing.T) {
 			}
 			return next.Mutate(ctx, m)
 		})
-		_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:finish", suppressd))
+		_, err := newModule(env).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional("tx:finish", suppressd))
 		assert.ErrorContains(t, err, "write refused")
 	})
 
@@ -556,7 +557,7 @@ func TestFinishErrors(t *testing.T) {
 			}
 			return next.Mutate(ctx, m)
 		})
-		_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional(key, suppressd))
+		_, err := newModule(env).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional(key, suppressd))
 		assert.ErrorIs(t, err, outboundmessages.ErrInProgress)
 	})
 }
@@ -578,7 +579,7 @@ func TestAStaleClaimTokenCannotWriteFailed(t *testing.T) {
 		return next.Mutate(ctx, m)
 	})
 
-	_, err := newModule(env).Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
+	_, err := newModule(env).Send(ctx, scoped.New(env.DB, fixtures.AcmeID), req)
 
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
 	claim := byKey(t, env, req.Key)
@@ -615,7 +616,7 @@ func TestAStaleClaimTokenCannotWriteSent(t *testing.T) {
 	}}
 	m := emailModule(env, senders{sender: slow}, messagetoken.New(env.Cipher, "test-secret", "http://local", time.Now), outboundmessages.Config{}, time.Now)
 
-	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), req)
+	_, err := m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), req)
 
 	require.ErrorIs(t, err, outboundmessages.ErrInProgress)
 	claim := byKey(t, env, req.Key)
@@ -626,12 +627,12 @@ func TestPreflightErrors(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
 
-	_, err := newModule(env).Preflight(ctx, env.DB.Scoped(987654), outboundmessages.EmailContent{}, nil)
+	_, err := newModule(env).Preflight(ctx, scoped.New(env.DB, 987654), outboundmessages.EmailContent{}, nil)
 	require.ErrorContains(t, err, "load workspace")
 
 	canceled, cancel := context.WithCancel(ctx)
 	cancel()
-	_, err = newModule(env).Preflight(canceled, env.DB.Scoped(fixtures.AcmeID), outboundmessages.EmailContent{}, nil)
+	_, err = newModule(env).Preflight(canceled, scoped.New(env.DB, fixtures.AcmeID), outboundmessages.EmailContent{}, nil)
 	assert.ErrorContains(t, err, "load workspace")
 }
 
@@ -642,7 +643,7 @@ func TestSendTestOutcomes(t *testing.T) {
 
 	t.Run("unknown workspace", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		_, err := newModule(env).SendTest(ctx, env.DB.Scoped(987654), req)
+		_, err := newModule(env).SendTest(ctx, scoped.New(env.DB, 987654), req)
 		assert.ErrorContains(t, err, "load workspace 987654")
 	})
 
@@ -650,7 +651,7 @@ func TestSendTestOutcomes(t *testing.T) {
 		env := testhelper.Setup(t)
 		bad := req
 		bad.Content.Subject = "{% if %}broken"
-		res, err := newModule(env).SendTest(ctx, env.DB.Scoped(fixtures.AcmeID), bad)
+		res, err := newModule(env).SendTest(ctx, scoped.New(env.DB, fixtures.AcmeID), bad)
 		require.NoError(t, err)
 		assert.Equal(t, outboundmessages.Failed, res.Outcome)
 		assert.NotEmpty(t, res.Failure)
@@ -659,7 +660,7 @@ func TestSendTestOutcomes(t *testing.T) {
 
 	t.Run("destination is normalized", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		res, err := newModule(env).SendTest(ctx, env.DB.Scoped(fixtures.AcmeID), req)
+		res, err := newModule(env).SendTest(ctx, scoped.New(env.DB, fixtures.AcmeID), req)
 		require.NoError(t, err)
 		assert.Equal(t, outboundmessages.Sent, res.Outcome)
 		sent := env.CustomerMail.Messages()
@@ -669,7 +670,7 @@ func TestSendTestOutcomes(t *testing.T) {
 	t.Run("domain loses verification at sign time", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		env.CustomerMail.SetErr(messaging.ErrUnverifiedSendingDomain)
-		res, err := newModule(env).SendTest(ctx, env.DB.Scoped(fixtures.AcmeID), req)
+		res, err := newModule(env).SendTest(ctx, scoped.New(env.DB, fixtures.AcmeID), req)
 		require.NoError(t, err)
 		assert.Equal(t, outboundmessages.Held, res.Outcome)
 		assert.Equal(t, holdreason.UnverifiedDomain, res.Hold)
@@ -685,7 +686,7 @@ func TestSendEmailBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 
 	t.Run("sent", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		_, err := newModule(env).SendEmailBroadcastTest(ctx, env.DB.Scoped(fixtures.AcmeID), broadcast("Launch {{ first_name }}", htmlBody), outboundmessages.EmailTestAddress{Email: "me@example.com"})
+		_, err := newModule(env).SendEmailBroadcastTest(ctx, scoped.New(env.DB, fixtures.AcmeID), broadcast("Launch {{ first_name }}", htmlBody), outboundmessages.EmailTestAddress{Email: "me@example.com"})
 		require.NoError(t, err)
 
 		msgs := env.CustomerMail.Messages()
@@ -698,7 +699,7 @@ func TestSendEmailBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 
 	t.Run("held", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		_, err := newModule(env).SendEmailBroadcastTest(ctx, env.DB.Scoped(fixtures.FrozenID), broadcast("s", htmlBody), outboundmessages.EmailTestAddress{Email: "me@example.com"})
+		_, err := newModule(env).SendEmailBroadcastTest(ctx, scoped.New(env.DB, fixtures.FrozenID), broadcast("s", htmlBody), outboundmessages.EmailTestAddress{Email: "me@example.com"})
 		require.ErrorIs(t, err, outboundmessages.ErrHeld)
 		assert.Equal(t, "the message was not sent: sending is suspended for this workspace", validation.Message(err))
 	})
@@ -706,14 +707,14 @@ func TestSendEmailBroadcastTestRefusesEveryOutcomeButSent(t *testing.T) {
 	t.Run("send error", func(t *testing.T) {
 		env := testhelper.Setup(t)
 		env.CustomerMail.SetErr(errors.New("smtp unavailable"))
-		_, err := newModule(env).SendEmailBroadcastTest(ctx, env.DB.Scoped(fixtures.AcmeID), broadcast("s", htmlBody), outboundmessages.EmailTestAddress{Email: "me@example.com"})
+		_, err := newModule(env).SendEmailBroadcastTest(ctx, scoped.New(env.DB, fixtures.AcmeID), broadcast("s", htmlBody), outboundmessages.EmailTestAddress{Email: "me@example.com"})
 		require.ErrorContains(t, err, "smtp unavailable")
 		assert.NotErrorIs(t, err, outboundmessages.ErrHeld, "a failed send is a fault, not a refusal")
 	})
 
 	t.Run("content does not render", func(t *testing.T) {
 		env := testhelper.Setup(t)
-		_, err := newModule(env).SendEmailBroadcastTest(ctx, env.DB.Scoped(fixtures.AcmeID), broadcast("{% if %}broken", htmlBody), outboundmessages.EmailTestAddress{Email: "me@example.com"})
+		_, err := newModule(env).SendEmailBroadcastTest(ctx, scoped.New(env.DB, fixtures.AcmeID), broadcast("{% if %}broken", htmlBody), outboundmessages.EmailTestAddress{Email: "me@example.com"})
 		require.ErrorIs(t, err, emailrender.ErrInvalidContent)
 		assert.Empty(t, env.CustomerMail.Messages())
 	})

@@ -11,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationrun"
 	"github.com/getsphericon/sphericon/ent/rulefiring"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -58,7 +59,7 @@ func onlyEnvelope(t *testing.T, env *testhelper.TestEnv, name string) events.Env
 func TestAnAutomationTriggeredByATagEnrollsTheTaggedContact(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 
 	// test writes: applying the Tag is the trigger under test: its contact.tagged Event must enroll the Contact and the steps see which Tag it was
 	_, err := testhelper.Module[*contacts.Module](env).ApplyTag(ctx, acme, fixtures.ContactLiamID, "onboarding-ready")
@@ -83,7 +84,7 @@ func TestAnAutomationTriggeredByATagEnrollsTheTaggedContact(t *testing.T) {
 func TestARuleTriggeredByACompletedEnrollmentFiresAndItsTagFiresNoRule(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()
-	acme := env.DB.Scoped(fixtures.AcmeID)
+	acme := scoped.New(env.DB, fixtures.AcmeID)
 	before := env.Unscoped.RuleFiring.Query().IDsX(ctx)
 	queueStep(t, env, fixtures.AutomationRunJobsGreetingStepsAliceID)
 	env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
@@ -166,7 +167,7 @@ func TestAnAutomationTriggeredByEmailConfirmedIgnoresAnSMSConfirmation(t *testin
 	}
 	proof := env.ConfirmationProof(t, target)
 	// test writes: the confirmed address must enroll through the email.confirmed trigger.
-	err = testhelper.Module[*contacts.Module](env).ConfirmEmail(ctx, env.DB.Scoped(fixtures.AcmeID), target, proof)
+	err = testhelper.Module[*contacts.Module](env).ConfirmEmail(ctx, scoped.New(env.DB, fixtures.AcmeID), target, proof)
 	require.NoError(t, err)
 	onEmail := router.deliver(t)
 	afterEmail := runs()

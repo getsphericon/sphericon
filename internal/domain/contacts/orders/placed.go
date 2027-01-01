@@ -10,11 +10,11 @@ import (
 	"github.com/samber/lo"
 	"github.com/shopspring/decimal"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/order"
 	"github.com/getsphericon/sphericon/ent/ordermovement"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderfactkind"
@@ -32,7 +32,7 @@ type Placed struct {
 }
 
 // PlacedOver reads the Orders completed in the window w, in every currency, the earliest first.
-func (*Revenues) PlacedOver(ctx context.Context, s *ent.Scoped, w reportday.Window) ([]Placed, error) {
+func (*Revenues) PlacedOver(ctx context.Context, s *scoped.Scoped, w reportday.Window) ([]Placed, error) {
 	var rows []struct {
 		ContactID *int64          `sql:"contact_id"`
 		Currency  string          `sql:"currency"`
@@ -71,7 +71,7 @@ func (*Revenues) PlacedOver(ctx context.Context, s *ent.Scoped, w reportday.Wind
 }
 
 // buyersBefore are the Contacts with an Order in the window w who had placed one before it.
-func buyersBefore(ctx context.Context, s *ent.Scoped, w reportday.Window) (map[int64]bool, error) {
+func buyersBefore(ctx context.Context, s *scoped.Scoped, w reportday.Window) (map[int64]bool, error) {
 	placed := func(when ...predicate.OrderMovement) predicate.Contact {
 		completed := slices.Concat(when, []predicate.OrderMovement{ordermovement.WorkspaceID(s.WorkspaceID()), ordermovement.KindEQ(orderfactkind.Completed)})
 		return contact.HasOrdersWith(order.WorkspaceID(s.WorkspaceID()), order.HasMovementsWith(completed...))

@@ -15,7 +15,7 @@ import (
 	agents "github.com/monperrus/crawler-user-agents"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/identitytokens"
@@ -122,14 +122,14 @@ var ErrKeyMismatch = validation.Refuse("identify: a key sent with the identity t
 // Events and hands the Contact the Visitor's Bindings on every Channel (ADR 0179), and its
 // `emailVerified` claim says whether the address is verified (ADR 0428).
 // A token that does not verify refuses the call. A newly created Contact emits contact.created.
-func (u *UseCase) Identify(ctx context.Context, s *ent.Scoped, input Input) error {
+func (u *UseCase) Identify(ctx context.Context, s *scoped.Scoped, input Input) error {
 	// The tracker's entry (ADR 0260): the call is counted as read, then stored or refused.
 	return eventintake.Intake(ctx, intakemetrics.TrackerEntry, 1, func(ctx context.Context) error {
 		return u.identify(ctx, s, input)
 	})
 }
 
-func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) error {
+func (u *UseCase) identify(ctx context.Context, s *scoped.Scoped, input Input) error {
 	// The device is refused before the token is read.
 	visitorID, err := visitors.VisitorID(input.VisitorID)
 	if err != nil {
@@ -156,7 +156,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 		return err
 	}
 
-	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return u.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		// The token's keys are the customer's server vouching for them (ADR 0265).
 		res, err := u.contacts.UpsertIn(ctx, ts, createdvia.Tracker, contacts.UpsertInput{
 			SubjectID:       input.SubjectID,
@@ -200,7 +200,7 @@ func (u *UseCase) identify(ctx context.Context, s *ent.Scoped, input Input) erro
 // turned Link identity tokens off since it signed one, and a request whose
 // User-Agent names a known crawler bind nothing and are no error: the caller answers alike whatever
 // the token binds, so a token cannot be probed.
-func (u *LinkIdentity) BindLinkIdentity(ctx context.Context, s *ent.Scoped, in LinkIdentityInput) error {
+func (u *LinkIdentity) BindLinkIdentity(ctx context.Context, s *scoped.Scoped, in LinkIdentityInput) error {
 	// The device is refused before the token is read, so a refusal says nothing of the token.
 	visitorID, err := visitors.VisitorID(in.VisitorID)
 	if err != nil {
@@ -213,7 +213,7 @@ func (u *LinkIdentity) BindLinkIdentity(ctx context.Context, s *ent.Scoped, in L
 	if !ok || id.WorkspaceID != s.WorkspaceID() {
 		return nil
 	}
-	return u.bus.WithinScopedTx(ctx, s, func(ts *ent.Scoped) error {
+	return u.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		// Turning the switch off ends the tokens already sent too.
 		ws, err := ts.Workspace(ctx)
 		if err != nil || !ws.LinkIdentityEnabled {
@@ -252,7 +252,7 @@ func checkBounds(input Input) error {
 // verifies and a Contact its keys find, the link is that Contact's; otherwise it is the Visitor's,
 // whose chat reaches no Contact until a proven Identify hands it over (ADR 0171). A token that does
 // not verify refuses the call.
-func (u *StartLinks) StartLink(ctx context.Context, s *ent.Scoped, input StartLinkInput) (integrations.StartLink, error) {
+func (u *StartLinks) StartLink(ctx context.Context, s *scoped.Scoped, input StartLinkInput) (integrations.StartLink, error) {
 	if input.IdentityToken != "" {
 		p, err := u.tokens.Verify(ctx, s, input.IdentityToken)
 		if err != nil {

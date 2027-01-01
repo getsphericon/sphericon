@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
@@ -20,7 +21,7 @@ import (
 // refuses for where the Automation stands, one made on another revision than revision included (nil
 // names none), is left to it: the lifecycle's revision check is also what keeps the version read
 // here the one that goes live.
-func (m *Module) checkWhatsAppTemplates(ctx context.Context, s *ent.Scoped, id int64, revision *int64) ([]outboundmessages.SourceTemplate, error) {
+func (m *Module) checkWhatsAppTemplates(ctx context.Context, s *scoped.Scoped, id int64, revision *int64) ([]outboundmessages.SourceTemplate, error) {
 	a, err := m.Get(ctx, s, id)
 	if errors.Is(err, ErrNotFound) {
 		return nil, nil

@@ -9,6 +9,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/sendingplaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/manyvariants"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/warnedlimit"
@@ -69,7 +70,7 @@ type WarningConnection struct {
 // warningsOf gathers what the review warns of, in this order: the Content checks of an email, the
 // Send cap or the Provider limit, a jump in the Sending domain's volume. recipients is nil while the audience is not
 // chosen or cannot be counted, which leaves out those that are about their count.
-func (m *Module) warningsOf(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients *int, planned Schedule) ([]Warning, error) {
+func (m *Module) warningsOf(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast, recipients *int, planned Schedule) ([]Warning, error) {
 	var out []Warning
 	switch b.Channel {
 	case channels.Email:
@@ -119,7 +120,7 @@ func splitTestWarning(b *ent.Broadcast, recipients int) []Warning {
 // lintEmail is the lint of the email Broadcast b's stored content, each Variant as it goes out
 // (Outbound send's LintEmail): a finding several Variants share is listed once, and the report's
 // Error is the first one.
-func (m *Module) lintEmail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) (emailrender.Report, error) {
+func (m *Module) lintEmail(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) (emailrender.Report, error) {
 	variants, err := variantsOf(b)
 	if err != nil {
 		return emailrender.Report{}, err
@@ -140,7 +141,7 @@ func (m *Module) lintEmail(ctx context.Context, s *ent.Scoped, b *ent.Broadcast)
 }
 
 // contentWarnings are the findings of the email lint over the Broadcast (lintEmail).
-func (m *Module) contentWarnings(ctx context.Context, s *ent.Scoped, b *ent.Broadcast) ([]Warning, error) {
+func (m *Module) contentWarnings(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast) ([]Warning, error) {
 	report, err := m.lintEmail(ctx, s, b)
 	if err != nil {
 		return nil, err
@@ -160,7 +161,7 @@ func (m *Module) contentWarnings(ctx context.Context, s *ent.Scoped, b *ent.Broa
 // planned; without it a draft as if it started now and a scheduled one at its own time, and a time
 // in the past counts as now. A held one is not judged against it. The end it names is what every
 // limit it goes out under lets out, as ScheduledOverLimits says it.
-func (m *Module) limitWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients int, planned Schedule) ([]Warning, error) {
+func (m *Module) limitWarning(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast, recipients int, planned Schedule) ([]Warning, error) {
 	ws, err := s.Workspace(ctx)
 	if err != nil {
 		return nil, err
@@ -224,7 +225,7 @@ func startOf(b *ent.Broadcast, planned Schedule, now time.Time) (time.Time, erro
 
 // addScheduledBefore counts in left the estimated audience of every scheduled Broadcast that starts
 // before b does at start (drawnBy), each from its own start: one long before may still be going then.
-func (m *Module) addScheduledBefore(ctx context.Context, s *ent.Scoped, left *leftToSend, b *ent.Broadcast, now, start time.Time) error {
+func (m *Module) addScheduledBefore(ctx context.Context, s *scoped.Scoped, left *leftToSend, b *ent.Broadcast, now, start time.Time) error {
 	query := scheduledToStart(s).Where(broadcast.IDNEQ(b.ID), broadcast.Or(
 		broadcast.ScheduledAtLT(start),
 		broadcast.And(broadcast.ScheduledAtEQ(start), broadcast.IDLT(b.ID)),
@@ -251,7 +252,7 @@ func (m *Module) addScheduledBefore(ctx context.Context, s *ent.Scoped, left *le
 // volumeJumpWarning warns when an email Broadcast's Recipients are a jump (volumejump.Jumped) over
 // the most its Sending domain sent in one day over the last volumejump.BusiestDayDays Report days of
 // the Workspace (ADR 0272).
-func (m *Module) volumeJumpWarning(ctx context.Context, s *ent.Scoped, b *ent.Broadcast, recipients int) ([]Warning, error) {
+func (m *Module) volumeJumpWarning(ctx context.Context, s *scoped.Scoped, b *ent.Broadcast, recipients int) ([]Warning, error) {
 	if recipients <= volumejump.Floor {
 		return nil, nil
 	}

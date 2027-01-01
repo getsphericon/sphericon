@@ -19,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/sendingdomain"
 	"github.com/getsphericon/sphericon/internal/domain/sending/mailboxproviders"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -79,7 +80,7 @@ func (m *Module) ComplaintFloor() int { return m.floor }
 // no traffic is still listed, with undefined rates. However many domains the Workspace has, the
 // window's Events are counted in three grouped queries: the sends, deliveries and bounces in one,
 // then the deliveries and the complaints the Complaint rate counts.
-func (m *Module) Rates(ctx context.Context, s *ent.Scoped, w Window) ([]DomainRates, error) {
+func (m *Module) Rates(ctx context.Context, s *scoped.Scoped, w Window) ([]DomainRates, error) {
 	domains, err := s.SendingDomain().QueryWithDiscarded().
 		Order(ent.Asc(sendingdomain.FieldID)).
 		All(ctx)
@@ -132,7 +133,7 @@ func (m *Module) Rates(ctx context.Context, s *ent.Scoped, w Window) ([]DomainRa
 }
 
 // TrailingRates is Rates over the window of the last days days, ending now.
-func (m *Module) TrailingRates(ctx context.Context, s *ent.Scoped, days int) ([]DomainRates, error) {
+func (m *Module) TrailingRates(ctx context.Context, s *scoped.Scoped, days int) ([]DomainRates, error) {
 	return m.Rates(ctx, s, Trailing(time.Duration(days)*24*time.Hour, m.now()))
 }
 
@@ -260,7 +261,7 @@ func senderRejection() predicate.Event {
 // ADR 0273): zero for a domain that sent nothing in it. Captured sends and Test sends are left out,
 // as they are from the rates. The Broadcast's review and the Staff list both read it, so there is
 // one measure.
-func (m *Module) BusiestDay(ctx context.Context, s *ent.Scoped, domain string, w reportday.Window) (int, error) {
+func (m *Module) BusiestDay(ctx context.Context, s *scoped.Scoped, domain string, w reportday.Window) (int, error) {
 	daily, err := m.DailySends(ctx, s, domain, w)
 	if err != nil {
 		return 0, err
@@ -270,7 +271,7 @@ func (m *Module) BusiestDay(ctx context.Context, s *ent.Scoped, domain string, w
 
 // DailySends is the messages the Sending domain sent on each Report day of the window, by the
 // day's label; a day it sent none on is absent. BusiestDay is the most of them.
-func (m *Module) DailySends(ctx context.Context, s *ent.Scoped, domain string, w reportday.Window) (map[string]int, error) {
+func (m *Module) DailySends(ctx context.Context, s *scoped.Scoped, domain string, w reportday.Window) (map[string]int, error) {
 	var rows []dayCount
 	err := s.Event().Query().
 		Where(event.Action(systemevent.MessageSent), events.OnChannel(channels.Email), counts(Window{Since: w.Since, Until: w.Until}, []string{domain})).

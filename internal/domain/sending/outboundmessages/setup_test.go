@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -20,7 +20,7 @@ func TestTheSetupHoldsTheSendersTheirSendRouteHolds(t *testing.T) {
 	for name, workspaceID := range map[string]int64{"Acme": fixtures.AcmeID, "Meridian": fixtures.MeridianID} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
-			s := env.DB.Scoped(workspaceID)
+			s := scoped.New(env.DB, workspaceID)
 			m := testhelper.Module[*outboundmessages.Module](env)
 
 			setup, err := m.SetupSenders(t.Context(), s)
@@ -34,7 +34,7 @@ func TestTheSetupHoldsTheSendersTheirSendRouteHolds(t *testing.T) {
 }
 
 // heldByRoute is why the Send route of each sender that is held holds it.
-func heldByRoute(t *testing.T, m *outboundmessages.Module, s *ent.Scoped, senders []outboundmessages.SetupSender) map[int64]holdreason.Reason {
+func heldByRoute(t *testing.T, m *outboundmessages.Module, s *scoped.Scoped, senders []outboundmessages.SetupSender) map[int64]holdreason.Reason {
 	t.Helper()
 	held := map[int64]holdreason.Reason{}
 	for _, sender := range senders {

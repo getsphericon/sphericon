@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
@@ -105,7 +106,7 @@ func TestATelegramMessageThatNeverReachedTheBotAPIIsNotAFailure(t *testing.T) {
 			}
 
 			// test writes: Send is the operation under test.
-			res, err := m.Send(t.Context(), env.DB.Scoped(fixtures.DomCapChatsID), req)
+			res, err := m.Send(t.Context(), scoped.New(env.DB, fixtures.DomCapChatsID), req)
 
 			require.NoError(t, err)
 			assert.Equal(t, c.outcome, res.Outcome)
@@ -181,7 +182,7 @@ func TestASendCancelledWhileItWaitsForAPlaceCanBeSentAgain(t *testing.T) {
 	m := newModule(env)
 	env.CustomerMail.SetErr(messaging.ErrExecutorBusy)
 	// test writes: the send cancelled is the operation under test.
-	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), marketing(t, env, "bc:shutdown", fixtures.ContactAliceID))
+	_, err := m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), marketing(t, env, "bc:shutdown", fixtures.ContactAliceID))
 	require.NoError(t, err)
 	env.CustomerMail.SetErr(nil)
 
@@ -198,12 +199,12 @@ func TestATransactionalSendCancelledWhileItWaitsForAPlaceCanBeSentAgain(t *testi
 	m := newModule(env)
 	env.CustomerMail.SetErr(messaging.ErrExecutorBusy)
 	// test writes: the send cancelled is the operation under test.
-	_, err := m.Send(ctx, env.DB.Scoped(fixtures.AcmeID), transactional("tx:shutdown", "buyer@example.com"))
+	_, err := m.Send(ctx, scoped.New(env.DB, fixtures.AcmeID), transactional("tx:shutdown", "buyer@example.com"))
 	require.ErrorIs(t, err, messaging.ErrExecutorBusy)
 	env.CustomerMail.SetErr(nil)
 
 	// test writes: the retry is the operation under test.
-	again, err := m.Send(t.Context(), env.DB.Scoped(fixtures.AcmeID), transactional("tx:shutdown", "buyer@example.com"))
+	again, err := m.Send(t.Context(), scoped.New(env.DB, fixtures.AcmeID), transactional("tx:shutdown", "buyer@example.com"))
 
 	require.NoError(t, err)
 	assert.Equal(t, outboundmessages.Sent, again.Outcome)

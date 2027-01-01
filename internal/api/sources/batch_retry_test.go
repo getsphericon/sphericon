@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/hook"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -42,14 +43,14 @@ func TestRetryAnInterruptedBatchKeepsItsCommittedPrefixAndResumesInOrder(t *test
 	require.Equal(t, http.StatusInternalServerError, failed.Code, failed.Body.String())
 	original := starkContact(t, env, "user-1")
 	assert.Equal(t, new("Original"), original.FirstName)
-	scoped := env.DB.Scoped(fixtures.StarkID)
-	prefix, err := scoped.Event().Query().Where(event.Action("Batch Prefix")).Only(t.Context())
+	scope := scoped.New(env.DB, fixtures.StarkID)
+	prefix, err := scope.Event().Query().Where(event.Action("Batch Prefix")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, &original.ID, prefix.ContactID)
-	tail, err := scoped.Event().Query().Where(event.Action("Batch Tail")).Exist(t.Context())
+	tail, err := scope.Event().Query().Where(event.Action("Batch Tail")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, tail)
-	premature, err := scoped.Contact().Query().Where(contact.SubjectID("batch-new-contact")).Exist(t.Context())
+	premature, err := scope.Contact().Query().Where(contact.SubjectID("batch-new-contact")).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, premature, "the interrupted Track must roll back the Contact it would create")
 	attempts := attemptOutcomes(t, env, "rudderstack")
@@ -64,7 +65,7 @@ func TestRetryAnInterruptedBatchKeepsItsCommittedPrefixAndResumesInOrder(t *test
 	corrected := starkContact(t, env, "user-1")
 	assert.Equal(t, new("Corrected"), corrected.FirstName)
 	created := starkContact(t, env, "batch-new-contact")
-	recovered, err := scoped.Event().Query().Where(event.Action("Batch Interrupted")).Only(t.Context())
+	recovered, err := scope.Event().Query().Where(event.Action("Batch Interrupted")).Only(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, &created.ID, recovered.ContactID)
 	collected := testhelper.Queued[*events.CollectedEvent](t, env, events.NameCollected)
@@ -84,16 +85,16 @@ func TestBatchRetryAfterLostAcknowledgmentKeepsCommittedEffects(t *testing.T) {
 
 	deliverOK(t, env, batch)
 
-	scoped := env.DB.Scoped(fixtures.StarkID)
+	scope := scoped.New(env.DB, fixtures.StarkID)
 	kept := starkContact(t, env, "user-1")
 	assert.Equal(t, new("Clear"), kept.FirstName)
-	stored, err := scoped.Event().Query().Where(event.Action("Batch Acknowledged Later")).All(t.Context())
+	stored, err := scope.Event().Query().Where(event.Action("Batch Acknowledged Later")).All(t.Context())
 	require.NoError(t, err)
 	ids := lo.Map(stored, func(e *ent.Event, _ int) int64 { return e.ID })
 	require.Equal(t, []int64{fixtures.EventBatchCommittedID}, ids, "the committed Event is kept, and no second one recorded")
 	assert.Equal(t, new("ack-device"), stored[0].VisitorID)
 	assert.Equal(t, new(int64(fixtures.EventSourceStarkRudderStackID)), stored[0].EventSourceID)
-	device, err := scoped.Visitor().Query().Where(
+	device, err := scope.Visitor().Query().Where(
 		visitor.EventSourceID(fixtures.EventSourceStarkRudderStackID), visitor.VisitorID("ack-device"),
 	).Only(t.Context())
 	require.NoError(t, err)

@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automationsteprecord"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -104,14 +105,14 @@ func handSendLocked(t *testing.T, env *testhelper.TestEnv, contactID int64, acti
 	require.True(t, last.SendLocked)
 	in := automations.OnEventInput{ContactID: contactID, Event: automations.Event{Action: last.Action, SourceID: *last.SourceID, OccurredAt: last.OccurredAt, SendLocked: true}}
 	// test writes: OnEvent is the operation under test: the caller asserts the send-locked Event is not collected
-	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), env.DB.Scoped(fixtures.OrScenariosID), in))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](env).OnEvent(t.Context(), scoped.New(env.DB, fixtures.OrScenariosID), in))
 }
 
 // timeout runs the Wait for event's job, as it runs at the clock's moment.
 func (w waiting) timeout(t *testing.T, runID int64) {
 	t.Helper()
 	// test writes: Step is the operation under test: every caller asserts what the wait's timeout does
-	require.NoError(t, testhelper.Module[*automations.StepExecution](w.env).Step(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), runID, w.wait))
+	require.NoError(t, testhelper.Module[*automations.StepExecution](w.env).Step(t.Context(), scoped.New(w.env.DB, fixtures.OrScenariosID), runID, w.wait))
 }
 
 // standsOn is the Step the Enrollment stands on.
@@ -125,7 +126,7 @@ func (w waiting) standsOn(t *testing.T, runID int64) automationstep.ID {
 // waitRecords are the Enrollment's records of the Wait for event.
 func (w waiting) waitRecords(t *testing.T, runID int64) []*ent.AutomationStepRecord {
 	t.Helper()
-	run, err := testhelper.Module[*automations.Module](w.env).Enrollment(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), runID)
+	run, err := testhelper.Module[*automations.Module](w.env).Enrollment(t.Context(), scoped.New(w.env.DB, fixtures.OrScenariosID), runID)
 	require.NoError(t, err)
 	return lo.Filter(run.Edges.StepRecords, func(r *ent.AutomationStepRecord, _ int) bool { return r.StepID == w.wait })
 }
@@ -151,7 +152,7 @@ func (w waiting) pathTaken(t *testing.T, runID int64) automationstep.ID {
 // heldPath is the id of the Wait for event's path the first Step of which is first.
 func (w waiting) pathOf(t *testing.T, first automationstep.ID) automationstep.ID {
 	t.Helper()
-	live, err := testhelper.Module[*automations.Module](w.env).Get(t.Context(), w.env.DB.Scoped(fixtures.OrScenariosID), w.automationID)
+	live, err := testhelper.Module[*automations.Module](w.env).Get(t.Context(), scoped.New(w.env.DB, fixtures.OrScenariosID), w.automationID)
 	require.NoError(t, err)
 	version, _ := versioneddefinition.LiveAndDraft(live)
 	held := version.Steps.Steps[0].Payload.(automationstep.WaitForEvent)

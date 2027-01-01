@@ -6,7 +6,7 @@ import (
 
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
@@ -18,7 +18,7 @@ func (m *Module) ReceivesNotificationReferences(ctx context.Context, provider pr
 }
 
 // ResolveNotification opens the Connection's access for an already-verified reference.
-func (m *Module) ResolveNotification(ctx context.Context, s *ent.Scoped, id int64, ref *v1.NotificationReference) (*v1.ResolveNotificationResponse, error) {
+func (m *Module) ResolveNotification(ctx context.Context, s *scoped.Scoped, id int64, ref *v1.NotificationReference) (*v1.ResolveNotificationResponse, error) {
 	binding, err := m.GetAccountBinding(ctx, s, id, false)
 	if errors.Is(err, errOAuthRequired) {
 		return &v1.ResolveNotificationResponse{Result: &v1.ResolveNotificationResponse_Ignored{

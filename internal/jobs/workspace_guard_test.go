@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
@@ -17,7 +17,7 @@ import (
 // enqueueIn queues args through the bus in a transaction of Acme, as every producer does.
 func enqueueIn(t *testing.T, env *testhelper.TestEnv, args broadcasts.SendArgs) error {
 	t.Helper()
-	return env.Bus.WithinScopedTx(t.Context(), env.DB.Scoped(fixtures.AcmeID), func(ts *ent.Scoped) error {
+	return env.Bus.WithinScopedTx(t.Context(), scoped.New(env.DB, fixtures.AcmeID), func(ts *scoped.Scoped) error {
 		return env.Bus.EnqueueIn(t.Context(), ts, args, nil)
 	})
 }

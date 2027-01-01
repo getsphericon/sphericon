@@ -11,6 +11,7 @@ import (
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackedlink"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/db"
@@ -36,7 +37,7 @@ const ShortTokenLength = 11
 // ones. With messageID 0 it is an SMS Test send's: the links have no message, so a click on one
 // redirects and records nothing, and the Workspace's link of a URL serves every Test send of it.
 type shortLinks struct {
-	s         *ent.Scoped
+	s         *scoped.Scoped
 	tracker   *messagetoken.Tracker
 	messageID int64
 	// keep is a URL that stays as it is: the message's own unsubscribe link, whose click must not
@@ -49,7 +50,7 @@ type shortLinks struct {
 // shortLinksOn is the rewriter of the links of one tracked message on tr's host, nil when there is
 // no Tracker. An SMS Test send (messageID 0) gets the same form as a real send: what the author
 // tests is what goes out.
-func shortLinksOn(s *ent.Scoped, tr *messagetoken.Tracker, messageID int64, keep string) *shortLinks {
+func shortLinksOn(s *scoped.Scoped, tr *messagetoken.Tracker, messageID int64, keep string) *shortLinks {
 	if tr == nil {
 		return nil
 	}
@@ -63,7 +64,7 @@ func (m *Module) SMSLengthLimit() sms.Limit { return messaging.SMSMaxLength }
 // ShortLinkLength is the length of a short tracked link of the Workspace, on its serving Tracking
 // domain or the Instance's host: what the SMS counter counts each tracked link as. 0 when the
 // Instance tracks no links (no Tracker).
-func (m *Links) ShortLinkLength(ctx context.Context, s *ent.Scoped) (int, error) {
+func (m *Links) ShortLinkLength(ctx context.Context, s *scoped.Scoped) (int, error) {
 	if m.tracker == nil {
 		return 0, nil
 	}

@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookendpoint"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 )
@@ -14,7 +15,7 @@ import (
 // SecretSweeps are the signing secrets of the Webhook endpoints of every Workspace, as the Secret
 // re-encryption sweeps them (secrets.Cipher.Reencrypt). They read and swap on the raw client, and
 // use it for nothing else (docs/architecture/workspace-scoping.md, Workspace scoping).
-func SecretSweeps(c *ent.Unscoped) []secrets.Sweep {
+func SecretSweeps(c *scoped.Unscoped) []secrets.Sweep {
 	// page reads the secrets of one column, ascending by id, of the endpoints that hold one.
 	page := func(holds predicate.WebhookEndpoint, of func(*ent.WebhookEndpoint) string) func(context.Context, int64, int) ([]secrets.Stored, error) {
 		return func(ctx context.Context, after int64, n int) ([]secrets.Stored, error) {

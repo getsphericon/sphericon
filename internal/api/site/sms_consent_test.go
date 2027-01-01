@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/confirmation"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
@@ -38,7 +39,7 @@ func TestAMemberRecordsTheSMSConsentOfAContactsPhone(t *testing.T) {
 		OnlyX(t.Context())
 	evidence := lo.Map([]*string{stored.Wording, stored.Source, stored.Brand}, func(part *string, _ int) string { return lo.FromPtr(part) })
 	assert.Equal(t, []string{form.Wording, form.Source, form.Brand}, evidence)
-	decision, err := eligibility.New().Check(t.Context(), env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{
+	decision, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.AcmeID), eligibility.CheckInput{
 		Channel: channels.SMS, Destination: fixtures.ContactTexterPhone, Mode: eligibility.Marketing(sendingsource.Broadcasts()),
 	})
 	require.NoError(t, err)

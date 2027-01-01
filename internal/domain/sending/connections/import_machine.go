@@ -7,6 +7,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/connectionimportstream"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
 )
@@ -27,8 +28,8 @@ var importTriggers = map[importstream.Phase]importTrigger{
 
 // moveImport writes fields to the stream's row with the move of its run to the phase to, which may
 // be the one it is in, and only while the row is still in the state it was read in.
-func moveImport(ctx context.Context, s *ent.Scoped, row *ent.ConnectionImportStream, to importstream.Phase,
-	fields func(*ent.ConnectionImportStreamScopedUpdate),
+func moveImport(ctx context.Context, s *scoped.Scoped, row *ent.ConnectionImportStream, to importstream.Phase,
+	fields func(*scoped.ConnectionImportStreamScopedUpdate),
 ) error {
 	storage := lifecycle.Storage[importstream.Phase]{
 		Write: func(ctx context.Context, from, to importstream.Phase) (bool, error) {

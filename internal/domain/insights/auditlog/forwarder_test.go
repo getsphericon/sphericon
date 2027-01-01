@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -15,7 +15,7 @@ import (
 
 type dispatched struct{ names []string }
 
-func (d *dispatched) Dispatch(_ context.Context, _ *ent.Scoped, w events.WebhookDelivery) error {
+func (d *dispatched) Dispatch(_ context.Context, _ *scoped.Scoped, w events.WebhookDelivery) error {
 	d.names = append(d.names, w.Name)
 	return nil
 }

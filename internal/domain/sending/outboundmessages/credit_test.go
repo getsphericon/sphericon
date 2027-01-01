@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -37,7 +38,7 @@ func lastClick(t *testing.T, env *testhelper.TestEnv, contactID int64) *outbound
 func lastClickIn(t *testing.T, env *testhelper.TestEnv, workspaceID, contactID int64) *outboundmessages.EarnedClick {
 	t.Helper()
 	until := env.FixturesNow()
-	credit, err := outboundmessages.NewMessages().LastClick(t.Context(), env.DB.Scoped(workspaceID),
+	credit, err := outboundmessages.NewMessages().LastClick(t.Context(), scoped.New(env.DB, workspaceID),
 		outboundmessages.LastClickInput{ContactID: contactID, Since: until.Add(-5 * 24 * time.Hour), Until: until})
 	require.NoError(t, err)
 	return credit
