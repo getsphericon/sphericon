@@ -331,7 +331,7 @@ func (b *Buckets) locked(ctx context.Context, s *scoped.Scoped, r Reservation, f
 
 // within runs fn in the transaction of s, or in one of its own.
 func (b *Buckets) within(ctx context.Context, s *scoped.Scoped, fn func(ts *scoped.Scoped) error) error {
-	if _, inTx := s.Underlying(); inTx {
+	if db.IsInTx(s) {
 		return fn(s)
 	}
 	return b.tx(ctx, s, fn)

@@ -53,7 +53,7 @@ func (m *Module) AnnounceStop(ctx context.Context, s *scoped.Scoped, stop Stop) 
 // and publishes joins the transaction of a caller that has one, such as the hook's, whose rows a
 // second transaction would wait for while the caller waits for it.
 func (m *Module) Within(ctx context.Context, s *scoped.Scoped, fn func(ts *scoped.Scoped) error) error {
-	if _, inTx := s.Underlying(); inTx {
+	if db.IsInTx(s) {
 		return fn(s)
 	}
 	return m.bus.WithinScopedTx(ctx, s, fn)

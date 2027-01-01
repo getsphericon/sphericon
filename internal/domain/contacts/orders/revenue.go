@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/money"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
@@ -226,7 +227,7 @@ func (p RevenuePoint) plus(o RevenuePoint) RevenuePoint {
 // them or in none: the credited part never exceeds the total it is part of. s already in a
 // transaction is read in it.
 func (r *Revenues) WorkspaceRevenueOver(ctx context.Context, s *scoped.Scoped, w reportday.Window, steps []reportday.Window) (*WorkspaceRevenue, error) {
-	if _, ok := s.Underlying(); ok {
+	if db.IsInTx(s) {
 		return workspaceRevenueOver(ctx, s, w, steps)
 	}
 	var report *WorkspaceRevenue

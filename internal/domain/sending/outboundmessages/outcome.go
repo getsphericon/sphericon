@@ -9,6 +9,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/scoped"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -28,7 +29,7 @@ const (
 // withinOutcome joins the transaction protecting the decision when the caller
 // already holds one. The row and its event always commit together.
 func (m *Module) withinOutcome(ctx context.Context, s *scoped.Scoped, write func(*scoped.Scoped) error) error {
-	if _, inTx := s.Underlying(); inTx {
+	if db.IsInTx(s) {
 		return write(s)
 	}
 	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
