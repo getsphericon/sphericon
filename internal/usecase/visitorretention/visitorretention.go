@@ -9,6 +9,7 @@ package visitorretention
 
 import (
 	"context"
+	"log/slog"
 	"time"
 
 	"github.com/samber/lo"
@@ -27,14 +28,18 @@ import (
 
 // Batch is the most one transaction deletes. Every Event deleted leaves a row for the Analytics store and
 // the Warehouse feeds (analyticsstore.Hook), so a batch is sized by the Events too. The first Visitor of a
-// batch goes whole however many Events it has: none is ever left with a part of them.
+// batch goes whole though it has more than that: none is ever left with a part of them, which an Identify
+// between two transactions would lose.
 type Batch struct {
 	Visitors int
 	Events   int
+	// OfVisitor is the most Events a Visitor is deleted with. One with more, which no person makes, could outlast
+	// the time a try has, in every try, and keep the run from the Visitors after it: it is left, and logged.
+	OfVisitor int
 }
 
 // DefaultBatch is the Batch of the daily run.
-var DefaultBatch = Batch{Visitors: 200, Events: 2000}
+var DefaultBatch = Batch{Visitors: 200, Events: 2000, OfVisitor: 100_000}
 
 // UseCase deletes the Visitors nobody identified.
 type UseCase struct {
@@ -69,12 +74,16 @@ func (u *UseCase) Past(ctx context.Context, s *scoped.Scoped, p visitorretention
 // than it keeps one, a batch at a time until none is left, or until the time until is past, when it yields to
 // a next run. Each batch is a transaction of its own that persists at once and reads the period in force, so
 // a run cut short goes on from what is left, and one under way when the period is made longer stops at it.
+// A Visitor with too many Events to delete at once (Batch.OfVisitor) is passed over, and the run goes on with
+// the others.
 func (u *UseCase) Run(ctx context.Context, s *scoped.Scoped, until time.Time) jobrun.Outcome {
+	var left []int64
 	for {
-		more, err := u.deleteBatch(ctx, s)
+		more, tooLarge, err := u.deleteBatch(ctx, s, left)
 		if err != nil {
 			return jobrun.Outcome{Err: err}
 		}
+		left = append(left, tooLarge...)
 		if !more {
 			return jobrun.Outcome{}
 		}
@@ -84,17 +93,18 @@ func (u *UseCase) Run(ctx context.Context, s *scoped.Scoped, until time.Time) jo
 	}
 }
 
-// deleteBatch deletes one batch and reports whether more may be left. The Visitors are locked first, as
+// deleteBatch deletes one batch of the Visitors but those of except, and reports whether more may be left and
+// which it passed over for having too many Events. The Visitors are locked first, as
 // an Identify and a visit lock theirs, so each either commits before the batch, which then leaves the Visitor
 // alone, or waits for it and starts a new Visitor.
-func (u *UseCase) deleteBatch(ctx context.Context, s *scoped.Scoped) (more bool, err error) {
+func (u *UseCase) deleteBatch(ctx context.Context, s *scoped.Scoped, except []int64) (more bool, tooLarge []int64, err error) {
 	err = u.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		ws, err := ts.Workspace(ctx)
 		if err != nil || ws.DiscardedAt != nil {
 			return err // the Workspace's erase deletes all of a deleted one
 		}
 		upTo := visitorcutoff.Before(u.now(), workspaces.VisitorRetention(ws))
-		taken, err := u.visitors.TakeUnidentifiedIn(ctx, ts, upTo, u.batch.Visitors)
+		taken, err := u.visitors.TakeUnidentifiedIn(ctx, ts, visitorsunchecked.TakeUnidentifiedInInput{Before: upTo, Except: except, Limit: u.batch.Visitors})
 		if err != nil || len(taken) == 0 {
 			return err
 		}
@@ -105,26 +115,47 @@ func (u *UseCase) deleteBatch(ctx context.Context, s *scoped.Scoped) (more bool,
 		if err != nil {
 			return err
 		}
-		n := fitting(counts, u.batch.Events)
-		if err := u.events.EraseSubject(ctx, ts, eventsunchecked.Subject{Visitors: refs[:n]}); err != nil {
+		more = len(taken) == u.batch.Visitors
+		var deletable []sizedVisitor
+		for i, v := range taken {
+			if counts[i] > u.batch.OfVisitor {
+				slog.WarnContext(ctx, "a visitor nobody identified is left: it has too many events to delete at once",
+					"workspace_id", ts.WorkspaceID(), "visitor_row_id", v.ID, "events", counts[i])
+				tooLarge = append(tooLarge, v.ID)
+				continue
+			}
+			deletable = append(deletable, sizedVisitor{id: v.ID, ref: refs[i], events: counts[i]})
+		}
+		if len(deletable) == 0 {
+			return nil
+		}
+		batch := fitting(deletable, u.batch.Events)
+		more = more || len(batch) < len(deletable)
+		if err := u.events.EraseSubject(ctx, ts, eventsunchecked.Subject{Visitors: lo.Map(batch, func(v sizedVisitor, _ int) events.VisitorRef { return v.ref })}); err != nil {
 			return err
 		}
-		if err := u.visitors.DeleteIn(ctx, ts, lo.Map(taken[:n], func(v *ent.Visitor, _ int) int64 { return v.ID })); err != nil {
+		if err := u.visitors.DeleteIn(ctx, ts, lo.Map(batch, func(v sizedVisitor, _ int) int64 { return v.id })); err != nil {
 			return err
 		}
-		more = n < len(taken) || len(taken) == u.batch.Visitors
 		return u.workspaces.VisitorsDeletedIn(ctx, ts, upTo)
 	})
-	return more, err
+	return more, tooLarge, err
 }
 
-// fitting is how many of the counts, from the first on, add up to most at most, and the first in any case.
-func fitting(counts []int, most int) int {
+// sizedVisitor is a Visitor of a batch with how many Events go with it.
+type sizedVisitor struct {
+	id     int64
+	ref    events.VisitorRef
+	events int
+}
+
+// fitting is the Visitors, from the first on, whose Events add up to most at most, and the first in any case.
+func fitting(vs []sizedVisitor, most int) []sizedVisitor {
 	sum := 0
-	for i, n := range counts {
-		if sum += n; i > 0 && sum > most {
-			return i
+	for i, v := range vs {
+		if sum += v.events; i > 0 && sum > most {
+			return vs[:i]
 		}
 	}
-	return len(counts)
+	return vs
 }

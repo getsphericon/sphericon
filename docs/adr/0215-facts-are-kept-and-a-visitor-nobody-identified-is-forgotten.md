@@ -55,14 +55,18 @@ the last activity.
   market and by how long its customers take to decide. There is no "forever": a Visitor nobody identified has no use that
   needs it. A shorter period deletes what is past it with the next run, so the settings say how many Visitors that is
   before it is saved. A longer one brings nothing back. The Audit log records the change.
+- **A Visitor is deleted whole or not at all.** Its Events go in one transaction with it, since an Identify between two
+  would find a part of its history gone. One with more than 100,000 Events, which a script makes and no person, is
+  left and logged: a transaction that long would hold up the others.
 - **It is upkeep, not an Erasure**: nobody asked for it, so it records no `contact.erased` and sends no webhook. The
   deletions reach the Analytics store and a Warehouse feed as any other does
   ([[0347-an-analytics-store-answers-the-event-tests-of-a-condition]]), so the customer's copy and the app agree.
 - **A guest's Order stays** and counts in revenue. The Visitor's Event was its only way to a Contact, so it gets none
   through that Visitor later.
 - **A count is whole back to the moment the Workspace's Visitors were last deleted up to.** The Workspace keeps that
-  moment, since the period alone does not tell it after a change. A report that reaches further back says that Events of
-  Visitors nobody identified are missing there.
+  moment, since the period alone does not tell it after a change. No Event of a Visitor is later than it was last
+  seen: an Event source's time ahead of ours is read as the time of receipt, as the tracker's is (ADR 0356). A report
+  that reaches further back says that Events of Visitors nobody identified are missing there.
 - **Nothing else is configurable.** `SPHERICON_EVENTS_RETENTION` and
   `SPHERICON_MESSAGES_RETENTION` and their jobs are removed, not defaulted to "forever": a window a
   Self-hoster may turn on would keep every horizon check in every report, for a mode nobody runs.

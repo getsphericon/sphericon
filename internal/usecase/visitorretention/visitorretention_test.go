@@ -21,10 +21,14 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors/visitorsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/visitorretention"
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
 	retention "github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
@@ -159,7 +163,7 @@ func TestEachWorkspaceIsHeldToItsOwnPeriod(t *testing.T) {
 func TestABatchTakesTheVisitorsItsEventsLeaveRoomFor(t *testing.T) {
 	env := testhelper.Setup(t)
 	passerby := scoped.New(env.DB, fixtures.PasserbyID)
-	small := sized(env, visitorretention.Batch{Visitors: 10, Events: 1})
+	small := sized(env, visitorretention.Batch{Visitors: 10, Events: 1, OfVisitor: 10})
 
 	// test writes: one batch of the run is the operation under test
 	outcome := small.Run(t.Context(), passerby, env.FixturesNow())
@@ -167,6 +171,27 @@ func TestABatchTakesTheVisitorsItsEventsLeaveRoomFor(t *testing.T) {
 	assert.Equal(t, jobrun.Outcome{Yield: true}, outcome)
 	left := historyOf(t, env, fixtures.PasserbyID)
 	assert.Equal(t, allButLongAgo, left, "the longest unseen goes whole, with more Events than a batch takes")
+}
+
+// A Visitor with more Events than one is deleted with is left whole, and the run goes on with the others: here the
+// longest unseen, which every batch would begin with.
+func TestAVisitorWithTooManyEventsIsLeftWholeAndHoldsUpNoOther(t *testing.T) {
+	env := testhelper.Setup(t)
+	small := sized(env, visitorretention.Batch{Visitors: 1, Events: 10, OfVisitor: 1})
+
+	// test writes: the run is the operation under test
+	outcome := small.Run(t.Context(), scoped.New(env.DB, fixtures.PasserbyID), forever)
+
+	assert.Equal(t, jobrun.Outcome{}, outcome)
+	left := historyOf(t, env, fixtures.PasserbyID)
+	assert.Equal(t, history{
+		Visitors: []int64{fixtures.VisitorPasserbyLongAgoID, fixtures.VisitorPasserbyRegularID, fixtures.VisitorPasserbyReaderID},
+		Events: []int64{
+			fixtures.EventPasserbyLongAgoFirstID, fixtures.EventPasserbyLongAgoLastID,
+			fixtures.EventPasserbyRegularFirstID, fixtures.EventPasserbyRegularLastID,
+			fixtures.EventPasserbyReaderID, fixtures.EventPasserbyReaderElsewhereID,
+		},
+	}, left)
 }
 
 // Between two batches of a run a Visitor is identified, or comes back: the next batch finds it changed.
@@ -189,7 +214,7 @@ func TestAVisitorIdentifiedOrSeenDuringTheRunKeepsItsHistory(t *testing.T) {
 		t.Run(name+" between two batches", func(t *testing.T) {
 			env := testhelper.Setup(t)
 			passerby := scoped.New(env.DB, fixtures.PasserbyID)
-			oneByOne := sized(env, visitorretention.Batch{Visitors: 1, Events: 10})
+			oneByOne := sized(env, visitorretention.Batch{Visitors: 1, Events: 10, OfVisitor: 10})
 			// test writes: the first batch, before the Visitor comes back
 			first := oneByOne.Run(t.Context(), passerby, env.FixturesNow())
 			require.True(t, first.Yield)
@@ -240,7 +265,9 @@ func TestAVisitDuringTheDeletionStartsANewHistory(t *testing.T) {
 	release := env.HoldOpen(t, drifter, func(ts *scoped.Scoped) error {
 		steps := visitorsunchecked.New()
 		// test writes: the deletion under way is what the visit meets
-		taken, err := steps.TakeUnidentifiedIn(t.Context(), ts, visitorcutoff.Before(env.FixturesNow(), retention.OneMonth), 10)
+		taken, err := steps.TakeUnidentifiedIn(t.Context(), ts, visitorsunchecked.TakeUnidentifiedInInput{
+			Before: visitorcutoff.Before(env.FixturesNow(), retention.OneMonth), Limit: 10,
+		})
 		if err != nil {
 			return err
 		}
@@ -265,6 +292,44 @@ func TestAVisitDuringTheDeletionStartsANewHistory(t *testing.T) {
 	err := testhelper.Receive(t, seen, "the visit ends")
 	require.NoError(t, err)
 	assertStartedAnew(t, env)
+}
+
+// An Erasure by visitor id takes the Visitor before its Events, as the deletion does: it waits for a deletion
+// that has taken the same Visitor, and neither refuses the other.
+func TestAnErasureByVisitorIDWaitsForTheDeletionOfTheSameVisitor(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.Committed())
+	drifter := scoped.New(env.DB, fixtures.DrifterID)
+	visitorSteps, eventSteps := visitorsunchecked.New(), eventsunchecked.New(env.Bus.Registry())
+	erased := make(chan error, 1)
+
+	err := env.Bus.WithinScopedTx(t.Context(), drifter, func(ts *scoped.Scoped) error {
+		// test writes: the steps of the deletion, in its order, are what the Erasure meets
+		taken, err := visitorSteps.TakeUnidentifiedIn(t.Context(), ts, visitorsunchecked.TakeUnidentifiedInInput{
+			Before: visitorcutoff.Before(env.FixturesNow(), retention.OneMonth), Limit: 1,
+		})
+		require.NoError(t, err)
+		go func() {
+			// test writes: the Erasure beside the deletion is the operation under test
+			erased <- testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), drifter, contacterasure.Identifier{VisitorID: new("vis-long-ago")},
+				contacterasure.Requester{Kind: contactevents.RequestedByUser, ID: fixtures.DrifterOwnerID})
+		}()
+		require.Eventually(t, func() bool {
+			waiting, err := testhelper.LockWaiters(t.Context(), env.SQLDB)
+			return err == nil && waiting > 0
+		}, 10*time.Second, 10*time.Millisecond, "the erasure did not reach the Visitor")
+		// test writes: the deletion goes on to the Events of the Visitor it took
+		if err := eventSteps.EraseSubject(t.Context(), ts, eventsunchecked.Subject{Visitors: []events.VisitorRef{{VisitorID: "vis-long-ago"}}}); err != nil {
+			return err
+		}
+		// test writes: the deletion ends with the Visitor
+		return visitorSteps.DeleteIn(t.Context(), ts, lo.Map(taken, func(v *ent.Visitor, _ int) int64 { return v.ID }))
+	})
+
+	require.NoError(t, err, "the deletion does not deadlock with the Erasure")
+	refused := testhelper.Receive(t, erased, "the erasure ends")
+	require.NoError(t, refused)
+	left := drifter.Visitor().Query().Where(visitor.VisitorID("vis-long-ago")).ExistX(t.Context())
+	assert.False(t, left)
 }
 
 // A browser that comes back with the id of a Visitor deleted before is a new Visitor, of nobody known.
