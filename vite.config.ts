@@ -239,13 +239,13 @@ export const appConfig = (edition?: EditionBuild) =>
           // server's log, where the dev stack's errors pane reads them. Vite turns this on by
           // default only when an AI agent runs it, so a `mise run dev` of a person would show none.
           forwardConsole: true,
-          // Worktrees are full repo copies and `test:cover` rewrites coverage/ (HTML files
-          // Vite treats as pages): watching either triggers spurious full reloads. The patterns are
-          // matched against absolute paths, so they start at this checkout's root: a bare
+          // Worktrees are full repo copies, and `test:cover` rewrites coverage/ and the journeys'
+          // traces tmp/ (HTML files Vite treats as pages): watching any of them
+          // triggers spurious full reloads. The patterns are matched against absolute paths, so they start at this checkout's root: a bare
           // `**/.worktrees/**` also matches every file of a linked worktree, which lives under the
           // primary checkout's .worktrees/, and its dev server then sees none of its own edits.
           watch: {
-            ignored: ['.worktrees', '.claude/worktrees', 'coverage'].map(
+            ignored: ['.worktrees', '.claude/worktrees', 'coverage', 'tmp'].map(
               (dir) => `${import.meta.dirname}/${dir}/**`,
             ),
           },

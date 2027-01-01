@@ -7,7 +7,9 @@ import { mailedLink } from './mail.ts'
 // A founder signs up, confirms the address from the mail, names the Organization, answers the survey
 // and reaches the first Workspace, which is still theirs after a fresh sign-in (ADR 0411).
 test('a founder signs up and reaches their first workspace', async ({ page, request, browser }) => {
-  const domain = `founder-${randomUUID().slice(0, 8)}.example.com`
+  // A sign-up refuses a domain that accepts no mail, as the host's resolver reads it (ADR 0117). Any name
+  // under localhost has an address there, which stands in for a mail exchanger.
+  const domain = `founder-${randomUUID().slice(0, 8)}.journeys.localhost`
   const email = `ada@${domain}`
   const password = `journey-${randomUUID()}`
 
