@@ -19,6 +19,7 @@ import { deliveryFeedback, senderSetupOptions, takesDeliveryNotices } from './se
 import { SendingDomainSetup } from './SendingDomainSetup.tsx'
 import { SetupSection } from './SetupSection.tsx'
 import { useTestSend } from './useTestSend.ts'
+import { VerifiedAddressHint } from './VerifiedAddressHint.tsx'
 
 // SenderSetupSections is everything left to do for a set of senders, each part a section that is
 // done, or to do and open, in any order: the Sending domain of each distinct domain with its DNS
@@ -128,6 +129,7 @@ function ReadinessSection({
             ? t(($) => $.settings.sendingProviders.emailSetupDetails.marketingReady)
             : t(($) => $.settings.sendingProviders.setup.marketingNotReady)}
         </Text>
+        <VerifiedAddressHint workspace={workspace} />
         <Text size="sm" c={transactional ? 'teal' : 'dimmed'}>
           {transactional
             ? t(($) => $.settings.sendingProviders.emailSetupDetails.transactionalReady)

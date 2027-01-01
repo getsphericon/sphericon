@@ -75,6 +75,7 @@ func TestAnImportedUnsubscribeOptsOutTheListedValuesOnly(t *testing.T) {
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	imp := uploaded(t, owner, "email,status\nann.moved@example.com,unsubscribed\nbob.moved@example.com,subscribed\ncarl.moved@example.com, Unsubscribed \ndora.moved@example.com,\n")
 	in := mappingInput(t, imp)
+	in.EmailVerified = siteapi.NewNilBool(true)
 	in.Columns[1] = refusalColumn(siteapi.ContactImportRefusalChannelEmail, siteapi.ContactImportRefusalUnsubscribeEverything, "unsubscribed")
 
 	done := runImport(t, env, owner, imp, in)

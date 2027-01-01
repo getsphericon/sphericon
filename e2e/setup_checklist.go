@@ -42,6 +42,14 @@ func (w *Workspace) testSetupSender(id siteapi.EntityID) {
 	require.Equal(w.t, w.FromEmail, message.From.Address)
 }
 
+// identifyVerified names the person with an address the customer's server has verified, which only a
+// server-only source may say (ADR 0428).
+func (s eventSourceSender) identifyVerified(email string) {
+	s.w.t.Helper()
+	s.deliver(fmt.Sprintf(`{"type":"identify","channel":"server","userId":%q,"messageId":%q,"traits":{"email":%q,"emailVerified":true}}`,
+		email, uniq(), email), http.StatusOK)
+}
+
 func (s eventSourceSender) deliverSignupEvent(email, event string) {
 	s.w.t.Helper()
 	s.deliver(fmt.Sprintf(`{"type":"track","channel":"server","userId":%q,"messageId":%q,"event":%q,"context":{"traits":{"email":%q}}}`,

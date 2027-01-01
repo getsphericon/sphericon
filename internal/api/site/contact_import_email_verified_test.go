@@ -333,13 +333,13 @@ func TestAContactImportAuditKeepsTheAnswer(t *testing.T) {
 func TestAnAddNewOnlyImportVerifiesNewContactsAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	imp := uploaded(t, owner, "email\n"+fixtures.ContactEmmaEmail+"\nfresh@addnew.example.com\n")
+	imp := uploaded(t, owner, "email\n"+fixtures.ContactTexterEmail+"\nfresh@addnew.example.com\n")
 	in := answered(mappingInput(t, imp), true)
 	in.OnlyAddNew = true
 
 	runImport(t, env, owner, imp, in)
 
-	known := verifiedVia(t, env, fixtures.ContactEmmaEmail)
+	known := verifiedVia(t, env, fixtures.ContactTexterEmail)
 	fresh := verifiedVia(t, env, "fresh@addnew.example.com")
 	assert.Empty(t, known)
 	assert.Equal(t, emailverifiedvia.Import, fresh)

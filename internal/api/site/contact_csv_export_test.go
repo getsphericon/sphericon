@@ -271,7 +271,7 @@ func TestContactCsvExportOfChosenContactsHoldsThoseAlone(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteWithToken(t, env.SiteToken(t, fixtures.OwnerJohnEmail, nil))
 	token := csvExportLink(t, owner, siteapi.SiteContactCsvExportInput{
-		ContactIds: contactIDs(fixtures.ContactAliceID, fixtures.ContactBobID, fixtures.ContactGlobexID),
+		ContactIds: contactIDs(fixtures.ContactAliceID, fixtures.ContactTexterID, fixtures.ContactGlobexID),
 		Columns:    []siteapi.ContactCsvColumn{siteapi.ContactCsvColumnEmail},
 	})
 
@@ -281,7 +281,7 @@ func TestContactCsvExportOfChosenContactsHoldsThoseAlone(t *testing.T) {
 	entries := exportEntries(t, env)
 	counted := lo.Map(entries, func(e *events.AuditEntry, _ int) string { return fmt.Sprint(e.Diff["rows"]) })
 
-	assert.ElementsMatch(t, [][]string{{"email", "emailVerified"}, {fixtures.ContactAliceEmail, "false"}, {fixtures.ContactBobEmail, "false"}}, rows)
+	assert.ElementsMatch(t, [][]string{{"email", "emailVerified"}, {fixtures.ContactAliceEmail, "true"}, {fixtures.ContactTexterEmail, "false"}}, rows)
 	assert.Equal(t, []string{"2"}, counted, "the rows of the file")
 }
 

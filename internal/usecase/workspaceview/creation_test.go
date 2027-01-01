@@ -48,6 +48,20 @@ func TestCreateRefusesAnUnverifiedUser(t *testing.T) {
 	require.ErrorIs(t, err, users.ErrEmailNotVerified)
 }
 
+// Marketing email of a created Workspace needs a Verified address (ADR 0428), and it has no upgrade to be
+// told of.
+func TestCreateStartsTheWorkspaceWithTheVerifiedAddressRuleOn(t *testing.T) {
+	env := testhelper.Setup(t)
+
+	// test writes: the Workspace creation is the operation under test
+	v, err := testhelper.Module[*workspaceview.UseCase](env).Create(t.Context(), workspaceview.CreateInput{UserID: fixtures.OwnerJohnID, Name: "Fresh"})
+	require.NoError(t, err)
+
+	ws := env.DB.Workspace.GetX(t.Context(), v.Summary.Workspace.ID)
+	assert.True(t, ws.RequireVerifiedAddress)
+	assert.Nil(t, ws.VerifiedAddressRuleHeldBackAt)
+}
+
 // A created Workspace starts with the Instance's default Send cap (ADR 0146), read when it is
 // created.
 func TestCreateStartsTheWorkspaceWithTheDefaultSendCap(t *testing.T) {

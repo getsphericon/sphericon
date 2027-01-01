@@ -33,6 +33,8 @@ const (
 	FieldRequireConfirmedOptIn = "require_confirmed_opt_in"
 	// FieldRequireVerifiedAddress holds the string denoting the require_verified_address field in the database.
 	FieldRequireVerifiedAddress = "require_verified_address"
+	// FieldVerifiedAddressRuleHeldBackAt holds the string denoting the verified_address_rule_held_back_at field in the database.
+	FieldVerifiedAddressRuleHeldBackAt = "verified_address_rule_held_back_at"
 	// FieldConsentStatedAt holds the string denoting the consent_stated_at field in the database.
 	FieldConsentStatedAt = "consent_stated_at"
 	// FieldConsentStatedBy holds the string denoting the consent_stated_by field in the database.
@@ -1254,6 +1256,7 @@ var Columns = []string{
 	FieldName,
 	FieldCollectKey,
 	FieldRequireVerifiedAddress,
+	FieldVerifiedAddressRuleHeldBackAt,
 	FieldConsentStatedAt,
 	FieldConsentStatedBy,
 	FieldConfirmationFromEmail,
@@ -1449,6 +1452,11 @@ func ByRequireConfirmedOptIn(opts ...sql.OrderTermOption) OrderOption {
 // ByRequireVerifiedAddress orders the results by the require_verified_address field.
 func ByRequireVerifiedAddress(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRequireVerifiedAddress, opts...).ToFunc()
+}
+
+// ByVerifiedAddressRuleHeldBackAt orders the results by the verified_address_rule_held_back_at field.
+func ByVerifiedAddressRuleHeldBackAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVerifiedAddressRuleHeldBackAt, opts...).ToFunc()
 }
 
 // ByConsentStatedAt orders the results by the consent_stated_at field.

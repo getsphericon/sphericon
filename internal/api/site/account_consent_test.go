@@ -12,7 +12,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -105,6 +107,7 @@ func accountConsentJourney(t *testing.T, env *testhelper.TestEnv, desk *testhelp
 	_, err = save(siteapi.ConnectionSettings{}, pick("required"))
 	require.NoError(t, err)
 	submit("required-answer", "required", true)
+	verifyEmail(t, env, email)
 	assert.Zero(t, preview())
 
 	// The secret is left blank and stays as saved.
@@ -127,4 +130,15 @@ func accountConsentJourney(t *testing.T, env *testhelper.TestEnv, desk *testhelp
 	env.QueuedOne(t, "email.confirmed", map[string]any{
 		"email": email, "source": "Spring webinar (account-form)", "wording": "Send me product news", "provenance": "imported",
 	})
+}
+
+// verifyEmail is the customer's server saying the address is verified, which marketing email needs (ADR
+// 0428): what is left to ask of the Contact is the consent.
+func verifyEmail(t *testing.T, env *testhelper.TestEnv, email string) {
+	t.Helper()
+	// test writes: the Contact the Data source made is known by its address, and each caller asserts who may be mailed
+	_, err := env.ExternalScoped(t, apitokens.ScopeContactsWrite).ContactsBatchUpsert(t.Context(), &externalapi.UpsertContactsInput{Contacts: []externalapi.UpsertContactInput{
+		{Email: externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)), EmailVerified: externalapi.NewOptBool(true)},
+	}}, externalapi.ContactsBatchUpsertParams{})
+	require.NoError(t, err)
 }

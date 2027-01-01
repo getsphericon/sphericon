@@ -595,26 +595,22 @@ func TestFormHostConfirmsEmailAndUsesTheObservedEngagementConsent(t *testing.T) 
 	assert.False(t, suppressed.Suppression.Null)
 }
 
-func TestFormHostGrantsEngagementConsentUnderSingleOptInAndKeepsARefusal(t *testing.T) {
+func TestFormHostGrantsEngagementConsentWithTheVerifiedAddressRuleOffAndKeepsARefusal(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	form := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormAcmeGraceID)
-	// test writes: publish the fixture form that collects both engagement choices.
-	_, err := owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: 1},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: form})
-	require.NoError(t, err)
-	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, form)
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.FormsHeldBackID)
+	form := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormFormsHeldBackSignupID)
+	version := displayedFormVersion(t, env, fixtures.FormsHeldBackCollectKey, form)
 	require.NotEmpty(t, version)
 	// test writes: the refusal immediately preceding the unverified form grant must stand.
-	_, err = testhelper.RecordSiteTracking(t.Context(), owner, siteapi.EngagementTrackingStateDenied, &siteapi.SiteRecordEngagementTrackingInput{
-		Channel: siteapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactAliceEmail,
-	}, workspace, testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID))
+	_, err := testhelper.RecordSiteTracking(t.Context(), owner, siteapi.EngagementTrackingStateDenied, &siteapi.SiteRecordEngagementTrackingInput{
+		Channel: siteapi.EngagementTrackingChannelEmail, Destination: fixtures.ContactFormsHeldBackKnownEmail,
+	}, workspace, testhelper.EID[siteapi.EntityID](fixtures.ContactFormsHeldBackKnownID))
 	require.NoError(t, err)
 
 	const newAddress = "popup-permission@example.com"
-	for filling, address := range map[string]string{"popup-filling-grant": newAddress, "popup-filling-refusal": fixtures.ContactAliceEmail} {
-		response := submitFormAnswers(t, env, form, version, fixtures.AcmeCollectKey, filling,
+	for filling, address := range map[string]string{"popup-filling-grant": newAddress, "popup-filling-refusal": fixtures.ContactFormsHeldBackKnownEmail} {
+		response := submitFormAnswers(t, env, form, version, fixtures.FormsHeldBackCollectKey, filling,
 			map[string]any{"email": address, "firstName": "Alex", "permission": true}, false)
 		require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 	}
@@ -628,12 +624,12 @@ func TestFormHostGrantsEngagementConsentUnderSingleOptInAndKeepsARefusal(t *test
 	assert.Equal(t, "Alex", created.FirstName)
 	assert.Equal(t, newAddress, created.Email)
 	known, err := owner.SiteContactsGet(t.Context(), siteapi.SiteContactsGetParams{
-		WorkspaceID: workspace, ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactAliceID),
+		WorkspaceID: workspace, ContactID: testhelper.EID[siteapi.EntityID](fixtures.ContactFormsHeldBackKnownID),
 	})
 	require.NoError(t, err)
-	assert.Equal(t, "Alice", known.FirstName)
-	assert.Equal(t, fixtures.ContactAliceEmail, known.Email)
-	consent := readFormEmailConsent(t, owner, workspace, fixtures.ContactAliceID)
+	assert.Equal(t, "Lee", known.FirstName)
+	assert.Equal(t, fixtures.ContactFormsHeldBackKnownEmail, known.Email)
+	consent := readFormEmailConsent(t, owner, workspace, fixtures.ContactFormsHeldBackKnownID)
 	states := engagementStates(consent)
 	assert.Equal(t, []siteapi.EngagementTrackingReading{siteapi.EngagementTrackingReadingDenied}, states)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
@@ -642,19 +638,15 @@ func TestFormHostGrantsEngagementConsentUnderSingleOptInAndKeepsARefusal(t *test
 
 func TestFormHostAcceptsAnOptedOutAddressWhenConfirmationMailIsUnavailable(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	form := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormAcmeGraceID)
-	// test writes: publish the fixture form that receives the returning visitor's response.
-	_, err := owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: 1},
-		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: form})
-	require.NoError(t, err)
-	version := displayedFormVersion(t, env, fixtures.AcmeCollectKey, form)
-	response := submitFormAnswers(t, env, form, version, fixtures.AcmeCollectKey, "filling-returning-address",
-		map[string]any{"email": fixtures.ContactUnsubscribedEverythingEmail, "reviewedEmail": fixtures.ContactUnsubscribedEverythingEmail, "permission": true}, false)
+	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
+	workspace := testhelper.EID[siteapi.EntityID](fixtures.FormsHeldBackID)
+	form := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormFormsHeldBackSignupID)
+	version := displayedFormVersion(t, env, fixtures.FormsHeldBackCollectKey, form)
+	response := submitFormAnswers(t, env, form, version, fixtures.FormsHeldBackCollectKey, "filling-returning-address",
+		map[string]any{"email": fixtures.ContactFormsHeldBackLeftEmail, "reviewedEmail": fixtures.ContactFormsHeldBackLeftEmail, "permission": true}, false)
 	require.Equal(t, http.StatusOK, response.Code, response.Body.String())
 
-	email := readFormEmailConsent(t, owner, workspace, fixtures.ContactUnsubscribedEverythingID)
+	email := readFormEmailConsent(t, owner, workspace, fixtures.ContactFormsHeldBackLeftID)
 	assert.Equal(t, siteapi.ChannelStateOptedOut, email.State)
 	assert.True(t, email.Confirmation.Null)
 	grants := testhelper.Queued[*contactevents.EngagementTrackingGranted](t, env, systemevent.EmailEngagementTrackingGranted)

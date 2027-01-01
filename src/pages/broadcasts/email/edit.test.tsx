@@ -242,6 +242,7 @@ test('a rule that cannot be read is said so, not taken for off', async () => {
   worker.use(
     getSiteWorkspacesGetVerifiedAddressRuleMockHandler({
       requireVerifiedAddress: true,
+      heldBackAt: null,
       revision: 1,
     }),
   )

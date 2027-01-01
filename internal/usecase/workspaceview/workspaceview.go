@@ -393,8 +393,10 @@ func (u *UseCase) SetTrackerConsent(ctx context.Context, s *ent.Scoped, c member
 // SetVerifiedAddressRule sets whether the Workspace of s sends marketing email only to a Verified
 // address (ADR 0428) and answers the caller's View. Turning it on is refused with
 // onsiteforms.ErrLiveFormAsksForEmail while a live On-site form asks for an email and no confirmation email
-// is set up. The check and the write hold the Workspace lock, which a form's Publish takes too, so no such
-// form goes live between them. The value it has changes nothing and is not checked.
+// is set up, and with onsiteforms.ErrLiveFormDomainNotVerified while its Sending domain is not verified. The
+// check and the write hold the Workspace lock, which a form's Publish takes too, so no such form goes live
+// between them. The value it has is not checked and changes nothing but the mark of the upgrade that left the
+// rule off, which any save clears.
 func (u *UseCase) SetVerifiedAddressRule(ctx context.Context, s *ent.Scoped, c memberships.Caller, in SetVerifiedAddressRuleInput) (View, error) {
 	var ws *ent.Workspace
 	err := u.bus.WithinWorkspaceLockTx(ctx, s, func(wl *ent.WorkspaceLocked) error {

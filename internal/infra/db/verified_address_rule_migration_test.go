@@ -13,8 +13,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The migration turns the verified address rule on where confirmed opt-in was on and leaves it off
-// elsewhere. It verifies nobody, and drops the Confirmations the old switch asserted.
+// The migration turns the verified address rule on where confirmed opt-in was on. Elsewhere it
+// leaves it off, and the migration that turns it on everywhere finds it so: only there does it move the revision. It verifies nobody, and drops the Confirmations the old switch asserted.
 func TestTheMigrationCarriesConfirmedOptInOverToTheVerifiedAddressRule(t *testing.T) {
 	sqlDB := testhelper.SchemaBefore(t, "verified_address_rule", "testdata/verified_address_rule")
 	ctx := t.Context()
@@ -23,8 +23,11 @@ func TestTheMigrationCarriesConfirmedOptInOverToTheVerifiedAddressRule(t *testin
 
 	require.NoError(t, err)
 	client := ent.NewClient(ent.Driver(entsql.OpenDB("postgres", sqlDB)))
-	assert.True(t, client.Workspace.GetX(ctx, 1).RequireVerifiedAddress)
-	assert.False(t, client.Workspace.GetX(ctx, 2).RequireVerifiedAddress)
+	carried, turnedOnLater := client.Workspace.GetX(ctx, 1), client.Workspace.GetX(ctx, 2)
+	assert.True(t, carried.RequireVerifiedAddress)
+	assert.Equal(t, int64(1), carried.Revision)
+	assert.True(t, turnedOnLater.RequireVerifiedAddress)
+	assert.Equal(t, int64(2), turnedOnLater.Revision)
 	kept, err := client.Scoped(1).Confirmation().Query().IDs(ctx)
 	require.NoError(t, err)
 	assert.ElementsMatch(t, []int64{1, 2}, kept)

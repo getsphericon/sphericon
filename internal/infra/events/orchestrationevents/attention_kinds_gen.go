@@ -37,6 +37,7 @@ const (
 	AttentionIntegrationNumberlessMessages       AttentionKind = "integrationNumberlessMessages"
 	AttentionPostalAddressMissing                AttentionKind = "postalAddressMissing"
 	AttentionConsentStatementMissing             AttentionKind = "consentStatementMissing"
+	AttentionVerifiedAddressRuleHeldBack         AttentionKind = "verifiedAddressRuleHeldBack"
 	AttentionNotifyCapReached                    AttentionKind = "notifyCapReached"
 	AttentionMailboxProviderRejectsSendingDomain AttentionKind = "mailboxProviderRejectsSendingDomain"
 	AttentionEventSourceQuiet                    AttentionKind = "eventSourceQuiet"
@@ -78,6 +79,7 @@ var AttentionKinds = []AttentionKind{
 	AttentionIntegrationNumberlessMessages,
 	AttentionPostalAddressMissing,
 	AttentionConsentStatementMissing,
+	AttentionVerifiedAddressRuleHeldBack,
 	AttentionNotifyCapReached,
 	AttentionMailboxProviderRejectsSendingDomain,
 	AttentionEventSourceQuiet,

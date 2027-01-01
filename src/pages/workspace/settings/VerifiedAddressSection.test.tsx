@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { expect, test } from 'vitest'
 
+import { getSiteVerifiedAddressRuleResourceMock } from '../../../generated/site-orval/factories/index.faker.ts'
 import type { SiteSetVerifiedAddressRuleInput } from '../../../generated/site-orval/models.ts'
 import { getSiteWorkspacesGetVerifiedAddressRuleMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import {
@@ -34,7 +35,7 @@ test.each([
 ])(
   'an admin turns the rule $turned after reading whom it changes',
   async ({ before, says, confirm }) => {
-    const stored = revisioned({ requireVerifiedAddress: before, revision: 3 })
+    const stored = revisioned({ requireVerifiedAddress: before, heldBackAt: null, revision: 3 })
     const sent: SiteSetVerifiedAddressRuleInput[] = []
     worker.use(
       http.get(getSiteWorkspacesGetVerifiedAddressRuleUrl(':workspaceId'), () =>
@@ -71,6 +72,7 @@ test('a rule refused over a live form links to the confirmation email and stays 
   worker.use(
     getSiteWorkspacesGetVerifiedAddressRuleMockHandler({
       requireVerifiedAddress: false,
+      heldBackAt: null,
       revision: 1,
     }),
     http.put(getSiteWorkspacesSetVerifiedAddressRuleUrl(':workspaceId'), () =>
@@ -92,4 +94,39 @@ test('a rule refused over a live form links to the confirmation email and stays 
   await expectAccessible()
   await screen.getByRole('link', { name: 'Set up the confirmation email' }).click()
   await expect.poll(() => router.state.location.hash).toBe('confirmation-email')
+})
+
+test('a rule the upgrade left off says what to do until an admin keeps it off', async () => {
+  const stored = revisioned(
+    getSiteVerifiedAddressRuleResourceMock({
+      requireVerifiedAddress: false,
+      heldBackAt: '2026-02-01T00:00:00Z',
+    }),
+  )
+  const sent: SiteSetVerifiedAddressRuleInput[] = []
+  worker.use(
+    http.get(getSiteWorkspacesGetVerifiedAddressRuleUrl(':workspaceId'), () =>
+      HttpResponse.json(stored.current),
+    ),
+    http.put<{ workspaceId: string }, SiteSetVerifiedAddressRuleInput>(
+      getSiteWorkspacesSetVerifiedAddressRuleUrl(':workspaceId'),
+      async ({ request }) => {
+        sent.push(await request.json())
+        return stored.write((current) => ({ ...current, heldBackAt: null }))
+      },
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<VerifiedAddressSection workspace={admin} />)
+
+  const notice = screen.getByRole('alert', { name: 'An upgrade left this setting off' })
+  await expect
+    .element(notice.getByRole('link', { name: 'Set up the confirmation email' }))
+    .toHaveAttribute('href', '/workspaces/1/settings/privacy#confirmation-email')
+  await expectAccessible()
+  await notice.getByRole('button', { name: 'Keep it off' }).click()
+
+  await expect.element(notice).not.toBeInTheDocument()
+  expect(sent).toEqual([{ requireVerifiedAddress: false }])
+  await expect.element(screen.getByRole('switch', { name: SWITCH })).not.toBeChecked()
 })

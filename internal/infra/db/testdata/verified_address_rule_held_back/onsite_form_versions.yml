@@ -1,0 +1,175 @@
+- id: 1
+  onsite_form_id: 1
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "FirstName", "props": {"id": "name", "label": "Name"}}, {"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 2
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2
+  onsite_form_id: 2
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3
+  onsite_form_id: 3
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 4
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4
+  onsite_form_id: 4
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 5
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 5
+  onsite_form_id: 5
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "FirstName", "props": {"id": "name", "label": "Name"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 6
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 6
+  onsite_form_id: 5
+  version: 2
+  publication_state: draft
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  workspace_id: 6
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 7
+  onsite_form_id: 6
+  version: 1
+  publication_state: superseded
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 7
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 8
+  onsite_form_id: 6
+  version: 2
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "FirstName", "props": {"id": "name", "label": "Name"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 7
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 9
+  onsite_form_id: 7
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{"schedule": {"startsAt": "2099-01-01T00:00:00Z"}}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 8
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 10
+  onsite_form_id: 8
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "FirstName", "props": {"id": "name", "label": "Name"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 9
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 11
+  onsite_form_id: 9
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 9
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 12
+  onsite_form_id: 10
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 10
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 13
+  onsite_form_id: 11
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 12
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 14
+  onsite_form_id: 12
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 13
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 15
+  onsite_form_id: 13
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 14
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 16
+  onsite_form_id: 14
+  version: 1
+  publication_state: live
+  audience: everyone
+  content: '{"root": {"props": {"capture": [{"type": "Email", "props": {"id": "email", "label": "Email"}}, {"type": "Button", "props": {"id": "submit", "label": "Submit", "action": "submit"}}], "success": [{"type": "Text", "props": {"id": "success", "text": "Thank you, the Email is on its way."}}]}}, "content": []}'
+  display_rules: '{}'
+  published_at: '2026-02-01 00:00:00'
+  workspace_id: 15
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

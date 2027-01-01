@@ -12,7 +12,7 @@ import { AnchorLink } from '../../components/RouterLink.tsx'
 import type { WorkspacePage } from '../../components/RouterLink.tsx'
 import { senderPageLink } from '../../components/sending-setup/senderLink.ts'
 import { BlockSkeleton } from '../../components/Skeletons.tsx'
-import { HoldReason } from '../../generated/site-orval/models.ts'
+import { HoldReason, Permission } from '../../generated/site-orval/models.ts'
 import type {
   SiteAttentionItem,
   SiteAttentionSubject,
@@ -35,9 +35,12 @@ import { Route as privacyRoute } from '../../routes/workspaces/$workspaceId/sett
 import { Route as webhooksRoute } from '../../routes/workspaces/$workspaceId/settings/webhooks.tsx'
 import { Route as suppressionsRoute } from '../../routes/workspaces/$workspaceId/suppressions.tsx'
 import { ACTION_LABELS, KINDS, nameOf } from '../../utils/attention.ts'
-import type { Action, AttentionRow } from '../../utils/attention.ts'
+import type { Action, AttentionRow, Kind } from '../../utils/attention.ts'
 import { broadcastRoutes } from '../../utils/broadcastRoutes.ts'
 import { catalogEntry } from '../../utils/catalogEntry.ts'
+import { can } from '../../utils/permissions.ts'
+import { confirmationEmailAnchor, verifiedAddressAnchor } from '../../utils/settingAnchors.ts'
+import { workspaceOptions } from '../../utils/workspace.ts'
 
 interface Subject {
   workspaceId: string
@@ -61,6 +64,15 @@ const SubjectPagesContext = createContext<SubjectPages>({
 const workspacePage = (to: WorkspacePage) => ({
   object: false,
   link: ({ workspaceId }: Subject) => linkOptions({ to, params: { workspaceId } }),
+})
+
+// updatersSetting is an action that opens one section of Privacy and consent. Every member opens the
+// page, and only one who may change the Workspace gets the link.
+const updatersSetting = (hash: string) => ({
+  object: false,
+  permission: Permission['workspace:update'],
+  link: ({ workspaceId }: Subject) =>
+    linkOptions({ to: privacyRoute.to, params: { workspaceId }, hash }),
 })
 
 // The sender an item is about: its settings, its credentials and its delivery notifications are
@@ -121,6 +133,8 @@ const ACTIONS = {
   },
   postalAddress: workspacePage(generalRoute.to),
   consentStatement: workspacePage(privacyRoute.to),
+  confirmationEmail: updatersSetting(confirmationEmailAnchor),
+  verifiedAddress: updatersSetting(verifiedAddressAnchor),
   webhooks: workspacePage(webhooksRoute.to),
   suppressions: workspacePage(suppressionsRoute.to),
   eventSources: {
@@ -133,10 +147,13 @@ const ACTIONS = {
           })
         : undefined,
   },
-} as const satisfies Record<Action, { object: boolean; link: (subject: Subject) => unknown }>
+} as const satisfies Record<
+  Action,
+  { object: boolean; permission?: Permission; link: (subject: Subject) => unknown }
+>
 
 // ActionLink is the link to where an item is fixed; label is its text in place of the action's
-// own. An action with no link for the subject shows the label alone.
+// own. An action with no link for the subject, or one the member may not take, shows the label alone.
 function ActionLink({
   action,
   label,
@@ -144,8 +161,10 @@ function ActionLink({
 }: Omit<Subject, keyof SubjectPages> & { action: Action; label?: string }) {
   const { t } = useTranslation()
   const pages = use(SubjectPagesContext)
-  const link = ACTIONS[action].link({ ...subject, ...pages })
-  if (link === undefined) {
+  const { data: workspace } = useQuery(workspaceOptions(subject.workspaceId))
+  const place = ACTIONS[action]
+  const link = place.link({ ...subject, ...pages })
+  if (link === undefined || ('permission' in place && !can(workspace, place.permission))) {
     return label ?? null
   }
   return (
@@ -221,7 +240,7 @@ function AttentionRowItem({
   const [first] = items
   const affectedAutomations = first.affectedAutomations ?? []
   const grouped = items.length > 1
-  const { say } = KINDS[first.kind]
+  const { say, next }: Kind = KINDS[first.kind]
   const action = actionOf(first)
   // Whether the action opens the object an item is about, worked out once for the row: a group's
   // names then link to their objects and the row has no link of its own.
@@ -264,6 +283,9 @@ function AttentionRowItem({
           )}
           {action !== null && !(grouped && linksObjects) && (
             <ActionLink action={action} workspaceId={workspaceId} subject={first.subject} />
+          )}
+          {next !== undefined && (
+            <ActionLink action={next} workspaceId={workspaceId} subject={first.subject} />
           )}
         </Stack>
       </Accordion.Panel>

@@ -1949,6 +1949,32 @@ func (x *WorkspaceScopedUpdateOne) SetNillableRequireVerifiedAddress(v *bool) *W
 
 const RoleOf_WorkspaceScopedUpdateOne_SetNillableRequireVerifiedAddress = RoleStep
 
+// SetVerifiedAddressRuleHeldBackAt sets the "verified_address_rule_held_back_at" field.
+func (x *WorkspaceScopedUpdateOne) SetVerifiedAddressRuleHeldBackAt(v time.Time) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetVerifiedAddressRuleHeldBackAt(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetVerifiedAddressRuleHeldBackAt = RoleStep
+
+// SetNillableVerifiedAddressRuleHeldBackAt sets the "verified_address_rule_held_back_at" field if the given value is not nil.
+func (x *WorkspaceScopedUpdateOne) SetNillableVerifiedAddressRuleHeldBackAt(v *time.Time) *WorkspaceScopedUpdateOne {
+	if v != nil {
+		x.SetVerifiedAddressRuleHeldBackAt(*v)
+	}
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetNillableVerifiedAddressRuleHeldBackAt = RoleStep
+
+// ClearVerifiedAddressRuleHeldBackAt clears the value of the "verified_address_rule_held_back_at" field.
+func (x *WorkspaceScopedUpdateOne) ClearVerifiedAddressRuleHeldBackAt() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.ClearVerifiedAddressRuleHeldBackAt() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearVerifiedAddressRuleHeldBackAt = RoleStep
+
 // SetConsentStatedAt sets the "consent_stated_at" field.
 func (x *WorkspaceScopedUpdateOne) SetConsentStatedAt(v time.Time) *WorkspaceScopedUpdateOne {
 	x.set = append(x.set, func(b *WorkspaceUpdateOne) { b.SetConsentStatedAt(v) })

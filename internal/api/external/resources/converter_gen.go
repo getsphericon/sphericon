@@ -730,6 +730,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		externalapiAttentionKind = external.AttentionKindSendingDomainNotBulkReady
 	case needsattentionreport.KindSendingDomainVerificationLost:
 		externalapiAttentionKind = external.AttentionKindSendingDomainVerificationLost
+	case needsattentionreport.KindVerifiedAddressRuleHeldBack:
+		externalapiAttentionKind = external.AttentionKindVerifiedAddressRuleHeldBack
 	case needsattentionreport.KindWarehouseFeedFailing:
 		externalapiAttentionKind = external.AttentionKindWarehouseFeedFailing
 	case needsattentionreport.KindWebhookDeliveriesLate:

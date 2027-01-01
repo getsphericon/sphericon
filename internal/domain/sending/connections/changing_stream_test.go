@@ -198,23 +198,17 @@ func (f *feedImport) contact(t *testing.T, email string) *ent.Contact {
 	return found[0]
 }
 
-// audience is how many Contacts a Segment of the entry holds, and how many of them marketing email
-// would reach.
-func (f *feedImport) audience(t *testing.T, entry string) (count, recipients int) {
+// segmentSize is how many Contacts a Segment of the entry holds.
+func (f *feedImport) segmentSize(t *testing.T, entry string) int {
 	t.Helper()
 	condition := testhelper.SegmentCondition(t, `{"kind":"group","combinator":"and","entries":[`+entry+`]}`)
-	channel := channels.Email
-	preview, err := testhelper.Module[*segmentpreview.UseCase](f.env).Run(t.Context(), f.member(), segmentpreview.Input{Condition: &condition, Channel: &channel})
+	preview, err := testhelper.Module[*segmentpreview.UseCase](f.env).Run(t.Context(), f.member(), segmentpreview.Input{Condition: &condition})
 	require.NoError(t, err)
-	return preview.Count, lo.FromPtr(preview.Recipients)
+	return preview.Count
 }
 
 func tierIs(tier string) string {
 	return `{"kind":"customField","key":"fixture-changing-feed.custom.tier","test":{"kind":"text","operator":"eq","value":"` + tier + `"}}`
-}
-
-func emailIs(address string) string {
-	return `{"kind":"attribute","attribute":"email","test":{"kind":"text","operator":"eq","value":"` + address + `"}}`
 }
 
 // email is the state of the contact's consent on the email Channel.
@@ -311,7 +305,7 @@ func TestAChangedCustomerArrivesByTheNextReconciliation(t *testing.T) {
 		}
 		f.changed(customer("Before", "Kept", feedCustomer), 24*time.Hour)
 		f.importAll(t, integrationstest.ChangingFeedPeople)
-		count, _ := f.audience(t, tierIs("Before"))
+		count := f.segmentSize(t, tierIs("Before"))
 		require.Equal(t, 1, count)
 
 		f.changed(customer("After", "", "moved@example.com"), 0)
@@ -322,9 +316,9 @@ func TestAChangedCustomerArrivesByTheNextReconciliation(t *testing.T) {
 		assert.Equal(t, "Kept", lo.FromPtr(read.LastName), "a field the source leaves out keeps its value")
 		moved := f.contacts(t, "moved@example.com")
 		assert.Empty(t, moved, "an alias key is only filled")
-		count, _ = f.audience(t, tierIs("After"))
+		count = f.segmentSize(t, tierIs("After"))
 		assert.Equal(t, 1, count, "Segments follow")
-		count, _ = f.audience(t, tierIs("Before"))
+		count = f.segmentSize(t, tierIs("Before"))
 		assert.Zero(t, count)
 	})
 }
@@ -342,9 +336,8 @@ func TestAReconciliationRecordsTheStoresSubscriptionAndLiftsNoRefusal(t *testing
 		f.changed(subscribed(&v1.Customer{ExternalId: "gone", Email: fixtures.ContactUnsubscribedEverythingEmail, FirstName: "Gone"}), 0)
 		f.later(t, time.Hour)
 
-		count, recipients := f.audience(t, emailIs(feedCustomer))
-		assert.Equal(t, 1, count)
-		assert.Equal(t, 1, recipients, "the store's subscription is the customer's consent")
+		subscriber := f.email(t, f.contact(t, feedCustomer))
+		assert.Equal(t, eligibility.StateNotVerified, subscriber, "the store's subscription is the customer's consent: only the address is left to verify")
 		renamed, suppressed, after := f.contact(t, fixtures.ContactBouncedEmail), f.email(t, bounced), f.email(t, optedOut)
 		assert.Equal(t, "Bounced", lo.FromPtr(renamed.FirstName))
 		assert.Equal(t, eligibility.StateSuppressed, suppressed)
@@ -363,7 +356,7 @@ func TestACustomerUnsubscribedInTheStoreIsOptedOut(t *testing.T) {
 		imported, customer := f.email(t, f.contact(t, atImport)), f.contact(t, feedCustomer)
 		assert.Equal(t, eligibility.StateOptedOut, imported)
 		reachable := f.email(t, customer)
-		require.Equal(t, eligibility.StateMayReceive, reachable)
+		require.Equal(t, eligibility.StateNotVerified, reachable, "nothing but the address is left to verify")
 
 		f.changed(unsubscribed(&v1.Customer{ExternalId: "person-1", Email: feedCustomer}, f.clock.Now()), 0)
 		f.later(t, time.Hour)

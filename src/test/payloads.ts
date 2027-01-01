@@ -329,7 +329,7 @@ export function workspace(extra: Partial<SiteWorkspaceResource> = {}): SiteWorks
       region: '',
       postalCode: '10115',
     },
-    requireVerifiedAddress: false,
+    requireVerifiedAddress: true,
     engagementTrackingDefault: 'track',
     requireTrackerConsent: false,
     linkIdentityEnabled: false,
@@ -881,6 +881,7 @@ const ATTENTION_SUBJECT_TYPE = {
   sendingDomainNotBulkReady: 'sendingDomain',
   postalAddressMissing: null,
   consentStatementMissing: null,
+  verifiedAddressRuleHeldBack: null,
   mailboxProviderRejectsSendingDomain: 'sendingDomain',
   eventSourceQuiet: 'eventSource',
 } as const satisfies Record<SiteAttentionItem['kind'], AttentionSubjectType | null>

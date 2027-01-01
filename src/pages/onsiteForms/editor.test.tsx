@@ -301,10 +301,13 @@ test('adds an image and actions to both steps and reopens their saved fields', a
   await destination.fill('javascript:void(0)')
   await save.click()
   await expect
-    .element(browser.getByRole('alert'))
-    .toHaveTextContent(
-      'Enter an absolute HTTP or HTTPS URL without credentials in the Link button block on the capture step.',
+    .element(
+      browser.getByRole('alert').filter({
+        hasText:
+          'Enter an absolute HTTP or HTTPS URL without credentials in the Link button block on the capture step.',
+      }),
     )
+    .toBeVisible()
   await expect.element(destination).toBeInvalid()
   await destination.fill('https://shop.example/capture')
   await authorStep('success', 'Thank you')
@@ -537,8 +540,12 @@ test('saves and reopens Display rules while keeping the existing Segment', async
   await end.fill('2027-01-09')
   await browser.getByRole('button', { name: 'Save draft' }).click()
   await expect
-    .element(browser.getByRole('alert'))
-    .toHaveTextContent('The form’s display schedule must end after it starts.')
+    .element(
+      browser.getByRole('alert').filter({
+        hasText: 'The form’s display schedule must end after it starts.',
+      }),
+    )
+    .toBeVisible()
   await expect.element(end).toBeInvalid()
   await end.fill('2027-01-12')
   await browser.getByRole('button', { name: 'Save draft' }).click()

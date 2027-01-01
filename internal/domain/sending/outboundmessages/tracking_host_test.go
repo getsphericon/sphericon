@@ -28,7 +28,13 @@ import (
 
 const linkHTML = `<p><a href="https://example.com/offer">Offer</a></p>`
 
-// sendFrom sends one tracked marketing message of the Workspace from its Sending domain and
+// readers are a Contact with a verified address of each Workspace that sends here (ADR 0428).
+var readers = map[int64]string{
+	fixtures.UmbrellaID:   fixtures.ContactUmbrellaReaderEmail,
+	fixtures.BrightpathID: fixtures.BrightpathContactSofiaEmail,
+}
+
+// sendFrom sends one tracked marketing message of the Workspace from its Sending domain to its reader and
 // returns it as built.
 func sendFrom(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module, ws int64, key, domain string) messaging.EmailMessage {
 	t.Helper()
@@ -36,7 +42,7 @@ func sendFrom(t *testing.T, env *testhelper.TestEnv, m *outboundmessages.Module,
 	res, err := m.Send(t.Context(), env.DB.Scoped(ws), outboundmessages.Request{
 		Ref:         broadcastIn(t, ws),
 		Key:         key,
-		Destination: "reader@example.com",
+		Destination: readers[ws],
 		Content:     outboundmessages.EmailContent{Subject: "News", Body: linkHTML, FromEmail: addr("news@" + domain)},
 		Track:       true,
 	})
@@ -128,7 +134,7 @@ func TestTrackingHostLookupErrorIsRetriedNotFailed(t *testing.T) {
 		return m.Send(ctx, scoped, outboundmessages.Request{
 			Ref:         broadcastIn(t, fixtures.UmbrellaID),
 			Key:         key,
-			Destination: "reader@example.com",
+			Destination: fixtures.ContactUmbrellaReaderEmail,
 			Content:     outboundmessages.EmailContent{Subject: "News", Body: linkHTML, FromEmail: "news@" + fixtures.SendingDomainUmbrellaDomain},
 			Track:       true,
 		})

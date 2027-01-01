@@ -126,6 +126,11 @@ enum AttentionKind {
    * the Workspace settings (ADR 0268). Neither `/api` nor MCP can state it. */
   consentStatementMissing,
 
+  /** The upgrade that turned the verified address rule on left it off in this Workspace: a live On-site
+   * form asks for an email and the confirmation email was not set up (ADR 0428). `since` is when. A person
+   * sets that email up and turns the rule on, or keeps it off, in the Workspace settings. */
+  verifiedAddressRuleHeldBack,
+
   /** A Notify of the Workspace was skipped in the last hour because the Workspace reached its
    * hourly cap of Notifies (ADR 0125): its Members were not mailed. The item is about the
    * Workspace and ends an hour after the last skip. */

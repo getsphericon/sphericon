@@ -181,13 +181,43 @@ func TestAFormIsPublishedWithTheConfirmationEmailSetUpOrWithoutAnEmailField(t *t
 // The refusal names a live form that holds the rule off, and the rule stays off.
 func TestTheVerifiedAddressRuleIsNotTurnedOnOverALiveFormWithoutTheConfirmationEmail(t *testing.T) {
 	env := testhelper.Setup(t)
-	owner := ownerOfForms(t, env, "maya@brightpath.example", fixtures.BrightpathID)
+	owner := ownerOfForms(t, env, fixtures.SqOwnerEmail, fixtures.FormsHeldBackID)
 
 	refused := owner.turnRuleOn(t)
 
 	answer := requireConfirmationEmailRefusal(t, refused)
 	on := owner.requiresVerifiedAddress(t)
-	assert.Contains(t, answer.Form.Value, fixtures.OnsiteFormBrightpathWelcomeName)
+	assert.Contains(t, answer.Form.Value, fixtures.OnsiteFormFormsHeldBackSignupName)
+	assert.False(t, on)
+}
+
+// A confirmation email whose Sending domain is gone or no longer verified would be held, so it counts as not
+// set up (ADR 0428): the refusals name the domain, and the form and the rule stay as they were.
+func TestAFormIsNotPublishedWhileTheDomainOfTheConfirmationEmailIsNotVerified(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := ownerOfForms(t, env, fixtures.SqOwnerEmail, fixtures.FormsDomainLostID)
+	form := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormFormsDomainLostDraftID)
+
+	_, reviewed := owner.site.SiteOnsiteFormsReview(t.Context(), siteapi.SiteOnsiteFormsReviewParams{WorkspaceID: owner.workspace, OnsiteFormID: form})
+	refused := owner.publish(t, form)
+
+	inReview, answer := requireConfirmationEmailRefusal(t, reviewed), requireConfirmationEmailRefusal(t, refused)
+	displayed := displayedFormVersion(t, env, fixtures.FormsDomainLostCollectKey, form)
+	assert.Contains(t, inReview.Form.Value, fixtures.SendingDomainFormsDomainLostDomain)
+	assert.Contains(t, answer.Form.Value, fixtures.SendingDomainFormsDomainLostDomain)
+	assert.Empty(t, displayed)
+}
+
+func TestTheVerifiedAddressRuleIsNotTurnedOnWhileTheDomainOfTheConfirmationEmailIsDeleted(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := ownerOfForms(t, env, fixtures.SqOwnerEmail, fixtures.FormsDomainDeletedID)
+
+	refused := owner.turnRuleOn(t)
+
+	answer := requireConfirmationEmailRefusal(t, refused)
+	on := owner.requiresVerifiedAddress(t)
+	assert.Contains(t, answer.Form.Value, fixtures.SendingDomainFormsDomainDeletedDomain)
+	assert.Contains(t, answer.Form.Value, fixtures.OnsiteFormFormsDomainDeletedSignupName)
 	assert.False(t, on)
 }
 

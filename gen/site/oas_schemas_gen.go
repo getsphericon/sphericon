@@ -991,6 +991,7 @@ const (
 	AttentionKindIntegrationNumberlessMessages       AttentionKind = "integrationNumberlessMessages"
 	AttentionKindPostalAddressMissing                AttentionKind = "postalAddressMissing"
 	AttentionKindConsentStatementMissing             AttentionKind = "consentStatementMissing"
+	AttentionKindVerifiedAddressRuleHeldBack         AttentionKind = "verifiedAddressRuleHeldBack"
 	AttentionKindNotifyCapReached                    AttentionKind = "notifyCapReached"
 	AttentionKindMailboxProviderRejectsSendingDomain AttentionKind = "mailboxProviderRejectsSendingDomain"
 	AttentionKindEventSourceQuiet                    AttentionKind = "eventSourceQuiet"
@@ -1031,6 +1032,7 @@ func (AttentionKind) AllValues() []AttentionKind {
 		AttentionKindIntegrationNumberlessMessages,
 		AttentionKindPostalAddressMissing,
 		AttentionKindConsentStatementMissing,
+		AttentionKindVerifiedAddressRuleHeldBack,
 		AttentionKindNotifyCapReached,
 		AttentionKindMailboxProviderRejectsSendingDomain,
 		AttentionKindEventSourceQuiet,
@@ -1102,6 +1104,8 @@ func (s AttentionKind) MarshalText() ([]byte, error) {
 	case AttentionKindPostalAddressMissing:
 		return []byte(s), nil
 	case AttentionKindConsentStatementMissing:
+		return []byte(s), nil
+	case AttentionKindVerifiedAddressRuleHeldBack:
 		return []byte(s), nil
 	case AttentionKindNotifyCapReached:
 		return []byte(s), nil
@@ -1211,6 +1215,9 @@ func (s *AttentionKind) UnmarshalText(data []byte) error {
 		return nil
 	case AttentionKindConsentStatementMissing:
 		*s = AttentionKindConsentStatementMissing
+		return nil
+	case AttentionKindVerifiedAddressRuleHeldBack:
+		*s = AttentionKindVerifiedAddressRuleHeldBack
 		return nil
 	case AttentionKindNotifyCapReached:
 		*s = AttentionKindNotifyCapReached
@@ -109461,6 +109468,8 @@ type SiteSetVerifiedAddressRuleInput struct {
 	// On: a Broadcast and an Automation skip an email address that is not a Verified address. Off: no
 	// address is held back for being unverified. A contact whose consent is required needs it either way.
 	RequireVerifiedAddress bool `json:"requireVerifiedAddress"`
+	// The resource's `heldBackAt` as read: taken and ignored.
+	HeldBackAt jx.Raw `json:"heldBackAt"`
 	// The resource's `revision` as read: taken and ignored.
 	Revision jx.Raw `json:"revision"`
 }
@@ -109468,6 +109477,11 @@ type SiteSetVerifiedAddressRuleInput struct {
 // GetRequireVerifiedAddress returns the value of RequireVerifiedAddress.
 func (s *SiteSetVerifiedAddressRuleInput) GetRequireVerifiedAddress() bool {
 	return s.RequireVerifiedAddress
+}
+
+// GetHeldBackAt returns the value of HeldBackAt.
+func (s *SiteSetVerifiedAddressRuleInput) GetHeldBackAt() jx.Raw {
+	return s.HeldBackAt
 }
 
 // GetRevision returns the value of Revision.
@@ -109478,6 +109492,11 @@ func (s *SiteSetVerifiedAddressRuleInput) GetRevision() jx.Raw {
 // SetRequireVerifiedAddress sets the value of RequireVerifiedAddress.
 func (s *SiteSetVerifiedAddressRuleInput) SetRequireVerifiedAddress(val bool) {
 	s.RequireVerifiedAddress = val
+}
+
+// SetHeldBackAt sets the value of HeldBackAt.
+func (s *SiteSetVerifiedAddressRuleInput) SetHeldBackAt(val jx.Raw) {
+	s.HeldBackAt = val
 }
 
 // SetRevision sets the value of Revision.
@@ -117785,8 +117804,11 @@ func (s *SiteVerificationRequestAcceptedHeaders) SetResponse(val SiteVerificatio
 // Ref: #/components/schemas/SiteVerifiedAddressRuleResource
 type SiteVerifiedAddressRuleResource struct {
 	// On: marketing email goes only to a Verified address. Off: no address is held back for being
-	// unverified. Off until an Owner or Admin turns it on.
+	// unverified. On in a new Workspace, until an Owner or Admin turns it off.
 	RequireVerifiedAddress bool `json:"requireVerifiedAddress"`
+	// When an upgrade left the rule off, since a live On-site form asked for an email and no confirmation
+	// email was set up on a verified Sending domain. Null once an Owner or Admin sets the rule, on or off.
+	HeldBackAt NilTimestamp `json:"heldBackAt"`
 	// The Workspace's revision this answer shows (ADR 0119): a change of the rule may carry it, and it is
 	// ignored (ADR 0205).
 	Revision Revision `json:"revision"`
@@ -117797,6 +117819,11 @@ func (s *SiteVerifiedAddressRuleResource) GetRequireVerifiedAddress() bool {
 	return s.RequireVerifiedAddress
 }
 
+// GetHeldBackAt returns the value of HeldBackAt.
+func (s *SiteVerifiedAddressRuleResource) GetHeldBackAt() NilTimestamp {
+	return s.HeldBackAt
+}
+
 // GetRevision returns the value of Revision.
 func (s *SiteVerifiedAddressRuleResource) GetRevision() Revision {
 	return s.Revision
@@ -117805,6 +117832,11 @@ func (s *SiteVerifiedAddressRuleResource) GetRevision() Revision {
 // SetRequireVerifiedAddress sets the value of RequireVerifiedAddress.
 func (s *SiteVerifiedAddressRuleResource) SetRequireVerifiedAddress(val bool) {
 	s.RequireVerifiedAddress = val
+}
+
+// SetHeldBackAt sets the value of HeldBackAt.
+func (s *SiteVerifiedAddressRuleResource) SetHeldBackAt(val NilTimestamp) {
+	s.HeldBackAt = val
 }
 
 // SetRevision sets the value of Revision.
@@ -119908,8 +119940,8 @@ type SiteWorkspaceResource struct {
 	// for it and none is stated. While true, Schedule and Send of an email Broadcast and Publish of an
 	// Automation with an email send step are a 409 consent_statement_required.
 	ConsentStatementRequired bool `json:"consentStatementRequired"`
-	// Whether marketing email goes only to a Verified address (ADR 0428). Off until an Owner or Admin
-	// turns it on in the frontend.
+	// Whether marketing email goes only to a Verified address (ADR 0428). On in a new Workspace, until an
+	// Owner or Admin turns it off in the frontend.
 	RequireVerifiedAddress bool `json:"requireVerifiedAddress"`
 	// The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking
 	// consent recorded has its opens and clicks tracked. `track` until an Owner or Admin changes it.

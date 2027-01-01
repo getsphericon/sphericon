@@ -48,10 +48,18 @@ func (Workspace) Fields() []ent.Field {
 			Optional().
 			Deprecated("the last release reads it: the next one drops the column, whose place require_verified_address took"),
 		// The verified address rule (ADR 0428): when true, marketing email goes only to a Verified
-		// address. Only a person changes it, in the frontend; turning it on verifies nobody.
+		// address. On in a new Workspace (workspaces.Module.CreateIn sets it, review rule 8); only a person
+		// changes it, in the frontend. Turning it on verifies nobody.
 		field.Bool("require_verified_address").
 			Annotations(Attribute(reasonSetting)).
 			Default(false),
+		// The moment the upgrade that turned the rule on everywhere left it off here: a live On-site form
+		// asked for an email and the confirmation email was not set up. The frontend asks for both while it
+		// is set; NULL once a person sets the rule either way, and in a Workspace the upgrade did not meet.
+		field.Time("verified_address_rule_held_back_at").
+			Annotations(Attribute("the upgrade's mark for a notice, which the next edit of the rule clears")).
+			Optional().
+			Nillable(),
 		// The Consent statement (ADR 0268): when an Owner or Admin stated that the people the Workspace
 		// mails agreed to receive its marketing, and the User who did. Stated once and never
 		// withdrawn, so the first moment and User are kept; NULL until then. The Workspace outlives the User

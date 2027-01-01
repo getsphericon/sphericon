@@ -90,10 +90,13 @@ test('edits the first name label and engagement permission statement in the popu
   await label.fill('')
   await browser.getByRole('button', { name: 'Save draft' }).click()
   await expect
-    .element(browser.getByRole('alert'))
-    .toHaveTextContent(
-      'Enter plain text in the Permission block on the capture step (up to 2000 characters).',
+    .element(
+      browser.getByRole('alert').filter({
+        hasText:
+          'Enter plain text in the Permission block on the capture step (up to 2000 characters).',
+      }),
     )
+    .toBeVisible()
   await expect.element(label).toBeInvalid()
   await label.fill('Allow tracking of opens and clicks')
   await expect.element(canvas.getByText('Allow tracking of opens and clicks')).toBeVisible()

@@ -77,7 +77,7 @@ func TestSendBroadcastDeliversToEligibleContacts(t *testing.T) {
 	assert.Contains(t, got, fixtures.ContactAliceEmail)
 	assert.Contains(t, got, fixtures.ContactCarolEmail)
 	assert.NotContains(t, got, fixtures.ContactBobEmail, "unsubscribed destination must not be sent to")
-	const sent = 31 // Acme's Contacts with an address the Broadcast may reach
+	const sent = 30 // Acme's Contacts with a verified address the Broadcast may reach
 
 	// Broadcast is marked sent with accurate counters.
 	done := env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastDraftID)
@@ -188,7 +188,7 @@ func TestSendBroadcastSkipsSuppressed(t *testing.T) {
 	// The figures count what was delivered, and a suppressed contact has no recipient row.
 	messaged := messageDestinations(t, env, fixtures.BroadcastScheduledID)
 	assert.ElementsMatch(t, got, messaged, "one message per delivered contact")
-	const sent = 31 // Acme's reachable Contacts, the suppressed ones excepted
+	const sent = 30 // Acme's reachable Contacts, the suppressed ones excepted
 	figures := figuresOf(t, env, fixtures.BroadcastScheduledID)
 	assert.Equal(t, broadcasts.Stats{Recipients: sent, Sent: sent}, figures)
 	assert.False(t, env.Unscoped.BroadcastRecipient.Query().
@@ -404,7 +404,7 @@ func TestARefusedRecipientIsGivenUpOnTheAttemptThatEndsItsJob(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, sendstate.Sent, env.Unscoped.Broadcast.GetX(ctx, fixtures.BroadcastScheduledID).SendState)
-	const audience = 31 // Acme's Contacts with an address the Broadcast may reach
+	const audience = 30 // Acme's Contacts with a verified address the Broadcast may reach
 	figures := figuresOf(t, env, fixtures.BroadcastScheduledID)
 	assert.Equal(t, broadcasts.Stats{Recipients: audience, Failed: audience}, figures)
 	assert.Equal(t, audience, sender.asked(), "one attempt each: a refusal is not retried")
@@ -429,7 +429,7 @@ func TestSendBroadcastMarksFailedOnSendError(t *testing.T) {
 		All(ctx)
 	require.NoError(t, err)
 	require.NotEmpty(t, recs, "the broadcast has an audience")
-	const audience = 31 // Acme's Contacts with an address the Broadcast may reach
+	const audience = 30 // Acme's Contacts with a verified address the Broadcast may reach
 	figures := figuresOf(t, env, fixtures.BroadcastScheduledID)
 	assert.Equal(t, broadcasts.Stats{Recipients: audience, Failed: audience}, figures)
 	msgs, err := env.Unscoped.OutboundMessage.Query().

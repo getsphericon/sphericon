@@ -38,6 +38,7 @@ const (
 	KindIntegrationNumberlessMessages       Kind = "integrationNumberlessMessages"
 	KindPostalAddressMissing                Kind = "postalAddressMissing"
 	KindConsentStatementMissing             Kind = "consentStatementMissing"
+	KindVerifiedAddressRuleHeldBack         Kind = "verifiedAddressRuleHeldBack"
 	KindNotifyCapReached                    Kind = "notifyCapReached"
 	KindMailboxProviderRejectsSendingDomain Kind = "mailboxProviderRejectsSendingDomain"
 	KindEventSourceQuiet                    Kind = "eventSourceQuiet"

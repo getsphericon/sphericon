@@ -861,7 +861,7 @@ An email address of a Contact that was shown to belong to the person, or that so
 for: the person presses Confirm in the confirmation email, the customer's server or an import says so, a Data source
 recorded the person's click, or an Owner or Admin vouches for the subscribers of one Connection. Every other address is not verified, whatever door
 it came through. Marketing email goes only to a Verified address unless an Owner or Admin turns that
-off for the Workspace. It says nothing about consent, which is a **Confirmation**. A new address of the
+off for the Workspace: it is on in a new one. It says nothing about consent, which is a **Confirmation**. A new address of the
 Contact starts out not verified. Becoming verified is the Event `email.verified`.
 _Avoid_: Confirmed address, confirmed email, valid address; pending or unconfirmed contact
 
@@ -2591,7 +2591,7 @@ without DMARC, a Mailbox provider that rejects a Sending domain's mail (**Sender
 complaint of its mail comes back, or one whose **Ingest hook** went quiet, a **Quiet Event source input**, listing the Automations it left quiet, a live Automation whose Event Trigger went quiet for another cause); notice, sending is not hurt now (what failed without a
 retry this week, Automation runs or a Broadcast, a disabled Webhook endpoint, turned off by its
 deliveries or by a member, an enabled one with a **Webhook delivery** that has waited for its turn for more
-than 24 hours, a **Warehouse feed** that stopped or has failed for 3 hours, and the reading of a Connection's **Ad spend** that fails or waits for a choice). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
+than 24 hours, a **Warehouse feed** that stopped or has failed for 3 hours, the reading of a Connection's **Ad spend** that fails or waits for a choice, and marketing email that an upgrade left going to addresses that are no **Verified address**, until an Owner or Admin decides). A Broadcast series whose feed cannot be read is an item too. Every item is read live from the rows that hold the fact;
 none is stored. A Workspace suspension and a Staff hold are banners of their own, not items, and a
 Recommendation is not one either.
 _Avoid_: Alerts, notifications, issues, health
@@ -2856,8 +2856,8 @@ answers, the path and the Form result the server picked. Unlike Identify it is t
 anyone, so it binds only an anonymous Visitor to the Contact it names, never moves a Visitor that
 belongs to another Contact, and only fills a known Contact's empty attributes. A ticked tracking
 checkbox grants **Engagement tracking consent** for the email typed into it, with that email's
-consent: at once under single opt-in or while no confirmation email is set up, on confirmation
-otherwise. It is not granted when a Suppression or the limit on confirmation emails stops that email.
+consent: at once while marketing email may go to an address that is not a **Verified address** or no
+confirmation email is set up, on confirmation otherwise. It is not granted when a Suppression or the limit on confirmation emails stops that email.
 A Form submit acts on nothing else: Tags, enrollments and calls are a Rule's, reacting to its Event.
 There is no submission record besides that Event. It records no consent for a phone typed into it (that comes from a message the
 person sends) and never lifts an `everything` Unsubscribe or a Suppression; returning through a

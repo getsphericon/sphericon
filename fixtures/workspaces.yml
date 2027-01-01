@@ -4,6 +4,10 @@
 # ADR 0268). Sandbox has none
 # because it is a Workspace as its creation leaves it; the Postless ones because their tests are the
 # gate's; the deleted ones and Shredder and Keeper because no test sends from them.
+# A new Workspace has the verified address rule on (ADR 0428), and so do the main ones here: Acme, Globex, Initech,
+# Umbrella, and the demo's Brightpath, Lakeside, Orbit and Sandbox. Their Contacts with an email have a Verified address,
+# but for those a test needs unverified (ContactTexter). A scenario Workspace without the line has turned the rule off, as
+# an Owner may, unless its comment says otherwise: its scenario is about something else.
 - id: 1 # fixture: Acme
   revision: 1
   name: Acme
@@ -18,6 +22,8 @@
   consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  require_verified_address: true
+  confirmation_from_email: hello@mail.acme.com
   engagement_tracking_default: track
   attribution_window_days: 5
 # Anchor second tenant (Globex) — DO NOT change its anchor rows. It holds the foreign rows (ids 900+ in
@@ -40,6 +46,7 @@
   consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  require_verified_address: true
   engagement_tracking_default: track
   attribution_window_days: 5
 # Third tenant (Initech) - holds the all-dependents Contact the Erasure tests use
@@ -58,6 +65,7 @@
   consent_stated_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  require_verified_address: true
   engagement_tracking_default: track
   attribution_window_days: 5
 # Fourth tenant (Umbrella) - requires a Second factor of every member since 2026-03-01
@@ -79,6 +87,7 @@
   second_factor_required_at: '2026-03-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+  require_verified_address: true
   engagement_tracking_default: track
   attribution_window_days: 5
 # Fifth tenant (Hooli) - already suspended by a Staff member (op-fixture) since 2026-02-01, the
@@ -260,9 +269,11 @@
   postal_region: IL
   postal_postal_code: '62701'
   consent_stated_at: '2026-01-01 00:00:00'
+  confirmation_from_email: hello@news.brightpath.localhost
   reporting_currency: USD
   created_at: '{{daysAgo 120}}'
   updated_at: '{{daysAgo 120}}'
+  require_verified_address: true
   engagement_tracking_default: track
   attribution_window_days: 5
 # Maya's other Workspaces, so that signing in as her in the dev stack shows each role and the
@@ -282,6 +293,7 @@
   consent_stated_at: '2026-01-01 00:00:00'
   created_at: '{{daysAgo 90}}'
   updated_at: '{{daysAgo 90}}'
+  require_verified_address: true
   engagement_tracking_default: track
   attribution_window_days: 5
 - id: 22 # fixture: Orbit
@@ -297,6 +309,7 @@
   consent_stated_at: '2026-01-01 00:00:00'
   created_at: '{{daysAgo 60}}'
   updated_at: '{{daysAgo 60}}'
+  require_verified_address: true
   engagement_tracking_default: track
   attribution_window_days: 5
 - id: 23 # fixture: Sandbox
@@ -306,6 +319,7 @@
   collect_key: 'omck_test_sandbox_collect_key'
   created_at: '{{hoursAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
+  require_verified_address: true
   engagement_tracking_default: track
   attribution_window_days: 5
 # --- Eligibility and segment scenarios (#555). Each scenario owns a Workspace, so its rows never move another suite's counts. ---
@@ -326,7 +340,7 @@
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
   attribution_window_days: 5
-# Eligibility matrix with the confirmation gate off (the default policy).
+# Eligibility matrix with the verified address rule off.
 - id: 56 # fixture: Tyrell
   revision: 1
   name: Tyrell
@@ -1318,7 +1332,7 @@
   name: RazedSecond
   organization_id: 6
   collect_key: omck_test_razedsecond_collect_key
-  require_verified_address: true
+  verified_address_rule_held_back_at: '2026-02-01 00:00:00'
   confirmation_from_email: news@razedsecond.test
   confirmation_from_name: RazedSecond News
   confirmation_subject: Confirm your RazedSecond subscription
@@ -3945,6 +3959,8 @@
   postal_postal_code: '62701'
   consent_stated_at: '2026-01-01 00:00:00'
   require_verified_address: true
+  # The upgrade left the rule off, and the release before turned it on while both ran: the mark stayed.
+  verified_address_rule_held_back_at: '2026-02-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track
@@ -3978,6 +3994,58 @@
   postal_postal_code: '62701'
   consent_stated_at: '2026-01-01 00:00:00'
   confirmation_from_email: hello@formsready.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# FormsDomainDeleted: the verified address rule off, and the confirmation email set up on a Sending domain deleted since: its live form that asks for an email holds the rule off (form_confirmation_email_test).
+- id: 974063 # fixture: FormsDomainDeleted
+  revision: 1
+  name: FormsDomainDeleted
+  organization_id: 974010
+  collect_key: omck_test_formsdomaindeleted_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  confirmation_from_email: hello@formsdomaindeleted.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# FormsDomainLost: sends marketing email only to a Verified address, and the confirmation email is set up on a Sending domain that lost its verification since: its draft form that asks for an email is not published (form_confirmation_email_test).
+- id: 974064 # fixture: FormsDomainLost
+  revision: 1
+  name: FormsDomainLost
+  organization_id: 974010
+  collect_key: omck_test_formsdomainlost_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  require_verified_address: true
+  confirmation_from_email: hello@formsdomainlost.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+# FormsHeldBack: the upgrade that turned the verified address rule on left it off, since a live form asks for an email and no confirmation email is set up (verified_address_rule_test of the site API).
+- id: 974058 # fixture: FormsHeldBack
+  revision: 1
+  name: FormsHeldBack
+  organization_id: 974010
+  collect_key: omck_test_formsheldback_collect_key
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  verified_address_rule_held_back_at: '2026-02-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   engagement_tracking_default: track

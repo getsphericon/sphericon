@@ -55,13 +55,13 @@ func TestExternalReviewOfASplitTestCountsWhoIsLeftOutAsUnverified(t *testing.T) 
 	assert.Equal(t, externalapi.NewOptInt32(3), review.LeftOutUnverified)
 }
 
-// With the rule off nobody is left out for it, and the review says nothing: Acme, none of whose
+// With the rule off nobody is left out for it, and the review says nothing: Reach, none of whose
 // addresses is verified, still has its Recipients.
 func TestExternalReviewSaysNothingOfUnverifiedWithTheRuleOff(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	review, err := env.ExternalScoped(t, apitokens.ScopeBroadcastsRead).
-		EmailBroadcastsReview(t.Context(), externalapi.EmailBroadcastsReviewParams{BroadcastID: entityIDString(fixtures.BroadcastDraftID)})
+	review, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ReachID, audienceScopes...)).
+		EmailBroadcastsReview(t.Context(), externalapi.EmailBroadcastsReviewParams{BroadcastID: entityIDString(fixtures.BroadcastReachProDraftID)})
 
 	require.NoError(t, err)
 	assert.Positive(t, review.Recipients.Value)

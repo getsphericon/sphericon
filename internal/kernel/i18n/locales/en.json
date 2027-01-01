@@ -410,6 +410,8 @@
   "errors.onsite_form.schedule_invalid": "The form’s display schedule must end after it starts.",
   "errors.onsite_form.confirmation_email_required": "set up the confirmation email first: this form asks for an email, and the workspace sends marketing email only to verified addresses",
   "errors.onsite_form.live_asks_for_email": "set up the confirmation email first: a live on-site form asks for an email ({{.Form}})",
+  "errors.onsite_form.confirmation_domain_not_verified": "verify {{.Domain}} or change the From address of the confirmation email first: this form asks for an email, and the domain of that address is not a verified sending domain",
+  "errors.onsite_form.live_asks_for_email_domain_not_verified": "verify {{.Domain}} or change the From address of the confirmation email first: a live on-site form asks for an email ({{.Form}}), and the domain of that address is not a verified sending domain",
   "errors.permission.holds_resolve": "your role in this workspace does not allow resolving a hold on sending",
   "errors.permission.workspace_delete": "your role in this workspace does not allow deleting or restoring it",
   "errors.permission.owners_manage": "only an owner may grant the owner role, change or remove an owner, or reset an owner's second factor",

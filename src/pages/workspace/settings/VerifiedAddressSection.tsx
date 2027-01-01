@@ -1,8 +1,9 @@
-import { Stack, Switch, Text, Title } from '@mantine/core'
+import { Alert, Button, Group, Stack, Switch, Text, Title } from '@mantine/core'
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
 import { QueryBoundary } from '../../../components/QueryBoundary.tsx'
+import { AnchorLink } from '../../../components/RouterLink.tsx'
 import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import type { SiteWorkspaceResource } from '../../../generated/site-orval/models.ts'
 import {
@@ -12,8 +13,9 @@ import {
 import { useConfirmation } from '../../../hooks/useConfirmation.tsx'
 import { useConfirmationEmailRefusal } from '../../../hooks/useConfirmationEmailRefusal.tsx'
 import { useMutationFeedback } from '../../../hooks/useMutationFeedback.ts'
+import { Route as privacyRoute } from '../../../routes/workspaces/$workspaceId/settings/privacy.tsx'
 import { can } from '../../../utils/permissions.ts'
-import { verifiedAddressAnchor } from '../../../utils/settingAnchors.ts'
+import { confirmationEmailAnchor, verifiedAddressAnchor } from '../../../utils/settingAnchors.ts'
 
 // VerifiedAddressSection is whether the Workspace sends marketing email only to a Verified address
 // (ADR 0428). Every member sees it; an Owner or Admin changes it, after a confirmation that says who
@@ -64,6 +66,8 @@ function VerifiedAddressRule({ workspace }: { workspace: SiteWorkspaceResource }
       </Text>
     )
   }
+  const set = (requireVerifiedAddress: boolean) =>
+    mutation.mutate({ workspaceId: workspace.id, data: { requireVerifiedAddress } })
   const change = () =>
     confirm({
       title: on
@@ -75,15 +79,44 @@ function VerifiedAddressRule({ workspace }: { workspace: SiteWorkspaceResource }
       confirmLabel: on
         ? t(($) => $.settings.verifiedAddress.offConfirm)
         : t(($) => $.settings.verifiedAddress.onConfirm),
-      onConfirm: () =>
-        mutation.mutate({ workspaceId: workspace.id, data: { requireVerifiedAddress: !on } }),
+      onConfirm: () => set(!on),
     })
   return (
-    <Switch
-      label={t(($) => $.settings.verifiedAddress.switchLabel)}
-      checked={on}
-      disabled={mutation.isPending}
-      onChange={change}
-    />
+    <Stack gap="xs">
+      {/* An upgrade left the rule off here; saving it either way ends the notice. */}
+      {!on && data.heldBackAt !== null && (
+        <Alert color="yellow" variant="light" title={t(($) => $.settings.verifiedAddress.heldBack)}>
+          <Stack gap="xs" align="flex-start">
+            <Text variant="description" size="sm">
+              {t(($) => $.settings.verifiedAddress.heldBackDetail)}
+            </Text>
+            <Group gap="md">
+              <AnchorLink
+                to={privacyRoute.to}
+                params={{ workspaceId: workspace.id }}
+                hash={confirmationEmailAnchor}
+                size="sm"
+              >
+                {t(($) => $.settings.confirmationEmail.setUpLink)}
+              </AnchorLink>
+              <Button
+                variant="default"
+                size="compact-sm"
+                loading={mutation.isPending}
+                onClick={() => set(false)}
+              >
+                {t(($) => $.settings.verifiedAddress.keepOff)}
+              </Button>
+            </Group>
+          </Stack>
+        </Alert>
+      )}
+      <Switch
+        label={t(($) => $.settings.verifiedAddress.switchLabel)}
+        checked={on}
+        disabled={mutation.isPending}
+        onChange={change}
+      />
+    </Stack>
   )
 }

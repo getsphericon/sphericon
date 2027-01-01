@@ -1,0 +1,37 @@
+- id: 1
+  domain: confirming.test
+  dkim_selector: sphericon
+  dkim_private_key_encrypted: unused
+  dkim_public_key: unused
+  verified_at: '2026-01-02 00:00:00'
+  workspace_id: 3
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 2
+  domain: deleted.test
+  dkim_selector: sphericon
+  dkim_private_key_encrypted: unused
+  dkim_public_key: unused
+  verified_at: '2026-01-02 00:00:00'
+  discarded_at: '2026-02-01 00:00:00'
+  workspace_id: 12
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3
+  domain: lost.test
+  dkim_selector: sphericon
+  dkim_private_key_encrypted: unused
+  dkim_public_key: unused
+  verified_at: '2026-01-02 00:00:00'
+  verification_lost_at: '2026-02-01 00:00:00'
+  workspace_id: 13
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4
+  domain: unchecked.test
+  dkim_selector: sphericon
+  dkim_private_key_encrypted: unused
+  dkim_public_key: unused
+  workspace_id: 14
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

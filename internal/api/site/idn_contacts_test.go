@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 )
 
 const (
@@ -65,18 +66,18 @@ func TestAnOptOutAndASuppressionHoldWhicheverFormOfTheAddressIsSentTo(t *testing
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	ctx := t.Context()
 	ws := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	check := func(destination string) bool {
+	heldBackBy := func(destination string) skipreason.Reason {
 		verdict, err := eligibility.New().Check(ctx, env.DB.Scoped(fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Email, Destination: destination, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
 		require.NoError(t, err)
-		return verdict.Eligible
+		return verdict.Reason
 	}
-	require.True(t, check(idnAddressASCII))
+	require.Equal(t, skipreason.AddressNotVerified, heldBackBy(idnAddressASCII), "nothing but the last layer")
 
 	_, err := owner.SiteSuppressionsCreate(ctx, &siteapi.SiteCreateSuppressionInput{Destination: idnAddress}, siteapi.SiteSuppressionsCreateParams{WorkspaceID: ws})
 	require.NoError(t, err)
 
-	assert.False(t, check(idnAddressASCII), "the Suppression holds for the ASCII form")
-	assert.False(t, check(idnAddress), "and for the Unicode form")
+	assert.Equal(t, skipreason.Suppressed, heldBackBy(idnAddressASCII), "the Suppression holds for the ASCII form")
+	assert.Equal(t, skipreason.Suppressed, heldBackBy(idnAddress), "and for the Unicode form")
 }
 
 // The Privacy request lookup and an Erasure find a Contact by either form of its address.

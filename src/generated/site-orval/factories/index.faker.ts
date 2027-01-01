@@ -1589,7 +1589,7 @@ export const getAttentionBouncesMock = (overrideResponse: Partial<AttentionBounc
 
 export const getAttentionContentRefusalsMock = (overrideResponse: Partial<AttentionContentRefusals> = {}): AttentionContentRefusals => ({refused: faker.number.int(), sent: faker.number.int(), left: faker.number.int(), ...overrideResponse})
 
-export const getAttentionKindMock = (): AttentionKind => (faker.helpers.arrayElement(['sendingDomainVerificationLost','sendingDomainEnvelopeBroken','connectionProviderStopped','connectionProviderRefused','integrationProviderRefused','connectionSettingsUnusable','connectionImportStreamNotOffered','connectionTopicNotOffered','broadcastHeld','automationCannotSend','deliverabilityWarning','sendCapSpent','providerLimitSpent','scheduledBroadcastOverSendCap','scheduledBroadcastOverProviderLimit','connectionProviderProbation','connectionProviderSandbox','connectionProviderSilent','enrollmentsFailed','broadcastFailed','webhookDisabled','webhookDeliveriesLate','warehouseFeedFailing','adSpendReadingFailing','adSpendOverlap','sendingDomainNotBulkReady','integrationNoInboundAdapter','integrationSilentIngestHook','integrationNumberlessMessages','postalAddressMissing','consentStatementMissing','notifyCapReached','mailboxProviderRejectsSendingDomain','eventSourceQuiet','automationTriggerQuiet'] as const))
+export const getAttentionKindMock = (): AttentionKind => (faker.helpers.arrayElement(['sendingDomainVerificationLost','sendingDomainEnvelopeBroken','connectionProviderStopped','connectionProviderRefused','integrationProviderRefused','connectionSettingsUnusable','connectionImportStreamNotOffered','connectionTopicNotOffered','broadcastHeld','automationCannotSend','deliverabilityWarning','sendCapSpent','providerLimitSpent','scheduledBroadcastOverSendCap','scheduledBroadcastOverProviderLimit','connectionProviderProbation','connectionProviderSandbox','connectionProviderSilent','enrollmentsFailed','broadcastFailed','webhookDisabled','webhookDeliveriesLate','warehouseFeedFailing','adSpendReadingFailing','adSpendOverlap','sendingDomainNotBulkReady','integrationNoInboundAdapter','integrationSilentIngestHook','integrationNumberlessMessages','postalAddressMissing','consentStatementMissing','verifiedAddressRuleHeldBack','notifyCapReached','mailboxProviderRejectsSendingDomain','eventSourceQuiet','automationTriggerQuiet'] as const))
 
 export const getEntityIdMock = (): EntityId => ((() => faker.string.numeric({ length: 12, allowLeadingZeros: false }))())
 
@@ -4323,7 +4323,7 @@ export const getSiteSetLinkIdentityInputMock = (overrideResponse: Partial<SiteSe
 
 export const getSiteSetTrackerConsentInputMock = (overrideResponse: Partial<SiteSetTrackerConsentInput> = {}): SiteSetTrackerConsentInput => ({requireTrackerConsent: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {revision: {}} : {}), ...overrideResponse})
 
-export const getSiteSetVerifiedAddressRuleInputMock = (overrideResponse: Partial<SiteSetVerifiedAddressRuleInput> = {}): SiteSetVerifiedAddressRuleInput => ({requireVerifiedAddress: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {revision: {}} : {}), ...overrideResponse})
+export const getSiteSetVerifiedAddressRuleInputMock = (overrideResponse: Partial<SiteSetVerifiedAddressRuleInput> = {}): SiteSetVerifiedAddressRuleInput => ({requireVerifiedAddress: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {heldBackAt: {}} : {}), ...(faker.datatype.boolean() ? {revision: {}} : {}), ...overrideResponse})
 
 export const getSiteSettleAdSpendOverlapInputMock = (overrideResponse: Partial<SiteSettleAdSpendOverlapInput> = {}): SiteSettleAdSpendOverlapInput => ({places: Array.from({ length: faker.number.int({min: 1, max: 50}) }, (_, i) => i + 1).map(() => ({ ...getSiteAdSpendPlaceMock() })), choice: getSiteAdSpendOverlapChoiceMock(), ...overrideResponse})
 
@@ -4477,7 +4477,7 @@ export const getSiteUserResourceMock = (overrideResponse: Partial<SiteUserResour
 
 export const getSiteVerificationRequestAcceptedMock = (overrideResponse: Partial<SiteVerificationRequestAccepted> = {}): SiteVerificationRequestAccepted => ({...(faker.datatype.boolean() ? {nextRequestAt: getTimestampMock()} : {}), ...overrideResponse})
 
-export const getSiteVerifiedAddressRuleResourceMock = (overrideResponse: Partial<SiteVerifiedAddressRuleResource> = {}): SiteVerifiedAddressRuleResource => ({requireVerifiedAddress: faker.datatype.boolean(), revision: getRevisionMock(), ...overrideResponse})
+export const getSiteVerifiedAddressRuleResourceMock = (overrideResponse: Partial<SiteVerifiedAddressRuleResource> = {}): SiteVerifiedAddressRuleResource => ({requireVerifiedAddress: faker.datatype.boolean(), heldBackAt: faker.helpers.arrayElement([getTimestampMock(),null,]), revision: getRevisionMock(), ...overrideResponse})
 
 export const getSiteVerifyEmailInputMock = (overrideResponse: Partial<SiteVerifyEmailInput> = {}): SiteVerifyEmailInput => ({token: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {password: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {signupItems: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSignupItemAnswerMock() }))} : {}), ...overrideResponse})
 

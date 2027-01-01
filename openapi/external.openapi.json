@@ -46732,6 +46732,7 @@
           "integrationNumberlessMessages",
           "postalAddressMissing",
           "consentStatementMissing",
+          "verifiedAddressRuleHeldBack",
           "notifyCapReached",
           "mailboxProviderRejectsSendingDomain",
           "eventSourceQuiet",
@@ -47106,6 +47107,7 @@
           "integrationNumberlessMessages",
           "postalAddressMissing",
           "consentStatementMissing",
+          "verifiedAddressRuleHeldBack",
           "notifyCapReached",
           "mailboxProviderRejectsSendingDomain",
           "eventSourceQuiet",
@@ -89001,7 +89003,7 @@
           },
           "requireVerifiedAddress": {
             "type": "boolean",
-            "description": "Whether marketing email goes only to a Verified address (`emailVerified` of the contact, ADR\n0428): an address that is not is skipped with `address_not_verified`. Off, no address is held back\nfor being unverified. Read-only: only a person changes it, in the app's Workspace settings."
+            "description": "Whether marketing email goes only to a Verified address (`emailVerified` of the contact, ADR\n0428): an address that is not is skipped with `address_not_verified`. Off, no address is held back\nfor being unverified. On in a new Workspace. Read-only: only a person changes it, in the app's Workspace settings."
           },
           "engagementTrackingDefault": {
             "$ref": "#/components/schemas/EngagementTrackingDecision",
@@ -89058,7 +89060,7 @@
               "postalCode": "94105"
             },
             "consentStatementRequired": false,
-            "requireVerifiedAddress": false,
+            "requireVerifiedAddress": true,
             "engagementTrackingDefault": "track",
             "linkIdentityEnabled": false,
             "linkIdentityHosts": [],

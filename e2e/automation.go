@@ -147,15 +147,16 @@ func (w *Workspace) ContactLink(contact externalapi.EntityID) string {
 	return fmt.Sprintf("%s/workspaces/%s/contacts/%s", w.env.BaseURL, w.workspaceID, contact)
 }
 
-// ImportContactWithField upserts a Contact with a Custom field value: the first value of a new key
+// ImportContactWithField upserts a Contact with a verified address and a Custom field value: the first value of a new key
 // puts the field in the Workspace's catalogue. It returns the Contact's id.
 func (w *Workspace) ImportContactWithField(email, key, value string) externalapi.EntityID {
 	w.t.Helper()
 	raw, err := json.Marshal(value)
 	require.NoError(w.t, err)
 	return w.upsertContacts(externalapi.UpsertContactInput{
-		Email:        externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
-		CustomFields: externalapi.NewOptNilJSONObject(externalapi.JSONObject{key: raw}),
+		Email:         externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
+		EmailVerified: externalapi.NewOptBool(true),
+		CustomFields:  externalapi.NewOptNilJSONObject(externalapi.JSONObject{key: raw}),
 	})[0].ContactID.Value
 }
 

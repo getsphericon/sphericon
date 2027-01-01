@@ -48,7 +48,8 @@ export const worker = setupWorker(
     revision: 1,
   }),
   getSiteWorkspacesGetVerifiedAddressRuleMockHandler({
-    requireVerifiedAddress: false,
+    requireVerifiedAddress: true,
+    heldBackAt: null,
     revision: 1,
   }),
   getSiteWorkspacesGetConfirmationEmailMockHandler({

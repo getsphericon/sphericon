@@ -77,9 +77,16 @@ func publishAutomation(ctx context.Context, c *externalapi.Client, a *externalap
 // jobs it queues, the steps included.
 func startOnCart(t *testing.T, env whatsAppEnv) {
 	t.Helper()
+	startOnCartOf(t, env, fixtures.ContactTexterEmail)
+}
+
+// startOnCartOf does it for the Contact of the address. A step that sends marketing email needs one whose
+// address is verified and who has a number: ContactPaymentFailed.
+func startOnCartOf(t *testing.T, env whatsAppEnv, email externalapi.EmailAddress) {
+	t.Helper()
 	// test writes: the Event enrolls the Contact, and each caller asserts what the steps did.
 	err := testhelper.RecordEvents(t.Context(), env.ExternalScoped(t, apitokens.ScopeEventsWrite), &externalapi.RecordEventsInput{
-		Events: []externalapi.EventInput{{Action: "cart_abandoned", Email: externalapi.NewOptNilEmailAddress(fixtures.ContactTexterEmail)}},
+		Events: []externalapi.EventInput{{Action: "cart_abandoned", Email: externalapi.NewOptNilEmailAddress(email)}},
 	})
 	require.NoError(t, err)
 	runTriggered(t, env)
@@ -107,7 +114,7 @@ func messagesOf(t *testing.T, env whatsAppEnv, id externalapi.EntityID) []string
 func TestAMixedSequenceSendsTheWhatsAppTemplateAndTheEmail(t *testing.T) {
 	for mode, opts := range executionModes() {
 		t.Run(mode, func(t *testing.T) {
-			env := confirmedWhatsApp(t, opts...)
+			env := whatsAppConfirmedBy(t, fixtures.ContactPaymentFailedPhone, opts...)
 			env.Meta.SetTemplates("2000000001", marketingTemplate("spring_sale"))
 			c := automationClient(t, env)
 			ctx := t.Context()
@@ -118,12 +125,12 @@ func TestAMixedSequenceSendsTheWhatsAppTemplateAndTheEmail(t *testing.T) {
 			err := publishAutomation(ctx, c, a)
 			require.NoError(t, err)
 
-			startOnCart(t, env)
+			startOnCartOf(t, env, fixtures.ContactPaymentFailedEmail)
 
 			messages := messagesOf(t, env, a.ID)
 			assert.Equal(t, []string{"whatsapp sent ", "email sent "}, messages)
 			recipients := env.marketingRecipients(t)
-			assert.Equal(t, []string{whatsAppRecipient}, recipients)
+			assert.Equal(t, []string{fixtures.ContactPaymentFailedPhone}, recipients)
 			report, err := c.AutomationsReport(ctx, externalapi.AutomationsReportParams{AutomationID: a.ID})
 			require.NoError(t, err)
 			reported := lo.Map(report.Channels, func(f externalapi.AutomationChannelFigures, _ int) externalapi.AutomationChannelFiguresSumType {
@@ -143,7 +150,7 @@ func TestAWhatsAppStepSkipsAContactWithNoConfirmedNumberAndGoesOn(t *testing.T) 
 	err := publishAutomation(ctx, c, a)
 	require.NoError(t, err)
 
-	startOnCart(t, env)
+	startOnCartOf(t, env, fixtures.ContactPaymentFailedEmail)
 
 	messages := messagesOf(t, env, a.ID)
 	assert.Equal(t, []string{"whatsapp skipped no_confirmation", "email sent "}, messages)

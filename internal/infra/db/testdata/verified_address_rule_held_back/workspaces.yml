@@ -1,0 +1,142 @@
+- id: 1
+  revision: 1
+  name: NoForms
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_noforms_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 2
+  revision: 1
+  name: LiveEmail
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_liveemail_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 3
+  revision: 1
+  name: LiveEmailConfirming
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_liveemailconfirming_collect_key
+  confirmation_from_email: hello@confirming.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 4
+  revision: 1
+  name: StoppedEmail
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_stoppedemail_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 5
+  revision: 1
+  name: ArchivedEmail
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_archivedemail_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 6
+  revision: 1
+  name: DraftEmail
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_draftemail_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 7
+  revision: 1
+  name: SupersededEmail
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_supersededemail_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 8
+  revision: 1
+  name: ScheduledEmail
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_scheduledemail_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 9
+  revision: 1
+  name: SecondFormEmail
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_secondformemail_collect_key
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 10
+  revision: 1
+  name: DeletedEmail
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_deletedemail_collect_key
+  discarded_at: '2026-03-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 11
+  revision: 1
+  name: AlreadyOn
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_alreadyon_collect_key
+  require_verified_address: true
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 12
+  revision: 1
+  name: DeletedDomain
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_deleteddomain_collect_key
+  confirmation_from_email: hello@deleted.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 13
+  revision: 1
+  name: LostDomain
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_lostdomain_collect_key
+  confirmation_from_email: hello@lost.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 14
+  revision: 1
+  name: UncheckedDomain
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_uncheckeddomain_collect_key
+  confirmation_from_email: hello@unchecked.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5
+- id: 15
+  revision: 1
+  name: ForeignDomain
+  authoritative_order_feeds: '[]'
+  collect_key: omck_test_foreigndomain_collect_key
+  confirmation_from_email: hello@confirming.test
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

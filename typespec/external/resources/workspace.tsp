@@ -14,7 +14,7 @@ namespace Sphericon;
     postalCode: "94105",
   },
   consentStatementRequired: false,
-  requireVerifiedAddress: false,
+  requireVerifiedAddress: true,
   engagementTrackingDefault: EngagementTrackingDecision.track,
   linkIdentityEnabled: false,
   linkIdentityHosts: #[],
@@ -46,7 +46,7 @@ model WorkspaceResource {
 
   /** Whether marketing email goes only to a Verified address (`emailVerified` of the contact, ADR
    * 0428): an address that is not is skipped with `address_not_verified`. Off, no address is held back
-   * for being unverified. Read-only: only a person changes it, in the app's Workspace settings. */
+   * for being unverified. On in a new Workspace. Read-only: only a person changes it, in the app's Workspace settings. */
   requireVerifiedAddress: boolean;
 
   /** The Engagement tracking default (ADR 0120): whether a Destination with no Engagement tracking

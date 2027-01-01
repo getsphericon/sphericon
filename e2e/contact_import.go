@@ -78,8 +78,8 @@ func (w *Workspace) importCSV(file string, mapped func(*siteapi.ContactImportMap
 	require.NoError(w.t, err)
 	var mapping siteapi.ContactImportMappingInput
 	require.NoError(w.t, mapping.UnmarshalJSON(raw), "the proposal as a request saves it")
-	// The one question of a file with addresses (ADR 0428), answered "no" unless mapped answers.
-	mapping.EmailVerified = siteapi.NewNilBool(false)
+	// The one question of a file with addresses (ADR 0428), answered "yes" unless mapped answers.
+	mapping.EmailVerified = siteapi.NewNilBool(true)
 	mapped(&mapping)
 	_, err = w.site.SiteContactImportsSaveMapping(ctx, &mapping, siteapi.SiteContactImportsSaveMappingParams{WorkspaceID: w.workspaceID, ImportID: uploaded.ID})
 	require.NoError(w.t, err, "save the mapping")

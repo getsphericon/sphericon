@@ -546,6 +546,7 @@
       "postalAddress": "Indicar la dirección postal",
       "sender": "Abrir el remitente",
       "suppressions": "Revisar las supresiones",
+      "verifiedAddress": "Abrir el ajuste de direcciones verificadas",
       "webhooks": "Abrir los endpoints de webhook"
     },
     "affectedAutomations": "Automatizaciones afectadas",
@@ -759,6 +760,10 @@
         "title_one": "El registro DKIM de {{name}} ha desaparecido",
         "title_many": "Los registros DKIM de {{count, number}} de dominios de envío han desaparecido",
         "title_other": "Los registros DKIM de {{count, number}} dominios de envío han desaparecido"
+      },
+      "verifiedAddressRuleHeldBack": {
+        "detail": "Un formulario publicado pedía una dirección de correo y no había un correo de confirmación configurado en un dominio de envío verificado, así que la actualización no activó «Enviar correo de marketing solo a direcciones verificadas». Un propietario o administrador configura el correo de confirmación, si aún no está configurado, y luego activa el ajuste, o lo deja desactivado en Privacidad y consentimiento.",
+        "title": "El correo de marketing sigue llegando aquí a direcciones no verificadas"
       },
       "warehouseFeedFailing": {
         "detail_one": "A sus tablas en tu base de datos les falta lo que se escribió desde entonces. La página de la conexión dice por qué y qué hacer.",
@@ -6224,6 +6229,9 @@
     "verifiedAddress": {
       "description": "Cuando está activado, las campañas y las automatizaciones solo envían correo a direcciones verificadas. Una dirección queda verificada cuando la persona la confirma con el enlace de tu correo de confirmación, cuando tu servidor nos lo indica, cuando lo indica una importación CSV, cuando un servicio conectado registró que la persona la confirmó desde un correo o cuando respondes por los suscriptores de un servicio conectado. El correo transaccional y el correo de confirmación se envían en cualquier caso.",
       "errorTitle": "No se pudo cambiar el ajuste de direcciones verificadas",
+      "heldBack": "Una actualización dejó este ajuste desactivado",
+      "heldBackDetail": "Un formulario publicado pedía una dirección de correo y no había un correo de confirmación configurado en un dominio de envío verificado. Configura el correo de confirmación, si aún no está configurado, y luego activa este ajuste. Si quieres que el correo de marketing llegue también a direcciones no verificadas, déjalo desactivado.",
+      "keepOff": "Dejarlo desactivado",
       "loadError": "Error al cargar el ajuste de direcciones verificadas",
       "off": "Desactivado: el correo de marketing también llega a direcciones sin verificar",
       "offConfirm": "Desactivar",
@@ -6820,6 +6828,10 @@
   },
   "validation": {
     "required": "Este campo es obligatorio"
+  },
+  "verifiedAddressHint": {
+    "settings": "Una solicitud de confirmación necesita que <emailLink>tu correo de confirmación</emailLink> esté configurado. También puedes <ruleLink>desactivar la regla</ruleLink>.",
+    "text": "Las campañas y las automatizaciones solo envían correo a direcciones verificadas. Un contacto que añades a mano no está verificado: abre el contacto y envía una solicitud de confirmación. Al importar un archivo CSV, puedes indicar que sus direcciones están verificadas. Las personas que envía tu sitio o una plataforma de datos reciben correo cuando envías emailVerified: true junto con su email desde un servidor."
   },
   "verifyEmail": {
     "confirmPasswordLabel": "Confirmar contraseña",

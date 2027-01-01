@@ -41,6 +41,14 @@ email address before subscribing them", and Spamhaus and M3AAWG hold confirmed o
 - **One switch of the Workspace, on by default**, takes the place of the require-confirmed-opt-in policy. An Owner
   or Admin turns it off in the console; `/api` and MCP read it. Off, no email address is held back for being unverified, one sent
   with `emailVerified: false` included.
+- **It is on in a Workspace made before the rule too**, but for one with a live form that asks for an email and no
+  confirmation email set up on a Sending domain that is verified: on there would break the form. Such a Workspace
+  keeps the mark of when it was left out, and Needs attention and the setting ask an Owner or Admin to set that
+  email up and turn the switch on. Saving the switch either way ends the notice, so a Workspace that turns it off
+  after the upgrade is not asked. The mark is a column, since neither the switch nor the forms tell the two apart,
+  and the Audit log forgets.
+- **An "off" chosen before that upgrade does not last.** Release 0.33.0 had the switch with "off" as the default, and
+  nothing stored tells a choice from the default, so the upgrade turns it on there too.
 - **Turning it on marks nobody.** The provenance `grandfathered` goes: no address becomes verified by a switch.
 - **A Contact whose consent is required still needs it** (ADR 0339), beside a Verified address.
 - **The other Channels are unchanged**: SMS and WhatsApp ask for a Confirmation (ADR 0077).
@@ -87,7 +95,7 @@ email address before subscribing them", and Spamhaus and M3AAWG hold confirmed o
   nothing.
 - **A form that asks for an email sends the confirmation email** while the switch is on, to a known address too, so its answer says
   nothing about the address. It is not published, and the switch is not turned on over a live one, until the Workspace has set
-  that email up. The switch itself does not need it: a customer who verifies on their own site never sends one.
+  that email up, on a Sending domain that is verified now: from any other it would be held. The switch itself does not need it: a customer who verifies on their own site never sends one.
 - **The success step has a "check your inbox" block**, whose text the author writes. It shows only while the switch
   is on, so a published form stays true when the switch changes, and it depends on nothing about the address.
 - **A `saas` Instance always asks for the Consent statement** before marketing email is armed. Before, a required Confirmation stood for it; a

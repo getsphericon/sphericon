@@ -242,6 +242,20 @@ func (_c *WorkspaceCreate) SetNillableRequireVerifiedAddress(v *bool) *Workspace
 	return _c
 }
 
+// SetVerifiedAddressRuleHeldBackAt sets the "verified_address_rule_held_back_at" field.
+func (_c *WorkspaceCreate) SetVerifiedAddressRuleHeldBackAt(v time.Time) *WorkspaceCreate {
+	_c.mutation.SetVerifiedAddressRuleHeldBackAt(v)
+	return _c
+}
+
+// SetNillableVerifiedAddressRuleHeldBackAt sets the "verified_address_rule_held_back_at" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillableVerifiedAddressRuleHeldBackAt(v *time.Time) *WorkspaceCreate {
+	if v != nil {
+		_c.SetVerifiedAddressRuleHeldBackAt(*v)
+	}
+	return _c
+}
+
 // SetConsentStatedAt sets the "consent_stated_at" field.
 func (_c *WorkspaceCreate) SetConsentStatedAt(v time.Time) *WorkspaceCreate {
 	_c.mutation.SetConsentStatedAt(v)
@@ -2926,6 +2940,10 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.RequireVerifiedAddress(); ok {
 		_spec.SetField(workspace.FieldRequireVerifiedAddress, field.TypeBool, value)
 		_node.RequireVerifiedAddress = value
+	}
+	if value, ok := _c.mutation.VerifiedAddressRuleHeldBackAt(); ok {
+		_spec.SetField(workspace.FieldVerifiedAddressRuleHeldBackAt, field.TypeTime, value)
+		_node.VerifiedAddressRuleHeldBackAt = &value
 	}
 	if value, ok := _c.mutation.ConsentStatedAt(); ok {
 		_spec.SetField(workspace.FieldConsentStatedAt, field.TypeTime, value)

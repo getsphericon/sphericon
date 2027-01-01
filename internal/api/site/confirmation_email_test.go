@@ -37,19 +37,19 @@ func setUpConfirmationEmailIn(t *testing.T, c *siteapi.Client, workspaceID int64
 func TestTheConfirmationEmailReadsAsTheDefaultsNamingTheWorkspaceUntilSetUp(t *testing.T) {
 	env := testhelper.Setup(t)
 
-	got, err := env.SiteActor(t, fixtures.OwnerJohnEmail).SiteWorkspacesGetConfirmationEmail(t.Context(),
-		siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
+	got, err := env.SiteActor(t, fixtures.SqOwnerEmail).SiteWorkspacesGetConfirmationEmail(t.Context(),
+		siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.FormsHeldBackID)})
 	require.NoError(t, err)
 
 	assert.Empty(t, got.FromEmail, "not set up")
 	assert.Empty(t, got.FromName)
-	assert.Equal(t, fixtures.AcmeName, got.Defaults.FromName)
-	assert.Contains(t, got.Defaults.Subject, fixtures.AcmeName)
-	assert.Contains(t, got.Defaults.Intro, fixtures.AcmeName)
+	assert.Equal(t, fixtures.FormsHeldBackName, got.Defaults.FromName)
+	assert.Contains(t, got.Defaults.Subject, fixtures.FormsHeldBackName)
+	assert.Contains(t, got.Defaults.Intro, fixtures.FormsHeldBackName)
 	assert.Empty(t, got.ButtonLabel)
 	assert.Empty(t, got.Closing)
 	assert.Equal(t, "Confirm my address", got.Defaults.ButtonLabel)
-	assert.Contains(t, got.Defaults.Closing, fixtures.AcmeName)
+	assert.Contains(t, got.Defaults.Closing, fixtures.FormsHeldBackName)
 }
 
 func TestAnAdminSetsUpTheConfirmationEmailAndABlankTextGoesBackToItsDefault(t *testing.T) {
@@ -103,7 +103,7 @@ func TestAConfirmationFromOutsideAVerifiedSendingDomainIsRefusedOnSave(t *testin
 	got, err := owner.SiteWorkspacesGetConfirmationEmail(t.Context(),
 		siteapi.SiteWorkspacesGetConfirmationEmailParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
 	require.NoError(t, err)
-	assert.Empty(t, got.FromEmail)
+	assert.Equal(t, verifiedFrom, got.FromEmail, "as it was")
 }
 
 func TestAMemberNeitherReadsNorSetsUpTheConfirmationEmail(t *testing.T) {
