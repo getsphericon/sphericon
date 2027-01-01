@@ -225,6 +225,8 @@ func TestStartingAnActivationReplacesTheEarlierAttempt(t *testing.T) {
 	after := h.invitation(t, fixtures.StaffInvitationActivatingID)
 	assert.Equal(t, credentials.HashSecret(attempt.Challenge), after.ChallengeHash)
 	assert.NotEqual(t, before.PasswordHash, after.PasswordHash)
+	stored := credentials.VerifyPassword(after.PasswordHash, form.Password)
+	assert.True(t, stored, "the password asked for is the one stored")
 	secret, err := testhelper.Cipher(t).Decrypt(after.TotpSecretEncrypted)
 	require.NoError(t, err)
 	assert.Equal(t, attempt.Enrolment.Secret, string(secret))
@@ -692,6 +694,7 @@ func TestTheJobQueueListsAFailedInvitationDelivery(t *testing.T) {
 	h.failedDelivery(t, "invite-retry@example.com")
 	// a waiting job of another kind, which the filter leaves out
 	h.env.EnqueueJob(t, jobs.ReleaseCheckArgs{})
+	job := h.jobID(t, staffmembers.DeliverInvitationArgs{})
 	params := staffapi.StaffJobsListParams{State: staffapi.NewOptString("retryable")}
 	operator := h.actor(t, fixtures.StaffEnrolledEmail)
 
@@ -700,6 +703,8 @@ func TestTheJobQueueListsAFailedInvitationDelivery(t *testing.T) {
 	require.NoError(t, err)
 	kinds := lo.Map(list.Items, func(row staffapi.StaffJob, _ int) string { return row.Kind })
 	assert.Equal(t, []string{staffmembers.DeliverInvitationArgs{}.Kind()}, kinds)
+	ids := lo.Map(list.Items, func(row staffapi.StaffJob, _ int) int64 { return testhelper.Key(row.ID) })
+	assert.Equal(t, []int64{job}, ids)
 	listed := testhelper.Document(t, list)
 	assert.NotContains(t, listed, "provider diagnostic")
 	assert.NotContains(t, listed, "/console/activate")

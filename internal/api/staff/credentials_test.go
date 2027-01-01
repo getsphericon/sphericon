@@ -12,6 +12,7 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -51,6 +52,8 @@ func TestStaffCanChangeTheirPasswordWithAFreshCode(t *testing.T) {
 	assert.Negative(t, cookie.MaxAge)
 	after := h.member(t, fixtures.StaffNoGrantID)
 	assert.NotEqual(t, before.PasswordHash, after.PasswordHash)
+	stored := credentials.VerifyPassword(after.PasswordHash, form.NewPassword)
+	assert.True(t, stored, "the password asked for is the one stored")
 	assert.Equal(t, int64(1), after.SessionEpoch, "every session ends")
 }
 
@@ -107,6 +110,14 @@ func TestStartingAnAuthenticatorReplacementLeavesTheStoredOne(t *testing.T) {
 	assert.NotEqual(t, fixtures.StaffNoGrantTotpSecret, start.Response.Enrolment.Secret)
 	member := h.member(t, fixtures.StaffNoGrantID)
 	assert.Equal(t, before.TotpSecretEncrypted, member.TotpSecretEncrypted)
+	replace := staffmembers.ReplaceAuthenticatorInput{
+		Challenge: start.Response.Challenge, CurrentPassword: fixtures.StaffNoGrantPassword,
+		Code: h.code(t, fixtures.StaffNoGrantTotpSecret), NewCode: h.code(t, start.Response.Enrolment.Secret),
+	}
+	// test writes: completing the replacement is what shows that the returned challenge and secret are one
+	require.NoError(t, h.staff().ReplaceAuthenticator(t.Context(), member, replace))
+	secret := h.authenticatorSecret(t, fixtures.StaffNoGrantID)
+	assert.Equal(t, start.Response.Enrolment.Secret, secret)
 }
 
 // replacement is a replacement of the authenticator of the member with this id, started and proven

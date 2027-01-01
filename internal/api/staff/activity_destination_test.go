@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"strconv"
 	"testing"
 	"time"
 
@@ -442,20 +443,46 @@ func TestBackgroundSendingDomainVerificationRecordsOneEventInTheSelectedWorkspac
 func TestASendingDomainVerifiedAgainIsRecordedAgain(t *testing.T) {
 	h, zone, key := verifiable(t, newHarness)
 	h.verify(t)
+	first := h.activityFacts(t)
 	zone.WithdrawTXT(verificationRecord)
 	h.verify(t)
 	zone.PublishTXT(t, verificationRecord, key)
 
 	h.verify(t)
 
-	recorded := h.activityRecordedIn(t)
-	assert.Equal(t, []int64{fixtures.ActivityDestinationID, fixtures.ActivityDestinationID}, recorded)
+	recorded := h.activityFacts(t)
+	workspaces := lo.Map(recorded, func(f activityFact, _ int) int64 { return f.WorkspaceID })
+	require.Equal(t, []int64{fixtures.ActivityDestinationID, fixtures.ActivityDestinationID}, workspaces)
+	assert.Equal(t, first, recorded[:1], "the first Event is left as it was")
+	assert.NotEqual(t, recorded[0].ID, recorded[1].ID)
+	assert.Equal(t, map[string]any{
+		"sendingDomainId":   strconv.Itoa(fixtures.SendingDomainUnverifiedID),
+		"sourceWorkspaceId": strconv.Itoa(fixtures.AcmeID),
+	}, recorded[1].Properties)
+}
+
+// activityFact is what a recorded verification holds.
+type activityFact struct {
+	ID          int64
+	WorkspaceID int64
+	OccurredAt  time.Time
+	Properties  map[string]any
+}
+
+// activityFacts is each recorded verification, oldest first.
+func (h *harness) activityFacts(t *testing.T) []activityFact {
+	t.Helper()
+	events := h.env.StoredEvents(t, domainVerifiedAction)
+	return lo.Map(events, func(e *ent.Event, _ int) activityFact {
+		return activityFact{ID: e.ID, WorkspaceID: e.WorkspaceID, OccurredAt: e.OccurredAt, Properties: e.Properties}
+	})
 }
 
 // An Event already recorded stays where it is.
 func TestChangingTheActivityDestinationDoesNotMoveARecordedEvent(t *testing.T) {
 	h, _, _ := verifiable(t, newHarness)
 	h.verify(t)
+	first := h.activityFacts(t)
 	session := h.session(t, h.signedIn(t, fixtures.StaffActivityDestinationEmail))
 	globex := int64(fixtures.GlobexID)
 	// test writes: the change of destination after the Event is part of the rule under test
@@ -463,8 +490,8 @@ func TestChangingTheActivityDestinationDoesNotMoveARecordedEvent(t *testing.T) {
 
 	h.verify(t)
 
-	recorded := h.activityRecordedIn(t)
-	assert.Equal(t, []int64{fixtures.ActivityDestinationID}, recorded)
+	recorded := h.activityFacts(t)
+	assert.Equal(t, first, recorded)
 }
 
 func TestSendingDomainVerificationIsRecordedInTheWorkspaceSelectedThen(t *testing.T) {

@@ -172,6 +172,7 @@ func TestTheStaffJobQueueListsTheJobsOfAState(t *testing.T) {
 	h.env.EnqueueDiscardedJob(t, job)
 	// a waiting job of another kind, which the filter leaves out
 	h.env.EnqueueJob(t, jobs.InstanceActivityEventArgs{})
+	discarded := h.jobID(t, job)
 	params := staffapi.StaffJobsListParams{State: staffapi.NewOptString("discarded")}
 	reader := h.actor(t, fixtures.StaffJobsReaderEmail)
 
@@ -180,6 +181,8 @@ func TestTheStaffJobQueueListsTheJobsOfAState(t *testing.T) {
 	require.NoError(t, err)
 	kinds := lo.Map(list.Items, func(row staffapi.StaffJob, _ int) string { return row.Kind })
 	assert.Equal(t, []string{job.Kind()}, kinds)
+	ids := lo.Map(list.Items, func(row staffapi.StaffJob, _ int) int64 { return testhelper.Key(row.ID) })
+	assert.Equal(t, []int64{discarded}, ids)
 }
 
 func TestTheStaffJobQueueRefusesAnActionWithoutItsGrant(t *testing.T) {

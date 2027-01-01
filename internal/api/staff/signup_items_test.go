@@ -133,6 +133,10 @@ func TestAnItemIsAddedWithItsLine(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, form.Key, item.Key)
+	assert.Equal(t, form.Kind, item.Kind)
+	row, err := h.env.DB.SignupItem.Query().Where(signupitem.Key(string(form.Key))).Only(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, signupitemkind.RequiredAcceptance, row.Kind)
 	assert.Equal(t, form.Line, item.CurrentVersion.Value.Line)
 	assert.Equal(t, staffapi.EmailAddress(fixtures.StaffEnrolledEmail), item.CurrentVersion.Value.CreatedBy.Email)
 	lines := h.lines(t, string(form.Key))

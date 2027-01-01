@@ -122,9 +122,11 @@ func (env *TestEnv) EnqueueDiscardedJob(t *testing.T, args river.JobArgs) {
 // AddJobQueue puts a running queue of this name into river's table, as a worker that serves it does.
 func (env *TestEnv) AddJobQueue(t *testing.T, name string) {
 	t.Helper()
-	// raw sql: river_queue has no ent schema and only a working river client writes it
-	_, err := env.SQLDB.ExecContext(t.Context(),
-		`INSERT INTO river_queue (name, created_at, metadata, updated_at) VALUES ($1, now(), '{}', now())`, name)
+	// Only a working river client writes a queue, through its driver.
+	_, err := riverdatabasesql.New(env.SQLDB).GetExecutor().QueueCreateOrSetUpdatedAt(t.Context(), &riverdriver.QueueCreateOrSetUpdatedAtParams{
+		Metadata: []byte("{}"),
+		Name:     name,
+	})
 	require.NoError(t, err)
 }
 

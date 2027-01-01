@@ -4,12 +4,12 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/signupsetting"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -32,9 +32,12 @@ var signUpModes = map[string]struct {
 // signUpChoice is the stored choice of the switch, empty while no one set it.
 func (h *harness) signUpChoice(t *testing.T) string {
 	t.Helper()
-	rows, err := h.env.DB.SignUpSetting.Query().All(t.Context())
+	row, err := h.env.DB.SignUpSetting.Query().Where(signupsetting.ID(1)).Only(t.Context())
+	if ent.IsNotFound(err) {
+		return ""
+	}
 	require.NoError(t, err)
-	return lo.Reduce(rows, func(_ string, row *ent.SignUpSetting, _ int) string { return string(row.Choice) }, "")
+	return string(row.Choice)
 }
 
 func TestTheSwitchFollowsTheModeUntilAStaffMemberSetsIt(t *testing.T) {

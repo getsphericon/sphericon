@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/assert"
+	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 )
@@ -35,4 +36,35 @@ func TestTheTelemetrySettingFollowsTheEnvironment(t *testing.T) {
 			assert.Equal(t, tc.want, setting)
 		})
 	}
+}
+
+// lockOf is who decides the report (ADR 0032): an environment that says off, then
+// SPHERICON_DO_NOT_TRACK, then an environment that says on, else nobody.
+func lockOf(telemetry *bool, doNotTrack bool) instancestates.Lock {
+	switch {
+	case telemetry != nil && !*telemetry:
+		return instancestates.LockEnvironment
+	case doNotTrack:
+		return instancestates.LockDoNotTrack
+	case telemetry != nil:
+		return instancestates.LockEnvironment
+	}
+	return ""
+}
+
+func TestTheTelemetrySettingIsTheStoredOneUnlessLocked(t *testing.T) {
+	rapid.Check(t, func(rt *rapid.T) {
+		telemetry := rapid.SampledFrom([]*bool{nil, new(true), new(false)}).Draw(rt, "telemetry")
+		doNotTrack := rapid.Bool().Draw(rt, "do not track")
+		stored := rapid.Bool().Draw(rt, "stored")
+		env := instancestates.Environment{Telemetry: telemetry, DoNotTrack: doNotTrack}
+
+		setting := instancestates.Effective(env, stored)
+
+		locked := telemetry != nil || doNotTrack
+		assert.Equal(rt, locked, setting.Locked)
+		assert.Equal(rt, lockOf(telemetry, doNotTrack), setting.LockedBy)
+		forcedOn := !doNotTrack && telemetry != nil && *telemetry
+		assert.Equal(rt, forcedOn || (!locked && stored), setting.Enabled)
+	})
 }

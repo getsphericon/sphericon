@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -36,9 +37,12 @@ func fixtureSendCapLog() []staffAudit {
 // defaultSendCap is the stored default, nil while new Workspaces get none.
 func (h *harness) defaultSendCap(t *testing.T) *int {
 	t.Helper()
-	rows, err := h.env.DB.DefaultSendCap.Query().All(t.Context())
+	row, err := h.env.DB.DefaultSendCap.Query().Where(defaultsendcap.ID(1)).Only(t.Context())
+	if ent.IsNotFound(err) {
+		return nil
+	}
 	require.NoError(t, err)
-	return lo.Reduce(rows, func(_ *int, row *ent.DefaultSendCap, _ int) *int { return row.PerDay }, nil)
+	return row.PerDay
 }
 
 func TestAStaffMemberSetsTheDefaultSendCap(t *testing.T) {
