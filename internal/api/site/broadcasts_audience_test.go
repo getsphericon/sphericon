@@ -18,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/segmentsaving"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // The frontend creates a draft before its audience is chosen (ADR 0149).
@@ -75,6 +76,20 @@ func TestSiteBroadcastsScheduleRefusesADraftWithoutAnAudience(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 	assert.Equal(t, siteapi.SiteErrorFields{"segmentId": "choose the segment the broadcast goes to before you send or schedule it"}, refused.Fields)
+}
+
+func TestSiteBroadcastsSendRefusesADraftWithoutAnAudience(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.StagedOwnerEmail)
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.StagedID), BroadcastID: eid(fixtures.BroadcastStagedDraftNoAudienceID)}
+	form := &siteapi.RevisionInput{Revision: 1}
+
+	_, err := owner.SiteBroadcastsSend(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, siteapi.SiteErrorFields{"segmentId": "choose the segment the broadcast goes to before you send or schedule it"}, refused.Fields)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastStagedDraftNoAudienceID)
+	assert.Equal(t, sendstate.Draft, stored.SendState)
 }
 
 // The review of a draft with no audience lists the same refusal rather than answer it, and counts no

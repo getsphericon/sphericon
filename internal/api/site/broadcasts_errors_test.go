@@ -1,6 +1,7 @@
 package site_test
 
 import (
+	"context"
 	"net/http"
 	"testing"
 	"time"
@@ -61,6 +62,40 @@ func TestSiteBroadcastsGetDoesNotFindAnotherWorkspacesBroadcast(t *testing.T) {
 	_, err := john.SiteEmailBroadcastsGet(t.Context(), params)
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
+}
+
+func TestSiteBroadcastsDoNotFindABroadcastTheWorkspaceLacks(t *testing.T) {
+	type call func(ctx context.Context, john *siteapi.Client, id siteapi.EntityID) error
+	acme := eid(fixtures.AcmeID)
+	for name, act := range map[string]call{
+		"sent": func(ctx context.Context, john *siteapi.Client, id siteapi.EntityID) error {
+			_, err := john.SiteBroadcastsSend(ctx, &siteapi.RevisionInput{Revision: 1}, siteapi.SiteBroadcastsSendParams{WorkspaceID: acme, BroadcastID: id})
+			return err
+		},
+		"scheduled": func(ctx context.Context, john *siteapi.Client, id siteapi.EntityID) error {
+			form := &siteapi.SiteScheduleBroadcastInput{Revision: 1, Schedule: testhelper.SiteMoment(time.Now().Add(time.Hour))}
+			_, err := john.SiteBroadcastsSchedule(ctx, form, siteapi.SiteBroadcastsScheduleParams{WorkspaceID: acme, BroadcastID: id})
+			return err
+		},
+		"reviewed": func(ctx context.Context, john *siteapi.Client, id siteapi.EntityID) error {
+			_, err := john.SiteBroadcastsReview(ctx, siteapi.SiteBroadcastsReviewParams{WorkspaceID: acme, BroadcastID: id})
+			return err
+		},
+	} {
+		for whose, id := range map[string]int64{"another Workspace's": fixtures.BroadcastGlobexID, "no such Broadcast": 999999} {
+			t.Run(name+"/"+whose, func(t *testing.T) {
+				env := testhelper.Setup(t)
+				john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+				before := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID).String()
+
+				err := act(t.Context(), john, eid(id))
+
+				testhelper.SiteRefusal(t, err, http.StatusNotFound)
+				after := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastGlobexID).String()
+				assert.Equal(t, before, after)
+			})
+		}
+	}
 }
 
 // SqLists holds six Broadcasts, listed newest first: the three SMS ones, the Telegram one, the two email ones.

@@ -39,39 +39,6 @@ func TestTheReviewListsEveryRefusalAtOnce(t *testing.T) {
 	assert.Nil(t, r.Recipients, "no audience, no count")
 }
 
-// Schedule and Send keep their own checks: they refuse the same draft by themselves, whether or not
-// the review was read.
-func TestScheduleAndSendStillRefuseWhatTheReviewLists(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := scoped.New(env.DB, fixtures.PostlessID)
-	m := testhelper.Module[*broadcasts.Module](env)
-	id := int64(fixtures.BroadcastPostlessUnreadyDraftID)
-	revision := testhelper.BroadcastRevisionIn(t.Context(), t, s, id)
-
-	_, scheduleErr := m.Schedule(t.Context(), s, id, broadcasts.ScheduleInput{Revision: revision, Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
-	_, sendErr := m.Send(t.Context(), s, id, revision)
-
-	require.ErrorIs(t, scheduleErr, broadcasts.ErrAudienceNotChosen)
-	require.ErrorIs(t, sendErr, broadcasts.ErrAudienceNotChosen)
-}
-
-// A ready draft has no refusal and the count Schedule answers.
-func TestAReadyDraftsReviewHasNoRefusalAndScheduleSCount(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := scoped.New(env.DB, fixtures.AcmeID)
-	m := testhelper.Module[*broadcasts.Module](env)
-	id := int64(fixtures.BroadcastDraftID)
-
-	r, err := m.Review(t.Context(), s, id, broadcasts.ReviewInput{})
-	require.NoError(t, err)
-	scheduled, scheduleErr := m.Schedule(t.Context(), s, id, broadcasts.ScheduleInput{Revision: r.Revision, Schedule: broadcasts.Moment{At: time.Now().Add(time.Hour)}})
-
-	require.NoError(t, scheduleErr)
-	assert.Empty(t, r.Refusals)
-	require.NotNil(t, r.Recipients)
-	assert.Equal(t, scheduled.Recipients, *r.Recipients)
-}
-
 // A Broadcast whose Integration cannot send is listed with Schedule's refusal, and a text its
 // Channel cannot send too.
 func TestTheReviewListsAnIntegrationAndATextThatCannotSend(t *testing.T) {
@@ -86,15 +53,6 @@ func TestTheReviewListsAnIntegrationAndATextThatCannotSend(t *testing.T) {
 
 	assert.True(t, refusedWith(disabled, outboundmessages.ErrRouteHeld))
 	assert.True(t, refusedWith(blank, broadcasts.ErrTextBlank))
-}
-
-// An unknown Broadcast is not found: the one error the review answers.
-func TestTheReviewOfAnUnknownBroadcastIsNotFound(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	_, err := testhelper.Module[*broadcasts.Module](env).Review(t.Context(), scoped.New(env.DB, fixtures.AcmeID), 999999, broadcasts.ReviewInput{})
-
-	require.ErrorIs(t, err, broadcasts.ErrNotFound)
 }
 
 // The Send cap warns of a Broadcast of more Recipients than it lets out in a day, not of one within

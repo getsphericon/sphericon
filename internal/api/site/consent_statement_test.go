@@ -10,8 +10,10 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 func stateConsent(t *testing.T, c *siteapi.Client, id int64) (*siteapi.SiteConsentStatement, error) {
@@ -108,6 +110,12 @@ func TestSiteBroadcastsScheduleNeedsTheConsentStatement(t *testing.T) {
 
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.Equal(t, siteapi.SiteErrorCodeConsentStatementRequired, refused.Code.Value)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID)
+	assert.Equal(t, sendstate.Draft, stored.SendState)
+	workspace := env.Unscoped.Workspace.GetX(t.Context(), fixtures.UnstatedID)
+	assert.Nil(t, workspace.MarketingEmailArmedAt)
+	queued := env.JobRowsOf(t, broadcasts.SendArgs{}.Kind())
+	assert.Empty(t, queued)
 }
 
 // The statement outlives the User who made it: deleting that User keeps the statement and its date.

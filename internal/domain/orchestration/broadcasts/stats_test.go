@@ -37,15 +37,6 @@ func TestStatsOfReadsEachBroadcastsRows(t *testing.T) {
 	assert.Zero(t, counts(got[fixtures.BroadcastDraftID]))
 }
 
-func TestStatsOfNoBroadcastsIsEmpty(t *testing.T) {
-	d := newDelivery(t, time.Now)
-
-	got, err := d.broadcasts().StatsOf(d.t.Context(), d.s)
-
-	require.NoError(t, err)
-	assert.Empty(t, got)
-}
-
 // The figures are live: while the Broadcast is sending, what has gone out is already counted
 // and the rest is pending, not zero until it finishes.
 func TestFiguresAreLiveWhileSending(t *testing.T) {

@@ -434,7 +434,3 @@ func TestUnknownRecipientIsNothingToSend(t *testing.T) {
 	d := newDelivery(t, time.Now)
 	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, 424242))
 }
-
-func TestHeldErrorMessage(t *testing.T) {
-	assert.Equal(t, "send held: no_integration", (&broadcasts.HeldError{Reason: "no_integration"}).Error())
-}

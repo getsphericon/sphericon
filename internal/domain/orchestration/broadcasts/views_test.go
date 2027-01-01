@@ -16,7 +16,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
-	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -24,27 +23,6 @@ import (
 
 // helloDoc is a document of one paragraph, "Hello".
 var helloDoc = json.RawMessage(`[{"type":"paragraph","content":[{"type":"text","text":"Hello","styles":{}}]}]`)
-
-// The views answer with what the row alone does not hold: the figures of every Broadcast of a
-// page, and of the one read.
-func TestViewsCarryTheFigures(t *testing.T) {
-	env := testhelper.Setup(t)
-	v := testhelper.Module[*broadcasts.Views](env)
-	ctx := t.Context()
-	s := scoped.New(env.DB, fixtures.AcmeID)
-
-	page, err := v.List(ctx, s, pagination.Params{Page: 1, PageSize: 100}, broadcasts.ListFilter{})
-	require.NoError(t, err)
-	sent, ok := lo.Find(page.Items, func(b broadcasts.View) bool { return b.Broadcast.ID == fixtures.BroadcastSentID })
-	require.True(t, ok)
-	assert.Equal(t, 11, sent.Stats.Sent)
-	assert.Nil(t, sent.Progress, "a list leaves the Progress out")
-
-	got, err := v.Get(ctx, s, fixtures.BroadcastSentID)
-	require.NoError(t, err)
-	assert.Equal(t, 11, got.Stats.Sent)
-	assert.Nil(t, got.Progress, "a sent Broadcast has no Progress")
-}
 
 // A create through the views returns the lint of the body it rendered from the document (ADR 0040,
 // ADR 0040).

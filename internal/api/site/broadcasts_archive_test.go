@@ -27,13 +27,15 @@ func TestSiteBroadcastsArchive(t *testing.T) {
 		id    int64
 		state siteapi.BroadcastSendState
 	}{
-		"a draft":      {fixtures.BroadcastDraftID, siteapi.BroadcastSendStateDraft},
-		"a failed one": {fixtures.BroadcastFailedID, siteapi.BroadcastSendStateFailed},
-		"a sent one":   {fixtures.BroadcastSentID, siteapi.BroadcastSendStateSent},
+		"a draft":         {fixtures.BroadcastDraftID, siteapi.BroadcastSendStateDraft},
+		"a failed one":    {fixtures.BroadcastFailedID, siteapi.BroadcastSendStateFailed},
+		"a sent one":      {fixtures.BroadcastSentID, siteapi.BroadcastSendStateSent},
+		"a cancelled one": {fixtures.BroadcastCancelledID, siteapi.BroadcastSendStateCancelled},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			before := env.Unscoped.Broadcast.GetX(t.Context(), tc.id)
 			params := siteapi.SiteBroadcastsArchiveParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(tc.id)}
 
 			archived, err := john.SiteBroadcastsArchive(t.Context(), params)
@@ -41,8 +43,27 @@ func TestSiteBroadcastsArchive(t *testing.T) {
 			require.NoError(t, err)
 			assert.False(t, archived.ArchivedAt.Null)
 			assert.Equal(t, tc.state, archived.SendState)
+			stored := env.Unscoped.Broadcast.GetX(t.Context(), tc.id)
+			assert.NotNil(t, stored.ArchivedAt)
+			assert.Equal(t, before.SendState, stored.SendState)
 		})
 	}
+}
+
+// Archiving an archived Broadcast answers it as it is.
+func TestSiteBroadcastsArchiveAgainChangesNothing(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	before := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastArchivedID)
+	params := siteapi.SiteBroadcastsArchiveParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastArchivedID)}
+
+	archived, err := john.SiteBroadcastsArchive(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.False(t, archived.ArchivedAt.Null)
+	after := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastArchivedID)
+	assert.Equal(t, before.ArchivedAt, after.ArchivedAt)
+	assert.Equal(t, before.Revision, after.Revision)
 }
 
 // A scheduled and a sending Broadcast are work in flight.

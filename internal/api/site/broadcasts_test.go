@@ -12,6 +12,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -94,6 +95,13 @@ func TestSiteBroadcastsSend(t *testing.T) {
 
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.BroadcastSendStateSending, sent.SendState)
+			assert.True(t, sent.Schedule.Null)
+			stored := env.Unscoped.Broadcast.GetX(t.Context(), id)
+			assert.Nil(t, stored.ScheduledAt)
+			assert.NotNil(t, stored.SendingStartedAt)
+			queued := env.JobsOf(t, broadcasts.SendArgs{}.Kind())
+			require.Equal(t, []any{float64(id)}, lo.Map(queued, func(args map[string]any, _ int) any { return args["broadcast_id"] }))
+			assert.NotContains(t, queued[0], "scheduled_at", "an immediate send names no time")
 		})
 	}
 }
