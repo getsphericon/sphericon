@@ -928,9 +928,8 @@ func newCleaner(dsn string, cfg *config.Config, opts ...dbcleaner.Option) *dbcle
 }
 
 // fixturesTemplate is the pgtestdb.Migrator that builds the templates the worker databases are
-// cloned from: the migrated schema with the fixtures loaded, once per test run. Loading them was
-// the most of a test process's start (1.4 s of about 3600 rows, in each of a hundred packages),
-// and a clone costs some 50 ms.
+// cloned from: the migrated schema with the fixtures loaded, once per test run or for several runs
+// in a row (fixtures.MarkRun). Building it takes some 8 s, and a clone half a second.
 type fixturesTemplate struct {
 	cfg *config.Config
 }
@@ -938,8 +937,8 @@ type fixturesTemplate struct {
 // Hash digests everything that decides what a template holds: the migrations, which are the only
 // thing that creates the schema (an ent/schema edit shows up here once `mise run db:migration` has
 // written its migration), the fixtures, and the instant of the test run their relative dates count
-// from, so each run builds a template of its own. The names are hashed relative to their
-// directories, so a checkout's location does not matter.
+// from, which also changes with the code that loads them (fixtures.MarkRun). The names are hashed
+// relative to their directories, so a checkout's location does not matter.
 func (fixturesTemplate) Hash() (string, error) {
 	at, err := runInstant()
 	if err != nil {

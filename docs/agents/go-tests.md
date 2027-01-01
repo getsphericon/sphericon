@@ -4,7 +4,10 @@
 its own, cloned from a template of the migrated schema with the committed YAML fixtures from
 `fixtures/` loaded, built once per test run: `mise run test` (the `test-db` tasks) marks the start
 of the run on the shared test database, and the fixtures' relative dates count from that instant,
-`env.FixturesNow()`, in every process of the run and in the baseline `RealDB` clones too. A test
+`env.FixturesNow()`, in every process of the run and in the baseline `RealDB` clones too. A run that
+starts less than 15 minutes after the last mark keeps it, and the template with it, unless the
+migrations, the fixtures or the code that loads them changed: a row dated `{{now}}` can be that old
+and the length of the run more. `mise run db:reset-test` starts over. A test
 that expects the calendar day a fixture row fell on (a report's day, a series point) computes it
 from `env.FixturesNow()`, or runs the report on that clock, never from `time.Now()`: a run that
 passes midnight after the load would look a day off. Then each test runs inside

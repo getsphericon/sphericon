@@ -5,9 +5,12 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
+	"encoding/hex"
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"os"
 	"time"
@@ -57,7 +60,7 @@ func newRoot() *cli.Command {
 			},
 			{
 				Name:  "mark-test-run",
-				Usage: "start a test run on this checkout's test database: its fixtures are dated from now",
+				Usage: "start a test run on this checkout's test database: its fixtures are dated from now, or from the last run's start when that was minutes ago",
 				Action: func(ctx context.Context, _ *cli.Command) error {
 					return onDatabase(ctx, markTestRun)
 				},
@@ -90,6 +93,11 @@ func onDatabase(ctx context.Context, task func(ctx context.Context, dsn string) 
 	return nil
 }
 
+// runReuse is how long the runs that follow one keep its fixtures: a repeated run of a few tests then
+// starts at once, and not after the seconds the template takes to build. The fixtures date rows by the
+// hour and more, so rows this old mean what they say.
+const runReuse = 15 * time.Minute
+
 // markTestRun writes the start of a test run on the test database at dsn (fixtures.MarkRun): every
 // test process of the run dates the fixtures from it, so they are loaded once per run.
 func markTestRun(ctx context.Context, dsn string) (string, error) {
@@ -98,9 +106,32 @@ func markTestRun(ctx context.Context, dsn string) (string, error) {
 		return "", err
 	}
 	defer cleanup.Close(sqlDB, "test database")
-	at, err := fixtures.MarkRun(ctx, sqlDB)
+	loader, err := ownDigest()
 	if err != nil {
 		return "", err
 	}
-	return "test run started at " + at.UTC().Format(time.RFC3339), nil
+	at, err := fixtures.MarkRun(ctx, sqlDB, loader, runReuse)
+	if err != nil {
+		return "", err
+	}
+	return "the test run's fixtures are dated from " + at.UTC().Format(time.RFC3339), nil
+}
+
+// ownDigest is the SHA-256 of this program, which the fixture loader and all it depends on is built
+// into: a change to any of it is another digest.
+func ownDigest() (string, error) {
+	path, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	program, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer cleanup.Close(program, "own program")
+	sum := sha256.New()
+	if _, err := io.Copy(sum, program); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(sum.Sum(nil)), nil
 }
