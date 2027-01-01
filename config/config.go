@@ -250,7 +250,8 @@ type Environment struct {
 	// an outbound call to a third-party URL, such as a Webhook endpoint delivery, may reach although
 	// the address is private or loopback, such as `n8n:5678` (ADR 0039). Redirects are still never
 	// followed; a malformed value stops the start. The fetch of an OAuth client's metadata document
-	// does not take it. Leave it empty on a multi-tenant host.
+	// does not take it, and the serving check of a Tracking domain takes it in a development build only. Leave it
+	// empty on a multi-tenant host.
 	OutboundAllow webhook.Allowlist `env:"SPHERICON_OUTBOUND_ALLOW"`
 	// The Instance's language, for the app's pages and its own mail: `en`, `ru` or `es`, and
 	// any other value is `en`. The external API and MCP answer in English whatever it is.

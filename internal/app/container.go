@@ -1177,7 +1177,7 @@ var sendingPackage = do.Package(
 				TXT:    do.MustInvoke[domainname.TXTLookup](i),
 				Target: cfg.TrackingCNAMETarget,
 				// The SSRF-guarded client: a customer's DNS names the host the probe dials.
-				HTTP:   webhook.NewClient(trackingProbeTimeout),
+				HTTP:   webhook.NewClientAllowing(trackingProbeTimeout, cfg.TrackingProbeAllow()),
 				Secret: cfg.JWTSecret,
 			}
 		}

@@ -16,7 +16,8 @@ multi-tenant distribution validates over HTTP and renews on its own.
   a TXT record with the ownership token of this Workspace's Tracking domain
   ([[0173-a-tracking-domain-is-held-by-the-workspace-its-txt-names]]); the edge may now provision and the `ask`
   endpoint answers 200. `serving`: an HTTPS request through the SSRF-guarded client to a well-known path on the
-  domain succeeds. New mail uses the domain only when it is `serving`, so no message carries a link that fails
+  domain succeeds; only a developer's own build also reaches the hosts of `SPHERICON_OUTBOUND_ALLOW`, for an edge
+  on loopback. New mail uses the domain only when it is `serving`, so no message carries a link that fails
   TLS. A periodic job rechecks both and a regression falls back to the Instance's host. The core holds no
   edge-specific code.
 - **A host belongs to one Workspace.** The tracking host is unique across the Instance among rows in
