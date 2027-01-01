@@ -6,7 +6,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -17,7 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/sending/confirmationrequests"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
@@ -47,44 +46,65 @@ func askConfirmation(t *testing.T, c *externalapi.Client, contactID int64) (*ext
 	return c.ConfirmationRequestsCreate(t.Context(), externalapi.ConfirmationRequestsCreateParams{ContactID: entityIDString(contactID)})
 }
 
-// An unconfirmed Contact of a Workspace that sends marketing email only to a Verified address gets one confirmation email
-// from the request; following its link and pressing Confirm records a Confirmation of the double
-// opt-in, and the next Broadcast reaches them (ADR 0013). SqConfirmer requires it, with its
-// confirmation email set up.
-func TestAConfirmationRequestMakesAnUnconfirmedContactMailable(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	c := requester(t, env)
-	const address = fixtures.ContactSqConfirmerLateReaderEmail
-	contactID := int64(fixtures.ContactSqConfirmerLateReaderID)
-	audience := func() []int64 {
-		s := env.DB.Scoped(fixtures.SqConfirmerID)
-		p, err := eligibility.BroadcastAudience(channels.Email, 0, 0, false)
-		require.NoError(t, err)
-		return s.Contact().Query().Where(p).IDsX(ctx)
-	}
-	before := audience()
-	require.NotContains(t, before, contactID, "unconfirmed")
+// eligibleForABroadcast are the Contacts of SqConfirmer the next email Broadcast reaches.
+func eligibleForABroadcast(t *testing.T, env *testhelper.TestEnv) []int64 {
+	t.Helper()
+	p, err := eligibility.BroadcastAudience(channels.Email, 0, 0, false)
+	require.NoError(t, err)
+	ids, err := env.DB.Scoped(fixtures.SqConfirmerID).Contact().Query().Where(p).IDs(t.Context())
+	require.NoError(t, err)
+	return ids
+}
 
-	res, err := askConfirmation(t, c, contactID)
+// An unconfirmed Contact of a Workspace that sends marketing email only to a Verified address gets
+// one confirmation email with its link from the request (ADR 0013). SqConfirmer requires it, with
+// its confirmation email set up.
+func TestAConfirmationRequestMailsTheConfirmationLink(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := requester(t, env)
+
+	res, err := c.ConfirmationRequestsCreate(t.Context(), externalapi.ConfirmationRequestsCreateParams{
+		ContactID: entityIDString(fixtures.ContactSqConfirmerLateReaderID),
+	})
+
 	require.NoError(t, err)
 	assert.Equal(t, &externalapi.ConfirmationRequestResult{Outcome: externalapi.ConfirmationRequestOutcomeSent}, res)
 	env.PerformEnqueuedJobs(t, confirmationrequests.SendArgs{})
-
 	mail := env.CustomerMail.Messages()
-	recipients := lo.Map(mail, func(m messaging.EmailMessage, _ int) string { return m.To })
-	require.Equal(t, []string{address}, recipients, "one confirmation email")
+	recipients := testhelper.MailRecipients(mail)
+	require.Equal(t, []string{fixtures.ContactSqConfirmerLateReaderEmail}, recipients, "one confirmation email")
 	assert.Equal(t, confirmationFrom, mail[0].From.String())
-	require.Regexp(t, confirmToken, mail[0].HTML, "the email carries its confirmation link")
-	link := confirmToken.FindStringSubmatch(mail[0].HTML)
-	// test writes: performing the confirmation through its link is the step whose audience effect the test checks
-	err = env.SiteAnonymous(t).SitePublicConfirmationsPerform(ctx, siteapi.SitePublicConfirmationsPerformParams{Token: link[1]})
+	found := confirmToken.FindStringSubmatch(mail[0].HTML)
+	require.NotNil(t, found, "the email carries its confirmation link")
+	target, err := env.Tracker.DecodeConfirm(found[1])
 	require.NoError(t, err)
+	assert.Equal(t, linktarget.Confirmation{
+		Destination: fixtures.ContactSqConfirmerLateReaderEmail, WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerLateReaderID,
+	}, target, "the link Confirm is pressed on")
+}
 
-	got := env.Unscoped.Confirmation.Query().Where(confirmation.WorkspaceID(fixtures.SqConfirmerID), confirmation.DestinationEQ(address)).OnlyX(ctx)
-	after := audience()
+// Pressing Confirm on that link records a Confirmation of the double opt-in, and the next Broadcast
+// reaches the Contact.
+func TestPerformingAConfirmationMakesAnUnconfirmedContactMailable(t *testing.T) {
+	env := testhelper.Setup(t)
+	link, err := env.Tracker.ConfirmURL(linktarget.Confirmation{
+		Destination: fixtures.ContactSqConfirmerLateReaderEmail, WorkspaceID: fixtures.SqConfirmerID, ContactID: fixtures.ContactSqConfirmerLateReaderID,
+	})
+	require.NoError(t, err)
+	token := confirmToken.FindStringSubmatch(link)[1]
+	before := eligibleForABroadcast(t, env)
+
+	// test writes: pressing Confirm is the operation under test
+	err = env.SiteAnonymous(t).SitePublicConfirmationsPerform(t.Context(), siteapi.SitePublicConfirmationsPerformParams{Token: token})
+
+	require.NoError(t, err)
+	got, err := env.DB.Scoped(fixtures.SqConfirmerID).Confirmation().Query().
+		Where(confirmation.DestinationEQ(fixtures.ContactSqConfirmerLateReaderEmail)).Only(t.Context())
+	require.NoError(t, err)
 	assert.Equal(t, provenance.DoubleOptIn, got.Provenance)
-	assert.Contains(t, after, contactID, "the next Broadcast reaches them")
+	after := eligibleForABroadcast(t, env)
+	assert.NotContains(t, before, int64(fixtures.ContactSqConfirmerLateReaderID), "unconfirmed")
+	assert.Contains(t, after, int64(fixtures.ContactSqConfirmerLateReaderID), "the next Broadcast reaches them")
 }
 
 // A Contact who consented but whose address is not verified can be sent the confirmation email (ADR

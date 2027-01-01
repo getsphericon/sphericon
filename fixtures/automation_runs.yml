@@ -5502,3 +5502,41 @@
   progress_state: completed
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Chatline: Tess went through the Automation whose message carries an unsubscribe link.
+- id: 4841002
+  automation_id: 4841002
+  version_id: 4841002
+  contact_id: 4841001
+  ordinal: 1
+  workspace_id: 4841000
+  progress_state: completed
+  created_at: '2026-03-01 10:00:00'
+  updated_at: '2026-03-01 10:00:00'
+- id: 4841003
+  automation_id: 4841009
+  version_id: 4841009
+  contact_id: 4841005
+  ordinal: 1
+  workspace_id: 4841000
+  progress_state: completed
+  created_at: '2026-03-01 10:00:00'
+  updated_at: '2026-03-01 10:00:00'
+# Chatline: the runs that sent the messages below.
+- id: 4841016
+  automation_id: 4841016
+  version_id: 4841016
+  contact_id: 4841001
+  ordinal: 1
+  workspace_id: 4841000
+  progress_state: completed
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841017
+  automation_id: 4841017
+  version_id: 4841017
+  contact_id: 4841001
+  ordinal: 1
+  workspace_id: 4841000
+  progress_state: completed
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

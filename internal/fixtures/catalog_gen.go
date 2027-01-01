@@ -1017,6 +1017,78 @@ const (
 	AutomationCartwheelCartUntrackedVersionID = 996102
 	// AutomationCartwheelCartVersionID is from fixtures/automation_versions.
 	AutomationCartwheelCartVersionID = 996100
+	// AutomationChatlineBouncedID is from fixtures/automations.
+	AutomationChatlineBouncedID = 4841009
+	// AutomationChatlineBouncedName is from fixtures/automations.
+	AutomationChatlineBouncedName = "Bounced"
+	// AutomationChatlineDeliveredDraftID is from fixtures/automations.
+	AutomationChatlineDeliveredDraftID = 4841008
+	// AutomationChatlineDeliveredDraftName is from fixtures/automations.
+	AutomationChatlineDeliveredDraftName = "Delivered"
+	// AutomationChatlineHeldID is from fixtures/automations.
+	AutomationChatlineHeldID = 4841011
+	// AutomationChatlineHeldName is from fixtures/automations.
+	AutomationChatlineHeldName = "Held"
+	// AutomationChatlineLinkID is from fixtures/automations.
+	AutomationChatlineLinkID = 4841002
+	// AutomationChatlineLinkName is from fixtures/automations.
+	AutomationChatlineLinkName = "Link"
+	// AutomationChatlineLockedDraftID is from fixtures/automations.
+	AutomationChatlineLockedDraftID = 4841018
+	// AutomationChatlineLockedDraftName is from fixtures/automations.
+	AutomationChatlineLockedDraftName = "LockedDraft"
+	// AutomationChatlineMixedID is from fixtures/automations.
+	AutomationChatlineMixedID = 4841001
+	// AutomationChatlineMixedName is from fixtures/automations.
+	AutomationChatlineMixedName = "Mixed"
+	// AutomationChatlinePausedDraftID is from fixtures/automations.
+	AutomationChatlinePausedDraftID = 4841005
+	// AutomationChatlinePausedDraftName is from fixtures/automations.
+	AutomationChatlinePausedDraftName = "Paused"
+	// AutomationChatlineRepickedID is from fixtures/automations.
+	AutomationChatlineRepickedID = 4841013
+	// AutomationChatlineRepickedName is from fixtures/automations.
+	AutomationChatlineRepickedName = "Repicked"
+	// AutomationChatlineRepliedID is from fixtures/automations.
+	AutomationChatlineRepliedID = 4841003
+	// AutomationChatlineRepliedName is from fixtures/automations.
+	AutomationChatlineRepliedName = "Replied"
+	// AutomationChatlineSentCurrentID is from fixtures/automations.
+	AutomationChatlineSentCurrentID = 4841017
+	// AutomationChatlineSentCurrentName is from fixtures/automations.
+	AutomationChatlineSentCurrentName = "SentCurrent"
+	// AutomationChatlineSentOldID is from fixtures/automations.
+	AutomationChatlineSentOldID = 4841016
+	// AutomationChatlineSentOldName is from fixtures/automations.
+	AutomationChatlineSentOldName = "SentOld"
+	// AutomationChatlineSingleHeldID is from fixtures/automations.
+	AutomationChatlineSingleHeldID = 4841015
+	// AutomationChatlineSingleHeldName is from fixtures/automations.
+	AutomationChatlineSingleHeldName = "SingleHeld"
+	// AutomationChatlineSingleID is from fixtures/automations.
+	AutomationChatlineSingleID = 4841014
+	// AutomationChatlineSingleName is from fixtures/automations.
+	AutomationChatlineSingleName = "Single"
+	// AutomationChatlineStoppedID is from fixtures/automations.
+	AutomationChatlineStoppedID = 4841012
+	// AutomationChatlineStoppedName is from fixtures/automations.
+	AutomationChatlineStoppedName = "Stopped"
+	// AutomationChatlineTwoNumbersID is from fixtures/automations.
+	AutomationChatlineTwoNumbersID = 4841010
+	// AutomationChatlineTwoNumbersName is from fixtures/automations.
+	AutomationChatlineTwoNumbersName = "TwoNumbers"
+	// AutomationChatlineTwoStepsDraftID is from fixtures/automations.
+	AutomationChatlineTwoStepsDraftID = 4841004
+	// AutomationChatlineTwoStepsDraftName is from fixtures/automations.
+	AutomationChatlineTwoStepsDraftName = "Two steps"
+	// AutomationChatlineUnchosenDraftID is from fixtures/automations.
+	AutomationChatlineUnchosenDraftID = 4841007
+	// AutomationChatlineUnchosenDraftName is from fixtures/automations.
+	AutomationChatlineUnchosenDraftName = "Unchosen"
+	// AutomationChatlineUnmappedDraftID is from fixtures/automations.
+	AutomationChatlineUnmappedDraftID = 4841006
+	// AutomationChatlineUnmappedDraftName is from fixtures/automations.
+	AutomationChatlineUnmappedDraftName = "Unmapped"
 	// AutomationChecksEventListsID is from fixtures/automations.
 	AutomationChecksEventListsID = 938299
 	// AutomationChecksEventListsName is from fixtures/automations.
@@ -2585,6 +2657,10 @@ const (
 	AutomationOptinOnEmailConfirmedName = "On email confirmed"
 	// AutomationOptinOnEmailConfirmedVersionID is from fixtures/automation_versions.
 	AutomationOptinOnEmailConfirmedVersionID = 975050
+	// AutomationOptlineWelcomeID is from fixtures/automations.
+	AutomationOptlineWelcomeID = 4840000
+	// AutomationOptlineWelcomeName is from fixtures/automations.
+	AutomationOptlineWelcomeName = "Welcome"
 	// AutomationOrDatedBirthdayDraftID is from fixtures/automations.
 	AutomationOrDatedBirthdayDraftID = 938007
 	// AutomationOrDatedBirthdayDraftName is from fixtures/automations.
@@ -4627,6 +4703,58 @@ const (
 	BroadcastCeilingCID = 946102
 	// BroadcastCeilingCName is from fixtures/broadcasts.
 	BroadcastCeilingCName = "Ceiling C"
+	// BroadcastChatlineDraftID is from fixtures/broadcasts.
+	BroadcastChatlineDraftID = 4841001
+	// BroadcastChatlineDraftName is from fixtures/broadcasts.
+	BroadcastChatlineDraftName = "Autumn sale"
+	// BroadcastChatlineGoneDraftID is from fixtures/broadcasts.
+	BroadcastChatlineGoneDraftID = 4841003
+	// BroadcastChatlineGoneDraftName is from fixtures/broadcasts.
+	BroadcastChatlineGoneDraftName = "Autumn sale"
+	// BroadcastChatlineHeldDisabledID is from fixtures/broadcasts.
+	BroadcastChatlineHeldDisabledID = 4841012
+	// BroadcastChatlineHeldDisabledName is from fixtures/broadcasts.
+	BroadcastChatlineHeldDisabledName = "HeldDisabled sale"
+	// BroadcastChatlineHeldStoppedID is from fixtures/broadcasts.
+	BroadcastChatlineHeldStoppedID = 4841011
+	// BroadcastChatlineHeldStoppedName is from fixtures/broadcasts.
+	BroadcastChatlineHeldStoppedName = "HeldStopped sale"
+	// BroadcastChatlineHeldWaitingID is from fixtures/broadcasts.
+	BroadcastChatlineHeldWaitingID = 4841010
+	// BroadcastChatlineHeldWaitingName is from fixtures/broadcasts.
+	BroadcastChatlineHeldWaitingName = "HeldWaiting sale"
+	// BroadcastChatlinePausedDraftID is from fixtures/broadcasts.
+	BroadcastChatlinePausedDraftID = 4841004
+	// BroadcastChatlinePausedDraftName is from fixtures/broadcasts.
+	BroadcastChatlinePausedDraftName = "Autumn sale"
+	// BroadcastChatlineSecondNumberDraftID is from fixtures/broadcasts.
+	BroadcastChatlineSecondNumberDraftID = 4841002
+	// BroadcastChatlineSecondNumberDraftName is from fixtures/broadcasts.
+	BroadcastChatlineSecondNumberDraftName = "Autumn sale"
+	// BroadcastChatlineSendingID is from fixtures/broadcasts.
+	BroadcastChatlineSendingID = 4841013
+	// BroadcastChatlineSendingName is from fixtures/broadcasts.
+	BroadcastChatlineSendingName = "Sending sale"
+	// BroadcastChatlineSentID is from fixtures/broadcasts.
+	BroadcastChatlineSentID = 4841000
+	// BroadcastChatlineSentName is from fixtures/broadcasts.
+	BroadcastChatlineSentName = "Spring sale"
+	// BroadcastChatlineStaleDraftID is from fixtures/broadcasts.
+	BroadcastChatlineStaleDraftID = 4841008
+	// BroadcastChatlineStaleDraftName is from fixtures/broadcasts.
+	BroadcastChatlineStaleDraftName = "Autumn sale"
+	// BroadcastChatlineUnchosenDraftID is from fixtures/broadcasts.
+	BroadcastChatlineUnchosenDraftID = 4841007
+	// BroadcastChatlineUnchosenDraftName is from fixtures/broadcasts.
+	BroadcastChatlineUnchosenDraftName = "Autumn sale"
+	// BroadcastChatlineUnmappedDraftID is from fixtures/broadcasts.
+	BroadcastChatlineUnmappedDraftID = 4841006
+	// BroadcastChatlineUnmappedDraftName is from fixtures/broadcasts.
+	BroadcastChatlineUnmappedDraftName = "Autumn sale"
+	// BroadcastChatlineUtilityDraftID is from fixtures/broadcasts.
+	BroadcastChatlineUtilityDraftID = 4841005
+	// BroadcastChatlineUtilityDraftName is from fixtures/broadcasts.
+	BroadcastChatlineUtilityDraftName = "Autumn sale"
 	// BroadcastConfirmingControlledDraftID is from fixtures/broadcasts.
 	BroadcastConfirmingControlledDraftID = 947350
 	// BroadcastConfirmingControlledDraftName is from fixtures/broadcasts.
@@ -5259,6 +5387,10 @@ const (
 	BroadcastNextdayAnnID = 977402
 	// BroadcastNextdayAnnName is from fixtures/broadcasts.
 	BroadcastNextdayAnnName = "Nextday Ann"
+	// BroadcastNightfallDraftID is from fixtures/broadcasts.
+	BroadcastNightfallDraftID = 4842001
+	// BroadcastNightfallDraftName is from fixtures/broadcasts.
+	BroadcastNightfallDraftName = "Autumn sale"
 	// BroadcastNobotDraftID is from fixtures/broadcasts.
 	BroadcastNobotDraftID = 901000
 	// BroadcastNobotDraftName is from fixtures/broadcasts.
@@ -5279,6 +5411,10 @@ const (
 	BroadcastOddregionDraftID = 946901
 	// BroadcastOddregionDraftName is from fixtures/broadcasts.
 	BroadcastOddregionDraftName = "Oddregion draft"
+	// BroadcastOptlineID is from fixtures/broadcasts.
+	BroadcastOptlineID = 4840000
+	// BroadcastOptlineName is from fixtures/broadcasts.
+	BroadcastOptlineName = "Optline newsletter"
 	// BroadcastOrRelayFrozenDraftID is from fixtures/broadcasts.
 	BroadcastOrRelayFrozenDraftID = 938060
 	// BroadcastOrRelayFrozenDraftName is from fixtures/broadcasts.
@@ -5525,6 +5661,8 @@ const (
 	BroadcastRecipientLeavingErasedID = 4800031
 	// BroadcastRecipientLeavingLeftID is from fixtures/broadcast_recipients.
 	BroadcastRecipientLeavingLeftID = 4800030
+	// BroadcastRecipientOptlineMailedID is from fixtures/broadcast_recipients.
+	BroadcastRecipientOptlineMailedID = 4840000
 	// BroadcastRecipientParkedAliceID is from fixtures/broadcast_recipients.
 	BroadcastRecipientParkedAliceID = 5710
 	// BroadcastRecipientParkedCarolID is from fixtures/broadcast_recipients.
@@ -6513,6 +6651,20 @@ const (
 	CeilingOwnerName = "Ceiling owner"
 	// CeilingOwnerPassword is from fixtures/users.
 	CeilingOwnerPassword = "password"
+	// ChatlineCollectKey is from fixtures/workspaces.
+	ChatlineCollectKey = "omck_test_chatline_collect_key"
+	// ChatlineID is from fixtures/workspaces.
+	ChatlineID = 4841000
+	// ChatlineName is from fixtures/workspaces.
+	ChatlineName = "Chatline"
+	// ChatlineOwnerEmail is from fixtures/users.
+	ChatlineOwnerEmail = "owner@chatline.test"
+	// ChatlineOwnerID is from fixtures/users.
+	ChatlineOwnerID = 4841000
+	// ChatlineOwnerName is from fixtures/users.
+	ChatlineOwnerName = "Chatline owner"
+	// ChatlineOwnerPassword is from fixtures/users.
+	ChatlineOwnerPassword = "password"
 	// ChatsStoppedFreeID is from fixtures/contacts.
 	ChatsStoppedFreeID = 950034
 	// ChatsStoppedSuppressedID is from fixtures/contacts.
@@ -6581,6 +6733,18 @@ const (
 	ConfirmationCarrySuppressedDestination = "supp-old@carried.example.com"
 	// ConfirmationCarrySuppressedID is from fixtures/confirmations.
 	ConfirmationCarrySuppressedID = 2786007
+	// ConfirmationChatlineDanaDestination is from fixtures/confirmations.
+	ConfirmationChatlineDanaDestination = "+14155554833"
+	// ConfirmationChatlineDanaID is from fixtures/confirmations.
+	ConfirmationChatlineDanaID = 4841002
+	// ConfirmationChatlineFrankDestination is from fixtures/confirmations.
+	ConfirmationChatlineFrankDestination = "+14155554836"
+	// ConfirmationChatlineFrankID is from fixtures/confirmations.
+	ConfirmationChatlineFrankID = 4841003
+	// ConfirmationChatlineTessDestination is from fixtures/confirmations.
+	ConfirmationChatlineTessDestination = "+14155554810"
+	// ConfirmationChatlineTessID is from fixtures/confirmations.
+	ConfirmationChatlineTessID = 4841001
 	// ConfirmationDomCap1TexterDestination is from fixtures/confirmations.
 	ConfirmationDomCap1TexterDestination = "+14155559580"
 	// ConfirmationDomCap1TexterID is from fixtures/confirmations.
@@ -6725,10 +6889,22 @@ const (
 	ConfirmationLumonSmsDestination = "+14155551525"
 	// ConfirmationLumonSmsID is from fixtures/confirmations.
 	ConfirmationLumonSmsID = 5506
+	// ConfirmationNightfallTessDestination is from fixtures/confirmations.
+	ConfirmationNightfallTessDestination = "+14155554810"
+	// ConfirmationNightfallTessID is from fixtures/confirmations.
+	ConfirmationNightfallTessID = 4842001
 	// ConfirmationOptinConfirmedDestination is from fixtures/confirmations.
 	ConfirmationOptinConfirmedDestination = "confirmed@optin.test"
 	// ConfirmationOptinConfirmedID is from fixtures/confirmations.
 	ConfirmationOptinConfirmedID = 975050
+	// ConfirmationOptlineSmsDestination is from fixtures/confirmations.
+	ConfirmationOptlineSmsDestination = "+14155554021"
+	// ConfirmationOptlineSmsID is from fixtures/confirmations.
+	ConfirmationOptlineSmsID = 4840002
+	// ConfirmationOptlineWhatsAppDestination is from fixtures/confirmations.
+	ConfirmationOptlineWhatsAppDestination = "+14155554011"
+	// ConfirmationOptlineWhatsAppID is from fixtures/confirmations.
+	ConfirmationOptlineWhatsAppID = 4840001
 	// ConfirmationOrScenariosTessaDestination is from fixtures/confirmations.
 	ConfirmationOrScenariosTessaDestination = "+13125559220"
 	// ConfirmationOrScenariosTessaID is from fixtures/confirmations.
@@ -7101,6 +7277,18 @@ const (
 	ConnectionCapfirstID = 977201
 	// ConnectionCapfirstName is from fixtures/connections.
 	ConnectionCapfirstName = "Capfirst SMTP"
+	// ConnectionChatlineID is from fixtures/connections.
+	ConnectionChatlineID = 4841000
+	// ConnectionChatlineName is from fixtures/connections.
+	ConnectionChatlineName = "Meta app"
+	// ConnectionChatlineRefusedID is from fixtures/connections.
+	ConnectionChatlineRefusedID = 4841006
+	// ConnectionChatlineRefusedName is from fixtures/connections.
+	ConnectionChatlineRefusedName = "Refused"
+	// ConnectionChatlineUnusedID is from fixtures/connections.
+	ConnectionChatlineUnusedID = 4841005
+	// ConnectionChatlineUnusedName is from fixtures/connections.
+	ConnectionChatlineUnusedName = "Unused"
 	// ConnectionContactRecordsDeskID is from fixtures/connections.
 	ConnectionContactRecordsDeskID = 3300000
 	// ConnectionContactRecordsDeskName is from fixtures/connections.
@@ -7755,6 +7943,10 @@ const (
 	ConnectionNextdayID = 977401
 	// ConnectionNextdayName is from fixtures/connections.
 	ConnectionNextdayName = "Nextday SMTP"
+	// ConnectionNightfallID is from fixtures/connections.
+	ConnectionNightfallID = 4842000
+	// ConnectionNightfallName is from fixtures/connections.
+	ConnectionNightfallName = "Meta app"
 	// ConnectionOutgrownID is from fixtures/connections.
 	ConnectionOutgrownID = 3201201
 	// ConnectionOutgrownName is from fixtures/connections.
@@ -8727,6 +8919,74 @@ const (
 	ContactCeilingCarolEmail = "carol@capped.example.com"
 	// ContactCeilingCarolID is from fixtures/contacts.
 	ContactCeilingCarolID = 946112
+	// ContactChatlineBobEmail is from fixtures/contacts.
+	ContactChatlineBobEmail = "bob@chatline.test"
+	// ContactChatlineBobID is from fixtures/contacts.
+	ContactChatlineBobID = 4841002
+	// ContactChatlineButtonStoppedID is from fixtures/contacts.
+	ContactChatlineButtonStoppedID = 4841007
+	// ContactChatlineButtonStoppedPhone is from fixtures/contacts.
+	ContactChatlineButtonStoppedPhone = "+14155554870"
+	// ContactChatlineDanaEmail is from fixtures/contacts.
+	ContactChatlineDanaEmail = "dana@chatline.test"
+	// ContactChatlineDanaID is from fixtures/contacts.
+	ContactChatlineDanaID = 4841003
+	// ContactChatlineDanaPhone is from fixtures/contacts.
+	ContactChatlineDanaPhone = "+14155554833"
+	// ContactChatlineFrankID is from fixtures/contacts.
+	ContactChatlineFrankID = 4841005
+	// ContactChatlineFrankPhone is from fixtures/contacts.
+	ContactChatlineFrankPhone = "+14155554836"
+	// ContactChatlineLeftBothID is from fixtures/contacts.
+	ContactChatlineLeftBothID = 4841013
+	// ContactChatlineLeftBothPhone is from fixtures/contacts.
+	ContactChatlineLeftBothPhone = "+14155554892"
+	// ContactChatlineLeftID is from fixtures/contacts.
+	ContactChatlineLeftID = 4841011
+	// ContactChatlineLeftLongID is from fixtures/contacts.
+	ContactChatlineLeftLongID = 4841012
+	// ContactChatlineLeftLongPhone is from fixtures/contacts.
+	ContactChatlineLeftLongPhone = "+14155554891"
+	// ContactChatlineLeftPhone is from fixtures/contacts.
+	ContactChatlineLeftPhone = "+14155554890"
+	// ContactChatlineMovedID is from fixtures/contacts.
+	ContactChatlineMovedID = 4841008
+	// ContactChatlineMovedPhone is from fixtures/contacts.
+	ContactChatlineMovedPhone = "+14155554880"
+	// ContactChatlineRestartedID is from fixtures/contacts.
+	ContactChatlineRestartedID = 4841014
+	// ContactChatlineRestartedPhone is from fixtures/contacts.
+	ContactChatlineRestartedPhone = "+14155554893"
+	// ContactChatlineSilentID is from fixtures/contacts.
+	ContactChatlineSilentID = 4841010
+	// ContactChatlineSilentPhone is from fixtures/contacts.
+	ContactChatlineSilentPhone = "+14155554882"
+	// ContactChatlineStoppedID is from fixtures/contacts.
+	ContactChatlineStoppedID = 4841006
+	// ContactChatlineStoppedPhone is from fixtures/contacts.
+	ContactChatlineStoppedPhone = "+14155554860"
+	// ContactChatlineTessEmail is from fixtures/contacts.
+	ContactChatlineTessEmail = "tess@chatline.test"
+	// ContactChatlineTessID is from fixtures/contacts.
+	ContactChatlineTessID = 4841001
+	// ContactChatlineTessPhone is from fixtures/contacts.
+	ContactChatlineTessPhone = "+14155554810"
+	// ContactChatlineUmaEmail is from fixtures/contacts.
+	ContactChatlineUmaEmail = "uma@chatline.test"
+	// ContactChatlineUmaID is from fixtures/contacts.
+	ContactChatlineUmaID = 4841004
+	// ContactChatlineUmaPhone is from fixtures/contacts.
+	ContactChatlineUmaPhone = "+14155554812"
+	// ContactChatlineUnconfirmedEmail is from fixtures/contacts.
+	ContactChatlineUnconfirmedEmail = "unconfirmed@chatline.test"
+	// ContactChatlineUnconfirmedID is from fixtures/contacts.
+	ContactChatlineUnconfirmedID = 4841015
+	// ContactChatlineUnconfirmedPhone is from fixtures/contacts.
+	ContactChatlineUnconfirmedPhone = "+14155554894"
+	// ContactChatlineWaitingID is from fixtures/contacts.
+	ContactChatlineWaitingID = 4841009
+	// ContactChatlineWaitingPhone is from fixtures/contacts.
+	ContactChatlineWaitingPhone = "+14155554881"
 	// ContactClickerAutomationEmail is from fixtures/contacts.
 	ContactClickerAutomationEmail = "automation@emporium.test"
 	// ContactClickerAutomationID is from fixtures/contacts.
@@ -9959,6 +10219,12 @@ const (
 	ContactNextdayCatEmail = "cat@nextday.example.com"
 	// ContactNextdayCatID is from fixtures/contacts.
 	ContactNextdayCatID = 977413
+	// ContactNightfallTessEmail is from fixtures/contacts.
+	ContactNightfallTessEmail = "tess@nightfall.test"
+	// ContactNightfallTessID is from fixtures/contacts.
+	ContactNightfallTessID = 4842001
+	// ContactNightfallTessPhone is from fixtures/contacts.
+	ContactNightfallTessPhone = "+14155554810"
 	// ContactNoahEmail is from fixtures/contacts.
 	ContactNoahEmail = "noah.js@codebasics.dev"
 	// ContactNoahID is from fixtures/contacts.
@@ -10023,6 +10289,108 @@ const (
 	ContactOptinPlainDevEmail = "dev@optin.test"
 	// ContactOptinPlainDevID is from fixtures/contacts.
 	ContactOptinPlainDevID = 975053
+	// ContactOptlineAutomationLeftEmail is from fixtures/contacts.
+	ContactOptlineAutomationLeftEmail = "automation-left@optline.test"
+	// ContactOptlineAutomationLeftID is from fixtures/contacts.
+	ContactOptlineAutomationLeftID = 4840013
+	// ContactOptlineBothLeftEmail is from fixtures/contacts.
+	ContactOptlineBothLeftEmail = "both-left@optline.test"
+	// ContactOptlineBothLeftID is from fixtures/contacts.
+	ContactOptlineBothLeftID = 4840007
+	// ContactOptlineClearedID is from fixtures/contacts.
+	ContactOptlineClearedID = 4840017
+	// ContactOptlineEverythingStandsEmail is from fixtures/contacts.
+	ContactOptlineEverythingStandsEmail = "everything-stands@optline.test"
+	// ContactOptlineEverythingStandsID is from fixtures/contacts.
+	ContactOptlineEverythingStandsID = 4840026
+	// ContactOptlineHandLeftEmail is from fixtures/contacts.
+	ContactOptlineHandLeftEmail = "hand-left@optline.test"
+	// ContactOptlineHandLeftID is from fixtures/contacts.
+	ContactOptlineHandLeftID = 4840004
+	// ContactOptlineImportLeftEmail is from fixtures/contacts.
+	ContactOptlineImportLeftEmail = "import-left@optline.test"
+	// ContactOptlineImportLeftID is from fixtures/contacts.
+	ContactOptlineImportLeftID = 4840005
+	// ContactOptlineLinkLeftEmail is from fixtures/contacts.
+	ContactOptlineLinkLeftEmail = "link-left@optline.test"
+	// ContactOptlineLinkLeftID is from fixtures/contacts.
+	ContactOptlineLinkLeftID = 4840002
+	// ContactOptlineMailedEmail is from fixtures/contacts.
+	ContactOptlineMailedEmail = "mailed@optline.test"
+	// ContactOptlineMailedID is from fixtures/contacts.
+	ContactOptlineMailedID = 4840014
+	// ContactOptlineNameOnlyID is from fixtures/contacts.
+	ContactOptlineNameOnlyID = 4840016
+	// ContactOptlineOneClickLeftEmail is from fixtures/contacts.
+	ContactOptlineOneClickLeftEmail = "one-click-left@optline.test"
+	// ContactOptlineOneClickLeftID is from fixtures/contacts.
+	ContactOptlineOneClickLeftID = 4840003
+	// ContactOptlineReturnedEmail is from fixtures/contacts.
+	ContactOptlineReturnedEmail = "returned@optline.test"
+	// ContactOptlineReturnedID is from fixtures/contacts.
+	ContactOptlineReturnedID = 4840009
+	// ContactOptlineServerLeftEmail is from fixtures/contacts.
+	ContactOptlineServerLeftEmail = "server-left@optline.test"
+	// ContactOptlineServerLeftID is from fixtures/contacts.
+	ContactOptlineServerLeftID = 4840001
+	// ContactOptlineSuppressedLeftEmail is from fixtures/contacts.
+	ContactOptlineSuppressedLeftEmail = "suppressed-left@optline.test"
+	// ContactOptlineSuppressedLeftID is from fixtures/contacts.
+	ContactOptlineSuppressedLeftID = 4840008
+	// ContactOptlineTextLeftID is from fixtures/contacts.
+	ContactOptlineTextLeftID = 4840018
+	// ContactOptlineTextLeftPhone is from fixtures/contacts.
+	ContactOptlineTextLeftPhone = "+14155554022"
+	// ContactOptlineTopicLeftEmail is from fixtures/contacts.
+	ContactOptlineTopicLeftEmail = "topic-left@optline.test"
+	// ContactOptlineTopicLeftID is from fixtures/contacts.
+	ContactOptlineTopicLeftID = 4840006
+	// ContactOptlineTrackingDeniedEmail is from fixtures/contacts.
+	ContactOptlineTrackingDeniedEmail = "tracking-denied@optline.test"
+	// ContactOptlineTrackingDeniedID is from fixtures/contacts.
+	ContactOptlineTrackingDeniedID = 4840021
+	// ContactOptlineTrackingEarlyDeniedEmail is from fixtures/contacts.
+	ContactOptlineTrackingEarlyDeniedEmail = "tracking-early-no@optline.test"
+	// ContactOptlineTrackingEarlyDeniedID is from fixtures/contacts.
+	ContactOptlineTrackingEarlyDeniedID = 4840024
+	// ContactOptlineTrackingEarlyGrantedEmail is from fixtures/contacts.
+	ContactOptlineTrackingEarlyGrantedEmail = "tracking-early-yes@optline.test"
+	// ContactOptlineTrackingEarlyGrantedID is from fixtures/contacts.
+	ContactOptlineTrackingEarlyGrantedID = 4840025
+	// ContactOptlineTrackingGrantedEmail is from fixtures/contacts.
+	ContactOptlineTrackingGrantedEmail = "tracking-granted@optline.test"
+	// ContactOptlineTrackingGrantedID is from fixtures/contacts.
+	ContactOptlineTrackingGrantedID = 4840020
+	// ContactOptlineTrackingPhoneDeniedID is from fixtures/contacts.
+	ContactOptlineTrackingPhoneDeniedID = 4840022
+	// ContactOptlineTrackingPhoneDeniedPhone is from fixtures/contacts.
+	ContactOptlineTrackingPhoneDeniedPhone = "+14155554031"
+	// ContactOptlineTrackingPhoneGrantedID is from fixtures/contacts.
+	ContactOptlineTrackingPhoneGrantedID = 4840023
+	// ContactOptlineTrackingPhoneGrantedPhone is from fixtures/contacts.
+	ContactOptlineTrackingPhoneGrantedPhone = "+14155554032"
+	// ContactOptlineTrackingReplayedEmail is from fixtures/contacts.
+	ContactOptlineTrackingReplayedEmail = "tracking-replayed@optline.test"
+	// ContactOptlineTrackingReplayedID is from fixtures/contacts.
+	ContactOptlineTrackingReplayedID = 4840030
+	// ContactOptlineWhatsAppConfirmedEmail is from fixtures/contacts.
+	ContactOptlineWhatsAppConfirmedEmail = "whatsapp-confirmed@optline.test"
+	// ContactOptlineWhatsAppConfirmedID is from fixtures/contacts.
+	ContactOptlineWhatsAppConfirmedID = 4840011
+	// ContactOptlineWhatsAppConfirmedPhone is from fixtures/contacts.
+	ContactOptlineWhatsAppConfirmedPhone = "+14155554011"
+	// ContactOptlineWhatsAppLeftEmail is from fixtures/contacts.
+	ContactOptlineWhatsAppLeftEmail = "whatsapp-left@optline.test"
+	// ContactOptlineWhatsAppLeftID is from fixtures/contacts.
+	ContactOptlineWhatsAppLeftID = 4840012
+	// ContactOptlineWhatsAppLeftPhone is from fixtures/contacts.
+	ContactOptlineWhatsAppLeftPhone = "+14155554012"
+	// ContactOptlineWhatsAppUnconfirmedEmail is from fixtures/contacts.
+	ContactOptlineWhatsAppUnconfirmedEmail = "whatsapp-unconfirmed@optline.test"
+	// ContactOptlineWhatsAppUnconfirmedID is from fixtures/contacts.
+	ContactOptlineWhatsAppUnconfirmedID = 4840015
+	// ContactOptlineWhatsAppUnconfirmedPhone is from fixtures/contacts.
+	ContactOptlineWhatsAppUnconfirmedPhone = "+14155554015"
 	// ContactOrDatedBerlinEmail is from fixtures/contacts.
 	ContactOrDatedBerlinEmail = "dated-berlin@example.com"
 	// ContactOrDatedBerlinID is from fixtures/contacts.
@@ -12579,6 +12947,14 @@ const (
 	EventCarrySegmentConfirmedEmail = "seg-old@carried.example.com"
 	// EventCarrySegmentConfirmedID is from fixtures/events.
 	EventCarrySegmentConfirmedID = 2786001
+	// EventChatlineClickedAction is from fixtures/events.
+	EventChatlineClickedAction = "message.clicked"
+	// EventChatlineClickedID is from fixtures/events.
+	EventChatlineClickedID = 4841090
+	// EventChatlineClickedPhone is from fixtures/events.
+	EventChatlineClickedPhone = "+14155554810"
+	// EventChatlineClickedURL is from fixtures/events.
+	EventChatlineClickedURL = "https://shop.example.com/offer"
 	// EventClickerBroadcastClickAction is from fixtures/events.
 	EventClickerBroadcastClickAction = "message.clicked"
 	// EventClickerBroadcastClickEmail is from fixtures/events.
@@ -13407,6 +13783,12 @@ const (
 	EventOpenedSentBroadcastEmail = "feed.names@example.com"
 	// EventOpenedSentBroadcastID is from fixtures/events.
 	EventOpenedSentBroadcastID = 20443
+	// EventOptlineTrackingSupersededAction is from fixtures/events.
+	EventOptlineTrackingSupersededAction = "contact.consent_superseded"
+	// EventOptlineTrackingSupersededEmail is from fixtures/events.
+	EventOptlineTrackingSupersededEmail = "tracking-replayed@optline.test"
+	// EventOptlineTrackingSupersededID is from fixtures/events.
+	EventOptlineTrackingSupersededID = 4840090
 	// EventOrderNewestAction is from fixtures/events.
 	EventOrderNewestAction = "sort_probe"
 	// EventOrderNewestID is from fixtures/events.
@@ -16073,6 +16455,48 @@ const (
 	IntegrationCeilingDefaultIngestKey = "omik_test_integrationceilingdefault"
 	// IntegrationCeilingDefaultName is from fixtures/integrations.
 	IntegrationCeilingDefaultName = "Ceiling SMTP"
+	// IntegrationChatlineDisabledNumberID is from fixtures/integrations.
+	IntegrationChatlineDisabledNumberID = 4841004
+	// IntegrationChatlineDisabledNumberIngestKey is from fixtures/integrations.
+	IntegrationChatlineDisabledNumberIngestKey = "omik_test_chatline_disabled"
+	// IntegrationChatlineDisabledNumberName is from fixtures/integrations.
+	IntegrationChatlineDisabledNumberName = "Disabled number"
+	// IntegrationChatlineEmailID is from fixtures/integrations.
+	IntegrationChatlineEmailID = 4841005
+	// IntegrationChatlineEmailIngestKey is from fixtures/integrations.
+	IntegrationChatlineEmailIngestKey = "omik_test_chatline_email"
+	// IntegrationChatlineEmailName is from fixtures/integrations.
+	IntegrationChatlineEmailName = "Chatline SMTP"
+	// IntegrationChatlineFirstSenderID is from fixtures/integrations.
+	IntegrationChatlineFirstSenderID = 4841001
+	// IntegrationChatlineFirstSenderIngestKey is from fixtures/integrations.
+	IntegrationChatlineFirstSenderIngestKey = "omik_test_chatline_first"
+	// IntegrationChatlineFirstSenderName is from fixtures/integrations.
+	IntegrationChatlineFirstSenderName = "First sender"
+	// IntegrationChatlineLockedNumberID is from fixtures/integrations.
+	IntegrationChatlineLockedNumberID = 4841007
+	// IntegrationChatlineLockedNumberIngestKey is from fixtures/integrations.
+	IntegrationChatlineLockedNumberIngestKey = "omik_test_chatline_locked"
+	// IntegrationChatlineLockedNumberName is from fixtures/integrations.
+	IntegrationChatlineLockedNumberName = "Locked number"
+	// IntegrationChatlineOtherNumberID is from fixtures/integrations.
+	IntegrationChatlineOtherNumberID = 4841003
+	// IntegrationChatlineOtherNumberIngestKey is from fixtures/integrations.
+	IntegrationChatlineOtherNumberIngestKey = "omik_test_chatline_other"
+	// IntegrationChatlineOtherNumberName is from fixtures/integrations.
+	IntegrationChatlineOtherNumberName = "Other number"
+	// IntegrationChatlineRefusedAccountNumberID is from fixtures/integrations.
+	IntegrationChatlineRefusedAccountNumberID = 4841006
+	// IntegrationChatlineRefusedAccountNumberIngestKey is from fixtures/integrations.
+	IntegrationChatlineRefusedAccountNumberIngestKey = "omik_test_chatline_refused_number"
+	// IntegrationChatlineRefusedAccountNumberName is from fixtures/integrations.
+	IntegrationChatlineRefusedAccountNumberName = "Refused account number"
+	// IntegrationChatlineSecondNumberID is from fixtures/integrations.
+	IntegrationChatlineSecondNumberID = 4841002
+	// IntegrationChatlineSecondNumberIngestKey is from fixtures/integrations.
+	IntegrationChatlineSecondNumberIngestKey = "omik_test_chatline_second"
+	// IntegrationChatlineSecondNumberName is from fixtures/integrations.
+	IntegrationChatlineSecondNumberName = "Second number"
 	// IntegrationChatsTelegramID is from fixtures/integrations.
 	IntegrationChatsTelegramID = 950012
 	// IntegrationChatsTelegramIngestKey is from fixtures/integrations.
@@ -17165,6 +17589,12 @@ const (
 	IntegrationNextdayIngestKey = "omik_test_integrationnextday"
 	// IntegrationNextdayName is from fixtures/integrations.
 	IntegrationNextdayName = "Nextday SMTP"
+	// IntegrationNightfallFirstSenderID is from fixtures/integrations.
+	IntegrationNightfallFirstSenderID = 4842001
+	// IntegrationNightfallFirstSenderIngestKey is from fixtures/integrations.
+	IntegrationNightfallFirstSenderIngestKey = "omik_test_nightfall_first"
+	// IntegrationNightfallFirstSenderName is from fixtures/integrations.
+	IntegrationNightfallFirstSenderName = "First sender"
 	// IntegrationNoAdapterDefaultID is from fixtures/integrations.
 	IntegrationNoAdapterDefaultID = 980100
 	// IntegrationNoAdapterDefaultIngestKey is from fixtures/integrations.
@@ -19817,6 +20247,12 @@ const (
 	NextdayID = 977400
 	// NextdayName is from fixtures/workspaces.
 	NextdayName = "Nextday"
+	// NightfallCollectKey is from fixtures/workspaces.
+	NightfallCollectKey = "omck_test_nightfall_collect_key"
+	// NightfallID is from fixtures/workspaces.
+	NightfallID = 4842000
+	// NightfallName is from fixtures/workspaces.
+	NightfallName = "Nightfall"
 	// NoAdapterCollectKey is from fixtures/workspaces.
 	NoAdapterCollectKey = "omck_test_noadapter_collect_key"
 	// NoAdapterID is from fixtures/workspaces.
@@ -20147,6 +20583,22 @@ const (
 	OptinOwnerOlgaName = "Olga"
 	// OptinOwnerOlgaPassword is from fixtures/users.
 	OptinOwnerOlgaPassword = "password"
+	// OptlineCollectKey is from fixtures/workspaces.
+	OptlineCollectKey = "omck_test_optline_collect_key"
+	// OptlineID is from fixtures/workspaces.
+	OptlineID = 4840000
+	// OptlineName is from fixtures/workspaces.
+	OptlineName = "Optline"
+	// OptlineOwnerEmail is from fixtures/users.
+	OptlineOwnerEmail = "owner@optline.test"
+	// OptlineOwnerID is from fixtures/users.
+	OptlineOwnerID = 4840000
+	// OptlineOwnerMembershipID is from fixtures/memberships.
+	OptlineOwnerMembershipID = 4840000
+	// OptlineOwnerName is from fixtures/users.
+	OptlineOwnerName = "Optline owner"
+	// OptlineOwnerPassword is from fixtures/users.
+	OptlineOwnerPassword = "password"
 	// OrDatedCollectKey is from fixtures/workspaces.
 	OrDatedCollectKey = "omck_test_ordated_collect_key"
 	// OrDatedID is from fixtures/workspaces.
@@ -20655,6 +21107,62 @@ const (
 	OutboundMessageCeilingAliceSkippedDestination = "alice@capped.example.com"
 	// OutboundMessageCeilingAliceSkippedID is from fixtures/outbound_messages.
 	OutboundMessageCeilingAliceSkippedID = 974100
+	// OutboundMessageChatlineAutomationDestination is from fixtures/outbound_messages.
+	OutboundMessageChatlineAutomationDestination = "+14155554810"
+	// OutboundMessageChatlineAutomationID is from fixtures/outbound_messages.
+	OutboundMessageChatlineAutomationID = 4841009
+	// OutboundMessageChatlineAutomationUndeliveredDestination is from fixtures/outbound_messages.
+	OutboundMessageChatlineAutomationUndeliveredDestination = "+14155554836"
+	// OutboundMessageChatlineAutomationUndeliveredID is from fixtures/outbound_messages.
+	OutboundMessageChatlineAutomationUndeliveredID = 4841010
+	// OutboundMessageChatlineDeliveredDestination is from fixtures/outbound_messages.
+	OutboundMessageChatlineDeliveredDestination = "+14155554833"
+	// OutboundMessageChatlineDeliveredID is from fixtures/outbound_messages.
+	OutboundMessageChatlineDeliveredID = 4841002
+	// OutboundMessageChatlineDeliveredUnreadDestination is from fixtures/outbound_messages.
+	OutboundMessageChatlineDeliveredUnreadDestination = "+14155554833"
+	// OutboundMessageChatlineDeliveredUnreadID is from fixtures/outbound_messages.
+	OutboundMessageChatlineDeliveredUnreadID = 4841011
+	// OutboundMessageChatlineLeftBothDestination is from fixtures/outbound_messages.
+	OutboundMessageChatlineLeftBothDestination = "+14155554892"
+	// OutboundMessageChatlineLeftBothID is from fixtures/outbound_messages.
+	OutboundMessageChatlineLeftBothID = 4841007
+	// OutboundMessageChatlineLeftDestination is from fixtures/outbound_messages.
+	OutboundMessageChatlineLeftDestination = "+14155554890"
+	// OutboundMessageChatlineLeftID is from fixtures/outbound_messages.
+	OutboundMessageChatlineLeftID = 4841005
+	// OutboundMessageChatlineLeftLongDestination is from fixtures/outbound_messages.
+	OutboundMessageChatlineLeftLongDestination = "+14155554891"
+	// OutboundMessageChatlineLeftLongID is from fixtures/outbound_messages.
+	OutboundMessageChatlineLeftLongID = 4841006
+	// OutboundMessageChatlineRestartedDestination is from fixtures/outbound_messages.
+	OutboundMessageChatlineRestartedDestination = "+14155554893"
+	// OutboundMessageChatlineRestartedID is from fixtures/outbound_messages.
+	OutboundMessageChatlineRestartedID = 4841008
+	// OutboundMessageChatlineSecondNumberDestination is from fixtures/outbound_messages.
+	OutboundMessageChatlineSecondNumberDestination = "+14155554812"
+	// OutboundMessageChatlineSecondNumberID is from fixtures/outbound_messages.
+	OutboundMessageChatlineSecondNumberID = 4841004
+	// OutboundMessageChatlineSendingDestination is from fixtures/outbound_messages.
+	OutboundMessageChatlineSendingDestination = "+14155554810"
+	// OutboundMessageChatlineSendingID is from fixtures/outbound_messages.
+	OutboundMessageChatlineSendingID = 4841012
+	// OutboundMessageChatlineSentCurrentDestination is from fixtures/outbound_messages.
+	OutboundMessageChatlineSentCurrentDestination = "+14155554810"
+	// OutboundMessageChatlineSentCurrentID is from fixtures/outbound_messages.
+	OutboundMessageChatlineSentCurrentID = 4841014
+	// OutboundMessageChatlineSentDestination is from fixtures/outbound_messages.
+	OutboundMessageChatlineSentDestination = "+14155554810"
+	// OutboundMessageChatlineSentID is from fixtures/outbound_messages.
+	OutboundMessageChatlineSentID = 4841001
+	// OutboundMessageChatlineSentOldDestination is from fixtures/outbound_messages.
+	OutboundMessageChatlineSentOldDestination = "+14155554810"
+	// OutboundMessageChatlineSentOldID is from fixtures/outbound_messages.
+	OutboundMessageChatlineSentOldID = 4841013
+	// OutboundMessageChatlineUndeliveredDestination is from fixtures/outbound_messages.
+	OutboundMessageChatlineUndeliveredDestination = "+14155554836"
+	// OutboundMessageChatlineUndeliveredID is from fixtures/outbound_messages.
+	OutboundMessageChatlineUndeliveredID = 4841003
 	// OutboundMessageContactRecordsLeeDestination is from fixtures/outbound_messages.
 	OutboundMessageContactRecordsLeeDestination = "lee@records.example.com"
 	// OutboundMessageContactRecordsLeeID is from fixtures/outbound_messages.
@@ -20955,6 +21463,14 @@ const (
 	OutboundMessageMovedOriginDestination = "moved@initech.test"
 	// OutboundMessageMovedOriginID is from fixtures/outbound_messages.
 	OutboundMessageMovedOriginID = 304
+	// OutboundMessageNightfallBareDestination is from fixtures/outbound_messages.
+	OutboundMessageNightfallBareDestination = "+14155554810"
+	// OutboundMessageNightfallBareID is from fixtures/outbound_messages.
+	OutboundMessageNightfallBareID = 4842001
+	// OutboundMessageOptlineMailedDestination is from fixtures/outbound_messages.
+	OutboundMessageOptlineMailedDestination = "mailed@optline.test"
+	// OutboundMessageOptlineMailedID is from fixtures/outbound_messages.
+	OutboundMessageOptlineMailedID = 4840000
 	// OutboundMessageOrScenariosAdaDestination is from fixtures/outbound_messages.
 	OutboundMessageOrScenariosAdaDestination = "ada@orscenarios.example.com"
 	// OutboundMessageOrScenariosAdaID is from fixtures/outbound_messages.
@@ -22653,6 +23169,10 @@ const (
 	RuleNoActionsID = 7300
 	// RuleNoActionsName is from fixtures/rules.
 	RuleNoActionsName = "Draft with no actions"
+	// RuleOptlineTrackingRefusedID is from fixtures/rules.
+	RuleOptlineTrackingRefusedID = 4840000
+	// RuleOptlineTrackingRefusedName is from fixtures/rules.
+	RuleOptlineTrackingRefusedName = "Ask again later"
 	// RuleOrRulesHookID is from fixtures/rules.
 	RuleOrRulesHookID = 938041
 	// RuleOrRulesHookName is from fixtures/rules.
@@ -23257,6 +23777,10 @@ const (
 	SegmentAllContactsBrightpathID = 60020
 	// SegmentAllContactsBrightpathName is from fixtures/segments.
 	SegmentAllContactsBrightpathName = "All contacts"
+	// SegmentAllContactsChatlineID is from fixtures/segments.
+	SegmentAllContactsChatlineID = 4841000
+	// SegmentAllContactsChatlineName is from fixtures/segments.
+	SegmentAllContactsChatlineName = "All contacts"
 	// SegmentAllContactsDunderID is from fixtures/segments.
 	SegmentAllContactsDunderID = 60060
 	// SegmentAllContactsDunderName is from fixtures/segments.
@@ -23309,6 +23833,10 @@ const (
 	SegmentAllContactsMeridianID = 60083
 	// SegmentAllContactsMeridianName is from fixtures/segments.
 	SegmentAllContactsMeridianName = "All contacts"
+	// SegmentAllContactsNightfallID is from fixtures/segments.
+	SegmentAllContactsNightfallID = 4842000
+	// SegmentAllContactsNightfallName is from fixtures/segments.
+	SegmentAllContactsNightfallName = "All contacts"
 	// SegmentAllContactsPinewoodID is from fixtures/segments.
 	SegmentAllContactsPinewoodID = 60085
 	// SegmentAllContactsPinewoodName is from fixtures/segments.
@@ -24165,6 +24693,10 @@ const (
 	SendingDomainCeilingDomain = "mail.ceiling.test"
 	// SendingDomainCeilingID is from fixtures/sending_domains.
 	SendingDomainCeilingID = 946100
+	// SendingDomainChatlineDomain is from fixtures/sending_domains.
+	SendingDomainChatlineDomain = "chatline.test"
+	// SendingDomainChatlineID is from fixtures/sending_domains.
+	SendingDomainChatlineID = 4841000
 	// SendingDomainCodebasicsDomain is from fixtures/sending_domains.
 	SendingDomainCodebasicsDomain = "codebasics.dev"
 	// SendingDomainCodebasicsID is from fixtures/sending_domains.
@@ -25623,6 +26155,22 @@ const (
 	StartTokenAcmeUsedOpenToken = "fixture-start-token-used-open"
 	// StartTokenAcmeUsedToken is from fixtures/start_tokens.
 	StartTokenAcmeUsedToken = "fixture-start-token-acme"
+	// StartTokenChatlineBobID is from fixtures/start_tokens.
+	StartTokenChatlineBobID = 4841001
+	// StartTokenChatlineBobToken is from fixtures/start_tokens.
+	StartTokenChatlineBobToken = "chatline-start-bob"
+	// StartTokenChatlineLapsedID is from fixtures/start_tokens.
+	StartTokenChatlineLapsedID = 4841002
+	// StartTokenChatlineLapsedToken is from fixtures/start_tokens.
+	StartTokenChatlineLapsedToken = "chatline-start-lapsed"
+	// StartTokenChatlineTessID is from fixtures/start_tokens.
+	StartTokenChatlineTessID = 4841003
+	// StartTokenChatlineTessToken is from fixtures/start_tokens.
+	StartTokenChatlineTessToken = "chatline-start-tess"
+	// StartTokenChatlineUsedID is from fixtures/start_tokens.
+	StartTokenChatlineUsedID = 4841004
+	// StartTokenChatlineUsedToken is from fixtures/start_tokens.
+	StartTokenChatlineUsedToken = "chatline-start-used"
 	// StartTokenEmmaPhoneOpenID is from fixtures/start_tokens.
 	StartTokenEmmaPhoneOpenID = 7200
 	// StartTokenEmmaPhoneOpenToken is from fixtures/start_tokens.
@@ -25821,6 +26369,14 @@ const (
 	SuppressionMutedAliceDestination = "alice@muted.example.com"
 	// SuppressionMutedAliceID is from fixtures/suppressions.
 	SuppressionMutedAliceID = 903201
+	// SuppressionOptlineBothDestination is from fixtures/suppressions.
+	SuppressionOptlineBothDestination = "both-left@optline.test"
+	// SuppressionOptlineBothID is from fixtures/suppressions.
+	SuppressionOptlineBothID = 4840001
+	// SuppressionOptlineLeftDestination is from fixtures/suppressions.
+	SuppressionOptlineLeftDestination = "suppressed-left@optline.test"
+	// SuppressionOptlineLeftID is from fixtures/suppressions.
+	SuppressionOptlineLeftID = 4840002
 	// SuppressionOrWindowNYSalDestination is from fixtures/suppressions.
 	SuppressionOrWindowNYSalDestination = "+16175559856"
 	// SuppressionOrWindowNYSalID is from fixtures/suppressions.
@@ -27345,6 +27901,26 @@ const (
 	TopicLeavingWinterID = 4800004
 	// TopicLeavingWinterName is from fixtures/topics.
 	TopicLeavingWinterName = "Winter offers"
+	// TopicOptlineArchivedID is from fixtures/topics.
+	TopicOptlineArchivedID = 4840003
+	// TopicOptlineArchivedName is from fixtures/topics.
+	TopicOptlineArchivedName = "Old news"
+	// TopicOptlineDigestID is from fixtures/topics.
+	TopicOptlineDigestID = 4840002
+	// TopicOptlineDigestName is from fixtures/topics.
+	TopicOptlineDigestName = "Digest"
+	// TopicOptlineOffersID is from fixtures/topics.
+	TopicOptlineOffersID = 4840001
+	// TopicOptlineOffersName is from fixtures/topics.
+	TopicOptlineOffersName = "Offers"
+	// TopicOptlineRenamedAwayID is from fixtures/topics.
+	TopicOptlineRenamedAwayID = 4840004
+	// TopicOptlineRenamedAwayName is from fixtures/topics.
+	TopicOptlineRenamedAwayName = "Offers"
+	// TopicOptlineTwiceNamedID is from fixtures/topics.
+	TopicOptlineTwiceNamedID = 4840090
+	// TopicOptlineTwiceNamedName is from fixtures/topics.
+	TopicOptlineTwiceNamedName = "Service news"
 	// TopicPeopleDeskRevisedID is from fixtures/topics.
 	TopicPeopleDeskRevisedID = 4810000
 	// TopicPeopleDeskRevisedName is from fixtures/topics.
@@ -27507,10 +28083,26 @@ const (
 	TrackedLinkAcmeID = 1
 	// TrackedLinkAcmeURL is from fixtures/tracked_links.
 	TrackedLinkAcmeURL = "https://example.com/acme"
+	// TrackedLinkChatlineNoMessageID is from fixtures/tracked_links.
+	TrackedLinkChatlineNoMessageID = 4841003
+	// TrackedLinkChatlineNoMessageURL is from fixtures/tracked_links.
+	TrackedLinkChatlineNoMessageURL = "https://shop.example.com/offer"
+	// TrackedLinkChatlineRefusedID is from fixtures/tracked_links.
+	TrackedLinkChatlineRefusedID = 4841002
+	// TrackedLinkChatlineRefusedURL is from fixtures/tracked_links.
+	TrackedLinkChatlineRefusedURL = "https://shop.example.com/offer"
+	// TrackedLinkChatlineSentID is from fixtures/tracked_links.
+	TrackedLinkChatlineSentID = 4841001
+	// TrackedLinkChatlineSentURL is from fixtures/tracked_links.
+	TrackedLinkChatlineSentURL = "https://shop.example.com/offer"
 	// TrackedLinkGlobexID is from fixtures/tracked_links.
 	TrackedLinkGlobexID = 900
 	// TrackedLinkGlobexURL is from fixtures/tracked_links.
 	TrackedLinkGlobexURL = "https://example.com/globex"
+	// TrackedLinkNightfallBareID is from fixtures/tracked_links.
+	TrackedLinkNightfallBareID = 4842001
+	// TrackedLinkNightfallBareURL is from fixtures/tracked_links.
+	TrackedLinkNightfallBareURL = "https://shop.example.com/offer"
 	// TrackedLinkSqLinkIdID is from fixtures/tracked_links.
 	TrackedLinkSqLinkIdID = 1060020
 	// TrackedLinkSqLinkIdURL is from fixtures/tracked_links.
@@ -27613,6 +28205,14 @@ const (
 	TrackingGranterGusDestination = "+16175551020003"
 	// TrackingGranterGusID is from fixtures/engagement_tracking_consents.
 	TrackingGranterGusID = 1020002
+	// TrackingOptlineBothDestination is from fixtures/engagement_tracking_consents.
+	TrackingOptlineBothDestination = "both-left@optline.test"
+	// TrackingOptlineBothID is from fixtures/engagement_tracking_consents.
+	TrackingOptlineBothID = 4840001
+	// TrackingOptlineChatDestination is from fixtures/engagement_tracking_consents.
+	TrackingOptlineChatDestination = "74840001"
+	// TrackingOptlineChatID is from fixtures/engagement_tracking_consents.
+	TrackingOptlineChatID = 4840006
 	// TrackingRefuserBenChatDestination is from fixtures/engagement_tracking_consents.
 	TrackingRefuserBenChatDestination = "10200041"
 	// TrackingRefuserBenChatID is from fixtures/engagement_tracking_consents.
@@ -28087,6 +28687,14 @@ const (
 	UnsubscribeCarryNewAddressEverythingDestination = "own-new@carried.example.com"
 	// UnsubscribeCarryNewAddressEverythingID is from fixtures/unsubscribes.
 	UnsubscribeCarryNewAddressEverythingID = 2786001
+	// UnsubscribeChatlineErasedDestination is from fixtures/unsubscribes.
+	UnsubscribeChatlineErasedDestination = "f8d95068f2b0813e5a381966a186e737264c2859a400866e2b9c2f2d43e1f634"
+	// UnsubscribeChatlineErasedID is from fixtures/unsubscribes.
+	UnsubscribeChatlineErasedID = 4841002
+	// UnsubscribeChatlineStoppedDestination is from fixtures/unsubscribes.
+	UnsubscribeChatlineStoppedDestination = "+14155554860"
+	// UnsubscribeChatlineStoppedID is from fixtures/unsubscribes.
+	UnsubscribeChatlineStoppedID = 4841001
 	// UnsubscribeDispatchBobDestination is from fixtures/unsubscribes.
 	UnsubscribeDispatchBobDestination = "bob@dispatch.example.com"
 	// UnsubscribeDispatchBobID is from fixtures/unsubscribes.
@@ -28195,6 +28803,74 @@ const (
 	UnsubscribeOptinGoneDestination = "gone@optin.test"
 	// UnsubscribeOptinGoneID is from fixtures/unsubscribes.
 	UnsubscribeOptinGoneID = 975051
+	// UnsubscribeOptlineAutomationDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineAutomationDestination = "automation-left@optline.test"
+	// UnsubscribeOptlineAutomationID is from fixtures/unsubscribes.
+	UnsubscribeOptlineAutomationID = 4840012
+	// UnsubscribeOptlineBothBroadcastsDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineBothBroadcastsDestination = "both-left@optline.test"
+	// UnsubscribeOptlineBothBroadcastsID is from fixtures/unsubscribes.
+	UnsubscribeOptlineBothBroadcastsID = 4840008
+	// UnsubscribeOptlineBothEverythingDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineBothEverythingDestination = "both-left@optline.test"
+	// UnsubscribeOptlineBothEverythingID is from fixtures/unsubscribes.
+	UnsubscribeOptlineBothEverythingID = 4840009
+	// UnsubscribeOptlineHandDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineHandDestination = "hand-left@optline.test"
+	// UnsubscribeOptlineHandID is from fixtures/unsubscribes.
+	UnsubscribeOptlineHandID = 4840004
+	// UnsubscribeOptlineImportDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineImportDestination = "import-left@optline.test"
+	// UnsubscribeOptlineImportID is from fixtures/unsubscribes.
+	UnsubscribeOptlineImportID = 4840005
+	// UnsubscribeOptlineLinkDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineLinkDestination = "link-left@optline.test"
+	// UnsubscribeOptlineLinkID is from fixtures/unsubscribes.
+	UnsubscribeOptlineLinkID = 4840002
+	// UnsubscribeOptlineMailedDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineMailedDestination = "mailed@optline.test"
+	// UnsubscribeOptlineMailedID is from fixtures/unsubscribes.
+	UnsubscribeOptlineMailedID = 4840013
+	// UnsubscribeOptlineOneClickDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineOneClickDestination = "one-click-left@optline.test"
+	// UnsubscribeOptlineOneClickID is from fixtures/unsubscribes.
+	UnsubscribeOptlineOneClickID = 4840003
+	// UnsubscribeOptlineServerDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineServerDestination = "server-left@optline.test"
+	// UnsubscribeOptlineServerID is from fixtures/unsubscribes.
+	UnsubscribeOptlineServerID = 4840001
+	// UnsubscribeOptlineSmsDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineSmsDestination = "+14155554022"
+	// UnsubscribeOptlineSmsID is from fixtures/unsubscribes.
+	UnsubscribeOptlineSmsID = 4840014
+	// UnsubscribeOptlineStandsBroadcastsDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineStandsBroadcastsDestination = "everything-stands@optline.test"
+	// UnsubscribeOptlineStandsBroadcastsID is from fixtures/unsubscribes.
+	UnsubscribeOptlineStandsBroadcastsID = 4840016
+	// UnsubscribeOptlineStandsEverythingDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineStandsEverythingDestination = "everything-stands@optline.test"
+	// UnsubscribeOptlineStandsEverythingID is from fixtures/unsubscribes.
+	UnsubscribeOptlineStandsEverythingID = 4840017
+	// UnsubscribeOptlineSuppressedEverythingDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineSuppressedEverythingDestination = "suppressed-left@optline.test"
+	// UnsubscribeOptlineSuppressedEverythingID is from fixtures/unsubscribes.
+	UnsubscribeOptlineSuppressedEverythingID = 4840010
+	// UnsubscribeOptlineTopicArchivedDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineTopicArchivedDestination = "topic-left@optline.test"
+	// UnsubscribeOptlineTopicArchivedID is from fixtures/unsubscribes.
+	UnsubscribeOptlineTopicArchivedID = 4840007
+	// UnsubscribeOptlineTopicOffersDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineTopicOffersDestination = "topic-left@optline.test"
+	// UnsubscribeOptlineTopicOffersID is from fixtures/unsubscribes.
+	UnsubscribeOptlineTopicOffersID = 4840006
+	// UnsubscribeOptlineTrackingGrantedDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineTrackingGrantedDestination = "tracking-granted@optline.test"
+	// UnsubscribeOptlineTrackingGrantedID is from fixtures/unsubscribes.
+	UnsubscribeOptlineTrackingGrantedID = 4840015
+	// UnsubscribeOptlineWhatsAppDestination is from fixtures/unsubscribes.
+	UnsubscribeOptlineWhatsAppDestination = "+14155554012"
+	// UnsubscribeOptlineWhatsAppID is from fixtures/unsubscribes.
+	UnsubscribeOptlineWhatsAppID = 4840011
 	// UnsubscribePeopleDeskPatDestination is from fixtures/unsubscribes.
 	UnsubscribePeopleDeskPatDestination = "pat@peopledesk.test"
 	// UnsubscribePeopleDeskPatID is from fixtures/unsubscribes.
@@ -29189,6 +29865,40 @@ const (
 	WeeklySendTokenPrefix = "sc0003201100"
 	// WeeklySendTokenSecret is from fixtures/api_tokens.
 	WeeklySendTokenSecret = "scoped-token-secret-00000000000003201100"
+	// WhatsAppUserKeyChatlineButtonStoppedDestination is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineButtonStoppedDestination = "+14155554870"
+	// WhatsAppUserKeyChatlineButtonStoppedID is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineButtonStoppedID = 4841007
+	// WhatsAppUserKeyChatlineErasedDestination is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineErasedDestination = "f8d95068f2b0813e5a381966a186e737264c2859a400866e2b9c2f2d43e1f634"
+	// WhatsAppUserKeyChatlineErasedID is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineErasedID = 4841006
+	// WhatsAppUserKeyChatlineErasedReturnedDestination is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineErasedReturnedDestination = "685c4ce750bddae701add2dd289336f85fd680a1860403ea61249fad2eef144d"
+	// WhatsAppUserKeyChatlineErasedReturnedID is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineErasedReturnedID = 4841010
+	// WhatsAppUserKeyChatlineFrankMovedDestination is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineFrankMovedDestination = "+12195555359"
+	// WhatsAppUserKeyChatlineFrankMovedID is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineFrankMovedID = 4841003
+	// WhatsAppUserKeyChatlineMovedStoppedDestination is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineMovedStoppedDestination = "+12195555360"
+	// WhatsAppUserKeyChatlineMovedStoppedID is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineMovedStoppedID = 4841011
+	// WhatsAppUserKeyChatlineSilentID is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineSilentID = 4841005
+	// WhatsAppUserKeyChatlineStoppedDestination is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineStoppedDestination = "+14155554860"
+	// WhatsAppUserKeyChatlineStoppedID is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineStoppedID = 4841008
+	// WhatsAppUserKeyChatlineTessDestination is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineTessDestination = "+14155554810"
+	// WhatsAppUserKeyChatlineTessID is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineTessID = 4841001
+	// WhatsAppUserKeyChatlineWaitingContactID is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineWaitingContactID = 4841004
+	// WhatsAppUserKeyChatlineWaitingUnkeyedID is from fixtures/whatsapp_user_keys.
+	WhatsAppUserKeyChatlineWaitingUnkeyedID = 4841002
 	// WidecapCollectKey is from fixtures/workspaces.
 	WidecapCollectKey = "omck_test_widecap_collect_key"
 	// WidecapID is from fixtures/workspaces.

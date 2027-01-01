@@ -3257,3 +3257,25 @@
   role: owner
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4840000 # fixture: OptlineOwnerMembership
+  source: creator
+  user_id: 4840000
+  workspace_id: 4840000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841000
+  source: creator
+  user_id: 4841000
+  workspace_id: 4841000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nightfall: a Workspace whose WhatsApp goes out from 8:00 to 20:00.
+- id: 4842000
+  source: creator
+  user_id: 4841000
+  workspace_id: 4842000
+  role: owner
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

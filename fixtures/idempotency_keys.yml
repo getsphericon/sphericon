@@ -52,3 +52,15 @@
   workspace_id: 4810000
   created_at: '{{daysAgo 2}}'
   updated_at: '{{daysAgo 2}}'
+# Optline: a lift that has been answered under its Idempotency-Key.
+- id: 4840001
+  api_token_id: 948401
+  key: lift-1
+  request_hash: b480cf984d10d7e191732bd1b3a5a2a8d2283c306a8ce6f6d858fc7340cb2e5a
+  completed_at: '{{daysAgo 0}}'
+  response_status: 200
+  response_headers: '{"Content-Type": ["application/json; charset=utf-8"]}'
+  response_body: '{"lifted":true}'
+  workspace_id: 4840000
+  created_at: '{{daysAgo 0}}'
+  updated_at: '{{daysAgo 0}}'

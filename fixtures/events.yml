@@ -11787,3 +11787,94 @@
   workspace_id: 4830000
   occurred_at: '2026-01-01 00:00:00'
   created_at: '2026-01-01 00:00:00'
+- id: 4840001
+  contact_id: 4840009
+  subject_id: returned@optline.test
+  email: returned@optline.test
+  action: email.unsubscribed
+  properties: '{"via":"api","sendingSource":"broadcasts"}'
+  workspace_id: 4840000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 4840002
+  contact_id: 4840009
+  subject_id: returned@optline.test
+  email: returned@optline.test
+  action: email.resubscribed
+  properties: '{"source":"broadcasts","via":"api"}'
+  workspace_id: 4840000
+  occurred_at: '2026-01-03 00:00:00'
+  created_at: '2026-01-03 00:00:00'
+- id: 4840003
+  contact_id: 4840012
+  phone: '+14155554012'
+  action: whatsapp.confirmed
+  properties: '{"provenance":"imported","wording":"Send me offers","source":"checkout form","brand":"Optline"}'
+  workspace_id: 4840000
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+- id: 4840004
+  contact_id: 4840012
+  phone: '+14155554012'
+  action: whatsapp.unsubscribed
+  properties: '{"via":"api","sendingSource":"everything"}'
+  workspace_id: 4840000
+  occurred_at: '2026-01-02 00:00:00'
+  created_at: '2026-01-02 00:00:00'
+- id: 4840005
+  contact_id: 4840017
+  subject_id: cleared.before@optline.test
+  email: cleared.before@optline.test
+  action: email.confirmed
+  properties: '{"provenance":"double_opt_in"}'
+  workspace_id: 4840000
+  occurred_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+- id: 4840010
+  subject_id: tracking-early-no@optline.test
+  email: tracking-early-no@optline.test
+  action: email.engagement_tracking_denied
+  properties: '{"provenance":"imported","destination":"tracking-early-no@optline.test"}'
+  workspace_id: 4840000
+  occurred_at: '2026-03-10 12:00:00'
+  created_at: '2026-03-10 12:00:00'
+- id: 4840011
+  subject_id: tracking-early-yes@optline.test
+  email: tracking-early-yes@optline.test
+  action: email.engagement_tracking_granted
+  properties: '{"provenance":"imported","destination":"tracking-early-yes@optline.test"}'
+  workspace_id: 4840000
+  occurred_at: '2026-03-10 12:00:00'
+  created_at: '2026-03-10 12:00:00'
+# Chatline: Tess clicked a link of the Broadcast message she got.
+- id: 4841090 # fixture: EventChatlineClicked
+  contact_id: 4841001
+  phone: '+14155554810'
+  action: message.clicked
+  properties: '{"channel":"whatsapp","machine":false,"broadcastId":4841000,"outboundMessageId":4841001,"url":"https://shop.example.com/offer"}'
+  broadcast_id: 4841000
+  url: 'https://shop.example.com/offer'
+  workspace_id: 4841000
+  occurred_at: '{{daysAgo 1}}'
+  created_at: '{{daysAgo 1}}'
+# Optline: the history row of that observation.
+- id: 4840090 # fixture: EventOptlineTrackingSuperseded
+  contact_id: 4840030
+  subject_id: tracking-replayed@optline.test
+  email: tracking-replayed@optline.test
+  action: contact.consent_superseded
+  source_id: 'contact.consent_superseded:engagement-tracking-superseded:a104ac11d98c8f9e86fe4d0b4bb2f556b953ee3ea04686258983c641f629b7ce/superseded/4840030'
+  properties: '{"channel":"email","observation":"tracking_granted","provenance":"imported"}'
+  workspace_id: 4840000
+  occurred_at: '2026-03-10 11:00:00'
+  created_at: '2026-03-10 12:00:00'
+# Optline: an address the cleared Contact held before cleared.before@optline.test.
+- id: 4840091
+  contact_id: 4840017
+  subject_id: cleared.older@optline.test
+  email: cleared.older@optline.test
+  action: email.confirmed
+  properties: '{"provenance":"double_opt_in"}'
+  workspace_id: 4840000
+  occurred_at: '2025-12-01 00:00:00'
+  created_at: '2025-12-01 00:00:00'

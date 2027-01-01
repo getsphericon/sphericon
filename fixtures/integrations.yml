@@ -5351,3 +5351,102 @@
   workspace_id: 4820000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4841001 # fixture: IntegrationChatlineFirstSender
+  revision: 2
+  ingest_key: omik_test_chatline_first
+  name: First sender
+  channel: whatsapp
+  connection_id: 4841000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"meta\",\"channel\":\"whatsapp\",\"values\":{\"displayPhoneNumber\":\"+1 (415) 555-0100\",\"messagingAccountId\":\"2000000001\",\"phoneNumberId\":\"4841111111\"},\"address\":\"4841111111\",\"displayName\":\"WhatsApp (Meta Cloud API)\",\"callbackSetup\":\"registered\",\"verifyToken\":\"fixturechatlineverifytoken\",\"settingsVersion\":2}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841002 # fixture: IntegrationChatlineSecondNumber
+  revision: 2
+  ingest_key: omik_test_chatline_second
+  name: Second number
+  channel: whatsapp
+  connection_id: 4841000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"meta\",\"channel\":\"whatsapp\",\"values\":{\"messagingAccountId\":\"2000000001\",\"phoneNumberId\":\"4842222222\"},\"address\":\"4842222222\",\"displayName\":\"WhatsApp (Meta Cloud API)\",\"callbackSetup\":\"registered\",\"verifyToken\":\"fixturechatlineverifytoken\",\"settingsVersion\":2}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841003 # fixture: IntegrationChatlineOtherNumber
+  revision: 2
+  ingest_key: omik_test_chatline_other
+  name: Other number
+  channel: whatsapp
+  connection_id: 4841003
+  config_encrypted: '{{ encrypt "{\"providerId\":\"meta\",\"channel\":\"whatsapp\",\"values\":{\"messagingAccountId\":\"2000000001\",\"phoneNumberId\":\"4844444444\"},\"address\":\"4844444444\",\"displayName\":\"WhatsApp (Meta Cloud API)\",\"callbackSetup\":\"registered\",\"verifyToken\":\"fixturechatlineverifytoken\",\"settingsVersion\":2}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841005 # fixture: IntegrationChatlineEmail
+  revision: 1
+  ingest_key: omik_test_chatline_email
+  name: Chatline SMTP
+  channel: email
+  connection_id: 4841004
+  config_encrypted: '{{ encrypt "{\"providerId\":\"smtp\",\"channel\":\"email\",\"values\":{\"from\":\"hello@chatline.test\",\"fromName\":\"Chatline\"},\"address\":\"hello@chatline.test\",\"fromName\":\"Chatline\"}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a number that is disabled.
+- id: 4841004 # fixture: IntegrationChatlineDisabledNumber
+  revision: 1
+  ingest_key: omik_test_chatline_disabled
+  name: Disabled number
+  channel: whatsapp
+  connection_id: 4841000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"meta\",\"channel\":\"whatsapp\",\"values\":{\"displayPhoneNumber\":\"+1 (415) 555-0155\",\"messagingAccountId\":\"2000000001\",\"phoneNumberId\":\"4845555555\"},\"address\":\"4845555555\",\"displayName\":\"WhatsApp (Meta Cloud API)\",\"callbackSetup\":\"registered\",\"verifyToken\":\"fixturechatlineverifytoken\",\"settingsVersion\":2}" }}'
+  enabled: false
+  is_default: false
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841006 # fixture: IntegrationChatlineRefusedAccountNumber
+  revision: 1
+  ingest_key: omik_test_chatline_refused_number
+  name: Refused account number
+  channel: whatsapp
+  connection_id: 4841006
+  config_encrypted: '{{ encrypt "{\"providerId\":\"meta\",\"channel\":\"whatsapp\",\"values\":{\"messagingAccountId\":\"2000000001\",\"phoneNumberId\":\"4846666666\"},\"address\":\"4846666666\",\"displayName\":\"WhatsApp (Meta Cloud API)\",\"callbackSetup\":\"registered\",\"verifyToken\":\"fixturechatlineverifytoken\",\"settingsVersion\":2}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a number Meta refused.
+- id: 4841007 # fixture: IntegrationChatlineLockedNumber
+  revision: 1
+  ingest_key: omik_test_chatline_locked
+  name: Locked number
+  channel: whatsapp
+  connection_id: 4841000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"meta\",\"channel\":\"whatsapp\",\"values\":{\"messagingAccountId\":\"2000000001\",\"phoneNumberId\":\"4847777777\"},\"address\":\"4847777777\",\"displayName\":\"WhatsApp (Meta Cloud API)\",\"callbackSetup\":\"registered\",\"verifyToken\":\"fixturechatlineverifytoken\",\"settingsVersion\":2}" }}'
+  enabled: true
+  is_default: false
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nightfall: a Workspace whose WhatsApp goes out from 8:00 to 20:00.
+- id: 4842001 # fixture: IntegrationNightfallFirstSender
+  revision: 2
+  ingest_key: omik_test_nightfall_first
+  name: First sender
+  channel: whatsapp
+  connection_id: 4842000
+  config_encrypted: '{{ encrypt "{\"providerId\":\"meta\",\"channel\":\"whatsapp\",\"values\":{\"displayPhoneNumber\":\"+1 (415) 555-0100\",\"messagingAccountId\":\"2000000001\",\"phoneNumberId\":\"4849999999\"},\"address\":\"4849999999\",\"displayName\":\"WhatsApp (Meta Cloud API)\",\"callbackSetup\":\"registered\",\"verifyToken\":\"fixturenightfallverifytoken\",\"settingsVersion\":2}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 4842000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

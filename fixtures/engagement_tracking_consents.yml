@@ -554,3 +554,85 @@
   workspace_id: 1060020
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4840001 # fixture: TrackingOptlineBoth
+  channel: email
+  destination: both-left@optline.test
+  state: denied
+  provenance: imported
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840002
+  channel: email
+  destination: 'tracking-granted@optline.test'
+  state: granted
+  provenance: imported
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840003
+  channel: email
+  destination: 'tracking-denied@optline.test'
+  state: denied
+  provenance: imported
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840004
+  channel: sms
+  destination: '+14155554031'
+  state: denied
+  provenance: imported
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840005
+  channel: sms
+  destination: '+14155554032'
+  state: granted
+  provenance: imported
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840006 # fixture: TrackingOptlineChat
+  channel: telegram
+  destination: '74840001'
+  state: denied
+  provenance: imported
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840007
+  channel: email
+  destination: 'tracking-early-no@optline.test'
+  state: denied
+  provenance: imported
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840008
+  channel: email
+  destination: 'tracking-early-yes@optline.test'
+  state: granted
+  provenance: imported
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: Dana refused Engagement tracking on WhatsApp.
+- id: 4841000
+  channel: whatsapp
+  destination: '+14155554833'
+  state: denied
+  provenance: page
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Optline: its consent.
+- id: 4840030
+  channel: email
+  destination: 'tracking-replayed@optline.test'
+  state: granted
+  provenance: imported
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

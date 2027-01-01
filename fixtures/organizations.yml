@@ -1056,3 +1056,21 @@
   name: Relay Twin Group
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Optline: consent that stands, read and changed by one request each (internal/api/external).
+- id: 4840000
+  revision: 1
+  name: Optline Group
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a Meta app with two numbers connected and its people, for the WhatsApp tests of internal/api/external.
+- id: 4841000
+  revision: 1
+  name: Chatline Group
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Nightfall: a Workspace whose WhatsApp goes out from 8:00 to 20:00.
+- id: 4842000
+  revision: 1
+  name: Nightfall Group
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

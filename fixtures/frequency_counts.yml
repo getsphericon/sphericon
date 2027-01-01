@@ -240,3 +240,12 @@
   workspace_id: 3374000
   created_at: '2026-01-02 00:00:00'
   updated_at: '2026-01-02 00:00:00'
+# Nightfall: a marketing WhatsApp counted an hour before the tests send.
+- id: 4842001
+  outbound_message_id: 4842001
+  channel: whatsapp
+  destination: '+14155554810'
+  counted_at: '2026-03-11 19:00:00'
+  workspace_id: 4842000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

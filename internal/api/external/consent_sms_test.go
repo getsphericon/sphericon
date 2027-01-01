@@ -6,9 +6,12 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/confirmation"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
@@ -16,6 +19,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -55,6 +59,9 @@ func TestAnAPIAssertedSMSConfirmationRecordsItsEvidenceAndMakesTheNumberEligible
 	assert.Equal(t, fixtures.ContactTexterPhone, created.Destination)
 	assert.Equal(t, externalapi.ConfirmationProvenanceImported, created.Provenance)
 	assert.Equal(t, "Acme", created.Brand.Value)
+	storedID, err := env.DB.Scoped(fixtures.AcmeID).Confirmation().Query().Where(confirmation.DestinationEQ(fixtures.ContactTexterPhone)).OnlyID(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, entityIDString(storedID), created.ID)
 	after := smsDecision(t, env, fixtures.ContactTexterPhone)
 	assert.True(t, after.Eligible)
 	env.QueuedOne(t, systemevent.SmsConfirmed, map[string]any{
@@ -77,6 +84,10 @@ func TestAnImportedSMSConfirmationLeavesAStrongerOneStanding(t *testing.T) {
 	standing := standingAnswer.Response
 	assert.Equal(t, externalapi.ConfirmationProvenanceKeyword, standing.Provenance)
 	assert.True(t, standing.Wording.Null, "the START carries no wording")
+	stored, err := env.Unscoped.Confirmation.Get(t.Context(), fixtures.ConfirmationSmsKeywordID)
+	require.NoError(t, err)
+	assert.Equal(t, provenance.Keyword, stored.Provenance)
+	assert.Empty(t, stored.Wording)
 	smsConfirmed := env.QueuedMatching(t, systemevent.SmsConfirmed, nil)
 	assert.Empty(t, smsConfirmed)
 }
@@ -85,55 +96,67 @@ func TestAnImportedSMSConfirmationLeavesAStrongerOneStanding(t *testing.T) {
 func TestAnImportedConfirmationReplacesACarriedOne(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
-
-	imported := smsConsent(fixtures.ConfirmationEmailCarriedDestination)
+	const address = fixtures.ConfirmationEmailCarriedDestination
+	imported := smsConsent(address)
 	imported.Channel = externalapi.ConsentChannelEmail
 
-	standingAnswer, err := c.ConfirmationsCreate(t.Context(), imported, externalapi.ConfirmationsCreateParams{})
+	answer, err := c.ConfirmationsCreate(t.Context(), imported, externalapi.ConfirmationsCreateParams{})
 
 	require.NoError(t, err)
-	standing := standingAnswer.Response
-	assert.Equal(t, externalapi.ConfirmationProvenanceImported, standing.Provenance)
-	assert.Equal(t, "checkout form", standing.Source.Value)
-	confirmed := env.QueuedOne(t, systemevent.EmailConfirmed, map[string]any{"email": fixtures.ConfirmationEmailCarriedDestination})
-	assert.Equal(t, "imported", confirmed.Data["provenance"])
+	rows, err := env.DB.Scoped(fixtures.AcmeID).Confirmation().Query().Where(confirmation.DestinationEQ(address)).All(t.Context())
+	require.NoError(t, err)
+	stored := lo.Map(rows, func(r *ent.Confirmation, _ int) string {
+		return fmt.Sprintf("%s %s %q %q %q", entityIDString(r.ID), r.Provenance, lo.FromPtr(r.Wording), lo.FromPtr(r.Source), lo.FromPtr(r.Brand))
+	})
+	assert.Equal(t, []string{fmt.Sprintf(`%s imported %q "checkout form" "Acme"`, answer.Response.ID, imported.Wording)}, stored)
+	env.QueuedOne(t, systemevent.EmailConfirmed, map[string]any{"email": address, "provenance": "imported"})
 }
 
-func TestAnSMSConfirmationIsRefusedOnTelegramWithoutACountryCodeOrWithoutEvidence(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+// Consent to text is refused on Telegram, for a number with no country code and without its evidence,
+// and none is stored.
+func TestAnSMSConfirmationIsRefused(t *testing.T) {
 	onTelegram := smsConsent("123456789")
 	onTelegram.Channel = externalapi.ConsentChannelTelegram
 	blankBrand := smsConsent(fixtures.ContactTexterPhone)
 	blankBrand.Brand = "  "
 
-	_, telegram := c.ConfirmationsCreate(t.Context(), onTelegram, externalapi.ConfirmationsCreateParams{})
-	_, local := c.ConfirmationsCreate(t.Context(), smsConsent("(415) 555-0810"), externalapi.ConfirmationsCreateParams{})
-	_, brand := c.ConfirmationsCreate(t.Context(), blankBrand, externalapi.ConfirmationsCreateParams{})
+	for name, form := range map[string]*externalapi.CreateConfirmationInput{
+		"on Telegram":            onTelegram,
+		"without a country code": smsConsent("(415) 555-0810"),
+		"without a brand":        blankBrand,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
+			confirmations := env.DB.Scoped(fixtures.AcmeID).Confirmation().Query()
+			before, err := confirmations.Clone().IDs(t.Context())
+			require.NoError(t, err)
 
-	testhelper.ExternalRefusal(t, telegram, http.StatusBadRequest)
-	testhelper.ExternalRefusal(t, local, http.StatusBadRequest)
-	testhelper.ExternalRefusal(t, brand, http.StatusBadRequest)
-	decision := smsDecision(t, env, fixtures.ContactTexterPhone)
-	assert.Equal(t, skipreason.NoConfirmation, decision.Reason)
+			_, err = c.ConfirmationsCreate(t.Context(), form, externalapi.ConfirmationsCreateParams{})
+
+			testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			after, err := confirmations.Clone().IDs(t.Context())
+			require.NoError(t, err)
+			assert.ElementsMatch(t, before, after)
+			published := env.QueuedMessages(t, systemevent.SmsConfirmed, systemevent.EmailConfirmed)
+			assert.Empty(t, published)
+		})
+	}
 }
 
-// An SMS opt-out that reached the Workspace by another route blocks the number on every sender,
-// even with a Confirmation, and recording consent afterwards does not lift it.
+// An SMS opt-out that reached the Workspace by another route blocks the number on every sender, and
+// the Contact whose phone it is records it.
 func TestAnOffChannelSMSOptOutBlocksTheNumber(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
 
-	resAnswer, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+	createdAnswer, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
 		Channel:     externalapi.NewOptConsentChannel(externalapi.ConsentChannelSMS),
 		Destination: "+1 415 555 0810",
 	}, externalapi.UnsubscribesCreateParams{})
-	require.NoError(t, err)
-	res := resAnswer.Response
-	_, err = c.ConfirmationsCreate(t.Context(), smsConsent(fixtures.ContactTexterPhone), externalapi.ConfirmationsCreateParams{})
-	require.NoError(t, err)
 
-	created := res
+	require.NoError(t, err)
+	created := createdAnswer.Response
 	assert.Equal(t, externalapi.ConsentChannelSMS, created.Channel)
 	assert.Equal(t, fixtures.ContactTexterPhone, created.Destination)
 	assert.Equal(t, externalapi.SendingSource{Kind: externalapi.SendingSourceKindEverything}, created.SendingSource)
@@ -145,8 +168,20 @@ func TestAnOffChannelSMSOptOutBlocksTheNumber(t *testing.T) {
 	assert.Equal(t, strconv.Itoa(fixtures.ContactTexterID), fmt.Sprint(unsubscribed.Data["contactId"]), "the Contact whose phone it is records the opt-out")
 }
 
+// Recording consent after an opt-out does not lift it.
+func TestAnSMSConfirmationDoesNotLiftAnOptOut(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := optline(t, env, apitokens.ScopeContactsWrite)
+
+	_, err := c.ConfirmationsCreate(t.Context(), smsConsent(fixtures.ContactOptlineTextLeftPhone), externalapi.ConfirmationsCreateParams{})
+
+	require.NoError(t, err)
+	decision := eligibleIn(t, env, fixtures.OptlineID, channels.SMS, fixtures.ContactOptlineTextLeftPhone, eligibility.Marketing(sendingsource.Broadcasts()))
+	assert.Equal(t, skipreason.UnsubscribedEverything, decision.Reason)
+}
+
 // An opt-out of everything on sms drops the number's Confirmation, however strong: stale consent
-// never reactivates, so an import after it stands instead of the START it would not replace.
+// never reactivates.
 func TestAnSMSOptOutDropsTheNumbersConfirmation(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := env.ExternalScoped(t, apitokens.ScopeContactsWrite)
@@ -155,13 +190,11 @@ func TestAnSMSOptOutDropsTheNumbersConfirmation(t *testing.T) {
 		Channel:     externalapi.NewOptConsentChannel(externalapi.ConsentChannelSMS),
 		Destination: fixtures.ConfirmationSmsKeywordDestination,
 	}, externalapi.UnsubscribesCreateParams{})
-	require.NoError(t, err)
-	resAnswer, err := c.ConfirmationsCreate(t.Context(), smsConsent(fixtures.ConfirmationSmsKeywordDestination), externalapi.ConfirmationsCreateParams{})
-	require.NoError(t, err)
-	res := resAnswer.Response
 
-	standing := res
-	assert.Equal(t, externalapi.ConfirmationProvenanceImported, standing.Provenance)
+	require.NoError(t, err)
+	kept, err := env.Unscoped.Confirmation.Query().Where(confirmation.ID(fixtures.ConfirmationSmsKeywordID)).Exist(t.Context())
+	require.NoError(t, err)
+	assert.False(t, kept)
 }
 
 func TestAnSMSOptOutIsForEverything(t *testing.T) {
@@ -175,6 +208,8 @@ func TestAnSMSOptOutIsForEverything(t *testing.T) {
 	}, externalapi.UnsubscribesCreateParams{})
 
 	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	standing := standingOptOuts(t, env, fixtures.AcmeID, fixtures.ContactTexterPhone)
+	assert.Empty(t, standing)
 }
 
 // The import (the batch upsert) records an imported Confirmation from an item's consent columns;

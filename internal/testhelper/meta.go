@@ -157,6 +157,14 @@ func (f *FakeMeta) SetAppCallback(address string) {
 	f.appCallback, f.appFields = address, []string{whatsapp.FieldMessages}
 }
 
+// SetOwnAppCallback sets the app's callback address as the Instance's save of a Connection leaves it,
+// for a test whose Connection is a fixture: it takes the messages and the recipients' preferences.
+func (f *FakeMeta) SetOwnAppCallback(address string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.appCallback, f.appFields = address, []string{whatsapp.FieldMessages, whatsapp.FieldUserPreferences}
+}
+
 // AppCallback is the app's callback address, empty for none.
 func (f *FakeMeta) AppCallback() string {
 	f.mu.Lock()

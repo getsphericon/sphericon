@@ -5159,3 +5159,91 @@
   api_version: "RAW='2026-12-10'"
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Optline.
+- id: 948400
+  name: scoped contacts:read
+  prefix: sc0000948400
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948400"}}'
+  scopes: '["contacts:read"]'
+  workspace_id: 4840000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948401
+  name: scoped contacts:write
+  prefix: sc0000948401
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948401"}}'
+  scopes: '["contacts:write"]'
+  workspace_id: 4840000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948402
+  name: scoped contacts:read segments:read
+  prefix: sc0000948402
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948402"}}'
+  scopes: '["contacts:read","segments:read"]'
+  workspace_id: 4840000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948403
+  name: scoped contacts:erase
+  prefix: sc0000948403
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948403"}}'
+  scopes: '["contacts:erase"]'
+  workspace_id: 4840000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948404
+  name: scoped topics:write
+  prefix: sc0000948404
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948404"}}'
+  scopes: '["topics:write"]'
+  workspace_id: 4840000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline.
+- id: 948405
+  name: chatline whatsapp
+  prefix: sc0000948405
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948405"}}'
+  scopes: '["contacts:read","contacts:write","contacts:erase","contacts:export","integrations:read","integrations:write","attention:read","broadcasts:read","broadcasts:write","broadcasts:send","automations:read","automations:write","automations:publish","events:write"]'
+  workspace_id: 4841000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline's Agent connection that may write Broadcasts and not send.
+- id: 948406
+  name: Fixture Connector
+  prefix: chatagent406
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948406"}}'
+  scopes: '["broadcasts:read","broadcasts:write"]'
+  workspace_id: 4841000
+  membership_id: 4841000
+  oauth_client_id: 1
+  expires_at: '{{daysAhead 1}}'
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+  api_version: "RAW='2026-12-10'"
+# Nightfall: erases its Contacts.
+- id: 948407
+  name: nightfall erase
+  prefix: sc0000948407
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948407"}}'
+  scopes: '["contacts:write","contacts:erase"]'
+  workspace_id: 4842000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 948408
+  name: scoped topics:read
+  prefix: sc0000948408
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948408"}}'
+  scopes: '["topics:read"]'
+  workspace_id: 4840000
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

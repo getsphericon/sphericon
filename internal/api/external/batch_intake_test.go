@@ -62,12 +62,6 @@ func upsertOne(t *testing.T, c *externalapi.Client, item *externalapi.UpsertCont
 	return out.Results[0]
 }
 
-// exportOf is the data export of the Contact of address.
-func exportOf(t *testing.T, env *testhelper.TestEnv, address string) externalapi.ContactExportDocument {
-	t.Helper()
-	return exportWith(t, env.ExternalScoped(t, apitokens.ScopeContactsExport), address)
-}
-
 // exportWith is the data export of the Contact of address, read through c.
 func exportWith(t *testing.T, c *externalapi.Client, address string) externalapi.ContactExportDocument {
 	t.Helper()

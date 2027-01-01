@@ -22,19 +22,24 @@ func globexClient(t *testing.T, env *testhelper.TestEnv, scopes ...apitokens.Sco
 	return env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.GlobexID, scopes...))
 }
 
-func TestExternalCapturedMessagesAreListedAndReadWithTheReadScope(t *testing.T) {
+func TestExternalCapturedMessagesAreListedWithTheReadScope(t *testing.T) {
 	env := testhelper.Setup(t)
 	c := globexClient(t, env, "captured_messages:read")
 
 	list, err := c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{})
-	require.NoError(t, err)
-	one, err := c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{CapturedMessageID: entityIDString(fixtures.CapturedMessageGlobexWelcomeID)})
-	require.NoError(t, err)
 
-	page := list
-	listed := lo.Map(page.Items, func(m externalapi.CapturedMessageSummary, _ int) int64 { return testhelper.Key(m.ID) })
-	require.Equal(t, []int64{fixtures.CapturedMessageGlobexWelcomeID, fixtures.CapturedMessageGlobexNewsletterID}, listed, "newest first")
-	msg := one
+	require.NoError(t, err)
+	listed := lo.Map(list.Items, func(m externalapi.CapturedMessageSummary, _ int) int64 { return testhelper.Key(m.ID) })
+	assert.Equal(t, []int64{fixtures.CapturedMessageGlobexWelcomeID, fixtures.CapturedMessageGlobexNewsletterID}, listed, "newest first, this Workspace's alone")
+}
+
+func TestExternalCapturedMessageIsReadWithTheReadScope(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := globexClient(t, env, "captured_messages:read")
+
+	msg, err := c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{CapturedMessageID: entityIDString(fixtures.CapturedMessageGlobexWelcomeID)})
+
+	require.NoError(t, err)
 	assert.Equal(t, fixtures.CapturedMessageGlobexWelcomeSubject, msg.Subject)
 	assert.Contains(t, msg.HTML, "start here")
 	assert.Equal(t, []string{"https://globex.test/start"}, msg.Links)
@@ -42,43 +47,63 @@ func TestExternalCapturedMessagesAreListedAndReadWithTheReadScope(t *testing.T) 
 	assert.Equal(t, []string{"From", "To", "Subject"}, headerNames)
 }
 
-func TestExternalCapturedMessagesAreDeletedOneAndAllWithinTheWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := globexClient(t, env, "captured_messages:read", "captured_messages:write")
-	welcome := entityIDString(fixtures.CapturedMessageGlobexWelcomeID)
-	others := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceIDNEQ(fixtures.GlobexID)).IDsX(t.Context())
-
-	one := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{CapturedMessageID: welcome})
-	again := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{CapturedMessageID: welcome})
-	_, foreign := c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{CapturedMessageID: testhelper.EID[externalapi.EntityID](fixtures.CapturedMessageUmbrellaID)})
-
-	require.NoError(t, one)
-	testhelper.ExternalRefusal(t, again, http.StatusNotFound)
-	testhelper.ExternalRefusal(t, foreign, http.StatusNotFound, "another Workspace's message is not found")
-
-	err := c.CapturedMessagesDeleteAll(t.Context())
+// capturedIDs are the stored Captured messages of every Workspace.
+func capturedIDs(t *testing.T, env *testhelper.TestEnv) []int64 {
+	t.Helper()
+	ids, err := env.Unscoped.CapturedMessage.Query().IDs(t.Context())
 	require.NoError(t, err)
-	list, err := c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{})
-	require.NoError(t, err)
-	assert.Empty(t, list.Items)
-	kept := env.Unscoped.CapturedMessage.Query().IDsX(t.Context())
-	assert.ElementsMatch(t, others, kept, "the other Workspaces' messages are untouched")
+	return ids
 }
 
-func TestExternalCapturedMessageOfAnotherWorkspaceIsNeitherListedNorDeleted(t *testing.T) {
+func TestExternalCapturedMessageIsDeletedAlone(t *testing.T) {
 	env := testhelper.Setup(t)
-	c := globexClient(t, env, "captured_messages:read", "captured_messages:write")
-	foreign := entityIDString(fixtures.CapturedMessageUmbrellaID)
+	c := globexClient(t, env, "captured_messages:write")
+	before := capturedIDs(t, env)
 
-	list, err := c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{})
+	err := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{CapturedMessageID: entityIDString(fixtures.CapturedMessageGlobexWelcomeID)})
+
 	require.NoError(t, err)
-	deleted := c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{CapturedMessageID: foreign})
+	after := capturedIDs(t, env)
+	assert.ElementsMatch(t, lo.Without(before, int64(fixtures.CapturedMessageGlobexWelcomeID)), after)
+}
 
-	for _, item := range list.Items {
-		assert.NotEqual(t, testhelper.Key(foreign), testhelper.Key(item.ID), "another Workspace's message is not listed")
+// Another Workspace's message is not found, by a read or a delete, and survives.
+func TestExternalCapturedMessageOfAnotherWorkspaceIsNotFound(t *testing.T) {
+	foreign := testhelper.EID[externalapi.EntityID](fixtures.CapturedMessageUmbrellaID)
+	for name, call := range map[string]func(c *externalapi.Client) error{
+		"a read": func(c *externalapi.Client) error {
+			_, err := c.CapturedMessagesGet(t.Context(), externalapi.CapturedMessagesGetParams{CapturedMessageID: foreign})
+			return err
+		},
+		"a delete": func(c *externalapi.Client) error {
+			return c.CapturedMessagesDelete(t.Context(), externalapi.CapturedMessagesDeleteParams{CapturedMessageID: foreign})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := globexClient(t, env, "captured_messages:read", "captured_messages:write")
+			before := capturedIDs(t, env)
+
+			err := call(c)
+
+			testhelper.ExternalRefusal(t, err, http.StatusNotFound)
+			after := capturedIDs(t, env)
+			assert.ElementsMatch(t, before, after)
+		})
 	}
-	testhelper.ExternalRefusal(t, deleted, http.StatusNotFound)
-	assert.True(t, env.Unscoped.CapturedMessage.Query().Where(capturedmessage.ID(testhelper.Key(foreign))).ExistX(t.Context()), "and it survives")
+}
+
+func TestExternalCapturedMessagesAreDeletedAllWithinTheWorkspace(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := globexClient(t, env, "captured_messages:write")
+	others, err := env.Unscoped.CapturedMessage.Query().Where(capturedmessage.WorkspaceIDNEQ(fixtures.GlobexID)).IDs(t.Context())
+	require.NoError(t, err)
+
+	err = c.CapturedMessagesDeleteAll(t.Context())
+
+	require.NoError(t, err)
+	kept := capturedIDs(t, env)
+	assert.ElementsMatch(t, others, kept, "the other Workspaces' messages are untouched")
 }
 
 // The captured messages are cleared by a DELETE of their collection; `/captured-messages/all` is
@@ -86,15 +111,13 @@ func TestExternalCapturedMessageOfAnotherWorkspaceIsNeitherListedNorDeleted(t *t
 func TestExternalCapturedMessagesHaveNoAllAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	bearer := env.ScopedBearerFor(t, fixtures.GlobexID, apitokens.ScopeCapturedMessagesRead, apitokens.ScopeCapturedMessagesWrite)
-	c := env.ExternalWithToken(t, bearer)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodDelete, apilinks.CapturedMessagesGet("all").String(), nil)
 	req.Header.Set("Authorization", "Bearer "+bearer)
+	before := capturedIDs(t, env)
 
 	rec := env.Serve(req)
-	list, err := c.CapturedMessagesList(t.Context(), externalapi.CapturedMessagesListParams{})
-	require.NoError(t, err)
 
 	assert.NotEqual(t, http.StatusNoContent, rec.Code)
-	listed := lo.Map(list.Items, func(m externalapi.CapturedMessageSummary, _ int) int64 { return testhelper.Key(m.ID) })
-	assert.Equal(t, []int64{fixtures.CapturedMessageGlobexWelcomeID, fixtures.CapturedMessageGlobexNewsletterID}, listed)
+	after := capturedIDs(t, env)
+	assert.ElementsMatch(t, before, after)
 }

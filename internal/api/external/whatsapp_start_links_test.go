@@ -1,12 +1,13 @@
 package external_test
 
 import (
+	"fmt"
 	"net/http"
 	"net/url"
 	"strings"
 	"testing"
-	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -14,7 +15,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/starttoken"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -24,28 +24,15 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 
-const (
-	newTexter    = "+13125550001"
-	secondTexter = "+13125550002"
-)
+// newTexter is a number no Contact of Chatline holds.
+const newTexter = "+13125550001"
 
 func (e whatsAppEnv) startLink(t *testing.T, contactID int64, integrationID externalapi.OptNilEntityID) (*externalapi.WhatsAppStartLinkResource, error) {
 	t.Helper()
 	// test writes: the link's token is what every caller redeems or reads the refusal of.
-	return e.ExternalScoped(t, apitokens.ScopeContactsWrite).WhatsappStartLinksIssue(t.Context(),
+	return e.c.WhatsappStartLinksIssue(t.Context(),
 		&externalapi.IssueWhatsAppStartLinkInput{IntegrationID: integrationID},
 		externalapi.WhatsappStartLinksIssueParams{ContactID: entityIDString(contactID)})
-}
-
-// startText is the text the link to the first number prefills, `START <token>`.
-func (e whatsAppEnv) startText(t *testing.T, contactID int64) string {
-	t.Helper()
-	// test writes: the token of the link is what each caller sends back.
-	link, err := e.startLink(t, contactID, externalapi.OptNilEntityID{})
-	require.NoError(t, err)
-	parsed, err := url.Parse(link.URL)
-	require.NoError(t, err)
-	return parsed.Query().Get("text")
 }
 
 // textFrom is a message the number sends to the first business number.
@@ -55,215 +42,177 @@ func textFrom(number, body string) string {
 	})
 }
 
-// confirmationOf is the one Confirmation of number.
-func (e whatsAppEnv) confirmationOf(t *testing.T, number string) *ent.Confirmation {
+// confirmationsOf are the Contacts and provenances of number's Confirmations in the Workspace: 0 for
+// a Confirmation of no Contact.
+func (e whatsAppEnv) confirmationsOf(t *testing.T, number string) []string {
 	t.Helper()
-	row, err := e.Unscoped.Confirmation.Query().Where(confirmation.Destination(number)).Only(t.Context())
+	rows, err := e.Unscoped.Confirmation.Query().
+		Where(confirmation.WorkspaceID(e.workspace), confirmation.Destination(number)).All(t.Context())
 	require.NoError(t, err)
-	return row
+	return lo.Map(rows, func(c *ent.Confirmation, _ int) string {
+		return fmt.Sprintf("%s %d", c.Provenance, lo.FromPtr(c.ContactID))
+	})
 }
 
-func (e whatsAppEnv) phoneOf(t *testing.T, contactID int64) *string {
+// unusedTokens are the used-up state of the token's row: one true for a token that still redeems.
+func (e whatsAppEnv) unusedTokens(t *testing.T, token string) []bool {
 	t.Helper()
-	row, err := e.Unscoped.Contact.Get(t.Context(), contactID)
+	rows, err := e.Unscoped.StartToken.Query().
+		Where(starttoken.WorkspaceID(e.workspace), starttoken.TokenHash(credentials.HashSecret(token))).All(t.Context())
 	require.NoError(t, err)
-	return row.Phone
+	return lo.Map(rows, func(r *ent.StartToken, _ int) bool { return r.UsedAt == nil })
 }
 
-func (e whatsAppEnv) unused(t *testing.T, token string) bool {
-	t.Helper()
-	found, err := e.Unscoped.StartToken.Query().
-		Where(starttoken.TokenHash(credentials.HashSecret(token)), starttoken.UsedAtIsNil()).Exist(t.Context())
-	require.NoError(t, err)
-	return found
+// keywordBy is a Confirmation by keyword of the Contact, 0 for none.
+func keywordBy(contactID int64) []string {
+	return []string{fmt.Sprintf("%s %d", provenance.Keyword, contactID)}
 }
 
 func TestExternalWhatsAppStartLinkOpensTheBusinessNumber(t *testing.T) {
-	env := connectWhatsApp(t)
+	env := chatline(t)
 
 	// test writes: the issuing is the operation under test.
-	link, err := env.startLink(t, fixtures.ContactBobID, externalapi.OptNilEntityID{})
+	link, err := env.startLink(t, fixtures.ContactChatlineBobID, externalapi.OptNilEntityID{})
 
 	require.NoError(t, err)
-	assert.Regexp(t, `^https://wa\.me/14155550100\?text=START%20[A-Za-z0-9_-]{1,64}$`, link.URL)
+	require.Regexp(t, `^https://wa\.me/14155550100\?text=START%20[A-Za-z0-9_-]{1,64}$`, link.URL)
+	parsed, err := url.Parse(link.URL)
+	require.NoError(t, err)
+	// The link's token is the one stored, for this Contact at this number.
+	stored, err := env.Unscoped.StartToken.Query().
+		Where(starttoken.TokenHash(credentials.HashSecret(strings.TrimPrefix(parsed.Query().Get("text"), "START ")))).All(t.Context())
+	require.NoError(t, err)
+	issued := lo.Map(stored, func(r *ent.StartToken, _ int) string {
+		return fmt.Sprintf("%d %d", r.IntegrationID, lo.FromPtr(r.ContactID))
+	})
+	assert.Equal(t, []string{fmt.Sprintf("%d %d", fixtures.IntegrationChatlineFirstSenderID, fixtures.ContactChatlineBobID)}, issued)
 }
 
-func TestExternalWhatsAppStartTokenConfirmsTheNumberAndGivesItToTheContact(t *testing.T) {
-	env := connectWhatsApp(t)
-	text := env.startText(t, fixtures.ContactBobID)
-
-	code := env.deliver(t, textFrom(newTexter, text))
-	phoneNumber, confirmed := env.phoneOf(t, fixtures.ContactBobID), env.confirmationOf(t, newTexter)
-	// The token is a credential: the START is no received message, whose text would keep it.
-	received := env.StoredEvents(t, systemevent.WhatsappReceived)
-
-	require.Equal(t, http.StatusOK, code)
-	require.NotNil(t, phoneNumber)
-	assert.Equal(t, newTexter, *phoneNumber)
-	assert.Equal(t, provenance.Keyword, confirmed.Provenance)
-	require.NotNil(t, confirmed.ContactID)
-	assert.Equal(t, int64(fixtures.ContactBobID), *confirmed.ContactID)
-	assert.Empty(t, received)
-}
-
-func TestExternalWhatsAppStartTokenUsedTwiceIsAPlainStart(t *testing.T) {
-	env := connectWhatsApp(t)
-	text := env.startText(t, fixtures.ContactBobID)
-
-	codes := []int{env.deliver(t, textFrom(newTexter, text)), env.deliver(t, textFrom(secondTexter, text))}
-	phoneNumber, confirmed := env.phoneOf(t, fixtures.ContactBobID), env.confirmationOf(t, secondTexter)
-
-	require.Equal(t, []int{http.StatusOK, http.StatusOK}, codes)
-	require.NotNil(t, phoneNumber)
-	assert.Equal(t, newTexter, *phoneNumber)
-	assert.Equal(t, provenance.Keyword, confirmed.Provenance)
-	assert.Nil(t, confirmed.ContactID)
-}
-
-func TestExternalWhatsAppStartTokenLapsedIsAPlainStart(t *testing.T) {
-	clock := testhelper.NewClock(time.Now())
-	env := connectWhatsApp(t, testhelper.WithClock(clock.Now))
-	text := env.startText(t, fixtures.ContactBobID)
-	clock.Advance(bindings.TokenTTL + time.Hour)
-
-	code := env.deliver(t, textFrom(newTexter, text))
-	phoneNumber, confirmed := env.phoneOf(t, fixtures.ContactBobID), env.confirmationOf(t, newTexter)
-
-	require.Equal(t, http.StatusOK, code)
-	assert.Nil(t, phoneNumber)
-	assert.Equal(t, provenance.Keyword, confirmed.Provenance)
-}
-
-func TestExternalWhatsAppStartTokenUnknownHereIsAPlainStart(t *testing.T) {
-	for name, token := range map[string]string{
-		"no token was issued":       "nobody-was-given-this",
-		"a token of a Telegram bot": fixtures.StartTokenAcmeOpenToken,
+// A START with a token confirms the number and gives it to a Contact that has none (ADR 0088); the
+// token is a credential, so the message is no received message, whose text would keep it. A number
+// another Contact holds stays with it, and a phone is never replaced.
+func TestExternalWhatsAppStartTokenRedeemed(t *testing.T) {
+	for name, tc := range map[string]struct {
+		token, from string
+		contactID   int64
+		phone       string
+		confirmed   []string
+	}{
+		"gives the Contact the number": {
+			token: "chatline-start-bob", from: newTexter, contactID: fixtures.ContactChatlineBobID,
+			phone: newTexter, confirmed: keywordBy(fixtures.ContactChatlineBobID),
+		},
+		"leaves a held number with its Contact": {
+			token: "chatline-start-bob", from: fixtures.ContactChatlineUmaPhone, contactID: fixtures.ContactChatlineBobID,
+			phone: "", confirmed: keywordBy(fixtures.ContactChatlineUmaID),
+		},
+		"keeps the Contact's own phone": {
+			token: "chatline-start-tess", from: newTexter, contactID: fixtures.ContactChatlineTessID,
+			phone: fixtures.ContactChatlineTessPhone, confirmed: keywordBy(0),
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			env := connectWhatsApp(t)
+			env := chatline(t)
 
-			code := env.deliver(t, textFrom(newTexter, "start "+token))
-			confirmed := env.confirmationOf(t, newTexter)
+			code := env.post(t, textFrom(tc.from, "START "+tc.token))
 
-			require.Equal(t, http.StatusOK, code)
-			assert.Equal(t, provenance.Keyword, confirmed.Provenance)
-			assert.Nil(t, confirmed.ContactID)
+			phones, confirmed := env.phonesOf(t, tc.contactID), env.confirmationsOf(t, tc.from)
+			unused := env.unusedTokens(t, tc.token)
+			received := env.StoredEvents(t, systemevent.WhatsappReceived)
+			assert.Equal(t, http.StatusOK, code)
+			assert.Equal(t, []string{tc.phone}, phones)
+			assert.Equal(t, tc.confirmed, confirmed)
+			assert.Equal(t, []bool{false}, unused)
+			assert.Empty(t, received)
+		})
+	}
+}
+
+// A token that does not redeem leaves a plain START: the number is confirmed, for no Contact.
+func TestExternalWhatsAppStartTokenThatDoesNotRedeem(t *testing.T) {
+	for name, token := range map[string]string{
+		"used":                       "chatline-start-used",
+		"lapsed":                     "chatline-start-lapsed",
+		"no token was issued":        "nobody-was-given-this",
+		"of another Workspace's bot": fixtures.StartTokenAcmeOpenToken,
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := chatline(t)
+
+			code := env.post(t, textFrom(newTexter, "start "+token))
+
+			confirmed := env.confirmationsOf(t, newTexter)
+			bobs, tesses := env.phonesOf(t, fixtures.ContactChatlineBobID), env.phonesOf(t, fixtures.ContactChatlineTessID)
+			assert.Equal(t, http.StatusOK, code)
+			assert.Equal(t, keywordBy(0), confirmed)
+			assert.Equal(t, []string{""}, bobs)
+			assert.Equal(t, []string{fixtures.ContactChatlineTessPhone}, tesses)
 		})
 	}
 }
 
 func TestExternalWhatsAppStartTokenOfAnotherNumberIsAPlainStart(t *testing.T) {
-	env := connectWhatsApp(t)
-	text := env.startText(t, fixtures.ContactBobID)
-	body := strings.Replace(textFrom(newTexter, text), firstWhatsAppNumber, secondWhatsAppNumber, 1)
+	env := chatline(t)
+	body := strings.Replace(chatBody(textFrom(newTexter, "START chatline-start-bob")), chatFirstNumber, chatSecondNumber, 1)
 
-	res := env.PostMetaWebhook(t, env.integration(t, env.second).HookURL, testhelper.MetaAppSecret, body)
-	phoneNumber, confirmed := env.phoneOf(t, fixtures.ContactBobID), env.confirmationOf(t, newTexter)
-	unused := env.unused(t, strings.TrimPrefix(text, "START "))
+	res := env.PostMetaWebhook(t, env.ingest(fixtures.IntegrationChatlineSecondNumberIngestKey), testhelper.MetaAppSecret, body)
 
-	require.Equal(t, http.StatusOK, res.Code)
-	assert.Nil(t, phoneNumber)
-	assert.Equal(t, provenance.Keyword, confirmed.Provenance)
-	assert.True(t, unused)
-}
-
-func TestExternalWhatsAppStartTokenLeavesAHeldNumberWithItsContact(t *testing.T) {
-	env := connectWhatsApp(t)
-	text := env.startText(t, fixtures.ContactBobID)
-
-	code := env.deliver(t, textFrom(whatsAppRecipient, text))
-	bobs, holders := env.phoneOf(t, fixtures.ContactBobID), env.phoneOf(t, fixtures.ContactTexterID)
-	confirmed := env.confirmationOf(t, whatsAppRecipient)
-
-	require.Equal(t, http.StatusOK, code)
-	assert.Nil(t, bobs)
-	require.NotNil(t, holders)
-	assert.Equal(t, whatsAppRecipient, *holders)
-	assert.Equal(t, provenance.Keyword, confirmed.Provenance)
-	require.NotNil(t, confirmed.ContactID)
-	assert.Equal(t, int64(fixtures.ContactTexterID), *confirmed.ContactID)
-}
-
-// ADR 0088 gives the number to a Contact that has none: a phone is never replaced.
-func TestExternalWhatsAppStartTokenKeepsTheContactsOwnPhone(t *testing.T) {
-	env := connectWhatsApp(t)
-	text := env.startText(t, fixtures.ContactTexterID)
-
-	code := env.deliver(t, textFrom(newTexter, text))
-	phoneNumber, confirmed := env.phoneOf(t, fixtures.ContactTexterID), env.confirmationOf(t, newTexter)
-
-	require.Equal(t, http.StatusOK, code)
-	require.NotNil(t, phoneNumber)
-	assert.Equal(t, whatsAppRecipient, *phoneNumber)
-	assert.Equal(t, provenance.Keyword, confirmed.Provenance)
+	phones, confirmed := env.phonesOf(t, fixtures.ContactChatlineBobID), env.confirmationsOf(t, newTexter)
+	unused := env.unusedTokens(t, "chatline-start-bob")
+	assert.Equal(t, http.StatusOK, res.Code)
+	assert.Equal(t, []string{""}, phones)
+	assert.Equal(t, keywordBy(0), confirmed)
+	assert.Equal(t, []bool{true}, unused)
 }
 
 // A message by a user id alone has no number to give: the START waits for it (ADR 0155), and the
-// token stays for a message that shows one.
-func TestExternalWhatsAppStartTokenOfAnUnknownUserIDStaysUnused(t *testing.T) {
-	env := connectWhatsApp(t)
-	text := env.startText(t, fixtures.ContactBobID)
+// token stays for a message that shows one. An erased person's number is kept as its hash, which no
+// Contact takes, and the START lifts the opt-out it kept.
+func TestExternalWhatsAppStartTokenByUserIDAloneStaysUnused(t *testing.T) {
+	for name, userID := range map[string]string{"an unknown id": unknownUserID, "an erased number's id": erasedUserID} {
+		t.Run(name, func(t *testing.T) {
+			env := chatline(t)
 
-	code := env.deliver(t, textByUserID("wamid.start", whatsAppUserID, text, inMinutes(1)))
-	phoneNumber, unused := env.phoneOf(t, fixtures.ContactBobID), env.unused(t, strings.TrimPrefix(text, "START "))
+			code := env.post(t, textByUserID("wamid.start", userID, "START chatline-start-bob", inMinutes(3)))
 
-	require.Equal(t, http.StatusOK, code)
-	assert.Nil(t, phoneNumber)
-	assert.True(t, unused)
-}
-
-// An erased person's number is kept as its hash, which no Contact takes.
-func TestExternalWhatsAppStartTokenOfAnErasedNumberStaysUnused(t *testing.T) {
-	env := keyedWhatsApp(t)
-	optOut := env.deliver(t, textByUserID("wamid.stop", whatsAppUserID, "STOP", inMinutes(2)))
-	require.Equal(t, http.StatusOK, optOut)
-	env.erase(t, fixtures.ContactTexterID)
-	text := env.startText(t, fixtures.ContactBobID)
-
-	code := env.deliver(t, textByUserID("wamid.start", whatsAppUserID, text, inMinutes(3)))
-	phoneNumber, unused := env.phoneOf(t, fixtures.ContactBobID), env.unused(t, strings.TrimPrefix(text, "START "))
-	optedOut := env.optedOutOf(t, phone.Hash(whatsAppRecipient))
-
-	require.Equal(t, http.StatusOK, code)
-	assert.Nil(t, phoneNumber)
-	assert.False(t, optedOut)
-	assert.True(t, unused)
-}
-
-func TestExternalWhatsAppStartLinkOfADisabledNumberIsRefused(t *testing.T) {
-	env := connectWhatsApp(t)
-	current, err := env.c.IntegrationsGet(t.Context(), externalapi.IntegrationsGetParams{IntegrationID: env.first})
-	require.NoError(t, err)
-	// test writes: the disabled number is what the refusal is about; this test connects the number
-	// against the fake Graph API, so no fixture holds it.
-	_, err = env.c.IntegrationsUpdate(t.Context(), &externalapi.UpdateIntegrationInput{Enabled: externalapi.NewOptBool(false)},
-		externalapi.IntegrationsUpdateParams{IntegrationID: env.first, IfMatch: current.ETag})
-	require.NoError(t, err)
-
-	// test writes: the issuing is the operation under test.
-	_, err = env.startLink(t, fixtures.ContactBobID, externalapi.NewOptNilEntityID(env.first))
-
-	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, map[string][]string{"/integrationId": {"this WhatsApp number is disabled: enable it before issuing links to it"}},
-		testhelper.FieldDetails(problem.Errors))
+			phones, unused := env.phonesOf(t, fixtures.ContactChatlineBobID), env.unusedTokens(t, "chatline-start-bob")
+			optedOut := env.optedOutOf(t, phone.Hash("+14155554899"))
+			assert.Equal(t, http.StatusOK, code)
+			assert.Equal(t, []string{""}, phones)
+			assert.Equal(t, []bool{true}, unused)
+			assert.Equal(t, userID != erasedUserID, optedOut)
+		})
+	}
 }
 
 func TestExternalWhatsAppStartLinkRefusals(t *testing.T) {
-	env := connectWhatsApp(t)
-	for name, tc := range map[string]struct{ integrationID, detail string }{
+	for name, tc := range map[string]struct {
+		integrationID int64
+		detail        string
+	}{
+		"a disabled number": {
+			fixtures.IntegrationChatlineDisabledNumberID, "this WhatsApp number is disabled: enable it before issuing links to it",
+		},
 		"the number's phone number is not known": {
-			string(env.second), "the phone number of this WhatsApp sender is not known yet, so no link to it can be made",
+			fixtures.IntegrationChatlineSecondNumberID,
+			"the phone number of this WhatsApp sender is not known yet, so no link to it can be made",
 		},
-		"an integration of another channel": {
-			string(entityIDString(fixtures.IntegrationAcmeSesID)), "this sender is not a WhatsApp number",
-		},
+		"an integration of another channel": {fixtures.IntegrationChatlineEmailID, "this sender is not a WhatsApp number"},
 	} {
 		t.Run(name, func(t *testing.T) {
+			env := chatline(t)
+			tokens := env.Unscoped.StartToken.Query().Where(starttoken.WorkspaceID(env.workspace))
+			before, err := tokens.Clone().IDs(t.Context())
+			require.NoError(t, err)
+
 			// test writes: the issuing is the operation under test.
-			_, err := env.startLink(t, fixtures.ContactBobID, externalapi.NewOptNilEntityID(externalapi.EntityID(tc.integrationID)))
+			_, err = env.startLink(t, fixtures.ContactChatlineBobID, externalapi.NewOptNilEntityID(entityIDString(tc.integrationID)))
 
 			problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 			assert.Equal(t, map[string][]string{"/integrationId": {tc.detail}}, testhelper.FieldDetails(problem.Errors))
+			after, err := tokens.IDs(t.Context())
+			require.NoError(t, err)
+			assert.ElementsMatch(t, before, after)
 		})
 	}
 }

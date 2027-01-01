@@ -5705,3 +5705,214 @@
   workspace_id: 4820000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Chatline: a published WhatsApp Automation.
+- id: 4841001
+  automation_id: 4841001
+  trigger_action: cart_mixed
+  version: 1
+  publication_state: live
+  steps: '{"id":"60409de2-a5c8-42b9-800b-06cadbecda8b","steps":[{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"6ed75b19-2258-4bd9-8a34-19d2125dcd47","type":"whatsapp"},{"body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Still there?</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","doc":[{"type":"paragraph","content":[{"text":"Still there?","type":"text","styles":{}}]}],"id":"d74f2ceb-3b52-4e89-b548-30d0f1e8a73b","style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"subject":"Still there?","type":"email"}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a published WhatsApp Automation.
+- id: 4841002
+  automation_id: 4841002
+  trigger_action: cart_link
+  version: 1
+  publication_state: live
+  steps: '{"id":"d1e305ea-8172-4600-991c-dbf675aee52c","steps":[{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"{{ "{{ unsubscribe_url }}" }}"}]},"id":"1aedf358-2b41-4027-9e92-47cd7794583e","type":"whatsapp"}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a published WhatsApp Automation.
+- id: 4841003
+  automation_id: 4841003
+  trigger_action: whatsapp.received
+  version: 1
+  publication_state: live
+  steps: '{"id":"d3a322ae-dd7f-4a0a-9eb2-7711ac94c0da","steps":[{"id":"8e80b70c-b698-46ec-af79-95e55f25a347","tag":"replied","type":"apply_tag"}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Automation.
+- id: 4841004
+  automation_id: 4841004
+  trigger_action: cart_twice
+  version: 1
+  publication_state: draft
+  steps: '{"id":"05804123-c7f4-43ae-9d06-fbd137fd5024","steps":[{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"3217b571-9496-4b52-878e-20ad3670eab9","type":"whatsapp"},{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"61a1745d-347d-4176-b821-3ab4fd909d55","type":"whatsapp"}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Automation.
+- id: 4841005
+  automation_id: 4841005
+  trigger_action: cart_paused
+  version: 1
+  publication_state: draft
+  steps: '{"id":"1843c670-0f6c-4070-add3-ddf8709b30fc","steps":[{"content":{"templateName":"paused_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"3098026a-bd01-4638-a7ae-5a3a7342157b","type":"whatsapp"}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Automation.
+- id: 4841006
+  automation_id: 4841006
+  trigger_action: cart_unmapped
+  version: 1
+  publication_state: draft
+  steps: '{"id":"1d221e37-d3c7-4476-bd28-968c55371205","steps":[{"content":{"templateName":"spring_sale","templateLanguage":"en_US"},"id":"c32b8a2f-7b6b-47d4-b71f-b9ef8d3682b2","type":"whatsapp"}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Automation.
+- id: 4841007
+  automation_id: 4841007
+  trigger_action: cart_unchosen
+  version: 1
+  publication_state: draft
+  steps: '{"id":"d3f6f05b-2710-4763-b8c7-a50ded1bbf27","steps":[{"id":"7afd0194-3662-4f46-b6ae-f97b561f0dac","type":"whatsapp"}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a draft WhatsApp Automation.
+- id: 4841008
+  automation_id: 4841008
+  trigger_action: message.delivered
+  version: 1
+  publication_state: draft
+  steps: '{"id":"9c2b1c2c-78a9-4bb7-a197-6f8f8fbf2105","steps":[{"id":"96ea5eb8-d4f0-4e93-81fa-05a6baf90a35","tag":"reached","type":"apply_tag"}]}'
+  trigger_channels: '["whatsapp"]'
+  exits: '[{"kind":"system","action":"whatsapp.unsubscribed"}]'
+  goal: '{"kind":"system","action":"whatsapp.confirmed"}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: a published WhatsApp Automation.
+- id: 4841009
+  automation_id: 4841009
+  trigger_action: cart_bounced
+  version: 1
+  publication_state: live
+  steps: '{"id":"60409de2-a5c8-42b9-800b-06cadbecda8b","steps":[{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"6ed75b19-2258-4bd9-8a34-19d2125dcd47","type":"whatsapp"},{"body":"<!DOCTYPE html>\n<html xmlns=\"http://www.w3.org/1999/xhtml\" xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" style=\"color-scheme:light\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"x-apple-disable-message-reformatting\">\n<meta name=\"color-scheme\" content=\"light\">\n<meta name=\"supported-color-schemes\" content=\"light\">\n<title></title>\n</head>\n<body style=\"margin:0;padding:0;color-scheme:light;background-color:#ffffff\">\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#ffffff\"><tr><td align=\"center\" style=\"padding:24px 0\">\n<!--[if mso]><table role=\"presentation\" align=\"center\" width=\"600\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" border=\"0\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;margin:0 auto\">\n<tr><td style=\"padding:0 24px;font-family:Arial, Helvetica, sans-serif;color:#111827;font-size:16px;line-height:1.5\"><p style=\"margin:0 0 12px\">Still there?</p></td></tr>\n</table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>\n","doc":[{"type":"paragraph","content":[{"text":"Still there?","type":"text","styles":{}}]}],"id":"d74f2ceb-3b52-4e89-b548-30d0f1e8a73b","style":{"backgroundColor":"#ffffff","textColor":"#111827","accentColor":"#2563eb","buttonTextColor":"#ffffff","headingFont":"Arial, Helvetica, sans-serif","bodyFont":"Arial, Helvetica, sans-serif","buttonRadius":4},"subject":"Still there?","type":"email"}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: the versions of those Automations.
+- id: 4841010
+  automation_id: 4841010
+  trigger_action: cart_two
+  version: 1
+  publication_state: live
+  steps: '{"id":"3f1f0f5a-0f4e-4d3e-9a43-000004841010","steps":[{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"3f1f0f5a-0f4e-4d3e-9a43-000000000001","type":"whatsapp"},{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"3f1f0f5a-0f4e-4d3e-9a43-000000000002","type":"whatsapp","integrationId":4841002}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841011
+  automation_id: 4841011
+  trigger_action: cart_held
+  version: 1
+  publication_state: live
+  steps: '{"id":"3f1f0f5a-0f4e-4d3e-9a43-000004841011","steps":[{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"3f1f0f5a-0f4e-4d3e-9a43-000000000001","type":"whatsapp"},{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"3f1f0f5a-0f4e-4d3e-9a43-000000000002","type":"whatsapp","integrationId":4841002}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841012
+  automation_id: 4841012
+  trigger_action: cart_stopped
+  version: 1
+  publication_state: live
+  steps: '{"id":"3f1f0f5a-0f4e-4d3e-9a43-000004841012","steps":[{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"3f1f0f5a-0f4e-4d3e-9a43-000000000001","type":"whatsapp"},{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"3f1f0f5a-0f4e-4d3e-9a43-000000000002","type":"whatsapp","integrationId":4841002}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841013
+  automation_id: 4841013
+  trigger_action: cart_repicked
+  version: 1
+  publication_state: live
+  steps: '{"id":"3f1f0f5a-0f4e-4d3e-9a43-000004841013","steps":[{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"3f1f0f5a-0f4e-4d3e-9a43-000000000001","type":"whatsapp"},{"content":{"templateName":"autumn_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"3f1f0f5a-0f4e-4d3e-9a43-000000000002","type":"whatsapp","integrationId":4841002}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841014
+  automation_id: 4841014
+  trigger_action: cart_single
+  version: 1
+  publication_state: live
+  steps: '{"id":"3f1f0f5a-0f4e-4d3e-9a43-000004841014","steps":[{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"{{ "{{ first_name }}" }}"}]},"id":"3f1f0f5a-0f4e-4d3e-9a43-000000000001","type":"whatsapp"}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841015
+  automation_id: 4841015
+  trigger_action: cart_single_held
+  version: 1
+  publication_state: live
+  steps: '{"id":"3f1f0f5a-0f4e-4d3e-9a43-000004841015","steps":[{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"{{ "{{ first_name }}" }}"}]},"id":"3f1f0f5a-0f4e-4d3e-9a43-000000000001","type":"whatsapp"}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841016
+  automation_id: 4841016
+  trigger_action: cart_sent_old
+  version: 1
+  publication_state: live
+  steps: '{"id":"3f1f0f5a-0f4e-4d3e-9a43-000004841016","steps":[{"content":{"templateName":"autumn_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"3f1f0f5a-0f4e-4d3e-9a43-000000000001","type":"whatsapp"}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841017
+  automation_id: 4841017
+  trigger_action: cart_sent_current
+  version: 1
+  publication_state: live
+  steps: '{"id":"3f1f0f5a-0f4e-4d3e-9a43-000004841017","steps":[{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"3f1f0f5a-0f4e-4d3e-9a43-000000000001","type":"whatsapp"}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841018
+  automation_id: 4841018
+  trigger_action: cart_locked
+  version: 1
+  publication_state: draft
+  steps: '{"id":"3f1f0f5a-0f4e-4d3e-9a43-000004841018","steps":[{"content":{"templateName":"spring_sale","templateLanguage":"en_US","body":[{"placeholder":"1","value":"friend"}]},"id":"3f1f0f5a-0f4e-4d3e-9a43-000000000001","type":"whatsapp","integrationId":4841007}]}'
+  workspace_id: 4841000
+  entry_policy: once
+  cooldown_seconds: 3600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

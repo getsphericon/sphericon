@@ -1213,3 +1213,230 @@
   workspace_id: 4830000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 4840001 # fixture: UnsubscribeOptlineServer
+  channel: email
+  destination: 'server-left@optline.test'
+  sending_source: broadcasts
+  via: api
+  contact_id: 4840001
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840002 # fixture: UnsubscribeOptlineLink
+  channel: email
+  destination: 'link-left@optline.test'
+  sending_source: broadcasts
+  via: link
+  contact_id: 4840002
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840003 # fixture: UnsubscribeOptlineOneClick
+  channel: email
+  destination: 'one-click-left@optline.test'
+  sending_source: broadcasts
+  via: one_click
+  contact_id: 4840003
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840004 # fixture: UnsubscribeOptlineHand
+  channel: email
+  destination: 'hand-left@optline.test'
+  sending_source: broadcasts
+  via: manual
+  contact_id: 4840004
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840005 # fixture: UnsubscribeOptlineImport
+  channel: email
+  destination: 'import-left@optline.test'
+  sending_source: broadcasts
+  via: imported
+  contact_id: 4840005
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840006 # fixture: UnsubscribeOptlineTopicOffers
+  channel: email
+  destination: 'topic-left@optline.test'
+  sending_source: topic
+  topic_id: 4840001
+  via: api
+  contact_id: 4840006
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840007 # fixture: UnsubscribeOptlineTopicArchived
+  channel: email
+  destination: 'topic-left@optline.test'
+  sending_source: topic
+  topic_id: 4840003
+  via: api
+  contact_id: 4840006
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840008 # fixture: UnsubscribeOptlineBothBroadcasts
+  channel: email
+  destination: 'both-left@optline.test'
+  sending_source: broadcasts
+  via: api
+  contact_id: 4840007
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840009 # fixture: UnsubscribeOptlineBothEverything
+  channel: email
+  destination: 'both-left@optline.test'
+  sending_source: everything
+  via: api
+  contact_id: 4840007
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840010 # fixture: UnsubscribeOptlineSuppressedEverything
+  channel: email
+  destination: 'suppressed-left@optline.test'
+  sending_source: everything
+  via: api
+  contact_id: 4840008
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840011 # fixture: UnsubscribeOptlineWhatsApp
+  channel: whatsapp
+  destination: '+14155554012'
+  sending_source: everything
+  via: api
+  contact_id: 4840012
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840012 # fixture: UnsubscribeOptlineAutomation
+  channel: email
+  destination: 'automation-left@optline.test'
+  sending_source: automation
+  automation_id: 4840000
+  via: api
+  contact_id: 4840013
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840013 # fixture: UnsubscribeOptlineMailed
+  channel: email
+  destination: 'mailed@optline.test'
+  sending_source: broadcasts
+  via: api
+  contact_id: 4840014
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840014 # fixture: UnsubscribeOptlineSms
+  channel: sms
+  destination: '+14155554022'
+  sending_source: everything
+  via: api
+  contact_id: 4840018
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840015 # fixture: UnsubscribeOptlineTrackingGranted
+  workspace_id: 4840000
+  channel: email
+  destination: 'tracking-granted@optline.test'
+  sending_source: everything
+  via: 'api'
+  created_at: '2026-03-10 12:00:00'
+  updated_at: '2026-03-10 12:00:00'
+- id: 4840016 # fixture: UnsubscribeOptlineStandsBroadcasts
+  channel: email
+  destination: 'everything-stands@optline.test'
+  sending_source: broadcasts
+  via: api
+  contact_id: 4840026
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4840017 # fixture: UnsubscribeOptlineStandsEverything
+  channel: email
+  destination: 'everything-stands@optline.test'
+  sending_source: everything
+  via: api
+  contact_id: 4840026
+  workspace_id: 4840000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841001 # fixture: UnsubscribeChatlineStopped
+  channel: whatsapp
+  destination: '+14155554860'
+  sending_source: everything
+  via: keyword
+  contact_id: 4841006
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841002 # fixture: UnsubscribeChatlineErased
+  channel: whatsapp
+  destination: 'f8d95068f2b0813e5a381966a186e737264c2859a400866e2b9c2f2d43e1f634'
+  sending_source: everything
+  via: keyword
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841003
+  channel: whatsapp
+  destination: '+14155554870'
+  sending_source: everything
+  via: button
+  contact_id: 4841007
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4841004
+  channel: whatsapp
+  destination: '+12195555360'
+  sending_source: everything
+  via: keyword
+  contact_id: 4841008
+  workspace_id: 4841000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Chatline: people who left by a link of a message, or started again.
+- id: 4841011
+  channel: whatsapp
+  destination: '+14155554890'
+  sending_source: broadcasts
+  via: link
+  contact_id: 4841011
+  workspace_id: 4841000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4841012
+  channel: whatsapp
+  destination: '+14155554891'
+  sending_source: broadcasts
+  via: link
+  contact_id: 4841012
+  workspace_id: 4841000
+  created_at: '{{daysAgo 9}}'
+  updated_at: '{{daysAgo 9}}'
+- id: 4841013
+  channel: whatsapp
+  destination: '+14155554892'
+  sending_source: broadcasts
+  via: link
+  contact_id: 4841013
+  workspace_id: 4841000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
+- id: 4841014
+  channel: whatsapp
+  destination: '+14155554892'
+  sending_source: everything
+  via: button
+  contact_id: 4841013
+  workspace_id: 4841000
+  created_at: '{{daysAgo 1}}'
+  updated_at: '{{daysAgo 1}}'
