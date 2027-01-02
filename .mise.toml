@@ -53,7 +53,9 @@ shellcheck = "latest"
 [tools."github:mokevnin/schemalens"]
 version = "0.1.8"
 asset_pattern = "schemalens_*_{{ os(macos='darwin') }}_{{ arch(x64='amd64') }}.{% if os() == 'windows' %}zip{% else %}tar.gz{% endif %}"
-additional_asset_patterns = ["schemalens-adapter-ent_*_{{ os(macos='darwin') }}_{{ arch(x64='amd64') }}.{% if os() == 'windows' %}zip{% else %}tar.gz{% endif %}"]
+additional_asset_patterns = [
+  "schemalens-adapter-ent_*_{{ os(macos='darwin') }}_{{ arch(x64='amd64') }}.{% if os() == 'windows' %}zip{% else %}tar.gz{% endif %}",
+]
 
 # Agent skills: `mise install` fetches them at the commits locked in mise.lock and links them into the
 # directories of [settings.skills]; `mise run upgrade` moves them. A repository with releases is followed by
