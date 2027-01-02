@@ -1918,7 +1918,7 @@
     "nextLabel": "Next issue",
     "noRecords": "No broadcast series yet",
     "notices": {
-      "feed": "Since {{since}}. No issue is sent until it reads again, and nothing new in it is lost.",
+      "feed": "Since {{since}}. No issue is sent until it reads again. The next issue then takes the newest of what is new.",
       "feedTitle": "The feed cannot be read",
       "segment": "Issues go to version {{version}}, and the latest is {{latest}}. Save and publish the series again to send to the latest.",
       "segmentTitle": "The segment has a newer version"

@@ -1207,21 +1207,20 @@ export const useSiteBroadcastSeriesPublish = <TError = globalThis.Error & { info
 }
 
 /**
- * Drop the named draft and its approvals while keeping the live version
+ * Drop the draft and its approvals: the live version is again the latest. 409 when there is no draft or nothing is live.
  * @param workspaceId The Workspace id: its short opaque public address and the route key for nested
  * workspace resources (ADR 0043)
  * @param broadcastSeriesId Unique identifier
  */
 export const siteBroadcastSeriesRevert = async (workspaceId: string,
-    broadcastSeriesId: string,
-    revisionInput: RevisionInput, options?: RequestInit): Promise<SiteBroadcastSeriesResource> => {
+    broadcastSeriesId: string, options?: RequestInit): Promise<SiteBroadcastSeriesResource> => {
 
   const res = await fetch(getSiteBroadcastSeriesRevertUrl(workspaceId,broadcastSeriesId),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(revisionInput)
+    method: 'POST'
+
+
   }
 )
 
@@ -1263,9 +1262,9 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof siteBroadcastSeriesRevert>>, SiteBroadcastSeriesRevertMutationVariables> = (props) => {
-          const {workspaceId,broadcastSeriesId,data} = props ?? {};
+          const {workspaceId,broadcastSeriesId} = props ?? {};
 
-          return  siteBroadcastSeriesRevert(workspaceId,broadcastSeriesId,data,fetchOptions)
+          return  siteBroadcastSeriesRevert(workspaceId,broadcastSeriesId,fetchOptions)
         }
 
 
@@ -1276,7 +1275,7 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
   return  { mutationFn, ...mutationOptions }}
 
     export type SiteBroadcastSeriesRevertMutationResult = NonNullable<Awaited<ReturnType<typeof siteBroadcastSeriesRevert>>>
-    export type SiteBroadcastSeriesRevertMutationBody = RevisionInput
+
     export type SiteBroadcastSeriesRevertMutationError = globalThis.Error & { info?: SiteError; status?: number }
     export type SiteBroadcastSeriesRevertMutationVariables = {
 /**
@@ -1285,9 +1284,9 @@ const {mutation: mutationOptions, fetch: fetchOptions} = options ?
    */
 workspaceId: string;
 /** Unique identifier */
-broadcastSeriesId: string;data: RevisionInput}
+broadcastSeriesId: string}
 
-    /** Drop the named draft and its approvals while keeping the live version */
+    /** Drop the draft and its approvals: the live version is again the latest. 409 when there is no draft or nothing is live. */
 export const useSiteBroadcastSeriesRevert = <TError = globalThis.Error & { info?: SiteError; status?: number },
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof siteBroadcastSeriesRevert>>, TError,SiteBroadcastSeriesRevertMutationVariables, TContext>, fetch?: RequestInit}
  , queryClient?: QueryClient): UseMutationResult<

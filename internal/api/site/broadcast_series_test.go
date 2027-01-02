@@ -8,9 +8,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/broadcastseriesversion"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/seriesdef"
 )
 
 // The console makes a series blank: off, and weekly until its author says otherwise.
@@ -24,6 +27,12 @@ func TestSiteSeriesIsMadeBlank(t *testing.T) {
 	assert.Equal(t, siteapi.BroadcastSeriesActivityStateInactive, made.ActivityState)
 	assert.Equal(t, siteapi.BroadcastSeriesRecurrenceWeekly, made.Schedule.Recurrence)
 	assert.True(t, made.FeedURL.Null)
+	stored := env.Unscoped.BroadcastSeries.GetX(t.Context(), testhelper.Key(made.ID))
+	assert.Equal(t, "Journal", stored.Name)
+	assert.Equal(t, definitionstate.ActivityStateInactive, stored.ActivityState)
+	draft := env.Unscoped.BroadcastSeriesVersion.Query().Where(broadcastseriesversion.BroadcastSeriesID(stored.ID)).OnlyX(t.Context())
+	assert.Equal(t, definitionstate.PublicationStateDraft, draft.PublicationState)
+	assert.Equal(t, seriesdef.Weekly, draft.Schedule.Recurrence)
 }
 
 // request sequence: an editor sends back the definition it read, with what its author changed.
@@ -43,6 +52,9 @@ func TestSiteSeriesIsWrittenAtItsChannelsAddress(t *testing.T) {
 	assert.Equal(t, edit.Definition.FeedURL, saved.Definition.FeedURL)
 	assert.Equal(t, "From the press", saved.Definition.Content.Subject)
 	assert.Equal(t, read.Definition.Schedule, saved.Definition.Schedule)
+	draft := env.Unscoped.BroadcastSeriesVersion.Query().Where(broadcastseriesversion.BroadcastSeriesID(fixtures.SeriesAlmanacDraftID)).OnlyX(ctx)
+	assert.Equal(t, "https://blog.example.com/news.json", lo.FromPtr(draft.FeedURL))
+	assert.Equal(t, "From the press", draft.Content.Subject)
 }
 
 // A Channel's address finds no series of another Channel (ADR 0210).
@@ -70,7 +82,7 @@ func TestSiteSeriesListsItsIssuesWithTheirFigures(t *testing.T) {
 	assert.Equal(t, []siteapi.BroadcastSeriesSkipReason{siteapi.BroadcastSeriesSkipReasonNoNewItems, ""}, reasons)
 	issue := page.Items[1].Issue.Value
 	assert.Equal(t, eid(fixtures.BroadcastSentID), issue.ID)
-	assert.Positive(t, issue.Stats.SentCount)
+	assert.Equal(t, int32(11), issue.Stats.SentCount)
 }
 
 // The list and a series' page say that its feed cannot be read, and since when.

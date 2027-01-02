@@ -1,7 +1,7 @@
 import { Button, Divider, Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import type { AnyFormApi } from '@tanstack/react-form'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -58,6 +58,10 @@ export function SeriesEditor({
   const { workspaceId } = workspaceRoute.useParams()
   const path = { workspaceId, broadcastSeriesId: series.id }
   const [open, setOpen] = useState<ChecklistRowId | null>(null)
+  // How many times the draft was reverted. The editors of a message keep their own document, read once
+  // as they mount, so each Revert mounts the fields anew: otherwise the next edit would write the
+  // dropped draft back.
+  const [reverts, setReverts] = useState(0)
   const publish = useSiteBroadcastSeriesPublish({
     mutation: {
       onSuccess: () => feedback.success(t(($) => $.notifications.broadcastSeriesPublished)),
@@ -74,6 +78,7 @@ export function SeriesEditor({
       onSuccess: async () => {
         feedback.success(t(($) => $.notifications.broadcastSeriesReverted))
         await reload()
+        setReverts((count) => count + 1)
       },
       onError: (error) =>
         feedback.error(
@@ -131,7 +136,7 @@ export function SeriesEditor({
           reverting={revert.isPending}
           disabled={changed || writing}
           onPublish={() => void submits.submit(form, { action: 'review' })}
-          onRevert={() => revert.mutate({ ...path, data: { revision: series.revision } })}
+          onRevert={() => revert.mutate(path)}
         >
           <ViewLink target={{ to: seriesRoute.to, params: path }} />
         </DraftActions>
@@ -139,7 +144,7 @@ export function SeriesEditor({
       <SeriesNotices series={series} />
       <SaveForm form={form} pending={writing}>
         <Stack>
-          {children({ open, onOpen: setOpen, sendRow: null })}
+          <Fragment key={reverts}>{children({ open, onOpen: setOpen, sendRow: null })}</Fragment>
           <Divider mt="md" />
           <Group justify="flex-end" gap="xs">
             <ButtonLink variant="default" to={seriesRoute.to} params={path}>

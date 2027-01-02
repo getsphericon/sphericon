@@ -1018,10 +1018,11 @@ func (UnimplementedHandler) SiteBroadcastSeriesPublish(ctx context.Context, req 
 
 // SiteBroadcastSeriesRevert implements SiteBroadcastSeries_revert operation.
 //
-// Drop the named draft and its approvals while keeping the live version.
+// Drop the draft and its approvals: the live version is again the latest. 409 when there is no draft
+// or nothing is live.
 //
 // POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/revert
-func (UnimplementedHandler) SiteBroadcastSeriesRevert(ctx context.Context, req *RevisionInput, params SiteBroadcastSeriesRevertParams) (r *SiteBroadcastSeriesResource, _ error) {
+func (UnimplementedHandler) SiteBroadcastSeriesRevert(ctx context.Context, params SiteBroadcastSeriesRevertParams) (r *SiteBroadcastSeriesResource, _ error) {
 	return r, ht.ErrNotImplemented
 }
 

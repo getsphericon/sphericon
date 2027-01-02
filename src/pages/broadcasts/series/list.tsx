@@ -6,6 +6,7 @@ import {
   IconEye,
   IconPencil,
   IconPlayerPause,
+  IconUpload,
 } from '@tabler/icons-react'
 import { linkOptions, Outlet } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -27,7 +28,9 @@ import { withPage } from '../../../searchSchemas.ts'
 import { BROADCAST_CHANNELS } from '../../../utils/broadcastRoutes.ts'
 import { broadcastSeriesEditRoutes } from '../../../utils/broadcastSeriesRoutes.ts'
 import { broadcastSeriesListParams } from '../../../utils/listParams.ts'
+import { offersPublication, publicationLabel } from '../../../utils/publicationDecision.ts'
 import { SeriesStatus } from './SeriesStatus.tsx'
+import { usePublishSeriesReview } from './usePublishSeriesReview.tsx'
 import { useSeriesActions } from './useSeriesActions.ts'
 import { useSeriesScheduleText } from './useSeriesScheduleText.ts'
 
@@ -39,6 +42,7 @@ export function BroadcastSeriesListPage() {
   const routeNavigate = seriesListRoute.useNavigate()
   const scheduleText = useSeriesScheduleText()
   const actions = useSeriesActions(workspaceId)
+  const publishReview = usePublishSeriesReview()
   const pageOf = (record: SiteBroadcastSeriesResource) =>
     linkOptions({
       to: seriesRoute.to,
@@ -47,6 +51,7 @@ export function BroadcastSeriesListPage() {
 
   return (
     <Stack flex={1}>
+      {publishReview.modal}
       <PagedTable
         onPageChange={(next) => void routeNavigate({ search: withPage(next) })}
         options={getSiteBroadcastSeriesListQueryOptions(
@@ -158,6 +163,19 @@ export function BroadcastSeriesListPage() {
                 >
                   {t(($) => $.actions.edit)}
                 </MenuItemLink>
+                {!record.archivedAt && offersPublication(record.publicationDecision) && (
+                  <Menu.Item
+                    leftSection={<Icon icon={IconUpload} />}
+                    onClick={() =>
+                      publishReview.review({
+                        broadcastSeriesId: record.id,
+                        publish: (revision) => actions.publish(record.id, revision),
+                      })
+                    }
+                  >
+                    {publicationLabel(t, record.publicationDecision)}
+                  </Menu.Item>
+                )}
                 {record.activityState === 'active' && (
                   <Menu.Item
                     leftSection={<Icon icon={IconPlayerPause} />}

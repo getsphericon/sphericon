@@ -728,10 +728,11 @@ type Handler interface {
 	SiteBroadcastSeriesPublish(ctx context.Context, req *RevisionInput, params SiteBroadcastSeriesPublishParams) (*SiteBroadcastSeriesResource, error)
 	// SiteBroadcastSeriesRevert implements SiteBroadcastSeries_revert operation.
 	//
-	// Drop the named draft and its approvals while keeping the live version.
+	// Drop the draft and its approvals: the live version is again the latest. 409 when there is no draft
+	// or nothing is live.
 	//
 	// POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/revert
-	SiteBroadcastSeriesRevert(ctx context.Context, req *RevisionInput, params SiteBroadcastSeriesRevertParams) (*SiteBroadcastSeriesResource, error)
+	SiteBroadcastSeriesRevert(ctx context.Context, params SiteBroadcastSeriesRevertParams) (*SiteBroadcastSeriesResource, error)
 	// SiteBroadcastSeriesReview implements SiteBroadcastSeries_review operation.
 	//
 	// What publishing the series would approve (ADR 0132). It is refused as Publish would refuse the

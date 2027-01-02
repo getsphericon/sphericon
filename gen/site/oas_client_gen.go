@@ -808,10 +808,11 @@ type Invoker interface {
 	SiteBroadcastSeriesPublish(ctx context.Context, request *RevisionInput, params SiteBroadcastSeriesPublishParams, options ...RequestOption) (*SiteBroadcastSeriesResource, error)
 	// SiteBroadcastSeriesRevert invokes SiteBroadcastSeries_revert operation.
 	//
-	// Drop the named draft and its approvals while keeping the live version.
+	// Drop the draft and its approvals: the live version is again the latest. 409 when there is no draft
+	// or nothing is live.
 	//
 	// POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/revert
-	SiteBroadcastSeriesRevert(ctx context.Context, request *RevisionInput, params SiteBroadcastSeriesRevertParams, options ...RequestOption) (*SiteBroadcastSeriesResource, error)
+	SiteBroadcastSeriesRevert(ctx context.Context, params SiteBroadcastSeriesRevertParams, options ...RequestOption) (*SiteBroadcastSeriesResource, error)
 	// SiteBroadcastSeriesReview invokes SiteBroadcastSeries_review operation.
 	//
 	// What publishing the series would approve (ADR 0132). It is refused as Publish would refuse the
@@ -21177,15 +21178,16 @@ func (c *Client) sendSiteBroadcastSeriesPublish(ctx context.Context, request *Re
 
 // SiteBroadcastSeriesRevert invokes SiteBroadcastSeries_revert operation.
 //
-// Drop the named draft and its approvals while keeping the live version.
+// Drop the draft and its approvals: the live version is again the latest. 409 when there is no draft
+// or nothing is live.
 //
 // POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/revert
-func (c *Client) SiteBroadcastSeriesRevert(ctx context.Context, request *RevisionInput, params SiteBroadcastSeriesRevertParams, options ...RequestOption) (*SiteBroadcastSeriesResource, error) {
-	res, err := c.sendSiteBroadcastSeriesRevert(ctx, request, params, options...)
+func (c *Client) SiteBroadcastSeriesRevert(ctx context.Context, params SiteBroadcastSeriesRevertParams, options ...RequestOption) (*SiteBroadcastSeriesResource, error) {
+	res, err := c.sendSiteBroadcastSeriesRevert(ctx, params, options...)
 	return res, err
 }
 
-func (c *Client) sendSiteBroadcastSeriesRevert(ctx context.Context, request *RevisionInput, params SiteBroadcastSeriesRevertParams, requestOptions ...RequestOption) (res *SiteBroadcastSeriesResource, err error) {
+func (c *Client) sendSiteBroadcastSeriesRevert(ctx context.Context, params SiteBroadcastSeriesRevertParams, requestOptions ...RequestOption) (res *SiteBroadcastSeriesResource, err error) {
 	otelAttrs := []attribute.KeyValue{
 		otelogen.OperationID("SiteBroadcastSeries_revert"),
 		semconv.HTTPRequestMethodKey.String("POST"),
@@ -21284,9 +21286,6 @@ func (c *Client) sendSiteBroadcastSeriesRevert(ctx context.Context, request *Rev
 	r, err := ht.NewRequest(ctx, "POST", u)
 	if err != nil {
 		return res, errors.Wrap(err, "create request")
-	}
-	if err := encodeSiteBroadcastSeriesRevertRequest(request, r); err != nil {
-		return res, errors.Wrap(err, "encode request")
 	}
 
 	{

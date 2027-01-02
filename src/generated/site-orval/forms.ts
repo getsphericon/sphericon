@@ -18715,14 +18715,12 @@ export const SiteBroadcastSeriesPublishResponse = SiteBroadcastSeriesResource
 
 
 /**
- * Drop the named draft and its approvals while keeping the live version
+ * Drop the draft and its approvals: the live version is again the latest. 409 when there is no draft or nothing is live.
  */
 export const SiteBroadcastSeriesRevertParams = zod.object({
   "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
   "broadcastSeriesId": EntityId.describe('Unique identifier')
 })
-
-export const SiteBroadcastSeriesRevertBody = RevisionInput
 
 export const SiteBroadcastSeriesRevertResponse = SiteBroadcastSeriesResource
 

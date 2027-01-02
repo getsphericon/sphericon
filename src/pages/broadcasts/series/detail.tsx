@@ -27,7 +27,6 @@ import type {
 import {
   getSiteBroadcastSeriesGetSuspenseQueryOptions,
   getSiteBroadcastSeriesListOccurrencesSuspenseQueryOptions,
-  useSiteBroadcastSeriesPublish,
   useSiteBroadcastSeriesRevert,
 } from '../../../generated/site-orval/site-broadcast-series/site-broadcast-series.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
@@ -86,12 +85,6 @@ function SeriesHeader({ series }: { series: SiteBroadcastSeriesResource }) {
       error,
       t(($) => $.alerts.broadcastSeriesStatusErrorTitle),
     )
-  const publish = useSiteBroadcastSeriesPublish({
-    mutation: {
-      onSuccess: () => feedback.success(t(($) => $.notifications.broadcastSeriesPublished)),
-      onError,
-    },
-  })
   const revert = useSiteBroadcastSeriesRevert({
     mutation: {
       onSuccess: () => feedback.success(t(($) => $.notifications.broadcastSeriesReverted)),
@@ -125,15 +118,15 @@ function SeriesHeader({ series }: { series: SiteBroadcastSeriesResource }) {
             name={series.name}
             pending={series.liveVersion !== null && series.draftVersion !== null}
             decision={series.publicationDecision}
-            publishing={publish.isPending || publishReview.reading}
+            publishing={actions.publishing || publishReview.reading}
             reverting={revert.isPending}
             onPublish={() =>
               publishReview.review({
                 broadcastSeriesId,
-                publish: (revision) => publish.mutate({ ...path, data: { revision } }),
+                publish: (revision) => actions.publish(broadcastSeriesId, revision),
               })
             }
-            onRevert={() => revert.mutate({ ...path, data: { revision: series.revision } })}
+            onRevert={() => revert.mutate(path)}
           >
             <EditLink target={{ to: broadcastSeriesEditRoutes[series.channel], params: path }} />
             <ResourceActionsChevron label={t(($) => $.broadcastSeries.actions)}>
@@ -164,7 +157,7 @@ function SeriesHeader({ series }: { series: SiteBroadcastSeriesResource }) {
 // What the series sends and when: the live version's, or the draft's before the first Publish.
 function SeriesFacts({ series }: { series: SiteBroadcastSeriesResource }) {
   const { t } = useTranslation()
-  const { formatDateTime } = useFormat()
+  const { formatZonedDateTime } = useFormat()
   const scheduleText = useSeriesScheduleText()
   const facts = [
     {
@@ -179,7 +172,7 @@ function SeriesFacts({ series }: { series: SiteBroadcastSeriesResource }) {
     { label: t(($) => $.broadcastSeries.scheduleLabel), value: scheduleText(series.schedule) },
     {
       label: t(($) => $.broadcastSeries.nextLabel),
-      value: series.nextOccurrenceAt ? formatDateTime(series.nextOccurrenceAt) : '-',
+      value: series.nextOccurrenceAt ? formatZonedDateTime(series.nextOccurrenceAt) : '-',
     },
   ]
   return (

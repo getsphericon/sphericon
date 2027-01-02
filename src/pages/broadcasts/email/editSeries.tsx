@@ -9,6 +9,10 @@ import type { Refused } from '../../../forms/refusals.ts'
 import { useAppForm } from '../../../forms/useAppForm.ts'
 import { useSubmitActions } from '../../../forms/useSubmitActions.ts'
 import { SiteUpdateEmailBroadcastSeriesInput as zSiteUpdateEmailBroadcastSeriesInput } from '../../../generated/site-orval/forms.ts'
+import type {
+  BrandKitResource,
+  SiteEmailBroadcastSeriesResource,
+} from '../../../generated/site-orval/models.ts'
 import { getSiteBrandKitGetSuspenseQueryOptions } from '../../../generated/site-orval/site-brand-kit/site-brand-kit.ts'
 import {
   getSiteEmailBroadcastSeriesGetQueryOptions,
@@ -39,6 +43,19 @@ export function EmailSeriesEditPage() {
   )
 }
 
+// The values of the form of a read series. A message nobody has written yet starts with the Brand kit's
+// footer, as a new Broadcast's (ADR 0255).
+function valuesOf(
+  series: SiteEmailBroadcastSeriesResource,
+  kit: BrandKitResource,
+): EmailSeriesValues {
+  const { content } = series.definition
+  return {
+    ...series,
+    definition: { ...series.definition, content: { ...content, doc: content.doc ?? kit.footer } },
+  }
+}
+
 // The form holds the draft's definition, or the live one's; what a Save answers is its new start. An
 // archived series is not edited (ADR 0100): its edit URL opens its page.
 function EmailSeriesEdit() {
@@ -52,12 +69,7 @@ function EmailSeriesEdit() {
       getSiteBrandKitGetSuspenseQueryOptions(workspaceId),
     ],
   })
-  // A message nobody has written yet starts with the Brand kit's footer, as a new Broadcast's (ADR 0255).
-  const { content } = series.definition
-  const values: EmailSeriesValues = {
-    ...series,
-    definition: { ...series.definition, content: { ...content, doc: content.doc ?? kit.footer } },
-  }
+  const values = valuesOf(series, kit)
   const submits = useSubmitActions<SeriesAction>()
   const form = useAppForm({
     defaultValues: values,
@@ -103,7 +115,7 @@ function EmailSeriesEdit() {
           ...getSiteEmailBroadcastSeriesGetQueryOptions(workspaceId, broadcastSeriesId),
           staleTime: 0,
         })
-        form.reset(stored)
+        form.reset(valuesOf(stored, kit))
       }}
     >
       {(checklist) => <EmailSeriesForm form={form} {...checklist} />}

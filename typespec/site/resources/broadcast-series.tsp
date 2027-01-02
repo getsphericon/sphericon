@@ -159,14 +159,13 @@ interface SiteBroadcastSeries {
     | SiteBroadcastSeriesReview
     | SiteErrorResponse;
 
-  /** Drop the named draft and its approvals while keeping the live version */
+  /** Drop the draft and its approvals: the live version is again the latest. 409 when there is no draft or nothing is live. */
   @action("revert")
   @autoRoute
   @requiresPermissions(#[])
-  revert(
-    ...ResourceParameters<SiteBroadcastSeriesResource>,
-    @body body: RevisionInput,
-  ): SiteBroadcastSeriesResource | SiteErrorResponse;
+  revert(...ResourceParameters<SiteBroadcastSeriesResource>):
+    | SiteBroadcastSeriesResource
+    | SiteErrorResponse;
 
   /** Stop making issues. An issue already sending goes on, and is cancelled as any broadcast. */
   @action("deactivate")

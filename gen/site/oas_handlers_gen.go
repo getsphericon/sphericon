@@ -19674,7 +19674,8 @@ func (s *Server) handleSiteBroadcastSeriesPublishRequest(args [2]string, argsEsc
 
 // handleSiteBroadcastSeriesRevertRequest handles SiteBroadcastSeries_revert operation.
 //
-// Drop the named draft and its approvals while keeping the live version.
+// Drop the draft and its approvals: the live version is again the latest. 409 when there is no draft
+// or nothing is live.
 //
 // POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/revert
 func (s *Server) handleSiteBroadcastSeriesRevertRequest(args [2]string, argsEscaped bool, w http.ResponseWriter, r *http.Request) {
@@ -19810,22 +19811,6 @@ func (s *Server) handleSiteBroadcastSeriesRevertRequest(args [2]string, argsEsca
 	}
 
 	var rawBody []byte
-	request, rawBody, close, err := s.decodeSiteBroadcastSeriesRevertRequest(r)
-	if err != nil {
-		err = &ogenerrors.DecodeRequestError{
-			OperationContext: opErrContext,
-			Err:              err,
-		}
-		if encodeErr := encodeErrorResponse(s.h.NewError(ctx, err), w, span); encodeErr != nil {
-			defer recordError("DecodeRequest", err)
-		}
-		return
-	}
-	defer func() {
-		if err := close(); err != nil {
-			recordError("CloseRequest", err)
-		}
-	}()
 
 	var response *SiteBroadcastSeriesResource
 	if m := s.cfg.Middleware; m != nil {
@@ -19834,7 +19819,7 @@ func (s *Server) handleSiteBroadcastSeriesRevertRequest(args [2]string, argsEsca
 			OperationName:    SiteBroadcastSeriesRevertOperation,
 			OperationSummary: "",
 			OperationID:      "SiteBroadcastSeries_revert",
-			Body:             request,
+			Body:             nil,
 			RawBody:          rawBody,
 			Params: middleware.Parameters{
 				{
@@ -19851,7 +19836,7 @@ func (s *Server) handleSiteBroadcastSeriesRevertRequest(args [2]string, argsEsca
 		}
 
 		type (
-			Request  = *RevisionInput
+			Request  = struct{}
 			Params   = SiteBroadcastSeriesRevertParams
 			Response = *SiteBroadcastSeriesResource
 		)
@@ -19864,12 +19849,12 @@ func (s *Server) handleSiteBroadcastSeriesRevertRequest(args [2]string, argsEsca
 			mreq,
 			unpackSiteBroadcastSeriesRevertParams,
 			func(ctx context.Context, request Request, params Params) (response Response, err error) {
-				response, err = s.h.SiteBroadcastSeriesRevert(ctx, request, params)
+				response, err = s.h.SiteBroadcastSeriesRevert(ctx, params)
 				return response, err
 			},
 		)
 	} else {
-		response, err = s.h.SiteBroadcastSeriesRevert(ctx, request, params)
+		response, err = s.h.SiteBroadcastSeriesRevert(ctx, params)
 	}
 	if err != nil {
 		if errRes, ok := errors.Into[*SiteErrorStatusCodeWithHeaders](err); ok {

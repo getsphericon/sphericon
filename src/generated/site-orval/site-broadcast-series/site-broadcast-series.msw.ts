@@ -179,8 +179,8 @@ export const getSiteBroadcastSeriesPublishMockHandler = (overrideResponse?: Site
   }, options)
 }
 
-export const getSiteBroadcastSeriesRevertMockHandler = (overrideResponse?: SiteBroadcastSeriesResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastSeriesId: string }, RevisionInput>>[0]) => Promise<SiteBroadcastSeriesResource> | SiteBroadcastSeriesResource), options?: RequestHandlerOptions) => {
-  return http.post<{ workspaceId: string; broadcastSeriesId: string }, RevisionInput>('*/ui/workspaces/:workspaceId/broadcast-series/:broadcastSeriesId/revert', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastSeriesId: string }, RevisionInput>>[0]) => {
+export const getSiteBroadcastSeriesRevertMockHandler = (overrideResponse?: SiteBroadcastSeriesResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastSeriesId: string }>>[0]) => Promise<SiteBroadcastSeriesResource> | SiteBroadcastSeriesResource), options?: RequestHandlerOptions) => {
+  return http.post<{ workspaceId: string; broadcastSeriesId: string }>('*/ui/workspaces/:workspaceId/broadcast-series/:broadcastSeriesId/revert', async (info: Parameters<HttpResponseResolver<{ workspaceId: string; broadcastSeriesId: string }>>[0]) => {
 
 
     return HttpResponse.json(overrideResponse !== undefined

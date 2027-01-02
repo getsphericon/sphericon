@@ -63,8 +63,8 @@ func (h *Handlers) SiteBroadcastSeriesReview(ctx context.Context, params siteapi
 }
 
 // SiteBroadcastSeriesRevert drops the draft: the live version is again the latest.
-func (h *Handlers) SiteBroadcastSeriesRevert(ctx context.Context, req *siteapi.RevisionInput, params siteapi.SiteBroadcastSeriesRevertParams) (*siteapi.SiteBroadcastSeriesResource, error) {
-	return seriesAnswered(h.Series.Revert(ctx, workspaceScope(ctx), seriesOf(params.BroadcastSeriesID), new(int64(req.Revision))))
+func (h *Handlers) SiteBroadcastSeriesRevert(ctx context.Context, params siteapi.SiteBroadcastSeriesRevertParams) (*siteapi.SiteBroadcastSeriesResource, error) {
+	return seriesAnswered(h.Series.Revert(ctx, workspaceScope(ctx), seriesOf(params.BroadcastSeriesID), nil))
 }
 
 func (h *Handlers) SiteBroadcastSeriesDeactivate(ctx context.Context, params siteapi.SiteBroadcastSeriesDeactivateParams) (*siteapi.SiteBroadcastSeriesResource, error) {

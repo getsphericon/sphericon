@@ -11674,7 +11674,7 @@
     "/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/revert": {
       "post": {
         "operationId": "SiteBroadcastSeries_revert",
-        "description": "Drop the named draft and its approvals while keeping the live version",
+        "description": "Drop the draft and its approvals: the live version is again the latest. 409 when there is no draft or nothing is live.",
         "parameters": [
           {
             "$ref": "#/components/parameters/SiteBroadcastSeriesResourceKey.workspaceId"
@@ -11727,16 +11727,6 @@
           }
         },
         "tags": ["Site Broadcast series"],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RevisionInput"
-              }
-            }
-          }
-        },
         "x-required-permissions": []
       }
     },

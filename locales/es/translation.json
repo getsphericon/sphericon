@@ -2006,7 +2006,7 @@
     "nextLabel": "Próximo número",
     "noRecords": "Aún no hay series de campañas",
     "notices": {
-      "feed": "Desde {{since}}. No se envía ningún número hasta que se pueda leer, y no se pierde nada de lo nuevo.",
+      "feed": "Desde {{since}}. No se envía ningún número hasta que se pueda leer. El número siguiente incluye entonces lo más reciente de lo nuevo.",
       "feedTitle": "No se puede leer el feed",
       "segment": "Los números van a la versión {{version}} y la última es la {{latest}}. Guarda y publica la serie de nuevo para enviar a la última.",
       "segmentTitle": "El segmento tiene una versión más reciente"

@@ -16,8 +16,10 @@ import { page, workspace } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { linkTarget, routeMount } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
+import { formatZonedDateTime } from '../../../utils/datetime.ts'
 import { BroadcastSeriesDetailPage } from './detail.tsx'
 
+const NEXT = '2027-01-18T14:00:00Z'
 const PARAMS = { workspaceId: '101', broadcastSeriesId: '7' }
 
 test("a series' page lists each issue with its figures and each skip with its reason", async () => {
@@ -30,6 +32,7 @@ test("a series' page lists each issue with its figures and each skip with its re
         activityState: 'active',
         archivedAt: null,
         draftVersion: null,
+        nextOccurrenceAt: NEXT,
         feedUnreadableSince: '2027-01-11T14:00:00Z',
         schedule: {
           recurrence: 'weekly',
@@ -62,6 +65,10 @@ test("a series' page lists each issue with its figures and each skip with its re
   )
 
   await expect.element(screen.getByText('Skipped: the feed could not be read')).toBeVisible()
+  // The moment still to come names its zone.
+  await expect
+    .element(screen.getByText(formatZonedDateTime(NEXT, 'en'), { exact: true }))
+    .toBeVisible()
   const issue = screen.getByRole('row').filter({ hasText: 'Sent' }).getByRole('link')
   const target = linkTarget(issue.element())
   expect(target.path).toBe(`/workspaces/${PARAMS.workspaceId}/email-broadcasts/31/report`)
