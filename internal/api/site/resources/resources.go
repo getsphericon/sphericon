@@ -2332,6 +2332,7 @@ type Converter interface {
 	EventPropertyKeysToResult(source EventPropertyKeys) siteapi.SiteEventPropertyKeysResult
 	RecentActivityToResource(source *analyticsreport.RecentActivity) siteapi.SiteRecentActivity
 	// goverter:map . Period
+	// goverter:map VisitorsDeletedUpTo | nilTimestamp
 	AdLinksToResource(source *analyticsreport.AdLinks) siteapi.SiteAdLinks
 	// goverter:enum:transform value
 	AdLinkStepToResource(source adlinks.Step) siteapi.SiteAdLinkStep

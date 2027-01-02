@@ -235,6 +235,7 @@ func (c *ConverterImpl) AdLinksToResource(source *analyticsreport.AdLinks) exter
 		for j := 0; j < len((*source).Untagged); j++ {
 			externalapiAdLinksResource.Untagged[j] = c.analyticsreportUntaggedVisitsToExternalapiUntaggedPaidVisits((*source).Untagged[j])
 		}
+		externalapiAdLinksResource.VisitorsDeletedUpTo = nilTimestamp((*source).VisitorsDeletedUpTo)
 	}
 	return externalapiAdLinksResource
 }

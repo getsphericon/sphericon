@@ -34,7 +34,8 @@ type Batch struct {
 	Visitors int
 	Events   int
 	// OfVisitor is the most Events a Visitor is deleted with. One with more, which no person makes, could outlast
-	// the time a try has, in every try, and keep the run from the Visitors after it: it is left, and logged.
+	// the time a try has, in every try, and keep the run from the Visitors after it: it is left, and logged. The
+	// console's texts of the setting name the number (settings.visitorRetention).
 	OfVisitor int
 }
 

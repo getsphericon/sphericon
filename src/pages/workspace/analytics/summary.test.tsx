@@ -110,7 +110,5 @@ test('a count of a Result says that events of deleted visitors are missing', asy
 
   const { screen } = await renderWithRouter(<SummaryPage />, november)
 
-  await expect
-    .element(screen.getByText(/the events of unidentified visitors are missing/))
-    .toBeVisible()
+  await expect.element(screen.getByText(/^Some events before .* may be missing/)).toBeVisible()
 })

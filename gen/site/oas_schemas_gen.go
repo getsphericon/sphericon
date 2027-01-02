@@ -79287,6 +79287,9 @@ type SiteAdLinks struct {
 	UntaggedVisits int32 `json:"untaggedVisits"`
 	// The largest groups of them, 20 at most.
 	Untagged []SiteUntaggedPaidVisits `json:"untagged"`
+	// Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it:
+	// their visits are missing there, the tagged ones too. Null when nothing is missing.
+	VisitorsDeletedUpTo NilTimestamp `json:"visitorsDeletedUpTo"`
 }
 
 // GetLinks returns the value of Links.
@@ -79314,6 +79317,11 @@ func (s *SiteAdLinks) GetUntagged() []SiteUntaggedPaidVisits {
 	return s.Untagged
 }
 
+// GetVisitorsDeletedUpTo returns the value of VisitorsDeletedUpTo.
+func (s *SiteAdLinks) GetVisitorsDeletedUpTo() NilTimestamp {
+	return s.VisitorsDeletedUpTo
+}
+
 // SetLinks sets the value of Links.
 func (s *SiteAdLinks) SetLinks(val []SiteAdLink) {
 	s.Links = val
@@ -79337,6 +79345,11 @@ func (s *SiteAdLinks) SetUntaggedVisits(val int32) {
 // SetUntagged sets the value of Untagged.
 func (s *SiteAdLinks) SetUntagged(val []SiteUntaggedPaidVisits) {
 	s.Untagged = val
+}
+
+// SetVisitorsDeletedUpTo sets the value of VisitorsDeletedUpTo.
+func (s *SiteAdLinks) SetVisitorsDeletedUpTo(val NilTimestamp) {
+	s.VisitorsDeletedUpTo = val
 }
 
 // What a Provider says of the ad spend it tells (ADR 0427).

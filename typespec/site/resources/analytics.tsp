@@ -682,6 +682,10 @@ model SiteAdLinks {
 
   /** The largest groups of them, 20 at most */
   untagged: SiteUntaggedPaidVisits[];
+
+  /** Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it: their
+   * visits are missing there, the tagged ones too. Null when nothing is missing. */
+  visitorsDeletedUpTo: Timestamp | null;
 }
 
 namespace SiteAnalytics {

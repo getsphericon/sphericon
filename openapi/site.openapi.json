@@ -54939,7 +54939,14 @@
       },
       "SiteAdLinks": {
         "type": "object",
-        "required": ["links", "period", "lastTaggedAt", "untaggedVisits", "untagged"],
+        "required": [
+          "links",
+          "period",
+          "lastTaggedAt",
+          "untaggedVisits",
+          "untagged",
+          "visitorsDeletedUpTo"
+        ],
         "properties": {
           "links": {
             "type": "array",
@@ -54973,6 +54980,17 @@
               "$ref": "#/components/schemas/SiteUntaggedPaidVisits"
             },
             "description": "The largest groups of them, 20 at most"
+          },
+          "visitorsDeletedUpTo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it: their\nvisits are missing there, the tagged ones too. Null when nothing is missing."
           }
         },
         "description": "The link suffixes of the ad platforms, and whether visits tagged by them arrive"

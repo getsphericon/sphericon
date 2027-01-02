@@ -8371,7 +8371,8 @@ export const SiteAdLinks = zod.object({
   "period": SiteReportPeriod.describe('The Report days the arrivals are read over'),
   "lastTaggedAt": zod.union([Timestamp,zod.null()]).describe('When the last visit of the period with a `utm_id` came; null when none did'),
   "untaggedVisits": zod.int().describe('The paid visits of the period that came without a `utm_id`'),
-  "untagged": zod.array(SiteUntaggedPaidVisits).describe('The largest groups of them, 20 at most')
+  "untagged": zod.array(SiteUntaggedPaidVisits).describe('The largest groups of them, 20 at most'),
+  "visitorsDeletedUpTo": zod.union([Timestamp,zod.null()]).describe('Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it: their\nvisits are missing there, the tagged ones too. Null when nothing is missing.')
 }).describe('The link suffixes of the ad platforms, and whether visits tagged by them arrive');
 
 export type SiteAdLinks = zod.input<typeof SiteAdLinks>;

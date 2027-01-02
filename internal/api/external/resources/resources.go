@@ -1248,6 +1248,7 @@ type Converter interface {
 	AnalyticsOverviewToResource(source *analyticsreport.Results) externalapi.AnalyticsOverviewResource
 	AnalyticsDaysToResource(source analyticsreport.Period) externalapi.AnalyticsDays
 	// goverter:map . Period
+	// goverter:map VisitorsDeletedUpTo | nilTimestamp
 	AdLinksToResource(source *analyticsreport.AdLinks) externalapi.AdLinksResource
 	// goverter:enum:transform value
 	AdLinkStepToResource(source adlinks.Step) externalapi.AdLinkStep

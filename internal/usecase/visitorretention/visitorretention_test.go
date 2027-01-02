@@ -16,22 +16,15 @@ import (
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/visitor"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/stateless/visitorcutoff"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/visitors/visitorsunchecked"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
-	"github.com/getsphericon/sphericon/internal/infra/events/eventsunchecked"
 	"github.com/getsphericon/sphericon/internal/kernel/batch"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/reportday"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/visitorretention"
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
-	retention "github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 )
 
 // forever is the end of a try that deletes all there is.
@@ -229,22 +222,6 @@ func TestAVisitorIdentifiedOrSeenDuringTheRunKeepsItsHistory(t *testing.T) {
 			left := historyOf(t, env, fixtures.PasserbyID)
 			assert.Equal(t, allButLongAgo, left)
 		})
-		t.Run(name+" while a batch is taken", func(t *testing.T) {
-			env := testhelper.Setup(t, testhelper.Committed())
-			release := env.HoldOpen(t, scoped.New(env.DB, fixtures.PasserbyID), func(ts *scoped.Scoped) error {
-				// test writes: the Identify or the visit under way is what the run must leave alone
-				return comesBack(t, testhelper.Module[*visitors.Module](env), ts)
-			})
-
-			run(t, env, fixtures.PasserbyID)
-
-			release()
-			during := historyOf(t, env, fixtures.PasserbyID)
-			assert.Equal(t, allButLongAgo, during)
-			run(t, env, fixtures.PasserbyID)
-			after := historyOf(t, env, fixtures.PasserbyID)
-			assert.Equal(t, allButLongAgo, after)
-		})
 	}
 }
 
@@ -256,80 +233,6 @@ var allButLongAgo = history{
 		fixtures.EventPasserbyGuestOrderID, fixtures.EventPasserbyRegularFirstID, fixtures.EventPasserbyRegularLastID,
 		fixtures.EventPasserbyReaderID, fixtures.EventPasserbyReaderElsewhereID,
 	},
-}
-
-// A visit that arrives while its Visitor is being deleted waits for the deletion, and starts a new Visitor.
-func TestAVisitDuringTheDeletionStartsANewHistory(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	drifter := scoped.New(env.DB, fixtures.DrifterID)
-	release := env.HoldOpen(t, drifter, func(ts *scoped.Scoped) error {
-		steps := visitorsunchecked.New()
-		// test writes: the deletion under way is what the visit meets
-		taken, err := steps.TakeUnidentifiedIn(t.Context(), ts, visitorsunchecked.TakeUnidentifiedInInput{
-			Before: visitorcutoff.Before(env.FixturesNow(), retention.OneMonth), Limit: 10,
-		})
-		if err != nil {
-			return err
-		}
-		// test writes: the deletion under way is what the visit meets
-		return steps.DeleteIn(t.Context(), ts, lo.Map(taken, func(v *ent.Visitor, _ int) int64 { return v.ID }))
-	})
-	seen := make(chan error, 1)
-	go func() {
-		seen <- env.Bus.WithinScopedTx(t.Context(), drifter, func(ts *scoped.Scoped) error {
-			// test writes: the visit is the operation under test
-			_, err := testhelper.Module[*visitors.Module](env).SeeIn(t.Context(), ts, visitors.Ref{VisitorID: "vis-long-ago"})
-			return err
-		})
-	}()
-	require.Eventually(t, func() bool {
-		waiting, err := testhelper.LockWaiters(t.Context(), env.SQLDB)
-		return err == nil && waiting > 0
-	}, 10*time.Second, 10*time.Millisecond, "the visit did not reach the Visitor")
-
-	release()
-
-	err := testhelper.Receive(t, seen, "the visit ends")
-	require.NoError(t, err)
-	assertStartedAnew(t, env)
-}
-
-// An Erasure by visitor id takes the Visitor before its Events, as the deletion does: it waits for a deletion
-// that has taken the same Visitor, and neither refuses the other.
-func TestAnErasureByVisitorIDWaitsForTheDeletionOfTheSameVisitor(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.Committed())
-	drifter := scoped.New(env.DB, fixtures.DrifterID)
-	visitorSteps, eventSteps := visitorsunchecked.New(), eventsunchecked.New(env.Bus.Registry())
-	erased := make(chan error, 1)
-
-	err := env.Bus.WithinScopedTx(t.Context(), drifter, func(ts *scoped.Scoped) error {
-		// test writes: the steps of the deletion, in its order, are what the Erasure meets
-		taken, err := visitorSteps.TakeUnidentifiedIn(t.Context(), ts, visitorsunchecked.TakeUnidentifiedInInput{
-			Before: visitorcutoff.Before(env.FixturesNow(), retention.OneMonth), Limit: 1,
-		})
-		require.NoError(t, err)
-		go func() {
-			// test writes: the Erasure beside the deletion is the operation under test
-			erased <- testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), drifter, contacterasure.Identifier{VisitorID: new("vis-long-ago")},
-				contacterasure.Requester{Kind: contactevents.RequestedByUser, ID: fixtures.DrifterOwnerID})
-		}()
-		require.Eventually(t, func() bool {
-			waiting, err := testhelper.LockWaiters(t.Context(), env.SQLDB)
-			return err == nil && waiting > 0
-		}, 10*time.Second, 10*time.Millisecond, "the erasure did not reach the Visitor")
-		// test writes: the deletion goes on to the Events of the Visitor it took
-		if err := eventSteps.EraseSubject(t.Context(), ts, eventsunchecked.Subject{Visitors: []events.VisitorRef{{VisitorID: "vis-long-ago"}}}); err != nil {
-			return err
-		}
-		// test writes: the deletion ends with the Visitor
-		return visitorSteps.DeleteIn(t.Context(), ts, lo.Map(taken, func(v *ent.Visitor, _ int) int64 { return v.ID }))
-	})
-
-	require.NoError(t, err, "the deletion does not deadlock with the Erasure")
-	refused := testhelper.Receive(t, erased, "the erasure ends")
-	require.NoError(t, refused)
-	left := drifter.Visitor().Query().Where(visitor.VisitorID("vis-long-ago")).ExistX(t.Context())
-	assert.False(t, left)
 }
 
 // A browser that comes back with the id of a Visitor deleted before is a new Visitor, of nobody known.

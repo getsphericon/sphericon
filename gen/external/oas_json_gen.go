@@ -1315,14 +1315,19 @@ func (s *AdLinksResource) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("visitorsDeletedUpTo")
+		s.VisitorsDeletedUpTo.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfAdLinksResource = [5]string{
+var jsonFieldsNameOfAdLinksResource = [6]string{
 	0: "links",
 	1: "period",
 	2: "lastTaggedAt",
 	3: "untaggedVisits",
 	4: "untagged",
+	5: "visitorsDeletedUpTo",
 }
 
 // Decode decodes AdLinksResource from json.
@@ -1402,6 +1407,16 @@ func (s *AdLinksResource) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"untagged\"")
 			}
+		case "visitorsDeletedUpTo":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.VisitorsDeletedUpTo.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"visitorsDeletedUpTo\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -1412,7 +1427,7 @@ func (s *AdLinksResource) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

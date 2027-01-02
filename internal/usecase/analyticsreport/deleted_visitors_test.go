@@ -40,6 +40,27 @@ func TestAReportOfDaysBeforeTheDeletionSaysThatEventsAreMissing(t *testing.T) {
 	assert.Equal(t, map[string]*time.Time{"events": nil, "campaigns": nil}, shorter)
 }
 
+// The report of the ad links is always of the last 30 days, so the clock is set back to when those reached the deletion.
+func TestTheReportOfAdLinksSaysThatVisitsAreMissing(t *testing.T) {
+	for name, tc := range map[string]struct {
+		daysAgo int
+		missing bool
+	}{
+		"the 30 days begin before the deletion": {80, true},
+		"they begin after it":                   {0, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			clock := func() time.Time { return env.FixturesNow().AddDate(0, 0, -tc.daysAgo) }
+
+			links, err := newReport(env, clock).AdLinks(t.Context(), scoped.New(env.DB, fixtures.DrifterID))
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.missing, links.VisitorsDeletedUpTo != nil)
+		})
+	}
+}
+
 // Lingerer keeps its Visitors 25 months now: what a shorter period deleted is missing all the same.
 func TestAReportSaysThatEventsAreMissingAfterThePeriodWasMadeLonger(t *testing.T) {
 	env := testhelper.Setup(t)

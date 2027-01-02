@@ -922,6 +922,10 @@ type AdLinksResource struct {
 	UntaggedVisits int32 `json:"untaggedVisits"`
 	// The largest groups of them, 20 at most.
 	Untagged []UntaggedPaidVisits `json:"untagged"`
+	// Set when the period starts before it: the Visitors nobody identified were deleted up to this moment
+	// with their Events, so the visits before it are too few, the tagged ones too. Null when nothing is
+	// missing.
+	VisitorsDeletedUpTo NilTimestamp `json:"visitorsDeletedUpTo"`
 }
 
 // GetLinks returns the value of Links.
@@ -949,6 +953,11 @@ func (s *AdLinksResource) GetUntagged() []UntaggedPaidVisits {
 	return s.Untagged
 }
 
+// GetVisitorsDeletedUpTo returns the value of VisitorsDeletedUpTo.
+func (s *AdLinksResource) GetVisitorsDeletedUpTo() NilTimestamp {
+	return s.VisitorsDeletedUpTo
+}
+
 // SetLinks sets the value of Links.
 func (s *AdLinksResource) SetLinks(val []AdLink) {
 	s.Links = val
@@ -972,6 +981,11 @@ func (s *AdLinksResource) SetUntaggedVisits(val int32) {
 // SetUntagged sets the value of Untagged.
 func (s *AdLinksResource) SetUntagged(val []UntaggedPaidVisits) {
 	s.Untagged = val
+}
+
+// SetVisitorsDeletedUpTo sets the value of VisitorsDeletedUpTo.
+func (s *AdLinksResource) SetVisitorsDeletedUpTo(val NilTimestamp) {
+	s.VisitorsDeletedUpTo = val
 }
 
 type AdPlatformID string

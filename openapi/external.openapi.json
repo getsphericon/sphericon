@@ -45042,7 +45042,14 @@
       },
       "AdLinksResource": {
         "type": "object",
-        "required": ["links", "period", "lastTaggedAt", "untaggedVisits", "untagged"],
+        "required": [
+          "links",
+          "period",
+          "lastTaggedAt",
+          "untaggedVisits",
+          "untagged",
+          "visitorsDeletedUpTo"
+        ],
         "properties": {
           "links": {
             "type": "array",
@@ -45076,6 +45083,17 @@
               "$ref": "#/components/schemas/UntaggedPaidVisits"
             },
             "description": "The largest groups of them, 20 at most"
+          },
+          "visitorsDeletedUpTo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when the period starts before it: the Visitors nobody identified were deleted up to this moment with\ntheir Events, so the visits before it are too few, the tagged ones too. Null when nothing is missing"
           }
         },
         "description": "The link suffixes of the ad platforms, and whether visits tagged by them arrive",
@@ -45105,7 +45123,8 @@
                 "visits": 12,
                 "lastAt": "2026-03-28T09:30:00Z"
               }
-            ]
+            ],
+            "visitorsDeletedUpTo": null
           }
         ]
       },

@@ -408,7 +408,7 @@
       "manual": "Manual",
       "tracker": "Rastreador"
     },
-    "deletedVisitors": "Antes del {{date}} faltan los eventos de los visitantes no identificados: los visitantes que nunca llegaron a ser contactos se eliminan un tiempo después de su última visita",
+    "deletedVisitors": "Pueden faltar algunos eventos anteriores al {{date}}: los visitantes que nunca llegaron a ser contactos se eliminan un tiempo después de su última visita",
     "deliverability": {
       "bounceRate": "Tasa de rebotes",
       "complaintCoverage": "Cobertura",
@@ -6293,7 +6293,7 @@
     "viewActivity": "Abrir Eventos en vivo",
     "visitorRetention": {
       "confirm": "Cambiar",
-      "description": "Un visitante que nunca llegó a ser contacto se elimina junto con sus eventos cuando ha pasado este plazo desde su última visita. Los contactos, sus eventos y todos los pedidos se conservan. La copia en el almacén de datos pierde los mismos eventos.",
+      "description": "Un visitante que nunca llegó a ser contacto se elimina junto con sus eventos cuando ha pasado este plazo desde su última visita. Si tiene más de 100 000 eventos, se conserva. Los contactos, sus eventos y todos los pedidos se conservan. La copia en el almacén de datos pierde los mismos eventos.",
       "edit": "Editar cuánto tiempo se conservan los visitantes no identificados",
       "errorTitle": "No se pudo cambiar cuánto tiempo se conservan los visitantes no identificados",
       "label": "Conservar tras la última visita",
@@ -6301,10 +6301,10 @@
       "months_one": "{{count, number}} mes",
       "months_many": "{{count, number}} de meses",
       "months_other": "{{count, number}} meses",
-      "shorten_one": "Ahora {{count, number}} visitante ha superado este plazo. La próxima ejecución diaria lo elimina con sus eventos. Esta acción no se puede deshacer: un plazo más largo fijado después no lo recupera.",
-      "shorten_many": "Ahora {{count, number}} de visitantes han superado este plazo. La próxima ejecución diaria los elimina con sus eventos. Esta acción no se puede deshacer: un plazo más largo fijado después no los recupera.",
-      "shorten_other": "Ahora {{count, number}} visitantes han superado este plazo. La próxima ejecución diaria los elimina con sus eventos. Esta acción no se puede deshacer: un plazo más largo fijado después no los recupera.",
-      "shortenNone": "Ahora ningún visitante ha superado este plazo. A partir de ahora, cada uno se elimina con sus eventos cuando el plazo ha pasado desde su última visita. Esta acción no se puede deshacer.",
+      "shorten_one": "Ahora {{count, number}} visitante ha superado este plazo. La próxima ejecución diaria empieza a eliminar a esos visitantes con sus eventos. Un visitante con más de 100 000 eventos se conserva. Esta acción no se puede deshacer: un plazo más largo fijado después no los recupera.",
+      "shorten_many": "Ahora {{count, number}} de visitantes han superado este plazo. La próxima ejecución diaria empieza a eliminar a esos visitantes con sus eventos. Un visitante con más de 100 000 eventos se conserva. Esta acción no se puede deshacer: un plazo más largo fijado después no los recupera.",
+      "shorten_other": "Ahora {{count, number}} visitantes han superado este plazo. La próxima ejecución diaria empieza a eliminar a esos visitantes con sus eventos. Un visitante con más de 100 000 eventos se conserva. Esta acción no se puede deshacer: un plazo más largo fijado después no los recupera.",
+      "shortenNone": "Ahora ningún visitante ha superado este plazo. A partir de ahora, los visitantes se eliminan con sus eventos cuando el plazo ha pasado desde su última visita. Un visitante con más de 100 000 eventos se conserva. Esta acción no se puede deshacer.",
       "shortenTitle": "¿Eliminar antes a los visitantes no identificados?",
       "title": "Visitantes no identificados"
     },

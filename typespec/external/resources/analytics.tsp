@@ -442,6 +442,7 @@ model UntaggedPaidVisits {
       lastAt: "2026-03-28T09:30:00Z",
     }
   ],
+  visitorsDeletedUpTo: null,
 })
 model AdLinksResource {
   links: AdLink[];
@@ -457,6 +458,10 @@ model AdLinksResource {
 
   /** The largest groups of them, 20 at most */
   untagged: UntaggedPaidVisits[];
+
+  /** Set when the period starts before it: the Visitors nobody identified were deleted up to this moment with
+   * their Events, so the visits before it are too few, the tagged ones too. Null when nothing is missing */
+  visitorsDeletedUpTo: Timestamp | null;
 }
 
 @tag("Analytics")

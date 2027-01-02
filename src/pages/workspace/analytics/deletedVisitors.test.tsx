@@ -2,9 +2,11 @@ import type { ReactElement } from 'react'
 import { expect, test } from 'vitest'
 
 import {
+  getSiteAnalyticsAdLinksMockHandler,
   getSiteAnalyticsCampaignsMockHandler,
   getSiteAnalyticsEventsMockHandler,
 } from '../../../generated/site-orval/site-analytics/site-analytics.msw.ts'
+import { Route as adLinksRoute } from '../../../routes/workspaces/$workspaceId/analytics/ad-links.tsx'
 import { Route as campaignsRoute } from '../../../routes/workspaces/$workspaceId/analytics/campaigns.tsx'
 import { Route as eventsRoute } from '../../../routes/workspaces/$workspaceId/analytics/events.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
@@ -12,6 +14,8 @@ import { page } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { routeMount, withSearch } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
+import { formatZonedDateTime } from '../../../utils/datetime.ts'
+import { AdLinksPage } from './adLinks.tsx'
 import { CampaignsPage } from './campaigns.tsx'
 import { EventsReportPage } from './eventsReport.tsx'
 
@@ -30,10 +34,15 @@ const reports: { name: string; report: ReactElement; mount: ReturnType<typeof wi
     report: <CampaignsPage />,
     mount: withSearch(routeMount(campaignsRoute, params), search),
   },
+  {
+    name: 'ad links',
+    report: <AdLinksPage />,
+    mount: withSearch(routeMount(adLinksRoute, params), {}),
+  },
 ]
 
 test.each(reports)(
-  'the report of $name says before which day events of deleted visitors are missing',
+  'the report of $name says before which moment events of deleted visitors may be missing',
   async ({ report, mount }) => {
     worker.use(
       getSiteAnalyticsEventsMockHandler({ actions: [], visitorsDeletedUpTo }),
@@ -56,12 +65,21 @@ test.each(reports)(
         allVisitsRead: true,
         visitorsDeletedUpTo,
       }),
+      getSiteAnalyticsAdLinksMockHandler({
+        links: [],
+        period: { from: '2026-02-20', to: '2026-03-21' },
+        lastTaggedAt: null,
+        untaggedVisits: 0,
+        untagged: [],
+        visitorsDeletedUpTo,
+      }),
     )
 
     const { screen } = await renderWithRouter(report, mount)
 
+    const upTo = formatZonedDateTime(visitorsDeletedUpTo, 'en')
     await expect
-      .element(screen.getByText(/the events of unidentified visitors are missing/))
+      .element(screen.getByText(`Some events before ${upTo} may be missing`, { exact: false }))
       .toBeVisible()
     await expectAccessible()
   },

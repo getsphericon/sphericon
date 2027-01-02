@@ -313,6 +313,7 @@ func (c *ConverterImpl) AdLinksToResource(source *analyticsreport.AdLinks) site.
 		for j := 0; j < len((*source).Untagged); j++ {
 			siteapiSiteAdLinks.Untagged[j] = c.analyticsreportUntaggedVisitsToSiteapiSiteUntaggedPaidVisits((*source).Untagged[j])
 		}
+		siteapiSiteAdLinks.VisitorsDeletedUpTo = nilTimestamp((*source).VisitorsDeletedUpTo)
 	}
 	return siteapiSiteAdLinks
 }
