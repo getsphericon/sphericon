@@ -579,13 +579,13 @@ jobs:
       - name: Generate the server SDKs
         run: mise run check:sdks
 
-  # The Go suite over three runners, split by the packages' recorded test times
+  # The Go suite over four runners, split by the packages' recorded test times
   # (mise/scripts/go-test-shard.ts; `mise run ci:go-test-times` refreshes them): dealt in turn by
   # their place in `go list`, internal/api/site and internal/jobs, the two longest, shared a shard,
   # which ran 100 s past the others. Each package process leases a database of its own, so the
   # shards share nothing. internal/api/site runs its tests one after another (they ride one database
   # in transactions, so they do not call t.Parallel: .golangci.yml, paralleltest), up to ten minutes
-  # that no split by package shortens: all three shards run a share of its tests, by name
+  # that no split by package shortens: all four shards run a share of its tests, by name
   # (mise/scripts/go-test-parts.ts). A shard is CPU-bound on its 4 vCPUs: it compiles and links
   # its own test binaries, a link is never cached. go test's vet is off: lint-go runs govet with
   # every analyzer over the same files, tests included.
@@ -601,7 +601,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
 
     steps:
       - name: Checkout repository
@@ -623,7 +623,7 @@ jobs:
       - name: Run tests
         env:
           SHARD: ${{ matrix.shard }}
-        run: mise run test:shard "$SHARD" 3
+        run: mise run test:shard "$SHARD" 4
 
       - name: Prove embedded Provider installation with a module rebuild
         if: matrix.shard == 1 && needs.changes.outputs.provider == 'true'

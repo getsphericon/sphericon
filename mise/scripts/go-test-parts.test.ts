@@ -2,9 +2,10 @@ import { expect, it } from 'vitest'
 
 import { split } from './go-test-parts.ts'
 
-it('assigns each site test to exactly one CI shard, including names outside both ranges', () => {
+it('assigns each site test to exactly one CI shard, including names outside every range', () => {
   const names = [
     'TestSiteA',
+    'TestSiteB',
     'TestSiteC',
     'TestSiteD',
     'TestSiteZ',
@@ -22,8 +23,9 @@ it('assigns each site test to exactly one CI shard, including names outside both
     return names.filter((name) => filter.test(name) === (flag === 'run'))
   })
   expect(shards).toEqual([
-    ['TestSiteA', 'TestSiteC'],
+    ['TestSiteC'],
+    ['TestSiteA', 'TestSiteB', 'TestA'],
     ['TestSiteD', 'TestSiteZ', 'TestO', 'TestR'],
-    ['TestA', 'TestN', 'TestS', 'TestSite', 'Test_new', 'Example'],
+    ['TestN', 'TestS', 'TestSite', 'Test_new', 'Example'],
   ])
 })
