@@ -121,6 +121,47 @@ type review struct {
 		Code    string `json:"code"`
 		Message string `json:"message"`
 	} `json:"refusals"`
+	Authors []author `json:"authors"`
+}
+
+// author is who wrote a change a review lists (ADR 0132), by the names of it.
+type author struct {
+	User   namedOnly `json:"user"`
+	Token  namedOnly `json:"token"`
+	Client namedOnly `json:"client"`
+}
+
+type namedOnly struct {
+	Name string `json:"name"`
+}
+
+// text is the author in words: a User, a token, an Agent connection's client or a Personal token with
+// their User. The client named itself, so each name is quoted.
+func (a author) text() string {
+	through := cmp.Or(a.Client.Name, a.Token.Name)
+	switch {
+	case through == "":
+		return quoted(a.User.Name)
+	case a.User.Name == "":
+		return "the token " + quoted(through)
+	}
+	return quoted(through) + " for " + quoted(a.User.Name)
+}
+
+// shownAuthors is how many authors a question names; it counts the rest.
+const shownAuthors = 10
+
+// changedBy is the line on the authors of what a Publish makes live; none when nothing was changed.
+func (r review) changedBy() []string {
+	if len(r.Authors) == 0 {
+		return nil
+	}
+	names := lo.Map(r.Authors[:min(len(r.Authors), shownAuthors)], func(a author, _ int) string { return a.text() })
+	line := "Changed by: " + strings.Join(names, ", ")
+	if more := len(r.Authors) - shownAuthors; more > 0 {
+		line += " and " + strconv.Itoa(more) + " more"
+	}
+	return []string{line}
 }
 
 // newHosts is the line on the hosts a review marks new; none when there are none.
@@ -393,12 +434,13 @@ func publishSeriesQuestion(channel, path string, page func(workspaceID, seriesID
 		}
 		return question{
 			act: "An agent asks to publish the " + channel + " broadcast series " + quoted(series.Name) + ". Once published it sends by itself.",
-			facts: append([]string{
+			facts: slices.Concat([]string{
 				"Recipients now: " + strconv.Itoa(*r.Recipients) + ". It sends " + published.when(w.Timezone),
 				"Each message is made of a feed nobody reviews first: " + wholeLine(published.FeedURL),
-			}, r.newHosts()...),
-			page:  page(w.ID, id).On(c.approvals.AppURL),
-			shown: fmt.Sprintf("%d, segment %d", r.Revision, r.SegmentVersion),
+			}, r.changedBy(), r.newHosts()),
+			page: page(w.ID, id).On(c.approvals.AppURL),
+			// The time zone is the Workspace's: a change of it moves when the series sends and no revision of it.
+			shown: fmt.Sprintf("%d, segment %d, %s", r.Revision, r.SegmentVersion, w.Timezone),
 		}, nil
 	}
 }
