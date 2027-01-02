@@ -235,8 +235,7 @@ type Path struct {
 	// contains are the filter's contains tests, which the statement decides on the object and
 	// hands the path as variables of their own (pathBuilder.contains).
 	contains []containsTest
-	// tree is the filter the path was compiled from, which JSONSQL renders for an engine that
-	// runs no SQL/JSON path.
+	// tree is the filter the path was compiled from.
 	tree filterGroup
 }
 

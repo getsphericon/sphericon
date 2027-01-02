@@ -115,8 +115,6 @@ const (
 	LicenseAudit     LicenseFeature = "audit"
 	LicenseRetention LicenseFeature = "retention"
 	LicenseStaff     LicenseFeature = "staff"
-
-	LicenseAnalyticsStore LicenseFeature = "analytics_store"
 )
 
 // License is what a Staff member sees about the Instance's License key.

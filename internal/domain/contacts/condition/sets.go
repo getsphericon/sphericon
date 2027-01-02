@@ -56,23 +56,23 @@ func (coreSets) Sets(context.Context, int64, []SetTest) (SetAnswer, error) { ret
 
 // SetTest is one resolved test: exactly one of Event and Order is set. Every relative window is
 // already an absolute bound, counted back by the core's clock and the Workspace time zone, so the
-// source and Postgres read one moment. The JSON is what the Analytics store's API carries.
+// source and Postgres read one moment.
 type SetTest struct {
-	Event *EventSetTest `json:"event,omitempty"`
-	Order *OrderSetTest `json:"order,omitempty"`
+	Event *EventSetTest
+	Order *OrderSetTest
 }
 
 // EventSetTest is an event leaf: the Contact has at least (or at most) Times Events of Action, at
 // or after Since (nil for all time), whose properties pass Filter (nil for every one). Channels and
 // InstanceActivity are the leaf's selection.
 type EventSetTest struct {
-	Action           string                           `json:"action"`
-	Channels         []channels.Channel               `json:"channels,omitempty"`
-	InstanceActivity bool                             `json:"instanceActivity,omitempty"`
-	Operator         conditiontree.EventCountOperator `json:"operator"`
-	Times            int                              `json:"times"`
-	Since            *time.Time                       `json:"since,omitempty"`
-	Filter           *conditiontree.EventFilter       `json:"filter,omitempty"`
+	Action           string
+	Channels         []channels.Channel
+	InstanceActivity bool
+	Operator         conditiontree.EventCountOperator
+	Times            int
+	Since            *time.Time
+	Filter           *conditiontree.EventFilter
 
 	// path is Filter compiled, when the leaf already did.
 	path *Path
@@ -83,14 +83,14 @@ type EventSetTest struct {
 // a line Line holds on (nil for any). The last Order has PlacedSince always: it is placed at or
 // after it, or, with Before, no Order is while one exists.
 type OrderSetTest struct {
-	Measure     conditiontree.OrderMeasure       `json:"measure"`
-	Operator    conditiontree.EventCountOperator `json:"operator,omitempty"`
-	Times       int                              `json:"times,omitempty"`
-	Amount      decimal.Decimal                  `json:"amount,omitzero"`
-	Currency    string                           `json:"currency,omitempty"`
-	PlacedSince *time.Time                       `json:"placedSince,omitempty"`
-	Before      bool                             `json:"before,omitempty"`
-	Line        *conditiontree.LineFilter        `json:"line,omitempty"`
+	Measure     conditiontree.OrderMeasure
+	Operator    conditiontree.EventCountOperator
+	Times       int
+	Amount      decimal.Decimal
+	Currency    string
+	PlacedSince *time.Time
+	Before      bool
+	Line        *conditiontree.LineFilter
 
 	// line is Line compiled, when the leaf already did.
 	line *Path
@@ -137,8 +137,9 @@ func (c *compiler) answered(t SetTest) (_ func(*sql.Selector) *sql.Predicate, ok
 // WithSetsOf is m reading the Event and Order tests of g from the sets its source answers for the
 // Workspace of s, copied into temporary tables of the transaction s runs in; the module it returns
 // compiles g (and nothing else) from them, at the moment it was made. The source answering none
-// (CoreSets, a store that is behind or down) or g holding no such test gives m itself. s must run in
-// a transaction, which drops the tables when it ends.
+// (CoreSets, or a store that is not in use yet) or g holding no such test gives m itself, and a
+// source that fails gives its error. s must run in a transaction, which drops the tables when it
+// ends.
 func (m *Module) WithSetsOf(ctx context.Context, s *scoped.Scoped, g conditiontree.Segment) (*Module, error) {
 	if m.source == nil || m.source == CoreSets {
 		return m, nil

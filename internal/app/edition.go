@@ -10,7 +10,6 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
 	"github.com/getsphericon/sphericon/internal/domain/insights/auditlog"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -66,8 +65,6 @@ type EditionAudit interface {
 // one is a part the Instance does without.
 type EditionParts struct {
 	Audit EditionAudit
-	// EventSets answers the Event tests of a Condition (ADR 0432); nil leaves them to Postgres.
-	EventSets condition.EventSets
 	// StaffSections are served behind the core's part of the Staff console's API (ADR 0063).
 	StaffSections server.StaffSections
 	// Service is served on the internal listener (ADR 0026).

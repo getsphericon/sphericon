@@ -538,7 +538,7 @@ export const StaffJobQueueList = zod.object({
 export type StaffJobQueueList = zod.input<typeof StaffJobQueueList>;
 export type StaffJobQueueListOutput = zod.output<typeof StaffJobQueueList>;
 
-export const StaffLicenseFeature = zod.enum(['audit', 'retention', 'staff', 'analytics_store']).describe('An Enterprise feature a License key switches on, each on its own (ADR 0035)');
+export const StaffLicenseFeature = zod.enum(['audit', 'retention', 'staff']).describe('An Enterprise feature a License key switches on, each on its own (ADR 0035)');
 
 export type StaffLicenseFeature = zod.input<typeof StaffLicenseFeature>;
 export type StaffLicenseFeatureOutput = zod.output<typeof StaffLicenseFeature>;

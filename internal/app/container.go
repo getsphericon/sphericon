@@ -1469,11 +1469,7 @@ var orchestrationPackage = do.Package(
 			do.MustInvoke[*automations.DefinitionChecks](i), do.MustInvoke[*knownhosts.Module](i), do.MustInvoke[Clock](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*condition.Module, error) {
-		sets := do.MustInvoke[EditionParts](i).EventSets
-		if sets == nil {
-			sets = condition.CoreSets
-		}
-		return condition.NewReadingSets(do.MustInvoke[Clock](i), sets), nil
+		return condition.NewReadingSets(do.MustInvoke[Clock](i), condition.CoreSets), nil
 	}),
 	do.Lazy(func(i do.Injector) (*automations.DefinitionChecks, error) {
 		return automations.NewDefinitionChecks(do.MustInvoke[*rules.Module](i), do.MustInvoke[*contacts.Module](i), do.MustInvoke[*notifies.Module](i), do.MustInvoke[*condition.Module](i)), nil

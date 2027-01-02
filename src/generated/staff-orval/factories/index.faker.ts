@@ -228,7 +228,7 @@ export const getStaffJobQueueMock = (overrideResponse: Partial<StaffJobQueue> = 
 
 export const getStaffJobQueueListMock = (overrideResponse: Partial<StaffJobQueueList> = {}): StaffJobQueueList => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getStaffJobQueueMock() })), ...overrideResponse})
 
-export const getStaffLicenseFeatureMock = (): StaffLicenseFeature => (faker.helpers.arrayElement(['audit','retention','staff','analytics_store'] as const))
+export const getStaffLicenseFeatureMock = (): StaffLicenseFeature => (faker.helpers.arrayElement(['audit','retention','staff'] as const))
 
 export const getStaffLicenseMock = (overrideResponse: Partial<StaffLicense> = {}): StaffLicense => ({features: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getStaffLicenseFeatureMock())), ...(faker.datatype.boolean() ? {expiredAt: getTimestampMock()} : {}), ...overrideResponse})
 
