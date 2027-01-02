@@ -19,7 +19,6 @@ import (
 	"sync"
 	"testing"
 	"time"
-	"uuid"
 
 	providerexec "github.com/getsphericon/integrations"
 	integrationexecutor "github.com/getsphericon/integrations/executor"
@@ -206,40 +205,6 @@ func TestVonageAutomationChoosesASenderOnTheSharedConnection(t *testing.T) {
 			assert.Equal(t, lo.Ternary(unavailable, []string(nil), []string{tc.wantFrom}), gotSenders)
 			assertVonageAutomationDelivery(t, env, actor, id, selected, unavailable)
 		})
-	}
-}
-
-func TestPublishNamesEverySMSStepMissingItsUnsubscribeTag(t *testing.T) {
-	env := testhelper.Setup(t)
-	member := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	_, route := createVonageSenders(t, member, workspace, "Acme", "AcmeOps")
-	actor := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite, apitokens.ScopeAutomationsPublish)
-	// test writes: the author can save unfinished text, including a literal lookalike tag, and get a refusal for every affected Step when publishing.
-	draft, err := actor.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
-		PublicName: externalapi.NewOptName("Account text messages"),
-		Name:       "Cart reminder", Trigger: testhelper.ExternalTrigger("sms_cart_reminder"),
-		Steps: testhelper.ExternalPathEdit(
-			externalapi.SMSStepInput{Text: "Your cart is waiting"},
-			externalapi.SMSStepInput{Text: "{% raw %}{{ unsubscribe_url }}{% endraw %}"},
-			externalapi.SMSStepInput{Text: "Stop: {{ unsubscribe_url }}"},
-			externalapi.SMSStepInput{Text: " ", IntegrationID: externalapi.NewOptNilEntityID(externalapi.EntityID(route.ID))},
-		),
-	}, externalapi.AutomationsCreateParams{})
-	require.NoError(t, err)
-
-	// test writes: Publish refuses the draft and identifies each SMS step missing its unsubscribe tag.
-	_, err = actor.AutomationsPublish(t.Context(), externalapi.AutomationsPublishParams{AutomationID: draft.Response.ID, IfMatch: draft.ETag})
-	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	fields := testhelper.FieldDetails(refused.Errors)
-	assert.ElementsMatch(t, []string{"/steps/steps/0/text", "/steps/steps/1/text", "/steps/steps/3/text"}, lo.Keys(fields))
-	for _, i := range []int{0, 1, 3} {
-		step := draft.Response.Draft.Value.Steps.Steps[i].OneOf.SMSStep
-		assert.Contains(t, refused.Detail.Value, uuid.UUID(step.ID).String())
-	}
-	for _, pointer := range []string{"/steps/steps/0/text", "/steps/steps/1/text", "/steps/steps/3/text"} {
-		require.NotEmpty(t, fields[pointer])
-		assert.Contains(t, fields[pointer][0], "{{ unsubscribe_url }}")
 	}
 }
 

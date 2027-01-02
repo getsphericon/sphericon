@@ -2,6 +2,7 @@ package webhook_test
 
 import (
 	"math/rand/v2"
+	"net/http"
 	"testing"
 	"time"
 
@@ -129,4 +130,27 @@ func doublingDelay(attempt int) time.Duration {
 		delay *= 2
 	}
 	return min(delay, 6*time.Hour)
+}
+
+// A receiver that asks to wait is tried again after its Retry-After, in seconds or as a date; one that
+// asks nothing readable, or names a past moment, after the default, and never later than the maximum.
+func TestHookSnoozeReadsRetryAfter(t *testing.T) {
+	now := time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)
+	for name, c := range map[string]struct {
+		retryAfter string
+		want       time.Duration
+	}{
+		"seconds":       {"120", 2 * time.Minute},
+		"a date":        {now.Add(5 * time.Minute).Format(http.TimeFormat), 5 * time.Minute},
+		"nothing":       {"", webhook.HookSnoozeDefault},
+		"no time":       {"soon", webhook.HookSnoozeDefault},
+		"a past date":   {now.Add(-time.Hour).Format(http.TimeFormat), webhook.HookSnoozeDefault},
+		"past the most": {"999999999", webhook.HookSnoozeMax},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got := webhook.HookSnooze(c.retryAfter, now)
+
+			assert.Equal(t, c.want, got)
+		})
+	}
 }

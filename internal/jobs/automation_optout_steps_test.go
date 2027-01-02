@@ -154,32 +154,3 @@ func TestARecordOptOutStepOfAContactWithNoDestinationIsSkippedAndTheEnrollmentMo
 	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "pro", plan)
 }
-
-// A Record opt-out is refused when saved for a source its Channel does not take, or an Automation the
-// Workspace does not have.
-func TestARecordOptOutStepIsRefusedForASourceTheChannelDoesNotTake(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	s := scoped.New(env.DB, fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	create := func(st automationstep.Step) error {
-		// test writes: the save under test of an Automation with a Record opt-out
-		_, err := m.Create(ctx, s, automations.CreateInput{
-			Name: "Opt out", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: demoRequested}},
-			Steps: new(automationstep.Root(st)),
-		})
-		return err
-	}
-
-	require.ErrorIs(t, create(optOutStep(channels.SMS, sendingsource.Broadcasts())), automations.ErrInvalidStep, "sms takes everything only")
-	require.ErrorIs(t, create(optOutStep(channels.Telegram, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))), automations.ErrInvalidStep)
-	require.ErrorIs(t, create(optOutStep(channels.Email, sendingsource.Source{})), automations.ErrInvalidStep, "a source is named")
-	require.ErrorIs(t, create(optOutStep("fax", sendingsource.Everything())), automations.ErrInvalidStep, "the Channel is known")
-	require.ErrorIs(t, create(optOutStep(channels.Email, sendingsource.Automation(999999))), automations.ErrInvalidStep, "an Automation the Workspace does not have")
-	require.ErrorIs(t, create(optOutStep(channels.Email, sendingsource.Topic(999999))), automations.ErrInvalidStep, "a Topic the Workspace does not have")
-	require.ErrorIs(t, create(optOutStep(channels.Email, sendingsource.Topic(fixtures.TopicGlobexID))), automations.ErrInvalidStep, "a Topic of another Workspace")
-	require.ErrorIs(t, create(optOutStep(channels.SMS, sendingsource.Topic(fixtures.TopicPromotionsID))), automations.ErrInvalidStep, "sms takes everything only")
-	require.NoError(t, create(optOutStep(channels.Email, sendingsource.Topic(fixtures.TopicArchivedID))), "an archived Topic is still a source to leave")
-	require.NoError(t, create(optOutStep(channels.Email, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))))
-	require.NoError(t, create(optOutStep(channels.Telegram, sendingsource.Everything())))
-}

@@ -28,12 +28,6 @@ import (
 // keeps the number or the Telegram user its message went to, and no queued job, a refusal's
 // reach-back or an event's, holds one.
 
-// eraseInLacuna erases the Lacuna Contact through /api, as the customer does.
-func eraseInLacuna(t *testing.T, env *testhelper.TestEnv, contactID int64) {
-	t.Helper()
-	eraseIn(t, env, fixtures.LacunaID, contactID)
-}
-
 // eraseIn erases the Contact of the Workspace through /api, as the customer does.
 func eraseIn(t *testing.T, env *testhelper.TestEnv, workspaceID, contactID int64) {
 	t.Helper()

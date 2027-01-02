@@ -169,34 +169,3 @@ func TestAResultAfterTheEnrollmentEndedIsCountedApart(t *testing.T) {
 	assert.EqualValues(t, 1, total.AfterEnd)
 	assert.InDelta(t, 1, total.Rate, 1e-6)
 }
-
-// The report names the Result that has the matcher of the Automation's goal, its filter included.
-func TestTheAutomationReportNamesTheResultOfItsGoal(t *testing.T) {
-	env := testhelper.Setup(t)
-	john := fixtures.OwnerJohnEmail
-	const pro = `{"kind":"group","combinator":"and","entries":[{"kind":"property","key":"plan","test":{"kind":"text","operator":"eq","value":"pro"}}]}`
-	siteFilter := testhelper.ConditionInput[siteapi.EventFilterInput](t, pro)
-	goalFilter := testhelper.ConditionInput[externalapi.EventFilterInput](t, pro)
-	addResultFor(t, env, john, fixtures.AcmeID, "Any trial", "trial_began")
-	filtered := resultOf("Pro trial", "trial_began")
-	filtered.Matcher.Filter = siteapi.NewOptEventFilterInput(siteFilter)
-	// test writes: the filtered Result is the one the goal with that filter names
-	proTrial, err := env.SiteActor(t, john).SiteWorkspaceResultsCreate(t.Context(), filtered,
-		siteapi.SiteWorkspaceResultsCreateParams{WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.AcmeID)})
-	require.NoError(t, err)
-	author := env.ExternalScoped(t, apitokens.ScopeAutomationsRead, apitokens.ScopeAutomationsWrite)
-	goalResult := func(name string, goal externalapi.EventMatcherInput) siteapi.NilEntityID {
-		// test writes: the goal is what the report's Result is chosen by
-		created, err := author.AutomationsCreate(t.Context(), &externalapi.CreateAutomationInput{
-			PublicName: externalapi.NewOptName("Trials"), Name: externalapi.Name(name),
-			Trigger: testhelper.ExternalTrigger("signed_up"), GoalEvent: externalapi.NewOptNilEventMatcherInput(goal),
-		}, externalapi.AutomationsCreateParams{})
-		require.NoError(t, err)
-		id, err := strconv.ParseInt(string(created.Response.ID), 10, 64)
-		require.NoError(t, err)
-		return automationReportOf(t, env, john, fixtures.AcmeID, id).GoalResultID
-	}
-
-	assert.Equal(t, siteapi.NewNilEntityID(proTrial.ID), goalResult("To a pro trial", testhelper.ExternalMatcher("trial_began", goalFilter)))
-	assert.True(t, goalResult("To a purchase", testhelper.ExternalMatcher("bought")).Null, "no Result of the goal's matcher")
-}

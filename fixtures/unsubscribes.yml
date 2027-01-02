@@ -766,7 +766,7 @@
   workspace_id: 1080020
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
-# Erased: the opt-out of every text an Erasure kept by the hash of a number that came back with a new Contact (internal/jobs sms_erasure_test.go).
+# Erased: the opt-out of every text an Erasure kept by the hash of a number that came back with a new Contact (suppressions_test.go and internal/api/external contacts_export_test.go).
 - id: 1080133 # fixture: UnsubscribeErasedReturnerExportHashed
   channel: sms
   # sha256 of +14155559251

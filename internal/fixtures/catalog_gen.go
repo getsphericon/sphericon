@@ -1115,6 +1115,12 @@ const (
 	AutomationControlledEmailsThenTagName = "Controlled emails then tag"
 	// AutomationControlledEmailsThenTagVersionID is from fixtures/automation_versions.
 	AutomationControlledEmailsThenTagVersionID = 904100
+	// AutomationCourierUntaggedTextsID is from fixtures/automations.
+	AutomationCourierUntaggedTextsID = 3900100
+	// AutomationCourierUntaggedTextsName is from fixtures/automations.
+	AutomationCourierUntaggedTextsName = "Cart reminder"
+	// AutomationCourierUntaggedTextsVersionID is from fixtures/automation_versions.
+	AutomationCourierUntaggedTextsVersionID = 3900100
 	// AutomationCourseCompletionID is from fixtures/automations.
 	AutomationCourseCompletionID = 101
 	// AutomationCourseCompletionName is from fixtures/automations.
@@ -2369,6 +2375,12 @@ const (
 	AutomationKilnPaidID = 3600000
 	// AutomationKilnPaidName is from fixtures/automations.
 	AutomationKilnPaidName = "Paid course"
+	// AutomationKilnPaidProID is from fixtures/automations.
+	AutomationKilnPaidProID = 3600002
+	// AutomationKilnPaidProName is from fixtures/automations.
+	AutomationKilnPaidProName = "Pro course"
+	// AutomationKilnPaidProVersionID is from fixtures/automation_versions.
+	AutomationKilnPaidProVersionID = 3600002
 	// AutomationKilnPaidVersionID is from fixtures/automation_versions.
 	AutomationKilnPaidVersionID = 3600000
 	// AutomationKilnRenewedID is from fixtures/automations.
@@ -30239,6 +30251,10 @@ const (
 	WorkspaceResultKilnPaidID = 3600012
 	// WorkspaceResultKilnPaidName is from fixtures/workspace_results.
 	WorkspaceResultKilnPaidName = "Paid"
+	// WorkspaceResultKilnPaidProID is from fixtures/workspace_results.
+	WorkspaceResultKilnPaidProID = 3600013
+	// WorkspaceResultKilnPaidProName is from fixtures/workspace_results.
+	WorkspaceResultKilnPaidProName = "Paid for pro"
 	// WorkspaceResultKilnPlanID is from fixtures/workspace_results.
 	WorkspaceResultKilnPlanID = 3600011
 	// WorkspaceResultKilnPlanName is from fixtures/workspace_results.

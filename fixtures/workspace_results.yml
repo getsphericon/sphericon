@@ -54,7 +54,7 @@
   created_at: '{{daysAgo 45}}'
   updated_at: '{{daysAgo 12}}'
 # Tidewater: Mill lists two Results, Forge the twenty a list holds, and Kiln one that names a Tag, one that
-# names a Custom field and one that is the goal of its Automation.
+# names a Custom field and two that are the goals of its Automations, the second with a filter.
 - id: 3600000 # fixture: WorkspaceResultMillTrial
   revision: 1
   name: Trial
@@ -252,6 +252,14 @@
   name: Paid
   matcher: '{"kind":"customer","action":"kiln_paid"}'
   position: 2
+  workspace_id: 3600002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 3600013 # fixture: WorkspaceResultKilnPaidPro
+  revision: 1
+  name: Paid for pro
+  matcher: '{"kind":"customer","action":"kiln_paid","filter":{"kind":"group","combinator":"and","entries":[{"key":"plan","kind":"property","test":{"kind":"text","value":"pro","operator":"eq"}}]}}'
+  position: 3
   workspace_id: 3600002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

@@ -5635,7 +5635,7 @@
   workspace_id: 913040
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# JeNewYork: a second Contact whose trial ended before the day of the report test (automation_wait_until_report_test.go).
+# JeNewYork: a second Contact whose trial ended before the day of the report test (internal/api/external automations_report_test.go).
 - id: 913717 # fixture: ContactJeNewYorkTrialPastAgain
   source: manual
   revision: 1
@@ -6807,7 +6807,7 @@
   workspace_id: 1020002
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Erased: two Contacts that took back the numbers of erased Contacts, whose refusals the numbers' hashes keep (internal/jobs sms_erasure_test.go).
+# Erased: two Contacts that took back the numbers of erased Contacts, whose refusals the numbers' hashes keep (suppressions_test.go and internal/api/external contacts_export_test.go).
 - id: 1080130 # fixture: ContactErasedReturnerLift
   source: manual
   revision: 1

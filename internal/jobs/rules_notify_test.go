@@ -278,44 +278,6 @@ func TestAnErasureLeavesNoNotifyNoticeToSend(t *testing.T) {
 	}
 }
 
-func TestPublishingANotifyWithNoSystemSenderIsRefused(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutSystemSender())
-	ctx := t.Context()
-	s := scoped.New(env.DB, fixtures.AcmeID)
-	m := testhelper.Module[*rules.Module](env)
-	// test writes: the Rule is saved as a draft; the Publish under test is the refusal
-	r, err := m.Create(ctx, s, rules.CreateInput{Name: "No mail", TriggerEvents: testhelper.RuleMatchers("x"),
-		Actions: []ruleaction.Action{{Type: ruleaction.Notify, MembershipIDs: notifyMembers[:1], Text: "hi"}}})
-	require.NoError(t, err)
-
-	// test writes: the Publish under test of a Rule with a Notify and no System sender
-	_, err = m.Publish(ctx, s, r.ID, env.RuleRevision(ctx, t, r.ID))
-
-	require.ErrorIs(t, err, rules.ErrInvalid)
-}
-
-func TestANotifyIsRefusedAtSaveForItsMembersAndText(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := scoped.New(env.DB, fixtures.AcmeID)
-	m := testhelper.Module[*rules.Module](env)
-	save := func(a ruleaction.Action) error {
-		// test writes: the Create under test
-		_, err := m.Create(t.Context(), s, rules.CreateInput{Name: "N", TriggerEvents: testhelper.RuleMatchers("x"), Actions: []ruleaction.Action{a}})
-		return err
-	}
-	notifyOf := func(ids []int64, text string) ruleaction.Action {
-		return ruleaction.Action{Type: ruleaction.Notify, MembershipIDs: ids, Text: text}
-	}
-	eleven := lo.Times(11, func(i int) int64 { return int64(i + 1) })
-
-	require.NoError(t, save(notifyOf(notifyMembers, "ok")))
-	require.ErrorIs(t, save(notifyOf(nil, "ok")), rules.ErrInvalid, "no Member")
-	require.ErrorIs(t, save(notifyOf(eleven, "ok")), rules.ErrInvalid, "eleven Members")
-	require.ErrorIs(t, save(notifyOf([]int64{fixtures.GlobexOwnerMembershipID}, "ok")), rules.ErrInvalid, "a Membership of another Workspace")
-	require.ErrorIs(t, save(notifyOf(notifyMembers, "{% if %}")), rules.ErrInvalid, "a text that does not parse")
-	require.ErrorIs(t, save(notifyOf(notifyMembers, strings.Repeat("x", 1001))), rules.ErrInvalid, "a text over 1,000 characters")
-}
-
 // notifyOutcomes are the outcomes of the Contact's Notify rows, one each.
 func notifyOutcomes(t *testing.T, env *testhelper.TestEnv, contactID int64) []string {
 	t.Helper()

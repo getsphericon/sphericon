@@ -29,6 +29,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -346,4 +347,21 @@ func TestExternalContactsExportIsAudited(t *testing.T) {
 	require.Equal(t, []string{strconv.FormatInt(fixtures.ContactExportSubjectID, 10)}, targets)
 	assert.Equal(t, contact.Label, entries[0].TargetType)
 	assert.Equal(t, events.ActorAPIToken, entries[0].Actor.Kind)
+}
+
+// The export of a Contact that took back an erased person's number lists the refusals the hash
+// keeps, since they refuse its texts too. Fixtures: the returning Contact and the hashed refusals.
+func TestExternalContactsExportOfAContactWithAnErasedNumberListsTheRefusalsItsHashKeeps(t *testing.T) {
+	env := testhelper.Setup(t)
+	number := fixtures.ContactErasedReturnerExportPhone
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ErasedID, apitokens.ScopeContactsExport))
+
+	res, err := c.ContactDataExportsCreate(t.Context(), externalapi.ContactDataExportsCreateParams{ContactID: entityIDString(fixtures.ContactErasedReturnerExportID)})
+	require.NoError(t, err)
+
+	doc, _, _ := readExport(t, res)
+	stops := lo.Map(doc.Unsubscribes, func(u externalapi.ContactExportUnsubscribe, _ int) string { return u.Channel + ":" + u.Destination })
+	exportedSuppressions := lo.Map(doc.Suppressions, func(u externalapi.ContactExportSuppression, _ int) string { return u.Channel + ":" + u.Destination })
+	assert.Equal(t, []string{"sms:" + phone.Hash(number)}, stops)
+	assert.Equal(t, []string{"sms:" + phone.Hash(number)}, exportedSuppressions)
 }

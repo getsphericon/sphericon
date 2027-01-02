@@ -39,18 +39,6 @@ func deliverWebhookWorker(env *testhelper.TestEnv, doer webhook.Doer, now func()
 	return jobs.NewDeliverWebhookWorker(env.Unscoped, endpoints, lowestDraw)
 }
 
-func TestHookSnoozeReadsRetryAfter(t *testing.T) {
-	now := time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)
-	assert.Equal(t, 120*time.Second, webhook.HookSnooze("120", now))
-	assert.Equal(t, 5*time.Minute, webhook.HookSnooze(httpDate(now.Add(5*time.Minute)), now))
-	assert.Equal(t, webhook.HookSnoozeDefault, webhook.HookSnooze("", now))
-	assert.Equal(t, webhook.HookSnoozeDefault, webhook.HookSnooze("soon", now))
-	assert.Equal(t, webhook.HookSnoozeDefault, webhook.HookSnooze(httpDate(now.Add(-time.Hour)), now))
-	assert.Equal(t, webhook.HookSnoozeMax, webhook.HookSnooze("999999999", now))
-}
-
-func httpDate(at time.Time) string { return at.UTC().Format(http.TimeFormat) }
-
 // newRetryReceiver answers every delivery with a status and an optional Retry-After, and
 // returns the receiver's URL with the allowlist that admits it.
 func newRetryReceiver(t *testing.T, status int, retryAfter string) (string, webhook.Allowlist) {

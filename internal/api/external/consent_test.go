@@ -335,3 +335,50 @@ func TestExternalContractHasNoWideningConsentOperation(t *testing.T) {
 	assert.ElementsMatch(t, []string{"post /engagement-tracking-grants", "post /engagement-tracking-refusals", "get /engagement-tracking-consents", "get /engagement-tracking-consents/{engagementTrackingConsentId}"},
 		lo.Map(tracking, func(r route, _ int) string { return r.method + " " + r.path }))
 }
+
+// On Telegram an opt-out by hand covers everything to the user, and is recorded on each Contact Bound to
+// it.
+func TestExternalUnsubscribesCreateOnTelegramCoversTheUser(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JlTgBobID, apitokens.ScopeContactsWrite))
+
+	created, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
+		Channel: externalapi.NewOptConsentChannel(externalapi.ConsentChannelTelegram), Destination: fixtures.BindingJlTgBobBobDestination,
+	}, externalapi.UnsubscribesCreateParams{})
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.ConsentChannelTelegram, created.Response.Channel)
+	assert.Equal(t, externalapi.SendingSource{Kind: externalapi.SendingSourceKindEverything}, created.Response.SendingSource)
+	standing := standingOptOuts(t, env, fixtures.JlTgBobID, fixtures.BindingJlTgBobBobDestination)
+	assert.Equal(t, []string{"everything api"}, standing)
+	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{"via": events.UnsubscribedByAPI})
+	assert.Equal(t, entityIDString(fixtures.ContactJlTgBobBobID), externalapi.EntityID(fmt.Sprint(unsubscribed.Data["contactId"])))
+}
+
+// A Telegram user suppressed by hand is sent nothing, transactional messages included.
+func TestExternalSuppressionsCreateSuppressesATelegramUser(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite)
+
+	created, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{
+		Channel: externalapi.NewOptSuppressionChannel(externalapi.SuppressionChannelTelegram), Destination: "4101",
+	}, externalapi.SuppressionsCreateParams{})
+
+	require.NoError(t, err)
+	assert.Equal(t, externalapi.SuppressionChannelTelegram, created.Response.Channel)
+	transactional := eligibleIn(t, env, fixtures.AcmeID, channels.Telegram, "4101", eligibility.Transactional())
+	assert.Equal(t, skipreason.Suppressed, transactional.Reason)
+}
+
+func TestExternalSuppressionsCreateRefusesATelegramDestinationThatIsNoUserID(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite)
+
+	_, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{
+		Channel: externalapi.NewOptSuppressionChannel(externalapi.SuppressionChannelTelegram), Destination: "@alice",
+	}, externalapi.SuppressionsCreateParams{})
+
+	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	written := scoped.New(env.DB, fixtures.AcmeID).Suppression().Query().Where(suppression.DestinationEQ("@alice")).IDsX(t.Context())
+	assert.Empty(t, written)
+}

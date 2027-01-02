@@ -481,7 +481,7 @@
   workspace_id: 1080020
   created_at: '{{daysAgo 30}}'
   updated_at: '{{daysAgo 30}}'
-# Erased: the refusals an Erasure kept by the hash of a number that came back with a new Contact (internal/jobs sms_erasure_test.go): the hashed
+# Erased: the refusals an Erasure kept by the hash of a number that came back with a new Contact (suppressions_test.go and internal/api/external contacts_export_test.go): the hashed
 # Suppressions of both numbers, and the Suppression of the first number again under the number, which the lifting test removes.
 - id: 1080130 # fixture: SuppressionErasedReturnerLiftHashed
   channel: sms

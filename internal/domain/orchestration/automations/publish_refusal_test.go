@@ -76,3 +76,22 @@ func TestPublishRefusesAStepWhoseCustomFieldChangedTypeWhileArchived(t *testing.
 		})
 	}
 }
+
+// Publishing a version with a Notify on an Instance with no System sender is refused.
+func TestPublishingANotifyStepWithNoSystemSenderIsRefused(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithoutSystemSender())
+	ctx := t.Context()
+	s := scoped.New(env.DB, fixtures.AcmeID)
+	m := testhelper.Module[*automations.Module](env)
+	// test writes: the draft is saved; the Publish under test is the refusal
+	created, err := m.Create(ctx, s, automations.CreateInput{
+		Name: "No mail", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: "demo.requested"}},
+		Steps: steps(automationstep.Notify{MembershipIDs: []int64{fixtures.AcmeOwnerMembershipID}, Text: "hi"}),
+	})
+	require.NoError(t, err)
+
+	// test writes: the Publish under test of a version with a Notify and no System sender
+	_, err = m.Publish(ctx, s, created.ID, testhelper.AutomationRevisionIn(ctx, t, s, created.ID))
+
+	require.ErrorIs(t, err, automations.ErrInvalidStep)
+}

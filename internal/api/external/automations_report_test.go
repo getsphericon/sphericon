@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"testing"
 	"time"
+	"uuid"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
@@ -156,4 +157,22 @@ func TestExternalAutomationReportGivesEachForkPath(t *testing.T) {
 	assert.Equal(t, []externalapi.AutomationPathFigures{
 		{StepID: externalapi.StepID(forkBranchStep), PathID: externalapi.StepID(forkOtherwisePath), Enrollments: 1},
 	}, report.Paths)
+}
+
+// The report counts, for the Wait until's Step, the Enrollments that went on at once in the
+// period, by reason (past, no_date) and those beyond_bound apart. Ola's and Uma's trials have
+// ended, Pam holds no trial_ends_at and Rex's ends two years ahead.
+func TestExternalAutomationReportCountsTheEnrollmentsAWaitUntilLetGoOnByReason(t *testing.T) {
+	newYork, err := time.LoadLocation("America/New_York")
+	require.NoError(t, err)
+	// The Enrollments of AutomationJeNewYorkWaitUntilReport went on at 12:00 on 2027-01-15 in New York.
+	at := time.Date(2027, time.January, 15, 12, 0, 0, 0, newYork)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JeNewYorkID, apitokens.ScopeAutomationsRead))
+
+	report := automationReport(t, c, externalapi.AutomationsReportParams{AutomationID: entityIDString(fixtures.AutomationJeNewYorkWaitUntilReportID)})
+
+	assert.Equal(t, []externalapi.AutomationWaitUntilFigures{
+		{StepID: externalapi.StepID(uuid.MustParse("9a3c1e52-5592-4b6e-8a1d-6f2c3b4a5d02")), Past: 2, NoDate: 1, BeyondBound: 1},
+	}, report.WaitUntilSteps)
 }

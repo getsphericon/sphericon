@@ -23,12 +23,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/kernel/patch"
-	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/usecase/customfieldretyping"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
-	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/customfieldtype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/datetrigger"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
@@ -273,25 +271,6 @@ func TestANotifyStepOverTheCapIsSkippedWithItsReason(t *testing.T) {
 	assert.False(t, gone, "and stops showing it an hour later")
 }
 
-// Publishing a version with a Notify on an Instance with no System sender is refused.
-func TestPublishingANotifyStepWithNoSystemSenderIsRefused(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithoutSystemSender())
-	ctx := t.Context()
-	s := scoped.New(env.DB, fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	// test writes: the draft is saved; the Publish under test is the refusal
-	created, err := m.Create(ctx, s, automations.CreateInput{
-		Name: "No mail", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: demoRequested}},
-		Steps: new(automationstep.Root(notifyStep(notifyMembers[:1], "hi"))),
-	})
-	require.NoError(t, err)
-
-	// test writes: the Publish under test of a version with a Notify and no System sender
-	_, err = m.Publish(ctx, s, created.ID, testhelper.AutomationRevisionIn(ctx, t, s, created.ID))
-
-	require.ErrorIs(t, err, automations.ErrInvalidStep)
-}
-
 // An Erasure after a Notify step, before its Notice is sent, leaves no Notice to send.
 func TestAnErasureAfterANotifyStepLeavesNoNoticeToSend(t *testing.T) {
 	env := testhelper.Setup(t)
@@ -312,27 +291,6 @@ func TestAnErasureAfterANotifyStepLeavesNoNoticeToSend(t *testing.T) {
 	env.PerformEnqueuedJobs(t, jobs.NoticeEventArgs{}, jobs.SendNotifyNoticeArgs{})
 
 	assert.Empty(t, env.SystemMail.Messages(), "no Notice is left to send")
-}
-
-// A Set field on a field the save does not know, or with a literal its type does not read, is refused.
-func TestASetFieldStepIsRefusedAtSaveForItsFieldAndLiteral(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := scoped.New(env.DB, fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	save := func(st automationstep.Step) error {
-		// test writes: the Create under test
-		_, err := m.Create(t.Context(), s, automations.CreateInput{
-			Name: "Save", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: demoRequested}}, Steps: new(automationstep.Root(st)),
-		})
-		return err
-	}
-
-	require.NoError(t, save(setFieldStep(fixtures.CustomFieldAcmePlanKey, literal("pro"))))
-	require.ErrorIs(t, save(setFieldStep("nope", literal("pro"))), automations.ErrInvalidStep, "a field not in the catalogue")
-	require.ErrorIs(t, save(setFieldStep("courses_completed", literal("42"))), automations.ErrInvalidStep, "a literal the type does not read")
-	require.ErrorIs(t, save(setFieldStep(fixtures.CustomFieldAcmePlanKey,
-		ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceAwaited, Key: "x"})), automations.ErrInvalidStep, "a Wait for event no Step before it holds")
-	require.ErrorIs(t, save(notifyStep(nil, "x")), validation.ErrTooFew, "no Member")
 }
 
 // A Set field step whose contact.field_changed matches its own Automation's Trigger records a

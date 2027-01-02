@@ -3,14 +3,12 @@ package jobs_test
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"io"
 	"net/http"
 	"strings"
 	"testing"
 	"time"
 
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
-	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -267,52 +265,4 @@ func eraseContactIn(t *testing.T, env *testhelper.TestEnv, ws, contactID int64) 
 	// test writes: the Erasure of the Contact is the operation under test in every caller: what it removes and what it keeps by the number's hash
 	require.NoError(t, testhelper.Module[*contacterasure.UseCase](env).Erase(t.Context(), scoped.New(env.DB, ws),
 		contacterasure.Identifier{ContactID: contactID}, contacterasure.Requester{Kind: contactevents.RequestedByAPIToken}))
-}
-
-// A number suppressed again after its Contact's Erasure has two Suppressions: the one by its hash
-// the Erasure left and the new one. Lifting the new one lifts the hashed one too, so the number
-// can be texted again. Fixtures: the returning Contact holding the number and both Suppressions.
-func TestLiftingTheSuppressionOfANumberThatCameBackLiftsItsErasedTwin(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	s := scoped.New(env.DB, fixtures.ErasedID)
-	number := fixtures.ContactErasedReturnerLiftPhone
-	again := int64(fixtures.SuppressionErasedReturnerLiftAgainID)
-	before, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
-	require.NoError(t, err)
-
-	// test writes: lifting the new Suppression is the operation under test: it must lift the hashed twin too so the number can be texted again
-	require.NoError(t, testhelper.Module[*suppressions.Module](env).Remove(ctx, s, again))
-
-	after, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
-	require.NoError(t, err)
-	assert.Equal(t, skipreason.Suppressed, before.Reason)
-	assert.True(t, after.Eligible, after.Reason)
-	standing := s.Suppression().Query().Where(entsuppression.ChannelEQ(channels.SMS),
-		entsuppression.DestinationIn(number, phone.Hash(number)), entsuppression.LiftedAtIsNil()).IDsX(ctx)
-	assert.Empty(t, standing, "neither the number's nor its hash's Suppression stands")
-}
-
-// The export of a Contact that took back an erased person's number lists the refusals the hash
-// keeps, since they refuse its texts too. Fixtures: the returning Contact and the hashed refusals.
-func TestTheExportOfAContactWithAnErasedNumberListsTheRefusalsItsHashKeeps(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	number := fixtures.ContactErasedReturnerExportPhone
-	id := int64(fixtures.ContactErasedReturnerExportID)
-
-	// test writes: the export of the reimported Contact is the operation under test: it must list the refusals its number's hash keeps
-	res, err := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.ErasedID, apitokens.ScopeContactsExport)).ContactDataExportsCreate(ctx, externalapi.ContactDataExportsCreateParams{ContactID: testhelper.EID[externalapi.EntityID](id)})
-	require.NoError(t, err)
-
-	exported, ok := res.(*externalapi.ContactDataExportsCreateOKHeaders)
-	require.Truef(t, ok, "got %T", res)
-	raw, err := io.ReadAll(exported.Response)
-	require.NoError(t, err)
-	var doc externalapi.ContactExportDocument
-	require.NoError(t, doc.Decode(jx.DecodeBytes(raw)), string(raw))
-	stops := lo.Map(doc.Unsubscribes, func(u externalapi.ContactExportUnsubscribe, _ int) string { return u.Channel + ":" + u.Destination })
-	exportedSuppressions := lo.Map(doc.Suppressions, func(u externalapi.ContactExportSuppression, _ int) string { return u.Channel + ":" + u.Destination })
-	assert.Equal(t, []string{"sms:" + phone.Hash(number)}, stops)
-	assert.Equal(t, []string{"sms:" + phone.Hash(number)}, exportedSuppressions)
 }

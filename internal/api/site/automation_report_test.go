@@ -170,3 +170,27 @@ func TestTheAutomationReportRefusesAVersionNeverPublished(t *testing.T) {
 
 	testhelper.SiteRefusal(t, err, http.StatusNotFound)
 }
+
+// The report names the Result that has the matcher of the Automation's goal, its filter included: two
+// Results of Kiln count kiln_paid, one of them only for the pro plan, and none counts kiln_renewed.
+func TestTheAutomationReportNamesTheResultOfItsGoal(t *testing.T) {
+	for name, tc := range map[string]struct {
+		automationID int64
+		want         siteapi.NilEntityID
+	}{
+		"a goal with no filter": {fixtures.AutomationKilnPaidID, siteapi.NewNilEntityID(eid(fixtures.WorkspaceResultKilnPaidID))},
+		"a goal with a filter":  {fixtures.AutomationKilnPaidProID, siteapi.NewNilEntityID(eid(fixtures.WorkspaceResultKilnPaidProID))},
+		"a goal of no Result":   {fixtures.AutomationKilnRenewedID, siteapi.NilEntityID{Null: true}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			abe := env.SiteActor(t, fixtures.TidewaterManagerAbeEmail)
+			params := siteapi.SiteAutomationReportsGetParams{WorkspaceID: eid(fixtures.TidewaterKilnID), AutomationID: eid(tc.automationID)}
+
+			report, err := abe.SiteAutomationReportsGet(t.Context(), params)
+
+			require.NoError(t, err)
+			assert.Equal(t, tc.want, report.GoalResultID)
+		})
+	}
+}

@@ -1084,7 +1084,7 @@
   workspace_id: 1020001
   created_at: '2026-02-01 00:00:00'
   updated_at: '2026-02-01 00:00:00'
-# Erased: the SMS Confirmations the two returning Contacts brought with their numbers (internal/jobs sms_erasure_test.go).
+# Erased: the SMS Confirmations the two returning Contacts brought with their numbers (suppressions_test.go and internal/api/external contacts_export_test.go).
 - id: 1080130 # fixture: ConfirmationErasedReturnerLift
   channel: sms
   destination: '+14155559250'
