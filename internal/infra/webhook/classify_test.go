@@ -16,8 +16,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"strconv"
-	"syscall"
 	"testing"
 	"time"
 
@@ -92,26 +90,10 @@ func selfSigned(t *testing.T) string {
 // discardLog drops what a test server writes of the handshakes its client gives up.
 func discardLog() *log.Logger { return log.New(io.Discard, "", 0) }
 
-// Bind without listening. Closing a listener before the request lets another
-// server take its port. Keeping the socket bound reserves it until cleanup,
-// while the kernel refuses every connection.
-func closedPort(t *testing.T) string {
-	t.Helper()
-	fd, err := syscall.Socket(syscall.AF_INET, syscall.SOCK_STREAM, syscall.IPPROTO_TCP)
-	require.NoError(t, err)
-	syscall.CloseOnExec(fd)
-	t.Cleanup(func() {
-		closeErr := syscall.Close(fd)
-		assert.NoError(t, closeErr)
-	})
-	err = syscall.Bind(fd, &syscall.SockaddrInet4{Addr: [4]byte{127, 0, 0, 1}})
-	require.NoError(t, err)
-	addr, err := syscall.Getsockname(fd)
-	require.NoError(t, err)
-	bound, ok := addr.(*syscall.SockaddrInet4)
-	require.True(t, ok)
-	return net.JoinHostPort(net.IP(bound.Addr[:]).String(), strconv.Itoa(bound.Port))
-}
+// closedPort refuses every connection: nothing listens on port 1, and the system gives it to no server
+// that asks for a free port. A port a test frees may be given to another server before the request, and
+// macOS leaves a connection to a port bound without listening unanswered.
+const closedPort = "127.0.0.1:1"
 
 // send posts to target, whose host:port the allowlist permits, and returns the delivery error.
 func send(t *testing.T, target string) *webhook.DeliveryError {
@@ -134,7 +116,7 @@ func TestATransportFailureIsNamedByWhatFailed(t *testing.T) {
 		target string
 		want   webhookerror.Kind
 	}{
-		{name: "a port nothing listens on", target: "http://" + closedPort(t), want: webhookerror.ConnectionRefused},
+		{name: "a port nothing listens on", target: "http://" + closedPort, want: webhookerror.ConnectionRefused},
 		{name: "a connection closed before the answer", target: "http://" + answering(t, ""), want: webhookerror.ConnectionReset},
 		{name: "a connection closed inside the answer's head", target: "http://" + answering(t, "HTTP/1.1 200 OK\r\n"), want: webhookerror.ConnectionReset},
 		{name: "a self-signed certificate", target: "https://" + selfSigned(t), want: webhookerror.TLS},
