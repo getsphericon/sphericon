@@ -52,8 +52,8 @@ func TestASegmentWithNoTestsMatchesEveryContact(t *testing.T) {
 
 		saved := testhelper.Document(t, created.Condition)
 		assert.JSONEq(t, `{"kind":"group","combinator":"and","entries":[]}`, saved, name)
-		count, err := m.Count(ctx, duff, created.ID)
+		count, err := m.CountMembers(ctx, duff, segments.MembersInput{SegmentID: &created.ID})
 		require.NoError(t, err)
-		assert.Equal(t, 13, count.Count, "%s: every one of Duff's 13 Contacts", name)
+		assert.Equal(t, 13, count, "%s: every one of Duff's 13 Contacts", name)
 	}
 }
