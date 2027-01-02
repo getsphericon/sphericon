@@ -48,7 +48,8 @@ A `*.test.ts` file runs in Node. One that needs the DOM, the MSW worker or `src/
 ## 3. Mount and answer
 
 - A page: `renderWithRouter(<Page />, routeMount(Route, params))`, which mirrors the route's ancestry;
-  `withSearch` adds a search. Where the page sent the person is `router.state.location`.
+  `withSearch` adds a search. Where the page sent the person is `router.state.location`, compared with
+  `routePath(OtherRoute, params)`: no address is joined by hand (`no-url-joined-in-ts-tests`).
 - A component that reads no route: `renderWithProviders(ui)`. Guards and layouts with the pages in
   them: `renderApp(path)` with `appShell()`.
 - The API: `worker.use(...)` with the generated `get*MockHandler`. A request with no handler fails the

@@ -131,7 +131,8 @@ func TestARemovalOfARowInUseAnswers409OnBothSurfaces(t *testing.T) {
 	assert.Contains(t, ext.body, `"code":"in_use"`)
 	assert.Contains(t, ext.body, `"usedBy":[{"kind":`)
 	assert.Contains(t, site.body, `"usedBy":[{"kind":`)
-	assert.Contains(t, site.body, `"name":"`+fixtures.RuleVipOnlyName+`"`)
+	names := testhelper.JSONValuesOf(t, site.body, "name")
+	assert.Contains(t, names, fixtures.RuleVipOnlyName)
 }
 
 // /api has no Workspace in its paths (a token is bound to one), so only /ui can address a

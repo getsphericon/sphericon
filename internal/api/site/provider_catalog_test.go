@@ -696,20 +696,19 @@ func TestSiteConnectionIsTakenWhenItsSettingsMeetTheFormat(t *testing.T) {
 }
 
 func TestSiteProviderCatalogSaysWhyASchemaCannotBeTaken(t *testing.T) {
-	const draft = `"$schema":"https://json-schema.org/draft/2020-12/schema",`
 	cases := []struct {
 		id       string
 		schema   string
 		problem  siteapi.ProviderSchemaProblem
 		property string
 	}{
-		{"does-not-compile", `{` + draft + `"type":"object","properties":{"a":{"type":"string","pattern":"("}}}`, siteapi.ProviderSchemaProblemDoesNotCompile, ""},
-		{"too-large", `{` + draft + `"description":"` + strings.Repeat("x", 33<<10) + `","type":"object","properties":{"a":{"type":"string"}}}`, siteapi.ProviderSchemaProblemTooLarge, ""},
-		{"root-not-object", `{` + draft + `"type":"object"}`, siteapi.ProviderSchemaProblemRootNotObject, ""},
-		{"root-not-closed", `{` + draft + `"type":"object","additionalProperties":true,"properties":{"a":{"type":"string"}}}`, siteapi.ProviderSchemaProblemRootNotClosed, ""},
-		{"not-a-string", `{` + draft + `"type":"object","properties":{"a":{"type":"integer"}}}`, siteapi.ProviderSchemaProblemPropertyNotString, "a"},
-		{"odd-name", `{` + draft + `"type":"object","properties":{"bad-name":{"type":"string"}}}`, siteapi.ProviderSchemaProblemPropertyNameNotPlain, "bad-name"},
-		{"ghost-required", `{` + draft + `"type":"object","required":["ghost"],"properties":{"a":{"type":"string"}}}`, siteapi.ProviderSchemaProblemRequiredNotDeclared, "ghost"},
+		{"does-not-compile", testhelper.SettingsSchema(`{"properties":{"a":{"type":"string","pattern":"("}}}`), siteapi.ProviderSchemaProblemDoesNotCompile, ""},
+		{"too-large", testhelper.SettingsSchema(testhelper.Document(t, map[string]any{"description": strings.Repeat("x", 33<<10), "properties": map[string]any{"a": map[string]any{"type": "string"}}})), siteapi.ProviderSchemaProblemTooLarge, ""},
+		{"root-not-object", testhelper.SettingsSchema(`{}`), siteapi.ProviderSchemaProblemRootNotObject, ""},
+		{"root-not-closed", testhelper.SettingsSchema(`{"additionalProperties":true,"properties":{"a":{"type":"string"}}}`), siteapi.ProviderSchemaProblemRootNotClosed, ""},
+		{"not-a-string", testhelper.SettingsSchema(`{"properties":{"a":{"type":"integer"}}}`), siteapi.ProviderSchemaProblemPropertyNotString, "a"},
+		{"odd-name", testhelper.SettingsSchema(`{"properties":{"bad-name":{"type":"string"}}}`), siteapi.ProviderSchemaProblemPropertyNameNotPlain, "bad-name"},
+		{"ghost-required", testhelper.SettingsSchema(`{"required":["ghost"],"properties":{"a":{"type":"string"}}}`), siteapi.ProviderSchemaProblemRequiredNotDeclared, "ghost"},
 	}
 	manifests := make([]*integrationv1.ProviderManifest, 0, len(cases)+1)
 	for _, c := range cases {
@@ -718,13 +717,13 @@ func TestSiteProviderCatalogSaysWhyASchemaCannotBeTaken(t *testing.T) {
 		manifests = append(manifests, manifest)
 	}
 	fine := proto.CloneOf(vonage.New(nil, "").Manifest)
-	fine.ProviderId, fine.AccountSchemaJson = "fine", `{`+draft+`"type":"object","required":["a"],"properties":{"a":{"type":"string","oneOf":[{"const":"x","title":"X"}]}}}`
+	fine.ProviderId, fine.AccountSchemaJson = "fine", testhelper.SettingsSchema(`{"required":["a"],"properties":{"a":{"type":"string","oneOf":[{"const":"x","title":"X"}]}}}`)
 	manifests = append(manifests, fine)
 	secretTopic := proto.CloneOf(fine)
 	secretTopic.ProviderId = "secret-topic"
 	secretTopic.DataSource = &integrationv1.DataSourceDefinition{SubscriptionTopics: []*integrationv1.SubscriptionTopic{{
 		Id: "ticket-closed", DisplayName: "Ticket closed",
-		ParametersSchemaJson: `{` + draft + `"type":"object","properties":{"key":{"type":"string","writeOnly":true}}}`,
+		ParametersSchemaJson: testhelper.SettingsSchema(`{"properties":{"key":{"type":"string","writeOnly":true}}}`),
 	}}}
 	manifests = append(manifests, secretTopic)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, manifests)))

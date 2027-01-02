@@ -31,7 +31,7 @@ import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderApp, renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { LoginPage } from './login.tsx'
@@ -83,8 +83,7 @@ const LOGIN = {
 const NEXT = '/oauth/consent'
 async function renderLogin() {
   return renderWithRouter(<LoginPage />, {
-    ...LOGIN,
-    initialPath: `/sign-in?redirect=${encodeURIComponent(NEXT)}`,
+    ...withSearch(LOGIN, { redirect: NEXT }),
   })
 }
 
@@ -185,7 +184,7 @@ test('sign-in on a new device directs an unverified user to email verification',
       recording(resendBodies, { nextRequestAt: new Date(Date.now() + 60_000).toISOString() }, 202),
     ),
   )
-  const { screen, router } = await renderApp(`/sign-in?redirect=${encodeURIComponent(NEXT)}`)
+  const { screen, router } = await renderApp(withSearch(LOGIN, { redirect: NEXT }).initialPath)
 
   await signInWithPassword(screen, 'user@example.com')
   await expect.poll(() => router.state.location.pathname).toBe('/sign-up/check-email')

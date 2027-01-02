@@ -34,7 +34,7 @@ func shopOrderInput(action, orderID string) externalapi.EventInput {
 	return externalapi.EventInput{
 		SubjectID: externalapi.NewOptNilString(beaSubject), Phone: externalapi.NewOptNilString(beaPhone), Action: action,
 		Properties: externalapi.NewOptNilJSONObject(externalapi.JSONObject{
-			"order_id": jx.Raw(`"` + orderID + `"`), "total": jx.Raw("20"), "currency": jx.Raw(`"USD"`),
+			"order_id": jx.Raw(testhelper.JSONString(orderID)), "total": jx.Raw("20"), "currency": jx.Raw(`"USD"`),
 		}),
 	}
 }
@@ -51,7 +51,7 @@ func records(t *testing.T, env *testhelper.TestEnv, workspaceID int64, inputs ..
 
 // usdOrder is an order Event's properties of 20 USD.
 func usdOrder(id string) map[string]string {
-	return map[string]string{"order_id": `"` + id + `"`, "total": "20", "currency": `"USD"`}
+	return map[string]string{"order_id": testhelper.JSONString(id), "total": "20", "currency": `"USD"`}
 }
 
 // connectionReport is when a Connection's order was placed, whether it is read as history and whose

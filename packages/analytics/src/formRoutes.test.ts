@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw'
 import { expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
-import { formDisplayHandler } from '../../../src/test/trackerForms.ts'
+import { formDisplayHandler, formHostUrl } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { formTestDocument } from './formTestDocument.ts'
 import { initTracking, setTrackerConsent } from './index.ts'
@@ -20,7 +20,7 @@ const form = {
 
 test('reconsiders URL rules on pushState without refreshing fresh configuration', async () => {
   const key = 'ck_route_form'
-  const configURL = `${location.origin}/forms/config?key=${key}`
+  const configURL = formHostUrl('config', { key })
   const fetchConfig = vi.fn<(url: string) => Response>(() =>
     HttpResponse.json({
       requireTrackerConsent: true,

@@ -35,7 +35,7 @@ func TestProviderGuide(t *testing.T) {
 		"a longer name of the section": {"https://getsphericon.com/docs/integrations-example", ""},
 		"a way out":                    {"https://getsphericon.com/docs/integrations/../example", ""},
 		"an encoded way out":           {"https://getsphericon.com/docs/integrations/%2e%2e/example", ""},
-		"a query":                      {page + "?next=1", ""},
+		"a query":                      {"https://getsphericon.com/docs/integrations/example?next=1", ""},
 		"an empty query":               {page + "?", ""},
 		"a fragment":                   {page + "#setup", ""},
 		"not an address":               {"https://getsphericon.com/%zz", ""},

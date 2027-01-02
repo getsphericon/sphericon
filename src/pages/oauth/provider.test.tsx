@@ -4,9 +4,11 @@ import { expect, onTestFinished, test } from 'vitest'
 import type { SiteCompleteConnectionOAuthInput } from '../../generated/site-orval/models.ts'
 import { getSiteConnectionsCreateOAuthAttemptCompletionUrl } from '../../generated/site-orval/site-connections/site-connections.ts'
 import { Route } from '../../routes/oauth/provider.tsx'
+import { Route as serviceRoute } from '../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as connectionRoute } from '../../routes/workspaces/$workspaceId/settings/integrations_/$providerId_/connections/$connectionId.tsx'
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount, withSearch } from '../../test/routeMount.ts'
+import { routeMount, routePath, withSearch } from '../../test/routeMount.ts'
 import { connection } from '../../test/sendingProviders.ts'
 import { worker } from '../../test/worker.ts'
 import { clearOAuthDraft, readOAuthDraft, rememberOAuthDraft } from '../../utils/oauthDraft.ts'
@@ -16,7 +18,7 @@ import { ProviderOAuthPage } from './provider.tsx'
 // again (0 for a new one), a nonce and the Provider. Nothing else says where it was started from.
 const AGAIN = '101.45.MFRGGZDFMZTWQ2LK.example-ads'
 const NEW = '101.0.MFRGGZDFMZTWQ2LK.example-ads'
-const SERVICE = '/workspaces/101/settings/integrations/example-ads'
+const PARAMS = { workspaceId: '101', providerId: 'example-ads' }
 
 const saved = connection(45, 'example-ads')
 
@@ -40,13 +42,13 @@ test.each([
     name: 'of a Connection authorized again leads back to it',
     state: AGAIN,
     link: 'Open the connection',
-    href: `${SERVICE}/connections/45`,
+    href: routePath(connectionRoute, { ...PARAMS, connectionId: '45' }),
   },
   {
     name: 'of a new Connection leads to its service',
     state: NEW,
     link: 'Continue setup',
-    href: SERVICE,
+    href: routePath(serviceRoute, PARAMS),
   },
   {
     name: 'whose state does not say where it began leads to Integrations',
@@ -77,7 +79,7 @@ test.each([
   const sent = serveCompletion()
   const { screen } = await renderWithRouter(<ProviderOAuthPage />, {
     route: Route,
-    initialPath: `/oauth/provider?${callbackQuery}`,
+    initialPath: `${routePath(Route)}?${callbackQuery}`,
   })
 
   await screen.getByRole('button', { name: 'Save authorization' }).click()
@@ -85,7 +87,7 @@ test.each([
   await expect.element(screen.getByText('Authorization saved')).toBeVisible()
   await expect
     .element(screen.getByRole('link', { name: 'Open the connection' }))
-    .toHaveAttribute('href', `${SERVICE}/connections/${saved.id}`)
+    .toHaveAttribute('href', routePath(connectionRoute, { ...PARAMS, connectionId: saved.id }))
   expect(sent).toEqual([{ callbackQuery }])
   await expectAccessible()
 })

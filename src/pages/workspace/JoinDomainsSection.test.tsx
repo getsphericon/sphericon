@@ -22,7 +22,7 @@ import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/sit
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, TIMESTAMPS, workspace } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
-import { renderTeam, TEAM } from '../../test/renderTeam.tsx'
+import { NEW_JOIN_DOMAIN, renderTeam, TEAM_ACCESS } from '../../test/renderTeam.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { JoinDomainsSection } from './JoinDomainsSection.tsx'
@@ -47,9 +47,6 @@ function domain(over: Partial<SiteJoinDomainResource> = {}): SiteJoinDomainResou
   }
 }
 
-const ACCESS = `${TEAM}/access`
-const NEW = `${ACCESS}/join-domains/new`
-
 // The Team page as a Member with these permissions sees it.
 function serveTeam(permissions: Permission[] = ['join_domains:manage']) {
   worker.use(
@@ -73,7 +70,7 @@ test('adds a domain, then shows its record under its row', async () => {
       },
     ),
   )
-  const { screen, router } = await renderTeam(NEW)
+  const { screen, router } = await renderTeam(NEW_JOIN_DOMAIN)
 
   const dialog = screen.getByRole('dialog', { name: 'Add domain' })
   await dialog.getByLabelText(/^Domain/).fill(' acme.com ')
@@ -83,7 +80,7 @@ test('adds a domain, then shows its record under its row', async () => {
   // The domain goes as typed: the server trims it.
   await expect.poll(() => bodies).toEqual([{ domain: ' acme.com ' }])
   await expect.element(dialog).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(ACCESS)
+  expect(router.state.location.pathname).toBe(TEAM_ACCESS)
   await expect
     .element(screen.getByLabelText('Value', { exact: true }))
     .toHaveValue('sphericon-join=abc')
@@ -96,7 +93,7 @@ test.each<{ permissions: Permission[] }>([
 ])('says why at the path without join_domains:manage, with $permissions', async (given) => {
   serveTeam(given.permissions)
   worker.use(getSiteJoinLinkGetMockHandler({}))
-  const { screen } = await renderTeam(NEW)
+  const { screen } = await renderTeam(NEW_JOIN_DOMAIN)
 
   const dialog = screen.getByRole('dialog', { name: 'Add domain' })
   await expect.element(dialog.getByText(/do not have permission to add this/)).toBeVisible()

@@ -27,7 +27,7 @@ func noonDaysAgo(n int) time.Time {
 }
 
 func orderProps(id, total string, extra ...string) map[string]string {
-	props := map[string]string{"order_id": `"` + id + `"`, "total": total, "currency": `"USD"`}
+	props := map[string]string{"order_id": testhelper.JSONString(id), "total": total, "currency": `"USD"`}
 	for i := 0; i+1 < len(extra); i += 2 {
 		props[extra[i]] = extra[i+1]
 	}

@@ -15,13 +15,14 @@ import {
 } from '../../../generated/site-orval/site-connections/site-connections.ts'
 import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { Route as accountRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/new.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { siteProvider, workspace as workspacePayload } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, routePath } from '../../../test/routeMount.ts'
 import { connection, object } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
@@ -127,7 +128,11 @@ test('walks the two steps of an account of any Provider, goes back to the access
   await expect
     .poll(() => router.state.location.pathname)
     .toBe(
-      `/workspaces/${workspace.id}/settings/sending-providers/fixture-sender/accounts/${created.id}`,
+      routePath(accountRoute, {
+        workspaceId: workspace.id,
+        providerId: 'fixture-sender',
+        accountId: created.id,
+      }),
     )
   expect(bodies.at(-1)).toMatchObject({ authorization: { secrets: { apiKey: 'right-key' } } })
 })

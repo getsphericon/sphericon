@@ -54,7 +54,7 @@ func orderCompleted(email, id string) externalapi.EventInput {
 		Email:     externalapi.NewOptNilEmailAddress(externalapi.EmailAddress(email)),
 		Action:    "Order Completed",
 		Properties: externalapi.NewOptNilJSONObject(externalapi.JSONObject{
-			"order_id": jx.Raw(`"` + id + `"`), "total": jx.Raw(`10`), "currency": jx.Raw(`"USD"`),
+			"order_id": jx.Raw(testhelper.JSONString(id)), "total": jx.Raw(`10`), "currency": jx.Raw(`"USD"`),
 		}),
 	}
 }

@@ -349,7 +349,11 @@ func TestAnOrderCompletedIsAnEventUnderItsOwnName(t *testing.T) {
 }
 
 func TestEveryRequestIsAnAttemptUnderItsPlatformAndNoRowHoldsTheKey(t *testing.T) {
-	leaky := strings.Replace(recorded(t, "segment", "track_server"), `"plan": "pro"`, `"plan": "`+segmentKey+`"`, 1)
+	track := recorded(t, "segment", "track_server")
+	var leaking map[string]any
+	require.NoError(t, json.Unmarshal([]byte(track), &leaking))
+	leaking["properties"] = map[string]any{"plan": segmentKey, "seats": 3}
+	leaky := testhelper.Document(t, leaking)
 	for name, tc := range map[string]struct {
 		d       delivery
 		attempt string

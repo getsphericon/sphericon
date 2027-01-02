@@ -2,11 +2,9 @@ package server_test
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"strings"
 	"testing"
 	"time"
 
@@ -28,22 +26,26 @@ import (
 func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	env := testhelper.Setup(t)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	root := applink.At(paths.Forms).On(origin.Origin(env.AppURL)) + "/"
-	acme := "?key=" + fixtures.AcmeCollectKey
-	request := func(path, etag string) *httptest.ResponseRecorder {
-		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, root+path, nil)
+	configLink := applink.At(paths.Forms, "config").With(url.Values{"key": {fixtures.AcmeCollectKey}})
+	contentLink := func(key string, form formsapi.PublishedForm) applink.Link {
+		return applink.At(paths.Forms, "content").With(url.Values{"key": {key}, "id": {string(form.ID)}, "version": {string(form.Version)}})
+	}
+	request := func(link applink.Link, etag string) *httptest.ResponseRecorder {
+		req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, link.On(origin.Origin(env.AppURL)), nil)
 		req.Header.Set("If-None-Match", etag)
 		return env.Serve(req)
 	}
 
-	empty := request("config"+acme, "")
+	empty := request(configLink, "")
 	require.Equal(t, http.StatusOK, empty.Code)
 	assert.JSONEq(t, `{"requireTrackerConsent":false,"sites":[],"forms":[]}`, empty.Body.String())
 
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
-	saved := testFormDocument(`{"type":"Heading","props":{"id":"headline","text":"Join the newsletter"}},
-		{"type":"Text","props":{"id":"blurb","text":"A monthly note"}}`, "")
+	saved := testFormDocument([]formBlock{
+		{Type: "Heading", Props: map[string]any{"id": "headline", "text": "Join the newsletter"}},
+		{Type: "Text", Props: map[string]any{"id": "blurb", "text": "A monthly note"}},
+	}, nil)
 	// test writes: the transition from an empty public list to a draft must leave its validator unchanged
 	created, err := member.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{
 		Name:   "Newsletter",
@@ -65,7 +67,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 		},
 	}, siteapi.SiteOnsiteFormsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
-	assert.Equal(t, http.StatusNotModified, request("config"+acme, empty.Header().Get("ETag")).Code)
+	assert.Equal(t, http.StatusNotModified, request(configLink, empty.Header().Get("ETag")).Code)
 
 	reviewPath := siteapi.SiteOnsiteFormsReviewParams{WorkspaceID: workspace, OnsiteFormID: created.ID}
 	review, err := member.SiteOnsiteFormsReview(t.Context(), reviewPath)
@@ -84,7 +86,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: created.ID})
 	require.NoError(t, err)
 
-	publishedConfig := request("config"+acme, empty.Header().Get("ETag"))
+	publishedConfig := request(configLink, empty.Header().Get("ETag"))
 	require.Equal(t, http.StatusOK, publishedConfig.Code)
 	findForm := func(response *httptest.ResponseRecorder) formsapi.PublishedForm {
 		t.Helper()
@@ -106,16 +108,16 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	assert.Equal(t, time.Date(2027, 4, 2, 9, 30, 0, 0, time.UTC), end)
 	assert.NotContains(t, publishedConfig.Body.String(), "Join the newsletter")
 
-	contentPath := "content" + acme + "&id=" + string(first.ID) + "&version=" + string(first.Version)
-	content := request(contentPath, "")
+	firstContent := contentLink(fixtures.AcmeCollectKey, first)
+	content := request(firstContent, "")
 	require.Equal(t, http.StatusOK, content.Code)
 	var displayed struct {
 		Content json.RawMessage `json:"content"`
 	}
 	require.NoError(t, json.Unmarshal(content.Body.Bytes(), &displayed))
 	assert.JSONEq(t, string(saved), string(displayed.Content))
-	assert.Equal(t, http.StatusNotModified, request(contentPath, content.Header().Get("ETag")).Code)
-	assert.Equal(t, http.StatusNotFound, request(strings.Replace(contentPath, fixtures.AcmeCollectKey, fixtures.GlobexCollectKey, 1), "").Code)
+	assert.Equal(t, http.StatusNotModified, request(firstContent, content.Header().Get("ETag")).Code)
+	assert.Equal(t, http.StatusNotFound, request(contentLink(fixtures.GlobexCollectKey, first), "").Code)
 
 	formPath := siteapi.SiteOnsiteFormsGetParams{WorkspaceID: workspace, OnsiteFormID: created.ID}
 	editable, err := owner.SiteOnsiteFormsGet(t.Context(), formPath)
@@ -129,15 +131,17 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	updated, err := member.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
 		Name: "Newsletter",
 		Definition: siteapi.SiteOnsiteFormDefinition{
-			Content:  testFormDocument(`{"type":"Heading","props":{"id":"headline","text":"Unpublished headline"}}`, ""),
+			Content: testFormDocument([]formBlock{
+				{Type: "Heading", Props: map[string]any{"id": "headline", "text": "Unpublished headline"}},
+			}, nil),
 			Audience: siteapi.SiteOnsiteFormAudienceEveryone,
 			// Another place on the site, and no other rule.
 			Placement: siteapi.NewOptString("footer"),
 		},
 	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceID: workspace, OnsiteFormID: published.ID})
 	require.NoError(t, err)
-	assert.Equal(t, http.StatusNotModified, request("config"+acme, publishedConfig.Header().Get("ETag")).Code)
-	assert.Equal(t, content.Body.String(), request(contentPath, "").Body.String())
+	assert.Equal(t, http.StatusNotModified, request(configLink, publishedConfig.Header().Get("ETag")).Code)
+	assert.Equal(t, content.Body.String(), request(firstContent, "").Body.String())
 	require.True(t, updated.Definition.Set)
 	reopened, err := owner.SiteOnsiteFormsGet(t.Context(), formPath)
 	require.NoError(t, err)
@@ -150,7 +154,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: created.ID})
 	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
 	assert.NotEmpty(t, testhelper.SiteMessage(refused))
-	assert.Equal(t, http.StatusNotModified, request("config"+acme, publishedConfig.Header().Get("ETag")).Code)
+	assert.Equal(t, http.StatusNotModified, request(configLink, publishedConfig.Header().Get("ETag")).Code)
 
 	review, err = owner.SiteOnsiteFormsReview(t.Context(), reviewPath)
 	require.NoError(t, err)
@@ -160,7 +164,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	_, err = owner.SiteOnsiteFormsPublish(t.Context(), &siteapi.RevisionInput{Revision: review.Revision},
 		siteapi.SiteOnsiteFormsPublishParams{WorkspaceID: workspace, OnsiteFormID: created.ID})
 	require.NoError(t, err)
-	replaced := request("config"+acme, publishedConfig.Header().Get("ETag"))
+	replaced := request(configLink, publishedConfig.Header().Get("ETag"))
 	require.Equal(t, http.StatusOK, replaced.Code)
 	second := findForm(replaced)
 	assert.NotEqual(t, first.Version, second.Version)
@@ -168,8 +172,8 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 	replacedRules, err := second.Rules.MarshalJSON()
 	require.NoError(t, err)
 	assert.JSONEq(t, `{"placement":"footer"}`, string(replacedRules))
-	assert.Equal(t, http.StatusNotFound, request(contentPath, "").Code)
-	newContent := request("content"+acme+"&id="+string(second.ID)+"&version="+string(second.Version), "")
+	assert.Equal(t, http.StatusNotFound, request(firstContent, "").Code)
+	newContent := request(contentLink(fixtures.AcmeCollectKey, second), "")
 	require.Equal(t, http.StatusOK, newContent.Code)
 	assert.Contains(t, newContent.Body.String(), "Unpublished headline")
 }
@@ -188,7 +192,9 @@ func TestOnsiteFormRevertAndReactivationKeepTheLiveVersion(t *testing.T) {
 	draft, err := member.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
 		Name: "Signup without tracking consent",
 		Definition: siteapi.SiteOnsiteFormDefinition{
-			Content:  testFormDocument(`{"type":"Heading","props":{"id":"headline","text":"Discard this draft"}}`, ""),
+			Content: testFormDocument([]formBlock{
+				{Type: "Heading", Props: map[string]any{"id": "headline", "text": "Discard this draft"}},
+			}, nil),
 			Audience: siteapi.SiteOnsiteFormAudienceEveryone,
 		},
 	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceID: workspace, OnsiteFormID: id})
@@ -222,25 +228,34 @@ func TestOnsiteFormRevertAndReactivationKeepTheLiveVersion(t *testing.T) {
 	assert.Equal(t, live, reactivated)
 }
 
-func signupFormDocument(firstName bool, permission string) jx.Raw {
-	capture := `{"type":"Heading","props":{"id":"headline","text":"Join the newsletter"}},
-		{"type":"Email","props":{"id":"email","label":"Email"}}`
-	if firstName {
-		capture += `,{"type":"FirstName","props":{"id":"first","label":"First name"}}`
-	}
-	if permission != "" {
-		capture += fmt.Sprintf(`,{"type":"Permission","props":{"id":"permission","label":%q}}`, permission)
-	}
-	capture += `,{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}}`
-	return testFormDocument(capture, `{"type":"Text","props":{"id":"thanks","text":"Check your inbox."}}`)
+// formBlock is one block of a step of an On-site form's document.
+type formBlock struct {
+	Type  string         `json:"type"`
+	Props map[string]any `json:"props"`
 }
 
-func testFormDocument(capture, success string) jx.Raw {
+func signupFormDocument(firstName bool, permission string) jx.Raw {
+	capture := []formBlock{
+		{Type: "Heading", Props: map[string]any{"id": "headline", "text": "Join the newsletter"}},
+		{Type: "Email", Props: map[string]any{"id": "email", "label": "Email"}},
+	}
+	if firstName {
+		capture = append(capture, formBlock{Type: "FirstName", Props: map[string]any{"id": "first", "label": "First name"}})
+	}
+	if permission != "" {
+		capture = append(capture, formBlock{Type: "Permission", Props: map[string]any{"id": "permission", "label": permission}})
+	}
+	capture = append(capture, formBlock{Type: "Button", Props: map[string]any{"id": "submit", "label": "Join", "action": "submit"}})
+	return testFormDocument(capture, []formBlock{{Type: "Text", Props: map[string]any{"id": "thanks", "text": "Check your inbox."}}})
+}
+
+func testFormDocument(capture, success []formBlock) jx.Raw {
 	return jx.Raw(lo.Must(json.Marshal(map[string]any{
 		"root": map[string]any{"props": map[string]any{
-			"theme":   map[string]any{"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
-			"capture": json.RawMessage("[" + capture + "]"),
-			"success": json.RawMessage("[" + success + "]"),
+			"theme": map[string]any{"background": "#ffffff", "text": "#172b4d", "accent": "#1459c7", "accentText": "#ffffff"},
+			// A step with no blocks is an empty list, not null.
+			"capture": append([]formBlock{}, capture...),
+			"success": append([]formBlock{}, success...),
 		}},
 		"content": []any{},
 	})))
@@ -250,80 +265,96 @@ func TestOnsiteFormPublishRefusesInvalidBlocks(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	const email = `{"type":"Email","props":{"id":"email","label":"Email"}}`
-	const button = `{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}}`
-	const thanks = `{"type":"Text","props":{"id":"thanks","text":"Thank you."}}`
+	email := formBlock{Type: "Email", Props: map[string]any{"id": "email", "label": "Email"}}
+	button := formBlock{Type: "Button", Props: map[string]any{"id": "submit", "label": "Join", "action": "submit"}}
+	thanks := formBlock{Type: "Text", Props: map[string]any{"id": "thanks", "text": "Thank you."}}
 
 	for _, tc := range []struct {
 		name    string
-		capture string
-		success string
+		capture []formBlock
+		success []formBlock
 		field   string
 	}{
 		{
-			name: "unknown block", capture: `{"type":"Script","props":{"id":"script"}}`,
+			name: "unknown block", capture: []formBlock{{Type: "Script", Props: map[string]any{"id": "script"}}},
 			field: "definition.content.root.props.capture[0].type",
 		},
 		{
-			name: "executable markup", capture: `{"type":"Text","props":{"id":"text","text":"<img src=x onerror=alert(1)>"}}`,
+			name: "executable markup", capture: []formBlock{{Type: "Text", Props: map[string]any{"id": "text", "text": "<img src=x onerror=alert(1)>"}}},
 			field: "definition.content.root.props.capture[0].props",
 		},
 		{
-			name: "unsafe capture image", capture: email + "," + button + `,{"type":"Image","props":{"id":"image","alt":"Offer","url":"data:image/svg+xml,invalid"}}`,
-			success: thanks,
+			name: "unsafe capture image", capture: []formBlock{
+				email,
+				button,
+				{Type: "Image", Props: map[string]any{"id": "image", "alt": "Offer", "url": "data:image/svg+xml,invalid"}},
+			},
+			success: []formBlock{thanks},
 			field:   "definition.content.root.props.capture[2].props.url",
 		},
 		{
-			name: "unsafe success link", capture: email + "," + button,
-			success: `{"type":"UrlButton","props":{"id":"next","label":"Next","url":"https://trusted.example@other.example/"}}`,
+			name: "unsafe success link", capture: []formBlock{email, button},
+			success: []formBlock{{Type: "UrlButton", Props: map[string]any{"id": "next", "label": "Next", "url": "https://trusted.example@other.example/"}}},
 			field:   "definition.content.root.props.success[0].props.url",
 		},
 		{
-			name: "missing submit", capture: email, success: thanks,
+			name: "missing submit", capture: []formBlock{email}, success: []formBlock{thanks},
 			field: "definition.content.root.props.capture",
 		},
 		{
-			name: "duplicate email", capture: email + `,{"type":"Email","props":{"id":"second","label":"Another email"}},` + button, success: thanks,
+			name: "duplicate email", capture: []formBlock{
+				email,
+				{Type: "Email", Props: map[string]any{"id": "second", "label": "Another email"}},
+				button,
+			}, success: []formBlock{thanks},
 			field: "definition.content.root.props.capture[1]",
 		},
 		{
 			name: "duplicate first name",
-			capture: strings.Join([]string{
+			capture: []formBlock{
 				email,
-				`{"type":"FirstName","props":{"id":"first","label":"First name"}}`,
-				`{"type":"FirstName","props":{"id":"second","label":"Given name"}}`,
+				{Type: "FirstName", Props: map[string]any{"id": "first", "label": "First name"}},
+				{Type: "FirstName", Props: map[string]any{"id": "second", "label": "Given name"}},
 				button,
-			}, ","), success: thanks,
+			}, success: []formBlock{thanks},
 			field: "definition.content.root.props.capture[2]",
 		},
 		{
 			name: "duplicate permission",
-			capture: strings.Join([]string{
+			capture: []formBlock{
 				email,
-				`{"type":"Permission","props":{"id":"first","label":"Allow tracking"}}`,
-				`{"type":"Permission","props":{"id":"second","label":"Measure opens and clicks"}}`,
+				{Type: "Permission", Props: map[string]any{"id": "first", "label": "Allow tracking"}},
+				{Type: "Permission", Props: map[string]any{"id": "second", "label": "Measure opens and clicks"}},
 				button,
-			}, ","), success: thanks,
+			}, success: []formBlock{thanks},
 			field: "definition.content.root.props.capture[2]",
 		},
 		{
-			name:    "empty permission statement",
-			capture: strings.Join([]string{email, `{"type":"Permission","props":{"id":"permission","label":"  "}}`, button}, ","),
-			success: thanks,
+			name: "empty permission statement",
+			capture: []formBlock{
+				email,
+				{Type: "Permission", Props: map[string]any{"id": "permission", "label": "  "}},
+				button,
+			},
+			success: []formBlock{thanks},
 			field:   "definition.content.root.props.capture[1].props.label",
 		},
 		{
-			name: "success step hidden with the switch off", capture: email + "," + button,
-			success: `{"type":"CheckInbox","props":{"id":"inbox","text":"Check your inbox."}}`,
+			name: "success step hidden with the switch off", capture: []formBlock{email, button},
+			success: []formBlock{{Type: "CheckInbox", Props: map[string]any{"id": "inbox", "text": "Check your inbox."}}},
 			field:   "definition.content.root.props.success",
 		},
 		{
-			name: "check your inbox before a submit", capture: email + "," + button + `,{"type":"CheckInbox","props":{"id":"inbox","text":"Check your inbox."}}`,
-			success: thanks,
+			name: "check your inbox before a submit", capture: []formBlock{
+				email,
+				button,
+				{Type: "CheckInbox", Props: map[string]any{"id": "inbox", "text": "Check your inbox."}},
+			},
+			success: []formBlock{thanks},
 			field:   "definition.content.root.props.capture[2].type",
 		},
 		{
-			name: "answer on success", capture: email + "," + button, success: email,
+			name: "answer on success", capture: []formBlock{email, button}, success: []formBlock{email},
 			field: "definition.content.root.props.success[0].type",
 		},
 	} {
@@ -354,17 +385,23 @@ func TestOnsiteFormReviewsMediaAndLinksFromBothSteps(t *testing.T) {
 	}))
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	capture := `{"type":"Email","props":{"id":"email","label":"Email"}},
-		{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}},
-		{"type":"Image","props":{"id":"logo","alt":"Offer","url":"https://media.example.test/logo.png"}},
-		{"type":"UrlButton","props":{"id":"details","label":"Details","url":"https://offer.example.test:/details"}},
-		{"type":"CloseButton","props":{"id":"close","label":"No thanks"}}`
-	success := `{"type":"Image","props":{"id":"bonus","alt":"Your bonus","url":"https://offer.example.test/bonus.png"}},
-		{"type":"UrlButton","props":{"id":"next","label":"Next","url":"https://next.example.test/"}},
-		{"type":"CloseButton","props":{"id":"done","label":"Done"}}`
+	capture := []formBlock{
+		{Type: "Email", Props: map[string]any{"id": "email", "label": "Email"}},
+		{Type: "Button", Props: map[string]any{"id": "submit", "label": "Join", "action": "submit"}},
+		{Type: "Image", Props: map[string]any{"id": "logo", "alt": "Offer", "url": "https://media.example.test/logo.png"}},
+		{Type: "UrlButton", Props: map[string]any{"id": "details", "label": "Details", "url": "https://offer.example.test:/details"}},
+		{Type: "CloseButton", Props: map[string]any{"id": "close", "label": "No thanks"}},
+	}
+	successLeadingTo := func(next string) []formBlock {
+		return []formBlock{
+			{Type: "Image", Props: map[string]any{"id": "bonus", "alt": "Your bonus", "url": "https://offer.example.test/bonus.png"}},
+			{Type: "UrlButton", Props: map[string]any{"id": "next", "label": "Next", "url": next}},
+			{Type: "CloseButton", Props: map[string]any{"id": "done", "label": "Done"}},
+		}
+	}
 	definition := siteapi.SiteOnsiteFormDefinition{
 		Audience: siteapi.SiteOnsiteFormAudienceEveryone,
-		Content:  testFormDocument(capture, success),
+		Content:  testFormDocument(capture, successLeadingTo("https://next.example.test/")),
 	}
 	// test writes: save the document whose destinations must be reviewed before publication.
 	created, err := owner.SiteOnsiteFormsCreate(t.Context(), &siteapi.SiteOnsiteFormCreateInput{
@@ -382,7 +419,7 @@ func TestOnsiteFormReviewsMediaAndLinksFromBothSteps(t *testing.T) {
 	next := siteapi.ReviewHost{Host: siteapi.NewOptString("next.example.test"), New: true, Uses: []siteapi.HostUse{siteapi.HostUseLink}}
 	assert.ElementsMatch(t, []siteapi.ReviewHost{media, offer, next}, review.Hosts)
 
-	definition.Content = testFormDocument(capture, strings.Replace(success, "next.example.test", "changed.example.test", 1))
+	definition.Content = testFormDocument(capture, successLeadingTo("https://changed.example.test/"))
 	// test writes: a saved destination change invalidates the revision previously reviewed.
 	edited, err := owner.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
 		Name: "Offer", Definition: definition,
@@ -461,8 +498,10 @@ func TestOnsiteFormPublishAsksWhatItsFormatNeeds(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.AcmeID)
-	banner := testFormDocument(`{"type":"Heading","props":{"id":"headline","text":"Sale"}},
-		{"type":"UrlButton","props":{"id":"link","label":"Shop","url":"https://shop.example.com/sale"}}`, "")
+	banner := testFormDocument([]formBlock{
+		{Type: "Heading", Props: map[string]any{"id": "headline", "text": "Sale"}},
+		{Type: "UrlButton", Props: map[string]any{"id": "link", "label": "Shop", "url": "https://shop.example.com/sale"}},
+	}, nil)
 
 	// publish saves a draft of the format that holds the banner and publishes it.
 	publish := func(t *testing.T, name string, format siteapi.SiteOnsiteFormFormat, placement siteapi.OptString) error {

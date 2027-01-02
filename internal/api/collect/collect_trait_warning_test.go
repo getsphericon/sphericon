@@ -40,7 +40,7 @@ func TestCollectIdentifySaysInLiveEventsWhichTraitsItLeftOut(t *testing.T) {
 			reason: `Stored, with a warning: birthday left out: got 19900101, expected a date written as YYYY-MM-DD`,
 		},
 		"a long value": {
-			traits: collectapi.JSONObject{"firstName": jx.Raw(`"` + long + `"`)},
+			traits: collectapi.JSONObject{"firstName": jx.Raw(testhelper.JSONString(long))},
 			reason: `Stored, with a warning: firstName left out: got "` + strings.Repeat("é", 99) + `…, expected a text of at most 255 characters`,
 		},
 		"a phone that is none beside a locale": {

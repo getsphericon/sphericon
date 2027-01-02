@@ -2,8 +2,8 @@ package site_test
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
-	"strings"
 	"sync"
 	"testing"
 
@@ -11,6 +11,7 @@ import (
 	providerexec "github.com/getsphericon/integrations"
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -38,15 +39,22 @@ func (p *extendedMail) Provider() providerexec.Provider {
 	return provider
 }
 
+// withSetting is the schema of settings with one more.
+func withSetting(schema, name string, setting map[string]any) string {
+	var document map[string]any
+	lo.Must0(json.Unmarshal([]byte(schema), &document))
+	settings, _ := document["properties"].(map[string]any)
+	document["properties"] = lo.Assign(settings, map[string]any{name: setting})
+	return string(lo.Must(json.Marshal(document)))
+}
+
 func (p *extendedMail) Manifest() *v1.ProviderManifest {
 	manifest := p.VersionedMail.Manifest()
 	if p.extended {
-		add := func(schema, field string) string {
-			return strings.Replace(schema, `"properties":{`, `"properties":{"`+field+`":{"type":"string"},`, 1)
-		}
-		manifest.AccountSchemaJson = add(manifest.GetAccountSchemaJson(), "region")
+		text := map[string]any{"type": "string"}
+		manifest.AccountSchemaJson = withSetting(manifest.GetAccountSchemaJson(), "region", text)
 		use := v1.Capability_CAPABILITY_EMAIL_SEND.String()
-		manifest.UseSchemasJson[use] = add(manifest.GetUseSchemasJson()[use], "footer")
+		manifest.UseSchemasJson[use] = withSetting(manifest.GetUseSchemasJson()[use], "footer", text)
 	}
 	return manifest
 }

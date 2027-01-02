@@ -27,7 +27,7 @@ import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, routePath } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { NewPersonalTokenModal } from './PersonalTokensSection.tsx'
 import { ApiKeysPage } from './settings/api-keys.tsx'
@@ -38,8 +38,8 @@ const workspace: SiteWorkspaceResource = workspacePayload({
   permissions: [],
 })
 
-const LIST = '/workspaces/101/settings/api-keys'
-const NEW = `${LIST}/personal-tokens/new`
+const LIST = routePath(apiKeysRoute, { workspaceId: '101' })
+const NEW = routePath(newTokenRoute, { workspaceId: '101' })
 
 async function renderTokens(initialPath = LIST) {
   worker.use(

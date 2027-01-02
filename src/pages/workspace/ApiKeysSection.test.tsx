@@ -19,13 +19,13 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, routePath } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { NewApiTokenModal } from './ApiKeysSection.tsx'
 import { ApiKeysPage } from './settings/api-keys.tsx'
 
-const LIST = '/workspaces/101/settings/api-keys'
-const NEW = `${LIST}/api-tokens/new`
+const LIST = routePath(apiKeysRoute, { workspaceId: '101' })
+const NEW = routePath(newTokenRoute, { workspaceId: '101' })
 
 async function renderTokens(permissions: Permission[] = ['tokens:manage'], initialPath = LIST) {
   worker.use(

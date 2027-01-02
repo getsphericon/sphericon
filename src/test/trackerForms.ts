@@ -17,6 +17,13 @@ export const formDisplayHandler = http.get(
     }),
 )
 
+// The address at which the tracker reads the Form host's configuration or a form's content.
+export function formHostUrl(file: 'config' | 'content', query: Record<string, string>): string {
+  const url = new URL(`/forms/${file}`, location.origin)
+  url.search = new URLSearchParams(query).toString()
+  return url.href
+}
+
 type ConfigAnswer = (config: Response) => Response | Promise<Response>
 
 // The Form host with popups that open at once, named `Offer <id>`, the first of `ids` first. Each refresh

@@ -13,7 +13,11 @@ valid:
       t.Run(mode+"/smtp"+"/tls", func(t *testing.T) {})
     }
   - 'same := got == "/a+b"'
+  - 'address + "?" + query.Encode()'
+  - 'fmt.Fprintf(w, "%s %d", name, count)'
 invalid:
+  - 'fmt.Fprintf(w, "/api/contacts/%d", id)'
+  - 'fmt.Sprintf("%s?key=%s", address, key)'
   - '"/api/contacts/" + id'
   - '"/api/contacts/" + id + "/tags"'
   - 'env.AppURL + "/sign-in"'
@@ -23,3 +27,5 @@ invalid:
     func cases() {
       t.Run(mode, func(t *testing.T) { get(t, "/api/contacts/"+id) })
     }
+  - 'start + "?join=token"'
+  - 'path + "&id=" + id'

@@ -45,7 +45,7 @@ import {
 } from '../../../test/payloads.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, routePath } from '../../../test/routeMount.ts'
 import { connection as connectionPayload } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
@@ -125,7 +125,7 @@ test('keeps blank credentials on edit and requires new credentials on creation',
     getSiteWorkspacesListMockHandler([workspace]),
   )
   const { screen } = await renderApp(
-    `/workspaces/${workspace.id}/settings/sending-providers/vonage`,
+    routePath(Route, { workspaceId: workspace.id, providerId: 'vonage' }),
   )
   await expect.element(screen.getByText('Test account')).toBeVisible()
 

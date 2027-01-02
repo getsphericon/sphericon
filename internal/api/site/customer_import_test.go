@@ -2,7 +2,7 @@ package site_test
 
 import (
 	"context"
-	"fmt"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -62,9 +62,16 @@ func (s *customerStore) CheckConnection(context.Context, *v1.CheckConnectionRequ
 func (s *customerStore) answer(*http.Request) (*http.Response, error) {
 	s.reads.Add(1)
 	response := httptest.NewRecorder()
-	_, err := fmt.Fprintf(response,
-		`{"data":{"customers":{"nodes":[{"id":"gid://shopify/Customer/42","firstName":"Ada","defaultEmailAddress":{"emailAddress":%q},"metafields":{"nodes":[{"namespace":"custom","key":"loyalty","value":"gold","type":"single_line_text_field"},{"namespace":"custom","key":"region","value":"europe","type":"single_line_text_field"},{"namespace":"custom","key":"refresh_token","value":"fixture-never-import","type":"single_line_text_field"}]}}]}}}`,
-		fixtures.ContactTidewaterSuppressedEmail)
+	metafield := func(key, value string) map[string]any {
+		return map[string]any{"namespace": "custom", "key": key, "value": value, "type": "single_line_text_field"}
+	}
+	err := json.NewEncoder(response).Encode(map[string]any{"data": map[string]any{"customers": map[string]any{"nodes": []any{map[string]any{
+		"id": "gid://shopify/Customer/42", "firstName": "Ada",
+		"defaultEmailAddress": map[string]any{"emailAddress": fixtures.ContactTidewaterSuppressedEmail},
+		"metafields": map[string]any{"nodes": []any{
+			metafield("loyalty", "gold"), metafield("region", "europe"), metafield("refresh_token", "fixture-never-import"),
+		}},
+	}}}}})
 	return response.Result(), err
 }
 

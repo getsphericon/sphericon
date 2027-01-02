@@ -29,14 +29,19 @@ import {
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, routePath, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { NewBroadcastModal } from './CreateBroadcastModal.tsx'
 import { BroadcastsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(broadcastsRoute, { workspaceId: '101' })
-const LIST = '/workspaces/101/broadcasts'
-const NEW = `${LIST}/new`
+const LIST = LIST_ROUTE.initialPath
+const NEW = routePath(newBroadcastRoute, { workspaceId: '101' })
+// The dialog opened from a segment: the router quotes an id of digits.
+const NEW_TO_EVERYONE = withSearch(
+  { initialPath: NEW },
+  { segmentId: JSON.stringify(EVERYONE.id) },
+).initialPath
 
 async function renderBroadcasts(initialPath = NEW) {
   worker.use(getSiteBroadcastsListMockHandler(page([])))
@@ -71,9 +76,7 @@ test('a broadcast opened from a segment names it and starts with it as its audie
       recording(bodies, smsBroadcast({ id: testId(42), name: 'Spring' }), 201),
     ),
   )
-  const { screen } = await renderBroadcasts(
-    `${NEW}?segmentId=${encodeURIComponent(JSON.stringify(EVERYONE.id))}`,
-  )
+  const { screen } = await renderBroadcasts(NEW_TO_EVERYONE)
 
   await expect.element(screen.getByText('Audience: Big spenders')).toBeVisible()
   await expectAccessible()
@@ -89,9 +92,7 @@ test('closing a broadcast opened from a segment leaves the list as it is, withou
     getSiteIntegrationsListMockHandler(INTEGRATIONS),
     getSiteSegmentsGetMockHandler(EVERYONE),
   )
-  const { screen, router } = await renderBroadcasts(
-    `${NEW}?segmentId=${encodeURIComponent(JSON.stringify(EVERYONE.id))}`,
-  )
+  const { screen, router } = await renderBroadcasts(NEW_TO_EVERYONE)
 
   await screen.getByRole('button', { name: 'Cancel' }).click()
 

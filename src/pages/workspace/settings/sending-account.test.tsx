@@ -43,6 +43,7 @@ import { getSiteSetupChecklistGetMockHandler } from '../../../generated/site-orv
 import { getSiteSetupChecklistGetUrl } from '../../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { getSiteWorkspacesCreateConsentStatementUrl } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
+import { Route as providerRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId.tsx'
 import { Route } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import { Route as senderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/$senderId.tsx'
 import { Route as newSenderRoute } from '../../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId/senders/new.tsx'
@@ -62,7 +63,7 @@ import {
 import { idle } from '../../../test/queryClients.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderApp, renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, routePath } from '../../../test/routeMount.ts'
 import { connection, refusedStanding } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
@@ -311,7 +312,7 @@ test("opening an account checks it anew after a row's Test connection", async ()
     ),
   )
   const { screen } = await renderApp(
-    `/workspaces/${workspace.id}/settings/sending-providers/${account.providerId}`,
+    routePath(providerRoute, { workspaceId: workspace.id, providerId: account.providerId }),
   )
   await screen.getByRole('button', { name: 'More actions' }).click()
   await screen.getByRole('menuitem', { name: 'Test connection' }).click()

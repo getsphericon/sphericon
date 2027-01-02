@@ -130,8 +130,11 @@ func TestADataDirectoryCompletesOnlyWhatIsNotSet(t *testing.T) {
 	completed, err := config.Load(config.EnvTest)
 	require.NoError(t, err)
 	require.True(t, completed.AutoMigrate)
-	uploads := filepath.Join(filepath.Dir(keys), "uploads")
-	require.Equal(t, "file://"+uploads+"?create_dir=true&no_tmp_dir=true", completed.BlobURL)
+	blob := url.URL{
+		Scheme: "file", Path: filepath.Join(filepath.Dir(keys), "uploads"),
+		RawQuery: url.Values{"create_dir": {"true"}, "no_tmp_dir": {"true"}}.Encode(),
+	}
+	require.Equal(t, blob.String(), completed.BlobURL)
 
 	t.Setenv("SPHERICON_DB_AUTO_MIGRATE", "false")
 	t.Setenv("SPHERICON_BLOB_URL", "s3://pictures")

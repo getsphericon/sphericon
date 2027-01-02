@@ -1,10 +1,9 @@
 import { defaultParseSearch } from '@tanstack/react-router'
 import type { AnyRoute } from '@tanstack/react-router'
 
-// Where renderWithRouter mounts a page: the real route (so the test router mirrors its
-// ancestry and ids, and `Route.useParams()` resolves) and the concrete entry with its `$param`s
-// filled in.
-export function routeMount(route: AnyRoute, params: Record<string, string> = {}) {
+// The address of a route with its `$param`s filled in: where a link to it leads, and where a test
+// enters it.
+export function routePath(route: AnyRoute, params: Record<string, string> = {}): string {
   const fullPath: string = route.fullPath
   const filled = fullPath.replaceAll(/\$(\w+)/g, (_, name: string) => {
     const value = params[name]
@@ -14,8 +13,13 @@ export function routeMount(route: AnyRoute, params: Record<string, string> = {})
     return encodeURIComponent(value)
   })
   // The router drops the trailing slash of an index route from its links; so does the entry.
-  const initialPath = filled.length > 1 ? filled.replace(/\/$/, '') : filled
-  return { route, initialPath }
+  return filled.length > 1 ? filled.replace(/\/$/, '') : filled
+}
+
+// Where renderWithRouter mounts a page: the real route (so the test router mirrors its
+// ancestry and ids, and `Route.useParams()` resolves) and its address.
+export function routeMount(route: AnyRoute, params: Record<string, string> = {}) {
+  return { route, initialPath: routePath(route, params) }
 }
 
 // The same mount entered with a search: the page reads it as the person's link would carry it.

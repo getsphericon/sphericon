@@ -20,13 +20,13 @@ import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, routePath, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { NewSuppressionModal, SuppressionsListPage } from './list.tsx'
 
 const LIST_ROUTE = routeMount(suppressionsRoute, { workspaceId: '101' })
-const LIST = '/workspaces/101/suppressions'
-const NEW = `${LIST}/new`
+const LIST = LIST_ROUTE.initialPath
+const NEW = routePath(newSuppressionRoute, { workspaceId: '101' })
 
 const renderSuppressions = async (initialPath = LIST) =>
   renderWithRouter(<SuppressionsListPage />, {
@@ -103,7 +103,7 @@ test('a suppressed destination is sent and closes the dialog on the first page, 
     ),
   )
   const { screen, router } = await renderSuppressions('/workspaces/101')
-  router.history.push(`${LIST}?page=2`)
+  router.history.push(withSearch(LIST_ROUTE, { page: '2' }).initialPath)
   await addSuppression(screen).click()
   const dialog = screen.getByRole('dialog')
   await dialog.getByLabelText(/^Email address/).fill('blocked@example.com')

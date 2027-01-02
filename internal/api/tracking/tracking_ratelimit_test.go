@@ -16,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/telemetry"
 	"github.com/getsphericon/sphericon/internal/jobs"
+	"github.com/getsphericon/sphericon/internal/kernel/applink"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
@@ -71,7 +72,7 @@ func TestAClickRedirectsOnlyToTheDestinationItsTokenSigns(t *testing.T) {
 	env := testhelper.Setup(t)
 	signed := clickPath(t, env, fixtures.OutboundMessageUnengagedFirstID)
 
-	rec := trackingGet(t, env, signed+"?u="+url.QueryEscape("https://evil.test/"))
+	rec := trackingGet(t, env, applink.At(signed).With(url.Values{"u": {"https://evil.test/"}}).String())
 
 	assert.Equal(t, http.StatusFound, rec.Code)
 	assert.Equal(t, clickDest, rec.Header().Get("Location"))

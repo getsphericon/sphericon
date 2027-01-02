@@ -162,8 +162,12 @@ func TestAnEventOverItsCapIsRefusedAloneInItsBatch(t *testing.T) {
 	const eventCap = 200
 	env := testhelper.Setup(t, testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.CollectEvent = eventCap }))
 	event := func(id string, size int) string {
-		head := testhelper.Document(t, map[string]any{"visitorId": "v1", "action": "viewed", "clientEventId": id, "properties": map[string]any{"p": ""}})
-		return strings.Replace(head, `"p":"`, `"p":"`+strings.Repeat("x", size-len(head)), 1)
+		padded := func(pad int) string {
+			return testhelper.Document(t, map[string]any{
+				"visitorId": "v1", "action": "viewed", "clientEventId": id, "properties": map[string]any{"p": strings.Repeat("x", pad)},
+			})
+		}
+		return padded(size - len(padded(0)))
 	}
 
 	rec := postCollect(t, env, collectReq{key: fixtures.AcmeCollectKey, body: testhelper.Document(t, map[string]any{"sentAt": "2026-01-01T00:00:00Z", "events": []json.RawMessage{

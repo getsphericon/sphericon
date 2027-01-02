@@ -2,7 +2,7 @@ package site_test
 
 import (
 	"cmp"
-	"fmt"
+	"encoding/json"
 	"net/http/httptest"
 	"strconv"
 	"strings"
@@ -44,8 +44,7 @@ func (o *shopifyOrders) reply(response *httptest.ResponseRecorder, id string) er
 	if !found {
 		node = "null"
 	}
-	_, err := fmt.Fprintf(response, `{"data":{"order":%s}}`, node)
-	return err
+	return json.NewEncoder(response).Encode(map[string]any{"data": map[string]any{"order": json.RawMessage(node)}})
 }
 
 // post delivers the signed webhook of a paid order, which the store answers for from now on. Another total is

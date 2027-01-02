@@ -1,7 +1,7 @@
 package jobs_test
 
 import (
-	"fmt"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -35,7 +35,7 @@ func sesReplying(t *testing.T, reply sesReply) messaging.EmailSender {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("X-Amzn-Errortype", reply.errorType)
 		w.WriteHeader(reply.status)
-		_, _ = fmt.Fprintf(w, `{"message":%q}`, reply.message)
+		assert.NoError(t, json.NewEncoder(w).Encode(map[string]string{"message": reply.message}))
 	}))
 	t.Cleanup(srv.Close)
 	if reply.status == 0 {

@@ -6,6 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -63,7 +64,22 @@ func TestMCPRecordsARefusalOfTrackingOfAPhoneAndAChat(t *testing.T) {
 	require.False(t, chatDenied.IsError, chatDenied.Text)
 	assert.Contains(t, smsGranted.Text, "HTTP 409 Conflict")
 	assert.Contains(t, chatGranted.Text, "HTTP 409 Conflict")
-	assert.Contains(t, read.Text, `"destination":"`+fixtures.ContactTexterPhone+`","effective":"dont_track","provenance":"imported","state":"denied"`)
+	var consent externalapi.ContactConsent
+	require.NoError(t, consent.UnmarshalJSON([]byte(read.Text)), read.Text)
+	type address struct {
+		channel     externalapi.EngagementTrackingChannel
+		destination string
+	}
+	tracking := make(map[address]externalapi.EngagementTrackingConsent)
+	for _, channel := range consent.Channels {
+		for _, recorded := range channel.EngagementTracking {
+			tracking[address{recorded.Channel, recorded.Destination}] = recorded
+		}
+	}
+	phone := tracking[address{externalapi.EngagementTrackingChannelSMS, fixtures.ContactTexterPhone}]
+	assert.Equal(t, externalapi.EngagementTrackingDecisionDontTrack, phone.Effective)
+	assert.Equal(t, externalapi.EngagementTrackingProvenanceImported, phone.Provenance.Value)
+	assert.Equal(t, externalapi.EngagementTrackingReadingDenied, phone.State)
 }
 
 // An agent looks up the state of an address over MCP, with the address in the arguments: a

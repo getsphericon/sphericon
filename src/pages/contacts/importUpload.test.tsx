@@ -12,7 +12,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { contactImport, testId, workspace } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { NewContactImportModal } from './importUpload.tsx'
 
@@ -22,13 +22,13 @@ beforeEach(() => {
   worker.use(getSiteWorkspacesListMockHandler([workspace({ permissions: ['contacts:import'] })]))
 })
 
-const LIST = '/workspaces/101/contacts'
+const UPLOAD = routeMount(importRoute, { workspaceId: '101' })
 
 // The upload's dialog at its address, over the list of Contacts filtered by a country.
 async function renderUpload() {
   return renderWithRouter(<Outlet />, {
     ...routeMount(contactsRoute, { workspaceId: '101' }),
-    initialPath: `${LIST}/imports/new?country=${encodeURIComponent('["FR"]')}`,
+    initialPath: withSearch(UPLOAD, { country: '["FR"]' }).initialPath,
     destinations: [{ route: importRoute, ui: <NewContactImportModal /> }],
   })
 }
@@ -96,7 +96,7 @@ test('the dialog does not close while the file is being sent', async () => {
 
   await userEvent.keyboard('{Escape}')
   await expect.element(dialog).toBeVisible()
-  expect(router.state.location.pathname).toBe(`${LIST}/imports/new`)
+  expect(router.state.location.pathname).toBe(UPLOAD.initialPath)
 
   gate.release()
   await expect

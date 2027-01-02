@@ -3,6 +3,7 @@ package server_test
 import (
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"testing"
 
@@ -12,6 +13,7 @@ import (
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/sitelinks"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -51,16 +53,18 @@ func TestCrossSiteLoginIsRejected(t *testing.T) {
 // A page of another site cannot start a provider sign-in that joins a Workspace: the sign-in may end in
 // a Membership with no click of the person's. A plain sign-in and a start from the frontend are let through.
 func TestACrossSiteStartOfASignInThatJoinsAWorkspaceIsRefused(t *testing.T) {
-	const start = "/ui/sign-in-providers/google/authorization"
+	start := sitelinks.AuthSignInProviderAuthorizationGet("google")
+	joining := start.With(url.Values{"join": {"token"}}).String()
+	invited := start.With(url.Values{"invitation": {"token"}}).String()
 	for name, tc := range map[string]struct {
 		target, fetchSite string
 		refused           bool
 	}{
-		"a Join link from another site":     {start + "?join=token", "cross-site", true},
-		"an Invitation from another site":   {start + "?invitation=token", "cross-site", true},
-		"a Join link from a sibling host":   {start + "?join=token", "same-site", true},
-		"a plain sign-in from another site": {start, "cross-site", false},
-		"a Join link from the frontend":     {start + "?join=token", "same-origin", false},
+		"a Join link from another site":     {joining, "cross-site", true},
+		"an Invitation from another site":   {invited, "cross-site", true},
+		"a Join link from a sibling host":   {joining, "same-site", true},
+		"a plain sign-in from another site": {start.String(), "cross-site", false},
+		"a Join link from the frontend":     {joining, "same-origin", false},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)

@@ -36,7 +36,7 @@ import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../../test/payloads.ts'
 import { recording } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, routePath } from '../../../test/routeMount.ts'
 import { connection, genericSender, madeUpProvider } from '../../../test/sendingProviders.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
@@ -115,6 +115,7 @@ function serve(
 }
 
 const params = { workspaceId, providerId: provider.providerId, accountId: account.id }
+const ACCOUNT = routePath(accountRoute, params)
 
 test('adds a sender in a modal at its own address and goes back to the account', async () => {
   const created: unknown[] = []
@@ -149,11 +150,7 @@ test('adds a sender in a modal at its own address and goes back to the account',
         },
       },
     ])
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(
-      `/workspaces/${workspaceId}/settings/sending-providers/${provider.providerId}/accounts/${account.id}`,
-    )
+  await expect.poll(() => router.state.location.pathname).toBe(ACCOUNT)
 })
 
 test('Close asks before it drops a half-typed new sender, and asks once', async () => {
@@ -176,9 +173,7 @@ test('Close asks before it drops a half-typed new sender, and asks once', async 
     .click()
 
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(
-    `/workspaces/${workspaceId}/settings/sending-providers/${provider.providerId}/accounts/${account.id}`,
-  )
+  expect(router.state.location.pathname).toBe(ACCOUNT)
 })
 
 test('changes a sender in its modal at its own address, with its status, default and Provider limit', async () => {
@@ -214,11 +209,7 @@ test('changes a sender in its modal at its own address, with its status, default
         },
       },
     ])
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(
-      `/workspaces/${workspaceId}/settings/sending-providers/${provider.providerId}/accounts/${account.id}`,
-    )
+  await expect.poll(() => router.state.location.pathname).toBe(ACCOUNT)
 })
 
 test('the dialog closes after saving the sender that fills the account', async () => {
@@ -244,11 +235,7 @@ test('the dialog closes after saving the sender that fills the account', async (
   await screen.getByRole('textbox', { name: 'From' }).fill('news@example.com')
   await screen.getByRole('button', { name: 'Add sender' }).click()
 
-  await expect
-    .poll(() => router.state.location.pathname)
-    .toBe(
-      `/workspaces/${workspaceId}/settings/sending-providers/${provider.providerId}/accounts/${account.id}`,
-    )
+  await expect.poll(() => router.state.location.pathname).toBe(ACCOUNT)
 })
 
 test('an account whose check finds SMS unavailable still offers its other Channels', async () => {

@@ -46,7 +46,7 @@ import {
 } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, routePath } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { ContactDetailPage } from './detail.tsx'
 import { ContactEditPage, NewContactModal } from './resource.tsx'
@@ -272,7 +272,9 @@ test('a new contact with a likely typo is asked about on its page, and one click
   const { screen, router } = await addTypoContact(server.update)
 
   await expect.element(screen.getByText('Did you mean ada@gmail.com?')).toBeVisible()
-  expect(router.state.location.pathname).toBe(`/workspaces/101/contacts/${testId(7)}`)
+  expect(router.state.location.pathname).toBe(
+    routePath(contactsDetailRoute, { workspaceId: '101', contactId: testId(7) }),
+  )
   await expectAccessible()
   await screen.getByRole('button', { name: 'Change email address' }).click()
 

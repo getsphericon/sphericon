@@ -2,6 +2,7 @@ package testhelper
 
 import (
 	"encoding/json"
+	"maps"
 	"slices"
 	"testing"
 
@@ -32,6 +33,36 @@ func JSONOf(tb testing.TB, v json.Marshaler) string {
 	raw, err := v.MarshalJSON()
 	require.NoError(tb, err)
 	return string(raw)
+}
+
+// JSONString is s as a JSON string: the value of a property a typed client takes as raw JSON.
+func JSONString(s string) string { return string(lo.Must(json.Marshal(s))) }
+
+// JSONValuesOf is every value the JSON document raw holds under key, at any depth: those of a list in its
+// order, and those of an object by its keys.
+func JSONValuesOf(tb testing.TB, raw, key string) []any {
+	tb.Helper()
+	var document any
+	require.NoError(tb, json.Unmarshal([]byte(raw), &document), raw)
+	return valuesUnder(document, key)
+}
+
+func valuesUnder(node any, key string) []any {
+	var found []any
+	switch node := node.(type) {
+	case []any:
+		for _, item := range node {
+			found = append(found, valuesUnder(item, key)...)
+		}
+	case map[string]any:
+		for _, name := range slices.Sorted(maps.Keys(node)) {
+			if name == key {
+				found = append(found, node[name])
+			}
+			found = append(found, valuesUnder(node[name], key)...)
+		}
+	}
+	return found
 }
 
 // JSONFieldsOf is the top-level fields of the JSON object raw holds.

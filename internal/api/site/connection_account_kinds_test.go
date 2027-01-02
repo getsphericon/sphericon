@@ -3,6 +3,7 @@ package site_test
 import (
 	"context"
 	"net/http"
+	"net/url"
 	"testing"
 
 	"github.com/brianvoe/gofakeit/v7"
@@ -222,7 +223,7 @@ func TestSiteConnectionsOAuthCompletionConnectsAnAuthorizedAccount(t *testing.T)
 			env := kindsEnv(t)
 			owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
 			params := siteapi.SiteConnectionsCreateOAuthAttemptCompletionParams{WorkspaceID: eid(fixtures.HarborID)}
-			form := &siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: "code=fixture-code&state=" + tc.state}
+			form := &siteapi.SiteCompleteConnectionOAuthInput{CallbackQuery: url.Values{"code": {"fixture-code"}, "state": {tc.state}}.Encode()}
 
 			account, err := owner.SiteConnectionsCreateOAuthAttemptCompletion(t.Context(), form, params)
 

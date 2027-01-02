@@ -19,17 +19,49 @@ rule:
         - has:
             field: operator
             regex: '^\+$'
-        - has:
-            stopBy: end
-            kind: raw_string_literal
-            regex: '^`\s*[\[{]+\s*"'
+        - any:
+            - has:
+                stopBy: end
+                kind: raw_string_literal
+                any:
+                  # The start of a document, or its opening bracket alone.
+                  - regex: '^`\s*[\[{]+\s*"'
+                  - regex: '^`\s*[\[{]\s*`$'
+                  # The next member or element.
+                  - regex: '^`\s*,\s*["{]'
+                  # A key whose value is joined to it.
+                  - regex: '"[\w$-]+"\s*:\s*[\[{]*"?`$'
+            # A raw value, whatever its parts.
+            - inside:
+                kind: argument_list
+                inside:
+                  kind: call_expression
+                  has:
+                    field: function
+                    regex: '^(jx\.Raw|json\.RawMessage)$'
+    # A JSON string as the value of a key: quoted by hand, it escapes nothing (testhelper.JSONString).
+    - kind: binary_expression
+      regex: '^`"`\s*\+(?s:.*)\+\s*`"`$'
+      inside:
+        kind: literal_element
+        inside:
+          kind: keyed_element
     - kind: call_expression
       all:
         - has:
             field: function
-            regex: '^fmt\.Sprintf$'
+            regex: '^fmt\.(Sprintf|Fprintf|Appendf)$'
         - has:
             field: arguments
             has:
-              nthChild: 1
-              regex: '^`\s*[\[{]+\s*"'
+              any:
+                - nthChild: 1
+                - nthChild: 2
+              # The start of a document, or a key whose value is formatted in.
+              regex: '^`(\s*[\[{]+\s*"|(?s:.*)"[\w$-]+"\s*:\s*[\[{]*"?%)'
+    - kind: call_expression
+      regex: '^fmt\.Sprintf\("%q",'
+      inside:
+        kind: literal_element
+        inside:
+          kind: keyed_element

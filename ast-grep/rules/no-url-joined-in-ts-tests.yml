@@ -1,0 +1,33 @@
+id: no-url-joined-in-ts-tests
+language: Tsx
+severity: error
+message: 'Take the address from its route (`routePath(route, params)`, `withSearch`) or its operation (the generated `get…Url`).'
+note: >-
+  A joined address says nothing when its route is renamed, and escapes no parameter. What the rule
+  leaves alone is data: an address of another site (`https://shop.example/${step}`), a fixed path on a
+  host the test names (`${trackerUrl}/collect/events`) and a module (`./index.ts?load=1`).
+files:
+  - src/**/*.test.ts
+  - src/**/*.test.tsx
+ignores:
+  # The addresses are what it tests: each is matched against the routes as a person types it.
+  - src/router.test.ts
+rule:
+  any:
+    - kind: template_string
+      has:
+        kind: template_substitution
+      regex: '^`([A-Z]+ )?(\$\{[^}]+\})?/[a-z]'
+      not:
+        regex: '^`\$\{[\w.]*([oO]rigin|ORIGIN|Url)\}/'
+    # A search joined to an address; `?${query}`, a query given whole, is data.
+    - kind: template_string
+      regex: '^`([A-Z]+ )?\$\{[^}]+\}[?&]\w+='
+    - kind: binary_expression
+      all:
+        - has:
+            field: operator
+            regex: '^\+$'
+        - has:
+            kind: string
+            regex: '^.(/[a-z]|[?&]\w+=)'

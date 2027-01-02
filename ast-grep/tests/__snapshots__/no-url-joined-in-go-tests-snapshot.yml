@@ -56,6 +56,42 @@ snapshots:
         style: secondary
         start: 13
         end: 23
+  'fmt.Fprintf(w, "/api/contacts/%d", id)':
+    labels:
+      - source: fmt.Fprintf(w, "/api/contacts/%d", id)
+        style: primary
+        start: 0
+        end: 38
+      - source: fmt.Fprintf
+        style: secondary
+        start: 0
+        end: 11
+      - source: '"/api/contacts/%d"'
+        style: secondary
+        start: 15
+        end: 33
+      - source: '"/api/contacts/%d"'
+        style: secondary
+        start: 15
+        end: 33
+  'fmt.Sprintf("%s?key=%s", address, key)':
+    labels:
+      - source: fmt.Sprintf("%s?key=%s", address, key)
+        style: primary
+        start: 0
+        end: 38
+      - source: fmt.Sprintf
+        style: secondary
+        start: 0
+        end: 11
+      - source: '"%s?key=%s"'
+        style: secondary
+        start: 12
+        end: 23
+      - source: '"%s?key=%s"'
+        style: secondary
+        start: 12
+        end: 23
   'fmt.Sprintf("/ui/workspaces/%d/tags", id)':
     labels:
       - source: fmt.Sprintf("/ui/workspaces/%d/tags", id)
@@ -88,3 +124,35 @@ snapshots:
         style: secondary
         start: 57
         end: 73
+  path + "&id=" + id:
+    labels:
+      - source: path + "&id=" + id
+        style: primary
+        start: 0
+        end: 18
+      - source: +
+        style: secondary
+        start: 14
+        end: 15
+      - source: '"&id="'
+        style: secondary
+        start: 7
+        end: 13
+      - source: path + "&id="
+        style: secondary
+        start: 0
+        end: 13
+  start + "?join=token":
+    labels:
+      - source: start + "?join=token"
+        style: primary
+        start: 0
+        end: 21
+      - source: +
+        style: secondary
+        start: 6
+        end: 7
+      - source: '"?join=token"'
+        style: secondary
+        start: 8
+        end: 21

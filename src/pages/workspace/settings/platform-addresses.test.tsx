@@ -16,16 +16,20 @@ import {
 import { getSiteDataSourcesListMockHandler } from '../../../generated/site-orval/site-data-sources/site-data-sources.msw.ts'
 import { getSiteEventSourcesListMockHandler } from '../../../generated/site-orval/site-event-sources/site-event-sources.msw.ts'
 import { getSiteIntegrationsListMockHandler } from '../../../generated/site-orval/site-integrations/site-integrations.msw.ts'
+import { Route as platformRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as inputRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/$inputId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, siteProvider, testId, TIMESTAMPS } from '../../../test/payloads.ts'
 import { appShell, renderApp } from '../../../test/renderWithRouter.tsx'
+import { routePath } from '../../../test/routeMount.ts'
 import { connection } from '../../../test/sendingProviders.ts'
 import { worker } from '../../../test/worker.ts'
 
 // The addresses under a service: an input is a dialog over its page and a Connection a page of its
 // own. In the whole app: what focuses the page on a change of address is the app's.
 
-const PLATFORM = '/workspaces/101/settings/integrations/fixture-commerce'
+const PARAMS = { workspaceId: '101', providerId: 'fixture-commerce' }
+const PLATFORM = routePath(platformRoute, PARAMS)
 
 const provider: SiteProviderCatalogEntry = siteProvider({
   providerId: 'fixture-commerce',
@@ -77,7 +81,7 @@ beforeEach(() => {
   )
 })
 
-const INPUT = `${PLATFORM}/inputs/${input.inputId}`
+const INPUT = routePath(inputRoute, { ...PARAMS, inputId: input.inputId })
 
 test('the row of an input opens its dialog, and closing gives the focus back to the row', async () => {
   const { screen, router } = await renderApp(PLATFORM)

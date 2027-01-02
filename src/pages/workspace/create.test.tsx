@@ -15,7 +15,7 @@ import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, withSearch } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { CreateWorkspacePage } from './create.tsx'
 
@@ -54,8 +54,7 @@ test('the organization of the page the user came from is chosen already', async 
     ),
   )
   const { screen } = await renderWithRouter(<CreateWorkspacePage />, {
-    ...MOUNT,
-    initialPath: `${MOUNT.initialPath}?organization=11`,
+    ...withSearch(MOUNT, { organization: '11' }),
   })
 
   await screen.getByLabelText(/^Workspace name/).fill('Brand')

@@ -1,0 +1,62 @@
+id: no-url-joined-in-ts-tests
+snapshots:
+  const NEW = LIST + "/new":
+    labels:
+      - source: LIST + "/new"
+        style: primary
+        start: 12
+        end: 25
+      - source: +
+        style: secondary
+        start: 17
+        end: 18
+      - source: '"/new"'
+        style: secondary
+        start: 19
+        end: 25
+  'const NEW = `${LIST}/new`':
+    labels:
+      - source: '`${LIST}/new`'
+        style: primary
+        start: 12
+        end: 25
+      - source: ${LIST}
+        style: secondary
+        start: 13
+        end: 20
+  'expect(path).toBe(`/workspaces/101/contacts/${id}`)':
+    labels:
+      - source: '`/workspaces/101/contacts/${id}`'
+        style: primary
+        start: 18
+        end: 50
+      - source: ${id}
+        style: secondary
+        start: 44
+        end: 49
+  'expect(requests).toEqual([`POST /ui-staff/job-queue/jobs/${id}/cancel`])':
+    labels:
+      - source: '`POST /ui-staff/job-queue/jobs/${id}/cancel`'
+        style: primary
+        start: 26
+        end: 70
+      - source: ${id}
+        style: secondary
+        start: 57
+        end: 62
+  'renderApp(`/sign-in?redirect=${encodeURIComponent(NEXT)}`)':
+    labels:
+      - source: '`/sign-in?redirect=${encodeURIComponent(NEXT)}`'
+        style: primary
+        start: 10
+        end: 57
+      - source: ${encodeURIComponent(NEXT)}
+        style: secondary
+        start: 29
+        end: 56
+  'router.history.push(`${LIST}?page=2`)':
+    labels:
+      - source: '`${LIST}?page=2`'
+        style: primary
+        start: 20
+        end: 36

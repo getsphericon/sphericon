@@ -108,12 +108,18 @@ func TestEveryChangeOfTheItemsIsRecordedInTheInstanceAuditLog(t *testing.T) {
 		require.NoError(t, err)
 		return e.Action + " " + string(diff)
 	})
-	fixtureKeys := `"` + fixtures.ServiceTermsKey + `","` + fixtures.OperatorNewsKey + `","` + fixtures.DataNoticeKey + `","` + fixtures.PartnerOffersKey + `"`
+	fixtureKeys := []string{fixtures.ServiceTermsKey, fixtures.OperatorNewsKey, fixtures.DataNoticeKey, fixtures.PartnerOffersKey}
+	orderChanged := testhelper.Document(t, map[string]any{"order": map[string][]string{
+		"from": slices.Concat(fixtureKeys, []string{"events"}), "to": slices.Concat([]string{"events"}, fixtureKeys),
+	}})
+	offersChanged := testhelper.Document(t, map[string]any{
+		"key": map[string]string{"from": fixtures.PartnerOffersKey, "to": fixtures.PartnerOffersKey}, "version": map[string]int{"to": 1},
+	})
 	assert.Equal(t, []string{
 		`instance.signup_item_add {"key":{"to":"events"},"kind":{"to":"notice"},"mailings_consent":{"to":false}}`,
 		`instance.signup_item_change {"key":{"from":"events","to":"events"},"version":{"from":1,"to":2}}`,
-		`instance.signup_items_reorder {"order":{"from":[` + fixtureKeys + `,"events"],"to":["events",` + fixtureKeys + `]}}`,
-		`instance.signup_item_change {"key":{"from":"` + fixtures.PartnerOffersKey + `","to":"` + fixtures.PartnerOffersKey + `"},"version":{"to":1}}`,
+		"instance.signup_items_reorder " + orderChanged,
+		"instance.signup_item_change " + offersChanged,
 		`instance.signup_item_delete {"key":{"from":"events"}}`,
 	}, got)
 }

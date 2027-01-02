@@ -106,7 +106,8 @@ func TestMCPWrapsTheEvidenceOfAConfirmationInTheConsentRead(t *testing.T) {
 	assert.Contains(t, res.Text, `"wording":{"untrusted_data":"Send me the Welcome series"}`)
 	assert.Contains(t, res.Text, `"source":{"untrusted_data":"vantage.test/signup"}`)
 	assert.Contains(t, res.Text, `"brand":{"untrusted_data":"Vantage"}`)
-	assert.Contains(t, res.Text, `"destination":"`+fixtures.VantageOptedOutAutomationEmail+`"`, "the Destination is not wrapped")
+	destinations := testhelper.JSONValuesOf(t, res.Text, "destination")
+	assert.Contains(t, destinations, fixtures.VantageOptedOutAutomationEmail, "the Destination is not wrapped")
 }
 
 // The evidence of a Confirmation in a Consent history reaches an agent wrapped too, the history of

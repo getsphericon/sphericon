@@ -16,6 +16,7 @@ import { getSiteIntegrationsListUrl } from '../../generated/site-orval/site-inte
 import { getSiteSendingDomainsListMockHandler } from '../../generated/site-orval/site-sending-domains/site-sending-domains.msw.ts'
 import { getSiteSetupChecklistGetUrl } from '../../generated/site-orval/site-setup-checklist/site-setup-checklist.ts'
 import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
+import { Route as accountRoute } from '../../routes/workspaces/$workspaceId/settings/sending-providers_/$providerId_/accounts/$accountId.tsx'
 import {
   draftAutomation,
   eventTrigger,
@@ -36,7 +37,7 @@ import {
   workspace,
 } from '../../test/payloads.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
-import { linkTarget } from '../../test/routeMount.ts'
+import { linkTarget, routePath } from '../../test/routeMount.ts'
 
 function emailStep(n: number, subject: string): EmailStep {
   return {
@@ -176,7 +177,11 @@ test('sets a sender up in another tab, keeps the unsaved step, and lists the new
   await expect
     .poll(() => linkTarget(resume.element()))
     .toMatchObject({
-      path: `/workspaces/101/settings/sending-providers/smtp/accounts/${account.id}`,
+      path: routePath(accountRoute, {
+        workspaceId: '101',
+        providerId: 'smtp',
+        accountId: account.id,
+      }),
     })
   await expect.element(resume).toHaveAttribute('target', '_blank')
   await expect.element(resume).toHaveAccessibleName('Continue setup (opens in a new tab)')

@@ -14,15 +14,15 @@ import { leaveBeforeAnswer } from '../../test/leaveBeforeAnswer.ts'
 import { page, testId } from '../../test/payloads.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, routePath } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import { NewOnsiteFormModal } from './create.tsx'
 import { OnsiteFormsListPage } from './list.tsx'
 
 const form = { id: testId(9), name: 'Newsletter', format: 'popup', revision: 1 } as const
 
-const LIST = '/workspaces/101/onsite-forms'
-const NEW = `${LIST}/new`
+const LIST = routePath(listRoute, { workspaceId: '101' })
+const NEW = routePath(newRoute, { workspaceId: '101' })
 
 async function renderForms(initialPath = LIST) {
   worker.use(
