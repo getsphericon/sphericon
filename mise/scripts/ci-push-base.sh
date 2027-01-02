@@ -9,11 +9,12 @@
 #   base=<sha>          what the secret scan compares HEAD with;
 #   filter_base=<sha>   what the path filters compare HEAD with: base, or HEAD itself when the release
 #                       pull request's full run tested these very files, so that no suite runs again;
-#   direct=true|false   whether a commit since the base came through no pull request.
+#   untested=true|false whether no pull request's run tested the files of a commit since the base: it
+#                       came through no pull request, or through one that was behind main.
 # A question that cannot be answered takes the answer that runs more.
 set -uo pipefail
 
-# A longer range is not asked about commit by commit (one API request each): it counts as direct.
+# A longer range is not asked about commit by commit (two API requests each): it counts as untested.
 max_commits=100
 
 everything() {
@@ -53,17 +54,25 @@ git merge-base --is-ancestor "$base" "$SHA" ||
 commits=$(git rev-list "$base..$SHA") || everything "the commits since $base cannot be listed"
 echo "comparing with $base, the head of the last successful CI run on main"
 
-# A squash merge is a commit of its pull request; a commit pushed to main directly has none.
-direct=false
+# Whether the run of a commit's pull request tested the very files of the commit. The ruleset lets a pull
+# request merge while it is behind main: the squash then holds what main gained meanwhile too, and no
+# run has tested the two together. A commit pushed to main directly has no pull request.
+pull_request_tested() {
+  local head tree
+  head=$(gh api "repos/$REPO/commits/$1/pulls" \
+    --jq '[.[] | select(.merged_at != null)] | .[0].head.sha // empty') || return 1
+  [[ $head =~ ^[0-9a-f]{40}$ ]] || return 1
+  tree=$(gh api "repos/$REPO/git/commits/$head" --jq .tree.sha) || return 1
+  [ "$tree" = "$(git rev-parse "$1^{tree}")" ]
+}
+
+untested=false
 if [ "$(wc -w <<<"$commits")" -gt "$max_commits" ]; then
-  direct=true
+  untested=true
 else
   for commit in $commits; do
-    merged=$(gh api "repos/$REPO/commits/$commit/pulls" \
-      --jq '[.[] | select(.merged_at != null)] | length') || merged=''
-    # Only a count of merged pull requests clears the commit: any other answer counts as direct.
-    if ! [[ $merged =~ ^[1-9][0-9]*$ ]]; then
-      direct=true
+    if ! pull_request_tested "$commit"; then
+      untested=true
       break
     fi
   done
@@ -77,5 +86,5 @@ fi
 {
   echo "base=$base"
   echo "filter_base=$filter_base"
-  echo "direct=$direct"
+  echo "untested=$untested"
 } >>"$GITHUB_OUTPUT"

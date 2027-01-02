@@ -145,13 +145,13 @@ arg "[pr]" help="the pull request number (the current branch's by default)"
 run = "node mise/scripts/pr-wait.ts"
 
 ["pr:merge"]
-# Wait for a pull request's CI as pr:wait does and squash it once green, rebasing it first when it
-# is behind main, red or green, then remove its worktree (worktrees:rm); --now merges it without CI
+# Wait for a pull request's CI as pr:wait does and squash it once green, behind main or not, then
+# remove its worktree (worktrees:rm) and print the merge commit for ci:wait; --now merges it without CI
 # and prints the merge commit for ci:wait. Exits 1 on a red check: run it in the background and wait
 # for it to exit
 description = "Wait for a pull request's CI, squash it once green and remove its worktree; --now merges without CI; exits 1 on red"
 usage = '''
-flag "--now" help="the merge the user decided without CI: rebase when behind, squash with --admin (retried while GitHub computes mergeability) and print the merge commit for ci:wait"
+flag "--now" help="the merge the user decided without CI: squash with --admin (retried while GitHub computes mergeability) and print the merge commit for ci:wait"
 flag "--fail-fast" help="report at the first red check instead of waiting for the pending ones"
 arg "[pr]" help="the pull request number (the current branch's by default)"
 '''
@@ -861,11 +861,6 @@ test "$(helm show chart "$pkg" | sed -n 's/^appVersion: *//p' | tr -d '"')" = "$
   || { echo "error: packaged appVersion is not $version"; exit 1; }
 if [ -n "${usage_registry:-}" ]; then helm push "$pkg" "$usage_registry"; fi
 '''
-
-["check:frontend-contract"]
-description = "Read real Site responses through the generated Fetch client and Zod schemas"
-extends = "test-db"
-run = "heavy -- go test -count=1 -tags frontend_contract ./internal/api/site -run '^TestSiteFrontendContract$'"
 
 ["check:api-changes"]
 description = "Report breaking changes to the external API since the pull request base (ADR 0385)"

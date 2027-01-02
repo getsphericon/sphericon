@@ -16,7 +16,11 @@ case "$2" in
   'repos/o/r/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1')
     [ -z "$FAKE_RUNS_FAIL" ] || exit 1
     echo "$FAKE_LAST_GREEN" ;;
-  repos/o/r/git/commits/*) echo "$FAKE_RELEASE_TREE" ;;
+  "repos/o/r/git/commits/$FAKE_RELEASE_HEAD") echo "$FAKE_RELEASE_TREE" ;;
+  repos/o/r/git/commits/*)
+    [ -z "$FAKE_TREES_FAIL" ] || exit 1
+    sha=\${2#repos/o/r/git/commits/}
+    case " $FAKE_BEHIND " in *" $sha "*) echo 'tree-of-an-older-main' ;; *) git rev-parse "$sha^{tree}" ;; esac ;;
   "repos/o/r/actions/workflows/ci.yml/runs?head_sha=$FAKE_RELEASE_HEAD&event=pull_request&status=success&per_page=1")
     echo "$FAKE_RELEASE_RUN" ;;
   "repos/o/r/actions/runs/$FAKE_RELEASE_RUN/jobs?per_page=100") echo "$FAKE_RELEASE_UNTESTED" ;;
@@ -24,7 +28,9 @@ case "$2" in
     [ -z "$FAKE_PULLS_FAIL" ] || exit 1
     case "$4" in *release-please--branches--main*) echo "$FAKE_RELEASE_HEAD"; exit 0 ;; esac
     sha=\${2#repos/o/r/commits/}
-    case " $FAKE_DIRECT " in *" \${sha%/pulls} "*) echo 0 ;; *) echo 1 ;; esac ;;
+    sha=\${sha%/pulls}
+    # The head of a commit's pull request stands for itself: it is the commit's own SHA here.
+    case " $FAKE_DIRECT " in *" $sha "*) ;; *) echo "$sha" ;; esac ;;
   *) echo "unexpected request: $*" >&2; exit 2 ;;
 esac
 `
@@ -84,6 +90,8 @@ function choose(head: string, env: Record<string, string>): Record<string, strin
       FAKE_DIRECT: '',
       FAKE_RUNS_FAIL: '',
       FAKE_PULLS_FAIL: '',
+      FAKE_BEHIND: '',
+      FAKE_TREES_FAIL: '',
       FAKE_RELEASE_HEAD: '',
       FAKE_RELEASE_TREE: '',
       FAKE_RELEASE_RUN: '',
@@ -109,7 +117,7 @@ describe('ci-push-base.sh', () => {
     commit('b.go') // its run was cancelled or red
     const head = commit('c.md')
     const out = choose(head, { FAKE_LAST_GREEN: green })
-    expect(out).toEqual({ base: green, filter_base: green, direct: 'false' })
+    expect(out).toEqual({ base: green, filter_base: green, untested: 'false' })
     // What the path filters then read: the Go change is still among the changed files.
     const changed = git('diff', '--name-only', `${out.base}..${head}`)
     expect(changed).toBe('b.go\nc.md')
@@ -124,36 +132,52 @@ describe('ci-push-base.sh', () => {
     expect(changed).toBe('c.md')
   })
 
-  it('takes a push for direct when any commit since the base came through no pull request', () => {
+  it('takes a push for untested when any commit since the base came through no pull request', () => {
     const green = commit('a')
     const direct = commit('b')
     const head = commit('c')
     const out = choose(head, { FAKE_LAST_GREEN: green, FAKE_DIRECT: direct })
-    expect(out.direct).toBe('true')
+    expect(out.untested).toBe('true')
   })
 
   it('leaves a direct commit that a successful run already covered', () => {
     const direct = commit('a')
     const head = commit('b')
     const out = choose(head, { FAKE_LAST_GREEN: direct, FAKE_DIRECT: direct })
-    expect(out.direct).toBe('false')
+    expect(out.untested).toBe('false')
   })
 
-  it('takes the push for direct when the pull requests cannot be read', () => {
+  // Its pull request's run tested other files than the merge made: what main gained meanwhile is new.
+  it('takes a push for untested when a pull request was behind main as it was merged', () => {
+    const green = commit('a')
+    const behind = commit('b')
+    const head = commit('c')
+    const out = choose(head, { FAKE_LAST_GREEN: green, FAKE_BEHIND: behind })
+    expect(out.untested).toBe('true')
+  })
+
+  it('takes the push for untested when the files of a pull request cannot be read', () => {
+    const green = commit('a')
+    const head = commit('b')
+    const out = choose(head, { FAKE_LAST_GREEN: green, FAKE_TREES_FAIL: '1' })
+    expect(out.untested).toBe('true')
+  })
+
+  it('takes the push for untested when the pull requests cannot be read', () => {
     const green = commit('a')
     const head = commit('b')
     const out = choose(head, { FAKE_LAST_GREEN: green, FAKE_PULLS_FAIL: '1' })
-    expect(out.direct).toBe('true')
+    expect(out.untested).toBe('true')
   })
 
-  it('takes a range too long to ask about for direct', () => {
+  it('takes a range too long to ask about for untested', () => {
     const green = commit('a')
     for (let i = 0; i <= 100; i++) {
       git('commit', '--quiet', '--allow-empty', '-m', `${i}`)
     }
     const head = git('rev-parse', 'HEAD')
     const out = choose(head, { FAKE_LAST_GREEN: green })
-    expect(out.direct).toBe('true')
+    expect(out.untested).toBe('true')
   })
 
   describe("on a release's commit", () => {
@@ -180,7 +204,7 @@ describe('ci-push-base.sh', () => {
     it('runs no suite again when the pull request tested the same files', () => {
       const { green, head, out } = release({})
       // The secret scan still reads every commit since the last successful run.
-      expect(out).toEqual({ base: green, filter_base: head, direct: 'false' })
+      expect(out).toEqual({ base: green, filter_base: head, untested: 'false' })
     })
 
     it.each([
