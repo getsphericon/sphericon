@@ -24,6 +24,8 @@ if [ -n "${CI:-}" ]; then
   # machine code, so skip optimization, inlining and debug info for this module.
   # Locally, reuse the build cache of the tests.
   export GOFLAGS="${GOFLAGS:-} '-gcflags=github.com/getsphericon/sphericon/...=-N -l -dwarf=false'"
+  # Fewer collections, a tenth of a cold run, under a limit that fits the runner's 16 GB.
+  export GOGC=200 GOMEMLIMIT=12GiB
   unused="$(mktemp -d "$gcl_cache-unused.XXXXXX")"
   find "$gcl_cache" -mindepth 1 -maxdepth 1 -type d -name 'gcl-*' ! -name "$build_id" -exec mv {} "$unused/" \;
 else
