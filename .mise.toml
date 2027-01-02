@@ -320,7 +320,9 @@ port = { auto = true, base = 3025 }
 
 # The server `mise run check:contract` fuzzes: its `init` rebuilds the seeded e2e database and the binary
 # at every start. The rate limits are off (the failed-authentication one too: the fuzzer sends
-# bad credentials on purpose) so a 429 does not stand in for an answer.
+# bad credentials on purpose) so a 429 does not stand in for an answer. Postgres has to answer before
+# this daemon starts (check:contract sees to it): `init` goes through db:up, and a `mise daemons start db`
+# from inside an `init` waits for the start it is a part of.
 [daemons.contract]
 extends = "server"
 depends = ["contractsmtp"]

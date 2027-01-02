@@ -917,6 +917,13 @@ vacuum lint --no-banner --silent --no-style --lookup-timeout 5000 --fail-severit
 # e2e DB (never the dev one: the fuzzer writes and deletes), seeds it, boots the server on it as the
 # `contract` daemon (nightly: a minute or two)
 description = "Schemathesis fuzzes the external API against its OpenAPI document, on the e2e database (nightly, a minute or two)"
+depends = ["db:up"]
+# A mise run of its own: mise starts a task's daemons before any task of the same run, db:up included.
+run = "mise run check:contract:fuzz"
+
+["check:contract:fuzz"]
+description = "check:contract with Postgres already up"
+hide = true
 daemons = [{ name = "contract", stop = "after" }, { name = "contractsmtp", stop = "after" }]
 depends_post = ["check:contract:logs"]
 # The anchor API token of the fixtures (fixtures/api_tokens.yml ContractToken): every scope, so no
