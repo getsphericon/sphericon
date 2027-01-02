@@ -58,8 +58,9 @@ databases (the four of `SPHERICON_DB_NAMES`, the test workers' `_w<i>` clones an
 its daemons, from the primary checkout. `mise run worktrees:gc` (also run by `setup` and
 `worktrees:prune`, and by `db:up` of the primary checkout in the background at most once a day, never on CI or with
 `SPHERICON_PG_HOST` set; its log is `<git dir>/sphericon-gc.log`) is the net under it for a worktree
-deleted any other way; `--apply` to act, a dry run otherwise. It drops the shared server's databases that
-no live worktree's `SPHERICON_DB_NAMES` covers and runs `mise daemons prune --yes` for dead state; it
+deleted any other way; `--apply` to act, a dry run otherwise. It drops the shared server's `sphericon_*` databases
+that no live worktree's `SPHERICON_DB_NAMES` covers, leaves every other database alone, and runs
+`mise daemons prune --yes` for dead state; it
 refuses to drop anything when it cannot enumerate or read a live worktree, including one on a
 commit from before `SPHERICON_DB_NAMES` (rebase it onto main), and never touches the primary's daemon.
 `mise run worktrees:prune -- --apply` first removes the worktrees whose branch is already in

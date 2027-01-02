@@ -8,9 +8,9 @@
 set -euo pipefail
 apply=${usage_apply:-}
 
-# 1. Databases. The shared server only holds sphericon databases, each checkout's SPHERICON_DB_NAMES (see
-#    .mise.toml). A live worktree is a `git worktree list` entry whose directory exists; its
-#    names are read from its own mise environment. Whatever cannot be read leaves the keep
+# 1. Databases, each checkout's SPHERICON_DB_NAMES (see .mise.toml). Other projects may keep theirs on the
+#    shared server, so only the names that start with sphericon_ are looked at. A live worktree is a
+#    `git worktree list` entry whose directory exists; its names are read from its own mise environment. Whatever cannot be read leaves the keep
 #    list incomplete (a worktree on a commit before SPHERICON_DB_NAMES, an untrusted config), so then
 #    nothing is dropped. The server itself is never touched: it is the primary's daemon.
 keep=$(mktemp)
@@ -40,7 +40,7 @@ if [ -n "$refuse" ]; then
 elif ! nc -z "$PGHOST" "$PGPORT" 2>/dev/null; then
   echo "db: no Postgres at $PGHOST:$PGPORT, nothing to sweep (mise run db:up starts it)"
 else
-  for d in $($psql -c "select datname from pg_database where not datistemplate and datname <> 'postgres'"); do
+  for d in $($psql -c "select datname from pg_database where not datistemplate and starts_with(datname, 'sphericon_')"); do
     if grep -qxF "$d" "$keep"; then continue; fi
     case "$d" in *\"*) echo "keep    database $d (unusual name)"; continue ;; esac
     # A live checkout's test process databases: `<test db>_w<i>` and `<test db>_tpl_<hash>`
