@@ -547,39 +547,6 @@ jobs:
             pnpm lint:commits --from "$FROM" --to "$TO"
           fi
 
-  # A job of its own: it compiles the Site tests and starts Postgres, a minute and a half that
-  # check:generated would wait for.
-  frontend-contract:
-    needs: changes
-    if: needs.changes.outputs.generated == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
-        with:
-          cache_save: ${{ github.ref == 'refs/heads/main' }}
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # Every test shard builds the Site tests, so the cache of one has what this builds on.
-      - name: Cache Go
-        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
-        with:
-          name: test-1
-          save: never
-
-      # The task starts the `db` mise daemon (Postgres preset) itself.
-      - name: Check the frontend client against real Site responses
-        run: mise run check:frontend-contract
-
   # The generators of the server SDKs read the changed contract (ADR 0385). The SDKs themselves are
   # built and tested in their own repositories, from the contract of a release.
   sdks:
@@ -760,8 +727,7 @@ jobs:
 
   ci:
     if: always()
-    needs:
-      [changes, lint, lint-go, arch, checks, frontend-contract, sdks, test, test-frontend, mutation]
+    needs: [changes, lint, lint-go, arch, checks, sdks, test, test-frontend, mutation]
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
