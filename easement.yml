@@ -180,6 +180,7 @@ forbid_symbol:
       - internal/domain/orchestration/automations/*.go
       - internal/domain/orchestration/broadcasts/queue.go # the top-up fills the places of the sending Broadcasts of every Workspace (ADR 0398)
       - internal/domain/orchestration/rules/*.go
+      - internal/domain/orchestration/series/due.go # the active series the tick queues a job for, across Workspaces (ADR 0135)
       - internal/domain/orchestration/webhookendpoints/*.go
       - internal/domain/orchestration/workspaceresults/recount.go # the sweep queues again the unfinished runs of every Workspace (ADR 0404)
       - internal/domain/instance/instancestates/*.go

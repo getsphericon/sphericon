@@ -25353,6 +25353,10 @@ const (
 	SeriesFrozenID = 4444011
 	// SeriesFrozenName is from fixtures/broadcast_series.
 	SeriesFrozenName = "Frozen digest"
+	// SeriesGlobexID is from fixtures/broadcast_series.
+	SeriesGlobexID = 4444022
+	// SeriesGlobexName is from fixtures/broadcast_series.
+	SeriesGlobexName = "Globex digest"
 	// SeriesPostlessID is from fixtures/broadcast_series.
 	SeriesPostlessID = 4444010
 	// SeriesPostlessName is from fixtures/broadcast_series.

@@ -134,3 +134,12 @@
   workspace_id: 985000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Globex (workspace 2): the foreign rows of every entity of a series (internal/scopedclient).
+- id: 4444022 # fixture: SeriesGlobex
+  revision: 1
+  name: Globex digest
+  channel: email
+  activity_state: inactive
+  workspace_id: 2
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { expect, test } from 'vitest'
 import { renderHook } from 'vitest-browser-react'
 
+import { Weekday } from '../../../generated/site-orval/models.ts'
 import type { BroadcastSeriesSchedule } from '../../../generated/site-orval/models.ts'
 import { makeQueryClient } from '../../../test/renderWithProviders.tsx'
 import { useSeriesScheduleText } from './useSeriesScheduleText.ts'
@@ -19,9 +20,7 @@ test.each<{ schedule: Partial<BroadcastSeriesSchedule>; text: string }>([
     text: 'Every week on Monday and Friday at 9:00 AM',
   },
   {
-    schedule: {
-      weekdays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'],
-    },
+    schedule: { weekdays: Object.values(Weekday) },
     text: 'Every day at 9:00 AM',
   },
   {

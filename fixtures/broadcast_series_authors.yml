@@ -9,3 +9,21 @@
   created_at: '{{daysAgo 41}}'
   updated_at: '{{daysAgo 41}}'
   approved_at: '{{daysAgo 40}}'
+- id: 4444020
+  workspace_id: 1
+  broadcast_series_id: 4444020
+  kind: user
+  user_id: 1
+  user_name: John
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 41}}'
+  approved_at: '{{daysAgo 40}}'
+- id: 4444022
+  workspace_id: 2
+  broadcast_series_id: 4444022
+  kind: user
+  user_id: 2
+  user_name: Jane
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 41}}'
+  approved_at: '{{daysAgo 40}}'

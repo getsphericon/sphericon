@@ -33,17 +33,6 @@ const rereadAfter = time.Hour
 // nothing of it is written.
 var errOvertaken = errors.New("series: the occurrence was decided on a series that moved")
 
-// Due returns the active, kept series across Workspaces, each with its id and its Workspace: the
-// scheduler's tick queues one job for each. It reads with the raw client, as no Workspace scope covers
-// every Workspace (docs/architecture/workspace-scoping.md).
-func (*Module) Due(ctx context.Context, client *scoped.Unscoped) ([]*ent.BroadcastSeries, error) {
-	return client.BroadcastSeries.Query().
-		Where(broadcastseries.ActivityStateEQ(definitionstate.ActivityStateActive), broadcastseries.ArchivedAtIsNil()).
-		Select(broadcastseries.FieldID, broadcastseries.FieldWorkspaceID).
-		Order(ent.Asc(broadcastseries.FieldID)).
-		All(ctx)
-}
-
 // run is one tick's decision of a series: the series with its live version and cursor as they were read,
 // how far its occurrences are decided, and the clock and the zone they are read on.
 type run struct {

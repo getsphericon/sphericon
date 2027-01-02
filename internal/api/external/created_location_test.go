@@ -3,12 +3,12 @@ package external_test
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"maps"
 	"net/http"
 	"strings"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -293,41 +293,30 @@ func runCreates(t *testing.T, env *testhelper.TestEnv, creates map[string]func(t
 
 // seriesCreates creates a Broadcast series on each Channel through c.
 func seriesCreates(c *externalapi.Client) map[string]func(t *testing.T) created {
+	faker := gofakeit.New(1)
 	return map[string]func(t *testing.T) created{
 		"POST /email-broadcast-series": func(t *testing.T) created {
 			t.Helper()
 			// test writes: the create over /api is the operation under test: the Location header of the created series
-			res, err := c.EmailBroadcastSeriesCreate(t.Context(), seriesInput[externalapi.CreateEmailBroadcastSeriesInput](t, map[string]any{"channel": "email", "subject": "New"}), externalapi.EmailBroadcastSeriesCreateParams{})
+			res, err := c.EmailBroadcastSeriesCreate(t.Context(), fakeNewEmailSeriesForm(faker), externalapi.EmailBroadcastSeriesCreateParams{})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
 		"POST /sms-broadcast-series": func(t *testing.T) created {
 			t.Helper()
 			// test writes: the create over /api is the operation under test: the Location header of the created series
-			res, err := c.SMSBroadcastSeriesCreate(t.Context(), seriesInput[externalapi.CreateSMSBroadcastSeriesInput](t, map[string]any{"channel": "sms", "text": "New"}), externalapi.SMSBroadcastSeriesCreateParams{})
+			res, err := c.SMSBroadcastSeriesCreate(t.Context(), fakeNewSMSSeriesForm(faker), externalapi.SMSBroadcastSeriesCreateParams{})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
 		"POST /telegram-broadcast-series": func(t *testing.T) created {
 			t.Helper()
 			// test writes: the create over /api is the operation under test: the Location header of the created series
-			res, err := c.TelegramBroadcastSeriesCreate(t.Context(), seriesInput[externalapi.CreateTelegramBroadcastSeriesInput](t, map[string]any{"channel": "telegram", "text": "New"}), externalapi.TelegramBroadcastSeriesCreateParams{})
+			res, err := c.TelegramBroadcastSeriesCreate(t.Context(), fakeNewTelegramSeriesForm(faker), externalapi.TelegramBroadcastSeriesCreateParams{})
 			require.NoError(t, err)
 			return created{res.Location, res.Response.ID}
 		},
 	}
-}
-
-// seriesInput is a create of a Broadcast series with the content of its Channel.
-func seriesInput[T any](t *testing.T, content map[string]any) *T {
-	t.Helper()
-	in := new(T)
-	err := json.Unmarshal([]byte(testhelper.Document(t, map[string]any{"name": "Located", "definition": map[string]any{
-		"content": content, "maxItems": 5,
-		"schedule": map[string]any{"recurrence": "weekly", "localTime": "09:00", "weekdays": []string{"monday"}, "dayOfMonth": nil},
-	}})), in)
-	require.NoError(t, err)
-	return in
 }
 
 // createLocatedAutomation creates an Automation through c.
