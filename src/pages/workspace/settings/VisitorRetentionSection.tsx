@@ -1,5 +1,7 @@
 import { DataList, Radio, Stack, Text, Title } from '@mantine/core'
+import { useSelector } from '@tanstack/react-form'
 import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type * as z from 'zod'
 
@@ -31,9 +33,11 @@ const PERIODS = Object.values(VisitorRetention)
 
 type RetentionValues = z.input<typeof zSiteSetVisitorRetentionInput>
 
-// The submit that saves a shorter period, once the person agreed to what it deletes.
+// The submit that saves a shorter period, once the person agreed to what it deletes: the values they were
+// told about, whatever the form holds by then.
 interface ShortenAction {
   action: 'shorten'
+  value: RetentionValues
 }
 
 // VisitorRetentionSection holds how long the Workspace keeps a Visitor nobody identified (ADR 0215).
@@ -101,6 +105,14 @@ function VisitorRetentionForm({
     visitorRetention: data.visitorRetention,
     revision: data.revision,
   }
+  // The reads before the write go on after the person discarded the form: nothing may follow them then.
+  const open = useRef(false)
+  useEffect(() => {
+    open.current = true
+    return () => {
+      open.current = false
+    }
+  }, [])
   const submits = useSubmitActions<ShortenAction>()
   const form = useAppForm({
     defaultValues: values,
@@ -148,14 +160,19 @@ function VisitorRetentionForm({
   async function write(value: RetentionValues) {
     await mutation.mutateAsync({ workspaceId, data: value })
   }
-  submits.handle(async () => write(form.state.values))
+  submits.handle(async ({ value }) => write(value))
   async function save(value: RetentionValues) {
     let past: number | null
     try {
       past = await countPast(value.visitorRetention)
     } catch (error) {
-      showError(error)
+      if (open.current) {
+        showError(error)
+      }
       throw error
+    }
+    if (!open.current) {
+      return
     }
     if (past === null) {
       await write(value)
@@ -168,13 +185,19 @@ function VisitorRetentionForm({
           ? t(($) => $.settings.visitorRetention.shortenNone)
           : t(($) => $.settings.visitorRetention.shorten, { count: past }),
       confirmLabel: t(($) => $.settings.visitorRetention.confirm),
-      onConfirm: () => void submits.submit(form, { action: 'shorten' }),
+      onConfirm: () => {
+        if (open.current) {
+          void submits.submit(form, { action: 'shorten', value })
+        }
+      },
     })
   }
+  // The period stays as it was sent while its Visitors are counted, so the person confirms the one they see.
+  const submitting = useSelector(form.store, (state) => state.isSubmitting)
 
   return (
     <>
-      <SaveForm form={form} pending={mutation.isPending}>
+      <SaveForm form={form} pending={submitting} saving={mutation.isPending}>
         <Stack>
           <form.AppField name="visitorRetention">
             {(field) => (
@@ -193,7 +216,7 @@ function VisitorRetentionForm({
               </field.RadioGroupField>
             )}
           </form.AppField>
-          <FormActions onCancel={onClose} loading={mutation.isPending} />
+          <FormActions onCancel={onClose} loading={submitting} />
         </Stack>
       </SaveForm>
       <form.AppForm>
