@@ -827,6 +827,9 @@ func (_u *BroadcastUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.LastScheduledAtCleared() {
 		_spec.ClearField(broadcast.FieldLastScheduledAt, field.TypeTime)
 	}
+	if _u.mutation.DigestCleared() {
+		_spec.ClearField(broadcast.FieldDigest, field.TypeJSON)
+	}
 	if value, ok := _u.mutation.FirstDueAt(); ok {
 		_spec.SetField(broadcast.FieldFirstDueAt, field.TypeTime, value)
 	}
@@ -1927,6 +1930,9 @@ func (_u *BroadcastUpdateOne) sqlSave(ctx context.Context) (_node *Broadcast, er
 	}
 	if _u.mutation.LastScheduledAtCleared() {
 		_spec.ClearField(broadcast.FieldLastScheduledAt, field.TypeTime)
+	}
+	if _u.mutation.DigestCleared() {
+		_spec.ClearField(broadcast.FieldDigest, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.FirstDueAt(); ok {
 		_spec.SetField(broadcast.FieldFirstDueAt, field.TypeTime, value)

@@ -6,6 +6,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 
 	"github.com/samber/lo"
@@ -16,7 +17,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
+	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
 	"github.com/getsphericon/sphericon/internal/kernel/telegramrender"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/libs/sms"
 )
 
@@ -78,6 +82,28 @@ func (m *Links) ShortLinkLength(ctx context.Context, s *scoped.Scoped) (int, err
 // shortLinkLength is the length of a short link on tr's host.
 func shortLinkLength(tr *messagetoken.Tracker) int {
 	return len(tr.ShortURL(strings.Repeat("x", ShortTokenLength)))
+}
+
+// longestDestination is as long as a Destination of a text message is: a phone number of fifteen digits,
+// or a Telegram user id, which has fewer.
+const longestDestination = "+999999999999999"
+
+// LongestUnsubscribeURL is an unsubscribe link of the Workspace on ch as long as one of its messages may
+// have: nobody's, for a length check before any message is made (Content.CheckRendered). Empty without a
+// Tracker, as the link of a send is.
+func (m *Links) LongestUnsubscribeURL(ctx context.Context, s *scoped.Scoped, ch channels.Channel) (string, error) {
+	if m.tracker == nil {
+		return "", nil
+	}
+	tr, err := m.trackerFor(ctx, s)
+	if err != nil {
+		return "", err
+	}
+	target := linktarget.Unsubscribe{
+		Channel: ch, Source: sendingsource.Topic(math.MaxInt64), Destination: longestDestination, WorkspaceID: s.WorkspaceID(),
+		ContactID: math.MaxInt64, BroadcastID: math.MaxInt64, OutboundMessageID: math.MaxInt64,
+	}
+	return tr.UnsubscribeURL(target.ForMessage())
 }
 
 // ShortLinkLengths is ShortLinkLength of each Workspace in workspaceIDs, by Workspace id, whose

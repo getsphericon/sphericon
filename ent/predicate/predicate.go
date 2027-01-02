@@ -78,6 +78,24 @@ type BroadcastAuthor func(*sql.Selector)
 // BroadcastRecipient is the predicate function for broadcastrecipient builders.
 type BroadcastRecipient func(*sql.Selector)
 
+// BroadcastSeries is the predicate function for broadcastseries builders.
+type BroadcastSeries func(*sql.Selector)
+
+// BroadcastSeriesAuthor is the predicate function for broadcastseriesauthor builders.
+type BroadcastSeriesAuthor func(*sql.Selector)
+
+// BroadcastSeriesCursor is the predicate function for broadcastseriescursor builders.
+type BroadcastSeriesCursor func(*sql.Selector)
+
+// BroadcastSeriesOccurrence is the predicate function for broadcastseriesoccurrence builders.
+type BroadcastSeriesOccurrence func(*sql.Selector)
+
+// BroadcastSeriesSeenItem is the predicate function for broadcastseriesseenitem builders.
+type BroadcastSeriesSeenItem func(*sql.Selector)
+
+// BroadcastSeriesVersion is the predicate function for broadcastseriesversion builders.
+type BroadcastSeriesVersion func(*sql.Selector)
+
 // BroadcastVariant is the predicate function for broadcastvariant builders.
 type BroadcastVariant func(*sql.Selector)
 

@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesversion"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/ruleversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
@@ -131,6 +132,90 @@ func (q *AutomationQuery) withPublication(opts []func(*AutomationVersionQuery), 
 const (
 	RoleOf_AutomationQuery_WithLiveVersion          = RoleStep
 	RoleOf_AutomationQuery_WithLiveAndDraftVersions = RoleStep
+)
+
+// VersionState returns the BroadcastSeries's state and its live version and draft among the versions
+// loaded on its edge (WithLiveAndDraftVersions).
+func (_m *BroadcastSeries) VersionState() VersionState[BroadcastSeries, BroadcastSeriesVersion] {
+	st := VersionState[BroadcastSeries, BroadcastSeriesVersion]{
+		Row:         _m,
+		ID:          _m.ID,
+		Name:        _m.Name,
+		Revision:    _m.Revision,
+		ActivatedAt: _m.ActivatedAt,
+		Live:        _m.LiveVersion(),
+		Draft:       _m.DraftVersion(),
+	}
+	st.Active = _m.ActivityState == definitionstate.ActivityStateActive
+	st.Archived = _m.ArchivedAt != nil
+	if st.Live != nil {
+		st.LiveID = st.Live.ID
+	}
+	if st.Draft != nil {
+		st.DraftID = st.Draft.ID
+	}
+	return st
+}
+
+// LiveVersion returns the BroadcastSeries's live version among the versions loaded on its edge
+// (WithLiveVersion, WithLiveAndDraftVersions), nil when it has none or none was loaded.
+func (_m *BroadcastSeries) LiveVersion() *BroadcastSeriesVersion {
+	return _m.versionIn(definitionstate.PublicationStateLive)
+}
+
+// DraftVersion returns the BroadcastSeries's draft among the versions loaded on its edge
+// (WithLiveAndDraftVersions), nil when it has none or none was loaded.
+func (_m *BroadcastSeries) DraftVersion() *BroadcastSeriesVersion {
+	return _m.versionIn(definitionstate.PublicationStateDraft)
+}
+
+func (_m *BroadcastSeries) versionIn(state definitionstate.PublicationState) *BroadcastSeriesVersion {
+	for _, v := range _m.Edges.Versions {
+		if v.PublicationState == state {
+			return v
+		}
+	}
+	return nil
+}
+
+const (
+	RoleOf_BroadcastSeries_VersionState = RoleNone
+	RoleOf_BroadcastSeries_LiveVersion  = RoleNone
+	RoleOf_BroadcastSeries_DraftVersion = RoleNone
+)
+
+// WithLiveVersion loads the BroadcastSeries's live version on its versions edge, which LiveVersion
+// reads; opts shape the version query (its child rows, its columns).
+func (q *BroadcastSeriesQuery) WithLiveVersion(opts ...func(*BroadcastSeriesVersionQuery)) *BroadcastSeriesQuery {
+	return q.withPublication(opts, definitionstate.PublicationStateLive)
+}
+
+// WithLiveAndDraftVersions loads the BroadcastSeries's live version and draft on its versions edge, which
+// LiveVersion, DraftVersion and VersionState read. It replaces what WithLiveVersion or
+// WithVersions loaded: the query loads its versions once.
+func (q *BroadcastSeriesQuery) WithLiveAndDraftVersions(opts ...func(*BroadcastSeriesVersionQuery)) *BroadcastSeriesQuery {
+	return q.withPublication(opts, definitionstate.PublicationStateLive, definitionstate.PublicationStateDraft)
+}
+
+// withPublication loads the versions in the states; a query that selects its columns keeps the
+// publication state, which LiveVersion and DraftVersion read.
+func (q *BroadcastSeriesQuery) withPublication(opts []func(*BroadcastSeriesVersionQuery), states ...definitionstate.PublicationState) *BroadcastSeriesQuery {
+	return q.WithVersions(func(vq *BroadcastSeriesVersionQuery) {
+		for _, opt := range opts {
+			opt(vq)
+		}
+		vq.Where(broadcastseriesversion.PublicationStateIn(states...))
+		vq.Modify(func(s *sql.Selector) {
+			if column := s.C(broadcastseriesversion.FieldPublicationState); !slices.Contains(s.SelectedColumns(), column) {
+				s.AppendSelect(column)
+			}
+		})
+	})
+}
+
+const (
+	RoleOf_BroadcastSeriesQuery_WithLiveVersion          = RoleStep
+	RoleOf_BroadcastSeriesQuery_WithLiveAndDraftVersions = RoleStep
 )
 
 // VersionState returns the OnsiteForm's state and its live version and draft among the versions

@@ -4666,6 +4666,7 @@
         "type": "string",
         "enum": [
           "broadcast",
+          "broadcastSeries",
           "automation",
           "segment",
           "segmentErasure",

@@ -68,6 +68,18 @@ type Unscoped struct {
 	BroadcastAuthor *ent.BroadcastAuthorClient
 	// BroadcastRecipient is the client for interacting with the BroadcastRecipient builders.
 	BroadcastRecipient *ent.BroadcastRecipientClient
+	// BroadcastSeries is the client for interacting with the BroadcastSeries builders.
+	BroadcastSeries *ent.BroadcastSeriesClient
+	// BroadcastSeriesAuthor is the client for interacting with the BroadcastSeriesAuthor builders.
+	BroadcastSeriesAuthor *ent.BroadcastSeriesAuthorClient
+	// BroadcastSeriesCursor is the client for interacting with the BroadcastSeriesCursor builders.
+	BroadcastSeriesCursor *ent.BroadcastSeriesCursorClient
+	// BroadcastSeriesOccurrence is the client for interacting with the BroadcastSeriesOccurrence builders.
+	BroadcastSeriesOccurrence *ent.BroadcastSeriesOccurrenceClient
+	// BroadcastSeriesSeenItem is the client for interacting with the BroadcastSeriesSeenItem builders.
+	BroadcastSeriesSeenItem *ent.BroadcastSeriesSeenItemClient
+	// BroadcastSeriesVersion is the client for interacting with the BroadcastSeriesVersion builders.
+	BroadcastSeriesVersion *ent.BroadcastSeriesVersionClient
 	// BroadcastVariant is the client for interacting with the BroadcastVariant builders.
 	BroadcastVariant *ent.BroadcastVariantClient
 	// BusinessEventDelivery is the client for interacting with the BusinessEventDelivery builders.
@@ -383,6 +395,12 @@ func NewUnscoped(c *ent.Client) *Unscoped {
 		Broadcast:                     c.Broadcast,
 		BroadcastAuthor:               c.BroadcastAuthor,
 		BroadcastRecipient:            c.BroadcastRecipient,
+		BroadcastSeries:               c.BroadcastSeries,
+		BroadcastSeriesAuthor:         c.BroadcastSeriesAuthor,
+		BroadcastSeriesCursor:         c.BroadcastSeriesCursor,
+		BroadcastSeriesOccurrence:     c.BroadcastSeriesOccurrence,
+		BroadcastSeriesSeenItem:       c.BroadcastSeriesSeenItem,
+		BroadcastSeriesVersion:        c.BroadcastSeriesVersion,
 		BroadcastVariant:              c.BroadcastVariant,
 		BusinessEventDelivery:         c.BusinessEventDelivery,
 		CapturedMessage:               c.CapturedMessage,

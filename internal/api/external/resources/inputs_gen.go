@@ -21,6 +21,7 @@ import (
 	automations "github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	broadcasts "github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	series "github.com/getsphericon/sphericon/internal/domain/orchestration/series"
 	splitsettings "github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/splitsettings"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
@@ -57,6 +58,7 @@ import (
 	messagekind "github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 	runstate "github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
+	seriesdef "github.com/getsphericon/sphericon/internal/vocabulary/seriesdef"
 	telegram "github.com/getsphericon/sphericon/internal/vocabulary/telegram"
 	templatepurpose "github.com/getsphericon/sphericon/internal/vocabulary/templatepurpose"
 	trackingconsent "github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
@@ -240,6 +242,22 @@ func (c *InputsImpl) AuditActionIn(source external.AuditAction) auditaction.Acti
 		auditactionAction = auditaction.BroadcastCreate
 	case external.AuditActionBroadcastDelete:
 		auditactionAction = auditaction.BroadcastDelete
+	case external.AuditActionBroadcastSeriesArchive:
+		auditactionAction = auditaction.BroadcastSeriesArchive
+	case external.AuditActionBroadcastSeriesCreate:
+		auditactionAction = auditaction.BroadcastSeriesCreate
+	case external.AuditActionBroadcastSeriesDeactivate:
+		auditactionAction = auditaction.BroadcastSeriesDeactivate
+	case external.AuditActionBroadcastSeriesDelete:
+		auditactionAction = auditaction.BroadcastSeriesDelete
+	case external.AuditActionBroadcastSeriesPublish:
+		auditactionAction = auditaction.BroadcastSeriesPublish
+	case external.AuditActionBroadcastSeriesRevert:
+		auditactionAction = auditaction.BroadcastSeriesRevert
+	case external.AuditActionBroadcastSeriesUnarchive:
+		auditactionAction = auditaction.BroadcastSeriesUnarchive
+	case external.AuditActionBroadcastSeriesUpdate:
+		auditactionAction = auditaction.BroadcastSeriesUpdate
 	case external.AuditActionBroadcastUnarchive:
 		auditactionAction = auditaction.BroadcastUnarchive
 	case external.AuditActionBroadcastUpdate:
@@ -652,6 +670,34 @@ func (c *InputsImpl) BroadcastSchedule(source *external.ScheduleBroadcastInput, 
 	}
 	return broadcastsScheduleInput, nil
 }
+func (c *InputsImpl) BroadcastSeriesList(source external.BroadcastSeriesListParams) series.ListInput {
+	var seriesListInput series.ListInput
+	seriesListInput.Page = seriesPageIn(source)
+	seriesListInput.Archived = boolIn(source.Archived)
+	seriesListInput.Channels = broadcastChannelsIn(c, source.Channel)
+	// seriesListInput.Search: ignore
+	return seriesListInput
+}
+func (c *InputsImpl) BroadcastSeriesRecurrence(source external.BroadcastSeriesRecurrence) seriesdef.Recurrence {
+	var seriesdefRecurrence seriesdef.Recurrence
+	switch source {
+	case external.BroadcastSeriesRecurrenceMonthly:
+		seriesdefRecurrence = seriesdef.Monthly
+	case external.BroadcastSeriesRecurrenceWeekly:
+		seriesdefRecurrence = seriesdef.Weekly
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return seriesdefRecurrence
+}
+func (c *InputsImpl) BroadcastSeriesSchedule(source external.BroadcastSeriesScheduleInput) seriesdef.Schedule {
+	var seriesdefSchedule seriesdef.Schedule
+	seriesdefSchedule.Recurrence = c.BroadcastSeriesRecurrence(source.Recurrence)
+	seriesdefSchedule.LocalTime = string(source.LocalTime)
+	seriesdefSchedule.Weekdays = weekdaysIn(c, source.Weekdays)
+	seriesdefSchedule.DayOfMonth = dayOfMonthIn(source.DayOfMonth)
+	return seriesdefSchedule
+}
 func (c *InputsImpl) BroadcastSetSegment(source *external.SetBroadcastSegmentInput, context string) (broadcasts.SetSegmentInput, error) {
 	var broadcastsSetSegmentInput broadcasts.SetSegmentInput
 	if source != nil {
@@ -1005,6 +1051,37 @@ func (c *InputsImpl) EmailBroadcastCreate(source external.CreateEmailBroadcastIn
 	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentID)
 	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
 	return broadcastsCreateInput
+}
+func (c *InputsImpl) EmailBroadcastSeriesCreate(source *external.CreateEmailBroadcastSeriesInput) series.CreateInput {
+	var seriesCreateInput series.CreateInput
+	if source != nil {
+		seriesCreateInput.Name = c.externalapiNameToString((*source).Name)
+		seriesCreateInput.Channel = emailSeriesCreateChannel(source)
+		seriesCreateInput.Definition = c.externalapiEmailBroadcastSeriesDefinitionInputToPSeriesDefinition((*source).Definition)
+	}
+	return seriesCreateInput
+}
+func (c *InputsImpl) EmailBroadcastSeriesDefinition(source external.EmailBroadcastSeriesDefinitionInput) series.Definition {
+	var seriesDefinition series.Definition
+	seriesDefinition.Refs = c.externalapiEmailBroadcastSeriesDefinitionInputToBroadcastsRefs(source)
+	seriesDefinition.Content = emailSeriesContentIn(c, source)
+	seriesDefinition.Schedule = c.BroadcastSeriesSchedule(source.Schedule)
+	seriesDefinition.FeedURL = seriesFeedURLIn(source.FeedURL)
+	seriesDefinition.MaxItems = seriesMaxItemsIn(source.MaxItems)
+	return seriesDefinition
+}
+func (c *InputsImpl) EmailBroadcastSeriesUpdate(source *external.UpdateEmailBroadcastSeriesInput, context string) (series.UpdateInput, error) {
+	var seriesUpdateInput series.UpdateInput
+	if source != nil {
+		pInt64, err := ifMatchRevisionPtr(context)
+		if err != nil {
+			return seriesUpdateInput, err
+		}
+		seriesUpdateInput.Revision = pInt64
+		seriesUpdateInput.Name = namePtrIn((*source).Name)
+		seriesUpdateInput.Definition = emailSeriesDefinitionPtr(c, (*source).Definition)
+	}
+	return seriesUpdateInput, nil
 }
 func (c *InputsImpl) EmailBroadcastUpdate(source external.UpdateEmailBroadcastInput, context string) (broadcasts.UpdateInput, error) {
 	var broadcastsUpdateInput broadcasts.UpdateInput
@@ -1721,6 +1798,37 @@ func (c *InputsImpl) SmsBroadcastCreate(source external.CreateSMSBroadcastInput)
 	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
 	return broadcastsCreateInput
 }
+func (c *InputsImpl) SmsBroadcastSeriesCreate(source *external.CreateSMSBroadcastSeriesInput) series.CreateInput {
+	var seriesCreateInput series.CreateInput
+	if source != nil {
+		seriesCreateInput.Name = c.externalapiNameToString((*source).Name)
+		seriesCreateInput.Channel = smsSeriesCreateChannel(source)
+		seriesCreateInput.Definition = c.externalapiSMSBroadcastSeriesDefinitionInputToPSeriesDefinition((*source).Definition)
+	}
+	return seriesCreateInput
+}
+func (c *InputsImpl) SmsBroadcastSeriesDefinition(source external.SMSBroadcastSeriesDefinitionInput) series.Definition {
+	var seriesDefinition series.Definition
+	seriesDefinition.Refs = c.externalapiSMSBroadcastSeriesDefinitionInputToBroadcastsRefs(source)
+	seriesDefinition.Content = smsSeriesContentIn(c, source)
+	seriesDefinition.Schedule = c.BroadcastSeriesSchedule(source.Schedule)
+	seriesDefinition.FeedURL = seriesFeedURLIn(source.FeedURL)
+	seriesDefinition.MaxItems = seriesMaxItemsIn(source.MaxItems)
+	return seriesDefinition
+}
+func (c *InputsImpl) SmsBroadcastSeriesUpdate(source *external.UpdateSMSBroadcastSeriesInput, context string) (series.UpdateInput, error) {
+	var seriesUpdateInput series.UpdateInput
+	if source != nil {
+		pInt64, err := ifMatchRevisionPtr(context)
+		if err != nil {
+			return seriesUpdateInput, err
+		}
+		seriesUpdateInput.Revision = pInt64
+		seriesUpdateInput.Name = namePtrIn((*source).Name)
+		seriesUpdateInput.Definition = smsSeriesDefinitionPtr(c, (*source).Definition)
+	}
+	return seriesUpdateInput, nil
+}
 func (c *InputsImpl) SmsBroadcastUpdate(source external.UpdateSMSBroadcastInput, context string) (broadcasts.UpdateInput, error) {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	pInt64, err := ifMatchRevisionPtr(context)
@@ -1847,6 +1955,37 @@ func (c *InputsImpl) TelegramBroadcastCreate(source external.CreateTelegramBroad
 	broadcastsCreateInput.SegmentID = entityIDPtrIn(source.SegmentID)
 	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
 	return broadcastsCreateInput
+}
+func (c *InputsImpl) TelegramBroadcastSeriesCreate(source *external.CreateTelegramBroadcastSeriesInput) series.CreateInput {
+	var seriesCreateInput series.CreateInput
+	if source != nil {
+		seriesCreateInput.Name = c.externalapiNameToString((*source).Name)
+		seriesCreateInput.Channel = telegramSeriesCreateChannel(source)
+		seriesCreateInput.Definition = c.externalapiTelegramBroadcastSeriesDefinitionInputToPSeriesDefinition((*source).Definition)
+	}
+	return seriesCreateInput
+}
+func (c *InputsImpl) TelegramBroadcastSeriesDefinition(source external.TelegramBroadcastSeriesDefinitionInput) series.Definition {
+	var seriesDefinition series.Definition
+	seriesDefinition.Refs = c.externalapiTelegramBroadcastSeriesDefinitionInputToBroadcastsRefs(source)
+	seriesDefinition.Content = telegramSeriesContentIn(c, source)
+	seriesDefinition.Schedule = c.BroadcastSeriesSchedule(source.Schedule)
+	seriesDefinition.FeedURL = seriesFeedURLIn(source.FeedURL)
+	seriesDefinition.MaxItems = seriesMaxItemsIn(source.MaxItems)
+	return seriesDefinition
+}
+func (c *InputsImpl) TelegramBroadcastSeriesUpdate(source *external.UpdateTelegramBroadcastSeriesInput, context string) (series.UpdateInput, error) {
+	var seriesUpdateInput series.UpdateInput
+	if source != nil {
+		pInt64, err := ifMatchRevisionPtr(context)
+		if err != nil {
+			return seriesUpdateInput, err
+		}
+		seriesUpdateInput.Revision = pInt64
+		seriesUpdateInput.Name = namePtrIn((*source).Name)
+		seriesUpdateInput.Definition = telegramSeriesDefinitionPtr(c, (*source).Definition)
+	}
+	return seriesUpdateInput, nil
 }
 func (c *InputsImpl) TelegramBroadcastUpdate(source external.UpdateTelegramBroadcastInput, context string) (broadcasts.UpdateInput, error) {
 	var broadcastsUpdateInput broadcasts.UpdateInput
@@ -2190,6 +2329,37 @@ func (c *InputsImpl) WhatsAppBroadcastCreate(source external.CreateWhatsAppBroad
 	broadcastsCreateInput.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
 	return broadcastsCreateInput
 }
+func (c *InputsImpl) WhatsAppBroadcastSeriesCreate(source *external.CreateWhatsAppBroadcastSeriesInput) series.CreateInput {
+	var seriesCreateInput series.CreateInput
+	if source != nil {
+		seriesCreateInput.Name = c.externalapiNameToString((*source).Name)
+		seriesCreateInput.Channel = whatsAppSeriesCreateChannel(source)
+		seriesCreateInput.Definition = c.externalapiWhatsAppBroadcastSeriesDefinitionInputToPSeriesDefinition((*source).Definition)
+	}
+	return seriesCreateInput
+}
+func (c *InputsImpl) WhatsAppBroadcastSeriesDefinition(source external.WhatsAppBroadcastSeriesDefinitionInput) series.Definition {
+	var seriesDefinition series.Definition
+	seriesDefinition.Refs = c.externalapiWhatsAppBroadcastSeriesDefinitionInputToBroadcastsRefs(source)
+	seriesDefinition.Content = whatsAppSeriesContentIn(c, source)
+	seriesDefinition.Schedule = c.BroadcastSeriesSchedule(source.Schedule)
+	seriesDefinition.FeedURL = seriesFeedURLIn(source.FeedURL)
+	seriesDefinition.MaxItems = seriesMaxItemsIn(source.MaxItems)
+	return seriesDefinition
+}
+func (c *InputsImpl) WhatsAppBroadcastSeriesUpdate(source *external.UpdateWhatsAppBroadcastSeriesInput, context string) (series.UpdateInput, error) {
+	var seriesUpdateInput series.UpdateInput
+	if source != nil {
+		pInt64, err := ifMatchRevisionPtr(context)
+		if err != nil {
+			return seriesUpdateInput, err
+		}
+		seriesUpdateInput.Revision = pInt64
+		seriesUpdateInput.Name = namePtrIn((*source).Name)
+		seriesUpdateInput.Definition = whatsAppSeriesDefinitionPtr(c, (*source).Definition)
+	}
+	return seriesUpdateInput, nil
+}
 func (c *InputsImpl) WhatsAppBroadcastUpdate(source external.UpdateWhatsAppBroadcastInput, context string) (broadcasts.UpdateInput, error) {
 	var broadcastsUpdateInput broadcasts.UpdateInput
 	pInt64, err := ifMatchRevisionPtr(context)
@@ -2347,6 +2517,17 @@ func (c *InputsImpl) externalapiEmailAttachmentInputToMessagingAttachment(source
 	}
 	return messagingAttachment
 }
+func (c *InputsImpl) externalapiEmailBroadcastSeriesDefinitionInputToBroadcastsRefs(source external.EmailBroadcastSeriesDefinitionInput) broadcasts.Refs {
+	var broadcastsRefs broadcasts.Refs
+	broadcastsRefs.TopicID = nilEntityIDPtrIn(source.TopicID)
+	broadcastsRefs.SegmentID = nilEntityIDPtrIn(source.SegmentID)
+	broadcastsRefs.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
+	return broadcastsRefs
+}
+func (c *InputsImpl) externalapiEmailBroadcastSeriesDefinitionInputToPSeriesDefinition(source external.EmailBroadcastSeriesDefinitionInput) *series.Definition {
+	seriesDefinition := c.EmailBroadcastSeriesDefinition(source)
+	return &seriesDefinition
+}
 func (c *InputsImpl) externalapiFontFamilyToString(source external.FontFamily) string {
 	return string(source)
 }
@@ -2395,6 +2576,28 @@ func (c *InputsImpl) externalapiOrganizationInvitationWorkspaceInputToInvitation
 	invitationsPlace.WorkspaceID = EntityKey(source.WorkspaceID)
 	invitationsPlace.Role = c.InvitedRole(source.Role)
 	return invitationsPlace
+}
+func (c *InputsImpl) externalapiSMSBroadcastSeriesDefinitionInputToBroadcastsRefs(source external.SMSBroadcastSeriesDefinitionInput) broadcasts.Refs {
+	var broadcastsRefs broadcasts.Refs
+	broadcastsRefs.TopicID = nilEntityIDPtrIn(source.TopicID)
+	broadcastsRefs.SegmentID = nilEntityIDPtrIn(source.SegmentID)
+	broadcastsRefs.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
+	return broadcastsRefs
+}
+func (c *InputsImpl) externalapiSMSBroadcastSeriesDefinitionInputToPSeriesDefinition(source external.SMSBroadcastSeriesDefinitionInput) *series.Definition {
+	seriesDefinition := c.SmsBroadcastSeriesDefinition(source)
+	return &seriesDefinition
+}
+func (c *InputsImpl) externalapiTelegramBroadcastSeriesDefinitionInputToBroadcastsRefs(source external.TelegramBroadcastSeriesDefinitionInput) broadcasts.Refs {
+	var broadcastsRefs broadcasts.Refs
+	broadcastsRefs.TopicID = nilEntityIDPtrIn(source.TopicID)
+	broadcastsRefs.SegmentID = nilEntityIDPtrIn(source.SegmentID)
+	broadcastsRefs.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
+	return broadcastsRefs
+}
+func (c *InputsImpl) externalapiTelegramBroadcastSeriesDefinitionInputToPSeriesDefinition(source external.TelegramBroadcastSeriesDefinitionInput) *series.Definition {
+	seriesDefinition := c.TelegramBroadcastSeriesDefinition(source)
+	return &seriesDefinition
 }
 func (c *InputsImpl) externalapiUpdateContactInputToContactsCore(source external.UpdateContactInput) contacts.Core {
 	var contactsCore contacts.Core
@@ -2447,6 +2650,17 @@ func (c *InputsImpl) externalapiUpsertContactInputToContactsCore(source external
 	contactsCore.Avatar = nilImageURLPatch(source.Avatar)
 	contactsCore.Birthday = nilDatePatch(source.Birthday)
 	return contactsCore
+}
+func (c *InputsImpl) externalapiWhatsAppBroadcastSeriesDefinitionInputToBroadcastsRefs(source external.WhatsAppBroadcastSeriesDefinitionInput) broadcasts.Refs {
+	var broadcastsRefs broadcasts.Refs
+	broadcastsRefs.TopicID = nilEntityIDPtrIn(source.TopicID)
+	broadcastsRefs.SegmentID = nilEntityIDPtrIn(source.SegmentID)
+	broadcastsRefs.IntegrationID = nilEntityIDPtrIn(source.IntegrationID)
+	return broadcastsRefs
+}
+func (c *InputsImpl) externalapiWhatsAppBroadcastSeriesDefinitionInputToPSeriesDefinition(source external.WhatsAppBroadcastSeriesDefinitionInput) *series.Definition {
+	seriesDefinition := c.WhatsAppBroadcastSeriesDefinition(source)
+	return &seriesDefinition
 }
 func (c *InputsImpl) externalapiWhatsAppButtonValueToWhatsappmessageButton(source external.WhatsAppButtonValue) whatsappmessage.Button {
 	var whatsappmessageButton whatsappmessage.Button

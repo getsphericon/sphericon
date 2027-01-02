@@ -254,6 +254,14 @@ test.each<Row>([
     detail: 'Open its report to see what went out before it failed',
   },
   {
+    kind: 'broadcastSeriesFeedUnreadable',
+    severity: 'notice',
+    names: ['Blog digest'],
+    title: 'The feed of Blog digest cannot be read',
+    detail:
+      'No issue is sent until it reads again. Check the feed address and the site that serves it.',
+  },
+  {
     kind: 'webhookDisabled',
     severity: 'notice',
     names: ['https://a.test/x'],
@@ -410,6 +418,14 @@ test.each<Row>([
     names: ['Autumn launch', 'Winter launch'],
     title: '2 broadcasts failed to send',
     detail: 'Open the report of each to see what went out before it failed',
+  },
+  {
+    kind: 'broadcastSeriesFeedUnreadable',
+    severity: 'notice',
+    names: ['Blog digest', 'News digest'],
+    title: 'The feeds of 2 broadcast series cannot be read',
+    detail:
+      'None of them sends an issue until its feed reads again. Check the feed addresses and the sites that serve them.',
   },
   {
     kind: 'webhookDisabled',

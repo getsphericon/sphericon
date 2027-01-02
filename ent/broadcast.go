@@ -3,6 +3,7 @@
 package ent
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"time"
@@ -17,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/feeditem"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
@@ -92,6 +94,8 @@ type Broadcast struct {
 	ContentAcceptedAt *time.Time `json:"content_accepted_at,omitempty"`
 	// LastScheduledAt holds the value of the "last_scheduled_at" field.
 	LastScheduledAt *time.Time `json:"last_scheduled_at,omitempty"`
+	// Digest holds the value of the "digest" field.
+	Digest *feeditem.Digest `json:"digest,omitempty"`
 	// FirstDueAt holds the value of the "first_due_at" field.
 	FirstDueAt *time.Time `json:"first_due_at,omitempty"`
 	// LastDueAt holds the value of the "last_due_at" field.
@@ -212,6 +216,8 @@ func (*Broadcast) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case broadcast.FieldDigest:
+			values[i] = new([]byte)
 		case broadcast.FieldID, broadcast.FieldWorkspaceID, broadcast.FieldRevision, broadcast.FieldSegmentID, broadcast.FieldTopicID, broadcast.FieldSegmentVersion, broadcast.FieldIntegrationID, broadcast.FieldTestShare, broadcast.FieldTestDuration, broadcast.FieldBouncesAcceptedBy:
 			values[i] = new(sql.NullInt64)
 		case broadcast.FieldName, broadcast.FieldChannel, broadcast.FieldFromEmail, broadcast.FieldWinnerMetric, broadcast.FieldWinnerVerdict, broadcast.FieldSendState, broadcast.FieldLocalTime, broadcast.FieldHoldReason:
@@ -456,6 +462,14 @@ func (_m *Broadcast) assignValues(columns []string, values []any) error {
 				_m.LastScheduledAt = new(time.Time)
 				*_m.LastScheduledAt = value.Time
 			}
+		case broadcast.FieldDigest:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field digest", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Digest); err != nil {
+					return fmt.Errorf("unmarshal field digest: %w", err)
+				}
+			}
 		case broadcast.FieldFirstDueAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field first_due_at", values[i])
@@ -691,6 +705,9 @@ func (_m *Broadcast) String() string {
 		builder.WriteString("last_scheduled_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("digest=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Digest))
 	builder.WriteString(", ")
 	if v := _m.FirstDueAt; v != nil {
 		builder.WriteString("first_due_at=")

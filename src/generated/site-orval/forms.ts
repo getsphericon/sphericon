@@ -177,7 +177,7 @@ export const AttentionContentRefusals = zod.object({
 export type AttentionContentRefusals = zod.input<typeof AttentionContentRefusals>;
 export type AttentionContentRefusalsOutput = zod.output<typeof AttentionContentRefusals>;
 
-export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'scheduledBroadcastOverProviderLimit', 'connectionProviderProbation', 'connectionProviderSandbox', 'connectionProviderSilent', 'enrollmentsFailed', 'broadcastFailed', 'webhookDisabled', 'webhookDeliveriesLate', 'warehouseFeedFailing', 'adSpendReadingFailing', 'adSpendOverlap', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'verifiedAddressRuleHeldBack', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
+export const AttentionKind = zod.enum(['sendingDomainVerificationLost', 'sendingDomainEnvelopeBroken', 'connectionProviderStopped', 'connectionProviderRefused', 'integrationProviderRefused', 'connectionSettingsUnusable', 'connectionImportStreamNotOffered', 'connectionTopicNotOffered', 'broadcastHeld', 'automationCannotSend', 'deliverabilityWarning', 'sendCapSpent', 'providerLimitSpent', 'scheduledBroadcastOverSendCap', 'scheduledBroadcastOverProviderLimit', 'connectionProviderProbation', 'connectionProviderSandbox', 'connectionProviderSilent', 'enrollmentsFailed', 'broadcastFailed', 'broadcastSeriesFeedUnreadable', 'webhookDisabled', 'webhookDeliveriesLate', 'warehouseFeedFailing', 'adSpendReadingFailing', 'adSpendOverlap', 'sendingDomainNotBulkReady', 'integrationNoInboundAdapter', 'integrationSilentIngestHook', 'integrationNumberlessMessages', 'postalAddressMissing', 'consentStatementMissing', 'verifiedAddressRuleHeldBack', 'notifyCapReached', 'mailboxProviderRejectsSendingDomain', 'eventSourceQuiet', 'automationTriggerQuiet']).describe('What a Needs attention item is about');
 
 export type AttentionKind = zod.input<typeof AttentionKind>;
 export type AttentionKindOutput = zod.output<typeof AttentionKind>;
@@ -291,7 +291,7 @@ export const AttributionWindowDays = zod.int().min(AttributionWindowDaysMin).max
 export type AttributionWindowDays = zod.input<typeof AttributionWindowDays>;
 export type AttributionWindowDaysOutput = zod.output<typeof AttributionWindowDays>;
 
-export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'warehouse_feed.enable', 'warehouse_feed.pause', 'warehouse_feed.resume', 'warehouse_feed.update', 'warehouse_feed.turn_off', 'warehouse_feed.start_over', 'ad_spend_reading.enable', 'ad_spend_reading.settle_overlap', 'ad_spend_reading.turn_off', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.take_ownership', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'ad_spend.import', 'ad_spend.undo_import', 'ad_spend.delete', 'ad_spend_entry.create', 'ad_spend_entry.update', 'ad_spend_entry.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
+export const AuditAction = zod.enum(['ad_audience.enable', 'ad_audience.take_version', 'ad_audience.turn_off', 'ad_audience.leave', 'warehouse_feed.enable', 'warehouse_feed.pause', 'warehouse_feed.resume', 'warehouse_feed.update', 'warehouse_feed.turn_off', 'warehouse_feed.start_over', 'ad_spend_reading.enable', 'ad_spend_reading.settle_overlap', 'ad_spend_reading.turn_off', 'api_token.bootstrap', 'connection.configure', 'connection.setup_failed', 'connection.business_event_delivery_retry', 'connection.business_event_delivery_discard', 'connection.business_event_delivery_acknowledge', 'connection.create', 'connection.update', 'connection.delete', 'connection.discard', 'membership.update', 'membership.deactivate', 'membership.reactivate', 'membership.take_ownership', 'membership.delete', 'membership.domain_join', 'membership.link_join', 'join_link.create', 'join_link.revoke', 'invitation.create', 'invitation.accept', 'invitation.revoke', 'user.login', 'user.identity_link', 'user.identity_unlink', 'user.email_verify', 'user.password_change', 'user.sign_out_everywhere', 'user.second_factor_enroll', 'user.second_factor_disable', 'user.second_factor_reset', 'user.recovery_codes_regenerate', 'user.recovery_code_use', 'workspace.create', 'workspace.update', 'workspace.marketing_email_armed', 'workspace.delete', 'workspace.restore', 'workspace.suspend', 'workspace.unsuspend', 'workspace.abuse_exempt', 'workspace.abuse_unexempt', 'workspace.send_cap_change', 'workspace.sending_rules_change', 'workspace.control_group_change', 'contact.import', 'segment.erasure', 'contact.erasure', 'contact.export', 'unsubscribe.lift', 'audit_log.export', 'webhook_endpoint.test', 'api_token.create', 'api_token.update', 'api_token.delete', 'event_source.create', 'event_source.update', 'event_source.delete', 'event_source_input.create', 'event_source_input.update', 'event_source_input.archive', 'event_source_input.unarchive', 'event_source_input.delete', 'event_source_key.create', 'event_source_key.update', 'event_source_key.delete', 'integration_key_rotation.create', 'integration_key_rotation.update', 'integration_key_rotation.delete', 'automation.create', 'automation.update', 'automation.delete', 'automation.archive', 'automation.unarchive', 'automation.publish', 'automation.revert', 'automation.deactivate', 'brand_kit.create', 'brand_kit.update', 'brand_kit.delete', 'broadcast.create', 'broadcast.update', 'broadcast.delete', 'broadcast.archive', 'broadcast.unarchive', 'contact.create', 'contact.update', 'contact.delete', 'custom_field.create', 'custom_field.update', 'custom_field.delete', 'template.create', 'template.update', 'template.delete', 'hold.create', 'hold.update', 'hold.delete', 'identity_secret.create', 'identity_secret.update', 'identity_secret.delete', 'integration.create', 'integration.update', 'integration.delete', 'integration.discard', 'join_domain.create', 'join_domain.update', 'join_domain.delete', 'broadcast_series.create', 'broadcast_series.update', 'broadcast_series.delete', 'broadcast_series.archive', 'broadcast_series.unarchive', 'broadcast_series.publish', 'broadcast_series.revert', 'broadcast_series.deactivate', 'onsite_form.create', 'onsite_form.update', 'onsite_form.delete', 'onsite_form.archive', 'onsite_form.unarchive', 'onsite_form.publish', 'onsite_form.revert', 'onsite_form.deactivate', 'rule.create', 'rule.update', 'rule.delete', 'rule.discard', 'rule.publish', 'rule.revert', 'rule.deactivate', 'segment.create', 'segment.update', 'segment.delete', 'segment.archive', 'segment.unarchive', 'sending_domain.create', 'sending_domain.update', 'sending_domain.delete', 'sending_domain.discard', 'tag.create', 'tag.update', 'tag.delete', 'topic.create', 'topic.update', 'topic.delete', 'topic.archive', 'topic.unarchive', 'tracking_domain.create', 'tracking_domain.update', 'tracking_domain.delete', 'webhook_endpoint.create', 'webhook_endpoint.update', 'webhook_endpoint.delete', 'ad_spend.import', 'ad_spend.undo_import', 'ad_spend.delete', 'ad_spend_entry.create', 'ad_spend_entry.update', 'ad_spend_entry.delete', 'workspace_result.create', 'workspace_result.update', 'workspace_result.delete']).describe('What an Audit entry says was done, as `<entity>.<verb>`: an action the server records on its\nown, or the create, update or delete of an audited object');
 
 export type AuditAction = zod.input<typeof AuditAction>;
 export type AuditActionOutput = zod.output<typeof AuditAction>;
@@ -3889,6 +3889,105 @@ export const BroadcastSendState = zod.enum(['draft', 'scheduled', 'sending', 'se
 
 export type BroadcastSendState = zod.input<typeof BroadcastSendState>;
 export type BroadcastSendStateOutput = zod.output<typeof BroadcastSendState>;
+
+export const BroadcastSeriesActivityState = zod.enum(['active', 'inactive']).describe('Whether a series makes issues now');
+
+export type BroadcastSeriesActivityState = zod.input<typeof BroadcastSeriesActivityState>;
+export type BroadcastSeriesActivityStateOutput = zod.output<typeof BroadcastSeriesActivityState>;
+
+export const BroadcastSeriesDayOfMonthMin = 1;
+export const BroadcastSeriesDayOfMonthMax = 31;
+
+
+
+export const BroadcastSeriesDayOfMonth = zod.int().min(BroadcastSeriesDayOfMonthMin).max(BroadcastSeriesDayOfMonthMax).describe('A day of a month; a month that lacks it has its last day in its place');
+
+export type BroadcastSeriesDayOfMonth = zod.input<typeof BroadcastSeriesDayOfMonth>;
+export type BroadcastSeriesDayOfMonthOutput = zod.output<typeof BroadcastSeriesDayOfMonth>;
+
+export const BroadcastSeriesFeedUrlMax = 2048;
+
+
+
+export const BroadcastSeriesFeedUrl = zod.string().max(BroadcastSeriesFeedUrlMax).describe('The address of an RSS, Atom or JSON Feed, at https');
+
+export type BroadcastSeriesFeedUrl = zod.input<typeof BroadcastSeriesFeedUrl>;
+export type BroadcastSeriesFeedUrlOutput = zod.output<typeof BroadcastSeriesFeedUrl>;
+
+export const BroadcastSeriesLifecycle = zod.object({
+  "activityState": BroadcastSeriesActivityState.describe('Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it'),
+  "nextOccurrenceAt": zod.union([Timestamp,zod.null()]).describe('When its next occurrence comes; null while it is inactive'),
+  "feedUnreadableSince": zod.union([Timestamp,zod.null()]).describe('Since when its feed cannot be read; null while it can, and while the series is inactive'),
+  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When it was archived; null while it is kept. An archived series is read-only until it is unarchived.'),
+  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Publish and Revert name it'),
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "updatedAt": Timestamp.describe('Last update timestamp')
+}).describe('Where a series is in its life, on every Channel');
+
+export type BroadcastSeriesLifecycle = zod.input<typeof BroadcastSeriesLifecycle>;
+export type BroadcastSeriesLifecycleOutput = zod.output<typeof BroadcastSeriesLifecycle>;
+
+export const BroadcastSeriesMaxItemsMin = 1;
+export const BroadcastSeriesMaxItemsMax = 50;
+
+
+
+export const BroadcastSeriesMaxItems = zod.int().min(BroadcastSeriesMaxItemsMin).max(BroadcastSeriesMaxItemsMax).describe('The most items of the feed one issue carries, the newest of the new ones');
+
+export type BroadcastSeriesMaxItems = zod.input<typeof BroadcastSeriesMaxItems>;
+export type BroadcastSeriesMaxItemsOutput = zod.output<typeof BroadcastSeriesMaxItems>;
+
+export const BroadcastSeriesRecurrence = zod.enum(['weekly', 'monthly']).describe('How often a series sends: `weekly` on chosen weekdays, all seven of them being daily, or `monthly` on one day of every month');
+
+export type BroadcastSeriesRecurrence = zod.input<typeof BroadcastSeriesRecurrence>;
+export type BroadcastSeriesRecurrenceOutput = zod.output<typeof BroadcastSeriesRecurrence>;
+
+export const broadcastSeriesScheduleWeekdaysMax = 7;
+
+
+
+export const BroadcastSeriesSchedule = zod.object({
+  "recurrence": BroadcastSeriesRecurrence.describe('On chosen weekdays, or on a day of every month'),
+  "localTime": LocalTime.describe('The time of day of each occurrence. On the day the clocks skip it, it is as much later as they skip; on the day they repeat it, it is the first of the two.'),
+  "weekdays": zod.array(Weekday).max(broadcastSeriesScheduleWeekdaysMax).describe('The weekdays of a `weekly` schedule, at least one; empty on a `monthly` one'),
+  "dayOfMonth": zod.union([BroadcastSeriesDayOfMonth,zod.null()]).describe('The day of a `monthly` schedule; null on a `weekly` one')
+});
+
+export type BroadcastSeriesSchedule = zod.input<typeof BroadcastSeriesSchedule>;
+export type BroadcastSeriesScheduleOutput = zod.output<typeof BroadcastSeriesSchedule>;
+
+export const broadcastSeriesScheduleFieldsWeekdaysMax = 7;
+
+
+
+export const BroadcastSeriesScheduleFields = zod.object({
+  "recurrence": BroadcastSeriesRecurrence.describe('On chosen weekdays, or on a day of every month'),
+  "localTime": LocalTime.describe('The time of day of each occurrence. On the day the clocks skip it, it is as much later as they skip; on the day they repeat it, it is the first of the two.'),
+  "weekdays": zod.array(Weekday).max(broadcastSeriesScheduleFieldsWeekdaysMax).describe('The weekdays of a `weekly` schedule, at least one; empty on a `monthly` one'),
+  "dayOfMonth": zod.union([BroadcastSeriesDayOfMonth,zod.null()]).describe('The day of a `monthly` schedule; null on a `weekly` one')
+}).describe('When a series sends, in the Workspace time zone');
+
+export type BroadcastSeriesScheduleFields = zod.input<typeof BroadcastSeriesScheduleFields>;
+export type BroadcastSeriesScheduleFieldsOutput = zod.output<typeof BroadcastSeriesScheduleFields>;
+
+export const broadcastSeriesScheduleInputWeekdaysMax = 7;
+
+
+
+export const BroadcastSeriesScheduleInput = zod.object({
+  "recurrence": BroadcastSeriesRecurrence.describe('On chosen weekdays, or on a day of every month'),
+  "localTime": LocalTime.describe('The time of day of each occurrence. On the day the clocks skip it, it is as much later as they skip; on the day they repeat it, it is the first of the two.'),
+  "weekdays": zod.array(Weekday).max(broadcastSeriesScheduleInputWeekdaysMax).describe('The weekdays of a `weekly` schedule, at least one; empty on a `monthly` one'),
+  "dayOfMonth": zod.union([BroadcastSeriesDayOfMonth,zod.null()]).describe('The day of a `monthly` schedule; null on a `weekly` one')
+});
+
+export type BroadcastSeriesScheduleInput = zod.input<typeof BroadcastSeriesScheduleInput>;
+export type BroadcastSeriesScheduleInputOutput = zod.output<typeof BroadcastSeriesScheduleInput>;
+
+export const BroadcastSeriesSkipReason = zod.enum(['no_new_items', 'feed_unreadable', 'previous_sending', 'held', 'late', 'too_long', 'not_sendable']).describe('Why an occurrence of a series sent nothing. None of them marks an item of the feed as seen: what it would have carried waits for the next issue.');
+
+export type BroadcastSeriesSkipReason = zod.input<typeof BroadcastSeriesSkipReason>;
+export type BroadcastSeriesSkipReasonOutput = zod.output<typeof BroadcastSeriesSkipReason>;
 
 export const OpenRate = zod.object({
   "value": zod.number(),
@@ -7935,7 +8034,7 @@ export const SegmentRef = zod.object({
 export type SegmentRef = zod.input<typeof SegmentRef>;
 export type SegmentRefOutput = zod.output<typeof SegmentRef>;
 
-export const UsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm', 'adAudience', 'workspaceResult']).describe('What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text.');
+export const UsedByKind = zod.enum(['broadcast', 'broadcastSeries', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm', 'adAudience', 'workspaceResult']).describe('What kind of row a refused removal names as a user of the row (ADR 0049). One value per kind\nof live user a removal can find, so a client branches on it without parsing text.');
 
 export type UsedByKind = zod.input<typeof UsedByKind>;
 export type UsedByKindOutput = zod.output<typeof UsedByKind>;
@@ -9098,6 +9197,15 @@ export const SiteAttentionAutomationSubject = zod.object({
 export type SiteAttentionAutomationSubject = zod.input<typeof SiteAttentionAutomationSubject>;
 export type SiteAttentionAutomationSubjectOutput = zod.output<typeof SiteAttentionAutomationSubject>;
 
+export const SiteAttentionBroadcastSeriesSubject = zod.object({
+  "type": zod.enum(['broadcastSeries']),
+  "id": EntityId.describe('Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type`'),
+  "name": zod.string().describe('Its name: the domain, the label, the name, or the endpoint\'s URL')
+}).describe('A Broadcast series a Needs attention item is about');
+
+export type SiteAttentionBroadcastSeriesSubject = zod.input<typeof SiteAttentionBroadcastSeriesSubject>;
+export type SiteAttentionBroadcastSeriesSubjectOutput = zod.output<typeof SiteAttentionBroadcastSeriesSubject>;
+
 export const SiteAttentionBroadcastSubject = zod.object({
   "type": zod.enum(['broadcast']),
   "id": EntityId.describe('The Broadcast\'s id'),
@@ -9165,7 +9273,7 @@ export const SiteAttentionWebhookEndpointSubject = zod.object({
 export type SiteAttentionWebhookEndpointSubject = zod.input<typeof SiteAttentionWebhookEndpointSubject>;
 export type SiteAttentionWebhookEndpointSubjectOutput = zod.output<typeof SiteAttentionWebhookEndpointSubject>;
 
-export const SiteAttentionSubject = zod.discriminatedUnion('type', [SiteAttentionBroadcastSubject,SiteAttentionSendingDomainSubject,SiteAttentionSendingDomainEnvelopeSubject,SiteAttentionIntegrationSubject,SiteAttentionConnectionSubject,SiteAttentionAutomationSubject,SiteAttentionWebhookEndpointSubject,SiteAttentionEventSourceSubject]).describe('The object a Needs attention item is about, by `type`');
+export const SiteAttentionSubject = zod.discriminatedUnion('type', [SiteAttentionBroadcastSubject,SiteAttentionBroadcastSeriesSubject,SiteAttentionSendingDomainSubject,SiteAttentionSendingDomainEnvelopeSubject,SiteAttentionIntegrationSubject,SiteAttentionConnectionSubject,SiteAttentionAutomationSubject,SiteAttentionWebhookEndpointSubject,SiteAttentionEventSourceSubject]).describe('The object a Needs attention item is about, by `type`');
 
 export type SiteAttentionSubject = zod.input<typeof SiteAttentionSubject>;
 export type SiteAttentionSubjectOutput = zod.output<typeof SiteAttentionSubject>;
@@ -9492,6 +9600,110 @@ export const SiteBroadcastScheduleInput = zod.discriminatedUnion('kind', [SiteMo
 export type SiteBroadcastScheduleInput = zod.input<typeof SiteBroadcastScheduleInput>;
 export type SiteBroadcastScheduleInputOutput = zod.output<typeof SiteBroadcastScheduleInput>;
 
+export const SiteBroadcastSeriesLiveSegment = zod.object({
+  "segmentId": EntityId.describe('The segment\'s id'),
+  "segmentVersion": VersionNumber.describe('The version the live version pinned at Publish, which every issue goes to'),
+  "latestVersion": VersionNumber.describe('The segment\'s latest version: above `segmentVersion`, the segment was changed since, and publishing again takes it')
+}).describe('The Segment version an active or once published series sends to, and the newest there is');
+
+export type SiteBroadcastSeriesLiveSegment = zod.input<typeof SiteBroadcastSeriesLiveSegment>;
+export type SiteBroadcastSeriesLiveSegmentOutput = zod.output<typeof SiteBroadcastSeriesLiveSegment>;
+
+export const SiteBroadcastSummary = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "name": Name.describe('Internal broadcast name'),
+  "channel": BroadcastChannel.describe('The Channel the broadcast sends on, fixed when it was created: its own pages and endpoints are this Channel\'s'),
+  "segment": zod.union([SegmentRef,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen (ADR 0149)'),
+  "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none'),
+  "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
+  "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
+  "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
+  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
+  "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
+  "testEndsAt": zod.union([Timestamp,zod.null()]).describe('When the Split test\'s window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test'),
+  "winnerVariantId": zod.union([EntityId,zod.null()]).describe('The Variant picked as the Winner of the Split test; null while none is'),
+  "winnerVerdict": zod.union([WinnerVerdict,zod.null()]).describe('How it was picked, read once; null while no Winner is'),
+  "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
+  "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
+  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.'),
+  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)'),
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "updatedAt": Timestamp.describe('Last update timestamp'),
+  "recipients": zod.int().exactOptional().describe('The recipients the broadcast would take at the moment it was scheduled: its audience\'s contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316).'),
+  "testRecipients": zod.int().exactOptional().describe('Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test'),
+  "unsent": zod.int().exactOptional().describe('The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.'),
+  "stats": BroadcastFigures.describe('The delivery figures every Channel reports; its Channel\'s own read adds the rest')
+}).describe('A broadcast of any Channel, as the list, its shared read and every operation every Channel shares\nanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without\nits content, which its Channel\'s own read (`/broadcasts/<channel>/{broadcastId}`) answers.');
+
+export type SiteBroadcastSummary = zod.input<typeof SiteBroadcastSummary>;
+export type SiteBroadcastSummaryOutput = zod.output<typeof SiteBroadcastSummary>;
+
+export const SiteBroadcastSeriesOccurrence = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "occursAt": Timestamp.describe('When the series was to send'),
+  "issue": zod.union([SiteBroadcastSummary,zod.null()]).describe('The issue it made, an ordinary broadcast; null when it was skipped'),
+  "skipReason": zod.union([BroadcastSeriesSkipReason,zod.null()]).describe('Why it was skipped; null when it made an issue')
+}).describe('One occurrence of a series: the issue it made, with its figures, or why it was skipped');
+
+export type SiteBroadcastSeriesOccurrence = zod.input<typeof SiteBroadcastSeriesOccurrence>;
+export type SiteBroadcastSeriesOccurrenceOutput = zod.output<typeof SiteBroadcastSeriesOccurrence>;
+
+export const SiteBroadcastSeriesResource = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "name": Name.describe('Internal name'),
+  "channel": BroadcastChannel.describe('The Channel its issues are sent on, fixed when it was created: its editor is this Channel\'s'),
+  "liveVersion": zod.union([zod.int(),zod.null()]).describe('The published version\'s number, or null before the first publication'),
+  "draftVersion": zod.union([zod.int(),zod.null()]).describe('The unpublished version\'s number, or null when there are no draft changes'),
+  "schedule": BroadcastSeriesSchedule.describe('When the live version sends, or the draft of a series never published'),
+  "feedUrl": zod.union([BroadcastSeriesFeedUrl,zod.null()]).describe('The feed the live version reads, or the draft of a series never published; null while it names none'),
+  "publicationDecision": SitePublicationDecision.describe('The publication action available for this saved version'),
+  "liveSegment": zod.union([SiteBroadcastSeriesLiveSegment,zod.null()]).describe('The segment the live version sends to; null before the first publication'),
+  "activityState": BroadcastSeriesActivityState.describe('Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it'),
+  "nextOccurrenceAt": zod.union([Timestamp,zod.null()]).describe('When its next occurrence comes; null while it is inactive'),
+  "feedUnreadableSince": zod.union([Timestamp,zod.null()]).describe('Since when its feed cannot be read; null while it can, and while the series is inactive'),
+  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When it was archived; null while it is kept. An archived series is read-only until it is unarchived.'),
+  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Publish and Revert name it'),
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "updatedAt": Timestamp.describe('Last update timestamp')
+}).describe('A Broadcast series of any Channel, as the list, its page and every action answer it');
+
+export type SiteBroadcastSeriesResource = zod.input<typeof SiteBroadcastSeriesResource>;
+export type SiteBroadcastSeriesResourceOutput = zod.output<typeof SiteBroadcastSeriesResource>;
+
+export const SiteBroadcastSeriesReview = zod.object({
+  "revision": Revision.describe('The revision the review was computed on: Publish names the revision it approves'),
+  "authors": zod.array(Author).describe('Every author of a change to the draft since it was last published, earliest first'),
+  "hosts": zod.array(ReviewHost).describe('Every host the links and images of the message reach. The links of the feed\'s items are not in it: nobody knows them before the issue.'),
+  "segmentVersion": VersionNumber.describe('The version of the segment the recipients are counted from: the one publishing a draft pins, or the one the live version keeps when a stopped series is published again'),
+  "recipients": zod.int().describe('The recipients an issue would take now'),
+  "publicationDecision": SitePublicationDecision.describe('The publication action available for the revision reviewed')
+}).describe('What publishing a series would approve (ADR 0132)');
+
+export type SiteBroadcastSeriesReview = zod.input<typeof SiteBroadcastSeriesReview>;
+export type SiteBroadcastSeriesReviewOutput = zod.output<typeof SiteBroadcastSeriesReview>;
+
+export const SiteBroadcastSeriesState = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "name": Name.describe('Internal name'),
+  "channel": BroadcastChannel.describe('The Channel its issues are sent on, fixed when it was created: its editor is this Channel\'s'),
+  "liveVersion": zod.union([zod.int(),zod.null()]).describe('The published version\'s number, or null before the first publication'),
+  "draftVersion": zod.union([zod.int(),zod.null()]).describe('The unpublished version\'s number, or null when there are no draft changes'),
+  "schedule": BroadcastSeriesSchedule.describe('When the live version sends, or the draft of a series never published'),
+  "feedUrl": zod.union([BroadcastSeriesFeedUrl,zod.null()]).describe('The feed the live version reads, or the draft of a series never published; null while it names none'),
+  "publicationDecision": SitePublicationDecision.describe('The publication action available for this saved version'),
+  "liveSegment": zod.union([SiteBroadcastSeriesLiveSegment,zod.null()]).describe('The segment the live version sends to; null before the first publication'),
+  "activityState": BroadcastSeriesActivityState.describe('Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it'),
+  "nextOccurrenceAt": zod.union([Timestamp,zod.null()]).describe('When its next occurrence comes; null while it is inactive'),
+  "feedUnreadableSince": zod.union([Timestamp,zod.null()]).describe('Since when its feed cannot be read; null while it can, and while the series is inactive'),
+  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When it was archived; null while it is kept. An archived series is read-only until it is unarchived.'),
+  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Publish and Revert name it'),
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "updatedAt": Timestamp.describe('Last update timestamp')
+}).describe('What a series of any Channel shows beside its definition');
+
+export type SiteBroadcastSeriesState = zod.input<typeof SiteBroadcastSeriesState>;
+export type SiteBroadcastSeriesStateOutput = zod.output<typeof SiteBroadcastSeriesState>;
+
 export const SiteSplitTestDefaultDurations = zod.object({
   "onClickRate": SplitTestHours.describe('Picked by `click_rate`'),
   "onRevenue": SplitTestHours.describe('Picked by `revenue_per_recipient`')
@@ -9532,35 +9744,6 @@ export const SiteBroadcastState = zod.object({
 
 export type SiteBroadcastState = zod.input<typeof SiteBroadcastState>;
 export type SiteBroadcastStateOutput = zod.output<typeof SiteBroadcastState>;
-
-export const SiteBroadcastSummary = zod.object({
-  "id": EntityId.describe('Unique identifier'),
-  "name": Name.describe('Internal broadcast name'),
-  "channel": BroadcastChannel.describe('The Channel the broadcast sends on, fixed when it was created: its own pages and endpoints are this Channel\'s'),
-  "segment": zod.union([SegmentRef,zod.null()]).describe('The segment the broadcast goes to; null while its audience is not chosen (ADR 0149)'),
-  "topicId": zod.union([EntityId,zod.null()]).describe('The topic the broadcast belongs to (ADR 0276); null for none'),
-  "sendState": BroadcastSendState.describe('Where the broadcast is in its sending'),
-  "segmentVersion": zod.union([VersionNumber,zod.null()]).describe('The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version\'s condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment\'s latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one'),
-  "holdReason": zod.union([HoldReason,zod.null()]).describe('Why sending is currently held, when it is'),
-  "templateHold": zod.union([TemplateHoldStanding,zod.null()]).describe('What a broadcast held `template_unavailable` waits for; null for any other broadcast'),
-  "schedule": zod.union([BroadcastSchedule,zod.null()]).describe('When the broadcast is scheduled to send, or null while it is not scheduled'),
-  "testEndsAt": zod.union([Timestamp,zod.null()]).describe('When the Split test\'s window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test'),
-  "winnerVariantId": zod.union([EntityId,zod.null()]).describe('The Variant picked as the Winner of the Split test; null while none is'),
-  "winnerVerdict": zod.union([WinnerVerdict,zod.null()]).describe('How it was picked, read once; null while no Winner is'),
-  "sentAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast finished sending'),
-  "failedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast failed'),
-  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived.'),
-  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205)'),
-  "createdAt": Timestamp.describe('Creation timestamp'),
-  "updatedAt": Timestamp.describe('Last update timestamp'),
-  "recipients": zod.int().exactOptional().describe('The recipients the broadcast would take at the moment it was scheduled: its audience\'s contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316).'),
-  "testRecipients": zod.int().exactOptional().describe('Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test'),
-  "unsent": zod.int().exactOptional().describe('The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only.'),
-  "stats": BroadcastFigures.describe('The delivery figures every Channel reports; its Channel\'s own read adds the rest')
-}).describe('A broadcast of any Channel, as the list, its shared read and every operation every Channel shares\nanswer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without\nits content, which its Channel\'s own read (`/broadcasts/<channel>/{broadcastId}`) answers.');
-
-export type SiteBroadcastSummary = zod.input<typeof SiteBroadcastSummary>;
-export type SiteBroadcastSummaryOutput = zod.output<typeof SiteBroadcastSummary>;
 
 export const SiteBroadcastsOrder = zod.enum(['newest', 'scheduledSoonest', 'sentLatest']).describe('The order of the broadcast list');
 
@@ -10292,6 +10475,14 @@ export const SiteCreateBroadcastFields = zod.object({
 
 export type SiteCreateBroadcastFields = zod.input<typeof SiteCreateBroadcastFields>;
 export type SiteCreateBroadcastFieldsOutput = zod.output<typeof SiteCreateBroadcastFields>;
+
+export const SiteCreateBroadcastSeriesInput = zod.object({
+  "name": Name.describe('Internal name'),
+  "channel": BroadcastChannel.describe('The Channel its issues are sent on, fixed from then on')
+}).describe('Request body for creating a series: inactive, with a draft that sends weekly and names no feed yet. A Channel the Workspace has no integration of is refused with 400.');
+
+export type SiteCreateBroadcastSeriesInput = zod.input<typeof SiteCreateBroadcastSeriesInput>;
+export type SiteCreateBroadcastSeriesInputOutput = zod.output<typeof SiteCreateBroadcastSeriesInput>;
 
 export const SiteCreateConnectionInput = zod.object({
   "name": Name,
@@ -11123,6 +11314,91 @@ export const SiteEmailBroadcastResource = zod.object({
 export type SiteEmailBroadcastResource = zod.input<typeof SiteEmailBroadcastResource>;
 export type SiteEmailBroadcastResourceOutput = zod.output<typeof SiteEmailBroadcastResource>;
 
+export const SiteEmailBroadcastSeriesContent = zod.object({
+  "channel": zod.enum(['email']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
+  "subject": zod.string().describe('Email subject line'),
+  "previewText": zod.string().describe('The line an inbox shows after the subject; empty for none'),
+  "style": MessageStyle.describe('The message\'s style, copied from the Brand kit when the broadcast was made'),
+  "fromName": zod.string().describe('Sender display name; empty for the integration\'s default'),
+  "body": zod.string().describe('HTML body with Liquid merge tags: the server\'s render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null'),
+  "doc": zod.union([zod.array(EmailBlock),zod.null()]).describe('The message\'s document of Email blocks the body is rendered from (ADR 0218); null while nothing is written')
+});
+
+export type SiteEmailBroadcastSeriesContent = zod.input<typeof SiteEmailBroadcastSeriesContent>;
+export type SiteEmailBroadcastSeriesContentOutput = zod.output<typeof SiteEmailBroadcastSeriesContent>;
+
+export const SiteEmailBroadcastSeriesContentInput = zod.object({
+  "channel": zod.enum(['email']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
+  "subject": zod.string().describe('Email subject line'),
+  "previewText": PreviewText.describe('The line an inbox shows after the subject; empty for none'),
+  "style": MessageStyleInput.describe('The message\'s style'),
+  "fromName": zod.string().describe('Sender display name; empty for the integration\'s default'),
+  "body": zod.unknown().exactOptional(),
+  "doc": zod.union([zod.array(EmailBlock),zod.null()]).describe('The message\'s document of Email blocks (ADR 0218), written whole; null while nothing is written. The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored.')
+});
+
+export type SiteEmailBroadcastSeriesContentInput = zod.input<typeof SiteEmailBroadcastSeriesContentInput>;
+export type SiteEmailBroadcastSeriesContentInputOutput = zod.output<typeof SiteEmailBroadcastSeriesContentInput>;
+
+export const siteEmailBroadcastSeriesDefinitionFromEmailMax = 320;
+
+
+
+export const SiteEmailBroadcastSeriesDefinition = zod.object({
+  "schedule": BroadcastSeriesSchedule.describe('When it sends, in the Workspace time zone'),
+  "feedUrl": zod.union([BroadcastSeriesFeedUrl,zod.null()]).describe('The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses.'),
+  "maxItems": BroadcastSeriesMaxItems.describe('The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment\'s latest version, and every issue goes to that one.'),
+  "topicId": zod.union([EntityId,zod.null()]).describe('The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way.'),
+  "integrationId": zod.union([EntityId,zod.null()]).describe('The Integration its issues go through, of the series\' Channel; null is the Channel\'s default'),
+  "fromEmail": zod.string().max(siteEmailBroadcastSeriesDefinitionFromEmailMax).describe('The address its issues are sent from; empty for the integration\'s default. A new value must be on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again until Publish.'),
+  "content": SiteEmailBroadcastSeriesContent.describe('What each issue says: a broadcast\'s content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue')
+}).describe('What an email series\' editor writes: everything but its name, read as it is stored');
+
+export type SiteEmailBroadcastSeriesDefinition = zod.input<typeof SiteEmailBroadcastSeriesDefinition>;
+export type SiteEmailBroadcastSeriesDefinitionOutput = zod.output<typeof SiteEmailBroadcastSeriesDefinition>;
+
+export const siteEmailBroadcastSeriesDefinitionInputFromEmailMax = 320;
+
+
+
+export const SiteEmailBroadcastSeriesDefinitionInput = zod.object({
+  "schedule": BroadcastSeriesScheduleInput.describe('When it sends, in the Workspace time zone'),
+  "feedUrl": zod.union([BroadcastSeriesFeedUrl,zod.null()]).describe('The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses.'),
+  "maxItems": BroadcastSeriesMaxItems.describe('The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment\'s latest version, and every issue goes to that one.'),
+  "topicId": zod.union([EntityId,zod.null()]).describe('The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way.'),
+  "integrationId": zod.union([EntityId,zod.null()]).describe('The Integration its issues go through, of the series\' Channel; null is the Channel\'s default'),
+  "fromEmail": zod.string().max(siteEmailBroadcastSeriesDefinitionInputFromEmailMax).describe('The address its issues are sent from; empty for the integration\'s default. A new value must be on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again until Publish.'),
+  "content": SiteEmailBroadcastSeriesContentInput.describe('What each issue says: a broadcast\'s content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue')
+}).describe('What an email series\' editor writes: everything but its name, read as it is stored');
+
+export type SiteEmailBroadcastSeriesDefinitionInput = zod.input<typeof SiteEmailBroadcastSeriesDefinitionInput>;
+export type SiteEmailBroadcastSeriesDefinitionInputOutput = zod.output<typeof SiteEmailBroadcastSeriesDefinitionInput>;
+
+export const SiteEmailBroadcastSeriesResource = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "name": Name.describe('Internal name'),
+  "channel": BroadcastChannel.describe('The Channel its issues are sent on, fixed when it was created: its editor is this Channel\'s'),
+  "liveVersion": zod.union([zod.int(),zod.null()]).describe('The published version\'s number, or null before the first publication'),
+  "draftVersion": zod.union([zod.int(),zod.null()]).describe('The unpublished version\'s number, or null when there are no draft changes'),
+  "schedule": BroadcastSeriesSchedule.describe('When the live version sends, or the draft of a series never published'),
+  "feedUrl": zod.union([BroadcastSeriesFeedUrl,zod.null()]).describe('The feed the live version reads, or the draft of a series never published; null while it names none'),
+  "publicationDecision": SitePublicationDecision.describe('The publication action available for this saved version'),
+  "liveSegment": zod.union([SiteBroadcastSeriesLiveSegment,zod.null()]).describe('The segment the live version sends to; null before the first publication'),
+  "activityState": BroadcastSeriesActivityState.describe('Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it'),
+  "nextOccurrenceAt": zod.union([Timestamp,zod.null()]).describe('When its next occurrence comes; null while it is inactive'),
+  "feedUnreadableSince": zod.union([Timestamp,zod.null()]).describe('Since when its feed cannot be read; null while it can, and while the series is inactive'),
+  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When it was archived; null while it is kept. An archived series is read-only until it is unarchived.'),
+  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Publish and Revert name it'),
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "updatedAt": Timestamp.describe('Last update timestamp'),
+  "definition": SiteEmailBroadcastSeriesDefinition
+}).describe('An email series as its editor reads it: its draft\'s definition, or the live one when it has no draft');
+
+export type SiteEmailBroadcastSeriesResource = zod.input<typeof SiteEmailBroadcastSeriesResource>;
+export type SiteEmailBroadcastSeriesResourceOutput = zod.output<typeof SiteEmailBroadcastSeriesResource>;
+
 export const SiteEmailBroadcastVariantInput = zod.object({
   "id": EntityId.exactOptional().describe('The id of the Variant the editor read; omitted is the Variant at its place in the list when no Variant names an id, else a new one. An id the Broadcast has no Variant of is refused with 400.'),
   "channel": zod.enum(['email']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
@@ -11172,7 +11448,7 @@ export const SiteEngagementTrackingDefaultResource = zod.object({
 export type SiteEngagementTrackingDefaultResource = zod.input<typeof SiteEngagementTrackingDefaultResource>;
 export type SiteEngagementTrackingDefaultResourceOutput = zod.output<typeof SiteEngagementTrackingDefaultResource>;
 
-export const SiteErrorUsedByKind = zod.enum(['broadcast', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm', 'adAudience', 'workspaceResult']);
+export const SiteErrorUsedByKind = zod.enum(['broadcast', 'broadcastSeries', 'automation', 'segment', 'segmentErasure', 'rule', 'enrollment', 'onsiteForm', 'adAudience', 'workspaceResult']);
 
 export type SiteErrorUsedByKind = zod.input<typeof SiteErrorUsedByKind>;
 export type SiteErrorUsedByKindOutput = zod.output<typeof SiteErrorUsedByKind>;
@@ -13957,6 +14233,73 @@ export const SiteSmsBroadcastResource = zod.object({
 export type SiteSmsBroadcastResource = zod.input<typeof SiteSmsBroadcastResource>;
 export type SiteSmsBroadcastResourceOutput = zod.output<typeof SiteSmsBroadcastResource>;
 
+export const SiteSmsBroadcastSeriesContent = zod.object({
+  "channel": zod.enum(['sms']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
+  "text": zod.string().describe('The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.'),
+  "linkTracking": zod.boolean().describe('Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083)')
+});
+
+export type SiteSmsBroadcastSeriesContent = zod.input<typeof SiteSmsBroadcastSeriesContent>;
+export type SiteSmsBroadcastSeriesContentOutput = zod.output<typeof SiteSmsBroadcastSeriesContent>;
+
+export const SiteSmsBroadcastSeriesContentInput = zod.object({
+  "channel": zod.enum(['sms']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
+  "text": zod.string().describe('The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.'),
+  "linkTracking": zod.boolean().describe('Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083)')
+});
+
+export type SiteSmsBroadcastSeriesContentInput = zod.input<typeof SiteSmsBroadcastSeriesContentInput>;
+export type SiteSmsBroadcastSeriesContentInputOutput = zod.output<typeof SiteSmsBroadcastSeriesContentInput>;
+
+export const SiteSmsBroadcastSeriesDefinition = zod.object({
+  "schedule": BroadcastSeriesSchedule.describe('When it sends, in the Workspace time zone'),
+  "feedUrl": zod.union([BroadcastSeriesFeedUrl,zod.null()]).describe('The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses.'),
+  "maxItems": BroadcastSeriesMaxItems.describe('The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment\'s latest version, and every issue goes to that one.'),
+  "topicId": zod.union([EntityId,zod.null()]).describe('The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way.'),
+  "integrationId": zod.union([EntityId,zod.null()]).describe('The Integration its issues go through, of the series\' Channel; null is the Channel\'s default'),
+  "content": SiteSmsBroadcastSeriesContent.describe('What each issue says: a broadcast\'s content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue')
+}).describe('What an SMS series\' editor writes: everything but its name, read as it is stored');
+
+export type SiteSmsBroadcastSeriesDefinition = zod.input<typeof SiteSmsBroadcastSeriesDefinition>;
+export type SiteSmsBroadcastSeriesDefinitionOutput = zod.output<typeof SiteSmsBroadcastSeriesDefinition>;
+
+export const SiteSmsBroadcastSeriesDefinitionInput = zod.object({
+  "schedule": BroadcastSeriesScheduleInput.describe('When it sends, in the Workspace time zone'),
+  "feedUrl": zod.union([BroadcastSeriesFeedUrl,zod.null()]).describe('The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses.'),
+  "maxItems": BroadcastSeriesMaxItems.describe('The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment\'s latest version, and every issue goes to that one.'),
+  "topicId": zod.union([EntityId,zod.null()]).describe('The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way.'),
+  "integrationId": zod.union([EntityId,zod.null()]).describe('The Integration its issues go through, of the series\' Channel; null is the Channel\'s default'),
+  "content": SiteSmsBroadcastSeriesContentInput.describe('What each issue says: a broadcast\'s content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue')
+}).describe('What an SMS series\' editor writes: everything but its name, read as it is stored');
+
+export type SiteSmsBroadcastSeriesDefinitionInput = zod.input<typeof SiteSmsBroadcastSeriesDefinitionInput>;
+export type SiteSmsBroadcastSeriesDefinitionInputOutput = zod.output<typeof SiteSmsBroadcastSeriesDefinitionInput>;
+
+export const SiteSmsBroadcastSeriesResource = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "name": Name.describe('Internal name'),
+  "channel": BroadcastChannel.describe('The Channel its issues are sent on, fixed when it was created: its editor is this Channel\'s'),
+  "liveVersion": zod.union([zod.int(),zod.null()]).describe('The published version\'s number, or null before the first publication'),
+  "draftVersion": zod.union([zod.int(),zod.null()]).describe('The unpublished version\'s number, or null when there are no draft changes'),
+  "schedule": BroadcastSeriesSchedule.describe('When the live version sends, or the draft of a series never published'),
+  "feedUrl": zod.union([BroadcastSeriesFeedUrl,zod.null()]).describe('The feed the live version reads, or the draft of a series never published; null while it names none'),
+  "publicationDecision": SitePublicationDecision.describe('The publication action available for this saved version'),
+  "liveSegment": zod.union([SiteBroadcastSeriesLiveSegment,zod.null()]).describe('The segment the live version sends to; null before the first publication'),
+  "activityState": BroadcastSeriesActivityState.describe('Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it'),
+  "nextOccurrenceAt": zod.union([Timestamp,zod.null()]).describe('When its next occurrence comes; null while it is inactive'),
+  "feedUnreadableSince": zod.union([Timestamp,zod.null()]).describe('Since when its feed cannot be read; null while it can, and while the series is inactive'),
+  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When it was archived; null while it is kept. An archived series is read-only until it is unarchived.'),
+  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Publish and Revert name it'),
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "updatedAt": Timestamp.describe('Last update timestamp'),
+  "definition": SiteSmsBroadcastSeriesDefinition
+}).describe('An SMS series as its editor reads it: its draft\'s definition, or the live one when it has no draft');
+
+export type SiteSmsBroadcastSeriesResource = zod.input<typeof SiteSmsBroadcastSeriesResource>;
+export type SiteSmsBroadcastSeriesResourceOutput = zod.output<typeof SiteSmsBroadcastSeriesResource>;
+
 export const SiteSmsBroadcastVariantFields = zod.object({
   "channel": zod.enum(['sms']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
   "text": zod.string().describe('The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on.'),
@@ -14127,6 +14470,91 @@ export const SiteTelegramBroadcastResource = zod.object({
 
 export type SiteTelegramBroadcastResource = zod.input<typeof SiteTelegramBroadcastResource>;
 export type SiteTelegramBroadcastResourceOutput = zod.output<typeof SiteTelegramBroadcastResource>;
+
+export const siteTelegramBroadcastSeriesContentButtonsMax = 8;
+
+export const siteTelegramBroadcastSeriesContentUnsubscribeButtonMax = 64;
+
+
+
+export const SiteTelegramBroadcastSeriesContent = zod.object({
+  "channel": zod.enum(['telegram']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
+  "text": zod.string().describe('The message text in Telegram\'s HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one)'),
+  "imageUrl": zod.string().describe('An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message'),
+  "buttons": zod.array(TelegramButton).max(siteTelegramBroadcastSeriesContentButtonsMax).describe('Up to 8 link buttons under the message, one per row, in order'),
+  "linkPreview": zod.boolean().describe('Whether a link in the text unfolds a preview; no effect with an image'),
+  "unsubscribeButton": zod.string().max(siteTelegramBroadcastSeriesContentUnsubscribeButtonMax).describe('The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person\'s Channel-wide Telegram opt-out.')
+});
+
+export type SiteTelegramBroadcastSeriesContent = zod.input<typeof SiteTelegramBroadcastSeriesContent>;
+export type SiteTelegramBroadcastSeriesContentOutput = zod.output<typeof SiteTelegramBroadcastSeriesContent>;
+
+export const siteTelegramBroadcastSeriesContentInputButtonsMax = 8;
+
+export const siteTelegramBroadcastSeriesContentInputUnsubscribeButtonMax = 64;
+
+
+
+export const SiteTelegramBroadcastSeriesContentInput = zod.object({
+  "channel": zod.enum(['telegram']).describe('The Channel the content is for: the broadcast\'s own, which an update cannot change'),
+  "text": zod.string().describe('The message text in Telegram\'s HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one)'),
+  "imageUrl": zod.string().describe('An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message'),
+  "buttons": zod.array(TelegramButtonInput).max(siteTelegramBroadcastSeriesContentInputButtonsMax).describe('Up to 8 link buttons under the message, one per row, in order'),
+  "linkPreview": zod.boolean().describe('Whether a link in the text unfolds a preview; no effect with an image'),
+  "unsubscribeButton": zod.string().max(siteTelegramBroadcastSeriesContentInputUnsubscribeButtonMax).describe('The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person\'s Channel-wide Telegram opt-out.')
+});
+
+export type SiteTelegramBroadcastSeriesContentInput = zod.input<typeof SiteTelegramBroadcastSeriesContentInput>;
+export type SiteTelegramBroadcastSeriesContentInputOutput = zod.output<typeof SiteTelegramBroadcastSeriesContentInput>;
+
+export const SiteTelegramBroadcastSeriesDefinition = zod.object({
+  "schedule": BroadcastSeriesSchedule.describe('When it sends, in the Workspace time zone'),
+  "feedUrl": zod.union([BroadcastSeriesFeedUrl,zod.null()]).describe('The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses.'),
+  "maxItems": BroadcastSeriesMaxItems.describe('The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment\'s latest version, and every issue goes to that one.'),
+  "topicId": zod.union([EntityId,zod.null()]).describe('The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way.'),
+  "integrationId": zod.union([EntityId,zod.null()]).describe('The Integration its issues go through, of the series\' Channel; null is the Channel\'s default'),
+  "content": SiteTelegramBroadcastSeriesContent.describe('What each issue says: a broadcast\'s content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue')
+}).describe('What a Telegram series\' editor writes: everything but its name, read as it is stored');
+
+export type SiteTelegramBroadcastSeriesDefinition = zod.input<typeof SiteTelegramBroadcastSeriesDefinition>;
+export type SiteTelegramBroadcastSeriesDefinitionOutput = zod.output<typeof SiteTelegramBroadcastSeriesDefinition>;
+
+export const SiteTelegramBroadcastSeriesDefinitionInput = zod.object({
+  "schedule": BroadcastSeriesScheduleInput.describe('When it sends, in the Workspace time zone'),
+  "feedUrl": zod.union([BroadcastSeriesFeedUrl,zod.null()]).describe('The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses.'),
+  "maxItems": BroadcastSeriesMaxItems.describe('The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment\'s latest version, and every issue goes to that one.'),
+  "topicId": zod.union([EntityId,zod.null()]).describe('The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way.'),
+  "integrationId": zod.union([EntityId,zod.null()]).describe('The Integration its issues go through, of the series\' Channel; null is the Channel\'s default'),
+  "content": SiteTelegramBroadcastSeriesContentInput.describe('What each issue says: a broadcast\'s content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue')
+}).describe('What a Telegram series\' editor writes: everything but its name, read as it is stored');
+
+export type SiteTelegramBroadcastSeriesDefinitionInput = zod.input<typeof SiteTelegramBroadcastSeriesDefinitionInput>;
+export type SiteTelegramBroadcastSeriesDefinitionInputOutput = zod.output<typeof SiteTelegramBroadcastSeriesDefinitionInput>;
+
+export const SiteTelegramBroadcastSeriesResource = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "name": Name.describe('Internal name'),
+  "channel": BroadcastChannel.describe('The Channel its issues are sent on, fixed when it was created: its editor is this Channel\'s'),
+  "liveVersion": zod.union([zod.int(),zod.null()]).describe('The published version\'s number, or null before the first publication'),
+  "draftVersion": zod.union([zod.int(),zod.null()]).describe('The unpublished version\'s number, or null when there are no draft changes'),
+  "schedule": BroadcastSeriesSchedule.describe('When the live version sends, or the draft of a series never published'),
+  "feedUrl": zod.union([BroadcastSeriesFeedUrl,zod.null()]).describe('The feed the live version reads, or the draft of a series never published; null while it names none'),
+  "publicationDecision": SitePublicationDecision.describe('The publication action available for this saved version'),
+  "liveSegment": zod.union([SiteBroadcastSeriesLiveSegment,zod.null()]).describe('The segment the live version sends to; null before the first publication'),
+  "activityState": BroadcastSeriesActivityState.describe('Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it'),
+  "nextOccurrenceAt": zod.union([Timestamp,zod.null()]).describe('When its next occurrence comes; null while it is inactive'),
+  "feedUnreadableSince": zod.union([Timestamp,zod.null()]).describe('Since when its feed cannot be read; null while it can, and while the series is inactive'),
+  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When it was archived; null while it is kept. An archived series is read-only until it is unarchived.'),
+  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Publish and Revert name it'),
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "updatedAt": Timestamp.describe('Last update timestamp'),
+  "definition": SiteTelegramBroadcastSeriesDefinition
+}).describe('A Telegram series as its editor reads it: its draft\'s definition, or the live one when it has no draft');
+
+export type SiteTelegramBroadcastSeriesResource = zod.input<typeof SiteTelegramBroadcastSeriesResource>;
+export type SiteTelegramBroadcastSeriesResourceOutput = zod.output<typeof SiteTelegramBroadcastSeriesResource>;
 
 export const siteTelegramBroadcastVariantInputButtonsMax = 8;
 
@@ -14492,6 +14920,29 @@ export const SiteUpdateEmailBroadcastInput = zod.object({
 export type SiteUpdateEmailBroadcastInput = zod.input<typeof SiteUpdateEmailBroadcastInput>;
 export type SiteUpdateEmailBroadcastInputOutput = zod.output<typeof SiteUpdateEmailBroadcastInput>;
 
+export const SiteUpdateEmailBroadcastSeriesInput = zod.object({
+  "name": Name.describe('Internal name'),
+  "definition": SiteEmailBroadcastSeriesDefinitionInput,
+  "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
+  "channel": zod.unknown().exactOptional().describe('The resource\'s `channel` as read: taken and ignored'),
+  "liveVersion": zod.unknown().exactOptional().describe('The resource\'s `liveVersion` as read: taken and ignored'),
+  "draftVersion": zod.unknown().exactOptional().describe('The resource\'s `draftVersion` as read: taken and ignored'),
+  "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
+  "feedUrl": zod.unknown().exactOptional().describe('The resource\'s `feedUrl` as read: taken and ignored'),
+  "publicationDecision": zod.unknown().exactOptional().describe('The resource\'s `publicationDecision` as read: taken and ignored'),
+  "liveSegment": zod.unknown().exactOptional().describe('The resource\'s `liveSegment` as read: taken and ignored'),
+  "activityState": zod.unknown().exactOptional().describe('The resource\'s `activityState` as read: taken and ignored'),
+  "nextOccurrenceAt": zod.unknown().exactOptional().describe('The resource\'s `nextOccurrenceAt` as read: taken and ignored'),
+  "feedUnreadableSince": zod.unknown().exactOptional().describe('The resource\'s `feedUnreadableSince` as read: taken and ignored'),
+  "archivedAt": zod.unknown().exactOptional().describe('The resource\'s `archivedAt` as read: taken and ignored'),
+  "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
+  "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
+  "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
+}).describe('Request body for saving an email series: its name, and its definition written to the draft');
+
+export type SiteUpdateEmailBroadcastSeriesInput = zod.input<typeof SiteUpdateEmailBroadcastSeriesInput>;
+export type SiteUpdateEmailBroadcastSeriesInputOutput = zod.output<typeof SiteUpdateEmailBroadcastSeriesInput>;
+
 export const SiteUpdateEventSourceInput = zod.object({
   "name": EventSourceInputLabel,
   "serverOnly": zod.boolean().describe('True when every source connected to the platform\'s destination runs on a server, so its Identify calls are proven. Elevation revokes the existing Keys and issues a fresh one; lowering keeps access.')
@@ -14661,6 +15112,29 @@ export const SiteUpdateSmsBroadcastInput = zod.object({
 export type SiteUpdateSmsBroadcastInput = zod.input<typeof SiteUpdateSmsBroadcastInput>;
 export type SiteUpdateSmsBroadcastInputOutput = zod.output<typeof SiteUpdateSmsBroadcastInput>;
 
+export const SiteUpdateSmsBroadcastSeriesInput = zod.object({
+  "name": Name.describe('Internal name'),
+  "definition": SiteSmsBroadcastSeriesDefinitionInput,
+  "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
+  "channel": zod.unknown().exactOptional().describe('The resource\'s `channel` as read: taken and ignored'),
+  "liveVersion": zod.unknown().exactOptional().describe('The resource\'s `liveVersion` as read: taken and ignored'),
+  "draftVersion": zod.unknown().exactOptional().describe('The resource\'s `draftVersion` as read: taken and ignored'),
+  "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
+  "feedUrl": zod.unknown().exactOptional().describe('The resource\'s `feedUrl` as read: taken and ignored'),
+  "publicationDecision": zod.unknown().exactOptional().describe('The resource\'s `publicationDecision` as read: taken and ignored'),
+  "liveSegment": zod.unknown().exactOptional().describe('The resource\'s `liveSegment` as read: taken and ignored'),
+  "activityState": zod.unknown().exactOptional().describe('The resource\'s `activityState` as read: taken and ignored'),
+  "nextOccurrenceAt": zod.unknown().exactOptional().describe('The resource\'s `nextOccurrenceAt` as read: taken and ignored'),
+  "feedUnreadableSince": zod.unknown().exactOptional().describe('The resource\'s `feedUnreadableSince` as read: taken and ignored'),
+  "archivedAt": zod.unknown().exactOptional().describe('The resource\'s `archivedAt` as read: taken and ignored'),
+  "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
+  "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
+  "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
+}).describe('Request body for saving an SMS series: its name, and its definition written to the draft');
+
+export type SiteUpdateSmsBroadcastSeriesInput = zod.input<typeof SiteUpdateSmsBroadcastSeriesInput>;
+export type SiteUpdateSmsBroadcastSeriesInputOutput = zod.output<typeof SiteUpdateSmsBroadcastSeriesInput>;
+
 export const siteUpdateTelegramBroadcastInputVariantsMin = 1;
 export const siteUpdateTelegramBroadcastInputVariantsMax = 8;
 
@@ -14698,6 +15172,29 @@ export const SiteUpdateTelegramBroadcastInput = zod.object({
 
 export type SiteUpdateTelegramBroadcastInput = zod.input<typeof SiteUpdateTelegramBroadcastInput>;
 export type SiteUpdateTelegramBroadcastInputOutput = zod.output<typeof SiteUpdateTelegramBroadcastInput>;
+
+export const SiteUpdateTelegramBroadcastSeriesInput = zod.object({
+  "name": Name.describe('Internal name'),
+  "definition": SiteTelegramBroadcastSeriesDefinitionInput,
+  "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
+  "channel": zod.unknown().exactOptional().describe('The resource\'s `channel` as read: taken and ignored'),
+  "liveVersion": zod.unknown().exactOptional().describe('The resource\'s `liveVersion` as read: taken and ignored'),
+  "draftVersion": zod.unknown().exactOptional().describe('The resource\'s `draftVersion` as read: taken and ignored'),
+  "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
+  "feedUrl": zod.unknown().exactOptional().describe('The resource\'s `feedUrl` as read: taken and ignored'),
+  "publicationDecision": zod.unknown().exactOptional().describe('The resource\'s `publicationDecision` as read: taken and ignored'),
+  "liveSegment": zod.unknown().exactOptional().describe('The resource\'s `liveSegment` as read: taken and ignored'),
+  "activityState": zod.unknown().exactOptional().describe('The resource\'s `activityState` as read: taken and ignored'),
+  "nextOccurrenceAt": zod.unknown().exactOptional().describe('The resource\'s `nextOccurrenceAt` as read: taken and ignored'),
+  "feedUnreadableSince": zod.unknown().exactOptional().describe('The resource\'s `feedUnreadableSince` as read: taken and ignored'),
+  "archivedAt": zod.unknown().exactOptional().describe('The resource\'s `archivedAt` as read: taken and ignored'),
+  "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
+  "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
+  "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
+}).describe('Request body for saving a Telegram series: its name, and its definition written to the draft');
+
+export type SiteUpdateTelegramBroadcastSeriesInput = zod.input<typeof SiteUpdateTelegramBroadcastSeriesInput>;
+export type SiteUpdateTelegramBroadcastSeriesInputOutput = zod.output<typeof SiteUpdateTelegramBroadcastSeriesInput>;
 
 export const SiteUpdateTemplateInput = zod.object({
   "name": Name.exactOptional().describe('Template name'),
@@ -14817,6 +15314,50 @@ export const SiteUpdateWhatsAppBroadcastInput = zod.object({
 
 export type SiteUpdateWhatsAppBroadcastInput = zod.input<typeof SiteUpdateWhatsAppBroadcastInput>;
 export type SiteUpdateWhatsAppBroadcastInputOutput = zod.output<typeof SiteUpdateWhatsAppBroadcastInput>;
+
+export const SiteWhatsAppBroadcastSeriesContentInput = zod.object({
+  "channel": zod.enum(['whatsapp']).describe('The Channel the content is for: the broadcast\'s own'),
+  "content": WhatsAppContent.exactOptional().describe('The template and the values it takes, omitted while none is chosen')
+});
+
+export type SiteWhatsAppBroadcastSeriesContentInput = zod.input<typeof SiteWhatsAppBroadcastSeriesContentInput>;
+export type SiteWhatsAppBroadcastSeriesContentInputOutput = zod.output<typeof SiteWhatsAppBroadcastSeriesContentInput>;
+
+export const SiteWhatsAppBroadcastSeriesDefinitionInput = zod.object({
+  "schedule": BroadcastSeriesScheduleInput.describe('When it sends, in the Workspace time zone'),
+  "feedUrl": zod.union([BroadcastSeriesFeedUrl,zod.null()]).describe('The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses.'),
+  "maxItems": BroadcastSeriesMaxItems.describe('The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment\'s latest version, and every issue goes to that one.'),
+  "topicId": zod.union([EntityId,zod.null()]).describe('The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way.'),
+  "integrationId": zod.union([EntityId,zod.null()]).describe('The Integration its issues go through, of the series\' Channel; null is the Channel\'s default'),
+  "content": SiteWhatsAppBroadcastSeriesContentInput.describe('What each issue says: a broadcast\'s content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue')
+}).describe('What a WhatsApp series\' editor writes: everything but its name, read as it is stored');
+
+export type SiteWhatsAppBroadcastSeriesDefinitionInput = zod.input<typeof SiteWhatsAppBroadcastSeriesDefinitionInput>;
+export type SiteWhatsAppBroadcastSeriesDefinitionInputOutput = zod.output<typeof SiteWhatsAppBroadcastSeriesDefinitionInput>;
+
+export const SiteUpdateWhatsAppBroadcastSeriesInput = zod.object({
+  "name": Name.describe('Internal name'),
+  "definition": SiteWhatsAppBroadcastSeriesDefinitionInput,
+  "id": zod.unknown().exactOptional().describe('The resource\'s `id` as read: taken and ignored'),
+  "channel": zod.unknown().exactOptional().describe('The resource\'s `channel` as read: taken and ignored'),
+  "liveVersion": zod.unknown().exactOptional().describe('The resource\'s `liveVersion` as read: taken and ignored'),
+  "draftVersion": zod.unknown().exactOptional().describe('The resource\'s `draftVersion` as read: taken and ignored'),
+  "schedule": zod.unknown().exactOptional().describe('The resource\'s `schedule` as read: taken and ignored'),
+  "feedUrl": zod.unknown().exactOptional().describe('The resource\'s `feedUrl` as read: taken and ignored'),
+  "publicationDecision": zod.unknown().exactOptional().describe('The resource\'s `publicationDecision` as read: taken and ignored'),
+  "liveSegment": zod.unknown().exactOptional().describe('The resource\'s `liveSegment` as read: taken and ignored'),
+  "activityState": zod.unknown().exactOptional().describe('The resource\'s `activityState` as read: taken and ignored'),
+  "nextOccurrenceAt": zod.unknown().exactOptional().describe('The resource\'s `nextOccurrenceAt` as read: taken and ignored'),
+  "feedUnreadableSince": zod.unknown().exactOptional().describe('The resource\'s `feedUnreadableSince` as read: taken and ignored'),
+  "archivedAt": zod.unknown().exactOptional().describe('The resource\'s `archivedAt` as read: taken and ignored'),
+  "revision": zod.unknown().exactOptional().describe('The resource\'s `revision` as read: taken and ignored'),
+  "createdAt": zod.unknown().exactOptional().describe('The resource\'s `createdAt` as read: taken and ignored'),
+  "updatedAt": zod.unknown().exactOptional().describe('The resource\'s `updatedAt` as read: taken and ignored')
+}).describe('Request body for saving a WhatsApp series: its name, and its definition written to the draft');
+
+export type SiteUpdateWhatsAppBroadcastSeriesInput = zod.input<typeof SiteUpdateWhatsAppBroadcastSeriesInput>;
+export type SiteUpdateWhatsAppBroadcastSeriesInputOutput = zod.output<typeof SiteUpdateWhatsAppBroadcastSeriesInput>;
 
 export const SiteUpdateWorkspaceInput = zod.object({
   "name": Name.describe('New display name'),
@@ -15166,6 +15707,50 @@ export const SiteWhatsAppBroadcastResource = zod.object({
 
 export type SiteWhatsAppBroadcastResource = zod.input<typeof SiteWhatsAppBroadcastResource>;
 export type SiteWhatsAppBroadcastResourceOutput = zod.output<typeof SiteWhatsAppBroadcastResource>;
+
+export const SiteWhatsAppBroadcastSeriesContent = zod.object({
+  "channel": zod.enum(['whatsapp']).describe('The Channel the content is for'),
+  "content": StoredWhatsAppContent.exactOptional().describe('The template and the values it takes, omitted while none is chosen')
+});
+
+export type SiteWhatsAppBroadcastSeriesContent = zod.input<typeof SiteWhatsAppBroadcastSeriesContent>;
+export type SiteWhatsAppBroadcastSeriesContentOutput = zod.output<typeof SiteWhatsAppBroadcastSeriesContent>;
+
+export const SiteWhatsAppBroadcastSeriesDefinition = zod.object({
+  "schedule": BroadcastSeriesSchedule.describe('When it sends, in the Workspace time zone'),
+  "feedUrl": zod.union([BroadcastSeriesFeedUrl,zod.null()]).describe('The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses.'),
+  "maxItems": BroadcastSeriesMaxItems.describe('The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit.'),
+  "segmentId": zod.union([EntityId,zod.null()]).describe('The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment\'s latest version, and every issue goes to that one.'),
+  "topicId": zod.union([EntityId,zod.null()]).describe('The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way.'),
+  "integrationId": zod.union([EntityId,zod.null()]).describe('The Integration its issues go through, of the series\' Channel; null is the Channel\'s default'),
+  "content": SiteWhatsAppBroadcastSeriesContent.describe('What each issue says: a broadcast\'s content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue')
+}).describe('What a WhatsApp series\' editor writes: everything but its name, read as it is stored');
+
+export type SiteWhatsAppBroadcastSeriesDefinition = zod.input<typeof SiteWhatsAppBroadcastSeriesDefinition>;
+export type SiteWhatsAppBroadcastSeriesDefinitionOutput = zod.output<typeof SiteWhatsAppBroadcastSeriesDefinition>;
+
+export const SiteWhatsAppBroadcastSeriesResource = zod.object({
+  "id": EntityId.describe('Unique identifier'),
+  "name": Name.describe('Internal name'),
+  "channel": BroadcastChannel.describe('The Channel its issues are sent on, fixed when it was created: its editor is this Channel\'s'),
+  "liveVersion": zod.union([zod.int(),zod.null()]).describe('The published version\'s number, or null before the first publication'),
+  "draftVersion": zod.union([zod.int(),zod.null()]).describe('The unpublished version\'s number, or null when there are no draft changes'),
+  "schedule": BroadcastSeriesSchedule.describe('When the live version sends, or the draft of a series never published'),
+  "feedUrl": zod.union([BroadcastSeriesFeedUrl,zod.null()]).describe('The feed the live version reads, or the draft of a series never published; null while it names none'),
+  "publicationDecision": SitePublicationDecision.describe('The publication action available for this saved version'),
+  "liveSegment": zod.union([SiteBroadcastSeriesLiveSegment,zod.null()]).describe('The segment the live version sends to; null before the first publication'),
+  "activityState": BroadcastSeriesActivityState.describe('Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it'),
+  "nextOccurrenceAt": zod.union([Timestamp,zod.null()]).describe('When its next occurrence comes; null while it is inactive'),
+  "feedUnreadableSince": zod.union([Timestamp,zod.null()]).describe('Since when its feed cannot be read; null while it can, and while the series is inactive'),
+  "archivedAt": zod.union([Timestamp,zod.null()]).describe('When it was archived; null while it is kept. An archived series is read-only until it is unarchived.'),
+  "revision": Revision.describe('The revision of the state this answer shows (ADR 0119): Publish and Revert name it'),
+  "createdAt": Timestamp.describe('Creation timestamp'),
+  "updatedAt": Timestamp.describe('Last update timestamp'),
+  "definition": SiteWhatsAppBroadcastSeriesDefinition
+}).describe('A WhatsApp series as its editor reads it: its draft\'s definition, or the live one when it has no draft');
+
+export type SiteWhatsAppBroadcastSeriesResource = zod.input<typeof SiteWhatsAppBroadcastSeriesResource>;
+export type SiteWhatsAppBroadcastSeriesResourceOutput = zod.output<typeof SiteWhatsAppBroadcastSeriesResource>;
 
 export const SiteWhatsAppBroadcastVariantFields = zod.object({
   "channel": zod.enum(['whatsapp']).describe('The Channel the content is for: the broadcast\'s own'),
@@ -18008,6 +18593,161 @@ export const SiteBrandKitRecreateStarterTemplatesResponse = zod.array(SiteBrandK
 
 
 /**
+ * List the kept or archived series of every Channel
+ */
+export const SiteBroadcastSeriesListParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const siteBroadcastSeriesListQueryPageDefault = 1;
+export const siteBroadcastSeriesListQueryPageMin = 1;
+
+export const siteBroadcastSeriesListQueryPageSizeDefault = 25;
+export const siteBroadcastSeriesListQueryPageSizeMin = 1;
+export const siteBroadcastSeriesListQueryPageSizeMax = 100;
+
+
+
+export const SiteBroadcastSeriesListQueryParams = zod.object({
+  "page": zod.int().min(siteBroadcastSeriesListQueryPageMin).default(siteBroadcastSeriesListQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteBroadcastSeriesListQueryPageSizeMin).max(siteBroadcastSeriesListQueryPageSizeMax).default(siteBroadcastSeriesListQueryPageSizeDefault).describe('Page size'),
+  "archived": zod.boolean().exactOptional().describe('true lists the archived resources instead of the kept ones; the default hides them'),
+  "search": zod.string().exactOptional().describe('Text contained in the name or identifying text of a record'),
+  "channel": zod.array(BroadcastChannel).exactOptional().describe('Only the series on these Channels; every Channel when absent')
+})
+
+export const SiteBroadcastSeriesListResponse = zod.object({
+  "items": zod.array(SiteBroadcastSeriesResource).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
+
+
+/**
+ * Create a series on a Channel
+ */
+export const SiteBroadcastSeriesCreateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)')
+})
+
+export const SiteBroadcastSeriesCreateBody = SiteCreateBroadcastSeriesInput
+
+export const SiteBroadcastSeriesCreateResponse = SiteBroadcastSeriesResource
+
+
+/**
+ * Read a series of any Channel; its Channel's own read answers its definition
+ */
+export const SiteBroadcastSeriesGetParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteBroadcastSeriesGetResponse = SiteBroadcastSeriesResource
+
+
+/**
+ * Archive a series: it is deactivated, leaves the list and keeps its issues. A 409 while an issue of it is sending.
+ */
+export const SiteBroadcastSeriesArchiveParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteBroadcastSeriesArchiveResponse = SiteBroadcastSeriesResource
+
+
+/**
+ * Stop making issues. An issue already sending goes on, and is cancelled as any broadcast.
+ */
+export const SiteBroadcastSeriesDeactivateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteBroadcastSeriesDeactivateResponse = SiteBroadcastSeriesResource
+
+
+/**
+ * The occurrences of a series, newest first
+ */
+export const SiteBroadcastSeriesListOccurrencesParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const siteBroadcastSeriesListOccurrencesQueryPageDefault = 1;
+export const siteBroadcastSeriesListOccurrencesQueryPageMin = 1;
+
+export const siteBroadcastSeriesListOccurrencesQueryPageSizeDefault = 25;
+export const siteBroadcastSeriesListOccurrencesQueryPageSizeMin = 1;
+export const siteBroadcastSeriesListOccurrencesQueryPageSizeMax = 100;
+
+
+
+export const SiteBroadcastSeriesListOccurrencesQueryParams = zod.object({
+  "page": zod.int().min(siteBroadcastSeriesListOccurrencesQueryPageMin).default(siteBroadcastSeriesListOccurrencesQueryPageDefault).describe('Page number (1-based)'),
+  "pageSize": zod.int().min(siteBroadcastSeriesListOccurrencesQueryPageSizeMin).max(siteBroadcastSeriesListOccurrencesQueryPageSizeMax).default(siteBroadcastSeriesListOccurrencesQueryPageSizeDefault).describe('Page size')
+})
+
+export const SiteBroadcastSeriesListOccurrencesResponse = zod.object({
+  "items": zod.array(SiteBroadcastSeriesOccurrence).describe('List of items'),
+  "page": zod.int().describe('Page number (1-based)'),
+  "pageSize": zod.int().describe('Page size'),
+  "totalItems": zod.int().describe('Total number of elements'),
+  "totalPages": zod.int().describe('Total number of pages')
+}).describe('Paginated response')
+
+
+/**
+ * Make the approved draft live, or resume the live version when there is no draft: an issue is made at each occurrence from now on. The first publish that names a feed marks what the feed holds as seen, and refuses a feed that cannot be read with 400.
+ */
+export const SiteBroadcastSeriesPublishParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteBroadcastSeriesPublishBody = RevisionInput
+
+export const SiteBroadcastSeriesPublishResponse = SiteBroadcastSeriesResource
+
+
+/**
+ * Drop the draft and its approvals: the live version is again the latest. 409 when there is no draft or nothing is live.
+ */
+export const SiteBroadcastSeriesRevertParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteBroadcastSeriesRevertResponse = SiteBroadcastSeriesResource
+
+
+/**
+ * What publishing the series would approve (ADR 0132). It is refused as Publish would refuse the draft, with the same problem and field, but for a feed that cannot be read, which only Publish reads.
+ */
+export const SiteBroadcastSeriesReviewParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteBroadcastSeriesReviewResponse = SiteBroadcastSeriesReview
+
+
+/**
+ * Bring an archived series back to the list, inactive
+ */
+export const SiteBroadcastSeriesUnarchiveParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteBroadcastSeriesUnarchiveResponse = SiteBroadcastSeriesResource
+
+
+/**
  * List the broadcasts of every Channel, each as its summary
  */
 export const SiteBroadcastsListParams = zod.object({
@@ -19724,6 +20464,30 @@ export const SiteDomainJoinSetParams = zod.object({
 export const SiteDomainJoinSetBody = SiteSetDomainJoinInput
 
 export const SiteDomainJoinSetResponse = SiteDomainJoinResource
+
+
+/**
+ * Read an email series with the definition its editor holds
+ */
+export const SiteEmailBroadcastSeriesGetParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteEmailBroadcastSeriesGetResponse = SiteEmailBroadcastSeriesResource
+
+
+/**
+ * Save an email series whole (ADR 0203). What is live is unchanged until Publish. An archived series is a 409.
+ */
+export const SiteEmailBroadcastSeriesUpdateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteEmailBroadcastSeriesUpdateBody = SiteUpdateEmailBroadcastSeriesInput
+
+export const SiteEmailBroadcastSeriesUpdateResponse = SiteEmailBroadcastSeriesResource
 
 
 /**
@@ -21606,6 +22370,30 @@ export const SiteSetupChecklistDismissResponse = zod.void()
 
 
 /**
+ * Read an SMS series with the definition its editor holds
+ */
+export const SiteSmsBroadcastSeriesGetParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteSmsBroadcastSeriesGetResponse = SiteSmsBroadcastSeriesResource
+
+
+/**
+ * Save an SMS series whole (ADR 0203). What is live is unchanged until Publish. An archived series is a 409.
+ */
+export const SiteSmsBroadcastSeriesUpdateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteSmsBroadcastSeriesUpdateBody = SiteUpdateSmsBroadcastSeriesInput
+
+export const SiteSmsBroadcastSeriesUpdateResponse = SiteSmsBroadcastSeriesResource
+
+
+/**
  * Create a draft SMS broadcast, which sends on SMS from then on
  */
 export const SiteSmsBroadcastsCreateParams = zod.object({
@@ -21794,6 +22582,30 @@ export const SiteTagsDeleteParams = zod.object({
 })
 
 export const SiteTagsDeleteResponse = zod.void()
+
+
+/**
+ * Read a Telegram series with the definition its editor holds
+ */
+export const SiteTelegramBroadcastSeriesGetParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteTelegramBroadcastSeriesGetResponse = SiteTelegramBroadcastSeriesResource
+
+
+/**
+ * Save a Telegram series whole (ADR 0203). What is live is unchanged until Publish. An archived series is a 409.
+ */
+export const SiteTelegramBroadcastSeriesUpdateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteTelegramBroadcastSeriesUpdateBody = SiteUpdateTelegramBroadcastSeriesInput
+
+export const SiteTelegramBroadcastSeriesUpdateResponse = SiteTelegramBroadcastSeriesResource
 
 
 /**
@@ -22386,6 +23198,30 @@ export const SiteWebhooksTestParams = zod.object({
 export const SiteWebhooksTestBody = TestWebhookInput
 
 export const SiteWebhooksTestResponse = WebhookTestResult
+
+
+/**
+ * Read a WhatsApp series with the definition its editor holds
+ */
+export const SiteWhatsAppBroadcastSeriesGetParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWhatsAppBroadcastSeriesGetResponse = SiteWhatsAppBroadcastSeriesResource
+
+
+/**
+ * Save a WhatsApp series whole (ADR 0203). What is live is unchanged until Publish. An archived series is a 409.
+ */
+export const SiteWhatsAppBroadcastSeriesUpdateParams = zod.object({
+  "workspaceId": EntityId.describe('The Workspace id: its short opaque public address and the route key for nested\nworkspace resources (ADR 0043)'),
+  "broadcastSeriesId": EntityId.describe('Unique identifier')
+})
+
+export const SiteWhatsAppBroadcastSeriesUpdateBody = SiteUpdateWhatsAppBroadcastSeriesInput
+
+export const SiteWhatsAppBroadcastSeriesUpdateResponse = SiteWhatsAppBroadcastSeriesResource
 
 
 /**

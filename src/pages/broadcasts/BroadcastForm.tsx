@@ -42,7 +42,7 @@ const blankBasics: BroadcastBasics = {
 
 // What a Channel's editor hands the shell besides its form's fields: the note under the audience,
 // a notice above the checklist, its From row, its own rows and its message.
-interface ShellProps extends ChecklistProps {
+export interface ShellProps extends ChecklistProps {
   // A string is shown as a hint; an element shows its own, such as one that reads its wording.
   note: ReactNode
   notice?: ReactNode
@@ -50,7 +50,7 @@ interface ShellProps extends ChecklistProps {
   rows?: ChecklistRow[]
   children: ReactNode
 }
-const shellProps: ShellProps = {
+export const shellProps: ShellProps = {
   ...checklistProps,
   note: '',
   from: { summary: null, done: false, fields: [], panel: null },

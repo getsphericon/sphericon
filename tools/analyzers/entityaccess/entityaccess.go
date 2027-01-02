@@ -77,6 +77,9 @@ const rulesPath = "internal/domain/orchestration/rules"
 
 const onsiteFormsPath = "internal/domain/orchestration/onsiteforms"
 
+// seriesPath owns the Broadcast series, what each has seen of its feed and what its occurrences came to.
+const seriesPath = "internal/domain/orchestration/series"
+
 // workspaceResultsPath owns the Results list and the Result credits.
 const workspaceResultsPath = "internal/domain/orchestration/workspaceresults"
 
@@ -125,6 +128,12 @@ var owners = map[string]string{
 	"Broadcast":                     broadcastsPath,
 	"BroadcastAuthor":               broadcastsPath,
 	"BroadcastRecipient":            broadcastsPath,
+	"BroadcastSeries":               seriesPath,
+	"BroadcastSeriesAuthor":         seriesPath,
+	"BroadcastSeriesCursor":         seriesPath,
+	"BroadcastSeriesOccurrence":     seriesPath,
+	"BroadcastSeriesSeenItem":       seriesPath,
+	"BroadcastSeriesVersion":        seriesPath,
 	"BroadcastVariant":              broadcastsPath,
 	"CapturedMessage":               "internal/domain/sending/capturedmessages",
 	"Confirmation":                  "internal/domain/contacts/confirmations",

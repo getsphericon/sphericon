@@ -2298,3 +2298,8 @@
   visitors_deleted_up_to: '{{daysAgo 100}}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Almanac.
+- id: 4444000
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

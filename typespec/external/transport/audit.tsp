@@ -357,6 +357,30 @@ enum AuditAction {
   /** Deleted a join domain */
   joinDomainDelete: "join_domain.delete",
 
+  /** Created a Broadcast series (ADR 0135) */
+  broadcastSeriesCreate: "broadcast_series.create",
+
+  /** Changed a Broadcast series' draft or its name */
+  broadcastSeriesUpdate: "broadcast_series.update",
+
+  /** Deleted a Broadcast series */
+  broadcastSeriesDelete: "broadcast_series.delete",
+
+  /** Archived a Broadcast series */
+  broadcastSeriesArchive: "broadcast_series.archive",
+
+  /** Restored a Broadcast series from the archive */
+  broadcastSeriesUnarchive: "broadcast_series.unarchive",
+
+  /** Published a Broadcast series, which makes an issue at each occurrence from then on */
+  broadcastSeriesPublish: "broadcast_series.publish",
+
+  /** Dropped the draft of a Broadcast series */
+  broadcastSeriesRevert: "broadcast_series.revert",
+
+  /** Deactivated a Broadcast series */
+  broadcastSeriesDeactivate: "broadcast_series.deactivate",
+
   /** Created an On-site form */
   onsiteFormCreate: "onsite_form.create",
 

@@ -33,6 +33,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastseries"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesauthor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriescursor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesoccurrence"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesseenitem"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesversion"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -1938,6 +1944,96 @@ func (_u *WorkspaceUpdate) AddRuleVersions(v ...*RuleVersion) *WorkspaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddRuleVersionIDs(ids...)
+}
+
+// AddBroadcastSeriesIDs adds the "broadcast_series" edge to the BroadcastSeries entity by IDs.
+func (_u *WorkspaceUpdate) AddBroadcastSeriesIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddBroadcastSeriesIDs(ids...)
+	return _u
+}
+
+// AddBroadcastSeries adds the "broadcast_series" edges to the BroadcastSeries entity.
+func (_u *WorkspaceUpdate) AddBroadcastSeries(v ...*BroadcastSeries) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastSeriesIDs(ids...)
+}
+
+// AddBroadcastSeriesVersionIDs adds the "broadcast_series_versions" edge to the BroadcastSeriesVersion entity by IDs.
+func (_u *WorkspaceUpdate) AddBroadcastSeriesVersionIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddBroadcastSeriesVersionIDs(ids...)
+	return _u
+}
+
+// AddBroadcastSeriesVersions adds the "broadcast_series_versions" edges to the BroadcastSeriesVersion entity.
+func (_u *WorkspaceUpdate) AddBroadcastSeriesVersions(v ...*BroadcastSeriesVersion) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastSeriesVersionIDs(ids...)
+}
+
+// AddBroadcastSeriesAuthorIDs adds the "broadcast_series_authors" edge to the BroadcastSeriesAuthor entity by IDs.
+func (_u *WorkspaceUpdate) AddBroadcastSeriesAuthorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddBroadcastSeriesAuthorIDs(ids...)
+	return _u
+}
+
+// AddBroadcastSeriesAuthors adds the "broadcast_series_authors" edges to the BroadcastSeriesAuthor entity.
+func (_u *WorkspaceUpdate) AddBroadcastSeriesAuthors(v ...*BroadcastSeriesAuthor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastSeriesAuthorIDs(ids...)
+}
+
+// AddBroadcastSeriesCursorIDs adds the "broadcast_series_cursors" edge to the BroadcastSeriesCursor entity by IDs.
+func (_u *WorkspaceUpdate) AddBroadcastSeriesCursorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddBroadcastSeriesCursorIDs(ids...)
+	return _u
+}
+
+// AddBroadcastSeriesCursors adds the "broadcast_series_cursors" edges to the BroadcastSeriesCursor entity.
+func (_u *WorkspaceUpdate) AddBroadcastSeriesCursors(v ...*BroadcastSeriesCursor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastSeriesCursorIDs(ids...)
+}
+
+// AddBroadcastSeriesOccurrenceIDs adds the "broadcast_series_occurrences" edge to the BroadcastSeriesOccurrence entity by IDs.
+func (_u *WorkspaceUpdate) AddBroadcastSeriesOccurrenceIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddBroadcastSeriesOccurrenceIDs(ids...)
+	return _u
+}
+
+// AddBroadcastSeriesOccurrences adds the "broadcast_series_occurrences" edges to the BroadcastSeriesOccurrence entity.
+func (_u *WorkspaceUpdate) AddBroadcastSeriesOccurrences(v ...*BroadcastSeriesOccurrence) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastSeriesOccurrenceIDs(ids...)
+}
+
+// AddBroadcastSeriesSeenItemIDs adds the "broadcast_series_seen_items" edge to the BroadcastSeriesSeenItem entity by IDs.
+func (_u *WorkspaceUpdate) AddBroadcastSeriesSeenItemIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.AddBroadcastSeriesSeenItemIDs(ids...)
+	return _u
+}
+
+// AddBroadcastSeriesSeenItems adds the "broadcast_series_seen_items" edges to the BroadcastSeriesSeenItem entity.
+func (_u *WorkspaceUpdate) AddBroadcastSeriesSeenItems(v ...*BroadcastSeriesSeenItem) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastSeriesSeenItemIDs(ids...)
 }
 
 // AddOnsiteFormIDs adds the "onsite_forms" edge to the OnsiteForm entity by IDs.
@@ -4263,6 +4359,132 @@ func (_u *WorkspaceUpdate) RemoveRuleVersions(v ...*RuleVersion) *WorkspaceUpdat
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRuleVersionIDs(ids...)
+}
+
+// ClearBroadcastSeries clears all "broadcast_series" edges to the BroadcastSeries entity.
+func (_u *WorkspaceUpdate) ClearBroadcastSeries() *WorkspaceUpdate {
+	_u.mutation.ClearBroadcastSeries()
+	return _u
+}
+
+// RemoveBroadcastSeriesIDs removes the "broadcast_series" edge to BroadcastSeries entities by IDs.
+func (_u *WorkspaceUpdate) RemoveBroadcastSeriesIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveBroadcastSeriesIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastSeries removes "broadcast_series" edges to BroadcastSeries entities.
+func (_u *WorkspaceUpdate) RemoveBroadcastSeries(v ...*BroadcastSeries) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastSeriesIDs(ids...)
+}
+
+// ClearBroadcastSeriesVersions clears all "broadcast_series_versions" edges to the BroadcastSeriesVersion entity.
+func (_u *WorkspaceUpdate) ClearBroadcastSeriesVersions() *WorkspaceUpdate {
+	_u.mutation.ClearBroadcastSeriesVersions()
+	return _u
+}
+
+// RemoveBroadcastSeriesVersionIDs removes the "broadcast_series_versions" edge to BroadcastSeriesVersion entities by IDs.
+func (_u *WorkspaceUpdate) RemoveBroadcastSeriesVersionIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveBroadcastSeriesVersionIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastSeriesVersions removes "broadcast_series_versions" edges to BroadcastSeriesVersion entities.
+func (_u *WorkspaceUpdate) RemoveBroadcastSeriesVersions(v ...*BroadcastSeriesVersion) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastSeriesVersionIDs(ids...)
+}
+
+// ClearBroadcastSeriesAuthors clears all "broadcast_series_authors" edges to the BroadcastSeriesAuthor entity.
+func (_u *WorkspaceUpdate) ClearBroadcastSeriesAuthors() *WorkspaceUpdate {
+	_u.mutation.ClearBroadcastSeriesAuthors()
+	return _u
+}
+
+// RemoveBroadcastSeriesAuthorIDs removes the "broadcast_series_authors" edge to BroadcastSeriesAuthor entities by IDs.
+func (_u *WorkspaceUpdate) RemoveBroadcastSeriesAuthorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveBroadcastSeriesAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastSeriesAuthors removes "broadcast_series_authors" edges to BroadcastSeriesAuthor entities.
+func (_u *WorkspaceUpdate) RemoveBroadcastSeriesAuthors(v ...*BroadcastSeriesAuthor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastSeriesAuthorIDs(ids...)
+}
+
+// ClearBroadcastSeriesCursors clears all "broadcast_series_cursors" edges to the BroadcastSeriesCursor entity.
+func (_u *WorkspaceUpdate) ClearBroadcastSeriesCursors() *WorkspaceUpdate {
+	_u.mutation.ClearBroadcastSeriesCursors()
+	return _u
+}
+
+// RemoveBroadcastSeriesCursorIDs removes the "broadcast_series_cursors" edge to BroadcastSeriesCursor entities by IDs.
+func (_u *WorkspaceUpdate) RemoveBroadcastSeriesCursorIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveBroadcastSeriesCursorIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastSeriesCursors removes "broadcast_series_cursors" edges to BroadcastSeriesCursor entities.
+func (_u *WorkspaceUpdate) RemoveBroadcastSeriesCursors(v ...*BroadcastSeriesCursor) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastSeriesCursorIDs(ids...)
+}
+
+// ClearBroadcastSeriesOccurrences clears all "broadcast_series_occurrences" edges to the BroadcastSeriesOccurrence entity.
+func (_u *WorkspaceUpdate) ClearBroadcastSeriesOccurrences() *WorkspaceUpdate {
+	_u.mutation.ClearBroadcastSeriesOccurrences()
+	return _u
+}
+
+// RemoveBroadcastSeriesOccurrenceIDs removes the "broadcast_series_occurrences" edge to BroadcastSeriesOccurrence entities by IDs.
+func (_u *WorkspaceUpdate) RemoveBroadcastSeriesOccurrenceIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveBroadcastSeriesOccurrenceIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastSeriesOccurrences removes "broadcast_series_occurrences" edges to BroadcastSeriesOccurrence entities.
+func (_u *WorkspaceUpdate) RemoveBroadcastSeriesOccurrences(v ...*BroadcastSeriesOccurrence) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastSeriesOccurrenceIDs(ids...)
+}
+
+// ClearBroadcastSeriesSeenItems clears all "broadcast_series_seen_items" edges to the BroadcastSeriesSeenItem entity.
+func (_u *WorkspaceUpdate) ClearBroadcastSeriesSeenItems() *WorkspaceUpdate {
+	_u.mutation.ClearBroadcastSeriesSeenItems()
+	return _u
+}
+
+// RemoveBroadcastSeriesSeenItemIDs removes the "broadcast_series_seen_items" edge to BroadcastSeriesSeenItem entities by IDs.
+func (_u *WorkspaceUpdate) RemoveBroadcastSeriesSeenItemIDs(ids ...int64) *WorkspaceUpdate {
+	_u.mutation.RemoveBroadcastSeriesSeenItemIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastSeriesSeenItems removes "broadcast_series_seen_items" edges to BroadcastSeriesSeenItem entities.
+func (_u *WorkspaceUpdate) RemoveBroadcastSeriesSeenItems(v ...*BroadcastSeriesSeenItem) *WorkspaceUpdate {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastSeriesSeenItemIDs(ids...)
 }
 
 // ClearOnsiteForms clears all "onsite_forms" edges to the OnsiteForm entity.
@@ -9247,6 +9469,276 @@ func (_u *WorkspaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.BroadcastSeriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesTable,
+			Columns: []string{workspace.BroadcastSeriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseries.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastSeriesIDs(); len(nodes) > 0 && !_u.mutation.BroadcastSeriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesTable,
+			Columns: []string{workspace.BroadcastSeriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseries.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastSeriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesTable,
+			Columns: []string{workspace.BroadcastSeriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseries.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastSeriesVersionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesVersionsTable,
+			Columns: []string{workspace.BroadcastSeriesVersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesversion.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastSeriesVersionsIDs(); len(nodes) > 0 && !_u.mutation.BroadcastSeriesVersionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesVersionsTable,
+			Columns: []string{workspace.BroadcastSeriesVersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastSeriesVersionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesVersionsTable,
+			Columns: []string{workspace.BroadcastSeriesVersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastSeriesAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesAuthorsTable,
+			Columns: []string{workspace.BroadcastSeriesAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastSeriesAuthorsIDs(); len(nodes) > 0 && !_u.mutation.BroadcastSeriesAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesAuthorsTable,
+			Columns: []string{workspace.BroadcastSeriesAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastSeriesAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesAuthorsTable,
+			Columns: []string{workspace.BroadcastSeriesAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastSeriesCursorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesCursorsTable,
+			Columns: []string{workspace.BroadcastSeriesCursorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriescursor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastSeriesCursorsIDs(); len(nodes) > 0 && !_u.mutation.BroadcastSeriesCursorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesCursorsTable,
+			Columns: []string{workspace.BroadcastSeriesCursorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriescursor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastSeriesCursorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesCursorsTable,
+			Columns: []string{workspace.BroadcastSeriesCursorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriescursor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastSeriesOccurrencesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesOccurrencesTable,
+			Columns: []string{workspace.BroadcastSeriesOccurrencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesoccurrence.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastSeriesOccurrencesIDs(); len(nodes) > 0 && !_u.mutation.BroadcastSeriesOccurrencesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesOccurrencesTable,
+			Columns: []string{workspace.BroadcastSeriesOccurrencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesoccurrence.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastSeriesOccurrencesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesOccurrencesTable,
+			Columns: []string{workspace.BroadcastSeriesOccurrencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesoccurrence.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastSeriesSeenItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesSeenItemsTable,
+			Columns: []string{workspace.BroadcastSeriesSeenItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesseenitem.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastSeriesSeenItemsIDs(); len(nodes) > 0 && !_u.mutation.BroadcastSeriesSeenItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesSeenItemsTable,
+			Columns: []string{workspace.BroadcastSeriesSeenItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesseenitem.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastSeriesSeenItemsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesSeenItemsTable,
+			Columns: []string{workspace.BroadcastSeriesSeenItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesseenitem.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.OnsiteFormsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -12864,6 +13356,96 @@ func (_u *WorkspaceUpdateOne) AddRuleVersions(v ...*RuleVersion) *WorkspaceUpdat
 	return _u.AddRuleVersionIDs(ids...)
 }
 
+// AddBroadcastSeriesIDs adds the "broadcast_series" edge to the BroadcastSeries entity by IDs.
+func (_u *WorkspaceUpdateOne) AddBroadcastSeriesIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddBroadcastSeriesIDs(ids...)
+	return _u
+}
+
+// AddBroadcastSeries adds the "broadcast_series" edges to the BroadcastSeries entity.
+func (_u *WorkspaceUpdateOne) AddBroadcastSeries(v ...*BroadcastSeries) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastSeriesIDs(ids...)
+}
+
+// AddBroadcastSeriesVersionIDs adds the "broadcast_series_versions" edge to the BroadcastSeriesVersion entity by IDs.
+func (_u *WorkspaceUpdateOne) AddBroadcastSeriesVersionIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddBroadcastSeriesVersionIDs(ids...)
+	return _u
+}
+
+// AddBroadcastSeriesVersions adds the "broadcast_series_versions" edges to the BroadcastSeriesVersion entity.
+func (_u *WorkspaceUpdateOne) AddBroadcastSeriesVersions(v ...*BroadcastSeriesVersion) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastSeriesVersionIDs(ids...)
+}
+
+// AddBroadcastSeriesAuthorIDs adds the "broadcast_series_authors" edge to the BroadcastSeriesAuthor entity by IDs.
+func (_u *WorkspaceUpdateOne) AddBroadcastSeriesAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddBroadcastSeriesAuthorIDs(ids...)
+	return _u
+}
+
+// AddBroadcastSeriesAuthors adds the "broadcast_series_authors" edges to the BroadcastSeriesAuthor entity.
+func (_u *WorkspaceUpdateOne) AddBroadcastSeriesAuthors(v ...*BroadcastSeriesAuthor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastSeriesAuthorIDs(ids...)
+}
+
+// AddBroadcastSeriesCursorIDs adds the "broadcast_series_cursors" edge to the BroadcastSeriesCursor entity by IDs.
+func (_u *WorkspaceUpdateOne) AddBroadcastSeriesCursorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddBroadcastSeriesCursorIDs(ids...)
+	return _u
+}
+
+// AddBroadcastSeriesCursors adds the "broadcast_series_cursors" edges to the BroadcastSeriesCursor entity.
+func (_u *WorkspaceUpdateOne) AddBroadcastSeriesCursors(v ...*BroadcastSeriesCursor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastSeriesCursorIDs(ids...)
+}
+
+// AddBroadcastSeriesOccurrenceIDs adds the "broadcast_series_occurrences" edge to the BroadcastSeriesOccurrence entity by IDs.
+func (_u *WorkspaceUpdateOne) AddBroadcastSeriesOccurrenceIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddBroadcastSeriesOccurrenceIDs(ids...)
+	return _u
+}
+
+// AddBroadcastSeriesOccurrences adds the "broadcast_series_occurrences" edges to the BroadcastSeriesOccurrence entity.
+func (_u *WorkspaceUpdateOne) AddBroadcastSeriesOccurrences(v ...*BroadcastSeriesOccurrence) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastSeriesOccurrenceIDs(ids...)
+}
+
+// AddBroadcastSeriesSeenItemIDs adds the "broadcast_series_seen_items" edge to the BroadcastSeriesSeenItem entity by IDs.
+func (_u *WorkspaceUpdateOne) AddBroadcastSeriesSeenItemIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.AddBroadcastSeriesSeenItemIDs(ids...)
+	return _u
+}
+
+// AddBroadcastSeriesSeenItems adds the "broadcast_series_seen_items" edges to the BroadcastSeriesSeenItem entity.
+func (_u *WorkspaceUpdateOne) AddBroadcastSeriesSeenItems(v ...*BroadcastSeriesSeenItem) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBroadcastSeriesSeenItemIDs(ids...)
+}
+
 // AddOnsiteFormIDs adds the "onsite_forms" edge to the OnsiteForm entity by IDs.
 func (_u *WorkspaceUpdateOne) AddOnsiteFormIDs(ids ...int64) *WorkspaceUpdateOne {
 	_u.mutation.AddOnsiteFormIDs(ids...)
@@ -15187,6 +15769,132 @@ func (_u *WorkspaceUpdateOne) RemoveRuleVersions(v ...*RuleVersion) *WorkspaceUp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRuleVersionIDs(ids...)
+}
+
+// ClearBroadcastSeries clears all "broadcast_series" edges to the BroadcastSeries entity.
+func (_u *WorkspaceUpdateOne) ClearBroadcastSeries() *WorkspaceUpdateOne {
+	_u.mutation.ClearBroadcastSeries()
+	return _u
+}
+
+// RemoveBroadcastSeriesIDs removes the "broadcast_series" edge to BroadcastSeries entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastSeriesIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveBroadcastSeriesIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastSeries removes "broadcast_series" edges to BroadcastSeries entities.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastSeries(v ...*BroadcastSeries) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastSeriesIDs(ids...)
+}
+
+// ClearBroadcastSeriesVersions clears all "broadcast_series_versions" edges to the BroadcastSeriesVersion entity.
+func (_u *WorkspaceUpdateOne) ClearBroadcastSeriesVersions() *WorkspaceUpdateOne {
+	_u.mutation.ClearBroadcastSeriesVersions()
+	return _u
+}
+
+// RemoveBroadcastSeriesVersionIDs removes the "broadcast_series_versions" edge to BroadcastSeriesVersion entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastSeriesVersionIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveBroadcastSeriesVersionIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastSeriesVersions removes "broadcast_series_versions" edges to BroadcastSeriesVersion entities.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastSeriesVersions(v ...*BroadcastSeriesVersion) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastSeriesVersionIDs(ids...)
+}
+
+// ClearBroadcastSeriesAuthors clears all "broadcast_series_authors" edges to the BroadcastSeriesAuthor entity.
+func (_u *WorkspaceUpdateOne) ClearBroadcastSeriesAuthors() *WorkspaceUpdateOne {
+	_u.mutation.ClearBroadcastSeriesAuthors()
+	return _u
+}
+
+// RemoveBroadcastSeriesAuthorIDs removes the "broadcast_series_authors" edge to BroadcastSeriesAuthor entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastSeriesAuthorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveBroadcastSeriesAuthorIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastSeriesAuthors removes "broadcast_series_authors" edges to BroadcastSeriesAuthor entities.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastSeriesAuthors(v ...*BroadcastSeriesAuthor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastSeriesAuthorIDs(ids...)
+}
+
+// ClearBroadcastSeriesCursors clears all "broadcast_series_cursors" edges to the BroadcastSeriesCursor entity.
+func (_u *WorkspaceUpdateOne) ClearBroadcastSeriesCursors() *WorkspaceUpdateOne {
+	_u.mutation.ClearBroadcastSeriesCursors()
+	return _u
+}
+
+// RemoveBroadcastSeriesCursorIDs removes the "broadcast_series_cursors" edge to BroadcastSeriesCursor entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastSeriesCursorIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveBroadcastSeriesCursorIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastSeriesCursors removes "broadcast_series_cursors" edges to BroadcastSeriesCursor entities.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastSeriesCursors(v ...*BroadcastSeriesCursor) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastSeriesCursorIDs(ids...)
+}
+
+// ClearBroadcastSeriesOccurrences clears all "broadcast_series_occurrences" edges to the BroadcastSeriesOccurrence entity.
+func (_u *WorkspaceUpdateOne) ClearBroadcastSeriesOccurrences() *WorkspaceUpdateOne {
+	_u.mutation.ClearBroadcastSeriesOccurrences()
+	return _u
+}
+
+// RemoveBroadcastSeriesOccurrenceIDs removes the "broadcast_series_occurrences" edge to BroadcastSeriesOccurrence entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastSeriesOccurrenceIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveBroadcastSeriesOccurrenceIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastSeriesOccurrences removes "broadcast_series_occurrences" edges to BroadcastSeriesOccurrence entities.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastSeriesOccurrences(v ...*BroadcastSeriesOccurrence) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastSeriesOccurrenceIDs(ids...)
+}
+
+// ClearBroadcastSeriesSeenItems clears all "broadcast_series_seen_items" edges to the BroadcastSeriesSeenItem entity.
+func (_u *WorkspaceUpdateOne) ClearBroadcastSeriesSeenItems() *WorkspaceUpdateOne {
+	_u.mutation.ClearBroadcastSeriesSeenItems()
+	return _u
+}
+
+// RemoveBroadcastSeriesSeenItemIDs removes the "broadcast_series_seen_items" edge to BroadcastSeriesSeenItem entities by IDs.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastSeriesSeenItemIDs(ids ...int64) *WorkspaceUpdateOne {
+	_u.mutation.RemoveBroadcastSeriesSeenItemIDs(ids...)
+	return _u
+}
+
+// RemoveBroadcastSeriesSeenItems removes "broadcast_series_seen_items" edges to BroadcastSeriesSeenItem entities.
+func (_u *WorkspaceUpdateOne) RemoveBroadcastSeriesSeenItems(v ...*BroadcastSeriesSeenItem) *WorkspaceUpdateOne {
+	ids := make([]int64, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBroadcastSeriesSeenItemIDs(ids...)
 }
 
 // ClearOnsiteForms clears all "onsite_forms" edges to the OnsiteForm entity.
@@ -20194,6 +20902,276 @@ func (_u *WorkspaceUpdateOne) sqlSave(ctx context.Context) (_node *Workspace, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(ruleversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastSeriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesTable,
+			Columns: []string{workspace.BroadcastSeriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseries.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastSeriesIDs(); len(nodes) > 0 && !_u.mutation.BroadcastSeriesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesTable,
+			Columns: []string{workspace.BroadcastSeriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseries.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastSeriesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesTable,
+			Columns: []string{workspace.BroadcastSeriesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseries.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastSeriesVersionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesVersionsTable,
+			Columns: []string{workspace.BroadcastSeriesVersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesversion.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastSeriesVersionsIDs(); len(nodes) > 0 && !_u.mutation.BroadcastSeriesVersionsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesVersionsTable,
+			Columns: []string{workspace.BroadcastSeriesVersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastSeriesVersionsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesVersionsTable,
+			Columns: []string{workspace.BroadcastSeriesVersionsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesversion.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastSeriesAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesAuthorsTable,
+			Columns: []string{workspace.BroadcastSeriesAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesauthor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastSeriesAuthorsIDs(); len(nodes) > 0 && !_u.mutation.BroadcastSeriesAuthorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesAuthorsTable,
+			Columns: []string{workspace.BroadcastSeriesAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastSeriesAuthorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesAuthorsTable,
+			Columns: []string{workspace.BroadcastSeriesAuthorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesauthor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastSeriesCursorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesCursorsTable,
+			Columns: []string{workspace.BroadcastSeriesCursorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriescursor.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastSeriesCursorsIDs(); len(nodes) > 0 && !_u.mutation.BroadcastSeriesCursorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesCursorsTable,
+			Columns: []string{workspace.BroadcastSeriesCursorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriescursor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastSeriesCursorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesCursorsTable,
+			Columns: []string{workspace.BroadcastSeriesCursorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriescursor.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastSeriesOccurrencesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesOccurrencesTable,
+			Columns: []string{workspace.BroadcastSeriesOccurrencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesoccurrence.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastSeriesOccurrencesIDs(); len(nodes) > 0 && !_u.mutation.BroadcastSeriesOccurrencesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesOccurrencesTable,
+			Columns: []string{workspace.BroadcastSeriesOccurrencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesoccurrence.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastSeriesOccurrencesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesOccurrencesTable,
+			Columns: []string{workspace.BroadcastSeriesOccurrencesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesoccurrence.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BroadcastSeriesSeenItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesSeenItemsTable,
+			Columns: []string{workspace.BroadcastSeriesSeenItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesseenitem.FieldID, field.TypeInt64),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBroadcastSeriesSeenItemsIDs(); len(nodes) > 0 && !_u.mutation.BroadcastSeriesSeenItemsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesSeenItemsTable,
+			Columns: []string{workspace.BroadcastSeriesSeenItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesseenitem.FieldID, field.TypeInt64),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BroadcastSeriesSeenItemsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   workspace.BroadcastSeriesSeenItemsTable,
+			Columns: []string{workspace.BroadcastSeriesSeenItemsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(broadcastseriesseenitem.FieldID, field.TypeInt64),
 			},
 		}
 		for _, k := range nodes {

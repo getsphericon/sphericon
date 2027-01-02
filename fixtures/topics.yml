@@ -233,3 +233,10 @@
   workspace_id: 4840000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Almanac: the Topic of SeriesAlmanacWeekly.
+- id: 4444000 # fixture: TopicAlmanacDigest
+  revision: 1
+  name: Blog digest
+  workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -82,3 +82,25 @@ func TestTheNextYearlyOccurrenceIsTheFirstAtOrAfterTheArrival(t *testing.T) {
 		assert.True(t, !previousOK || previous.Before(arrival), "the year before is not ahead")
 	})
 }
+
+func TestTheNextDayOfAMonthIsItsLocalTimeWithinAMonth(t *testing.T) {
+	rapid.Check(t, func(t *rapid.T) {
+		loc := zone(t, rapid.SampledFrom(zones).Draw(t, "zone"))
+		arrival := drawMoment(t)
+		hour, minute, localTime := drawLocalTime(t)
+		day := rapid.IntRange(1, localcalendar.LastDayOfMonth).Draw(t, "day")
+		monthly, err := localcalendar.NewDayOfMonth(localTime, day)
+		require.NoError(t, err)
+
+		got := monthly.Next(arrival, loc)
+
+		local := got.In(loc)
+		lastOfMonth := time.Date(local.Year(), local.Month()+1, 0, 12, 0, 0, 0, loc).Day()
+		again := monthly.Next(got, loc)
+		assert.False(t, got.Before(arrival), "never before the arrival")
+		assert.True(t, got.Before(arrival.Add(32*24*time.Hour)), "within a month")
+		assert.Equal(t, min(day, lastOfMonth), local.Day(), "on its day, or the month's last: %s", local)
+		assert.True(t, readsAs(local, hour, minute), "at the local time: %s", local)
+		assert.True(t, again.Equal(got), "the moment itself is the next one")
+	})
+}

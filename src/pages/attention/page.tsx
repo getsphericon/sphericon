@@ -28,6 +28,7 @@ import { useConnectionPage } from '../../hooks/useConnectionPage.ts'
 import { useFormat } from '../../hooks/useFormat.ts'
 import { Route as attentionRoute } from '../../routes/workspaces/$workspaceId/attention.tsx'
 import { Route as automationReportRoute } from '../../routes/workspaces/$workspaceId/automations_/$automationId/report.tsx'
+import { Route as broadcastSeriesRoute } from '../../routes/workspaces/$workspaceId/broadcast-series_/$broadcastSeriesId/index.tsx'
 import { Route as generalRoute } from '../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import { Route as domainsRoute } from '../../routes/workspaces/$workspaceId/settings/domains.tsx'
 import { Route as inputRoute } from '../../routes/workspaces/$workspaceId/settings/integrations_/$providerId/inputs/$inputId.tsx'
@@ -122,6 +123,14 @@ const ACTIONS = {
             params: { workspaceId, broadcastId: subject.id },
           })
         : undefined,
+  },
+  broadcastSeries: {
+    object: true,
+    link: ({ workspaceId, subject }: Subject) =>
+      linkOptions({
+        to: broadcastSeriesRoute.to,
+        params: { workspaceId, broadcastSeriesId: subject?.id ?? '' },
+      }),
   },
   automation: {
     object: true,

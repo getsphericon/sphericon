@@ -26,6 +26,7 @@ const (
 	AttentionConnectionProviderSilent            AttentionKind = "connectionProviderSilent"
 	AttentionEnrollmentsFailed                   AttentionKind = "enrollmentsFailed"
 	AttentionBroadcastFailed                     AttentionKind = "broadcastFailed"
+	AttentionBroadcastSeriesFeedUnreadable       AttentionKind = "broadcastSeriesFeedUnreadable"
 	AttentionWebhookDisabled                     AttentionKind = "webhookDisabled"
 	AttentionWebhookDeliveriesLate               AttentionKind = "webhookDeliveriesLate"
 	AttentionWarehouseFeedFailing                AttentionKind = "warehouseFeedFailing"
@@ -68,6 +69,7 @@ var AttentionKinds = []AttentionKind{
 	AttentionConnectionProviderSilent,
 	AttentionEnrollmentsFailed,
 	AttentionBroadcastFailed,
+	AttentionBroadcastSeriesFeedUnreadable,
 	AttentionWebhookDisabled,
 	AttentionWebhookDeliveriesLate,
 	AttentionWarehouseFeedFailing,
@@ -97,6 +99,7 @@ const (
 	AttentionObjectIntegration           AttentionObjectType = "integration"
 	AttentionObjectConnection            AttentionObjectType = "connection"
 	AttentionObjectBroadcast             AttentionObjectType = "broadcast"
+	AttentionObjectBroadcastSeries       AttentionObjectType = "broadcastSeries"
 	AttentionObjectAutomation            AttentionObjectType = "automation"
 	AttentionObjectWebhookEndpoint       AttentionObjectType = "webhookEndpoint"
 	AttentionObjectEventSource           AttentionObjectType = "eventSource"
@@ -110,6 +113,7 @@ var AttentionObjectTypes = []AttentionObjectType{
 	AttentionObjectIntegration,
 	AttentionObjectConnection,
 	AttentionObjectBroadcast,
+	AttentionObjectBroadcastSeries,
 	AttentionObjectAutomation,
 	AttentionObjectWebhookEndpoint,
 	AttentionObjectEventSource,

@@ -321,6 +321,7 @@ export const AttentionKind = {
   connectionProviderSilent: 'connectionProviderSilent',
   enrollmentsFailed: 'enrollmentsFailed',
   broadcastFailed: 'broadcastFailed',
+  broadcastSeriesFeedUnreadable: 'broadcastSeriesFeedUnreadable',
   webhookDisabled: 'webhookDisabled',
   webhookDeliveriesLate: 'webhookDeliveriesLate',
   warehouseFeedFailing: 'warehouseFeedFailing',
@@ -674,6 +675,14 @@ export const AuditAction = {
   join_domaincreate: 'join_domain.create',
   join_domainupdate: 'join_domain.update',
   join_domaindelete: 'join_domain.delete',
+  broadcast_seriescreate: 'broadcast_series.create',
+  broadcast_seriesupdate: 'broadcast_series.update',
+  broadcast_seriesdelete: 'broadcast_series.delete',
+  broadcast_seriesarchive: 'broadcast_series.archive',
+  broadcast_seriesunarchive: 'broadcast_series.unarchive',
+  broadcast_seriespublish: 'broadcast_series.publish',
+  broadcast_seriesrevert: 'broadcast_series.revert',
+  broadcast_seriesdeactivate: 'broadcast_series.deactivate',
   onsite_formcreate: 'onsite_form.create',
   onsite_formupdate: 'onsite_form.update',
   onsite_formdelete: 'onsite_form.delete',
@@ -6719,6 +6728,129 @@ export const BroadcastSendState = {
   sent: 'sent',
   failed: 'failed',
   cancelled: 'cancelled',
+} as const;
+
+/**
+ * Whether a series makes issues now
+ */
+export type BroadcastSeriesActivityState = typeof BroadcastSeriesActivityState[keyof typeof BroadcastSeriesActivityState];
+
+
+export const BroadcastSeriesActivityState = {
+  active: 'active',
+  inactive: 'inactive',
+} as const;
+
+/**
+ * A day of a month; a month that lacks it has its last day in its place
+ * @minimum 1
+ * @maximum 31
+ */
+export type BroadcastSeriesDayOfMonth = number;
+
+/**
+ * The address of an RSS, Atom or JSON Feed, at https
+ * @maxLength 2048
+ */
+export type BroadcastSeriesFeedUrl = string;
+
+/**
+ * Where a series is in its life, on every Channel
+ */
+export interface BroadcastSeriesLifecycle {
+  /** Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it */
+  activityState: BroadcastSeriesActivityState;
+  /** When its next occurrence comes; null while it is inactive */
+  nextOccurrenceAt: Timestamp | null;
+  /** Since when its feed cannot be read; null while it can, and while the series is inactive */
+  feedUnreadableSince: Timestamp | null;
+  /** When it was archived; null while it is kept. An archived series is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Publish and Revert name it */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * The most items of the feed one issue carries, the newest of the new ones
+ * @minimum 1
+ * @maximum 50
+ */
+export type BroadcastSeriesMaxItems = number;
+
+/**
+ * How often a series sends: `weekly` on chosen weekdays, all seven of them being daily, or `monthly` on one day of every month
+ */
+export type BroadcastSeriesRecurrence = typeof BroadcastSeriesRecurrence[keyof typeof BroadcastSeriesRecurrence];
+
+
+export const BroadcastSeriesRecurrence = {
+  weekly: 'weekly',
+  monthly: 'monthly',
+} as const;
+
+export interface BroadcastSeriesSchedule {
+  /** On chosen weekdays, or on a day of every month */
+  recurrence: BroadcastSeriesRecurrence;
+  /** The time of day of each occurrence. On the day the clocks skip it, it is as much later as they skip; on the day they repeat it, it is the first of the two. */
+  localTime: LocalTime;
+  /**
+     * The weekdays of a `weekly` schedule, at least one; empty on a `monthly` one
+     * @maxItems 7
+     */
+  weekdays: Weekday[];
+  /** The day of a `monthly` schedule; null on a `weekly` one */
+  dayOfMonth: BroadcastSeriesDayOfMonth | null;
+}
+
+/**
+ * When a series sends, in the Workspace time zone
+ */
+export interface BroadcastSeriesScheduleFields {
+  /** On chosen weekdays, or on a day of every month */
+  recurrence: BroadcastSeriesRecurrence;
+  /** The time of day of each occurrence. On the day the clocks skip it, it is as much later as they skip; on the day they repeat it, it is the first of the two. */
+  localTime: LocalTime;
+  /**
+     * The weekdays of a `weekly` schedule, at least one; empty on a `monthly` one
+     * @maxItems 7
+     */
+  weekdays: Weekday[];
+  /** The day of a `monthly` schedule; null on a `weekly` one */
+  dayOfMonth: BroadcastSeriesDayOfMonth | null;
+}
+
+export interface BroadcastSeriesScheduleInput {
+  /** On chosen weekdays, or on a day of every month */
+  recurrence: BroadcastSeriesRecurrence;
+  /** The time of day of each occurrence. On the day the clocks skip it, it is as much later as they skip; on the day they repeat it, it is the first of the two. */
+  localTime: LocalTime;
+  /**
+     * The weekdays of a `weekly` schedule, at least one; empty on a `monthly` one
+     * @maxItems 7
+     */
+  weekdays: Weekday[];
+  /** The day of a `monthly` schedule; null on a `weekly` one */
+  dayOfMonth: BroadcastSeriesDayOfMonth | null;
+}
+
+/**
+ * Why an occurrence of a series sent nothing. None of them marks an item of the feed as seen: what it would have carried waits for the next issue.
+ */
+export type BroadcastSeriesSkipReason = typeof BroadcastSeriesSkipReason[keyof typeof BroadcastSeriesSkipReason];
+
+
+export const BroadcastSeriesSkipReason = {
+  no_new_items: 'no_new_items',
+  feed_unreadable: 'feed_unreadable',
+  previous_sending: 'previous_sending',
+  held: 'held',
+  late: 'late',
+  too_long: 'too_long',
+  not_sendable: 'not_sendable',
 } as const;
 
 /**
@@ -13363,6 +13495,7 @@ export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
 
 export const UsedByKind = {
   broadcast: 'broadcast',
+  broadcastSeries: 'broadcastSeries',
   automation: 'automation',
   segment: 'segment',
   segmentErasure: 'segmentErasure',
@@ -15203,6 +15336,24 @@ export interface SiteAttentionAutomationSubject {
   name: string;
 }
 
+export type SiteAttentionBroadcastSeriesSubjectType = typeof SiteAttentionBroadcastSeriesSubjectType[keyof typeof SiteAttentionBroadcastSeriesSubjectType];
+
+
+export const SiteAttentionBroadcastSeriesSubjectType = {
+  broadcastSeries: 'broadcastSeries',
+} as const;
+
+/**
+ * A Broadcast series a Needs attention item is about
+ */
+export interface SiteAttentionBroadcastSeriesSubject {
+  type: SiteAttentionBroadcastSeriesSubjectType;
+  /** Its id: a Sending domain, a Sending domain envelope, a Connection, an Automation or a Webhook endpoint, by `type` */
+  id: EntityId;
+  /** Its name: the domain, the label, the name, or the endpoint's URL */
+  name: string;
+}
+
 export type SiteAttentionBroadcastSubjectType = typeof SiteAttentionBroadcastSubjectType[keyof typeof SiteAttentionBroadcastSubjectType];
 
 
@@ -15340,7 +15491,7 @@ export interface SiteAttentionWebhookEndpointSubject {
 /**
  * The object a Needs attention item is about, by `type`
  */
-export type SiteAttentionSubject = SiteAttentionBroadcastSubject | SiteAttentionSendingDomainSubject | SiteAttentionSendingDomainEnvelopeSubject | SiteAttentionIntegrationSubject | SiteAttentionConnectionSubject | SiteAttentionAutomationSubject | SiteAttentionWebhookEndpointSubject | SiteAttentionEventSourceSubject;
+export type SiteAttentionSubject = SiteAttentionBroadcastSubject | SiteAttentionBroadcastSeriesSubject | SiteAttentionSendingDomainSubject | SiteAttentionSendingDomainEnvelopeSubject | SiteAttentionIntegrationSubject | SiteAttentionConnectionSubject | SiteAttentionAutomationSubject | SiteAttentionWebhookEndpointSubject | SiteAttentionEventSourceSubject;
 
 /**
  * One thing in the Workspace that needs a member's action now
@@ -15904,6 +16055,180 @@ export interface SiteMomentScheduleInput {
 export type SiteBroadcastScheduleInput = SiteMomentScheduleInput | LocalTimeScheduleInput;
 
 /**
+ * The Segment version an active or once published series sends to, and the newest there is
+ */
+export interface SiteBroadcastSeriesLiveSegment {
+  /** The segment's id */
+  segmentId: EntityId;
+  /** The version the live version pinned at Publish, which every issue goes to */
+  segmentVersion: VersionNumber;
+  /** The segment's latest version: above `segmentVersion`, the segment was changed since, and publishing again takes it */
+  latestVersion: VersionNumber;
+}
+
+/**
+ * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
+ * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
+ * its content, which its Channel's own read (`/broadcasts/<channel>/{broadcastId}`) answers.
+ */
+export interface SiteBroadcastSummary {
+  /** Unique identifier */
+  id: EntityId;
+  /** Internal broadcast name */
+  name: Name;
+  /** The Channel the broadcast sends on, fixed when it was created: its own pages and endpoints are this Channel's */
+  channel: BroadcastChannel;
+  /** The segment the broadcast goes to; null while its audience is not chosen (ADR 0149) */
+  segment: SegmentRef | null;
+  /** The topic the broadcast belongs to (ADR 0276); null for none */
+  topicId: EntityId | null;
+  /** Where the broadcast is in its sending */
+  sendState: BroadcastSendState;
+  /** The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one */
+  segmentVersion: VersionNumber | null;
+  /** Why sending is currently held, when it is */
+  holdReason: HoldReason | null;
+  /** What a broadcast held `template_unavailable` waits for; null for any other broadcast */
+  templateHold: TemplateHoldStanding | null;
+  /** When the broadcast is scheduled to send, or null while it is not scheduled */
+  schedule: BroadcastSchedule | null;
+  /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
+  testEndsAt: Timestamp | null;
+  /** The Variant picked as the Winner of the Split test; null while none is */
+  winnerVariantId: EntityId | null;
+  /** How it was picked, read once; null while no Winner is */
+  winnerVerdict: WinnerVerdict | null;
+  /** When the broadcast finished sending */
+  sentAt: Timestamp | null;
+  /** When the broadcast failed */
+  failedAt: Timestamp | null;
+  /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316). */
+  recipients?: number;
+  /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
+  testRecipients?: number;
+  /** The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only. */
+  unsent?: number;
+  /** The delivery figures every Channel reports; its Channel's own read adds the rest */
+  stats: BroadcastFigures;
+}
+
+/**
+ * One occurrence of a series: the issue it made, with its figures, or why it was skipped
+ */
+export interface SiteBroadcastSeriesOccurrence {
+  /** Unique identifier */
+  id: EntityId;
+  /** When the series was to send */
+  occursAt: Timestamp;
+  /** The issue it made, an ordinary broadcast; null when it was skipped */
+  issue: SiteBroadcastSummary | null;
+  /** Why it was skipped; null when it made an issue */
+  skipReason: BroadcastSeriesSkipReason | null;
+}
+
+/**
+ * A Broadcast series of any Channel, as the list, its page and every action answer it
+ */
+export interface SiteBroadcastSeriesResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Internal name */
+  name: Name;
+  /** The Channel its issues are sent on, fixed when it was created: its editor is this Channel's */
+  channel: BroadcastChannel;
+  /** The published version's number, or null before the first publication */
+  liveVersion: number | null;
+  /** The unpublished version's number, or null when there are no draft changes */
+  draftVersion: number | null;
+  /** When the live version sends, or the draft of a series never published */
+  schedule: BroadcastSeriesSchedule;
+  /** The feed the live version reads, or the draft of a series never published; null while it names none */
+  feedUrl: BroadcastSeriesFeedUrl | null;
+  /** The publication action available for this saved version */
+  publicationDecision: SitePublicationDecision;
+  /** The segment the live version sends to; null before the first publication */
+  liveSegment: SiteBroadcastSeriesLiveSegment | null;
+  /** Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it */
+  activityState: BroadcastSeriesActivityState;
+  /** When its next occurrence comes; null while it is inactive */
+  nextOccurrenceAt: Timestamp | null;
+  /** Since when its feed cannot be read; null while it can, and while the series is inactive */
+  feedUnreadableSince: Timestamp | null;
+  /** When it was archived; null while it is kept. An archived series is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Publish and Revert name it */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
+ * What publishing a series would approve (ADR 0132)
+ */
+export interface SiteBroadcastSeriesReview {
+  /** The revision the review was computed on: Publish names the revision it approves */
+  revision: Revision;
+  /** Every author of a change to the draft since it was last published, earliest first */
+  authors: Author[];
+  /** Every host the links and images of the message reach. The links of the feed's items are not in it: nobody knows them before the issue. */
+  hosts: ReviewHost[];
+  /** The version of the segment the recipients are counted from: the one publishing a draft pins, or the one the live version keeps when a stopped series is published again */
+  segmentVersion: VersionNumber;
+  /** The recipients an issue would take now */
+  recipients: number;
+  /** The publication action available for the revision reviewed */
+  publicationDecision: SitePublicationDecision;
+}
+
+/**
+ * What a series of any Channel shows beside its definition
+ */
+export interface SiteBroadcastSeriesState {
+  /** Unique identifier */
+  id: EntityId;
+  /** Internal name */
+  name: Name;
+  /** The Channel its issues are sent on, fixed when it was created: its editor is this Channel's */
+  channel: BroadcastChannel;
+  /** The published version's number, or null before the first publication */
+  liveVersion: number | null;
+  /** The unpublished version's number, or null when there are no draft changes */
+  draftVersion: number | null;
+  /** When the live version sends, or the draft of a series never published */
+  schedule: BroadcastSeriesSchedule;
+  /** The feed the live version reads, or the draft of a series never published; null while it names none */
+  feedUrl: BroadcastSeriesFeedUrl | null;
+  /** The publication action available for this saved version */
+  publicationDecision: SitePublicationDecision;
+  /** The segment the live version sends to; null before the first publication */
+  liveSegment: SiteBroadcastSeriesLiveSegment | null;
+  /** Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it */
+  activityState: BroadcastSeriesActivityState;
+  /** When its next occurrence comes; null while it is inactive */
+  nextOccurrenceAt: Timestamp | null;
+  /** Since when its feed cannot be read; null while it can, and while the series is inactive */
+  feedUnreadableSince: Timestamp | null;
+  /** When it was archived; null while it is kept. An archived series is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Publish and Revert name it */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+}
+
+/**
  * How many hours a Split test lasts by default, by its Winner metric
  */
 export interface SiteSplitTestDefaultDurations {
@@ -15962,60 +16287,6 @@ export interface SiteBroadcastState {
   splitTestDefaults: SiteSplitTestDefaults;
   /** Progress and ETA while the broadcast is sending; null otherwise */
   progress: SiteBroadcastProgress | null;
-}
-
-/**
- * A broadcast of any Channel, as the list, its shared read and every operation every Channel shares
- * answer it (ADR 0210): its Channel, its lifecycle and the figures every Channel reports, without
- * its content, which its Channel's own read (`/broadcasts/<channel>/{broadcastId}`) answers.
- */
-export interface SiteBroadcastSummary {
-  /** Unique identifier */
-  id: EntityId;
-  /** Internal broadcast name */
-  name: Name;
-  /** The Channel the broadcast sends on, fixed when it was created: its own pages and endpoints are this Channel's */
-  channel: BroadcastChannel;
-  /** The segment the broadcast goes to; null while its audience is not chosen (ADR 0149) */
-  segment: SegmentRef | null;
-  /** The topic the broadcast belongs to (ADR 0276); null for none */
-  topicId: EntityId | null;
-  /** Where the broadcast is in its sending */
-  sendState: BroadcastSendState;
-  /** The version of its segment the broadcast pinned when it was last scheduled or sent (ADR 0316): its recipients are resolved from that version's condition, so a later edit of the segment changes nothing for it. Null on a draft, which follows the segment's latest version; Unschedule and Cancel to draft drop the pin, and Schedule again, on a scheduled broadcast too, pins the then latest one */
-  segmentVersion: VersionNumber | null;
-  /** Why sending is currently held, when it is */
-  holdReason: HoldReason | null;
-  /** What a broadcast held `template_unavailable` waits for; null for any other broadcast */
-  templateHold: TemplateHoldStanding | null;
-  /** When the broadcast is scheduled to send, or null while it is not scheduled */
-  schedule: BroadcastSchedule | null;
-  /** When the Split test's window ends: the test duration after the last message of the test share went out. Null until it did, and for a broadcast that is no Split test */
-  testEndsAt: Timestamp | null;
-  /** The Variant picked as the Winner of the Split test; null while none is */
-  winnerVariantId: EntityId | null;
-  /** How it was picked, read once; null while no Winner is */
-  winnerVerdict: WinnerVerdict | null;
-  /** When the broadcast finished sending */
-  sentAt: Timestamp | null;
-  /** When the broadcast failed */
-  failedAt: Timestamp | null;
-  /** When the broadcast was archived; null while it is kept. An archived broadcast is read-only until it is unarchived. */
-  archivedAt: Timestamp | null;
-  /** The revision of the state this answer shows (ADR 0119): Send now and Schedule name it; an update may carry it, and it is ignored (ADR 0205) */
-  revision: Revision;
-  /** Creation timestamp */
-  createdAt: Timestamp;
-  /** Last update timestamp */
-  updatedAt: Timestamp;
-  /** The recipients the broadcast would take at the moment it was scheduled: its audience's contacts with a destination on its Channel that is neither suppressed nor unsubscribed (ADR 0149). Answered by Schedule only. It is the count at Schedule, not a promise: recipients are resolved at send time from the pinned segment version (ADR 0316). */
-  recipients?: number;
-  /** Of `recipients`, how many the test share of a Split test would take; absent for a broadcast that is no Split test */
-  testRecipients?: number;
-  /** The recipients Cancel left unsent: those with no message when it landed (ADR 0150). A message already handed to the provider goes out and is not counted. Answered by Cancel only. */
-  unsent?: number;
-  /** The delivery figures every Channel reports; its Channel's own read adds the rest */
-  stats: BroadcastFigures;
 }
 
 /**
@@ -17088,6 +17359,16 @@ export interface SiteCreateBroadcastFields {
   winnerMetric?: WinnerMetric | null;
   /** How many hours the test window stays open, 1 to 72. Omitted or null takes the default of the Winner metric */
   testDuration?: SplitTestHours | null;
+}
+
+/**
+ * Request body for creating a series: inactive, with a draft that sends weekly and names no feed yet. A Channel the Workspace has no integration of is refused with 400.
+ */
+export interface SiteCreateBroadcastSeriesInput {
+  /** Internal name */
+  name: Name;
+  /** The Channel its issues are sent on, fixed from then on */
+  channel: BroadcastChannel;
 }
 
 /**
@@ -18285,6 +18566,148 @@ export interface SiteEmailBroadcastResource {
 /**
  * The Channel the content is for: the broadcast's own, which an update cannot change
  */
+export type SiteEmailBroadcastSeriesContentChannel = typeof SiteEmailBroadcastSeriesContentChannel[keyof typeof SiteEmailBroadcastSeriesContentChannel];
+
+
+export const SiteEmailBroadcastSeriesContentChannel = {
+  email: 'email',
+} as const;
+
+export interface SiteEmailBroadcastSeriesContent {
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteEmailBroadcastSeriesContentChannel;
+  /** Email subject line */
+  subject: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText: string;
+  /** The message's style, copied from the Brand kit when the broadcast was made */
+  style: MessageStyle;
+  /** Sender display name; empty for the integration's default */
+  fromName: string;
+  /** HTML body with Liquid merge tags: the server's render of `doc` in `style` with `previewText` as its preheader, empty while `doc` is null */
+  body: string;
+  /** The message's document of Email blocks the body is rendered from (ADR 0218); null while nothing is written */
+  doc: EmailBlock[] | null;
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteEmailBroadcastSeriesContentInputChannel = typeof SiteEmailBroadcastSeriesContentInputChannel[keyof typeof SiteEmailBroadcastSeriesContentInputChannel];
+
+
+export const SiteEmailBroadcastSeriesContentInputChannel = {
+  email: 'email',
+} as const;
+
+export interface SiteEmailBroadcastSeriesContentInput {
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteEmailBroadcastSeriesContentInputChannel;
+  /** Email subject line */
+  subject: string;
+  /** The line an inbox shows after the subject; empty for none */
+  previewText: PreviewText;
+  /** The message's style */
+  style: MessageStyleInput;
+  /** Sender display name; empty for the integration's default */
+  fromName: string;
+  body?: unknown;
+  /** The message's document of Email blocks (ADR 0218), written whole; null while nothing is written. The server checks it and the style and renders the body from them, the subject and the preview text in the same save; an invalid document or style is a 400 with every reason and nothing is stored. */
+  doc: EmailBlock[] | null;
+}
+
+/**
+ * What an email series' editor writes: everything but its name, read as it is stored
+ */
+export interface SiteEmailBroadcastSeriesDefinition {
+  /** When it sends, in the Workspace time zone */
+  schedule: BroadcastSeriesSchedule;
+  /** The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses. */
+  feedUrl: BroadcastSeriesFeedUrl | null;
+  /** The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit. */
+  maxItems: BroadcastSeriesMaxItems;
+  /** The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one. */
+  segmentId: EntityId | null;
+  /** The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way. */
+  topicId: EntityId | null;
+  /** The Integration its issues go through, of the series' Channel; null is the Channel's default */
+  integrationId: EntityId | null;
+  /**
+     * The address its issues are sent from; empty for the integration's default. A new value must be on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again until Publish.
+     * @maxLength 320
+     */
+  fromEmail: string;
+  /** What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue */
+  content: SiteEmailBroadcastSeriesContent;
+}
+
+/**
+ * What an email series' editor writes: everything but its name, read as it is stored
+ */
+export interface SiteEmailBroadcastSeriesDefinitionInput {
+  /** When it sends, in the Workspace time zone */
+  schedule: BroadcastSeriesScheduleInput;
+  /** The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses. */
+  feedUrl: BroadcastSeriesFeedUrl | null;
+  /** The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit. */
+  maxItems: BroadcastSeriesMaxItems;
+  /** The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one. */
+  segmentId: EntityId | null;
+  /** The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way. */
+  topicId: EntityId | null;
+  /** The Integration its issues go through, of the series' Channel; null is the Channel's default */
+  integrationId: EntityId | null;
+  /**
+     * The address its issues are sent from; empty for the integration's default. A new value must be on a verified Sending domain of the workspace, or the write is a 400; an unchanged one is not checked again until Publish.
+     * @maxLength 320
+     */
+  fromEmail: string;
+  /** What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue */
+  content: SiteEmailBroadcastSeriesContentInput;
+}
+
+/**
+ * An email series as its editor reads it: its draft's definition, or the live one when it has no draft
+ */
+export interface SiteEmailBroadcastSeriesResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Internal name */
+  name: Name;
+  /** The Channel its issues are sent on, fixed when it was created: its editor is this Channel's */
+  channel: BroadcastChannel;
+  /** The published version's number, or null before the first publication */
+  liveVersion: number | null;
+  /** The unpublished version's number, or null when there are no draft changes */
+  draftVersion: number | null;
+  /** When the live version sends, or the draft of a series never published */
+  schedule: BroadcastSeriesSchedule;
+  /** The feed the live version reads, or the draft of a series never published; null while it names none */
+  feedUrl: BroadcastSeriesFeedUrl | null;
+  /** The publication action available for this saved version */
+  publicationDecision: SitePublicationDecision;
+  /** The segment the live version sends to; null before the first publication */
+  liveSegment: SiteBroadcastSeriesLiveSegment | null;
+  /** Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it */
+  activityState: BroadcastSeriesActivityState;
+  /** When its next occurrence comes; null while it is inactive */
+  nextOccurrenceAt: Timestamp | null;
+  /** Since when its feed cannot be read; null while it can, and while the series is inactive */
+  feedUnreadableSince: Timestamp | null;
+  /** When it was archived; null while it is kept. An archived series is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Publish and Revert name it */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  definition: SiteEmailBroadcastSeriesDefinition;
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
 export type SiteEmailBroadcastVariantInputChannel = typeof SiteEmailBroadcastVariantInputChannel[keyof typeof SiteEmailBroadcastVariantInputChannel];
 
 
@@ -18381,6 +18804,7 @@ export type SiteErrorUsedByKind = typeof SiteErrorUsedByKind[keyof typeof SiteEr
 
 export const SiteErrorUsedByKind = {
   broadcast: 'broadcast',
+  broadcastSeries: 'broadcastSeries',
   automation: 'automation',
   segment: 'segment',
   segmentErasure: 'segmentErasure',
@@ -22732,6 +23156,123 @@ export interface SiteSmsBroadcastResource {
 /**
  * The Channel the content is for: the broadcast's own, which an update cannot change
  */
+export type SiteSmsBroadcastSeriesContentChannel = typeof SiteSmsBroadcastSeriesContentChannel[keyof typeof SiteSmsBroadcastSeriesContentChannel];
+
+
+export const SiteSmsBroadcastSeriesContentChannel = {
+  sms: 'sms',
+} as const;
+
+export interface SiteSmsBroadcastSeriesContent {
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteSmsBroadcastSeriesContentChannel;
+  /** The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on. */
+  text: string;
+  /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083) */
+  linkTracking: boolean;
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteSmsBroadcastSeriesContentInputChannel = typeof SiteSmsBroadcastSeriesContentInputChannel[keyof typeof SiteSmsBroadcastSeriesContentInputChannel];
+
+
+export const SiteSmsBroadcastSeriesContentInputChannel = {
+  sms: 'sms',
+} as const;
+
+export interface SiteSmsBroadcastSeriesContentInput {
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteSmsBroadcastSeriesContentInputChannel;
+  /** The text, plain, with Liquid merge tags; nothing is appended to it. Schedule refuses a blank one, and a save one over the part limit, its links counted as short links while `linkTracking` is on. */
+  text: string;
+  /** Whether each http(s) link of the text goes out as a short tracked link on the Tracking domain, whose clicks record `message.clicked` (ADR 0083) */
+  linkTracking: boolean;
+}
+
+/**
+ * What an SMS series' editor writes: everything but its name, read as it is stored
+ */
+export interface SiteSmsBroadcastSeriesDefinition {
+  /** When it sends, in the Workspace time zone */
+  schedule: BroadcastSeriesSchedule;
+  /** The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses. */
+  feedUrl: BroadcastSeriesFeedUrl | null;
+  /** The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit. */
+  maxItems: BroadcastSeriesMaxItems;
+  /** The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one. */
+  segmentId: EntityId | null;
+  /** The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way. */
+  topicId: EntityId | null;
+  /** The Integration its issues go through, of the series' Channel; null is the Channel's default */
+  integrationId: EntityId | null;
+  /** What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue */
+  content: SiteSmsBroadcastSeriesContent;
+}
+
+/**
+ * What an SMS series' editor writes: everything but its name, read as it is stored
+ */
+export interface SiteSmsBroadcastSeriesDefinitionInput {
+  /** When it sends, in the Workspace time zone */
+  schedule: BroadcastSeriesScheduleInput;
+  /** The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses. */
+  feedUrl: BroadcastSeriesFeedUrl | null;
+  /** The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit. */
+  maxItems: BroadcastSeriesMaxItems;
+  /** The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one. */
+  segmentId: EntityId | null;
+  /** The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way. */
+  topicId: EntityId | null;
+  /** The Integration its issues go through, of the series' Channel; null is the Channel's default */
+  integrationId: EntityId | null;
+  /** What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue */
+  content: SiteSmsBroadcastSeriesContentInput;
+}
+
+/**
+ * An SMS series as its editor reads it: its draft's definition, or the live one when it has no draft
+ */
+export interface SiteSmsBroadcastSeriesResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Internal name */
+  name: Name;
+  /** The Channel its issues are sent on, fixed when it was created: its editor is this Channel's */
+  channel: BroadcastChannel;
+  /** The published version's number, or null before the first publication */
+  liveVersion: number | null;
+  /** The unpublished version's number, or null when there are no draft changes */
+  draftVersion: number | null;
+  /** When the live version sends, or the draft of a series never published */
+  schedule: BroadcastSeriesSchedule;
+  /** The feed the live version reads, or the draft of a series never published; null while it names none */
+  feedUrl: BroadcastSeriesFeedUrl | null;
+  /** The publication action available for this saved version */
+  publicationDecision: SitePublicationDecision;
+  /** The segment the live version sends to; null before the first publication */
+  liveSegment: SiteBroadcastSeriesLiveSegment | null;
+  /** Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it */
+  activityState: BroadcastSeriesActivityState;
+  /** When its next occurrence comes; null while it is inactive */
+  nextOccurrenceAt: Timestamp | null;
+  /** Since when its feed cannot be read; null while it can, and while the series is inactive */
+  feedUnreadableSince: Timestamp | null;
+  /** When it was archived; null while it is kept. An archived series is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Publish and Revert name it */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  definition: SiteSmsBroadcastSeriesDefinition;
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
 export type SiteSmsBroadcastVariantFieldsChannel = typeof SiteSmsBroadcastVariantFieldsChannel[keyof typeof SiteSmsBroadcastVariantFieldsChannel];
 
 
@@ -23006,6 +23547,147 @@ export interface SiteTelegramBroadcastResource {
      * @maxItems 8
      */
   variants: SiteTelegramBroadcastVariant[];
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteTelegramBroadcastSeriesContentChannel = typeof SiteTelegramBroadcastSeriesContentChannel[keyof typeof SiteTelegramBroadcastSeriesContentChannel];
+
+
+export const SiteTelegramBroadcastSeriesContentChannel = {
+  telegram: 'telegram',
+} as const;
+
+export interface SiteTelegramBroadcastSeriesContent {
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteTelegramBroadcastSeriesContentChannel;
+  /** The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one) */
+  text: string;
+  /** An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message */
+  imageUrl: string;
+  /**
+     * Up to 8 link buttons under the message, one per row, in order
+     * @maxItems 8
+     */
+  buttons: TelegramButton[];
+  /** Whether a link in the text unfolds a preview; no effect with an image */
+  linkPreview: boolean;
+  /**
+     * The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.
+     * @maxLength 64
+     */
+  unsubscribeButton: string;
+}
+
+/**
+ * The Channel the content is for: the broadcast's own, which an update cannot change
+ */
+export type SiteTelegramBroadcastSeriesContentInputChannel = typeof SiteTelegramBroadcastSeriesContentInputChannel[keyof typeof SiteTelegramBroadcastSeriesContentInputChannel];
+
+
+export const SiteTelegramBroadcastSeriesContentInputChannel = {
+  telegram: 'telegram',
+} as const;
+
+export interface SiteTelegramBroadcastSeriesContentInput {
+  /** The Channel the content is for: the broadcast's own, which an update cannot change */
+  channel: SiteTelegramBroadcastSeriesContentInputChannel;
+  /** The message text in Telegram's HTML subset (b, i, u, s, a, code, pre, tg-spoiler, blockquote) with Liquid merge tags, at most 4096 characters as written (Schedule refuses a longer one) */
+  text: string;
+  /** An https image sent with the message, the text being its caption of at most 1024 characters; empty for a text message */
+  imageUrl: string;
+  /**
+     * Up to 8 link buttons under the message, one per row, in order
+     * @maxItems 8
+     */
+  buttons: TelegramButtonInput[];
+  /** Whether a link in the text unfolds a preview; no effect with an image */
+  linkPreview: boolean;
+  /**
+     * The label of an unsubscribe button under the message, up to 64 characters; empty for none. Pressing it is the person's Channel-wide Telegram opt-out.
+     * @maxLength 64
+     */
+  unsubscribeButton: string;
+}
+
+/**
+ * What a Telegram series' editor writes: everything but its name, read as it is stored
+ */
+export interface SiteTelegramBroadcastSeriesDefinition {
+  /** When it sends, in the Workspace time zone */
+  schedule: BroadcastSeriesSchedule;
+  /** The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses. */
+  feedUrl: BroadcastSeriesFeedUrl | null;
+  /** The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit. */
+  maxItems: BroadcastSeriesMaxItems;
+  /** The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one. */
+  segmentId: EntityId | null;
+  /** The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way. */
+  topicId: EntityId | null;
+  /** The Integration its issues go through, of the series' Channel; null is the Channel's default */
+  integrationId: EntityId | null;
+  /** What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue */
+  content: SiteTelegramBroadcastSeriesContent;
+}
+
+/**
+ * What a Telegram series' editor writes: everything but its name, read as it is stored
+ */
+export interface SiteTelegramBroadcastSeriesDefinitionInput {
+  /** When it sends, in the Workspace time zone */
+  schedule: BroadcastSeriesScheduleInput;
+  /** The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses. */
+  feedUrl: BroadcastSeriesFeedUrl | null;
+  /** The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit. */
+  maxItems: BroadcastSeriesMaxItems;
+  /** The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one. */
+  segmentId: EntityId | null;
+  /** The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way. */
+  topicId: EntityId | null;
+  /** The Integration its issues go through, of the series' Channel; null is the Channel's default */
+  integrationId: EntityId | null;
+  /** What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue */
+  content: SiteTelegramBroadcastSeriesContentInput;
+}
+
+/**
+ * A Telegram series as its editor reads it: its draft's definition, or the live one when it has no draft
+ */
+export interface SiteTelegramBroadcastSeriesResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Internal name */
+  name: Name;
+  /** The Channel its issues are sent on, fixed when it was created: its editor is this Channel's */
+  channel: BroadcastChannel;
+  /** The published version's number, or null before the first publication */
+  liveVersion: number | null;
+  /** The unpublished version's number, or null when there are no draft changes */
+  draftVersion: number | null;
+  /** When the live version sends, or the draft of a series never published */
+  schedule: BroadcastSeriesSchedule;
+  /** The feed the live version reads, or the draft of a series never published; null while it names none */
+  feedUrl: BroadcastSeriesFeedUrl | null;
+  /** The publication action available for this saved version */
+  publicationDecision: SitePublicationDecision;
+  /** The segment the live version sends to; null before the first publication */
+  liveSegment: SiteBroadcastSeriesLiveSegment | null;
+  /** Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it */
+  activityState: BroadcastSeriesActivityState;
+  /** When its next occurrence comes; null while it is inactive */
+  nextOccurrenceAt: Timestamp | null;
+  /** Since when its feed cannot be read; null while it can, and while the series is inactive */
+  feedUnreadableSince: Timestamp | null;
+  /** When it was archived; null while it is kept. An archived series is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Publish and Revert name it */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  definition: SiteTelegramBroadcastSeriesDefinition;
 }
 
 /**
@@ -23586,6 +24268,45 @@ export interface SiteUpdateEmailBroadcastInput {
 }
 
 /**
+ * Request body for saving an email series: its name, and its definition written to the draft
+ */
+export interface SiteUpdateEmailBroadcastSeriesInput {
+  /** Internal name */
+  name: Name;
+  definition: SiteEmailBroadcastSeriesDefinitionInput;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `channel` as read: taken and ignored */
+  channel?: unknown;
+  /** The resource's `liveVersion` as read: taken and ignored */
+  liveVersion?: unknown;
+  /** The resource's `draftVersion` as read: taken and ignored */
+  draftVersion?: unknown;
+  /** The resource's `schedule` as read: taken and ignored */
+  schedule?: unknown;
+  /** The resource's `feedUrl` as read: taken and ignored */
+  feedUrl?: unknown;
+  /** The resource's `publicationDecision` as read: taken and ignored */
+  publicationDecision?: unknown;
+  /** The resource's `liveSegment` as read: taken and ignored */
+  liveSegment?: unknown;
+  /** The resource's `activityState` as read: taken and ignored */
+  activityState?: unknown;
+  /** The resource's `nextOccurrenceAt` as read: taken and ignored */
+  nextOccurrenceAt?: unknown;
+  /** The resource's `feedUnreadableSince` as read: taken and ignored */
+  feedUnreadableSince?: unknown;
+  /** The resource's `archivedAt` as read: taken and ignored */
+  archivedAt?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+}
+
+/**
  * Replace an input's name and its server-only declaration.
  */
 export interface SiteUpdateEventSourceInput {
@@ -23875,6 +24596,45 @@ export interface SiteUpdateSmsBroadcastInput {
 }
 
 /**
+ * Request body for saving an SMS series: its name, and its definition written to the draft
+ */
+export interface SiteUpdateSmsBroadcastSeriesInput {
+  /** Internal name */
+  name: Name;
+  definition: SiteSmsBroadcastSeriesDefinitionInput;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `channel` as read: taken and ignored */
+  channel?: unknown;
+  /** The resource's `liveVersion` as read: taken and ignored */
+  liveVersion?: unknown;
+  /** The resource's `draftVersion` as read: taken and ignored */
+  draftVersion?: unknown;
+  /** The resource's `schedule` as read: taken and ignored */
+  schedule?: unknown;
+  /** The resource's `feedUrl` as read: taken and ignored */
+  feedUrl?: unknown;
+  /** The resource's `publicationDecision` as read: taken and ignored */
+  publicationDecision?: unknown;
+  /** The resource's `liveSegment` as read: taken and ignored */
+  liveSegment?: unknown;
+  /** The resource's `activityState` as read: taken and ignored */
+  activityState?: unknown;
+  /** The resource's `nextOccurrenceAt` as read: taken and ignored */
+  nextOccurrenceAt?: unknown;
+  /** The resource's `feedUnreadableSince` as read: taken and ignored */
+  feedUnreadableSince?: unknown;
+  /** The resource's `archivedAt` as read: taken and ignored */
+  archivedAt?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
+}
+
+/**
  * Request body for updating a draft Telegram broadcast: every field its editor writes, as the editor holds them (ADR 0203)
  */
 export interface SiteUpdateTelegramBroadcastInput {
@@ -23941,6 +24701,45 @@ export interface SiteUpdateTelegramBroadcastInput {
   progress?: unknown;
   /** The resource's `stats` as read: taken and ignored */
   stats?: unknown;
+}
+
+/**
+ * Request body for saving a Telegram series: its name, and its definition written to the draft
+ */
+export interface SiteUpdateTelegramBroadcastSeriesInput {
+  /** Internal name */
+  name: Name;
+  definition: SiteTelegramBroadcastSeriesDefinitionInput;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `channel` as read: taken and ignored */
+  channel?: unknown;
+  /** The resource's `liveVersion` as read: taken and ignored */
+  liveVersion?: unknown;
+  /** The resource's `draftVersion` as read: taken and ignored */
+  draftVersion?: unknown;
+  /** The resource's `schedule` as read: taken and ignored */
+  schedule?: unknown;
+  /** The resource's `feedUrl` as read: taken and ignored */
+  feedUrl?: unknown;
+  /** The resource's `publicationDecision` as read: taken and ignored */
+  publicationDecision?: unknown;
+  /** The resource's `liveSegment` as read: taken and ignored */
+  liveSegment?: unknown;
+  /** The resource's `activityState` as read: taken and ignored */
+  activityState?: unknown;
+  /** The resource's `nextOccurrenceAt` as read: taken and ignored */
+  nextOccurrenceAt?: unknown;
+  /** The resource's `feedUnreadableSince` as read: taken and ignored */
+  feedUnreadableSince?: unknown;
+  /** The resource's `archivedAt` as read: taken and ignored */
+  archivedAt?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
 }
 
 /**
@@ -24130,6 +24929,82 @@ export interface SiteUpdateWhatsAppBroadcastInput {
   progress?: unknown;
   /** The resource's `stats` as read: taken and ignored */
   stats?: unknown;
+}
+
+/**
+ * The Channel the content is for: the broadcast's own
+ */
+export type SiteWhatsAppBroadcastSeriesContentInputChannel = typeof SiteWhatsAppBroadcastSeriesContentInputChannel[keyof typeof SiteWhatsAppBroadcastSeriesContentInputChannel];
+
+
+export const SiteWhatsAppBroadcastSeriesContentInputChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+export interface SiteWhatsAppBroadcastSeriesContentInput {
+  /** The Channel the content is for: the broadcast's own */
+  channel: SiteWhatsAppBroadcastSeriesContentInputChannel;
+  /** The template and the values it takes, omitted while none is chosen */
+  content?: WhatsAppContent;
+}
+
+/**
+ * What a WhatsApp series' editor writes: everything but its name, read as it is stored
+ */
+export interface SiteWhatsAppBroadcastSeriesDefinitionInput {
+  /** When it sends, in the Workspace time zone */
+  schedule: BroadcastSeriesScheduleInput;
+  /** The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses. */
+  feedUrl: BroadcastSeriesFeedUrl | null;
+  /** The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit. */
+  maxItems: BroadcastSeriesMaxItems;
+  /** The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one. */
+  segmentId: EntityId | null;
+  /** The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way. */
+  topicId: EntityId | null;
+  /** The Integration its issues go through, of the series' Channel; null is the Channel's default */
+  integrationId: EntityId | null;
+  /** What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue */
+  content: SiteWhatsAppBroadcastSeriesContentInput;
+}
+
+/**
+ * Request body for saving a WhatsApp series: its name, and its definition written to the draft
+ */
+export interface SiteUpdateWhatsAppBroadcastSeriesInput {
+  /** Internal name */
+  name: Name;
+  definition: SiteWhatsAppBroadcastSeriesDefinitionInput;
+  /** The resource's `id` as read: taken and ignored */
+  id?: unknown;
+  /** The resource's `channel` as read: taken and ignored */
+  channel?: unknown;
+  /** The resource's `liveVersion` as read: taken and ignored */
+  liveVersion?: unknown;
+  /** The resource's `draftVersion` as read: taken and ignored */
+  draftVersion?: unknown;
+  /** The resource's `schedule` as read: taken and ignored */
+  schedule?: unknown;
+  /** The resource's `feedUrl` as read: taken and ignored */
+  feedUrl?: unknown;
+  /** The resource's `publicationDecision` as read: taken and ignored */
+  publicationDecision?: unknown;
+  /** The resource's `liveSegment` as read: taken and ignored */
+  liveSegment?: unknown;
+  /** The resource's `activityState` as read: taken and ignored */
+  activityState?: unknown;
+  /** The resource's `nextOccurrenceAt` as read: taken and ignored */
+  nextOccurrenceAt?: unknown;
+  /** The resource's `feedUnreadableSince` as read: taken and ignored */
+  feedUnreadableSince?: unknown;
+  /** The resource's `archivedAt` as read: taken and ignored */
+  archivedAt?: unknown;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+  /** The resource's `createdAt` as read: taken and ignored */
+  createdAt?: unknown;
+  /** The resource's `updatedAt` as read: taken and ignored */
+  updatedAt?: unknown;
 }
 
 /**
@@ -24764,6 +25639,82 @@ export interface SiteWhatsAppBroadcastResource {
      * @maxItems 8
      */
   variants: SiteWhatsAppBroadcastVariant[];
+}
+
+/**
+ * The Channel the content is for
+ */
+export type SiteWhatsAppBroadcastSeriesContentChannel = typeof SiteWhatsAppBroadcastSeriesContentChannel[keyof typeof SiteWhatsAppBroadcastSeriesContentChannel];
+
+
+export const SiteWhatsAppBroadcastSeriesContentChannel = {
+  whatsapp: 'whatsapp',
+} as const;
+
+export interface SiteWhatsAppBroadcastSeriesContent {
+  /** The Channel the content is for */
+  channel: SiteWhatsAppBroadcastSeriesContentChannel;
+  /** The template and the values it takes, omitted while none is chosen */
+  content?: StoredWhatsAppContent;
+}
+
+/**
+ * What a WhatsApp series' editor writes: everything but its name, read as it is stored
+ */
+export interface SiteWhatsAppBroadcastSeriesDefinition {
+  /** When it sends, in the Workspace time zone */
+  schedule: BroadcastSeriesSchedule;
+  /** The feed its issues are made of: RSS, Atom or JSON Feed, at https. Whoever controls it controls the text and the links of the next issue. Null while none is chosen, which Publish refuses. */
+  feedUrl: BroadcastSeriesFeedUrl | null;
+  /** The most items one issue carries: the newest of the items the series has not seen. Every new item is seen once the issue is made, also one over the limit. */
+  maxItems: BroadcastSeriesMaxItems;
+  /** The segment its issues go to; all contacts is a segment whose condition is empty. Null while none is chosen, which Publish refuses. Publish pins the segment's latest version, and every issue goes to that one. */
+  segmentId: EntityId | null;
+  /** The topic its issues belong to (ADR 0276); null for none. An opt-out of it stops its issues, and an opt-out of all broadcasts stops them either way. */
+  topicId: EntityId | null;
+  /** The Integration its issues go through, of the series' Channel; null is the Channel's default */
+  integrationId: EntityId | null;
+  /** What each issue says: a broadcast's content, its feed tags (`feed.list`, `feed.count`, `feed.items`) filled by each issue */
+  content: SiteWhatsAppBroadcastSeriesContent;
+}
+
+/**
+ * A WhatsApp series as its editor reads it: its draft's definition, or the live one when it has no draft
+ */
+export interface SiteWhatsAppBroadcastSeriesResource {
+  /** Unique identifier */
+  id: EntityId;
+  /** Internal name */
+  name: Name;
+  /** The Channel its issues are sent on, fixed when it was created: its editor is this Channel's */
+  channel: BroadcastChannel;
+  /** The published version's number, or null before the first publication */
+  liveVersion: number | null;
+  /** The unpublished version's number, or null when there are no draft changes */
+  draftVersion: number | null;
+  /** When the live version sends, or the draft of a series never published */
+  schedule: BroadcastSeriesSchedule;
+  /** The feed the live version reads, or the draft of a series never published; null while it names none */
+  feedUrl: BroadcastSeriesFeedUrl | null;
+  /** The publication action available for this saved version */
+  publicationDecision: SitePublicationDecision;
+  /** The segment the live version sends to; null before the first publication */
+  liveSegment: SiteBroadcastSeriesLiveSegment | null;
+  /** Whether it makes an issue at each occurrence: Publish starts it, Deactivate and Archive stop it */
+  activityState: BroadcastSeriesActivityState;
+  /** When its next occurrence comes; null while it is inactive */
+  nextOccurrenceAt: Timestamp | null;
+  /** Since when its feed cannot be read; null while it can, and while the series is inactive */
+  feedUnreadableSince: Timestamp | null;
+  /** When it was archived; null while it is kept. An archived series is read-only until it is unarchived. */
+  archivedAt: Timestamp | null;
+  /** The revision of the state this answer shows (ADR 0119): Publish and Revert name it */
+  revision: Revision;
+  /** Creation timestamp */
+  createdAt: Timestamp;
+  /** Last update timestamp */
+  updatedAt: Timestamp;
+  definition: SiteWhatsAppBroadcastSeriesDefinition;
 }
 
 /**
@@ -25907,6 +26858,11 @@ export type SiteAutomationsListFilterSortParameter = SiteAutomationsSort;
 export type SiteAutomationsListFilterStateParameter = SiteAutomationState[];
 
 /**
+ * Only the series on these Channels; every Channel when absent
+ */
+export type SiteBroadcastSeriesListFilterParameter = BroadcastChannel[];
+
+/**
  * true lists the archived broadcasts instead of the kept ones; the default hides them
  */
 export type SiteBroadcastsListFilterArchivedParameter = boolean;
@@ -26647,6 +27603,72 @@ export type SiteSkippedEntriesListParams = {
 export type SiteSkippedEntriesList200 = {
   /** List of items */
   items: SkippedEntryResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteBroadcastSeriesListParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+  /** true lists the archived resources instead of the kept ones; the default hides them */
+  archived?: ArchivedFilterParameter;
+  /** Text contained in the name or identifying text of a record */
+  search?: SiteListSearchParameter;
+  /** Only the series on these Channels; every Channel when absent */
+  channel?: SiteBroadcastSeriesListFilterParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteBroadcastSeriesList200 = {
+  /** List of items */
+  items: SiteBroadcastSeriesResource[];
+  /** Page number (1-based) */
+  page: number;
+  /** Page size */
+  pageSize: number;
+  /** Total number of elements */
+  totalItems: number;
+  /** Total number of pages */
+  totalPages: number;
+};
+
+export type SiteBroadcastSeriesListOccurrencesParams = {
+  /**
+   * Page number (1-based)
+   * @minimum 1
+   */
+  page?: PageQueryPageParameter;
+  /**
+   * Page size
+   * @minimum 1
+   * @maximum 100
+   */
+  pageSize?: PageQueryPageSizeParameter;
+};
+
+/**
+ * Paginated response
+ */
+export type SiteBroadcastSeriesListOccurrences200 = {
+  /** List of items */
+  items: SiteBroadcastSeriesOccurrence[];
   /** Page number (1-based) */
   page: number;
   /** Page size */

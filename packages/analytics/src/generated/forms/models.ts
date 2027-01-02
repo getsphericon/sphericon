@@ -511,6 +511,7 @@ export type UsedByKind = typeof UsedByKind[keyof typeof UsedByKind];
 
 export const UsedByKind = {
   broadcast: 'broadcast',
+  broadcastSeries: 'broadcastSeries',
   automation: 'automation',
   segment: 'segment',
   segmentErasure: 'segmentErasure',

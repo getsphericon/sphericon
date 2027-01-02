@@ -815,6 +815,7 @@ const ATTENTION_SUBJECT_TYPE = {
   connectionImportStreamNotOffered: 'connection',
   connectionTopicNotOffered: 'connection',
   broadcastHeld: 'broadcast',
+  broadcastSeriesFeedUnreadable: 'broadcastSeries',
   automationCannotSend: 'automation',
   automationTriggerQuiet: 'automation',
   deliverabilityWarning: null,

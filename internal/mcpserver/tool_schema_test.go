@@ -25,13 +25,13 @@ var treeDoc = string(lo.Must(json.Marshal(map[string]any{
 			"description": strings.Repeat("A tree. ", 2000),
 			"properties":  map[string]any{"entries": map[string]any{"type": "array", "items": map[string]any{"$ref": "#/components/schemas/Tree"}}},
 		},
-		"Label": map[string]any{"type": "string", "maxLength": 9},
+		"Label": map[string]any{"type": "string", "maxLength": 9, "description": "A short text"},
 	}},
 	"paths": map[string]any{"/trees": map[string]any{"post": map[string]any{
 		"operationId": "Trees_create", "x-effect": "create",
 		"requestBody": map[string]any{"required": true, "content": map[string]any{"application/json": map[string]any{"schema": map[string]any{
 			"type": "object", "required": []string{"label", "tree"}, "properties": map[string]any{
-				"label": map[string]any{"$ref": "#/components/schemas/Label"},
+				"label": map[string]any{"$ref": "#/components/schemas/Label", "description": "What to call it"},
 				"tree":  map[string]any{"allOf": []any{map[string]any{"$ref": "#/components/schemas/Tree"}}, "description": "What to plant"},
 			},
 		}}}},
@@ -55,7 +55,8 @@ func TestALargeArgumentSchemaIsReadOnDemand(t *testing.T) {
 	res := call(t, s, "tool_schema", map[string]any{"tool": "trees_create"})
 
 	assert.Equal(t, []string{"label", "tree"}, listed.Required)
-	assert.Equal(t, "#/$defs/Label", listed.Properties["label"]["$ref"])
+	assert.Equal(t, map[string]any{"type": "string", "maxLength": float64(9), "description": "What to call it"}, listed.Properties["label"],
+		"a scalar definition is written out, under the argument's own description")
 	assert.NotContains(t, listed.Defs, "Tree")
 	assert.Equal(t, map[string]any{"type": "object", "description": "What to plant. Read its schema with tool_schema first."}, listed.Properties["tree"])
 	require.False(t, res.IsError, res.Text)

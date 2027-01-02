@@ -13,6 +13,7 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
@@ -156,28 +157,53 @@ func project(spec []byte) ([]*operation, error) {
 	return ops, nil
 }
 
-// entityID is the schema of an id. Every tool that takes one repeats it, and its description only says
-// its pattern again, so the tools go without (TestMCPListOfADefaultConnectionFitsItsBudget).
-const entityID = "EntityId"
+// Every tool that takes an id would repeat what an id is, so the instructions say it once and the tools
+// go without (TestMCPListOfADefaultConnectionFitsItsBudget).
+const (
+	// entityID is the schema of an id.
+	entityID = "EntityId"
+	// keyDescription is what the contract says of every resource's key: of an argument named after its
+	// resource it says nothing more.
+	keyDescription = "Unique identifier"
+)
 
 // componentSchemas is each component schema by its name, rewritten for the `$defs` of the input
-// schemas once: the tools that refer to one share it, and nothing changes it after.
+// schemas once: the tools that refer to one share it, and nothing changes it after. The scalars come
+// first, since every other schema has them written out (rewrite).
 func componentSchemas(doc *openapi3.T) (map[string]map[string]any, error) {
 	schemas := map[string]map[string]any{}
 	if doc.Components == nil {
 		return schemas, nil
 	}
-	for name, ref := range doc.Components.Schemas {
-		schema, err := copySchema(ref)
+	scalars, others := lo.FilterReject(slices.Sorted(maps.Keys(doc.Components.Schemas)), func(name string, _ int) bool {
+		return isScalarType(doc.Components.Schemas[name].Value.Type)
+	})
+	for _, name := range append(scalars, others...) {
+		schema, err := copySchema(doc.Components.Schemas[name], schemas)
 		if err != nil {
 			return nil, fmt.Errorf("component schema %s: %w", name, err)
 		}
 		if name == entityID {
 			delete(schema, "description")
+			delete(schema, "pattern")
 		}
 		schemas[name] = schema
 	}
 	return schemas, nil
+}
+
+// isScalarType reports the type of one string, number or boolean.
+func isScalarType(stated *openapi3.Types) bool {
+	return stated != nil && len(*stated) == 1 && !stated.Is(openapi3.TypeObject) && !stated.Is(openapi3.TypeArray)
+}
+
+// scalarDefinition is the schema the reference names when it is a scalar's, which refers to no other; nil otherwise.
+func scalarDefinition(componentRef string, schemas map[string]map[string]any) map[string]any {
+	schema := schemas[strings.TrimPrefix(componentRef, schemaRefPrefix)]
+	if stated, ok := schema["type"].(string); ok && isScalarType(&openapi3.Types{stated}) {
+		return schema
+	}
+	return nil
 }
 
 // arguments collects the properties of one tool's input schema: the operation's parameters and the
@@ -230,11 +256,11 @@ func buildOperation(name, method, path string, raw *openapi3.Operation, schemas 
 			return p.Value != nil && p.Value.Name == organizationParameter
 		})
 	}
-	if err := addParameters(op, args, parameters); err != nil {
+	if err := addParameters(op, args, parameters, schemas); err != nil {
 		return nil, err
 	}
 	if raw.RequestBody != nil {
-		if err := addBody(op, args, raw.RequestBody.Value); err != nil {
+		if err := addBody(op, args, raw.RequestBody.Value, schemas); err != nil {
 			return nil, err
 		}
 	}
@@ -292,17 +318,17 @@ func declared[T ~string](raw *openapi3.Operation, extension string) []T {
 }
 
 // addParameters makes an argument of each parameter of the operation.
-func addParameters(op *operation, args *arguments, params openapi3.Parameters) error {
+func addParameters(op *operation, args *arguments, params openapi3.Parameters, schemas map[string]map[string]any) error {
 	for _, ref := range params {
 		param := ref.Value
 		if param == nil {
 			return fmt.Errorf("unresolved parameter %s", ref.Ref)
 		}
-		schema, err := copySchema(param.Schema)
+		schema, err := copySchema(param.Schema, schemas)
 		if err != nil {
 			return fmt.Errorf("parameter %s: %w", param.Name, err)
 		}
-		if param.Description != "" {
+		if param.Description != "" && param.Description != keyDescription {
 			schema["description"] = param.Description
 		}
 		argument := param.Name
@@ -329,7 +355,7 @@ func headerArgument(header string) string {
 
 // addBody makes an argument of each field of a JSON request body, or one argument for a body that
 // is not an object.
-func addBody(op *operation, args *arguments, body *openapi3.RequestBody) error {
+func addBody(op *operation, args *arguments, body *openapi3.RequestBody, schemas map[string]map[string]any) error {
 	var media *openapi3.MediaType
 	if body != nil {
 		for _, bodyType := range []string{jsonBody, mergePatchBody} {
@@ -345,14 +371,14 @@ func addBody(op *operation, args *arguments, body *openapi3.RequestBody) error {
 	resolved := media.Schema.Value
 	if resolved == nil || resolved.Properties == nil {
 		op.bodyWhole = true
-		schema, err := copySchema(media.Schema)
+		schema, err := copySchema(media.Schema, schemas)
 		if err != nil {
 			return fmt.Errorf("request body: %w", err)
 		}
 		return args.add(bodyArgument, schema, body.Required)
 	}
 	for _, field := range slices.Sorted(maps.Keys(resolved.Properties)) {
-		schema, err := copySchema(resolved.Properties[field])
+		schema, err := copySchema(resolved.Properties[field], schemas)
 		if err != nil {
 			return fmt.Errorf("body field %s: %w", field, err)
 		}
@@ -418,12 +444,12 @@ func schemaJSON(ref *openapi3.SchemaRef) (map[string]any, error) {
 
 // copySchema is the JSON of a schema for a tool's input, with component refs rewritten to local
 // `$defs` and a value that may be null written as JSON Schema writes it (orNull).
-func copySchema(ref *openapi3.SchemaRef) (map[string]any, error) {
+func copySchema(ref *openapi3.SchemaRef, schemas map[string]map[string]any) (map[string]any, error) {
 	schema, err := schemaJSON(ref)
 	if err != nil {
 		return nil, err
 	}
-	out, _ := rewrite(schema).(map[string]any)
+	out, _ := rewrite(schema, schemas).(map[string]any)
 	return out, nil
 }
 
@@ -432,13 +458,20 @@ func localRef(componentRef string) string {
 	return defsRefPrefix + strings.TrimPrefix(componentRef, schemaRefPrefix)
 }
 
-func rewrite(v any) any {
+// rewrite writes a schema for a tool's input. A scalar definition (an id, a name) is written where it is
+// referred to, its description giving way to the one beside the reference: the reference and the
+// definition took more of the tool list than the scalar itself.
+func rewrite(v any, schemas map[string]map[string]any) any {
 	switch n := v.(type) {
 	case map[string]any:
 		out := make(map[string]any, len(n))
 		for k, val := range n {
 			if k == "$ref" {
 				if s, ok := val.(string); ok {
+					if definition := scalarDefinition(s, schemas); definition != nil {
+						maps.Copy(out, beside(out, definition))
+						continue
+					}
 					out[k] = localRef(s)
 					continue
 				}
@@ -447,13 +480,17 @@ func rewrite(v any) any {
 			if k == "discriminator" {
 				continue
 			}
-			out[k] = rewrite(val)
+			// The width of an integer is OpenAPI's too; a bound the contract sets is in minimum and maximum.
+			if k == "format" && (val == "int32" || val == "int64") {
+				continue
+			}
+			out[k] = rewrite(val, schemas)
 		}
 		return orNull(out)
 	case []any:
 		out := make([]any, len(n))
 		for i, val := range n {
-			out[i] = rewrite(val)
+			out[i] = rewrite(val, schemas)
 		}
 		return out
 	default:
@@ -461,9 +498,15 @@ func rewrite(v any) any {
 	}
 }
 
+// beside is what the definition says that the schema does not say itself.
+func beside(schema, definition map[string]any) map[string]any {
+	return lo.OmitBy(definition, func(k string, _ any) bool { _, own := schema[k]; return own })
+}
+
 // orNull writes a schema the way a tool's input states a value that may be null: a scalar, a
 // list or an object of its own is `type: [t, "null"]`, and a reference stays the anyOf of it and
-// null that OpenAPI 3.2 writes (ADR 0222), members of its own (a description, a default) beside it.
+// null that OpenAPI 3.2 writes (ADR 0222), members of its own (a description, a default) beside it. So
+// does an enum, whose type could not add null to its values.
 func orNull(s map[string]any) map[string]any {
 	of, _ := s["anyOf"].([]any)
 	if len(of) != 2 {
@@ -471,7 +514,7 @@ func orNull(s map[string]any) map[string]any {
 	}
 	for i, member := range of {
 		other, _ := of[1-i].(map[string]any)
-		if m, _ := member.(map[string]any); len(m) != 1 || m["type"] != "null" || other == nil || other["$ref"] != nil {
+		if m, _ := member.(map[string]any); len(m) != 1 || m["type"] != "null" || other == nil || other["$ref"] != nil || other["enum"] != nil {
 			continue
 		}
 		t, ok := other["type"].(string)
@@ -479,7 +522,7 @@ func orNull(s map[string]any) map[string]any {
 			return s
 		}
 		delete(s, "anyOf")
-		maps.Copy(s, other)
+		maps.Copy(s, beside(s, other))
 		s["type"] = []any{t, "null"}
 		return s
 	}

@@ -76,7 +76,8 @@ var (
 	readTools = []string{
 		"integration_whatsapp_list_templates",
 		"ad_links_get", "ad_spend_list", "ad_spend_loads_list", "analytics_campaigns_list", "analytics_overview_get", "attention_get", "automations_get", "automations_list", "automations_path_preview", "automations_report", "automations_review", "automations_skipped_entries_list",
-		"brand_get", "broadcasts_list", "email_broadcasts_get", "email_broadcasts_get_segment", "email_broadcasts_report", "email_broadcasts_review", "sms_broadcasts_get", "sms_broadcasts_get_segment", "sms_broadcasts_report", "sms_broadcasts_review", "telegram_broadcasts_get", "telegram_broadcasts_get_segment", "telegram_broadcasts_report", "telegram_broadcasts_review", "whatsapp_broadcasts_get", "whatsapp_broadcasts_get_segment", "whatsapp_broadcasts_report", "whatsapp_broadcasts_review",
+		"brand_get", "broadcast_series_list", "email_broadcast_series_get", "email_broadcast_series_list_occurrences", "email_broadcast_series_review", "sms_broadcast_series_get", "sms_broadcast_series_list_occurrences", "sms_broadcast_series_review", "telegram_broadcast_series_get", "telegram_broadcast_series_list_occurrences", "telegram_broadcast_series_review", "whatsapp_broadcast_series_get", "whatsapp_broadcast_series_list_occurrences", "whatsapp_broadcast_series_review",
+		"broadcasts_list", "email_broadcasts_get", "email_broadcasts_get_segment", "email_broadcasts_report", "email_broadcasts_review", "sms_broadcasts_get", "sms_broadcasts_get_segment", "sms_broadcasts_report", "sms_broadcasts_review", "telegram_broadcasts_get", "telegram_broadcasts_get_segment", "telegram_broadcasts_report", "telegram_broadcasts_review", "whatsapp_broadcasts_get", "whatsapp_broadcasts_get_segment", "whatsapp_broadcasts_report", "whatsapp_broadcasts_review",
 		"connections_create_check", "connections_dependencies", "connections_get", "stream_imports_create_preview", "stream_imports_get", "stream_imports_list_sync_runs", "warehouse_feeds_get", "warehouse_feeds_list_sync_runs", "ad_spend_readings_get", "ad_spend_readings_list_sync_runs", "connections_list", "connections_list_topic_subscriptions", "connections_sender_options",
 		"captured_messages_get", "captured_messages_list", "confirmations_get", "confirmations_list", "contact_consents_get", "contacts_get", "contacts_list", "custom_fields_get", "custom_fields_list", "custom_fields_unread_count",
 		"email_schema", "engagement_tracking_get", "engagement_tracking_list", "enrollments_get", "enrollments_list", "enrollments_timeline", "events_actions_list", "events_get", "events_list", "events_properties_list",
@@ -89,10 +90,12 @@ var (
 	}
 	createTools = []string{
 		"automations_create", "email_broadcasts_create", "email_broadcasts_test_send", "integration_whatsapp_test_send", "sms_broadcasts_create", "sms_broadcasts_test_send", "telegram_broadcasts_create", "whatsapp_broadcasts_create", "confirmations_create", "contacts_create",
+		"email_broadcast_series_create", "sms_broadcast_series_create", "telegram_broadcast_series_create", "whatsapp_broadcast_series_create",
 		"connections_create", "events_record", "integrations_create", "rules_create", "segments_create", "sending_domains_create",
 		"suppressions_create", "tags_apply", "telegram_start_links_issue", "templates_create", "topics_create", "tracking_domains_create", "unsubscribes_create", "webhooks_create", "whatsapp_start_links_issue", "webhooks_create_test_delivery", "workspace_results_create",
 	}
 	changeViaPost = []string{
+		"email_broadcast_series_archive", "email_broadcast_series_deactivate", "email_broadcast_series_revert", "email_broadcast_series_unarchive", "sms_broadcast_series_archive", "sms_broadcast_series_deactivate", "sms_broadcast_series_revert", "sms_broadcast_series_unarchive", "telegram_broadcast_series_archive", "telegram_broadcast_series_deactivate", "telegram_broadcast_series_revert", "telegram_broadcast_series_unarchive", "whatsapp_broadcast_series_archive", "whatsapp_broadcast_series_deactivate", "whatsapp_broadcast_series_revert", "whatsapp_broadcast_series_unarchive",
 		"automations_archive", "automations_deactivate", "automations_revert", "automations_unarchive",
 		"email_broadcasts_archive", "email_broadcasts_cancel", "email_broadcasts_pick_winner", "email_broadcasts_unarchive", "sms_broadcasts_archive", "sms_broadcasts_cancel", "sms_broadcasts_pick_winner", "sms_broadcasts_unarchive", "telegram_broadcasts_archive", "telegram_broadcasts_cancel", "telegram_broadcasts_pick_winner", "telegram_broadcasts_unarchive", "whatsapp_broadcasts_archive", "whatsapp_broadcasts_cancel", "whatsapp_broadcasts_pick_winner", "whatsapp_broadcasts_unarchive", "privacy_erasures_create", "ad_spend_upsert_batch", "contacts_upsert_batch", "engagement_tracking_grants_create", "engagement_tracking_refusals_create",
 		"connections_pause", "connections_resume", "stream_imports_start", "stream_imports_pause", "stream_imports_resume",
@@ -103,6 +106,7 @@ var (
 	}
 	// An update is a PATCH (ADR 0222): not idempotent as HTTP defines it.
 	changeViaPatch = []string{
+		"email_broadcast_series_update", "sms_broadcast_series_update", "telegram_broadcast_series_update", "whatsapp_broadcast_series_update",
 		"automations_update", "email_broadcasts_update", "sms_broadcasts_update", "telegram_broadcasts_update", "whatsapp_broadcasts_update", "connections_update", "stream_imports_update", "warehouse_feeds_update", "connections_update_topic_subscription", "contacts_update", "custom_fields_update", "integrations_update",
 		"rules_update", "segments_update", "sending_domains_update", "templates_update", "topics_update", "webhooks_update", "workspace_results_update",
 	}
@@ -113,7 +117,8 @@ var (
 		"sending_domains_delete", "tags_delete", "tags_remove", "templates_delete", "visitors_delete", "webhooks_delete", "workspace_results_delete",
 	}
 	authoringTools = slices.Concat(readTools, createTools, changeViaPost, changeViaPatch, changeViaPut, removeTools)
-	sendTools      = []string{"emails_send", "contacts_confirmation_request", "email_broadcasts_schedule", "email_broadcasts_unschedule", "sms_broadcasts_schedule", "sms_broadcasts_unschedule", "telegram_broadcasts_schedule", "telegram_broadcasts_unschedule", "whatsapp_broadcasts_schedule", "whatsapp_broadcasts_unschedule", "automations_publish", "rules_publish"}
+	sendTools      = []string{"emails_send", "contacts_confirmation_request", "email_broadcasts_schedule", "email_broadcasts_unschedule", "sms_broadcasts_schedule", "sms_broadcasts_unschedule", "telegram_broadcasts_schedule", "telegram_broadcasts_unschedule", "whatsapp_broadcasts_schedule", "whatsapp_broadcasts_unschedule", "automations_publish", "rules_publish",
+		"email_broadcast_series_publish", "sms_broadcast_series_publish", "telegram_broadcast_series_publish", "whatsapp_broadcast_series_publish"}
 )
 
 func listedTools(t *testing.T, s *mcp.ClientSession) map[string]*mcp.Tool {
@@ -168,6 +173,7 @@ func TestMCPSendToolsAreListedOnlyWithMCPSend(t *testing.T) {
 	assert.ElementsMatch(t, []string{
 		"email_broadcasts_schedule", "email_broadcasts_unschedule", "sms_broadcasts_schedule", "sms_broadcasts_unschedule",
 		"telegram_broadcasts_schedule", "telegram_broadcasts_unschedule", "whatsapp_broadcasts_schedule", "whatsapp_broadcasts_unschedule",
+		"email_broadcast_series_publish", "sms_broadcast_series_publish", "telegram_broadcast_series_publish", "whatsapp_broadcast_series_publish",
 	}, bothSends)
 }
 

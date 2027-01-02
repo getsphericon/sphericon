@@ -418,6 +418,7 @@ func auditFieldsBroadcast(e *ent.Broadcast) map[string]any {
 		"content_held_at":     derefAudit(e.ContentHeldAt),
 		"content_accepted_at": derefAudit(e.ContentAcceptedAt),
 		"last_scheduled_at":   derefAudit(e.LastScheduledAt),
+		"digest":              e.Digest,
 		"first_due_at":        derefAudit(e.FirstDueAt),
 		"last_due_at":         derefAudit(e.LastDueAt),
 	}
@@ -441,6 +442,44 @@ func auditChangeBroadcast(verb string, before, after *ent.Broadcast) (change Aud
 		TargetType: "broadcast",
 		TargetID:   strconv.FormatInt(target.ID, 10),
 		Diff:       AuditDiff(b, a, auditSensitiveBroadcast),
+	}
+	changed = len(change.Diff) > 0
+	change.TargetName = fmt.Sprint(derefAudit(target.Name))
+	return change, changed
+}
+
+// auditSensitiveBroadcastSeries lists the BroadcastSeries fields whose values never reach the Audit log.
+var auditSensitiveBroadcastSeries = map[string]bool{}
+
+// auditFieldsBroadcastSeries maps every audited field of the BroadcastSeries to its value.
+func auditFieldsBroadcastSeries(e *ent.BroadcastSeries) map[string]any {
+	return map[string]any{
+		"archived_at":    derefAudit(e.ArchivedAt),
+		"activity_state": e.ActivityState,
+		"activated_at":   derefAudit(e.ActivatedAt),
+		"name":           e.Name,
+		"channel":        e.Channel,
+	}
+}
+
+// auditChangeBroadcastSeries describes a BroadcastSeries create (before is nil), update or delete
+// (after is nil); changed is false when no audited field of the row differs, and such a
+// change records no entry.
+func auditChangeBroadcastSeries(verb string, before, after *ent.BroadcastSeries) (change AuditChange, changed bool) {
+	var b, a map[string]any
+	target := before
+	if before != nil {
+		b = auditFieldsBroadcastSeries(before)
+	}
+	if after != nil {
+		a = auditFieldsBroadcastSeries(after)
+		target = after
+	}
+	change = AuditChange{
+		Action:     auditaction.Action("broadcast_series." + verb),
+		TargetType: "broadcast_series",
+		TargetID:   strconv.FormatInt(target.ID, 10),
+		Diff:       AuditDiff(b, a, auditSensitiveBroadcastSeries),
 	}
 	changed = len(change.Diff) > 0
 	change.TargetName = fmt.Sprint(derefAudit(target.Name))

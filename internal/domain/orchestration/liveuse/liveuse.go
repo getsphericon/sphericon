@@ -45,6 +45,9 @@ const (
 	OnsiteForm Kind = "onsiteForm"
 	// AdAudience is an Ad audience whose pinned Segment version names the row (ADR 0402).
 	AdAudience Kind = "adAudience"
+	// BroadcastSeries is a Broadcast series (ADR 0135): an active one, or one whose published version
+	// pins a Segment version that names the row.
+	BroadcastSeries Kind = "broadcastSeries"
 	// WorkspaceResult is a Result of the Workspace's Results list whose matcher names the row (ADR
 	// 0404).
 	WorkspaceResult Kind = "workspaceResult"
@@ -59,6 +62,9 @@ const (
 	SubjectIntegration   Subject = "integration"
 	SubjectSendingDomain Subject = "sending domain"
 	SubjectAutomation    Subject = "automation"
+	// SubjectBroadcastSeries is a Broadcast series whose archive was refused: what uses it is its issue
+	// that is still sending (ADR 0135).
+	SubjectBroadcastSeries Subject = "broadcast series"
 	// SubjectCustomField is a Custom field whose type change was refused: what uses it is a
 	// Condition leaf the new type does not take.
 	SubjectCustomField Subject = "custom field"
@@ -114,6 +120,16 @@ func BroadcastUser(b *ent.Broadcast) User { return User{Kind: Broadcast, ID: b.I
 // Broadcasts maps Broadcasts to their Users, in the order given.
 func Broadcasts(rows []*ent.Broadcast) []User {
 	return lo.Map(rows, func(b *ent.Broadcast, _ int) User { return BroadcastUser(b) })
+}
+
+// BroadcastSeriesUser is the User a Broadcast series is.
+func BroadcastSeriesUser(b *ent.BroadcastSeries) User {
+	return User{Kind: BroadcastSeries, ID: b.ID, Name: b.Name}
+}
+
+// AllBroadcastSeries maps Broadcast series to their Users, in the order given.
+func AllBroadcastSeries(rows []*ent.BroadcastSeries) []User {
+	return lo.Map(rows, func(b *ent.BroadcastSeries, _ int) User { return BroadcastSeriesUser(b) })
 }
 
 // OnsiteForms maps On-site forms to their Users, in the order given.

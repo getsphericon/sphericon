@@ -35,6 +35,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastseries"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesauthor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriescursor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesoccurrence"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesseenitem"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesversion"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -211,6 +217,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/erasureprogress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"
+	"github.com/getsphericon/sphericon/internal/vocabulary/feeditem"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/imagetype"
 	"github.com/getsphericon/sphericon/internal/vocabulary/importstream"
@@ -233,6 +240,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingenvelope"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/seriesdef"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupchoice"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupsurvey"
@@ -300,6 +308,12 @@ const (
 	TypeBroadcast                     = "Broadcast"
 	TypeBroadcastAuthor               = "BroadcastAuthor"
 	TypeBroadcastRecipient            = "BroadcastRecipient"
+	TypeBroadcastSeries               = "BroadcastSeries"
+	TypeBroadcastSeriesAuthor         = "BroadcastSeriesAuthor"
+	TypeBroadcastSeriesCursor         = "BroadcastSeriesCursor"
+	TypeBroadcastSeriesOccurrence     = "BroadcastSeriesOccurrence"
+	TypeBroadcastSeriesSeenItem       = "BroadcastSeriesSeenItem"
+	TypeBroadcastSeriesVersion        = "BroadcastSeriesVersion"
 	TypeBroadcastVariant              = "BroadcastVariant"
 	TypeBusinessEventDelivery         = "BusinessEventDelivery"
 	TypeCapturedMessage               = "CapturedMessage"
@@ -8730,6 +8744,23 @@ func (m *BroadcastMutation) OldLastScheduledAt(ctx context.Context) (v *time.Tim
 	return oldValue.LastScheduledAt, nil
 }
 
+// OldDigest returns the old "digest" field's value of the Broadcast entity.
+// If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastMutation) OldDigest(ctx context.Context) (v *feeditem.Digest, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDigest is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDigest requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDigest: %w", err)
+	}
+	return oldValue.Digest, nil
+}
+
 // OldFirstDueAt returns the old "first_due_at" field's value of the Broadcast entity.
 // If the Broadcast object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -8833,6 +8864,8 @@ func (m *BroadcastMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldContentAcceptedAt(ctx)
 	case broadcast.FieldLastScheduledAt:
 		return m.OldLastScheduledAt(ctx)
+	case broadcast.FieldDigest:
+		return m.OldDigest(ctx)
 	case broadcast.FieldFirstDueAt:
 		return m.OldFirstDueAt(ctx)
 	case broadcast.FieldLastDueAt:
@@ -9554,6 +9587,1771 @@ func (m *BroadcastRecipientMutation) OldField(ctx context.Context, name string) 
 		return m.OldUnsubscribedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown BroadcastRecipient field %s", name)
+}
+
+// BroadcastSeriesMutation represents an operation that mutates the BroadcastSeries nodes in the graph.
+type BroadcastSeriesMutation struct {
+	broadcastseries.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*BroadcastSeries, error)
+}
+
+var _ ent.Mutation = (*BroadcastSeriesMutation)(nil)
+
+// broadcastseriesOption allows management of the mutation configuration using functional options.
+type broadcastseriesOption func(*BroadcastSeriesMutation)
+
+// newBroadcastSeriesMutation creates new mutation for the BroadcastSeries entity.
+func newBroadcastSeriesMutation(c config, op Op, opts ...broadcastseriesOption) *BroadcastSeriesMutation {
+	m := &BroadcastSeriesMutation{
+		Mutation: *broadcastseries.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of BroadcastSeries entities.
+func (m *BroadcastSeriesMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *BroadcastSeriesMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withBroadcastSeriesID sets the ID field of the mutation.
+func withBroadcastSeriesID(id int64) broadcastseriesOption {
+	return func(m *BroadcastSeriesMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *BroadcastSeries
+		)
+		m.oldValue = func(ctx context.Context) (*BroadcastSeries, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().BroadcastSeries.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withBroadcastSeries sets the old BroadcastSeries of the mutation.
+func withBroadcastSeries(node *BroadcastSeries) broadcastseriesOption {
+	return func(m *BroadcastSeriesMutation) {
+		m.oldValue = func(context.Context) (*BroadcastSeries, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m BroadcastSeriesMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m BroadcastSeriesMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *BroadcastSeriesMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().BroadcastSeries.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the BroadcastSeries entity.
+// If the BroadcastSeries object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the BroadcastSeries entity.
+// If the BroadcastSeries object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the BroadcastSeries entity.
+// If the BroadcastSeries object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldArchivedAt returns the old "archived_at" field's value of the BroadcastSeries entity.
+// If the BroadcastSeries object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesMutation) OldArchivedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldArchivedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldArchivedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldArchivedAt: %w", err)
+	}
+	return oldValue.ArchivedAt, nil
+}
+
+// OldRevision returns the old "revision" field's value of the BroadcastSeries entity.
+// If the BroadcastSeries object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesMutation) OldRevision(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldRevision is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldRevision requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevision: %w", err)
+	}
+	return oldValue.Revision, nil
+}
+
+// OldActivityState returns the old "activity_state" field's value of the BroadcastSeries entity.
+// If the BroadcastSeries object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesMutation) OldActivityState(ctx context.Context) (v definitionstate.ActivityState, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldActivityState is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldActivityState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivityState: %w", err)
+	}
+	return oldValue.ActivityState, nil
+}
+
+// OldActivatedAt returns the old "activated_at" field's value of the BroadcastSeries entity.
+// If the BroadcastSeries object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesMutation) OldActivatedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldActivatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldActivatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldActivatedAt: %w", err)
+	}
+	return oldValue.ActivatedAt, nil
+}
+
+// OldName returns the old "name" field's value of the BroadcastSeries entity.
+// If the BroadcastSeries object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// OldChannel returns the old "channel" field's value of the BroadcastSeries entity.
+// If the BroadcastSeries object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesMutation) OldChannel(ctx context.Context) (v channels.Channel, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldChannel is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldChannel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldChannel: %w", err)
+	}
+	return oldValue.Channel, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *BroadcastSeriesMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case broadcastseries.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case broadcastseries.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case broadcastseries.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case broadcastseries.FieldArchivedAt:
+		return m.OldArchivedAt(ctx)
+	case broadcastseries.FieldRevision:
+		return m.OldRevision(ctx)
+	case broadcastseries.FieldActivityState:
+		return m.OldActivityState(ctx)
+	case broadcastseries.FieldActivatedAt:
+		return m.OldActivatedAt(ctx)
+	case broadcastseries.FieldName:
+		return m.OldName(ctx)
+	case broadcastseries.FieldChannel:
+		return m.OldChannel(ctx)
+	}
+	return nil, fmt.Errorf("unknown BroadcastSeries field %s", name)
+}
+
+// BroadcastSeriesAuthorMutation represents an operation that mutates the BroadcastSeriesAuthor nodes in the graph.
+type BroadcastSeriesAuthorMutation struct {
+	broadcastseriesauthor.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*BroadcastSeriesAuthor, error)
+}
+
+var _ ent.Mutation = (*BroadcastSeriesAuthorMutation)(nil)
+
+// broadcastseriesauthorOption allows management of the mutation configuration using functional options.
+type broadcastseriesauthorOption func(*BroadcastSeriesAuthorMutation)
+
+// newBroadcastSeriesAuthorMutation creates new mutation for the BroadcastSeriesAuthor entity.
+func newBroadcastSeriesAuthorMutation(c config, op Op, opts ...broadcastseriesauthorOption) *BroadcastSeriesAuthorMutation {
+	m := &BroadcastSeriesAuthorMutation{
+		Mutation: *broadcastseriesauthor.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of BroadcastSeriesAuthor entities.
+func (m *BroadcastSeriesAuthorMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *BroadcastSeriesAuthorMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withBroadcastSeriesAuthorID sets the ID field of the mutation.
+func withBroadcastSeriesAuthorID(id int64) broadcastseriesauthorOption {
+	return func(m *BroadcastSeriesAuthorMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *BroadcastSeriesAuthor
+		)
+		m.oldValue = func(ctx context.Context) (*BroadcastSeriesAuthor, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().BroadcastSeriesAuthor.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withBroadcastSeriesAuthor sets the old BroadcastSeriesAuthor of the mutation.
+func withBroadcastSeriesAuthor(node *BroadcastSeriesAuthor) broadcastseriesauthorOption {
+	return func(m *BroadcastSeriesAuthorMutation) {
+		m.oldValue = func(context.Context) (*BroadcastSeriesAuthor, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m BroadcastSeriesAuthorMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m BroadcastSeriesAuthorMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *BroadcastSeriesAuthorMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().BroadcastSeriesAuthor.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the BroadcastSeriesAuthor entity.
+// If the BroadcastSeriesAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesAuthorMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the BroadcastSeriesAuthor entity.
+// If the BroadcastSeriesAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesAuthorMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the BroadcastSeriesAuthor entity.
+// If the BroadcastSeriesAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesAuthorMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldBroadcastSeriesID returns the old "broadcast_series_id" field's value of the BroadcastSeriesAuthor entity.
+// If the BroadcastSeriesAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesAuthorMutation) OldBroadcastSeriesID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldBroadcastSeriesID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldBroadcastSeriesID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBroadcastSeriesID: %w", err)
+	}
+	return oldValue.BroadcastSeriesID, nil
+}
+
+// OldKind returns the old "kind" field's value of the BroadcastSeriesAuthor entity.
+// If the BroadcastSeriesAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesAuthorMutation) OldKind(ctx context.Context) (v authorkind.Kind, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// OldUserID returns the old "user_id" field's value of the BroadcastSeriesAuthor entity.
+// If the BroadcastSeriesAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesAuthorMutation) OldUserID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUserID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUserID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserID: %w", err)
+	}
+	return oldValue.UserID, nil
+}
+
+// OldUserName returns the old "user_name" field's value of the BroadcastSeriesAuthor entity.
+// If the BroadcastSeriesAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesAuthorMutation) OldUserName(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUserName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUserName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUserName: %w", err)
+	}
+	return oldValue.UserName, nil
+}
+
+// OldTokenID returns the old "token_id" field's value of the BroadcastSeriesAuthor entity.
+// If the BroadcastSeriesAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesAuthorMutation) OldTokenID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTokenID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTokenID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenID: %w", err)
+	}
+	return oldValue.TokenID, nil
+}
+
+// OldTokenName returns the old "token_name" field's value of the BroadcastSeriesAuthor entity.
+// If the BroadcastSeriesAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesAuthorMutation) OldTokenName(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTokenName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTokenName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTokenName: %w", err)
+	}
+	return oldValue.TokenName, nil
+}
+
+// OldClientName returns the old "client_name" field's value of the BroadcastSeriesAuthor entity.
+// If the BroadcastSeriesAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesAuthorMutation) OldClientName(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldClientName is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldClientName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientName: %w", err)
+	}
+	return oldValue.ClientName, nil
+}
+
+// OldClientHost returns the old "client_host" field's value of the BroadcastSeriesAuthor entity.
+// If the BroadcastSeriesAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesAuthorMutation) OldClientHost(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldClientHost is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldClientHost requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientHost: %w", err)
+	}
+	return oldValue.ClientHost, nil
+}
+
+// OldApprovedAt returns the old "approved_at" field's value of the BroadcastSeriesAuthor entity.
+// If the BroadcastSeriesAuthor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesAuthorMutation) OldApprovedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldApprovedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldApprovedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovedAt: %w", err)
+	}
+	return oldValue.ApprovedAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *BroadcastSeriesAuthorMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case broadcastseriesauthor.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case broadcastseriesauthor.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case broadcastseriesauthor.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case broadcastseriesauthor.FieldBroadcastSeriesID:
+		return m.OldBroadcastSeriesID(ctx)
+	case broadcastseriesauthor.FieldKind:
+		return m.OldKind(ctx)
+	case broadcastseriesauthor.FieldUserID:
+		return m.OldUserID(ctx)
+	case broadcastseriesauthor.FieldUserName:
+		return m.OldUserName(ctx)
+	case broadcastseriesauthor.FieldTokenID:
+		return m.OldTokenID(ctx)
+	case broadcastseriesauthor.FieldTokenName:
+		return m.OldTokenName(ctx)
+	case broadcastseriesauthor.FieldClientName:
+		return m.OldClientName(ctx)
+	case broadcastseriesauthor.FieldClientHost:
+		return m.OldClientHost(ctx)
+	case broadcastseriesauthor.FieldApprovedAt:
+		return m.OldApprovedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown BroadcastSeriesAuthor field %s", name)
+}
+
+// BroadcastSeriesCursorMutation represents an operation that mutates the BroadcastSeriesCursor nodes in the graph.
+type BroadcastSeriesCursorMutation struct {
+	broadcastseriescursor.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*BroadcastSeriesCursor, error)
+}
+
+var _ ent.Mutation = (*BroadcastSeriesCursorMutation)(nil)
+
+// broadcastseriescursorOption allows management of the mutation configuration using functional options.
+type broadcastseriescursorOption func(*BroadcastSeriesCursorMutation)
+
+// newBroadcastSeriesCursorMutation creates new mutation for the BroadcastSeriesCursor entity.
+func newBroadcastSeriesCursorMutation(c config, op Op, opts ...broadcastseriescursorOption) *BroadcastSeriesCursorMutation {
+	m := &BroadcastSeriesCursorMutation{
+		Mutation: *broadcastseriescursor.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of BroadcastSeriesCursor entities.
+func (m *BroadcastSeriesCursorMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *BroadcastSeriesCursorMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withBroadcastSeriesCursorID sets the ID field of the mutation.
+func withBroadcastSeriesCursorID(id int64) broadcastseriescursorOption {
+	return func(m *BroadcastSeriesCursorMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *BroadcastSeriesCursor
+		)
+		m.oldValue = func(ctx context.Context) (*BroadcastSeriesCursor, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().BroadcastSeriesCursor.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withBroadcastSeriesCursor sets the old BroadcastSeriesCursor of the mutation.
+func withBroadcastSeriesCursor(node *BroadcastSeriesCursor) broadcastseriescursorOption {
+	return func(m *BroadcastSeriesCursorMutation) {
+		m.oldValue = func(context.Context) (*BroadcastSeriesCursor, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m BroadcastSeriesCursorMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m BroadcastSeriesCursorMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *BroadcastSeriesCursorMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().BroadcastSeriesCursor.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the BroadcastSeriesCursor entity.
+// If the BroadcastSeriesCursor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesCursorMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the BroadcastSeriesCursor entity.
+// If the BroadcastSeriesCursor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesCursorMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the BroadcastSeriesCursor entity.
+// If the BroadcastSeriesCursor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesCursorMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldBroadcastSeriesID returns the old "broadcast_series_id" field's value of the BroadcastSeriesCursor entity.
+// If the BroadcastSeriesCursor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesCursorMutation) OldBroadcastSeriesID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldBroadcastSeriesID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldBroadcastSeriesID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBroadcastSeriesID: %w", err)
+	}
+	return oldValue.BroadcastSeriesID, nil
+}
+
+// OldDecidedThroughAt returns the old "decided_through_at" field's value of the BroadcastSeriesCursor entity.
+// If the BroadcastSeriesCursor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesCursorMutation) OldDecidedThroughAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldDecidedThroughAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldDecidedThroughAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDecidedThroughAt: %w", err)
+	}
+	return oldValue.DecidedThroughAt, nil
+}
+
+// OldFeedUnreadableSince returns the old "feed_unreadable_since" field's value of the BroadcastSeriesCursor entity.
+// If the BroadcastSeriesCursor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesCursorMutation) OldFeedUnreadableSince(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFeedUnreadableSince is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFeedUnreadableSince requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFeedUnreadableSince: %w", err)
+	}
+	return oldValue.FeedUnreadableSince, nil
+}
+
+// OldFeedReadAt returns the old "feed_read_at" field's value of the BroadcastSeriesCursor entity.
+// If the BroadcastSeriesCursor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesCursorMutation) OldFeedReadAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFeedReadAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFeedReadAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFeedReadAt: %w", err)
+	}
+	return oldValue.FeedReadAt, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *BroadcastSeriesCursorMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case broadcastseriescursor.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case broadcastseriescursor.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case broadcastseriescursor.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case broadcastseriescursor.FieldBroadcastSeriesID:
+		return m.OldBroadcastSeriesID(ctx)
+	case broadcastseriescursor.FieldDecidedThroughAt:
+		return m.OldDecidedThroughAt(ctx)
+	case broadcastseriescursor.FieldFeedUnreadableSince:
+		return m.OldFeedUnreadableSince(ctx)
+	case broadcastseriescursor.FieldFeedReadAt:
+		return m.OldFeedReadAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown BroadcastSeriesCursor field %s", name)
+}
+
+// BroadcastSeriesOccurrenceMutation represents an operation that mutates the BroadcastSeriesOccurrence nodes in the graph.
+type BroadcastSeriesOccurrenceMutation struct {
+	broadcastseriesoccurrence.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*BroadcastSeriesOccurrence, error)
+}
+
+var _ ent.Mutation = (*BroadcastSeriesOccurrenceMutation)(nil)
+
+// broadcastseriesoccurrenceOption allows management of the mutation configuration using functional options.
+type broadcastseriesoccurrenceOption func(*BroadcastSeriesOccurrenceMutation)
+
+// newBroadcastSeriesOccurrenceMutation creates new mutation for the BroadcastSeriesOccurrence entity.
+func newBroadcastSeriesOccurrenceMutation(c config, op Op, opts ...broadcastseriesoccurrenceOption) *BroadcastSeriesOccurrenceMutation {
+	m := &BroadcastSeriesOccurrenceMutation{
+		Mutation: *broadcastseriesoccurrence.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of BroadcastSeriesOccurrence entities.
+func (m *BroadcastSeriesOccurrenceMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *BroadcastSeriesOccurrenceMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withBroadcastSeriesOccurrenceID sets the ID field of the mutation.
+func withBroadcastSeriesOccurrenceID(id int64) broadcastseriesoccurrenceOption {
+	return func(m *BroadcastSeriesOccurrenceMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *BroadcastSeriesOccurrence
+		)
+		m.oldValue = func(ctx context.Context) (*BroadcastSeriesOccurrence, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().BroadcastSeriesOccurrence.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withBroadcastSeriesOccurrence sets the old BroadcastSeriesOccurrence of the mutation.
+func withBroadcastSeriesOccurrence(node *BroadcastSeriesOccurrence) broadcastseriesoccurrenceOption {
+	return func(m *BroadcastSeriesOccurrenceMutation) {
+		m.oldValue = func(context.Context) (*BroadcastSeriesOccurrence, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m BroadcastSeriesOccurrenceMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m BroadcastSeriesOccurrenceMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *BroadcastSeriesOccurrenceMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().BroadcastSeriesOccurrence.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the BroadcastSeriesOccurrence entity.
+// If the BroadcastSeriesOccurrence object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesOccurrenceMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the BroadcastSeriesOccurrence entity.
+// If the BroadcastSeriesOccurrence object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesOccurrenceMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the BroadcastSeriesOccurrence entity.
+// If the BroadcastSeriesOccurrence object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesOccurrenceMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldBroadcastSeriesID returns the old "broadcast_series_id" field's value of the BroadcastSeriesOccurrence entity.
+// If the BroadcastSeriesOccurrence object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesOccurrenceMutation) OldBroadcastSeriesID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldBroadcastSeriesID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldBroadcastSeriesID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBroadcastSeriesID: %w", err)
+	}
+	return oldValue.BroadcastSeriesID, nil
+}
+
+// OldOccursAt returns the old "occurs_at" field's value of the BroadcastSeriesOccurrence entity.
+// If the BroadcastSeriesOccurrence object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesOccurrenceMutation) OldOccursAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldOccursAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldOccursAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOccursAt: %w", err)
+	}
+	return oldValue.OccursAt, nil
+}
+
+// OldBroadcastID returns the old "broadcast_id" field's value of the BroadcastSeriesOccurrence entity.
+// If the BroadcastSeriesOccurrence object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesOccurrenceMutation) OldBroadcastID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldBroadcastID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldBroadcastID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBroadcastID: %w", err)
+	}
+	return oldValue.BroadcastID, nil
+}
+
+// OldSkipReason returns the old "skip_reason" field's value of the BroadcastSeriesOccurrence entity.
+// If the BroadcastSeriesOccurrence object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesOccurrenceMutation) OldSkipReason(ctx context.Context) (v *seriesdef.SkipReason, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSkipReason is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSkipReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSkipReason: %w", err)
+	}
+	return oldValue.SkipReason, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *BroadcastSeriesOccurrenceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case broadcastseriesoccurrence.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case broadcastseriesoccurrence.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case broadcastseriesoccurrence.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case broadcastseriesoccurrence.FieldBroadcastSeriesID:
+		return m.OldBroadcastSeriesID(ctx)
+	case broadcastseriesoccurrence.FieldOccursAt:
+		return m.OldOccursAt(ctx)
+	case broadcastseriesoccurrence.FieldBroadcastID:
+		return m.OldBroadcastID(ctx)
+	case broadcastseriesoccurrence.FieldSkipReason:
+		return m.OldSkipReason(ctx)
+	}
+	return nil, fmt.Errorf("unknown BroadcastSeriesOccurrence field %s", name)
+}
+
+// BroadcastSeriesSeenItemMutation represents an operation that mutates the BroadcastSeriesSeenItem nodes in the graph.
+type BroadcastSeriesSeenItemMutation struct {
+	broadcastseriesseenitem.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*BroadcastSeriesSeenItem, error)
+}
+
+var _ ent.Mutation = (*BroadcastSeriesSeenItemMutation)(nil)
+
+// broadcastseriesseenitemOption allows management of the mutation configuration using functional options.
+type broadcastseriesseenitemOption func(*BroadcastSeriesSeenItemMutation)
+
+// newBroadcastSeriesSeenItemMutation creates new mutation for the BroadcastSeriesSeenItem entity.
+func newBroadcastSeriesSeenItemMutation(c config, op Op, opts ...broadcastseriesseenitemOption) *BroadcastSeriesSeenItemMutation {
+	m := &BroadcastSeriesSeenItemMutation{
+		Mutation: *broadcastseriesseenitem.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of BroadcastSeriesSeenItem entities.
+func (m *BroadcastSeriesSeenItemMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *BroadcastSeriesSeenItemMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withBroadcastSeriesSeenItemID sets the ID field of the mutation.
+func withBroadcastSeriesSeenItemID(id int64) broadcastseriesseenitemOption {
+	return func(m *BroadcastSeriesSeenItemMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *BroadcastSeriesSeenItem
+		)
+		m.oldValue = func(ctx context.Context) (*BroadcastSeriesSeenItem, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().BroadcastSeriesSeenItem.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withBroadcastSeriesSeenItem sets the old BroadcastSeriesSeenItem of the mutation.
+func withBroadcastSeriesSeenItem(node *BroadcastSeriesSeenItem) broadcastseriesseenitemOption {
+	return func(m *BroadcastSeriesSeenItemMutation) {
+		m.oldValue = func(context.Context) (*BroadcastSeriesSeenItem, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m BroadcastSeriesSeenItemMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m BroadcastSeriesSeenItemMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *BroadcastSeriesSeenItemMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().BroadcastSeriesSeenItem.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the BroadcastSeriesSeenItem entity.
+// If the BroadcastSeriesSeenItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesSeenItemMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the BroadcastSeriesSeenItem entity.
+// If the BroadcastSeriesSeenItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesSeenItemMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the BroadcastSeriesSeenItem entity.
+// If the BroadcastSeriesSeenItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesSeenItemMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldBroadcastSeriesID returns the old "broadcast_series_id" field's value of the BroadcastSeriesSeenItem entity.
+// If the BroadcastSeriesSeenItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesSeenItemMutation) OldBroadcastSeriesID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldBroadcastSeriesID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldBroadcastSeriesID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBroadcastSeriesID: %w", err)
+	}
+	return oldValue.BroadcastSeriesID, nil
+}
+
+// OldItemKey returns the old "item_key" field's value of the BroadcastSeriesSeenItem entity.
+// If the BroadcastSeriesSeenItem object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesSeenItemMutation) OldItemKey(ctx context.Context) (v string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldItemKey is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldItemKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldItemKey: %w", err)
+	}
+	return oldValue.ItemKey, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *BroadcastSeriesSeenItemMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case broadcastseriesseenitem.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case broadcastseriesseenitem.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case broadcastseriesseenitem.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case broadcastseriesseenitem.FieldBroadcastSeriesID:
+		return m.OldBroadcastSeriesID(ctx)
+	case broadcastseriesseenitem.FieldItemKey:
+		return m.OldItemKey(ctx)
+	}
+	return nil, fmt.Errorf("unknown BroadcastSeriesSeenItem field %s", name)
+}
+
+// BroadcastSeriesVersionMutation represents an operation that mutates the BroadcastSeriesVersion nodes in the graph.
+type BroadcastSeriesVersionMutation struct {
+	broadcastseriesversion.Mutation
+	config
+	id       *int64
+	done     bool
+	oldValue func(context.Context) (*BroadcastSeriesVersion, error)
+}
+
+var _ ent.Mutation = (*BroadcastSeriesVersionMutation)(nil)
+
+// broadcastseriesversionOption allows management of the mutation configuration using functional options.
+type broadcastseriesversionOption func(*BroadcastSeriesVersionMutation)
+
+// newBroadcastSeriesVersionMutation creates new mutation for the BroadcastSeriesVersion entity.
+func newBroadcastSeriesVersionMutation(c config, op Op, opts ...broadcastseriesversionOption) *BroadcastSeriesVersionMutation {
+	m := &BroadcastSeriesVersionMutation{
+		Mutation: *broadcastseriesversion.NewMutation(op),
+		config:   c,
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of BroadcastSeriesVersion entities.
+func (m *BroadcastSeriesVersionMutation) SetID(id int64) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *BroadcastSeriesVersionMutation) ID() (id int64, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// withBroadcastSeriesVersionID sets the ID field of the mutation.
+func withBroadcastSeriesVersionID(id int64) broadcastseriesversionOption {
+	return func(m *BroadcastSeriesVersionMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *BroadcastSeriesVersion
+		)
+		m.oldValue = func(ctx context.Context) (*BroadcastSeriesVersion, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().BroadcastSeriesVersion.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withBroadcastSeriesVersion sets the old BroadcastSeriesVersion of the mutation.
+func withBroadcastSeriesVersion(node *BroadcastSeriesVersion) broadcastseriesversionOption {
+	return func(m *BroadcastSeriesVersionMutation) {
+		m.oldValue = func(context.Context) (*BroadcastSeriesVersion, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m BroadcastSeriesVersionMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m BroadcastSeriesVersionMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *BroadcastSeriesVersionMutation) IDs(ctx context.Context) ([]int64, error) {
+	switch {
+	case m.Op().Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int64{id}, nil
+		}
+		fallthrough
+	case m.Op().Is(OpUpdate | OpDelete):
+		return m.Client().BroadcastSeriesVersion.Query().Where(m.Predicates()...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.Op())
+	}
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// OldWorkspaceID returns the old "workspace_id" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldWorkspaceID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceID: %w", err)
+	}
+	return oldValue.WorkspaceID, nil
+}
+
+// OldBroadcastSeriesID returns the old "broadcast_series_id" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldBroadcastSeriesID(ctx context.Context) (v int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldBroadcastSeriesID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldBroadcastSeriesID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBroadcastSeriesID: %w", err)
+	}
+	return oldValue.BroadcastSeriesID, nil
+}
+
+// OldVersion returns the old "version" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldVersion(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldVersion is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVersion: %w", err)
+	}
+	return oldValue.Version, nil
+}
+
+// OldPublicationState returns the old "publication_state" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldPublicationState(ctx context.Context) (v definitionstate.PublicationState, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldPublicationState is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldPublicationState requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPublicationState: %w", err)
+	}
+	return oldValue.PublicationState, nil
+}
+
+// OldContent returns the old "content" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldContent(ctx context.Context) (v seriesdef.Content, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldContent is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldContent requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContent: %w", err)
+	}
+	return oldValue.Content, nil
+}
+
+// OldFromEmail returns the old "from_email" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldFromEmail(ctx context.Context) (v *emailaddress.Address, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFromEmail is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFromEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFromEmail: %w", err)
+	}
+	return oldValue.FromEmail, nil
+}
+
+// OldSchedule returns the old "schedule" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldSchedule(ctx context.Context) (v seriesdef.Schedule, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSchedule is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSchedule requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSchedule: %w", err)
+	}
+	return oldValue.Schedule, nil
+}
+
+// OldFeedURL returns the old "feed_url" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldFeedURL(ctx context.Context) (v *string, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldFeedURL is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldFeedURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFeedURL: %w", err)
+	}
+	return oldValue.FeedURL, nil
+}
+
+// OldMaxItems returns the old "max_items" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldMaxItems(ctx context.Context) (v int, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldMaxItems is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldMaxItems requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMaxItems: %w", err)
+	}
+	return oldValue.MaxItems, nil
+}
+
+// OldSegmentID returns the old "segment_id" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldSegmentID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSegmentID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSegmentID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSegmentID: %w", err)
+	}
+	return oldValue.SegmentID, nil
+}
+
+// OldSegmentVersion returns the old "segment_version" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldSegmentVersion(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldSegmentVersion is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldSegmentVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSegmentVersion: %w", err)
+	}
+	return oldValue.SegmentVersion, nil
+}
+
+// OldTopicID returns the old "topic_id" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldTopicID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldTopicID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldTopicID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTopicID: %w", err)
+	}
+	return oldValue.TopicID, nil
+}
+
+// OldIntegrationID returns the old "integration_id" field's value of the BroadcastSeriesVersion entity.
+// If the BroadcastSeriesVersion object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BroadcastSeriesVersionMutation) OldIntegrationID(ctx context.Context) (v *int64, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationID is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldIntegrationID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationID: %w", err)
+	}
+	return oldValue.IntegrationID, nil
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *BroadcastSeriesVersionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case broadcastseriesversion.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case broadcastseriesversion.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case broadcastseriesversion.FieldWorkspaceID:
+		return m.OldWorkspaceID(ctx)
+	case broadcastseriesversion.FieldBroadcastSeriesID:
+		return m.OldBroadcastSeriesID(ctx)
+	case broadcastseriesversion.FieldVersion:
+		return m.OldVersion(ctx)
+	case broadcastseriesversion.FieldPublicationState:
+		return m.OldPublicationState(ctx)
+	case broadcastseriesversion.FieldContent:
+		return m.OldContent(ctx)
+	case broadcastseriesversion.FieldFromEmail:
+		return m.OldFromEmail(ctx)
+	case broadcastseriesversion.FieldSchedule:
+		return m.OldSchedule(ctx)
+	case broadcastseriesversion.FieldFeedURL:
+		return m.OldFeedURL(ctx)
+	case broadcastseriesversion.FieldMaxItems:
+		return m.OldMaxItems(ctx)
+	case broadcastseriesversion.FieldSegmentID:
+		return m.OldSegmentID(ctx)
+	case broadcastseriesversion.FieldSegmentVersion:
+		return m.OldSegmentVersion(ctx)
+	case broadcastseriesversion.FieldTopicID:
+		return m.OldTopicID(ctx)
+	case broadcastseriesversion.FieldIntegrationID:
+		return m.OldIntegrationID(ctx)
+	}
+	return nil, fmt.Errorf("unknown BroadcastSeriesVersion field %s", name)
 }
 
 // BroadcastVariantMutation represents an operation that mutates the BroadcastVariant nodes in the graph.

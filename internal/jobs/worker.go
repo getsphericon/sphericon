@@ -42,6 +42,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/series"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/domain/sending/adaudiences"
@@ -188,6 +189,8 @@ type Deps struct {
 	HTTPStepExecution *automations.HTTPStepExecution
 	// Automations lists the Automations the date scheduler ticks (ADR 0126).
 	Automations *automations.Module
+	// Series decides the occurrences of the Broadcast series (ADR 0135).
+	Series *series.Module
 	// FrequencyCaps prunes the Frequency cap's count rows past the longest period (ADR 0178).
 	FrequencyCaps *frequencycap.Module
 	// AnalyticsStore prunes the removals the Analytics store has applied (ADR 0347).
@@ -216,7 +219,7 @@ type Deps struct {
 // Registrations is every job the runner works: the core's over deps, its periodic ones with their
 // schedules, and more, those of the Instance's ticks, of the Visitor retention and of the Edition. It is the one list: a job
 // is added here, and the worker client and the test harness both know it.
-func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.Registration {
+func Registrations(deps *Deps, more ...jobextension.Registration) []jobextension.Registration {
 	entClient, unscoped := deps.Ent, deps.Unscoped
 	now, stepper := deps.Clock, deps.StepExecution
 	dispatcher := NewWebhookDispatcher(deps.Bus, now)
@@ -260,6 +263,7 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 		jobextension.OfWorkspace(NewReleaseWebhookWorker(unscoped, deps.Integrations)),
 		jobextension.OfWorkspace(NewReleaseAccountCallbackWorker(unscoped, deps.Integrations)),
 		jobextension.OfWorkspace(NewDecideOccurrencesWorker(unscoped, stepper)),
+		jobextension.OfWorkspace(NewDecideSeriesWorker(unscoped, deps.Series)),
 		jobextension.OfWorkspace(NewObserveAttentionWorker(entClient, deps.Attention)),
 		jobextension.OfWorkspace(NewWorkspaceDeliverabilityWarningWorker(deps.DeliverabilityWarning)),
 		// The withdrawal of tracking a default turned to dont_track queues (ADR 0120).
@@ -295,7 +299,7 @@ func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.
 // job queue's pool; built with riverdatabasesql.NewWithPgxListener it carries the LISTEN
 // connection that tells the client of a new job, a cancellation or a paused queue at once, and
 // built with riverdatabasesql.New (tests on one transaction) the client only polls.
-func NewClient(driver *riverdatabasesql.Driver, deps Deps, more ...jobextension.Registration) (*Client, error) {
+func NewClient(driver *riverdatabasesql.Driver, deps *Deps, more ...jobextension.Registration) (*Client, error) {
 	if deps.Clock == nil {
 		return nil, errors.New("jobs: Deps.Clock is required: the workers read the Instance clock")
 	}
@@ -462,7 +466,7 @@ func cronUTC(expression string) jobextension.Schedule {
 
 // corePeriodic are the core's periodic jobs over deps, each worker with its schedule: a periodic
 // job is added here and nowhere else.
-func corePeriodic(deps Deps) []jobextension.Registration {
+func corePeriodic(deps *Deps) []jobextension.Registration {
 	unscoped := deps.Unscoped
 	return []jobextension.Registration{
 		// Rewrite the stored settings of an older version row by row and stop the Connections whose
@@ -495,6 +499,7 @@ func corePeriodic(deps Deps) []jobextension.Registration {
 		jobextension.Scheduled(jobextension.Every(15*time.Minute), NewPeriodicWorker[RecheckTrackingDomainsArgs](deps)),
 		// Decide the occurrences of the date Triggers, within a minute of their local time (ADR 0126).
 		jobextension.Scheduled(jobextension.Every(time.Minute), NewPeriodicWorker[DateTickArgs](deps)),
+		jobextension.Scheduled(jobextension.Every(time.Minute), NewPeriodicWorker[SeriesTickArgs](deps)),
 		jobextension.Scheduled(jobextension.Every(5*time.Minute), NewPeriodicWorker[AttentionTickArgs](deps)),
 		// Warn the Owners of a Sending domain over a limit of the deliverability warning, once per
 		// episode (ADR 0273).

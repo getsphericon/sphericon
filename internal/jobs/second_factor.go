@@ -17,6 +17,6 @@ type RemindSecondFactorArgs struct{}
 
 func (RemindSecondFactorArgs) Kind() string { return "second_factor_remind" }
 
-func (RemindSecondFactorArgs) run(ctx context.Context, d Deps) error {
+func (RemindSecondFactorArgs) run(ctx context.Context, d *Deps) error {
 	return d.SecondFactor.RemindDeadlines(ctx, d.Unscoped)
 }

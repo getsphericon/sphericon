@@ -29,6 +29,10 @@ type Content interface {
 	// Publish) that, as written, has nothing to send (ErrNothingToSend) or breaks its Channel's
 	// written-length rule.
 	CheckWritten() error
+	// CheckRendered refuses content whose text, rendered with vars and no Contact, is over its
+	// Channel's length limit: every message of it would fail. linkLength is Check's, and the
+	// unsubscribe link is the one vars bind.
+	CheckRendered(vars map[string]any, linkLength int) error
 	// Hosts is the content as the host extraction of its Channel reads it (contenthosts.Of, ADR
 	// 0132), its merge tags unrendered.
 	Hosts() contenthosts.Message

@@ -32,6 +32,7 @@ import { Route as resultsRoute } from '../routes/workspaces/$workspaceId/analyti
 import { Route as summaryRoute } from '../routes/workspaces/$workspaceId/analytics/summary.tsx'
 import { Route as automationsRoute } from '../routes/workspaces/$workspaceId/automations.tsx'
 import { Route as brandKitRoute } from '../routes/workspaces/$workspaceId/brand-kit.tsx'
+import { Route as broadcastSeriesRoute } from '../routes/workspaces/$workspaceId/broadcast-series.tsx'
 import { Route as broadcastsRoute } from '../routes/workspaces/$workspaceId/broadcasts.tsx'
 import { Route as contactsRoute } from '../routes/workspaces/$workspaceId/contacts.tsx'
 import { Route as customFieldsRoute } from '../routes/workspaces/$workspaceId/custom-fields/index.tsx'
@@ -152,12 +153,19 @@ export function useWorkspaceNavigation(): WorkspaceNavEntry[] {
         exact: true,
       },
     },
-    // Broadcasts go out once and are a click away; the groups and what shows on the site follow.
+    // Broadcasts and the series that make them are a click away; the groups and what shows on the site follow.
     {
       page: {
         route: broadcastsRoute,
         label: t(($) => $.nav.broadcasts),
         icon: <Icon icon={IconMailbox} />,
+      },
+    },
+    {
+      page: {
+        route: broadcastSeriesRoute,
+        label: t(($) => $.nav.broadcastSeries),
+        icon: <Icon icon={resourceIcons.broadcastSeries} />,
       },
     },
     {

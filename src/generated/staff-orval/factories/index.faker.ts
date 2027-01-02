@@ -130,7 +130,7 @@ export const getProblemDebugMock = (overrideResponse: Partial<ProblemDebug> = {}
 
 export const getTimestampMock = (): Timestamp => (faker.date.past().toISOString().slice(0, 19) + 'Z')
 
-export const getUsedByKindMock = (): UsedByKind => (faker.helpers.arrayElement(['broadcast','automation','segment','segmentErasure','rule','enrollment','onsiteForm','adAudience','workspaceResult'] as const))
+export const getUsedByKindMock = (): UsedByKind => (faker.helpers.arrayElement(['broadcast','broadcastSeries','automation','segment','segmentErasure','rule','enrollment','onsiteForm','adAudience','workspaceResult'] as const))
 
 export const getUsedByMock = (overrideResponse: Partial<UsedBy> = {}): UsedBy => ({kind: getUsedByKindMock(), id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {count: faker.number.int()} : {}), ...overrideResponse})
 

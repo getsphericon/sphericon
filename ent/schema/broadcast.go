@@ -11,6 +11,7 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
+	"github.com/getsphericon/sphericon/internal/vocabulary/feeditem"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/winnermetric"
@@ -201,6 +202,12 @@ func (Broadcast) Fields() []ent.Field {
 			Annotations(Attribute("the planner's bookkeeping of the last occurrence it scheduled")).
 			Optional().
 			Nillable(),
+		// What an issue of a Broadcast series carries from the feed (ADR 0135), rendered once when the issue
+		// was made, so a Recipient deferred by its Sending window gets the same items. Unset on any other
+		// Broadcast.
+		field.JSON("digest", &feeditem.Digest{}).
+			Optional().
+			Immutable(),
 		// The first and the last due moment of the Recipients of a Broadcast under a Local-time
 		// schedule (ADR 0157), written once by the plan that freezes them; unset otherwise.
 		field.Time("first_due_at").

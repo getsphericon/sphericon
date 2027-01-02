@@ -44,7 +44,7 @@ type SweepStreamImportsArgs struct{}
 
 func (SweepStreamImportsArgs) Kind() string { return "connection_stream_imports_sweep" }
 
-func (SweepStreamImportsArgs) run(ctx context.Context, d Deps) error {
+func (SweepStreamImportsArgs) run(ctx context.Context, d *Deps) error {
 	due, err := d.Connections.ImportsDue(ctx, d.Unscoped)
 	if err != nil {
 		return err

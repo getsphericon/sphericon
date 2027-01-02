@@ -8771,3 +8771,22 @@
   visitor_retention: 25m
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Almanac: the Broadcast series (ADR 0135), on the time zone whose clocks change twice a year, for the
+# tests of its module, its jobs and its pages. Every series there stands a little before 09:00 on Monday
+# 26 October 2026, the last one before the clocks go back; a test sets its clock from there.
+- id: 4444000 # fixture: Almanac
+  revision: 1
+  name: Almanac
+  organization_id: 6
+  collect_key: omck_test_almanac_collect_key
+  timezone: America/New_York
+  postal_country: US
+  postal_line1: 100 Market Street
+  postal_locality: Springfield
+  postal_region: IL
+  postal_postal_code: '62701'
+  consent_stated_at: '2026-01-01 00:00:00'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  engagement_tracking_default: track
+  attribution_window_days: 5

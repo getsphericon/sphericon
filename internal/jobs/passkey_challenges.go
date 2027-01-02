@@ -11,7 +11,7 @@ func (PrunePasskeyChallengesArgs) Kind() string { return "passkey_challenges_pru
 
 // run deletes the spent challenges older than passkeys.SpentChallengeRetention, which outlasts
 // any ceremony cookie, aged by the clock of the Passkeys module.
-func (PrunePasskeyChallengesArgs) run(ctx context.Context, d Deps) error {
+func (PrunePasskeyChallengesArgs) run(ctx context.Context, d *Deps) error {
 	deleted, err := d.Passkeys.PruneSpentChallenges(ctx)
 	return logPruned(ctx, "spent passkey challenges pruned", deleted, err)
 }

@@ -8593,6 +8593,8 @@ func (s *UsedByKind) Decode(d *jx.Decoder) error {
 	switch UsedByKind(v) {
 	case UsedByKindBroadcast:
 		*s = UsedByKindBroadcast
+	case UsedByKindBroadcastSeries:
+		*s = UsedByKindBroadcastSeries
 	case UsedByKindAutomation:
 		*s = UsedByKindAutomation
 	case UsedByKindSegment:

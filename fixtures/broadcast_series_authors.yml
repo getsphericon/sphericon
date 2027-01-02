@@ -1,0 +1,29 @@
+# The Authors of a series' draft (ADR 0132). Each row here was approved by a Publish, so no review lists
+# it: a test that reads a review makes its own authors by writing.
+- id: 4444000
+  workspace_id: 985000
+  broadcast_series_id: 4444030
+  kind: user
+  user_id: 1
+  user_name: John
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 41}}'
+  approved_at: '{{daysAgo 40}}'
+- id: 4444020
+  workspace_id: 1
+  broadcast_series_id: 4444020
+  kind: user
+  user_id: 1
+  user_name: John
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 41}}'
+  approved_at: '{{daysAgo 40}}'
+- id: 4444022
+  workspace_id: 2
+  broadcast_series_id: 4444022
+  kind: user
+  user_id: 2
+  user_name: Jane
+  created_at: '{{daysAgo 41}}'
+  updated_at: '{{daysAgo 41}}'
+  approved_at: '{{daysAgo 40}}'

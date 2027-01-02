@@ -14,6 +14,8 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationversion"
+	"github.com/getsphericon/sphericon/ent/broadcastseries"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesversion"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformversion"
 	"github.com/getsphericon/sphericon/ent/rule"
@@ -243,6 +245,189 @@ func (p *AutomationVersionedStore) Newest(ctx context.Context, id int64) (int, e
 func (p *AutomationVersionedStore) DeleteDraft(ctx context.Context, id, versionID int64) error {
 	return p.t.s.AutomationVersion().DeleteOneID(versionID).
 		Where(automationversion.AutomationID(id), automationversion.PublicationStateEQ(definitionstate.PublicationStateDraft)).
+		Exec(ctx)
+}
+
+var _ VersionedStore[ent.BroadcastSeries, ent.BroadcastSeriesVersion] = (*BroadcastSeriesVersionedStore)(nil)
+
+// BroadcastSeriesVersionedStore is the operations on the activity state of the Workspace's BroadcastSeries rows,
+// a Versioned definition, and on the publication state of their versions.
+// internal/domain/orchestration/versioneddefinition is its one caller.
+type BroadcastSeriesVersionedStore struct {
+	t    *BroadcastSeriesScoped
+	with []func(*ent.BroadcastSeriesVersionQuery)
+}
+
+// VersionedStore returns the store of the BroadcastSeries's lifecycle; with is applied to every version a
+// read loads (its child rows).
+func (t *BroadcastSeriesScoped) VersionedStore(with ...func(*ent.BroadcastSeriesVersionQuery)) *BroadcastSeriesVersionedStore {
+	return &BroadcastSeriesVersionedStore{t: t, with: with}
+}
+
+// VersionedStore starts the write of a Versioned definition's position, and each move on it starts one.
+const (
+	TypeOf_BroadcastSeriesVersionedStore                = ent.TypeVersionedStore
+	EntityOf_BroadcastSeriesVersionedStore              = "BroadcastSeries"
+	RoleOf_BroadcastSeriesScoped_VersionedStore         = ent.RoleStart
+	RoleOf_BroadcastSeriesVersionedStore_Load           = ent.RoleRead
+	RoleOf_BroadcastSeriesVersionedStore_Read           = ent.RoleRead
+	RoleOf_BroadcastSeriesVersionedStore_Position       = ent.RoleRead
+	RoleOf_BroadcastSeriesVersionedStore_Lock           = ent.RoleRead
+	RoleOf_BroadcastSeriesVersionedStore_Newest         = ent.RoleRead
+	RoleOf_BroadcastSeriesVersionedStore_CompareAndSwap = ent.RoleStart
+	RoleOf_BroadcastSeriesVersionedStore_DeleteDraft    = ent.RoleStart
+)
+
+func (p *BroadcastSeriesVersionedStore) query(id int64) *ent.BroadcastSeriesQuery {
+	return p.t.all().Where(broadcastseries.ID(id)).WithLiveAndDraftVersions(p.with...)
+}
+
+// Load returns the BroadcastSeries with the id, archived or not, with its live version and draft.
+func (p *BroadcastSeriesVersionedStore) Load(ctx context.Context, id int64) (*ent.BroadcastSeries, error) {
+	return p.query(id).Only(ctx)
+}
+
+// Read loads the position without taking a row lock; CompareAndSwap decides a race.
+func (p *BroadcastSeriesVersionedStore) Read(ctx context.Context, id int64) (ent.VersionState[ent.BroadcastSeries, ent.BroadcastSeriesVersion], error) {
+	row, err := p.Load(ctx, id)
+	if err != nil {
+		return ent.VersionState[ent.BroadcastSeries, ent.BroadcastSeriesVersion]{}, err
+	}
+	return row.VersionState(), nil
+}
+
+// Position loads the position like Read, without the versions' bodies: for a move that writes the
+// position and reads no definition.
+func (p *BroadcastSeriesVersionedStore) Position(ctx context.Context, id int64) (ent.VersionState[ent.BroadcastSeries, ent.BroadcastSeriesVersion], error) {
+	row, err := p.t.all().Where(broadcastseries.ID(id)).
+		WithLiveAndDraftVersions(func(q *ent.BroadcastSeriesVersionQuery) { q.Select(broadcastseriesversion.FieldID) }).
+		Only(ctx)
+	if err != nil {
+		return ent.VersionState[ent.BroadcastSeries, ent.BroadcastSeriesVersion]{}, err
+	}
+	st := row.VersionState()
+	st.Live, st.Draft = nil, nil
+	return st, nil
+}
+
+// Lock takes the BroadcastSeries's row for update, as the write of its position does, and holds it to the
+// end of the transaction: a Position read after it is the one no other writer changes before this
+// transaction ends, whether or not this transaction then writes it, and a writer of the row, or an
+// Enrollment-like reader that share-locks it, waits for this one. The BroadcastSeries is NotFound when it
+// is gone.
+func (p *BroadcastSeriesVersionedStore) Lock(ctx context.Context, id int64) error {
+	_, err := p.t.all().Where(broadcastseries.ID(id)).
+		ForUpdate(func(o *sql.LockOptions) { o.Strength = sql.LockNoKeyUpdate }).
+		OnlyID(ctx)
+	return err
+}
+
+// CompareAndSwap writes the activity state and the deletion markers in one conditional update of
+// the owner, then moves the versions' publication state in the same transaction: the old live
+// version to superseded before the draft to live, since the one-live index is checked per
+// statement. Matching Revision fences every move, an edit of an existing draft included: every
+// change of a version's publication state is a move, and the Revision hook every client carries
+// moves the revision by one with the write (ADR 0119). The Audit entry names the move as the owner
+// sees it: publish, deactivate, revert, archive, unarchive or discard, else update.
+func (p *BroadcastSeriesVersionedStore) CompareAndSwap(ctx context.Context, before ent.VersionState[ent.BroadcastSeries, ent.BroadcastSeriesVersion], after ent.VersionPosition, at time.Time, _ *ent.BroadcastSeries) (bool, error) {
+	if after.Discarded {
+		return false, ErrNotDiscardable
+	}
+	u := p.t.UpdateOneID(before.ID).Where(broadcastseries.RevisionEQ(before.Revision))
+	if after.Rename != "" {
+		u.SetName(after.Rename)
+	}
+	if before.Active {
+		u.Where(broadcastseries.ActivityStateEQ(definitionstate.ActivityStateActive))
+	} else {
+		u.Where(broadcastseries.ActivityStateEQ(definitionstate.ActivityStateInactive))
+	}
+	verb := "update"
+	switch {
+	case after.Active && (!before.Active || after.LiveID != before.LiveID):
+		verb = "publish"
+	case before.Active && !after.Active:
+		verb = "deactivate"
+	case before.DraftID != 0 && after.DraftID == 0:
+		verb = "revert"
+	}
+	if before.Archived {
+		u.Where(broadcastseries.ArchivedAtNotNil())
+	} else {
+		u.Where(broadcastseries.ArchivedAtIsNil())
+	}
+	if after.Archived && !before.Archived {
+		u.SetArchivedAt(at)
+		verb = "archive"
+	} else if !after.Archived {
+		u.ClearArchivedAt()
+		if before.Archived {
+			verb = "unarchive"
+		}
+	}
+	if after.Active {
+		u.SetActivityState(definitionstate.ActivityStateActive)
+		if !before.Active {
+			u.SetActivatedAt(at)
+		}
+	} else {
+		u.SetActivityState(definitionstate.ActivityStateInactive)
+	}
+	_, err := u.move(ctx, verb)
+	if ent.IsNotFound(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	if after.LiveID != before.LiveID {
+		if before.LiveID != 0 {
+			if err := p.publication(ctx, before.ID, before.LiveID, definitionstate.PublicationStateLive, definitionstate.PublicationStateSuperseded); err != nil {
+				return false, err
+			}
+		}
+		if err := p.publication(ctx, before.ID, after.LiveID, definitionstate.PublicationStateDraft, definitionstate.PublicationStateLive); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
+}
+
+// publication moves the BroadcastSeries's version from one publication state to the next. The owner's
+// move fenced it, so a version that is not in the state it is moved from is a broken invariant,
+// not a race.
+func (p *BroadcastSeriesVersionedStore) publication(ctx context.Context, id, versionID int64, from, to definitionstate.PublicationState) error {
+	n, err := p.t.s.BroadcastSeriesVersion().Update().
+		Where(broadcastseriesversion.ID(versionID), broadcastseriesversion.BroadcastSeriesID(id), broadcastseriesversion.PublicationStateEQ(from)).
+		SetPublicationState(to).
+		Save(ctx)
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return fmt.Errorf("ent: BroadcastSeries %d: version %d is not %s", id, versionID, from)
+	}
+	return nil
+}
+
+// Newest returns the number of the BroadcastSeries's newest version, 0 when it has none.
+func (p *BroadcastSeriesVersionedStore) Newest(ctx context.Context, id int64) (int, error) {
+	newest, err := p.t.s.BroadcastSeriesVersion().Query().
+		Where(broadcastseriesversion.BroadcastSeriesID(id)).
+		Order(ent.Desc(broadcastseriesversion.FieldVersion)).
+		Limit(1).
+		Select(broadcastseriesversion.FieldVersion).
+		Ints(ctx)
+	if err != nil || len(newest) == 0 {
+		return 0, err
+	}
+	return newest[0], nil
+}
+
+// DeleteDraft removes the BroadcastSeries's draft with the versionID; any other version stays.
+func (p *BroadcastSeriesVersionedStore) DeleteDraft(ctx context.Context, id, versionID int64) error {
+	return p.t.s.BroadcastSeriesVersion().DeleteOneID(versionID).
+		Where(broadcastseriesversion.BroadcastSeriesID(id), broadcastseriesversion.PublicationStateEQ(definitionstate.PublicationStateDraft)).
 		Exec(ctx)
 }
 

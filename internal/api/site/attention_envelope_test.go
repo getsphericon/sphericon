@@ -32,7 +32,7 @@ func TestABrokenEnvelopeNeedsAttention(t *testing.T) {
 		return i.Kind == siteapi.AttentionKindSendingDomainEnvelopeBroken
 	})
 	subjects := lo.Map(broken, func(i siteapi.SiteAttentionItem, _ int) testhelper.AttentionSubjectRef {
-		return testhelper.AttentionSubjectOf(i.Subject.Value)
+		return testhelper.AttentionSubjectOf(&i.Subject.Value)
 	})
 	require.Equal(t, []testhelper.AttentionSubjectRef{{
 		ID: eid(fixtures.SendingDomainEnvelopeBouncegateID), Name: "bounce.mail.bouncegate.test (" + fixtures.IntegrationBouncegateSesName + ")",

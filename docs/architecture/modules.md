@@ -190,7 +190,7 @@ and the context is `domain-sending`. A content module imports no Integration,
 Outbound send or other sending module, and neither context imports `broadcasts`,
 `automations`, `rules`, `webhookendpoints` or a use case.
 Orchestration, above sending, is `broadcasts`, `automations`, `rules` and
-`webhookendpoints` (the spec's list), with `onsiteforms` (the draft and publication lifecycle of On-site forms) and `notifies` (the Notify, ADR 0125: the one place that mails chosen Members a Notice about a Contact, for a Rule's Action), and with eight packages placed by the same rule: `reactions`, the one
+`webhookendpoints` (the spec's list), with `onsiteforms` (the draft and publication lifecycle of On-site forms), `series` (the Broadcast series, ADR 0135: above `broadcasts`, which makes, arms and sends each issue) and `notifies` (the Notify, ADR 0125: the one place that mails chosen Members a Notice about a Contact, for a Rule's Action), and with eight packages placed by the same rule: `reactions`, the one
 definition of the Events orchestration reacts to, a leaf below `automations` and `rules`, whose
 event consumers' filters read it (`rules.Fires` adds the Rules' own limits), `versioneddefinition`, the
 lifecycle every Versioned definition shares, which approves each Publish through the Known hosts
@@ -204,11 +204,11 @@ save and preview a Segment call it and answer the refusal in their own words, `w
 Results (ADR 0404), and
 `reachbackunchecked`, a refusal's reach-back (ADR 0120 and 0113: the unchecked operation that withdraws a Destination's tracking from its earlier messages across five owners, imported only by use cases, so it sits in `domain-orchestration-unchecked`), and
 `removalcheck`, the Removal check at the top of the context, which reads the Segments below it and
-the Broadcasts, Automations and Rules beside it through their `<module>use` readers and is a
+the Broadcasts, Broadcast series, Automations and Rules beside it through their `<module>use` readers and is a
 component of its own (`domain-orchestration-removalcheck`, imported only by the use cases and the
 wiring). The ent aggregate functions and filtered counts of the reports
 hold no domain rule (a filtered count takes its rule as a caller's predicate), so they are
-infrastructure (`internal/infra/aggregates`). Its raw-client holders are `automations`, `rules` and `webhookendpoints` (`notifies` and `onsiteforms` take a scope), and the
+infrastructure (`internal/infra/aggregates`). Its raw-client holders are `automations`, `rules`, `series` and `webhookendpoints` (`notifies` and `onsiteforms` take a scope), and the
 rest of the context but the Removal check and its readers is `domain-orchestration`. Insights, above orchestration, is
 one component (`domain-insights`): the read packages `setupchecklist` and `auditlog` (the spec's list), with `dataexport`, the Data export of one
 Contact, which reads Outbound messages and Broadcast recipients and so sits above orchestration, and

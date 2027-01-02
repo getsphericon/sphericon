@@ -290,6 +290,9 @@ export default interface Resources {
       "broadcastRestoreErrorTitle": "Failed to restore broadcast",
       "broadcastSaveErrorTitle": "Failed to save broadcast",
       "broadcastSendErrorTitle": "Failed to send broadcast",
+      "broadcastSeriesLoadErrorTitle": "Failed to load broadcast series",
+      "broadcastSeriesSaveErrorTitle": "Failed to save broadcast series",
+      "broadcastSeriesStatusErrorTitle": "Failed to change the series",
       "broadcastTemplateReplaceErrorTitle": "Could not replace the template",
       "broadcastUnscheduleErrorTitle": "Failed to unschedule broadcast",
       "contactLoadErrorTitle": "Failed to load contact",
@@ -529,6 +532,7 @@ export default interface Resources {
       "actions": {
         "automation": "Open the automation",
         "broadcast": "Open the broadcast",
+        "broadcastSeries": "Open the series",
         "channel": "Open sending provider",
         "checkInbound": "Check its inbound settings",
         "connection": "Open the connection",
@@ -571,6 +575,10 @@ export default interface Resources {
           "detailBounces": "{{hardBounces, number}} of {{sent, number}} messages sent bounced hard, and {{left, number}} recipients are left. Open the broadcast to continue it or cancel it.",
           "detailContentRefusals": "{{refused, number}} texts were refused for their content, {{sent, number}} were sent, and {{left, number}} recipients are left. Open the broadcast to continue or cancel it.",
           "title": "{{name}} is on hold" | "{{count, number}} broadcasts are on hold"
+        },
+        "broadcastSeriesFeedUnreadable": {
+          "detail": "No issue is sent until it reads again. Check the feed address and the site that serves it." | "None of them sends an issue until its feed reads again. Check the feed addresses and the sites that serve them.",
+          "title": "The feed of {{name}} cannot be read" | "The feeds of {{count, number}} broadcast series cannot be read"
         },
         "connectionImportStreamNotOffered": {
           "detail": "Nothing is imported from it. Its settings and position are kept, and it goes on when the service offers it again. The rest of the connection works.",
@@ -736,6 +744,14 @@ export default interface Resources {
       "broadcastArchive": "Archived a broadcast",
       "broadcastCreate": "Created a broadcast",
       "broadcastDelete": "Deleted a broadcast",
+      "broadcastSeriesArchive": "Archived a broadcast series",
+      "broadcastSeriesCreate": "Created a broadcast series",
+      "broadcastSeriesDeactivate": "Deactivated a broadcast series",
+      "broadcastSeriesDelete": "Deleted a broadcast series",
+      "broadcastSeriesPublish": "Published a broadcast series",
+      "broadcastSeriesRevert": "Reverted a broadcast series' draft",
+      "broadcastSeriesUnarchive": "Unarchived a broadcast series",
+      "broadcastSeriesUpdate": "Changed a broadcast series",
       "broadcastUnarchive": "Unarchived a broadcast",
       "broadcastUpdate": "Changed a broadcast",
       "connectionBusinessEventDeliveryAcknowledge": "Acknowledged a conflicting delivery from a connected service",
@@ -1511,6 +1527,82 @@ export default interface Resources {
       "sentAt": "Sent {{date}}",
       "spamComplaints": "Spam complaints",
       "subject": "Subject: {{subject}}"
+    },
+    "broadcastSeries": {
+      "actions": "Series actions",
+      "add": "Add series",
+      "checklist": {
+        "feed": "Feed",
+        "feedEmpty": "No feed yet",
+        "schedule": "Schedule",
+        "scheduleEmpty": "Pick the days and the time"
+      },
+      "createDescription": "A series is written for one channel. You can't change its channel after the series is created.",
+      "createTitle": "New broadcast series",
+      "deactivate": "Deactivate",
+      "deactivateDescription": "No issue is made until the series is published again. One that is already sending goes on.",
+      "deactivateTitle": "Deactivate series",
+      "editTitle": "Edit broadcast series",
+      "feed": {
+        "controlWarning": "Whoever controls the feed controls the links of the next issue: nobody reviews an issue before it is sent",
+        "firstPublishHint": "What the feed holds when you first publish is not sent: the first issue starts with what appears after that",
+        "maxItemsDescription": "An issue takes the newest of what is new, up to this many. The rest is not sent later.",
+        "maxItemsLabel": "Items in an issue",
+        "urlDescription": "RSS, Atom or JSON Feed, starting with https://",
+        "urlLabel": "Feed address"
+      },
+      "issues": {
+        "date": "Date",
+        "empty": "No issues yet",
+        "loadError": "Failed to load issues",
+        "result": "Result",
+        "skipped": "Skipped: {{reason}}",
+        "title": "Issues"
+      },
+      "nextLabel": "Next issue",
+      "noRecords": "No broadcast series yet",
+      "notices": {
+        "feed": "Since {{since}}. No issue is sent until it reads again. The next issue then takes the newest of what is new.",
+        "feedTitle": "The feed cannot be read",
+        "segment": "Issues go to version {{version}}, and the latest is {{latest}}. Save and publish the series again to send to the latest.",
+        "segmentTitle": "The segment has a newer version"
+      },
+      "pendingDetails": "It sends its last published version: the changes made since then are not published yet",
+      "publishReview": {
+        "consequence": "From then on it sends by itself at every scheduled time there is something new in the feed",
+        "feedHosts": "The links of the feed's items are not listed: they are known only when an issue is made",
+        "recipients": "An issue would go to {{count, number}} recipient now" | "An issue would go to {{count, number}} recipients now",
+        "resumeTitle": "Resume this series?",
+        "title": "Publish this series?"
+      },
+      "revertTitle": "Revert series",
+      "schedule": {
+        "dailyAt": "Every day at {{time}}",
+        "dayOfMonthHint": "A month without this day uses its last day",
+        "dayOfMonthLabel": "Day of the month",
+        "monthly": "On a day of the month",
+        "monthlyAt": "Every month on day {{day}} at {{time}}",
+        "recurrenceLabel": "How often",
+        "timeLabel": "Time",
+        "weekdaysLabel": "Days",
+        "weekly": "On days of the week",
+        "weeklyAt": "Every week on {{days}} at {{time}}"
+      },
+      "scheduleLabel": "Schedule",
+      "skipReason": {
+        "feed_unreadable": "the feed could not be read",
+        "held": "sending was on hold",
+        "late": "more than an hour late",
+        "no_new_items": "nothing new in the feed",
+        "not_sendable": "the sender, the topic, the template or the address it is sent from could not be used",
+        "previous_sending": "the previous issue was still sending",
+        "too_long": "the message was too long for the channel"
+      },
+      "state": {
+        "active": "Active",
+        "draft": "Draft",
+        "inactive": "Inactive"
+      }
     },
     "broadcasts": {
       "actions": "Broadcast actions",
@@ -3421,6 +3513,7 @@ export default interface Resources {
       "brandKit": "Brand kit",
       "breadcrumbs": "Breadcrumbs",
       "breadcrumbsHidden": "Show the rest of the path",
+      "broadcastSeries": "Broadcast series",
       "broadcasts": "Broadcasts",
       "contacts": "Contacts",
       "content": "Content",
@@ -3459,6 +3552,13 @@ export default interface Resources {
       "broadcastRestored": "Broadcast restored",
       "broadcastScheduled": "Broadcast scheduled",
       "broadcastSent": "Broadcast is sending",
+      "broadcastSeriesArchived": "Series archived",
+      "broadcastSeriesCreated": "Series created",
+      "broadcastSeriesDeactivated": "Series deactivated",
+      "broadcastSeriesPublished": "Series published",
+      "broadcastSeriesRestored": "Series restored",
+      "broadcastSeriesReverted": "Unpublished changes dropped",
+      "broadcastSeriesUpdated": "Series updated",
       "broadcastTemplateReplaced": "Template replaced. Sending resumes.",
       "broadcastUnscheduled": "The broadcast is a draft again and will not be sent at its scheduled time",
       "broadcastUpdated": "Broadcast updated",
@@ -3952,6 +4052,7 @@ export default interface Resources {
       "adSpend": "Ad spend is what a campaign cost on a day, such as 12 USD for \"Spring sale\"",
       "automations": "An automation is a sequence an event or a date starts, such as a welcome series",
       "brandKit": "The logo, colors, fonts and footer that a new email starts with",
+      "broadcastSeries": "A series sends what is new in a feed on a schedule, such as a weekly digest",
       "broadcasts": "A broadcast is a message sent once to an audience, such as a product launch",
       "capturedMessages": "A captured message is an email that a test inbox kept instead of delivering it",
       "contacts": "A contact is a person your workspace knows, such as a subscriber or a visitor",
@@ -3986,6 +4087,7 @@ export default interface Resources {
     "pageTitles": {
       "automationReport": "Automation report",
       "broadcastReport": "Broadcast report",
+      "broadcastSeries": "Broadcast series",
       "capturedMessage": "Captured message",
       "confirmEmail": "Confirm email change",
       "contact": "Contact",
@@ -4445,12 +4547,13 @@ export default interface Resources {
       "propertyKeyLabel": "Event property name",
       "uses": {
         "behind": "latest is {{latest}}",
-        "empty": "No broadcast, automation or on-site form uses this segment",
+        "empty": "No broadcast, broadcast series, automation or on-site form uses this segment",
         "kind": "Used as",
         "name": "Name",
         "notice": "{{uses, list}} stays on version {{version}}" | "{{uses, list}} stay on version {{version}}",
         "noticeBroadcasts": "{{count, number}} broadcast" | "{{count, number}} broadcasts",
         "noticeForms": "{{count, number}} on-site form" | "{{count, number}} on-site forms",
+        "noticeSeries": "{{count, number}} broadcast series" | "{{count, number}} broadcast series",
         "noticeTitle": "Saving a changed condition makes version {{next}}",
         "title": "Used by",
         "version": "Version"
@@ -6553,6 +6656,7 @@ export default interface Resources {
       "adAudience": "Ad audience",
       "automation": "Automation",
       "broadcast": "Broadcast",
+      "broadcastSeries": "Broadcast series",
       "enrollment": "Enrollment",
       "onsiteForm": "On-site form",
       "rule": "Rule",

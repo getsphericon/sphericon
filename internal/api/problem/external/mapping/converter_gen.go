@@ -178,6 +178,8 @@ func (c *ConverterImpl) UsedByKind(source liveuse.Kind) external.UsedByKind {
 		externalapiUsedByKind = external.UsedByKindAutomation
 	case liveuse.Broadcast:
 		externalapiUsedByKind = external.UsedByKindBroadcast
+	case liveuse.BroadcastSeries:
+		externalapiUsedByKind = external.UsedByKindBroadcastSeries
 	case liveuse.Enrollment:
 		externalapiUsedByKind = external.UsedByKindEnrollment
 	case liveuse.OnsiteForm:

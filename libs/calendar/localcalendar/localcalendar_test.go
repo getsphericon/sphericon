@@ -405,3 +405,48 @@ func TestALocalDateAndTimeOfAnotherShapeIsRefused(t *testing.T) {
 		})
 	}
 }
+
+// A monthly moment comes on its day, or on the last day of a month that lacks it, by the same rules of
+// daylight saving as every other local time.
+func TestTheNextDayOfAMonthIsTheFirstAtOrAfterTheArrival(t *testing.T) {
+	cases := []struct {
+		name      string
+		zone      string
+		day       int
+		localTime string
+		after     time.Time
+		want      time.Time
+	}{
+		{"this month", "America/New_York", 15, "09:00", utc(2027, time.January, 15, 13, 59), utc(2027, time.January, 15, 14, 0)},
+		{"at the moment itself", "America/New_York", 15, "09:00", utc(2027, time.January, 15, 14, 0), utc(2027, time.January, 15, 14, 0)},
+		{"next month once it has passed", "America/New_York", 15, "09:00", utc(2027, time.January, 15, 14, 1), utc(2027, time.February, 15, 14, 0)},
+		{"the last day of February", "America/New_York", 31, "09:00", utc(2027, time.February, 1, 0, 0), utc(2027, time.February, 28, 14, 0)},
+		{"the last day of February in a leap year", "America/New_York", 30, "09:00", utc(2028, time.February, 1, 0, 0), utc(2028, time.February, 29, 14, 0)},
+		{"the day itself after a short month", "America/New_York", 31, "09:00", utc(2027, time.February, 28, 14, 1), utc(2027, time.March, 31, 13, 0)},
+		{"over the year's end", "America/New_York", 1, "09:00", utc(2027, time.December, 2, 0, 0), utc(2028, time.January, 1, 14, 0)},
+		{"the month of the zone, not of UTC", "America/New_York", 31, "23:00", utc(2027, time.February, 1, 3, 30), utc(2027, time.February, 1, 4, 0)},
+		{"in the spring-forward gap", "America/New_York", 14, "02:30", utc(2027, time.March, 1, 0, 0), utc(2027, time.March, 14, 7, 0)},
+		{"the first of two in the autumn", "America/New_York", 7, "01:30", utc(2027, time.November, 1, 0, 0), utc(2027, time.November, 7, 5, 30)},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			monthly, err := localcalendar.NewDayOfMonth(c.localTime, c.day)
+			require.NoError(t, err)
+
+			loc := zone(t, c.zone)
+
+			got := monthly.Next(c.after, loc)
+
+			assert.WithinDuration(t, c.want, got, 0)
+		})
+	}
+}
+
+func TestADayNoMonthHasIsRefusedWithItsTime(t *testing.T) {
+	for _, day := range []int{0, 32} {
+		_, err := localcalendar.NewDayOfMonth("9am", day)
+
+		require.ErrorIs(t, err, localcalendar.ErrDayOfMonth)
+		require.ErrorIs(t, err, localcalendar.ErrLocalTime)
+	}
+}

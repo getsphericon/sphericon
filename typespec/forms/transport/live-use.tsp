@@ -6,6 +6,9 @@ enum UsedByKind {
   /** A Broadcast that has not finished sending */
   broadcast,
 
+  /** An active Broadcast series: its next issue would use the row (ADR 0135) */
+  broadcastSeries,
+
   /** An Automation */
   automation,
 

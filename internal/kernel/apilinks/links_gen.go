@@ -77,6 +77,11 @@ func BrandKitGet() applink.Link {
 	return applink.NewEndpoint(paths.API + "/brand-kit").Link()
 }
 
+// BroadcastSeriesList is the link of GET /api/broadcast-series (BroadcastSeries_list).
+func BroadcastSeriesList() applink.Link {
+	return applink.NewEndpoint(paths.API + "/broadcast-series").Link()
+}
+
 // BroadcastsList is the link of GET /api/broadcasts (Broadcasts_list).
 func BroadcastsList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/broadcasts").Link()
@@ -160,6 +165,21 @@ func CustomFieldsList() applink.Link {
 // CustomFieldsUnreadCount is the link of GET /api/custom-fields/{customFieldId}/unread-count (CustomFields_unreadCount).
 func CustomFieldsUnreadCount(customFieldId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/custom-fields/{customFieldId}/unread-count").Link(customFieldId)
+}
+
+// EmailBroadcastSeriesGet is the link of GET /api/email-broadcast-series/{broadcastSeriesId} (EmailBroadcastSeries_get).
+func EmailBroadcastSeriesGet(broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/email-broadcast-series/{broadcastSeriesId}").Link(broadcastSeriesId)
+}
+
+// EmailBroadcastSeriesListOccurrences is the link of GET /api/email-broadcast-series/{broadcastSeriesId}/occurrences (EmailBroadcastSeries_listOccurrences).
+func EmailBroadcastSeriesListOccurrences(broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/email-broadcast-series/{broadcastSeriesId}/occurrences").Link(broadcastSeriesId)
+}
+
+// EmailBroadcastSeriesReview is the link of GET /api/email-broadcast-series/{broadcastSeriesId}/review (EmailBroadcastSeries_review).
+func EmailBroadcastSeriesReview(broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/email-broadcast-series/{broadcastSeriesId}/review").Link(broadcastSeriesId)
 }
 
 // EmailBroadcastsGet is the link of GET /api/email-broadcasts/{broadcastId} (EmailBroadcasts_get).
@@ -362,6 +382,21 @@ func SkippedEntriesList(automationId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/automations/{automationId}/skipped-entries").Link(automationId)
 }
 
+// SMSBroadcastSeriesGet is the link of GET /api/sms-broadcast-series/{broadcastSeriesId} (SmsBroadcastSeries_get).
+func SMSBroadcastSeriesGet(broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/sms-broadcast-series/{broadcastSeriesId}").Link(broadcastSeriesId)
+}
+
+// SMSBroadcastSeriesListOccurrences is the link of GET /api/sms-broadcast-series/{broadcastSeriesId}/occurrences (SmsBroadcastSeries_listOccurrences).
+func SMSBroadcastSeriesListOccurrences(broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/sms-broadcast-series/{broadcastSeriesId}/occurrences").Link(broadcastSeriesId)
+}
+
+// SMSBroadcastSeriesReview is the link of GET /api/sms-broadcast-series/{broadcastSeriesId}/review (SmsBroadcastSeries_review).
+func SMSBroadcastSeriesReview(broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/sms-broadcast-series/{broadcastSeriesId}/review").Link(broadcastSeriesId)
+}
+
 // SMSBroadcastsGet is the link of GET /api/sms-broadcasts/{broadcastId} (SmsBroadcasts_get).
 func SMSBroadcastsGet(broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/sms-broadcasts/{broadcastId}").Link(broadcastId)
@@ -410,6 +445,21 @@ func TagsList() applink.Link {
 // TagsListForContact is the link of GET /api/contacts/{contactId}/tags (Tags_listForContact).
 func TagsListForContact(contactId string) applink.Link {
 	return applink.NewEndpoint(paths.API + "/contacts/{contactId}/tags").Link(contactId)
+}
+
+// TelegramBroadcastSeriesGet is the link of GET /api/telegram-broadcast-series/{broadcastSeriesId} (TelegramBroadcastSeries_get).
+func TelegramBroadcastSeriesGet(broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/telegram-broadcast-series/{broadcastSeriesId}").Link(broadcastSeriesId)
+}
+
+// TelegramBroadcastSeriesListOccurrences is the link of GET /api/telegram-broadcast-series/{broadcastSeriesId}/occurrences (TelegramBroadcastSeries_listOccurrences).
+func TelegramBroadcastSeriesListOccurrences(broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/telegram-broadcast-series/{broadcastSeriesId}/occurrences").Link(broadcastSeriesId)
+}
+
+// TelegramBroadcastSeriesReview is the link of GET /api/telegram-broadcast-series/{broadcastSeriesId}/review (TelegramBroadcastSeries_review).
+func TelegramBroadcastSeriesReview(broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/telegram-broadcast-series/{broadcastSeriesId}/review").Link(broadcastSeriesId)
 }
 
 // TelegramBroadcastsGet is the link of GET /api/telegram-broadcasts/{broadcastId} (TelegramBroadcasts_get).
@@ -510,6 +560,21 @@ func WebhooksGet(webhookId string) applink.Link {
 // WebhooksList is the link of GET /api/webhooks (Webhooks_list).
 func WebhooksList() applink.Link {
 	return applink.NewEndpoint(paths.API + "/webhooks").Link()
+}
+
+// WhatsappBroadcastSeriesGet is the link of GET /api/whatsapp-broadcast-series/{broadcastSeriesId} (WhatsappBroadcastSeries_get).
+func WhatsappBroadcastSeriesGet(broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/whatsapp-broadcast-series/{broadcastSeriesId}").Link(broadcastSeriesId)
+}
+
+// WhatsappBroadcastSeriesListOccurrences is the link of GET /api/whatsapp-broadcast-series/{broadcastSeriesId}/occurrences (WhatsappBroadcastSeries_listOccurrences).
+func WhatsappBroadcastSeriesListOccurrences(broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/whatsapp-broadcast-series/{broadcastSeriesId}/occurrences").Link(broadcastSeriesId)
+}
+
+// WhatsappBroadcastSeriesReview is the link of GET /api/whatsapp-broadcast-series/{broadcastSeriesId}/review (WhatsappBroadcastSeries_review).
+func WhatsappBroadcastSeriesReview(broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.API + "/whatsapp-broadcast-series/{broadcastSeriesId}/review").Link(broadcastSeriesId)
 }
 
 // WhatsappBroadcastsGet is the link of GET /api/whatsapp-broadcasts/{broadcastId} (WhatsappBroadcasts_get).

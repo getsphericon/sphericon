@@ -3,10 +3,12 @@ package external_test
 import (
 	"bytes"
 	"context"
+	"maps"
 	"net/http"
 	"strings"
 	"testing"
 
+	"github.com/brianvoe/gofakeit/v7"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -14,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/apitoken"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/broadcast"
+	"github.com/getsphericon/sphericon/ent/broadcastseries"
 	"github.com/getsphericon/sphericon/ent/confirmation"
 	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/contact"
@@ -65,6 +68,15 @@ var located = map[string]func(ctx context.Context, env *testhelper.TestEnv, id i
 	},
 	"telegram-broadcasts": func(ctx context.Context, env *testhelper.TestEnv, id int64) bool {
 		return env.Unscoped.Broadcast.Query().Where(broadcast.ID(id)).ExistX(ctx)
+	},
+	"email-broadcast-series": func(ctx context.Context, env *testhelper.TestEnv, id int64) bool {
+		return env.Unscoped.BroadcastSeries.Query().Where(broadcastseries.ID(id)).ExistX(ctx)
+	},
+	"sms-broadcast-series": func(ctx context.Context, env *testhelper.TestEnv, id int64) bool {
+		return env.Unscoped.BroadcastSeries.Query().Where(broadcastseries.ID(id)).ExistX(ctx)
+	},
+	"telegram-broadcast-series": func(ctx context.Context, env *testhelper.TestEnv, id int64) bool {
+		return env.Unscoped.BroadcastSeries.Query().Where(broadcastseries.ID(id)).ExistX(ctx)
 	},
 	"integrations": func(ctx context.Context, env *testhelper.TestEnv, id int64) bool {
 		return env.Unscoped.Integration.Query().Where(integration.ID(id)).ExistX(ctx)
@@ -258,6 +270,14 @@ func TestExternalEveryCreateAnswersTheLocationOfWhatItMade(t *testing.T) {
 			return created{res.Location, res.Response.ID}
 		},
 	}
+	maps.Copy(creates, seriesCreates(c))
+
+	runCreates(t, env, creates)
+}
+
+// runCreates makes each resource and looks it up at the Location its create answered.
+func runCreates(t *testing.T, env *testhelper.TestEnv, creates map[string]func(t *testing.T) created) {
+	t.Helper()
 	for name, create := range creates {
 		t.Run(name, func(t *testing.T) {
 			collection := resourceOf(name)
@@ -268,6 +288,34 @@ func TestExternalEveryCreateAnswersTheLocationOfWhatItMade(t *testing.T) {
 			stored := located[collection](t.Context(), env, id)
 			assert.True(t, stored, "the resource is stored")
 		})
+	}
+}
+
+// seriesCreates creates a Broadcast series on each Channel through c.
+func seriesCreates(c *externalapi.Client) map[string]func(t *testing.T) created {
+	faker := gofakeit.New(1)
+	return map[string]func(t *testing.T) created{
+		"POST /email-broadcast-series": func(t *testing.T) created {
+			t.Helper()
+			// test writes: the create over /api is the operation under test: the Location header of the created series
+			res, err := c.EmailBroadcastSeriesCreate(t.Context(), fakeNewEmailSeriesForm(faker), externalapi.EmailBroadcastSeriesCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /sms-broadcast-series": func(t *testing.T) created {
+			t.Helper()
+			// test writes: the create over /api is the operation under test: the Location header of the created series
+			res, err := c.SMSBroadcastSeriesCreate(t.Context(), fakeNewSMSSeriesForm(faker), externalapi.SMSBroadcastSeriesCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
+		"POST /telegram-broadcast-series": func(t *testing.T) created {
+			t.Helper()
+			// test writes: the create over /api is the operation under test: the Location header of the created series
+			res, err := c.TelegramBroadcastSeriesCreate(t.Context(), fakeNewTelegramSeriesForm(faker), externalapi.TelegramBroadcastSeriesCreateParams{})
+			require.NoError(t, err)
+			return created{res.Location, res.Response.ID}
+		},
 	}
 }
 

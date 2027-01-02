@@ -38,6 +38,7 @@ import (
 const instructions = "Sphericon marketing automation. Tools mirror the Sphericon external API and act on " +
 	"the workspace of the Bearer API token used to connect, or, when the connection is to an Organization, on that " +
 	"Organization's workspaces and people; results and errors are the API's. " +
+	"An id is a string of decimal digits. " +
 	"A tool that changes an Organization or sends asks the person at the client to approve it before it runs; when they do not, call it again only if they ask you to." +
 	untrustedInstructions
 

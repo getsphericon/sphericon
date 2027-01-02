@@ -47,6 +47,7 @@ import (
 	liveuse "github.com/getsphericon/sphericon/internal/domain/orchestration/liveuse"
 	onsiteforms "github.com/getsphericon/sphericon/internal/domain/orchestration/onsiteforms"
 	rules "github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
+	series "github.com/getsphericon/sphericon/internal/domain/orchestration/series"
 	versioneddefinition "github.com/getsphericon/sphericon/internal/domain/orchestration/versioneddefinition"
 	webhookendpoints "github.com/getsphericon/sphericon/internal/domain/orchestration/webhookendpoints"
 	workspaceresults "github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
@@ -141,6 +142,7 @@ import (
 	runstate "github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	sendingsource "github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	sendstate "github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
+	seriesdef "github.com/getsphericon/sphericon/internal/vocabulary/seriesdef"
 	signupitemkind "github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
 	skipreason "github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	sourcekind "github.com/getsphericon/sphericon/internal/vocabulary/sourcekind"
@@ -886,6 +888,13 @@ func (c *ConverterImpl) AttentionBouncesToResource(source needsattentionreport.B
 	siteapiAttentionBounces.Left = count(source.Left)
 	return siteapiAttentionBounces
 }
+func (c *ConverterImpl) AttentionBroadcastSeriesSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionBroadcastSeriesSubject {
+	var siteapiSiteAttentionBroadcastSeriesSubject site.SiteAttentionBroadcastSeriesSubject
+	siteapiSiteAttentionBroadcastSeriesSubject.Type = attentionBroadcastSeriesType(source.Type)
+	siteapiSiteAttentionBroadcastSeriesSubject.ID = EntityID(source.ID)
+	siteapiSiteAttentionBroadcastSeriesSubject.Name = source.Name
+	return siteapiSiteAttentionBroadcastSeriesSubject
+}
 func (c *ConverterImpl) AttentionBroadcastSubjectToResource(source needsattentionreport.Subject) site.SiteAttentionBroadcastSubject {
 	var siteapiSiteAttentionBroadcastSubject site.SiteAttentionBroadcastSubject
 	siteapiSiteAttentionBroadcastSubject.Type = attentionBroadcastType(source.Type)
@@ -975,6 +984,8 @@ func (c *ConverterImpl) AttentionKindToResource(source needsattentionreport.Kind
 		siteapiAttentionKind = site.AttentionKindBroadcastFailed
 	case needsattentionreport.KindBroadcastHeld:
 		siteapiAttentionKind = site.AttentionKindBroadcastHeld
+	case needsattentionreport.KindBroadcastSeriesFeedUnreadable:
+		siteapiAttentionKind = site.AttentionKindBroadcastSeriesFeedUnreadable
 	case needsattentionreport.KindConnectionImportStreamNotOffered:
 		siteapiAttentionKind = site.AttentionKindConnectionImportStreamNotOffered
 	case needsattentionreport.KindConnectionProviderProbation:
@@ -1154,6 +1165,22 @@ func (c *ConverterImpl) AuditAction(source auditaction.Action) site.AuditAction 
 		siteapiAuditAction = site.AuditActionBroadcastCreate
 	case auditaction.BroadcastDelete:
 		siteapiAuditAction = site.AuditActionBroadcastDelete
+	case auditaction.BroadcastSeriesArchive:
+		siteapiAuditAction = site.AuditActionBroadcastSeriesArchive
+	case auditaction.BroadcastSeriesCreate:
+		siteapiAuditAction = site.AuditActionBroadcastSeriesCreate
+	case auditaction.BroadcastSeriesDeactivate:
+		siteapiAuditAction = site.AuditActionBroadcastSeriesDeactivate
+	case auditaction.BroadcastSeriesDelete:
+		siteapiAuditAction = site.AuditActionBroadcastSeriesDelete
+	case auditaction.BroadcastSeriesPublish:
+		siteapiAuditAction = site.AuditActionBroadcastSeriesPublish
+	case auditaction.BroadcastSeriesRevert:
+		siteapiAuditAction = site.AuditActionBroadcastSeriesRevert
+	case auditaction.BroadcastSeriesUnarchive:
+		siteapiAuditAction = site.AuditActionBroadcastSeriesUnarchive
+	case auditaction.BroadcastSeriesUpdate:
+		siteapiAuditAction = site.AuditActionBroadcastSeriesUpdate
 	case auditaction.BroadcastUnarchive:
 		siteapiAuditAction = site.AuditActionBroadcastUnarchive
 	case auditaction.BroadcastUpdate:
@@ -2376,6 +2403,182 @@ func (c *ConverterImpl) BroadcastSendStateToResource(source sendstate.State) sit
 		panic(fmt.Sprintf("unexpected enum element: %v", source))
 	}
 	return siteapiBroadcastSendState
+}
+func (c *ConverterImpl) BroadcastSeriesActivityStateToResource(source definitionstate.ActivityState) site.BroadcastSeriesActivityState {
+	var siteapiBroadcastSeriesActivityState site.BroadcastSeriesActivityState
+	switch source {
+	case definitionstate.ActivityStateActive:
+		siteapiBroadcastSeriesActivityState = site.BroadcastSeriesActivityStateActive
+	case definitionstate.ActivityStateInactive:
+		siteapiBroadcastSeriesActivityState = site.BroadcastSeriesActivityStateInactive
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiBroadcastSeriesActivityState
+}
+func (c *ConverterImpl) BroadcastSeriesListOccurrencesPage(source pagination.Page[series.Occurrence]) *site.SiteBroadcastSeriesListOccurrencesOK {
+	var siteapiSiteBroadcastSeriesListOccurrencesOK site.SiteBroadcastSeriesListOccurrencesOK
+	siteapiSiteBroadcastSeriesListOccurrencesOK.Items = make([]site.SiteBroadcastSeriesOccurrence, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteBroadcastSeriesListOccurrencesOK.Items[i] = c.BroadcastSeriesOccurrenceToResource(source.Items[i])
+	}
+	siteapiSiteBroadcastSeriesListOccurrencesOK.Page = count(source.Page)
+	siteapiSiteBroadcastSeriesListOccurrencesOK.PageSize = count(source.PageSize)
+	siteapiSiteBroadcastSeriesListOccurrencesOK.TotalItems = count(source.TotalItems)
+	siteapiSiteBroadcastSeriesListOccurrencesOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteBroadcastSeriesListOccurrencesOK
+}
+func (c *ConverterImpl) BroadcastSeriesListPage(source pagination.Page[series.View]) *site.SiteBroadcastSeriesListOK {
+	var siteapiSiteBroadcastSeriesListOK site.SiteBroadcastSeriesListOK
+	siteapiSiteBroadcastSeriesListOK.Items = make([]site.SiteBroadcastSeriesResource, len(source.Items))
+	for i := 0; i < len(source.Items); i++ {
+		siteapiSiteBroadcastSeriesListOK.Items[i] = c.BroadcastSeriesToResource(source.Items[i])
+	}
+	siteapiSiteBroadcastSeriesListOK.Page = count(source.Page)
+	siteapiSiteBroadcastSeriesListOK.PageSize = count(source.PageSize)
+	siteapiSiteBroadcastSeriesListOK.TotalItems = count(source.TotalItems)
+	siteapiSiteBroadcastSeriesListOK.TotalPages = count(source.TotalPages)
+	return &siteapiSiteBroadcastSeriesListOK
+}
+func (c *ConverterImpl) BroadcastSeriesLiveSegmentToResource(source series.LiveSegment) site.SiteBroadcastSeriesLiveSegment {
+	var siteapiSiteBroadcastSeriesLiveSegment site.SiteBroadcastSeriesLiveSegment
+	siteapiSiteBroadcastSeriesLiveSegment.SegmentID = EntityID(source.ID)
+	siteapiSiteBroadcastSeriesLiveSegment.SegmentVersion = versionNumber(source.Pinned)
+	siteapiSiteBroadcastSeriesLiveSegment.LatestVersion = versionNumber(source.Latest)
+	return siteapiSiteBroadcastSeriesLiveSegment
+}
+func (c *ConverterImpl) BroadcastSeriesOccurrenceToResource(source series.Occurrence) site.SiteBroadcastSeriesOccurrence {
+	var siteapiSiteBroadcastSeriesOccurrence site.SiteBroadcastSeriesOccurrence
+	siteapiSiteBroadcastSeriesOccurrence.ID = EntityID(source.ID)
+	siteapiSiteBroadcastSeriesOccurrence.OccursAt = timestamp(source.OccursAt)
+	siteapiSiteBroadcastSeriesOccurrence.Issue = nilIssue(c, source.Issue)
+	siteapiSiteBroadcastSeriesOccurrence.SkipReason = nilSkipReason(c, source.SkipReason)
+	return siteapiSiteBroadcastSeriesOccurrence
+}
+func (c *ConverterImpl) BroadcastSeriesRecurrenceToResource(source seriesdef.Recurrence) site.BroadcastSeriesRecurrence {
+	var siteapiBroadcastSeriesRecurrence site.BroadcastSeriesRecurrence
+	switch source {
+	case seriesdef.Monthly:
+		siteapiBroadcastSeriesRecurrence = site.BroadcastSeriesRecurrenceMonthly
+	case seriesdef.Weekly:
+		siteapiBroadcastSeriesRecurrence = site.BroadcastSeriesRecurrenceWeekly
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiBroadcastSeriesRecurrence
+}
+func (c *ConverterImpl) BroadcastSeriesReviewToResource(source series.Review) site.SiteBroadcastSeriesReview {
+	var siteapiSiteBroadcastSeriesReview site.SiteBroadcastSeriesReview
+	siteapiSiteBroadcastSeriesReview.Revision = revision(source.Review.Revision)
+	siteapiSiteBroadcastSeriesReview.Authors = c.AuthorsToResources(source.Review.Authors)
+	siteapiSiteBroadcastSeriesReview.Hosts = make([]site.ReviewHost, len(source.Review.Hosts))
+	for i := 0; i < len(source.Review.Hosts); i++ {
+		siteapiSiteBroadcastSeriesReview.Hosts[i] = c.ReviewHostToResource(source.Review.Hosts[i])
+	}
+	siteapiSiteBroadcastSeriesReview.SegmentVersion = versionNumber(source.SegmentVersion)
+	siteapiSiteBroadcastSeriesReview.Recipients = count(source.Recipients)
+	siteapiSiteBroadcastSeriesReview.PublicationDecision = c.PublicationDecisionToResource(source.Review.PublicationDecision)
+	return siteapiSiteBroadcastSeriesReview
+}
+func (c *ConverterImpl) BroadcastSeriesScheduleToResource(source seriesdef.Schedule) site.BroadcastSeriesSchedule {
+	var siteapiBroadcastSeriesSchedule site.BroadcastSeriesSchedule
+	siteapiBroadcastSeriesSchedule.Recurrence = c.BroadcastSeriesRecurrenceToResource(source.Recurrence)
+	siteapiBroadcastSeriesSchedule.LocalTime = site.LocalTime(source.LocalTime)
+	siteapiBroadcastSeriesSchedule.Weekdays = weekdaysOut(c, source.Weekdays)
+	siteapiBroadcastSeriesSchedule.DayOfMonth = nilDayOfMonth(source.DayOfMonth)
+	return siteapiBroadcastSeriesSchedule
+}
+func (c *ConverterImpl) BroadcastSeriesSkipReasonToResource(source seriesdef.SkipReason) site.BroadcastSeriesSkipReason {
+	var siteapiBroadcastSeriesSkipReason site.BroadcastSeriesSkipReason
+	switch source {
+	case seriesdef.SkipFeedUnreadable:
+		siteapiBroadcastSeriesSkipReason = site.BroadcastSeriesSkipReasonFeedUnreadable
+	case seriesdef.SkipHeld:
+		siteapiBroadcastSeriesSkipReason = site.BroadcastSeriesSkipReasonHeld
+	case seriesdef.SkipLate:
+		siteapiBroadcastSeriesSkipReason = site.BroadcastSeriesSkipReasonLate
+	case seriesdef.SkipNoNewItems:
+		siteapiBroadcastSeriesSkipReason = site.BroadcastSeriesSkipReasonNoNewItems
+	case seriesdef.SkipNotSendable:
+		siteapiBroadcastSeriesSkipReason = site.BroadcastSeriesSkipReasonNotSendable
+	case seriesdef.SkipPreviousSending:
+		siteapiBroadcastSeriesSkipReason = site.BroadcastSeriesSkipReasonPreviousSending
+	case seriesdef.SkipTooLong:
+		siteapiBroadcastSeriesSkipReason = site.BroadcastSeriesSkipReasonTooLong
+	default:
+		panic(fmt.Sprintf("unexpected enum element: %v", source))
+	}
+	return siteapiBroadcastSeriesSkipReason
+}
+func (c *ConverterImpl) BroadcastSeriesToResource(source series.View) site.SiteBroadcastSeriesResource {
+	var siteapiSiteBroadcastSeriesResource site.SiteBroadcastSeriesResource
+	var pInt64 *int64
+	if source.Series != nil {
+		pInt64 = &source.Series.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteBroadcastSeriesResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Series != nil {
+		pString = &source.Series.Name
+	}
+	if pString != nil {
+		siteapiSiteBroadcastSeriesResource.Name = site.Name(*pString)
+	}
+	var pChannelsChannel *channels.Channel
+	if source.Series != nil {
+		pChannelsChannel = &source.Series.Channel
+	}
+	if pChannelsChannel != nil {
+		siteapiSiteBroadcastSeriesResource.Channel = c.BroadcastChannelToResource(*pChannelsChannel)
+	}
+	var pEntBroadcastSeriesVersion *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion = source.Series.LiveVersion()
+	}
+	siteapiSiteBroadcastSeriesResource.LiveVersion = nilSeriesVersionNumber(pEntBroadcastSeriesVersion)
+	var pEntBroadcastSeriesVersion2 *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion2 = source.Series.DraftVersion()
+	}
+	siteapiSiteBroadcastSeriesResource.DraftVersion = nilSeriesVersionNumber(pEntBroadcastSeriesVersion2)
+	siteapiSiteBroadcastSeriesResource.Schedule = shownSeriesSchedule(c, source)
+	siteapiSiteBroadcastSeriesResource.FeedURL = shownSeriesFeedURL(source)
+	siteapiSiteBroadcastSeriesResource.PublicationDecision = seriesPublicationDecision(c, source)
+	siteapiSiteBroadcastSeriesResource.LiveSegment = nilSeriesLiveSegment(c, source.LiveSegment)
+	var pDefinitionstateActivityState *definitionstate.ActivityState
+	if source.Series != nil {
+		pDefinitionstateActivityState = &source.Series.ActivityState
+	}
+	if pDefinitionstateActivityState != nil {
+		siteapiSiteBroadcastSeriesResource.ActivityState = c.BroadcastSeriesActivityStateToResource(*pDefinitionstateActivityState)
+	}
+	siteapiSiteBroadcastSeriesResource.NextOccurrenceAt = nilTimestamp(source.NextOccurrenceAt)
+	siteapiSiteBroadcastSeriesResource.FeedUnreadableSince = nilTimestamp(source.FeedUnreadableSince)
+	var pTimeTime *time.Time
+	if source.Series != nil {
+		pTimeTime = source.Series.ArchivedAt
+	}
+	siteapiSiteBroadcastSeriesResource.ArchivedAt = nilTimestamp(pTimeTime)
+	var pInt642 *int64
+	if source.Series != nil {
+		pInt642 = &source.Series.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteBroadcastSeriesResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Series != nil {
+		pTimeTime2 = &source.Series.CreatedAt
+	}
+	siteapiSiteBroadcastSeriesResource.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Series != nil {
+		pTimeTime3 = &source.Series.UpdatedAt
+	}
+	siteapiSiteBroadcastSeriesResource.UpdatedAt = timestampOf(pTimeTime3)
+	return siteapiSiteBroadcastSeriesResource
 }
 func (c *ConverterImpl) BroadcastToSummary(source broadcasts.View) site.SiteBroadcastSummary {
 	var siteapiSiteBroadcastSummary site.SiteBroadcastSummary
@@ -4959,6 +5162,106 @@ func (c *ConverterImpl) EmailBroadcastFiguresToResource(source broadcasts.Detail
 		siteapiSiteEmailBroadcastFigures.MailboxProviders[m] = c.MailboxProviderFiguresToResource(source.MailboxProviders[m])
 	}
 	return siteapiSiteEmailBroadcastFigures
+}
+func (c *ConverterImpl) EmailBroadcastSeriesContentToResource(source seriesdef.Content) site.SiteEmailBroadcastSeriesContent {
+	var siteapiSiteEmailBroadcastSeriesContent site.SiteEmailBroadcastSeriesContent
+	siteapiSiteEmailBroadcastSeriesContent.Channel = emailSeriesContentChannel(source)
+	siteapiSiteEmailBroadcastSeriesContent.Subject = source.Subject
+	siteapiSiteEmailBroadcastSeriesContent.PreviewText = source.PreviewText
+	siteapiSiteEmailBroadcastSeriesContent.Style = broadcastStyle(c, source.Style)
+	if source.FromName != nil {
+		siteapiSiteEmailBroadcastSeriesContent.FromName = *source.FromName
+	}
+	siteapiSiteEmailBroadcastSeriesContent.Body = source.Body
+	siteapiSiteEmailBroadcastSeriesContent.Doc = emailBlocks(source.Doc)
+	return siteapiSiteEmailBroadcastSeriesContent
+}
+func (c *ConverterImpl) EmailBroadcastSeriesDefinitionToResource(source *ent.BroadcastSeriesVersion) site.SiteEmailBroadcastSeriesDefinition {
+	var siteapiSiteEmailBroadcastSeriesDefinition site.SiteEmailBroadcastSeriesDefinition
+	if source != nil {
+		siteapiSiteEmailBroadcastSeriesDefinition.Schedule = c.BroadcastSeriesScheduleToResource((*source).Schedule)
+		siteapiSiteEmailBroadcastSeriesDefinition.FeedURL = nilSeriesFeedURL((*source).FeedURL)
+		siteapiSiteEmailBroadcastSeriesDefinition.MaxItems = seriesMaxItems((*source).MaxItems)
+		siteapiSiteEmailBroadcastSeriesDefinition.SegmentID = nilEntityID((*source).SegmentID)
+		siteapiSiteEmailBroadcastSeriesDefinition.TopicID = nilEntityID((*source).TopicID)
+		siteapiSiteEmailBroadcastSeriesDefinition.IntegrationID = nilEntityID((*source).IntegrationID)
+		if (*source).FromEmail != nil {
+			siteapiSiteEmailBroadcastSeriesDefinition.FromEmail = addressString(*(*source).FromEmail)
+		}
+		siteapiSiteEmailBroadcastSeriesDefinition.Content = emailSeriesContent(c, source)
+	}
+	return siteapiSiteEmailBroadcastSeriesDefinition
+}
+func (c *ConverterImpl) EmailBroadcastSeriesToResource(source series.View) site.SiteEmailBroadcastSeriesResource {
+	var siteapiSiteEmailBroadcastSeriesResource site.SiteEmailBroadcastSeriesResource
+	var pInt64 *int64
+	if source.Series != nil {
+		pInt64 = &source.Series.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteEmailBroadcastSeriesResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Series != nil {
+		pString = &source.Series.Name
+	}
+	if pString != nil {
+		siteapiSiteEmailBroadcastSeriesResource.Name = site.Name(*pString)
+	}
+	var pChannelsChannel *channels.Channel
+	if source.Series != nil {
+		pChannelsChannel = &source.Series.Channel
+	}
+	if pChannelsChannel != nil {
+		siteapiSiteEmailBroadcastSeriesResource.Channel = c.BroadcastChannelToResource(*pChannelsChannel)
+	}
+	var pEntBroadcastSeriesVersion *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion = source.Series.LiveVersion()
+	}
+	siteapiSiteEmailBroadcastSeriesResource.LiveVersion = nilSeriesVersionNumber(pEntBroadcastSeriesVersion)
+	var pEntBroadcastSeriesVersion2 *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion2 = source.Series.DraftVersion()
+	}
+	siteapiSiteEmailBroadcastSeriesResource.DraftVersion = nilSeriesVersionNumber(pEntBroadcastSeriesVersion2)
+	siteapiSiteEmailBroadcastSeriesResource.Schedule = shownSeriesSchedule(c, source)
+	siteapiSiteEmailBroadcastSeriesResource.FeedURL = shownSeriesFeedURL(source)
+	siteapiSiteEmailBroadcastSeriesResource.PublicationDecision = seriesPublicationDecision(c, source)
+	siteapiSiteEmailBroadcastSeriesResource.LiveSegment = nilSeriesLiveSegment(c, source.LiveSegment)
+	var pDefinitionstateActivityState *definitionstate.ActivityState
+	if source.Series != nil {
+		pDefinitionstateActivityState = &source.Series.ActivityState
+	}
+	if pDefinitionstateActivityState != nil {
+		siteapiSiteEmailBroadcastSeriesResource.ActivityState = c.BroadcastSeriesActivityStateToResource(*pDefinitionstateActivityState)
+	}
+	siteapiSiteEmailBroadcastSeriesResource.NextOccurrenceAt = nilTimestamp(source.NextOccurrenceAt)
+	siteapiSiteEmailBroadcastSeriesResource.FeedUnreadableSince = nilTimestamp(source.FeedUnreadableSince)
+	var pTimeTime *time.Time
+	if source.Series != nil {
+		pTimeTime = source.Series.ArchivedAt
+	}
+	siteapiSiteEmailBroadcastSeriesResource.ArchivedAt = nilTimestamp(pTimeTime)
+	var pInt642 *int64
+	if source.Series != nil {
+		pInt642 = &source.Series.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteEmailBroadcastSeriesResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Series != nil {
+		pTimeTime2 = &source.Series.CreatedAt
+	}
+	siteapiSiteEmailBroadcastSeriesResource.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Series != nil {
+		pTimeTime3 = &source.Series.UpdatedAt
+	}
+	siteapiSiteEmailBroadcastSeriesResource.UpdatedAt = timestampOf(pTimeTime3)
+	siteapiSiteEmailBroadcastSeriesResource.Definition = emailSeriesDefinition(c, source)
+	return siteapiSiteEmailBroadcastSeriesResource
 }
 func (c *ConverterImpl) EmailBroadcastToResource(source broadcasts.View) site.SiteEmailBroadcastResource {
 	var siteapiSiteEmailBroadcastResource site.SiteEmailBroadcastResource
@@ -9657,6 +9960,97 @@ func (c *ConverterImpl) SmsBroadcastFiguresToResource(source broadcasts.DetailFi
 	}
 	return siteapiSiteSMSBroadcastFigures
 }
+func (c *ConverterImpl) SmsBroadcastSeriesContentToResource(source seriesdef.Content) site.SiteSMSBroadcastSeriesContent {
+	var siteapiSiteSMSBroadcastSeriesContent site.SiteSMSBroadcastSeriesContent
+	siteapiSiteSMSBroadcastSeriesContent.Channel = smsSeriesContentChannel(source)
+	siteapiSiteSMSBroadcastSeriesContent.Text = source.Text
+	siteapiSiteSMSBroadcastSeriesContent.LinkTracking = source.LinkTracking
+	return siteapiSiteSMSBroadcastSeriesContent
+}
+func (c *ConverterImpl) SmsBroadcastSeriesDefinitionToResource(source *ent.BroadcastSeriesVersion) site.SiteSMSBroadcastSeriesDefinition {
+	var siteapiSiteSMSBroadcastSeriesDefinition site.SiteSMSBroadcastSeriesDefinition
+	if source != nil {
+		siteapiSiteSMSBroadcastSeriesDefinition.Schedule = c.BroadcastSeriesScheduleToResource((*source).Schedule)
+		siteapiSiteSMSBroadcastSeriesDefinition.FeedURL = nilSeriesFeedURL((*source).FeedURL)
+		siteapiSiteSMSBroadcastSeriesDefinition.MaxItems = seriesMaxItems((*source).MaxItems)
+		siteapiSiteSMSBroadcastSeriesDefinition.SegmentID = nilEntityID((*source).SegmentID)
+		siteapiSiteSMSBroadcastSeriesDefinition.TopicID = nilEntityID((*source).TopicID)
+		siteapiSiteSMSBroadcastSeriesDefinition.IntegrationID = nilEntityID((*source).IntegrationID)
+		siteapiSiteSMSBroadcastSeriesDefinition.Content = smsSeriesContent(c, source)
+	}
+	return siteapiSiteSMSBroadcastSeriesDefinition
+}
+func (c *ConverterImpl) SmsBroadcastSeriesToResource(source series.View) site.SiteSMSBroadcastSeriesResource {
+	var siteapiSiteSMSBroadcastSeriesResource site.SiteSMSBroadcastSeriesResource
+	var pInt64 *int64
+	if source.Series != nil {
+		pInt64 = &source.Series.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteSMSBroadcastSeriesResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Series != nil {
+		pString = &source.Series.Name
+	}
+	if pString != nil {
+		siteapiSiteSMSBroadcastSeriesResource.Name = site.Name(*pString)
+	}
+	var pChannelsChannel *channels.Channel
+	if source.Series != nil {
+		pChannelsChannel = &source.Series.Channel
+	}
+	if pChannelsChannel != nil {
+		siteapiSiteSMSBroadcastSeriesResource.Channel = c.BroadcastChannelToResource(*pChannelsChannel)
+	}
+	var pEntBroadcastSeriesVersion *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion = source.Series.LiveVersion()
+	}
+	siteapiSiteSMSBroadcastSeriesResource.LiveVersion = nilSeriesVersionNumber(pEntBroadcastSeriesVersion)
+	var pEntBroadcastSeriesVersion2 *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion2 = source.Series.DraftVersion()
+	}
+	siteapiSiteSMSBroadcastSeriesResource.DraftVersion = nilSeriesVersionNumber(pEntBroadcastSeriesVersion2)
+	siteapiSiteSMSBroadcastSeriesResource.Schedule = shownSeriesSchedule(c, source)
+	siteapiSiteSMSBroadcastSeriesResource.FeedURL = shownSeriesFeedURL(source)
+	siteapiSiteSMSBroadcastSeriesResource.PublicationDecision = seriesPublicationDecision(c, source)
+	siteapiSiteSMSBroadcastSeriesResource.LiveSegment = nilSeriesLiveSegment(c, source.LiveSegment)
+	var pDefinitionstateActivityState *definitionstate.ActivityState
+	if source.Series != nil {
+		pDefinitionstateActivityState = &source.Series.ActivityState
+	}
+	if pDefinitionstateActivityState != nil {
+		siteapiSiteSMSBroadcastSeriesResource.ActivityState = c.BroadcastSeriesActivityStateToResource(*pDefinitionstateActivityState)
+	}
+	siteapiSiteSMSBroadcastSeriesResource.NextOccurrenceAt = nilTimestamp(source.NextOccurrenceAt)
+	siteapiSiteSMSBroadcastSeriesResource.FeedUnreadableSince = nilTimestamp(source.FeedUnreadableSince)
+	var pTimeTime *time.Time
+	if source.Series != nil {
+		pTimeTime = source.Series.ArchivedAt
+	}
+	siteapiSiteSMSBroadcastSeriesResource.ArchivedAt = nilTimestamp(pTimeTime)
+	var pInt642 *int64
+	if source.Series != nil {
+		pInt642 = &source.Series.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteSMSBroadcastSeriesResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Series != nil {
+		pTimeTime2 = &source.Series.CreatedAt
+	}
+	siteapiSiteSMSBroadcastSeriesResource.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Series != nil {
+		pTimeTime3 = &source.Series.UpdatedAt
+	}
+	siteapiSiteSMSBroadcastSeriesResource.UpdatedAt = timestampOf(pTimeTime3)
+	siteapiSiteSMSBroadcastSeriesResource.Definition = smsSeriesDefinition(c, source)
+	return siteapiSiteSMSBroadcastSeriesResource
+}
 func (c *ConverterImpl) SmsBroadcastToResource(source broadcasts.View) site.SiteSMSBroadcastResource {
 	var siteapiSiteSMSBroadcastResource site.SiteSMSBroadcastResource
 	var pInt64 *int64
@@ -10374,6 +10768,103 @@ func (c *ConverterImpl) TelegramBroadcastFiguresToResource(source broadcasts.Det
 	}
 	return siteapiSiteTelegramBroadcastFigures
 }
+func (c *ConverterImpl) TelegramBroadcastSeriesContentToResource(source seriesdef.Content) site.SiteTelegramBroadcastSeriesContent {
+	var siteapiSiteTelegramBroadcastSeriesContent site.SiteTelegramBroadcastSeriesContent
+	siteapiSiteTelegramBroadcastSeriesContent.Channel = telegramSeriesContentChannel(source)
+	siteapiSiteTelegramBroadcastSeriesContent.Text = source.Text
+	siteapiSiteTelegramBroadcastSeriesContent.ImageURL = source.ImageURL
+	siteapiSiteTelegramBroadcastSeriesContent.Buttons = make([]site.TelegramButton, len(source.Buttons))
+	for i := 0; i < len(source.Buttons); i++ {
+		siteapiSiteTelegramBroadcastSeriesContent.Buttons[i] = c.TelegramButtonToResource(source.Buttons[i])
+	}
+	siteapiSiteTelegramBroadcastSeriesContent.LinkPreview = source.LinkPreview
+	siteapiSiteTelegramBroadcastSeriesContent.UnsubscribeButton = source.UnsubscribeButton
+	return siteapiSiteTelegramBroadcastSeriesContent
+}
+func (c *ConverterImpl) TelegramBroadcastSeriesDefinitionToResource(source *ent.BroadcastSeriesVersion) site.SiteTelegramBroadcastSeriesDefinition {
+	var siteapiSiteTelegramBroadcastSeriesDefinition site.SiteTelegramBroadcastSeriesDefinition
+	if source != nil {
+		siteapiSiteTelegramBroadcastSeriesDefinition.Schedule = c.BroadcastSeriesScheduleToResource((*source).Schedule)
+		siteapiSiteTelegramBroadcastSeriesDefinition.FeedURL = nilSeriesFeedURL((*source).FeedURL)
+		siteapiSiteTelegramBroadcastSeriesDefinition.MaxItems = seriesMaxItems((*source).MaxItems)
+		siteapiSiteTelegramBroadcastSeriesDefinition.SegmentID = nilEntityID((*source).SegmentID)
+		siteapiSiteTelegramBroadcastSeriesDefinition.TopicID = nilEntityID((*source).TopicID)
+		siteapiSiteTelegramBroadcastSeriesDefinition.IntegrationID = nilEntityID((*source).IntegrationID)
+		siteapiSiteTelegramBroadcastSeriesDefinition.Content = telegramSeriesContent(c, source)
+	}
+	return siteapiSiteTelegramBroadcastSeriesDefinition
+}
+func (c *ConverterImpl) TelegramBroadcastSeriesToResource(source series.View) site.SiteTelegramBroadcastSeriesResource {
+	var siteapiSiteTelegramBroadcastSeriesResource site.SiteTelegramBroadcastSeriesResource
+	var pInt64 *int64
+	if source.Series != nil {
+		pInt64 = &source.Series.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteTelegramBroadcastSeriesResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Series != nil {
+		pString = &source.Series.Name
+	}
+	if pString != nil {
+		siteapiSiteTelegramBroadcastSeriesResource.Name = site.Name(*pString)
+	}
+	var pChannelsChannel *channels.Channel
+	if source.Series != nil {
+		pChannelsChannel = &source.Series.Channel
+	}
+	if pChannelsChannel != nil {
+		siteapiSiteTelegramBroadcastSeriesResource.Channel = c.BroadcastChannelToResource(*pChannelsChannel)
+	}
+	var pEntBroadcastSeriesVersion *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion = source.Series.LiveVersion()
+	}
+	siteapiSiteTelegramBroadcastSeriesResource.LiveVersion = nilSeriesVersionNumber(pEntBroadcastSeriesVersion)
+	var pEntBroadcastSeriesVersion2 *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion2 = source.Series.DraftVersion()
+	}
+	siteapiSiteTelegramBroadcastSeriesResource.DraftVersion = nilSeriesVersionNumber(pEntBroadcastSeriesVersion2)
+	siteapiSiteTelegramBroadcastSeriesResource.Schedule = shownSeriesSchedule(c, source)
+	siteapiSiteTelegramBroadcastSeriesResource.FeedURL = shownSeriesFeedURL(source)
+	siteapiSiteTelegramBroadcastSeriesResource.PublicationDecision = seriesPublicationDecision(c, source)
+	siteapiSiteTelegramBroadcastSeriesResource.LiveSegment = nilSeriesLiveSegment(c, source.LiveSegment)
+	var pDefinitionstateActivityState *definitionstate.ActivityState
+	if source.Series != nil {
+		pDefinitionstateActivityState = &source.Series.ActivityState
+	}
+	if pDefinitionstateActivityState != nil {
+		siteapiSiteTelegramBroadcastSeriesResource.ActivityState = c.BroadcastSeriesActivityStateToResource(*pDefinitionstateActivityState)
+	}
+	siteapiSiteTelegramBroadcastSeriesResource.NextOccurrenceAt = nilTimestamp(source.NextOccurrenceAt)
+	siteapiSiteTelegramBroadcastSeriesResource.FeedUnreadableSince = nilTimestamp(source.FeedUnreadableSince)
+	var pTimeTime *time.Time
+	if source.Series != nil {
+		pTimeTime = source.Series.ArchivedAt
+	}
+	siteapiSiteTelegramBroadcastSeriesResource.ArchivedAt = nilTimestamp(pTimeTime)
+	var pInt642 *int64
+	if source.Series != nil {
+		pInt642 = &source.Series.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteTelegramBroadcastSeriesResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Series != nil {
+		pTimeTime2 = &source.Series.CreatedAt
+	}
+	siteapiSiteTelegramBroadcastSeriesResource.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Series != nil {
+		pTimeTime3 = &source.Series.UpdatedAt
+	}
+	siteapiSiteTelegramBroadcastSeriesResource.UpdatedAt = timestampOf(pTimeTime3)
+	siteapiSiteTelegramBroadcastSeriesResource.Definition = telegramSeriesDefinition(c, source)
+	return siteapiSiteTelegramBroadcastSeriesResource
+}
 func (c *ConverterImpl) TelegramBroadcastToResource(source broadcasts.View) site.SiteTelegramBroadcastResource {
 	var siteapiSiteTelegramBroadcastResource site.SiteTelegramBroadcastResource
 	var pInt64 *int64
@@ -10968,6 +11459,8 @@ func (c *ConverterImpl) UsedByKindToResource(source liveuse.Kind) site.UsedByKin
 		siteapiUsedByKind = site.UsedByKindAutomation
 	case liveuse.Broadcast:
 		siteapiUsedByKind = site.UsedByKindBroadcast
+	case liveuse.BroadcastSeries:
+		siteapiUsedByKind = site.UsedByKindBroadcastSeries
 	case liveuse.Enrollment:
 		siteapiUsedByKind = site.UsedByKindEnrollment
 	case liveuse.OnsiteForm:
@@ -11504,6 +11997,96 @@ func (c *ConverterImpl) WhatsAppBroadcastFiguresToResource(source broadcasts.Det
 		siteapiSiteWhatsAppBroadcastFigures.DeliveryRate = *source.Figures.DeliveredRate
 	}
 	return siteapiSiteWhatsAppBroadcastFigures
+}
+func (c *ConverterImpl) WhatsAppBroadcastSeriesContentToResource(source seriesdef.Content) site.SiteWhatsAppBroadcastSeriesContent {
+	var siteapiSiteWhatsAppBroadcastSeriesContent site.SiteWhatsAppBroadcastSeriesContent
+	siteapiSiteWhatsAppBroadcastSeriesContent.Channel = whatsAppSeriesContentChannel(source)
+	siteapiSiteWhatsAppBroadcastSeriesContent.Content = optStoredWhatsAppContent(c, source.WhatsApp)
+	return siteapiSiteWhatsAppBroadcastSeriesContent
+}
+func (c *ConverterImpl) WhatsAppBroadcastSeriesDefinitionToResource(source *ent.BroadcastSeriesVersion) site.SiteWhatsAppBroadcastSeriesDefinition {
+	var siteapiSiteWhatsAppBroadcastSeriesDefinition site.SiteWhatsAppBroadcastSeriesDefinition
+	if source != nil {
+		siteapiSiteWhatsAppBroadcastSeriesDefinition.Schedule = c.BroadcastSeriesScheduleToResource((*source).Schedule)
+		siteapiSiteWhatsAppBroadcastSeriesDefinition.FeedURL = nilSeriesFeedURL((*source).FeedURL)
+		siteapiSiteWhatsAppBroadcastSeriesDefinition.MaxItems = seriesMaxItems((*source).MaxItems)
+		siteapiSiteWhatsAppBroadcastSeriesDefinition.SegmentID = nilEntityID((*source).SegmentID)
+		siteapiSiteWhatsAppBroadcastSeriesDefinition.TopicID = nilEntityID((*source).TopicID)
+		siteapiSiteWhatsAppBroadcastSeriesDefinition.IntegrationID = nilEntityID((*source).IntegrationID)
+		siteapiSiteWhatsAppBroadcastSeriesDefinition.Content = whatsAppSeriesContent(c, source)
+	}
+	return siteapiSiteWhatsAppBroadcastSeriesDefinition
+}
+func (c *ConverterImpl) WhatsAppBroadcastSeriesToResource(source series.View) site.SiteWhatsAppBroadcastSeriesResource {
+	var siteapiSiteWhatsAppBroadcastSeriesResource site.SiteWhatsAppBroadcastSeriesResource
+	var pInt64 *int64
+	if source.Series != nil {
+		pInt64 = &source.Series.ID
+	}
+	if pInt64 != nil {
+		siteapiSiteWhatsAppBroadcastSeriesResource.ID = EntityID(*pInt64)
+	}
+	var pString *string
+	if source.Series != nil {
+		pString = &source.Series.Name
+	}
+	if pString != nil {
+		siteapiSiteWhatsAppBroadcastSeriesResource.Name = site.Name(*pString)
+	}
+	var pChannelsChannel *channels.Channel
+	if source.Series != nil {
+		pChannelsChannel = &source.Series.Channel
+	}
+	if pChannelsChannel != nil {
+		siteapiSiteWhatsAppBroadcastSeriesResource.Channel = c.BroadcastChannelToResource(*pChannelsChannel)
+	}
+	var pEntBroadcastSeriesVersion *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion = source.Series.LiveVersion()
+	}
+	siteapiSiteWhatsAppBroadcastSeriesResource.LiveVersion = nilSeriesVersionNumber(pEntBroadcastSeriesVersion)
+	var pEntBroadcastSeriesVersion2 *ent.BroadcastSeriesVersion
+	if source.Series != nil {
+		pEntBroadcastSeriesVersion2 = source.Series.DraftVersion()
+	}
+	siteapiSiteWhatsAppBroadcastSeriesResource.DraftVersion = nilSeriesVersionNumber(pEntBroadcastSeriesVersion2)
+	siteapiSiteWhatsAppBroadcastSeriesResource.Schedule = shownSeriesSchedule(c, source)
+	siteapiSiteWhatsAppBroadcastSeriesResource.FeedURL = shownSeriesFeedURL(source)
+	siteapiSiteWhatsAppBroadcastSeriesResource.PublicationDecision = seriesPublicationDecision(c, source)
+	siteapiSiteWhatsAppBroadcastSeriesResource.LiveSegment = nilSeriesLiveSegment(c, source.LiveSegment)
+	var pDefinitionstateActivityState *definitionstate.ActivityState
+	if source.Series != nil {
+		pDefinitionstateActivityState = &source.Series.ActivityState
+	}
+	if pDefinitionstateActivityState != nil {
+		siteapiSiteWhatsAppBroadcastSeriesResource.ActivityState = c.BroadcastSeriesActivityStateToResource(*pDefinitionstateActivityState)
+	}
+	siteapiSiteWhatsAppBroadcastSeriesResource.NextOccurrenceAt = nilTimestamp(source.NextOccurrenceAt)
+	siteapiSiteWhatsAppBroadcastSeriesResource.FeedUnreadableSince = nilTimestamp(source.FeedUnreadableSince)
+	var pTimeTime *time.Time
+	if source.Series != nil {
+		pTimeTime = source.Series.ArchivedAt
+	}
+	siteapiSiteWhatsAppBroadcastSeriesResource.ArchivedAt = nilTimestamp(pTimeTime)
+	var pInt642 *int64
+	if source.Series != nil {
+		pInt642 = &source.Series.Revision
+	}
+	if pInt642 != nil {
+		siteapiSiteWhatsAppBroadcastSeriesResource.Revision = revision(*pInt642)
+	}
+	var pTimeTime2 *time.Time
+	if source.Series != nil {
+		pTimeTime2 = &source.Series.CreatedAt
+	}
+	siteapiSiteWhatsAppBroadcastSeriesResource.CreatedAt = timestampOf(pTimeTime2)
+	var pTimeTime3 *time.Time
+	if source.Series != nil {
+		pTimeTime3 = &source.Series.UpdatedAt
+	}
+	siteapiSiteWhatsAppBroadcastSeriesResource.UpdatedAt = timestampOf(pTimeTime3)
+	siteapiSiteWhatsAppBroadcastSeriesResource.Definition = whatsAppSeriesDefinition(c, source)
+	return siteapiSiteWhatsAppBroadcastSeriesResource
 }
 func (c *ConverterImpl) WhatsAppBroadcastToResource(source broadcasts.View) site.SiteWhatsAppBroadcastResource {
 	var siteapiSiteWhatsAppBroadcastResource site.SiteWhatsAppBroadcastResource

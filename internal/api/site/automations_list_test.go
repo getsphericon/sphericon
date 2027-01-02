@@ -269,7 +269,7 @@ func TestSiteAttentionListsTheAutomationsWithAHoldReason(t *testing.T) {
 		return i.Kind == siteapi.AttentionKindAutomationCannotSend
 	})
 	reasons := lo.SliceToMap(cannotSend, func(i siteapi.SiteAttentionItem) (siteapi.EntityID, siteapi.NilHoldReason) {
-		return testhelper.AttentionSubjectOf(i.Subject.Value).ID, i.HoldReason
+		return testhelper.AttentionSubjectOf(&i.Subject.Value).ID, i.HoldReason
 	})
 	assert.Equal(t, map[siteapi.EntityID]siteapi.NilHoldReason{
 		eid(fixtures.AutomationMeridianWelcomeID):  siteapi.NewNilHoldReason(siteapi.HoldReasonUnverifiedDomain),

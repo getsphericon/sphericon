@@ -804,18 +804,10 @@ func (m *Module) Create(ctx context.Context, s *scoped.Scoped, f CreateInput) (*
 	if err != nil {
 		return nil, err
 	}
-	switch channel {
-	case channels.SMS, channels.WhatsApp:
-		ok, err := integrations.NewRoutes().HasOn(ctx, s, channel)
-		if err != nil {
-			return nil, err
-		}
-		if !ok {
-			return nil, ErrChannelNoIntegration
-		}
-	case channels.Email, channels.Telegram: // No integration check applies.
+	if err := m.requireIntegration(ctx, s, channel); err != nil {
+		return nil, err
 	}
-	if err := m.checkRefs(ctx, s, channel, refs{topicID: f.TopicID, segmentID: f.SegmentID, integrationID: f.IntegrationID}); err != nil {
+	if err := m.CheckRefs(ctx, s, channel, Refs{TopicID: f.TopicID, SegmentID: f.SegmentID, IntegrationID: f.IntegrationID}); err != nil {
 		return nil, err
 	}
 	var created *ent.Broadcast
@@ -832,11 +824,12 @@ func (m *Module) Create(ctx context.Context, s *scoped.Scoped, f CreateInput) (*
 			SetNillableTestDuration(split.TestDuration)
 		builders := make([]*scoped.BroadcastVariantScopedCreate, len(contents))
 		for i, content := range contents {
-			// Both link settings start on as they did.
-			builders[i] = ts.BroadcastVariant().Create().SetPosition(i).SetLinkPreview(true).SetLinkTracking(true)
-			if err := content.create(ctx, m, ts, newDraft{broadcast: q, variant: builders[i], at: variantAtIndex(i)}); err != nil {
+			written, err := content.write(ctx, m, ts, variantAtIndex(i))
+			if err != nil {
 				return nil, err
 			}
+			builders[i] = variantIn(ts, i)
+			newDraft{broadcast: q, variant: builders[i]}.set(channel, written)
 		}
 		var err error
 		created, err = q.Save(ctx)
@@ -863,42 +856,57 @@ func (m *Module) Create(ctx context.Context, s *scoped.Scoped, f CreateInput) (*
 	return load(ctx, s, created.ID)
 }
 
+// requireIntegration refuses a Channel that needs an Integration to be written on and has none
+// (ErrChannelNoIntegration).
+func (m *Module) requireIntegration(ctx context.Context, s *scoped.Scoped, channel channels.Channel) error {
+	switch channel {
+	case channels.SMS, channels.WhatsApp:
+		ok, err := integrations.NewRoutes().HasOn(ctx, s, channel)
+		if err == nil && !ok {
+			return ErrChannelNoIntegration
+		}
+		return err
+	case channels.Email, channels.Telegram: // No integration check applies.
+	}
+	return nil
+}
+
 // checkVariantCount holds a Broadcast to the Variants the contract allows.
 func checkVariantCount(n int) error {
 	return validation.Items(fieldname.Variants, n, broadcastsbounds.BroadcastVariantsMinItems, broadcastsbounds.BroadcastVariantsMaxItems)
 }
 
-// refs are the rows a write points a Broadcast at, each nil when the write sets none (or keeps the one
-// stored): what checkRefs holds to the rules of new work.
-type refs struct {
-	topicID, segmentID, integrationID *int64
+// Refs are the rows a write points a Broadcast or a series at, each nil when the write sets none (or keeps
+// the one stored): what CheckRefs holds to the rules of new work.
+type Refs struct {
+	TopicID, SegmentID, IntegrationID *int64
 }
 
-// checkRefs refuses a Topic, Segment or Integration that is missing or archived: an archived row
+// CheckRefs refuses a Topic, Segment or Integration that is missing or archived: an archived row
 // leaves new work (ADR 0049, ADR 0276). A Broadcast already pointing at one keeps it as history. An
 // Integration of another Channel than the Broadcast's never sends it (ADR 0074) and is refused too.
-func (m *Module) checkRefs(ctx context.Context, s *scoped.Scoped, channel channels.Channel, r refs) error {
-	if r.topicID != nil {
-		if err := keptTopic(ctx, m.topics, s, *r.topicID); err != nil {
+func (m *Module) CheckRefs(ctx context.Context, s *scoped.Scoped, channel channels.Channel, r Refs) error {
+	if r.TopicID != nil {
+		if err := keptTopic(ctx, m.topics, s, *r.TopicID); err != nil {
 			return err
 		}
 	}
-	if r.segmentID != nil {
-		if _, err := keptSegment(ctx, m.segments, s, *r.segmentID); err != nil {
+	if r.SegmentID != nil {
+		if _, err := keptSegment(ctx, m.segments, s, *r.SegmentID); err != nil {
 			return err
 		}
 	}
-	if r.integrationID == nil {
+	if r.IntegrationID == nil {
 		return nil
 	}
-	kept, err := integrations.NewRoutes().Kept(ctx, s, *r.integrationID)
+	kept, err := integrations.NewRoutes().Kept(ctx, s, *r.IntegrationID)
 	if err != nil {
 		return err
 	}
 	if !kept {
 		return ErrIntegrationNotFound
 	}
-	onChannel, err := integrations.NewRoutes().KeptOn(ctx, s, channel, *r.integrationID)
+	onChannel, err := integrations.NewRoutes().KeptOn(ctx, s, channel, *r.IntegrationID)
 	if err != nil {
 		return err
 	}
@@ -1127,8 +1135,8 @@ func (m *Module) update(ctx context.Context, s *scoped.Scoped, cur *ent.Broadcas
 	if otherChannel(f.Content) || lo.ContainsBy(f.Variants, func(e VariantEdit) bool { return otherChannel(e.Content) }) {
 		return nil, ErrChannelFixed
 	}
-	if err := m.checkRefs(ctx, s, channel, refs{
-		topicID: changedRef(f.TopicID, cur.TopicID), segmentID: changedRef(f.SegmentID, cur.SegmentID), integrationID: changedRef(f.IntegrationID, cur.IntegrationID),
+	if err := m.CheckRefs(ctx, s, channel, Refs{
+		TopicID: changedRef(f.TopicID, cur.TopicID), SegmentID: changedRef(f.SegmentID, cur.SegmentID), IntegrationID: changedRef(f.IntegrationID, cur.IntegrationID),
 	}); err != nil {
 		return nil, err
 	}
@@ -1284,7 +1292,6 @@ func matchVariants(rows []*ent.BroadcastVariant, edits []VariantEdit) ([]*ent.Br
 // newVariant adds a Variant with its Channel's defaults at position, the one at index i of the
 // request.
 func (m *Module) newVariant(ctx context.Context, s *scoped.Scoped, cur *ent.Broadcast, i, position int) (*ent.BroadcastVariant, error) {
-	q := s.BroadcastVariant().Create().SetBroadcastID(cur.ID).SetPosition(position).SetLinkPreview(true).SetLinkTracking(true)
 	var content ContentInput
 	switch cur.Channel {
 	case channels.Email:
@@ -1297,10 +1304,18 @@ func (m *Module) newVariant(ctx context.Context, s *scoped.Scoped, cur *ent.Broa
 		content = WhatsAppContentInput{}
 	}
 	// The Broadcast's own parts are the stored ones: a default content sets none.
-	if err := content.create(ctx, m, s, newDraft{broadcast: s.Broadcast().Create(), variant: q, at: variantAtIndex(i)}); err != nil {
+	written, err := content.write(ctx, m, s, variantAtIndex(i))
+	if err != nil {
 		return nil, err
 	}
+	q := variantIn(s, position).SetBroadcastID(cur.ID)
+	newDraft{broadcast: s.Broadcast().Create(), variant: q}.set(cur.Channel, written)
 	return q.Save(ctx)
+}
+
+// variantIn starts a Variant at position: both its link settings start on.
+func variantIn(s *scoped.Scoped, position int) *scoped.BroadcastVariantScopedCreate {
+	return s.BroadcastVariant().Create().SetPosition(position).SetLinkPreview(true).SetLinkTracking(true)
 }
 
 // changedRef is the reference an edit sets in place of the stored one, for checkRefs: nil when it

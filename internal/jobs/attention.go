@@ -17,7 +17,7 @@ type AttentionTickArgs struct{}
 
 func (AttentionTickArgs) Kind() string { return "attention_tick" }
 
-func (AttentionTickArgs) run(ctx context.Context, d Deps) error {
+func (AttentionTickArgs) run(ctx context.Context, d *Deps) error {
 	ids, err := d.Endpoints.AttentionDue(ctx, d.Unscoped)
 	if err != nil {
 		return err

@@ -111,7 +111,7 @@ Decisions taken while building it, so the contract and code are not the only rec
   the operation's `summary` in the contract, which `check:openapi` requires, so the API reference lists
   the operation under the same words.
 - **The list is as small as the token allows.** A client may load the whole tool list into the model's
-  context, and every tool described at full length did not fit a window of 200,000 tokens. So three
+  context, and every tool described at full length did not fit a window of 200,000 tokens. So these
   things hold:
   - `tools/list` holds the tools the token may call (its scopes, and its User's current Role): the same
     check refuses the call. It is marked `private` and may be kept for a minute.
@@ -119,6 +119,9 @@ Decisions taken while building it, so the contract and code are not the only rec
     description, and `tool_schema` answers its schema. That is the one tool that is no operation: a
     caller of `/api` has the OpenAPI document. In a dozen trials with one model it wrote valid Segments
     and Automations either way: with the schema on demand and with it in the list.
+  - A scalar definition (an id, a name) is written out where an argument refers to it, since the
+    reference and the definition take more of the list than the scalar. What an id is, the server's
+    instructions say once.
   - A test holds the list of an Agent connection with the default scopes under a budget.
 - **OAuth.** `/.well-known/oauth-protected-resource` (also under `/mcp`),
   `/.well-known/oauth-authorization-server`, `POST /oauth/register`, `GET /oauth/authorize`,

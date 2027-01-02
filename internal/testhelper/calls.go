@@ -31,7 +31,7 @@ func (env *TestEnv) IdentifyVisitor(t *testing.T, visitorID, email string) {
 // AttentionItemAbout is the item of the Needs attention report of that kind about the subject id.
 func AttentionItemAbout(items []siteapi.SiteAttentionItem, kind siteapi.AttentionKind, id int64) (siteapi.SiteAttentionItem, bool) {
 	return lo.Find(items, func(i siteapi.SiteAttentionItem) bool {
-		return i.Kind == kind && !i.Subject.Null && AttentionSubjectOf(i.Subject.Value).ID == EID[siteapi.EntityID](id)
+		return i.Kind == kind && !i.Subject.Null && AttentionSubjectOf(&i.Subject.Value).ID == EID[siteapi.EntityID](id)
 	})
 }
 
@@ -43,11 +43,13 @@ type AttentionSubjectRef struct {
 }
 
 // AttentionSubjectOf reads the id and the name of the subject's arm.
-func AttentionSubjectOf(s siteapi.SiteAttentionSubject) AttentionSubjectRef {
+func AttentionSubjectOf(s *siteapi.SiteAttentionSubject) AttentionSubjectRef {
 	sum := s.OneOf
 	switch sum.Type {
 	case siteapi.SiteAttentionBroadcastSubjectSiteAttentionSubjectSum:
 		return AttentionSubjectRef{ID: sum.SiteAttentionBroadcastSubject.ID, Name: sum.SiteAttentionBroadcastSubject.Name}
+	case siteapi.SiteAttentionBroadcastSeriesSubjectSiteAttentionSubjectSum:
+		return AttentionSubjectRef{ID: sum.SiteAttentionBroadcastSeriesSubject.ID, Name: sum.SiteAttentionBroadcastSeriesSubject.Name}
 	case siteapi.SiteAttentionSendingDomainSubjectSiteAttentionSubjectSum:
 		return AttentionSubjectRef{ID: sum.SiteAttentionSendingDomainSubject.ID, Name: sum.SiteAttentionSendingDomainSubject.Name}
 	case siteapi.SiteAttentionSendingDomainEnvelopeSubjectSiteAttentionSubjectSum:

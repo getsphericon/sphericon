@@ -21,7 +21,7 @@ type DateTickArgs struct{}
 
 func (DateTickArgs) Kind() string { return "automation_date_tick" }
 
-func (DateTickArgs) run(ctx context.Context, d Deps) error {
+func (DateTickArgs) run(ctx context.Context, d *Deps) error {
 	due, err := d.Automations.DateDue(ctx, d.Unscoped)
 	if err != nil {
 		return err

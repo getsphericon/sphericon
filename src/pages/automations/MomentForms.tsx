@@ -1,23 +1,20 @@
-import { Chip, Group, Input, Stack } from '@mantine/core'
+import { Group, Stack } from '@mantine/core'
 import { useSelector } from '@tanstack/react-form'
 import { useQuery } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
 
-import { useBoundField } from '../../forms/useBoundField.ts'
+import { WeekdaysControl } from '../../components/WeekdaysControl.tsx'
 import {
   DateFieldInput as zDateFieldInput,
   DateRecurrence as zDateRecurrence,
-  Weekday as zWeekday,
 } from '../../generated/site-orval/forms.ts'
 import type {
   DateFieldInput,
   DateRecurrence,
   SiteCustomFieldResource,
-  Weekday,
 } from '../../generated/site-orval/models.ts'
 import { Route as workspaceRoute } from '../../routes/workspaces/$workspaceId/route.tsx'
-import { weekdayName } from '../../utils/datetime.ts'
 import { jsonText } from '../../utils/jsonText.ts'
 import { workspaceOptions } from '../../utils/workspace.ts'
 import type { DateDraft, TimeOfDayDraft } from './definition.ts'
@@ -38,9 +35,6 @@ export interface MomentFormProps<T> {
   value: T
   onChange: (value: T) => void
 }
-
-// The days of the week in the contract's order, Monday first.
-const WEEKDAYS = zWeekday.options
 
 // A date field as the picker holds it: its reference as text, which keeps a Custom field's key
 // apart from the birthday whatever the key.
@@ -212,36 +206,14 @@ export function TimeOfDayForm({ value, onChange }: MomentFormProps<TimeOfDayDraf
           />
         )}
       </form.AppField>
-      <form.AppField name="weekdays">{() => <WeekdaysControl />}</form.AppField>
+      <form.AppField name="weekdays">
+        {() => (
+          <WeekdaysControl
+            label={t(($) => $.automations.weekdaysLabel)}
+            description={t(($) => $.automations.weekdaysHint)}
+          />
+        )}
+      </form.AppField>
     </Stack>
-  )
-}
-
-// The weekdays of a Wait until, a Chip group bound to the form's field through useBoundField.
-function WeekdaysControl() {
-  const { t, i18n } = useTranslation()
-  const { field, error } = useBoundField<Weekday[]>()
-  return (
-    <Input.Wrapper
-      withBlockChildren
-      label={t(($) => $.automations.weekdaysLabel)}
-      description={t(($) => $.automations.weekdaysHint)}
-      error={error}
-    >
-      <Chip.Group
-        multiple
-        value={field.state.value}
-        // Held in the week's order, whatever order they were chosen in.
-        onChange={(picked) => field.handleChange(WEEKDAYS.filter((day) => picked.includes(day)))}
-      >
-        <Group gap="xs" mt={4}>
-          {WEEKDAYS.map((day) => (
-            <Chip key={day} value={day} size="xs">
-              {weekdayName(day, i18n.language)}
-            </Chip>
-          ))}
-        </Group>
-      </Chip.Group>
-    </Input.Wrapper>
   )
 }

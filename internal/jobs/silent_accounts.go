@@ -22,7 +22,7 @@ type SweepSilentAccountsArgs struct{}
 func (SweepSilentAccountsArgs) Kind() string { return "silent_account_sweep" }
 
 // run fans the tick out into one job per Connection, so that one that fails holds back no other.
-func (SweepSilentAccountsArgs) run(ctx context.Context, d Deps) error {
+func (SweepSilentAccountsArgs) run(ctx context.Context, d *Deps) error {
 	due, err := d.Connections.SilencesToSettle(ctx, d.Unscoped, silenceBatchSize)
 	if err != nil {
 		return err

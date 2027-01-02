@@ -17,6 +17,8 @@ metadata:
   memberWritten:
     - BrandKitResource.logoUrl
     - PathPreviewSend.imageUrl
+    - SiteTelegramBroadcastSeriesContent.imageUrl
+    - SiteTelegramBroadcastSeriesContentInput.imageUrl
     - SiteTelegramBroadcastVariant.imageUrl
     - SiteTelegramBroadcastVariantInput.imageUrl
     - TelegramBroadcastVariant.imageUrl

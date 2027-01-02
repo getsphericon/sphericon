@@ -324,6 +324,24 @@ type Mutation struct {
 	rule_versions                            map[int64]struct{}
 	removedrule_versions                     map[int64]struct{}
 	clearedrule_versions                     bool
+	broadcast_series                         map[int64]struct{}
+	removedbroadcast_series                  map[int64]struct{}
+	clearedbroadcast_series                  bool
+	broadcast_series_versions                map[int64]struct{}
+	removedbroadcast_series_versions         map[int64]struct{}
+	clearedbroadcast_series_versions         bool
+	broadcast_series_authors                 map[int64]struct{}
+	removedbroadcast_series_authors          map[int64]struct{}
+	clearedbroadcast_series_authors          bool
+	broadcast_series_cursors                 map[int64]struct{}
+	removedbroadcast_series_cursors          map[int64]struct{}
+	clearedbroadcast_series_cursors          bool
+	broadcast_series_occurrences             map[int64]struct{}
+	removedbroadcast_series_occurrences      map[int64]struct{}
+	clearedbroadcast_series_occurrences      bool
+	broadcast_series_seen_items              map[int64]struct{}
+	removedbroadcast_series_seen_items       map[int64]struct{}
+	clearedbroadcast_series_seen_items       bool
 	onsite_forms                             map[int64]struct{}
 	removedonsite_forms                      map[int64]struct{}
 	clearedonsite_forms                      bool
@@ -6444,6 +6462,330 @@ func (m *Mutation) ResetRuleVersions() {
 	m.removedrule_versions = nil
 }
 
+// AddBroadcastSeriesIDs adds the "broadcast_series" edge to the BroadcastSeries entity by ids.
+func (m *Mutation) AddBroadcastSeriesIDs(ids ...int64) {
+	if m.broadcast_series == nil {
+		m.broadcast_series = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.broadcast_series[ids[i]] = struct{}{}
+	}
+}
+
+// ClearBroadcastSeries clears the "broadcast_series" edge to the BroadcastSeries entity.
+func (m *Mutation) ClearBroadcastSeries() {
+	m.clearedbroadcast_series = true
+}
+
+// BroadcastSeriesCleared reports if the "broadcast_series" edge to the BroadcastSeries entity was cleared.
+func (m *Mutation) BroadcastSeriesCleared() bool {
+	return m.clearedbroadcast_series
+}
+
+// RemoveBroadcastSeriesIDs removes the "broadcast_series" edge to the BroadcastSeries entity by IDs.
+func (m *Mutation) RemoveBroadcastSeriesIDs(ids ...int64) {
+	if m.removedbroadcast_series == nil {
+		m.removedbroadcast_series = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.broadcast_series, ids[i])
+		m.removedbroadcast_series[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedBroadcastSeries returns the removed IDs of the "broadcast_series" edge to the BroadcastSeries entity.
+func (m *Mutation) RemovedBroadcastSeriesIDs() (ids []int64) {
+	for id := range m.removedbroadcast_series {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// BroadcastSeriesIDs returns the "broadcast_series" edge IDs in the mutation.
+func (m *Mutation) BroadcastSeriesIDs() (ids []int64) {
+	for id := range m.broadcast_series {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetBroadcastSeries resets all changes to the "broadcast_series" edge.
+func (m *Mutation) ResetBroadcastSeries() {
+	m.broadcast_series = nil
+	m.clearedbroadcast_series = false
+	m.removedbroadcast_series = nil
+}
+
+// AddBroadcastSeriesVersionIDs adds the "broadcast_series_versions" edge to the BroadcastSeriesVersion entity by ids.
+func (m *Mutation) AddBroadcastSeriesVersionIDs(ids ...int64) {
+	if m.broadcast_series_versions == nil {
+		m.broadcast_series_versions = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.broadcast_series_versions[ids[i]] = struct{}{}
+	}
+}
+
+// ClearBroadcastSeriesVersions clears the "broadcast_series_versions" edge to the BroadcastSeriesVersion entity.
+func (m *Mutation) ClearBroadcastSeriesVersions() {
+	m.clearedbroadcast_series_versions = true
+}
+
+// BroadcastSeriesVersionsCleared reports if the "broadcast_series_versions" edge to the BroadcastSeriesVersion entity was cleared.
+func (m *Mutation) BroadcastSeriesVersionsCleared() bool {
+	return m.clearedbroadcast_series_versions
+}
+
+// RemoveBroadcastSeriesVersionIDs removes the "broadcast_series_versions" edge to the BroadcastSeriesVersion entity by IDs.
+func (m *Mutation) RemoveBroadcastSeriesVersionIDs(ids ...int64) {
+	if m.removedbroadcast_series_versions == nil {
+		m.removedbroadcast_series_versions = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.broadcast_series_versions, ids[i])
+		m.removedbroadcast_series_versions[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedBroadcastSeriesVersions returns the removed IDs of the "broadcast_series_versions" edge to the BroadcastSeriesVersion entity.
+func (m *Mutation) RemovedBroadcastSeriesVersionsIDs() (ids []int64) {
+	for id := range m.removedbroadcast_series_versions {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// BroadcastSeriesVersionsIDs returns the "broadcast_series_versions" edge IDs in the mutation.
+func (m *Mutation) BroadcastSeriesVersionsIDs() (ids []int64) {
+	for id := range m.broadcast_series_versions {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetBroadcastSeriesVersions resets all changes to the "broadcast_series_versions" edge.
+func (m *Mutation) ResetBroadcastSeriesVersions() {
+	m.broadcast_series_versions = nil
+	m.clearedbroadcast_series_versions = false
+	m.removedbroadcast_series_versions = nil
+}
+
+// AddBroadcastSeriesAuthorIDs adds the "broadcast_series_authors" edge to the BroadcastSeriesAuthor entity by ids.
+func (m *Mutation) AddBroadcastSeriesAuthorIDs(ids ...int64) {
+	if m.broadcast_series_authors == nil {
+		m.broadcast_series_authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.broadcast_series_authors[ids[i]] = struct{}{}
+	}
+}
+
+// ClearBroadcastSeriesAuthors clears the "broadcast_series_authors" edge to the BroadcastSeriesAuthor entity.
+func (m *Mutation) ClearBroadcastSeriesAuthors() {
+	m.clearedbroadcast_series_authors = true
+}
+
+// BroadcastSeriesAuthorsCleared reports if the "broadcast_series_authors" edge to the BroadcastSeriesAuthor entity was cleared.
+func (m *Mutation) BroadcastSeriesAuthorsCleared() bool {
+	return m.clearedbroadcast_series_authors
+}
+
+// RemoveBroadcastSeriesAuthorIDs removes the "broadcast_series_authors" edge to the BroadcastSeriesAuthor entity by IDs.
+func (m *Mutation) RemoveBroadcastSeriesAuthorIDs(ids ...int64) {
+	if m.removedbroadcast_series_authors == nil {
+		m.removedbroadcast_series_authors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.broadcast_series_authors, ids[i])
+		m.removedbroadcast_series_authors[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedBroadcastSeriesAuthors returns the removed IDs of the "broadcast_series_authors" edge to the BroadcastSeriesAuthor entity.
+func (m *Mutation) RemovedBroadcastSeriesAuthorsIDs() (ids []int64) {
+	for id := range m.removedbroadcast_series_authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// BroadcastSeriesAuthorsIDs returns the "broadcast_series_authors" edge IDs in the mutation.
+func (m *Mutation) BroadcastSeriesAuthorsIDs() (ids []int64) {
+	for id := range m.broadcast_series_authors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetBroadcastSeriesAuthors resets all changes to the "broadcast_series_authors" edge.
+func (m *Mutation) ResetBroadcastSeriesAuthors() {
+	m.broadcast_series_authors = nil
+	m.clearedbroadcast_series_authors = false
+	m.removedbroadcast_series_authors = nil
+}
+
+// AddBroadcastSeriesCursorIDs adds the "broadcast_series_cursors" edge to the BroadcastSeriesCursor entity by ids.
+func (m *Mutation) AddBroadcastSeriesCursorIDs(ids ...int64) {
+	if m.broadcast_series_cursors == nil {
+		m.broadcast_series_cursors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.broadcast_series_cursors[ids[i]] = struct{}{}
+	}
+}
+
+// ClearBroadcastSeriesCursors clears the "broadcast_series_cursors" edge to the BroadcastSeriesCursor entity.
+func (m *Mutation) ClearBroadcastSeriesCursors() {
+	m.clearedbroadcast_series_cursors = true
+}
+
+// BroadcastSeriesCursorsCleared reports if the "broadcast_series_cursors" edge to the BroadcastSeriesCursor entity was cleared.
+func (m *Mutation) BroadcastSeriesCursorsCleared() bool {
+	return m.clearedbroadcast_series_cursors
+}
+
+// RemoveBroadcastSeriesCursorIDs removes the "broadcast_series_cursors" edge to the BroadcastSeriesCursor entity by IDs.
+func (m *Mutation) RemoveBroadcastSeriesCursorIDs(ids ...int64) {
+	if m.removedbroadcast_series_cursors == nil {
+		m.removedbroadcast_series_cursors = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.broadcast_series_cursors, ids[i])
+		m.removedbroadcast_series_cursors[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedBroadcastSeriesCursors returns the removed IDs of the "broadcast_series_cursors" edge to the BroadcastSeriesCursor entity.
+func (m *Mutation) RemovedBroadcastSeriesCursorsIDs() (ids []int64) {
+	for id := range m.removedbroadcast_series_cursors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// BroadcastSeriesCursorsIDs returns the "broadcast_series_cursors" edge IDs in the mutation.
+func (m *Mutation) BroadcastSeriesCursorsIDs() (ids []int64) {
+	for id := range m.broadcast_series_cursors {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetBroadcastSeriesCursors resets all changes to the "broadcast_series_cursors" edge.
+func (m *Mutation) ResetBroadcastSeriesCursors() {
+	m.broadcast_series_cursors = nil
+	m.clearedbroadcast_series_cursors = false
+	m.removedbroadcast_series_cursors = nil
+}
+
+// AddBroadcastSeriesOccurrenceIDs adds the "broadcast_series_occurrences" edge to the BroadcastSeriesOccurrence entity by ids.
+func (m *Mutation) AddBroadcastSeriesOccurrenceIDs(ids ...int64) {
+	if m.broadcast_series_occurrences == nil {
+		m.broadcast_series_occurrences = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.broadcast_series_occurrences[ids[i]] = struct{}{}
+	}
+}
+
+// ClearBroadcastSeriesOccurrences clears the "broadcast_series_occurrences" edge to the BroadcastSeriesOccurrence entity.
+func (m *Mutation) ClearBroadcastSeriesOccurrences() {
+	m.clearedbroadcast_series_occurrences = true
+}
+
+// BroadcastSeriesOccurrencesCleared reports if the "broadcast_series_occurrences" edge to the BroadcastSeriesOccurrence entity was cleared.
+func (m *Mutation) BroadcastSeriesOccurrencesCleared() bool {
+	return m.clearedbroadcast_series_occurrences
+}
+
+// RemoveBroadcastSeriesOccurrenceIDs removes the "broadcast_series_occurrences" edge to the BroadcastSeriesOccurrence entity by IDs.
+func (m *Mutation) RemoveBroadcastSeriesOccurrenceIDs(ids ...int64) {
+	if m.removedbroadcast_series_occurrences == nil {
+		m.removedbroadcast_series_occurrences = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.broadcast_series_occurrences, ids[i])
+		m.removedbroadcast_series_occurrences[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedBroadcastSeriesOccurrences returns the removed IDs of the "broadcast_series_occurrences" edge to the BroadcastSeriesOccurrence entity.
+func (m *Mutation) RemovedBroadcastSeriesOccurrencesIDs() (ids []int64) {
+	for id := range m.removedbroadcast_series_occurrences {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// BroadcastSeriesOccurrencesIDs returns the "broadcast_series_occurrences" edge IDs in the mutation.
+func (m *Mutation) BroadcastSeriesOccurrencesIDs() (ids []int64) {
+	for id := range m.broadcast_series_occurrences {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetBroadcastSeriesOccurrences resets all changes to the "broadcast_series_occurrences" edge.
+func (m *Mutation) ResetBroadcastSeriesOccurrences() {
+	m.broadcast_series_occurrences = nil
+	m.clearedbroadcast_series_occurrences = false
+	m.removedbroadcast_series_occurrences = nil
+}
+
+// AddBroadcastSeriesSeenItemIDs adds the "broadcast_series_seen_items" edge to the BroadcastSeriesSeenItem entity by ids.
+func (m *Mutation) AddBroadcastSeriesSeenItemIDs(ids ...int64) {
+	if m.broadcast_series_seen_items == nil {
+		m.broadcast_series_seen_items = make(map[int64]struct{})
+	}
+	for i := range ids {
+		m.broadcast_series_seen_items[ids[i]] = struct{}{}
+	}
+}
+
+// ClearBroadcastSeriesSeenItems clears the "broadcast_series_seen_items" edge to the BroadcastSeriesSeenItem entity.
+func (m *Mutation) ClearBroadcastSeriesSeenItems() {
+	m.clearedbroadcast_series_seen_items = true
+}
+
+// BroadcastSeriesSeenItemsCleared reports if the "broadcast_series_seen_items" edge to the BroadcastSeriesSeenItem entity was cleared.
+func (m *Mutation) BroadcastSeriesSeenItemsCleared() bool {
+	return m.clearedbroadcast_series_seen_items
+}
+
+// RemoveBroadcastSeriesSeenItemIDs removes the "broadcast_series_seen_items" edge to the BroadcastSeriesSeenItem entity by IDs.
+func (m *Mutation) RemoveBroadcastSeriesSeenItemIDs(ids ...int64) {
+	if m.removedbroadcast_series_seen_items == nil {
+		m.removedbroadcast_series_seen_items = make(map[int64]struct{})
+	}
+	for i := range ids {
+		delete(m.broadcast_series_seen_items, ids[i])
+		m.removedbroadcast_series_seen_items[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedBroadcastSeriesSeenItems returns the removed IDs of the "broadcast_series_seen_items" edge to the BroadcastSeriesSeenItem entity.
+func (m *Mutation) RemovedBroadcastSeriesSeenItemsIDs() (ids []int64) {
+	for id := range m.removedbroadcast_series_seen_items {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// BroadcastSeriesSeenItemsIDs returns the "broadcast_series_seen_items" edge IDs in the mutation.
+func (m *Mutation) BroadcastSeriesSeenItemsIDs() (ids []int64) {
+	for id := range m.broadcast_series_seen_items {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetBroadcastSeriesSeenItems resets all changes to the "broadcast_series_seen_items" edge.
+func (m *Mutation) ResetBroadcastSeriesSeenItems() {
+	m.broadcast_series_seen_items = nil
+	m.clearedbroadcast_series_seen_items = false
+	m.removedbroadcast_series_seen_items = nil
+}
+
 // AddOnsiteFormIDs adds the "onsite_forms" edge to the OnsiteForm entity by ids.
 func (m *Mutation) AddOnsiteFormIDs(ids ...int64) {
 	if m.onsite_forms == nil {
@@ -9769,7 +10111,7 @@ func (m *Mutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *Mutation) AddedEdges() []string {
-	edges := make([]string, 0, 124)
+	edges := make([]string, 0, 130)
 	if m.organization != nil {
 		edges = append(edges, EdgeOrganization)
 	}
@@ -10018,6 +10360,24 @@ func (m *Mutation) AddedEdges() []string {
 	}
 	if m.rule_versions != nil {
 		edges = append(edges, EdgeRuleVersions)
+	}
+	if m.broadcast_series != nil {
+		edges = append(edges, EdgeBroadcastSeries)
+	}
+	if m.broadcast_series_versions != nil {
+		edges = append(edges, EdgeBroadcastSeriesVersions)
+	}
+	if m.broadcast_series_authors != nil {
+		edges = append(edges, EdgeBroadcastSeriesAuthors)
+	}
+	if m.broadcast_series_cursors != nil {
+		edges = append(edges, EdgeBroadcastSeriesCursors)
+	}
+	if m.broadcast_series_occurrences != nil {
+		edges = append(edges, EdgeBroadcastSeriesOccurrences)
+	}
+	if m.broadcast_series_seen_items != nil {
+		edges = append(edges, EdgeBroadcastSeriesSeenItems)
 	}
 	if m.onsite_forms != nil {
 		edges = append(edges, EdgeOnsiteForms)
@@ -10643,6 +11003,42 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeBroadcastSeries:
+		ids := make([]ent.Value, 0, len(m.broadcast_series))
+		for id := range m.broadcast_series {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeBroadcastSeriesVersions:
+		ids := make([]ent.Value, 0, len(m.broadcast_series_versions))
+		for id := range m.broadcast_series_versions {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeBroadcastSeriesAuthors:
+		ids := make([]ent.Value, 0, len(m.broadcast_series_authors))
+		for id := range m.broadcast_series_authors {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeBroadcastSeriesCursors:
+		ids := make([]ent.Value, 0, len(m.broadcast_series_cursors))
+		for id := range m.broadcast_series_cursors {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeBroadcastSeriesOccurrences:
+		ids := make([]ent.Value, 0, len(m.broadcast_series_occurrences))
+		for id := range m.broadcast_series_occurrences {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeBroadcastSeriesSeenItems:
+		ids := make([]ent.Value, 0, len(m.broadcast_series_seen_items))
+		for id := range m.broadcast_series_seen_items {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeOnsiteForms:
 		ids := make([]ent.Value, 0, len(m.onsite_forms))
 		for id := range m.onsite_forms {
@@ -10891,7 +11287,7 @@ func (m *Mutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *Mutation) RemovedEdges() []string {
-	edges := make([]string, 0, 124)
+	edges := make([]string, 0, 130)
 	if m.removedcontacts != nil {
 		edges = append(edges, EdgeContacts)
 	}
@@ -11134,6 +11530,24 @@ func (m *Mutation) RemovedEdges() []string {
 	}
 	if m.removedrule_versions != nil {
 		edges = append(edges, EdgeRuleVersions)
+	}
+	if m.removedbroadcast_series != nil {
+		edges = append(edges, EdgeBroadcastSeries)
+	}
+	if m.removedbroadcast_series_versions != nil {
+		edges = append(edges, EdgeBroadcastSeriesVersions)
+	}
+	if m.removedbroadcast_series_authors != nil {
+		edges = append(edges, EdgeBroadcastSeriesAuthors)
+	}
+	if m.removedbroadcast_series_cursors != nil {
+		edges = append(edges, EdgeBroadcastSeriesCursors)
+	}
+	if m.removedbroadcast_series_occurrences != nil {
+		edges = append(edges, EdgeBroadcastSeriesOccurrences)
+	}
+	if m.removedbroadcast_series_seen_items != nil {
+		edges = append(edges, EdgeBroadcastSeriesSeenItems)
 	}
 	if m.removedonsite_forms != nil {
 		edges = append(edges, EdgeOnsiteForms)
@@ -11745,6 +12159,42 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case EdgeBroadcastSeries:
+		ids := make([]ent.Value, 0, len(m.removedbroadcast_series))
+		for id := range m.removedbroadcast_series {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeBroadcastSeriesVersions:
+		ids := make([]ent.Value, 0, len(m.removedbroadcast_series_versions))
+		for id := range m.removedbroadcast_series_versions {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeBroadcastSeriesAuthors:
+		ids := make([]ent.Value, 0, len(m.removedbroadcast_series_authors))
+		for id := range m.removedbroadcast_series_authors {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeBroadcastSeriesCursors:
+		ids := make([]ent.Value, 0, len(m.removedbroadcast_series_cursors))
+		for id := range m.removedbroadcast_series_cursors {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeBroadcastSeriesOccurrences:
+		ids := make([]ent.Value, 0, len(m.removedbroadcast_series_occurrences))
+		for id := range m.removedbroadcast_series_occurrences {
+			ids = append(ids, id)
+		}
+		return ids
+	case EdgeBroadcastSeriesSeenItems:
+		ids := make([]ent.Value, 0, len(m.removedbroadcast_series_seen_items))
+		for id := range m.removedbroadcast_series_seen_items {
+			ids = append(ids, id)
+		}
+		return ids
 	case EdgeOnsiteForms:
 		ids := make([]ent.Value, 0, len(m.removedonsite_forms))
 		for id := range m.removedonsite_forms {
@@ -11985,7 +12435,7 @@ func (m *Mutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *Mutation) ClearedEdges() []string {
-	edges := make([]string, 0, 124)
+	edges := make([]string, 0, 130)
 	if m.clearedorganization {
 		edges = append(edges, EdgeOrganization)
 	}
@@ -12234,6 +12684,24 @@ func (m *Mutation) ClearedEdges() []string {
 	}
 	if m.clearedrule_versions {
 		edges = append(edges, EdgeRuleVersions)
+	}
+	if m.clearedbroadcast_series {
+		edges = append(edges, EdgeBroadcastSeries)
+	}
+	if m.clearedbroadcast_series_versions {
+		edges = append(edges, EdgeBroadcastSeriesVersions)
+	}
+	if m.clearedbroadcast_series_authors {
+		edges = append(edges, EdgeBroadcastSeriesAuthors)
+	}
+	if m.clearedbroadcast_series_cursors {
+		edges = append(edges, EdgeBroadcastSeriesCursors)
+	}
+	if m.clearedbroadcast_series_occurrences {
+		edges = append(edges, EdgeBroadcastSeriesOccurrences)
+	}
+	if m.clearedbroadcast_series_seen_items {
+		edges = append(edges, EdgeBroadcastSeriesSeenItems)
 	}
 	if m.clearedonsite_forms {
 		edges = append(edges, EdgeOnsiteForms)
@@ -12531,6 +12999,18 @@ func (m *Mutation) EdgeCleared(name string) bool {
 		return m.clearedrules
 	case EdgeRuleVersions:
 		return m.clearedrule_versions
+	case EdgeBroadcastSeries:
+		return m.clearedbroadcast_series
+	case EdgeBroadcastSeriesVersions:
+		return m.clearedbroadcast_series_versions
+	case EdgeBroadcastSeriesAuthors:
+		return m.clearedbroadcast_series_authors
+	case EdgeBroadcastSeriesCursors:
+		return m.clearedbroadcast_series_cursors
+	case EdgeBroadcastSeriesOccurrences:
+		return m.clearedbroadcast_series_occurrences
+	case EdgeBroadcastSeriesSeenItems:
+		return m.clearedbroadcast_series_seen_items
 	case EdgeOnsiteForms:
 		return m.clearedonsite_forms
 	case EdgeOnsiteFormVersions:
@@ -12889,6 +13369,24 @@ func (m *Mutation) ResetEdge(name string) error {
 		return nil
 	case EdgeRuleVersions:
 		m.ResetRuleVersions()
+		return nil
+	case EdgeBroadcastSeries:
+		m.ResetBroadcastSeries()
+		return nil
+	case EdgeBroadcastSeriesVersions:
+		m.ResetBroadcastSeriesVersions()
+		return nil
+	case EdgeBroadcastSeriesAuthors:
+		m.ResetBroadcastSeriesAuthors()
+		return nil
+	case EdgeBroadcastSeriesCursors:
+		m.ResetBroadcastSeriesCursors()
+		return nil
+	case EdgeBroadcastSeriesOccurrences:
+		m.ResetBroadcastSeriesOccurrences()
+		return nil
+	case EdgeBroadcastSeriesSeenItems:
+		m.ResetBroadcastSeriesSeenItems()
 		return nil
 	case EdgeOnsiteForms:
 		m.ResetOnsiteForms()

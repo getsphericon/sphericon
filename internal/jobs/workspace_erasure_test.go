@@ -26,7 +26,7 @@ func TestErasureJobTriggersTheModuleAtItsClock(t *testing.T) {
 		Workspaces: workspaces.New(env.DB, env.Bus, clock), Images: testhelper.Module[*images.Module](env),
 		Invitations: testhelper.Module[*invitations.Module](env), Analytics: analyticsstore.New(env.Bus, clock),
 	}, clock)
-	w := jobs.NewPeriodicWorker[jobs.EraseWorkspacesArgs](jobs.Deps{Deletion: deletion})
+	w := jobs.NewPeriodicWorker[jobs.EraseWorkspacesArgs](&jobs.Deps{Deletion: deletion})
 
 	require.NoError(t, w.Work(t.Context(), job(jobs.EraseWorkspacesArgs{})))
 

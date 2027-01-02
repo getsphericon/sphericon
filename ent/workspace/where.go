@@ -4691,6 +4691,144 @@ func HasRuleVersionsWith(preds ...predicate.RuleVersion) predicate.Workspace {
 	})
 }
 
+// HasBroadcastSeries applies the HasEdge predicate on the "broadcast_series" edge.
+func HasBroadcastSeries() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, BroadcastSeriesTable, BroadcastSeriesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasBroadcastSeriesWith applies the HasEdge predicate on the "broadcast_series" edge with a given conditions (other predicates).
+func HasBroadcastSeriesWith(preds ...predicate.BroadcastSeries) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newBroadcastSeriesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasBroadcastSeriesVersions applies the HasEdge predicate on the "broadcast_series_versions" edge.
+func HasBroadcastSeriesVersions() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, BroadcastSeriesVersionsTable, BroadcastSeriesVersionsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasBroadcastSeriesVersionsWith applies the HasEdge predicate on the "broadcast_series_versions" edge with a given conditions (other predicates).
+func HasBroadcastSeriesVersionsWith(preds ...predicate.BroadcastSeriesVersion) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newBroadcastSeriesVersionsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasBroadcastSeriesAuthors applies the HasEdge predicate on the "broadcast_series_authors" edge.
+func HasBroadcastSeriesAuthors() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, BroadcastSeriesAuthorsTable, BroadcastSeriesAuthorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasBroadcastSeriesAuthorsWith applies the HasEdge predicate on the "broadcast_series_authors" edge with a given conditions (other predicates).
+func HasBroadcastSeriesAuthorsWith(preds ...predicate.BroadcastSeriesAuthor) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newBroadcastSeriesAuthorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasBroadcastSeriesCursors applies the HasEdge predicate on the "broadcast_series_cursors" edge.
+func HasBroadcastSeriesCursors() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, BroadcastSeriesCursorsTable, BroadcastSeriesCursorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasBroadcastSeriesCursorsWith applies the HasEdge predicate on the "broadcast_series_cursors" edge with a given conditions (other predicates).
+func HasBroadcastSeriesCursorsWith(preds ...predicate.BroadcastSeriesCursor) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newBroadcastSeriesCursorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasBroadcastSeriesOccurrences applies the HasEdge predicate on the "broadcast_series_occurrences" edge.
+func HasBroadcastSeriesOccurrences() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, BroadcastSeriesOccurrencesTable, BroadcastSeriesOccurrencesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasBroadcastSeriesOccurrencesWith applies the HasEdge predicate on the "broadcast_series_occurrences" edge with a given conditions (other predicates).
+func HasBroadcastSeriesOccurrencesWith(preds ...predicate.BroadcastSeriesOccurrence) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newBroadcastSeriesOccurrencesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasBroadcastSeriesSeenItems applies the HasEdge predicate on the "broadcast_series_seen_items" edge.
+func HasBroadcastSeriesSeenItems() predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, BroadcastSeriesSeenItemsTable, BroadcastSeriesSeenItemsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasBroadcastSeriesSeenItemsWith applies the HasEdge predicate on the "broadcast_series_seen_items" edge with a given conditions (other predicates).
+func HasBroadcastSeriesSeenItemsWith(preds ...predicate.BroadcastSeriesSeenItem) predicate.Workspace {
+	return predicate.Workspace(func(s *sql.Selector) {
+		step := newBroadcastSeriesSeenItemsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasOnsiteForms applies the HasEdge predicate on the "onsite_forms" edge.
 func HasOnsiteForms() predicate.Workspace {
 	return predicate.Workspace(func(s *sql.Selector) {

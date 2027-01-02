@@ -85,7 +85,7 @@ func TestSiteSendingDomainAdviceIsNotWhatNeedsAttention(t *testing.T) {
 
 	require.NoError(t, err)
 	named := lo.Map(report.Items, func(item siteapi.SiteAttentionItem, _ int) string {
-		return testhelper.AttentionSubjectOf(item.Subject.Value).Name
+		return testhelper.AttentionSubjectOf(&item.Subject.Value).Name
 	})
 	assert.NotContains(t, named, fixtures.SendingDomainVerifiedDomain)
 }

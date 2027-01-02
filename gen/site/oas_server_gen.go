@@ -681,6 +681,72 @@ type Handler interface {
 	//
 	// GET /workspaces/{workspaceId}/broadcasts/{broadcastId}/links
 	SiteBroadcastLinksList(ctx context.Context, params SiteBroadcastLinksListParams) (*SiteBroadcastLinkClicksList, error)
+	// SiteBroadcastSeriesArchive implements SiteBroadcastSeries_archive operation.
+	//
+	// Archive a series: it is deactivated, leaves the list and keeps its issues. A 409 while an issue of
+	// it is sending.
+	//
+	// POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/archive
+	SiteBroadcastSeriesArchive(ctx context.Context, params SiteBroadcastSeriesArchiveParams) (*SiteBroadcastSeriesResource, error)
+	// SiteBroadcastSeriesCreate implements SiteBroadcastSeries_create operation.
+	//
+	// Create a series on a Channel.
+	//
+	// POST /workspaces/{workspaceId}/broadcast-series
+	SiteBroadcastSeriesCreate(ctx context.Context, req *SiteCreateBroadcastSeriesInput, params SiteBroadcastSeriesCreateParams) (*SiteBroadcastSeriesResource, error)
+	// SiteBroadcastSeriesDeactivate implements SiteBroadcastSeries_deactivate operation.
+	//
+	// Stop making issues. An issue already sending goes on, and is cancelled as any broadcast.
+	//
+	// POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/deactivate
+	SiteBroadcastSeriesDeactivate(ctx context.Context, params SiteBroadcastSeriesDeactivateParams) (*SiteBroadcastSeriesResource, error)
+	// SiteBroadcastSeriesGet implements SiteBroadcastSeries_get operation.
+	//
+	// Read a series of any Channel; its Channel's own read answers its definition.
+	//
+	// GET /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}
+	SiteBroadcastSeriesGet(ctx context.Context, params SiteBroadcastSeriesGetParams) (*SiteBroadcastSeriesResource, error)
+	// SiteBroadcastSeriesList implements SiteBroadcastSeries_list operation.
+	//
+	// List the kept or archived series of every Channel.
+	//
+	// GET /workspaces/{workspaceId}/broadcast-series
+	SiteBroadcastSeriesList(ctx context.Context, params SiteBroadcastSeriesListParams) (*SiteBroadcastSeriesListOK, error)
+	// SiteBroadcastSeriesListOccurrences implements SiteBroadcastSeries_listOccurrences operation.
+	//
+	// The occurrences of a series, newest first.
+	//
+	// GET /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/occurrences
+	SiteBroadcastSeriesListOccurrences(ctx context.Context, params SiteBroadcastSeriesListOccurrencesParams) (*SiteBroadcastSeriesListOccurrencesOK, error)
+	// SiteBroadcastSeriesPublish implements SiteBroadcastSeries_publish operation.
+	//
+	// Make the approved draft live, or resume the live version when there is no draft: an issue is made at
+	// each occurrence from now on. The first publish that names a feed marks what the feed holds as seen,
+	// and refuses a feed that cannot be read with 400.
+	//
+	// POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/publish
+	SiteBroadcastSeriesPublish(ctx context.Context, req *RevisionInput, params SiteBroadcastSeriesPublishParams) (*SiteBroadcastSeriesResource, error)
+	// SiteBroadcastSeriesRevert implements SiteBroadcastSeries_revert operation.
+	//
+	// Drop the draft and its approvals: the live version is again the latest. 409 when there is no draft
+	// or nothing is live.
+	//
+	// POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/revert
+	SiteBroadcastSeriesRevert(ctx context.Context, params SiteBroadcastSeriesRevertParams) (*SiteBroadcastSeriesResource, error)
+	// SiteBroadcastSeriesReview implements SiteBroadcastSeries_review operation.
+	//
+	// What publishing the series would approve (ADR 0132). It is refused as Publish would refuse the
+	// draft, with the same problem and field, but for a feed that cannot be read, which only Publish
+	// reads.
+	//
+	// GET /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/review
+	SiteBroadcastSeriesReview(ctx context.Context, params SiteBroadcastSeriesReviewParams) (*SiteBroadcastSeriesReview, error)
+	// SiteBroadcastSeriesUnarchive implements SiteBroadcastSeries_unarchive operation.
+	//
+	// Bring an archived series back to the list, inactive.
+	//
+	// POST /workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/unarchive
+	SiteBroadcastSeriesUnarchive(ctx context.Context, params SiteBroadcastSeriesUnarchiveParams) (*SiteBroadcastSeriesResource, error)
 	// SiteBroadcastsArchive implements SiteBroadcasts_archive operation.
 	//
 	// Archive a draft, sent, failed or cancelled broadcast: it leaves the list, keeps its report, tracking
@@ -1253,6 +1319,19 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/domain-join
 	SiteDomainJoinSet(ctx context.Context, req *SiteSetDomainJoinInput, params SiteDomainJoinSetParams) (*SiteDomainJoinResource, error)
+	// SiteEmailBroadcastSeriesGet implements SiteEmailBroadcastSeries_get operation.
+	//
+	// Read an email series with the definition its editor holds.
+	//
+	// GET /workspaces/{workspaceId}/email-broadcast-series/{broadcastSeriesId}
+	SiteEmailBroadcastSeriesGet(ctx context.Context, params SiteEmailBroadcastSeriesGetParams) (*SiteEmailBroadcastSeriesResource, error)
+	// SiteEmailBroadcastSeriesUpdate implements SiteEmailBroadcastSeries_update operation.
+	//
+	// Save an email series whole (ADR 0203). What is live is unchanged until Publish. An archived series
+	// is a 409.
+	//
+	// PUT /workspaces/{workspaceId}/email-broadcast-series/{broadcastSeriesId}
+	SiteEmailBroadcastSeriesUpdate(ctx context.Context, req *SiteUpdateEmailBroadcastSeriesInput, params SiteEmailBroadcastSeriesUpdateParams) (*SiteEmailBroadcastSeriesResource, error)
 	// SiteEmailBroadcastsCreate implements SiteEmailBroadcasts_create operation.
 	//
 	// Create a draft email broadcast, which sends on email from then on.
@@ -2358,6 +2437,19 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/rules/{ruleId}
 	SiteRulesUpdate(ctx context.Context, req *SiteUpdateRuleInput, params SiteRulesUpdateParams) (*SiteRuleResource, error)
+	// SiteSMSBroadcastSeriesGet implements SiteSmsBroadcastSeries_get operation.
+	//
+	// Read an SMS series with the definition its editor holds.
+	//
+	// GET /workspaces/{workspaceId}/sms-broadcast-series/{broadcastSeriesId}
+	SiteSMSBroadcastSeriesGet(ctx context.Context, params SiteSMSBroadcastSeriesGetParams) (*SiteSMSBroadcastSeriesResource, error)
+	// SiteSMSBroadcastSeriesUpdate implements SiteSmsBroadcastSeries_update operation.
+	//
+	// Save an SMS series whole (ADR 0203). What is live is unchanged until Publish. An archived series is
+	// a 409.
+	//
+	// PUT /workspaces/{workspaceId}/sms-broadcast-series/{broadcastSeriesId}
+	SiteSMSBroadcastSeriesUpdate(ctx context.Context, req *SiteUpdateSMSBroadcastSeriesInput, params SiteSMSBroadcastSeriesUpdateParams) (*SiteSMSBroadcastSeriesResource, error)
 	// SiteSMSBroadcastsCreate implements SiteSmsBroadcasts_create operation.
 	//
 	// Create a draft SMS broadcast, which sends on SMS from then on.
@@ -2732,6 +2824,19 @@ type Handler interface {
 	//
 	// DELETE /workspaces/{workspaceId}/contacts/{contactId}/tags/{tagId}
 	SiteTagsRemove(ctx context.Context, params SiteTagsRemoveParams) error
+	// SiteTelegramBroadcastSeriesGet implements SiteTelegramBroadcastSeries_get operation.
+	//
+	// Read a Telegram series with the definition its editor holds.
+	//
+	// GET /workspaces/{workspaceId}/telegram-broadcast-series/{broadcastSeriesId}
+	SiteTelegramBroadcastSeriesGet(ctx context.Context, params SiteTelegramBroadcastSeriesGetParams) (*SiteTelegramBroadcastSeriesResource, error)
+	// SiteTelegramBroadcastSeriesUpdate implements SiteTelegramBroadcastSeries_update operation.
+	//
+	// Save a Telegram series whole (ADR 0203). What is live is unchanged until Publish. An archived series
+	// is a 409.
+	//
+	// PUT /workspaces/{workspaceId}/telegram-broadcast-series/{broadcastSeriesId}
+	SiteTelegramBroadcastSeriesUpdate(ctx context.Context, req *SiteUpdateTelegramBroadcastSeriesInput, params SiteTelegramBroadcastSeriesUpdateParams) (*SiteTelegramBroadcastSeriesResource, error)
 	// SiteTelegramBroadcastsCreate implements SiteTelegramBroadcasts_create operation.
 	//
 	// Create a draft Telegram broadcast, which sends on Telegram from then on.
@@ -3109,6 +3214,19 @@ type Handler interface {
 	//
 	// PUT /workspaces/{workspaceId}/webhooks/{webhookId}
 	SiteWebhooksUpdate(ctx context.Context, req *SiteUpdateWebhookInput, params SiteWebhooksUpdateParams) (*SiteWebhookEndpointResource, error)
+	// SiteWhatsAppBroadcastSeriesGet implements SiteWhatsAppBroadcastSeries_get operation.
+	//
+	// Read a WhatsApp series with the definition its editor holds.
+	//
+	// GET /workspaces/{workspaceId}/whatsapp-broadcast-series/{broadcastSeriesId}
+	SiteWhatsAppBroadcastSeriesGet(ctx context.Context, params SiteWhatsAppBroadcastSeriesGetParams) (*SiteWhatsAppBroadcastSeriesResource, error)
+	// SiteWhatsAppBroadcastSeriesUpdate implements SiteWhatsAppBroadcastSeries_update operation.
+	//
+	// Save a WhatsApp series whole (ADR 0203). What is live is unchanged until Publish. An archived series
+	// is a 409.
+	//
+	// PUT /workspaces/{workspaceId}/whatsapp-broadcast-series/{broadcastSeriesId}
+	SiteWhatsAppBroadcastSeriesUpdate(ctx context.Context, req *SiteUpdateWhatsAppBroadcastSeriesInput, params SiteWhatsAppBroadcastSeriesUpdateParams) (*SiteWhatsAppBroadcastSeriesResource, error)
 	// SiteWhatsAppBroadcastsCreate implements SiteWhatsAppBroadcasts_create operation.
 	//
 	// Create a draft WhatsApp broadcast, which sends on WhatsApp from then on.

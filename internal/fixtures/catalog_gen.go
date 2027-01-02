@@ -679,6 +679,22 @@ const (
 	AllowanceOwnerName = "Allowance owner"
 	// AllowanceOwnerPassword is from fixtures/users.
 	AllowanceOwnerPassword = "password"
+	// AlmanacCollectKey is from fixtures/workspaces.
+	AlmanacCollectKey = "omck_test_almanac_collect_key"
+	// AlmanacID is from fixtures/workspaces.
+	AlmanacID = 4444000
+	// AlmanacName is from fixtures/workspaces.
+	AlmanacName = "Almanac"
+	// AlmanacOwnerEmail is from fixtures/users.
+	AlmanacOwnerEmail = "owner@almanac.test"
+	// AlmanacOwnerID is from fixtures/users.
+	AlmanacOwnerID = 4444000
+	// AlmanacOwnerMembershipID is from fixtures/memberships.
+	AlmanacOwnerMembershipID = 4444000
+	// AlmanacOwnerName is from fixtures/users.
+	AlmanacOwnerName = "Almanac owner"
+	// AlmanacOwnerPassword is from fixtures/users.
+	AlmanacOwnerPassword = "password"
 	// AnalyticsRemovalExpiredID is from fixtures/analytics_removals.
 	AnalyticsRemovalExpiredID = 1
 	// AnalyticsRemovalRetainedID is from fixtures/analytics_removals.
@@ -4269,6 +4285,10 @@ const (
 	BroadcastAdstockID = 439700
 	// BroadcastAdstockName is from fixtures/broadcasts.
 	BroadcastAdstockName = "Adstock offer"
+	// BroadcastAlmanacIssueID is from fixtures/broadcasts.
+	BroadcastAlmanacIssueID = 4444000
+	// BroadcastAlmanacIssueName is from fixtures/broadcasts.
+	BroadcastAlmanacIssueName = "Busy digest (2026-10-19)"
 	// BroadcastArchivedID is from fixtures/broadcasts.
 	BroadcastArchivedID = 107
 	// BroadcastArchivedName is from fixtures/broadcasts.
@@ -8461,6 +8481,22 @@ const (
 	ContactAliceEmail = "alice@example.com"
 	// ContactAliceID is from fixtures/contacts.
 	ContactAliceID = 1
+	// ContactAlmanacAdaEmail is from fixtures/contacts.
+	ContactAlmanacAdaEmail = "ada@almanac.test"
+	// ContactAlmanacAdaID is from fixtures/contacts.
+	ContactAlmanacAdaID = 4444000
+	// ContactAlmanacBenEmail is from fixtures/contacts.
+	ContactAlmanacBenEmail = "ben@almanac.test"
+	// ContactAlmanacBenID is from fixtures/contacts.
+	ContactAlmanacBenID = 4444001
+	// ContactAlmanacCleoEmail is from fixtures/contacts.
+	ContactAlmanacCleoEmail = "cleo@almanac.test"
+	// ContactAlmanacCleoID is from fixtures/contacts.
+	ContactAlmanacCleoID = 4444002
+	// ContactAlmanacDeeEmail is from fixtures/contacts.
+	ContactAlmanacDeeEmail = "dee@almanac.test"
+	// ContactAlmanacDeeID is from fixtures/contacts.
+	ContactAlmanacDeeID = 4444003
 	// ContactAvaEmail is from fixtures/contacts.
 	ContactAvaEmail = "ava.devops@codebasics.dev"
 	// ContactAvaID is from fixtures/contacts.
@@ -16171,6 +16207,18 @@ const (
 	IntegrationAllowanceSesIngestKey = "omik_test_integrationallowanceses"
 	// IntegrationAllowanceSesName is from fixtures/integrations.
 	IntegrationAllowanceSesName = "Allowance SES"
+	// IntegrationAlmanacDefaultID is from fixtures/integrations.
+	IntegrationAlmanacDefaultID = 4444000
+	// IntegrationAlmanacDefaultIngestKey is from fixtures/integrations.
+	IntegrationAlmanacDefaultIngestKey = "omik_test_integrationalmanacdefault"
+	// IntegrationAlmanacDefaultName is from fixtures/integrations.
+	IntegrationAlmanacDefaultName = "Almanac SMTP"
+	// IntegrationAlmanacSecondID is from fixtures/integrations.
+	IntegrationAlmanacSecondID = 4444001
+	// IntegrationAlmanacSecondIngestKey is from fixtures/integrations.
+	IntegrationAlmanacSecondIngestKey = "omik_test_integrationalmanacsecond"
+	// IntegrationAlmanacSecondName is from fixtures/integrations.
+	IntegrationAlmanacSecondName = "Almanac second SMTP"
 	// IntegrationArchivingDefaultID is from fixtures/integrations.
 	IntegrationArchivingDefaultID = 947951
 	// IntegrationArchivingDefaultIngestKey is from fixtures/integrations.
@@ -23905,6 +23953,18 @@ const (
 	SegmentAllContactsUmbrellaID = 60004
 	// SegmentAllContactsUmbrellaName is from fixtures/segments.
 	SegmentAllContactsUmbrellaName = "All contacts"
+	// SegmentAlmanacAllID is from fixtures/segments.
+	SegmentAlmanacAllID = 4444001
+	// SegmentAlmanacAllName is from fixtures/segments.
+	SegmentAlmanacAllName = "All contacts"
+	// SegmentAlmanacReadersID is from fixtures/segments.
+	SegmentAlmanacReadersID = 4444000
+	// SegmentAlmanacReadersName is from fixtures/segments.
+	SegmentAlmanacReadersName = "Readers"
+	// SegmentAlmanacRetiredID is from fixtures/segments.
+	SegmentAlmanacRetiredID = 4444002
+	// SegmentAlmanacRetiredName is from fixtures/segments.
+	SegmentAlmanacRetiredName = "Retired readers"
 	// SegmentArchivedID is from fixtures/segments.
 	SegmentArchivedID = 106
 	// SegmentArchivedName is from fixtures/segments.
@@ -24613,6 +24673,14 @@ const (
 	SendRaceRelayIngestKey = "omik_test_sendracerelay"
 	// SendRaceRelayName is from fixtures/integrations.
 	SendRaceRelayName = "Send race relay"
+	// SendingDomainAlmanacDomain is from fixtures/sending_domains.
+	SendingDomainAlmanacDomain = "mail.almanac.test"
+	// SendingDomainAlmanacID is from fixtures/sending_domains.
+	SendingDomainAlmanacID = 4444000
+	// SendingDomainAlmanacPressDomain is from fixtures/sending_domains.
+	SendingDomainAlmanacPressDomain = "press.almanac.test"
+	// SendingDomainAlmanacPressID is from fixtures/sending_domains.
+	SendingDomainAlmanacPressID = 4444001
 	// SendingDomainArchivedDomain is from fixtures/sending_domains.
 	SendingDomainArchivedDomain = "old.acme.com"
 	// SendingDomainArchivedID is from fixtures/sending_domains.
@@ -25239,6 +25307,68 @@ const (
 	SendingWindowOrDatedSMSID = 939001
 	// SendingWindowTrackChannelsSMSID is from fixtures/sending_windows.
 	SendingWindowTrackChannelsSMSID = 1020001
+	// SeriesAlmanacArchivedID is from fixtures/broadcast_series.
+	SeriesAlmanacArchivedID = 4444005
+	// SeriesAlmanacArchivedName is from fixtures/broadcast_series.
+	SeriesAlmanacArchivedName = "Old digest"
+	// SeriesAlmanacBusyID is from fixtures/broadcast_series.
+	SeriesAlmanacBusyID = 4444003
+	// SeriesAlmanacBusyName is from fixtures/broadcast_series.
+	SeriesAlmanacBusyName = "Busy digest"
+	// SeriesAlmanacDraftID is from fixtures/broadcast_series.
+	SeriesAlmanacDraftID = 4444001
+	// SeriesAlmanacDraftName is from fixtures/broadcast_series.
+	SeriesAlmanacDraftName = "Press digest"
+	// SeriesAlmanacEditedID is from fixtures/broadcast_series.
+	SeriesAlmanacEditedID = 4444002
+	// SeriesAlmanacEditedName is from fixtures/broadcast_series.
+	SeriesAlmanacEditedName = "Edited digest"
+	// SeriesAlmanacRoutedID is from fixtures/broadcast_series.
+	SeriesAlmanacRoutedID = 4444006
+	// SeriesAlmanacRoutedName is from fixtures/broadcast_series.
+	SeriesAlmanacRoutedName = "Routed digest"
+	// SeriesAlmanacStoppedID is from fixtures/broadcast_series.
+	SeriesAlmanacStoppedID = 4444007
+	// SeriesAlmanacStoppedName is from fixtures/broadcast_series.
+	SeriesAlmanacStoppedName = "Stopped digest"
+	// SeriesAlmanacUnreadableID is from fixtures/broadcast_series.
+	SeriesAlmanacUnreadableID = 4444004
+	// SeriesAlmanacUnreadableName is from fixtures/broadcast_series.
+	SeriesAlmanacUnreadableName = "Silent digest"
+	// SeriesAlmanacWeeklyID is from fixtures/broadcast_series.
+	SeriesAlmanacWeeklyID = 4444000
+	// SeriesAlmanacWeeklyName is from fixtures/broadcast_series.
+	SeriesAlmanacWeeklyName = "Blog digest"
+	// SeriesAlmanacWeeklyVersionID is from fixtures/broadcast_series_versions.
+	SeriesAlmanacWeeklyVersionID = 4444000
+	// SeriesBlogDigestID is from fixtures/broadcast_series.
+	SeriesBlogDigestID = 4444020
+	// SeriesBlogDigestName is from fixtures/broadcast_series.
+	SeriesBlogDigestName = "Blog digest"
+	// SeriesCourseDraftID is from fixtures/broadcast_series.
+	SeriesCourseDraftID = 4444021
+	// SeriesCourseDraftName is from fixtures/broadcast_series.
+	SeriesCourseDraftName = "New courses"
+	// SeriesFrozenID is from fixtures/broadcast_series.
+	SeriesFrozenID = 4444011
+	// SeriesFrozenName is from fixtures/broadcast_series.
+	SeriesFrozenName = "Frozen digest"
+	// SeriesGlobexID is from fixtures/broadcast_series.
+	SeriesGlobexID = 4444022
+	// SeriesGlobexName is from fixtures/broadcast_series.
+	SeriesGlobexName = "Globex digest"
+	// SeriesPostlessID is from fixtures/broadcast_series.
+	SeriesPostlessID = 4444010
+	// SeriesPostlessName is from fixtures/broadcast_series.
+	SeriesPostlessName = "Postless digest"
+	// SeriesRazedID is from fixtures/broadcast_series.
+	SeriesRazedID = 4444030
+	// SeriesRazedName is from fixtures/broadcast_series.
+	SeriesRazedName = "Razed digest"
+	// SeriesTextScheduledID is from fixtures/broadcast_series.
+	SeriesTextScheduledID = 4444012
+	// SeriesTextScheduledName is from fixtures/broadcast_series.
+	SeriesTextScheduledName = "Text digest"
 	// ServiceCredentialDomainsReaderID is from fixtures/service_credentials.
 	ServiceCredentialDomainsReaderID = 7101
 	// ServiceCredentialDomainsReaderName is from fixtures/service_credentials.
@@ -27827,6 +27957,10 @@ const (
 	TokyoOwnerName = "Tokyo owner"
 	// TokyoOwnerPassword is from fixtures/users.
 	TokyoOwnerPassword = "password"
+	// TopicAlmanacDigestID is from fixtures/topics.
+	TopicAlmanacDigestID = 4444000
+	// TopicAlmanacDigestName is from fixtures/topics.
+	TopicAlmanacDigestName = "Blog digest"
 	// TopicArchivedID is from fixtures/topics.
 	TopicArchivedID = 3
 	// TopicArchivedName is from fixtures/topics.
@@ -28675,6 +28809,14 @@ const (
 	UnsubscribeActivityTobyDestination = "toby@activitydestination.test"
 	// UnsubscribeActivityTobyID is from fixtures/unsubscribes.
 	UnsubscribeActivityTobyID = 4300032
+	// UnsubscribeAlmanacBenDestination is from fixtures/unsubscribes.
+	UnsubscribeAlmanacBenDestination = "ben@almanac.test"
+	// UnsubscribeAlmanacBenID is from fixtures/unsubscribes.
+	UnsubscribeAlmanacBenID = 4444000
+	// UnsubscribeAlmanacCleoDestination is from fixtures/unsubscribes.
+	UnsubscribeAlmanacCleoDestination = "cleo@almanac.test"
+	// UnsubscribeAlmanacCleoID is from fixtures/unsubscribes.
+	UnsubscribeAlmanacCleoID = 4444001
 	// UnsubscribeAutomationJobsWelcomeLeoDestination is from fixtures/unsubscribes.
 	UnsubscribeAutomationJobsWelcomeLeoDestination = "leo.devops@codebasics.dev"
 	// UnsubscribeAutomationJobsWelcomeLeoID is from fixtures/unsubscribes.

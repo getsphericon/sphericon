@@ -1,6 +1,7 @@
 package mcpserver
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -53,11 +54,16 @@ var approvalRules = map[string]*approvalRule{
 	"WhatsappBroadcasts_schedule": {question: scheduleQuestion("WhatsApp", "/whatsapp-broadcasts/", pagelinks.WorkspacesWorkspaceIdWhatsappBroadcastsBroadcastIdEdit)},
 	"Automations_publish":         {question: publishAutomationQuestion},
 	"Rules_publish":               {question: publishRuleQuestion},
-	"Emails_send":                 {question: emailQuestion, oneAddress: true, beyondOneAddress: hasCopies, whenHeld: true},
-	"ConfirmationRequests_create": {question: confirmationQuestion, oneAddress: true},
-	"EmailBroadcasts_testSend":    {question: testSendQuestion("email", "/email-broadcasts/", "email", pagelinks.WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEdit), oneAddress: true, free: toOwnAddress},
-	"SmsBroadcasts_testSend":      {question: testSendQuestion("SMS", "/sms-broadcasts/", "phone", pagelinks.WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEdit), oneAddress: true},
-	"Templates_update":            {question: templateQuestion, oneAddress: true, whenHeld: true},
+	// A series sends on its own from then on, so its question is a Publish's with a Broadcast's facts.
+	"EmailBroadcastSeries_publish":    {question: publishSeriesQuestion("email", "/email-broadcast-series/", pagelinks.WorkspacesWorkspaceIdEmailBroadcastSeriesBroadcastSeriesIdEdit)},
+	"SmsBroadcastSeries_publish":      {question: publishSeriesQuestion("SMS", "/sms-broadcast-series/", pagelinks.WorkspacesWorkspaceIdSmsBroadcastSeriesBroadcastSeriesIdEdit)},
+	"TelegramBroadcastSeries_publish": {question: publishSeriesQuestion("Telegram", "/telegram-broadcast-series/", pagelinks.WorkspacesWorkspaceIdTelegramBroadcastSeriesBroadcastSeriesIdEdit)},
+	"WhatsappBroadcastSeries_publish": {question: publishSeriesQuestion("WhatsApp", "/whatsapp-broadcast-series/", pagelinks.WorkspacesWorkspaceIdWhatsappBroadcastSeriesBroadcastSeriesIdEdit)},
+	"Emails_send":                     {question: emailQuestion, oneAddress: true, beyondOneAddress: hasCopies, whenHeld: true},
+	"ConfirmationRequests_create":     {question: confirmationQuestion, oneAddress: true},
+	"EmailBroadcasts_testSend":        {question: testSendQuestion("email", "/email-broadcasts/", "email", pagelinks.WorkspacesWorkspaceIdEmailBroadcastsBroadcastIdEdit), oneAddress: true, free: toOwnAddress},
+	"SmsBroadcasts_testSend":          {question: testSendQuestion("SMS", "/sms-broadcasts/", "phone", pagelinks.WorkspacesWorkspaceIdSmsBroadcastsBroadcastIdEdit), oneAddress: true},
+	"Templates_update":                {question: templateQuestion, oneAddress: true, whenHeld: true},
 	// A change of an Organization asks each time: no Persistent approval covers it (ADR 0412).
 	"OrganizationWorkspaces_create": {question: createWorkspaceQuestion},
 	"OrganizationWorkspaces_update": {question: renameWorkspaceQuestion},
@@ -115,6 +121,47 @@ type review struct {
 		Code    string `json:"code"`
 		Message string `json:"message"`
 	} `json:"refusals"`
+	Authors []author `json:"authors"`
+}
+
+// author is who wrote a change a review lists (ADR 0132), by the names of it.
+type author struct {
+	User   namedOnly `json:"user"`
+	Token  namedOnly `json:"token"`
+	Client namedOnly `json:"client"`
+}
+
+type namedOnly struct {
+	Name string `json:"name"`
+}
+
+// text is the author in words: a User, a token, an Agent connection's client or a Personal token with
+// their User. The client named itself, so each name is quoted.
+func (a author) text() string {
+	through := cmp.Or(a.Client.Name, a.Token.Name)
+	switch {
+	case through == "":
+		return quoted(a.User.Name)
+	case a.User.Name == "":
+		return "the token " + quoted(through)
+	}
+	return quoted(through) + " for " + quoted(a.User.Name)
+}
+
+// shownAuthors is how many authors a question names; it counts the rest.
+const shownAuthors = 10
+
+// changedBy is the line on the authors of what a Publish makes live; none when nothing was changed.
+func (r review) changedBy() []string {
+	if len(r.Authors) == 0 {
+		return nil
+	}
+	names := lo.Map(r.Authors[:min(len(r.Authors), shownAuthors)], func(a author, _ int) string { return a.text() })
+	line := "Changed by: " + strings.Join(names, ", ")
+	if more := len(r.Authors) - shownAuthors; more > 0 {
+		line += " and " + strconv.Itoa(more) + " more"
+	}
+	return []string{line}
 }
 
 // newHosts is the line on the hosts a review marks new; none when there are none.
@@ -340,6 +387,62 @@ func publishRuleQuestion(ctx context.Context, c *call) (question, error) {
 		page:  pagelinks.WorkspacesWorkspaceIdRulesRuleId(w.ID, id).On(c.approvals.AppURL),
 		shown: strconv.FormatInt(r.Revision, 10),
 	}, nil
+}
+
+// seriesVersion is what a question reads of a Broadcast series' version.
+type seriesVersion struct {
+	FeedURL  string `json:"feedUrl"`
+	Schedule struct {
+		Recurrence string   `json:"recurrence"`
+		LocalTime  string   `json:"localTime"`
+		Weekdays   []string `json:"weekdays"`
+		DayOfMonth int      `json:"dayOfMonth"`
+	} `json:"schedule"`
+}
+
+// when is the schedule in words, in the Workspace's zone.
+func (v seriesVersion) when(zone string) string {
+	days := "every " + strings.Join(v.Schedule.Weekdays, ", ")
+	if v.Schedule.DayOfMonth != 0 {
+		days = "every month on day " + strconv.Itoa(v.Schedule.DayOfMonth)
+	}
+	return days + " at " + v.Schedule.LocalTime + " (" + zone + ")"
+}
+
+func publishSeriesQuestion(channel, path string, page func(workspaceID, seriesID string) applink.Link) func(context.Context, *call) (question, error) {
+	return func(ctx context.Context, c *call) (question, error) {
+		id := c.text("broadcastSeriesId")
+		r, err := c.readReview(ctx, path+url.PathEscape(id)+"/review")
+		if err != nil {
+			return question{}, err
+		}
+		var series struct {
+			Name  string         `json:"name"`
+			Live  *seriesVersion `json:"live"`
+			Draft *seriesVersion `json:"draft"`
+		}
+		if err := c.read(ctx, path+url.PathEscape(id), &series); err != nil {
+			return question{}, err
+		}
+		w, err := c.workspace(ctx)
+		if err != nil {
+			return question{}, err
+		}
+		published := cmp.Or(series.Draft, series.Live)
+		if published == nil || r.Recipients == nil {
+			return question{}, errors.New("it has no version to publish")
+		}
+		return question{
+			act: "An agent asks to publish the " + channel + " broadcast series " + quoted(series.Name) + ". Once published it sends by itself.",
+			facts: slices.Concat([]string{
+				"Recipients now: " + strconv.Itoa(*r.Recipients) + ". It sends " + published.when(w.Timezone),
+				"Each message is made of a feed nobody reviews first: " + wholeLine(published.FeedURL),
+			}, r.changedBy(), r.newHosts()),
+			page: page(w.ID, id).On(c.approvals.AppURL),
+			// The time zone is the Workspace's: a change of it moves when the series sends and no revision of it.
+			shown: fmt.Sprintf("%d, segment %d, %s", r.Revision, r.SegmentVersion, w.Timezone),
+		}, nil
+	}
 }
 
 // sendingSteps counts the Steps of a path that send a message, on every branch of it.

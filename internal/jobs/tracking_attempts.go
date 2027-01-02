@@ -14,6 +14,6 @@ type PruneTrackingAttemptsArgs struct{}
 func (PruneTrackingAttemptsArgs) Kind() string { return "tracking_attempts_prune" }
 
 // run deletes the diagnostic payloads past their own window, by the Instance clock.
-func (PruneTrackingAttemptsArgs) run(ctx context.Context, d Deps) error {
+func (PruneTrackingAttemptsArgs) run(ctx context.Context, d *Deps) error {
 	return trackingattempts.Prune(ctx, d.Unscoped, d.Clock(), drain.Size)
 }

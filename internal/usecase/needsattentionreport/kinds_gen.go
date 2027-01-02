@@ -27,6 +27,7 @@ const (
 	KindConnectionProviderSilent            Kind = "connectionProviderSilent"
 	KindEnrollmentsFailed                   Kind = "enrollmentsFailed"
 	KindBroadcastFailed                     Kind = "broadcastFailed"
+	KindBroadcastSeriesFeedUnreadable       Kind = "broadcastSeriesFeedUnreadable"
 	KindWebhookDisabled                     Kind = "webhookDisabled"
 	KindWebhookDeliveriesLate               Kind = "webhookDeliveriesLate"
 	KindWarehouseFeedFailing                Kind = "warehouseFeedFailing"

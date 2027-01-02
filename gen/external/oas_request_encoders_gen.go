@@ -248,6 +248,34 @@ func encodeDestinationLookupsCreateRequest(
 	return nil
 }
 
+func encodeEmailBroadcastSeriesCreateRequest(
+	req *CreateEmailBroadcastSeriesInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeEmailBroadcastSeriesUpdateRequest(
+	req *UpdateEmailBroadcastSeriesInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeEmailBroadcastsCreateRequest(
 	req *CreateEmailBroadcastInput,
 	r *http.Request,
@@ -622,6 +650,34 @@ func encodeRulesUpdateRequest(
 	return nil
 }
 
+func encodeSMSBroadcastSeriesCreateRequest(
+	req *CreateSMSBroadcastSeriesInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSMSBroadcastSeriesUpdateRequest(
+	req *UpdateSMSBroadcastSeriesInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSMSBroadcastsCreateRequest(
 	req *CreateSMSBroadcastInput,
 	r *http.Request,
@@ -823,6 +879,34 @@ func encodeTagsApplyRequest(
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeTelegramBroadcastSeriesCreateRequest(
+	req *CreateTelegramBroadcastSeriesInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeTelegramBroadcastSeriesUpdateRequest(
+	req *UpdateTelegramBroadcastSeriesInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
 	e := new(jx.Encoder)
 	{
 		req.Encode(e)
@@ -1100,6 +1184,34 @@ func encodeWebhooksCreateTestDeliveryRequest(
 
 func encodeWebhooksUpdateRequest(
 	req *UpdateWebhookInput,
+	r *http.Request,
+) error {
+	const contentType = "application/merge-patch+json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeWhatsappBroadcastSeriesCreateRequest(
+	req *CreateWhatsAppBroadcastSeriesInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeWhatsappBroadcastSeriesUpdateRequest(
+	req *UpdateWhatsAppBroadcastSeriesInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/merge-patch+json"

@@ -7,6 +7,7 @@ package webhook
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -171,4 +172,37 @@ func sign(name, secret string, c Call) (string, error) {
 // excerpt is the first ExcerptBytes of an answer, with a character cut by the limit dropped.
 func excerpt(answer []byte) string {
 	return strings.ToValidUTF8(string(answer[:min(len(answer), ExcerptBytes)]), "")
+}
+
+// ErrTooLarge is an answer longer than the caller takes.
+var ErrTooLarge = errors.New("webhook: the answer is too large")
+
+// Get reads the document at url through client, which should come from NewClient or
+// NewClientAllowing, whole or not at all: an answer over limit bytes is ErrTooLarge. Any other failure,
+// a redirect included, is a *DeliveryError.
+func Get(ctx context.Context, client Doer, url string, headers map[string]string, limit int64) ([]byte, error) {
+	seen := &progress{}
+	req, err := http.NewRequestWithContext(seen.trace(ctx), http.MethodGet, url, http.NoBody)
+	if err != nil {
+		return nil, fmt.Errorf("webhook URL: %w", WithoutURL(err))
+	}
+	for name, value := range headers {
+		req.Header.Set(name, value)
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return nil, transportError(err, seen)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, statusError(resp.StatusCode, resp.Header.Get("Retry-After"))
+	}
+	body, err := io.ReadAll(io.LimitReader(resp.Body, limit+1))
+	if err != nil {
+		return nil, transportError(err, seen)
+	}
+	if int64(len(body)) > limit {
+		return nil, ErrTooLarge
+	}
+	return body, nil
 }

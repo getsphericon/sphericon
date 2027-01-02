@@ -36,6 +36,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastseries"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesauthor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriescursor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesoccurrence"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesseenitem"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesversion"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -263,6 +269,12 @@ func checkColumn(t, c string) error {
 			broadcast.Table:                     broadcast.ValidColumn,
 			broadcastauthor.Table:               broadcastauthor.ValidColumn,
 			broadcastrecipient.Table:            broadcastrecipient.ValidColumn,
+			broadcastseries.Table:               broadcastseries.ValidColumn,
+			broadcastseriesauthor.Table:         broadcastseriesauthor.ValidColumn,
+			broadcastseriescursor.Table:         broadcastseriescursor.ValidColumn,
+			broadcastseriesoccurrence.Table:     broadcastseriesoccurrence.ValidColumn,
+			broadcastseriesseenitem.Table:       broadcastseriesseenitem.ValidColumn,
+			broadcastseriesversion.Table:        broadcastseriesversion.ValidColumn,
 			broadcastvariant.Table:              broadcastvariant.ValidColumn,
 			businesseventdelivery.Table:         businesseventdelivery.ValidColumn,
 			capturedmessage.Table:               capturedmessage.ValidColumn,

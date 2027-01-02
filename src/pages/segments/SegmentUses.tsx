@@ -93,6 +93,9 @@ export function SegmentSaveNotice({
   if (counts.broadcast) {
     uses.push(t(($) => $.segments.uses.noticeBroadcasts, { count: counts.broadcast }))
   }
+  if (counts.broadcastSeries) {
+    uses.push(t(($) => $.segments.uses.noticeSeries, { count: counts.broadcastSeries }))
+  }
   if (counts.onsiteForm) {
     uses.push(t(($) => $.segments.uses.noticeForms, { count: counts.onsiteForm }))
   }

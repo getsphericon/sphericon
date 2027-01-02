@@ -231,7 +231,7 @@ attention (`needsattentionreport`) serve live reads. Needs attention asks each o
 in the owner's terms: `sendingdomains` the domains that lost their verification, the broken SES envelopes and the domains
 not bulk-ready, `integrations` each enabled Integration's provider standing and spent Provider limit, `broadcasts` the
 held and failed Broadcasts and the scheduled ones the Send cap or a Provider limit will not let out in full (`ScheduledOverLimits`, which
-judges them by the rule the send path follows), `automations` the active Automations that cannot send and their
+judges them by the rule the send path follows), `series` the active Broadcast series whose feed cannot be read (`UnreadableFeeds`), `automations` the active Automations that cannot send and their
 failed runs, `webhookendpoints` the disabled endpoints and the enabled ones with a delivery that waited too long (`Late`), `warehousefeeds` the feeds that stopped or keep failing (`ListFailing`), `adspendreadings` the readings of ad spend that fail or wait for a choice (`ListTroubled`), `eventsources` the Quiet Event sources and `outboundmessages` the Send cap that applies and a missing
 postal address. The use case keeps only what is the report's: the Kinds, their severity, the merge and the order. It
 also compares blocked items for subscribed Webhook endpoints (ADR 0187), running only the reads whose Kinds can be

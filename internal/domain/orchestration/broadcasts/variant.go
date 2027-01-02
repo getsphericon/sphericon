@@ -25,16 +25,12 @@ var _ = db.Declare(
 )
 
 // variantsOf are the Variants of Broadcast b in their order, the one place a reader of its content
-// takes them. b is loaded with them (withVariants).
+// takes them. b is loaded with them (withVariants), or is the one a series would make (unsaved).
 func variantsOf(b *ent.Broadcast) ([]*ent.BroadcastVariant, error) {
-	variants, err := b.Edges.VariantsOrErr()
-	if err != nil {
-		return nil, fmt.Errorf("variants of broadcast %d: %w", b.ID, err)
+	if len(b.Edges.Variants) == 0 {
+		return nil, fmt.Errorf("broadcast %d has no variant, or was read without them", b.ID)
 	}
-	if len(variants) == 0 {
-		return nil, fmt.Errorf("broadcast %d has no variant", b.ID)
-	}
-	return variants, nil
+	return b.Edges.Variants, nil
 }
 
 // firstVariant is the Variant that stands for Broadcast b where one content is asked for: what its

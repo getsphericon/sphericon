@@ -212,6 +212,26 @@ func BroadcastLinksList(workspaceId, broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcasts/{broadcastId}/links").Link(workspaceId, broadcastId)
 }
 
+// BroadcastSeriesGet is the link of GET /ui/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId} (SiteBroadcastSeries_get).
+func BroadcastSeriesGet(workspaceId, broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}").Link(workspaceId, broadcastSeriesId)
+}
+
+// BroadcastSeriesList is the link of GET /ui/workspaces/{workspaceId}/broadcast-series (SiteBroadcastSeries_list).
+func BroadcastSeriesList(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/broadcast-series").Link(workspaceId)
+}
+
+// BroadcastSeriesListOccurrences is the link of GET /ui/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/occurrences (SiteBroadcastSeries_listOccurrences).
+func BroadcastSeriesListOccurrences(workspaceId, broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/occurrences").Link(workspaceId, broadcastSeriesId)
+}
+
+// BroadcastSeriesReview is the link of GET /ui/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/review (SiteBroadcastSeries_review).
+func BroadcastSeriesReview(workspaceId, broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcast-series/{broadcastSeriesId}/review").Link(workspaceId, broadcastSeriesId)
+}
+
 // BroadcastsGet is the link of GET /ui/workspaces/{workspaceId}/broadcasts/{broadcastId} (SiteBroadcasts_get).
 func BroadcastsGet(workspaceId, broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/broadcasts/{broadcastId}").Link(workspaceId, broadcastId)
@@ -370,6 +390,11 @@ func DataSourcesList(workspaceId string) applink.Link {
 // DomainJoinGet is the link of GET /ui/workspaces/{workspaceId}/domain-join (SiteDomainJoin_get).
 func DomainJoinGet(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/domain-join").Link(workspaceId)
+}
+
+// EmailBroadcastSeriesGet is the link of GET /ui/workspaces/{workspaceId}/email-broadcast-series/{broadcastSeriesId} (SiteEmailBroadcastSeries_get).
+func EmailBroadcastSeriesGet(workspaceId, broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/email-broadcast-series/{broadcastSeriesId}").Link(workspaceId, broadcastSeriesId)
 }
 
 // EmailBroadcastsGet is the link of GET /ui/workspaces/{workspaceId}/email-broadcasts/{broadcastId} (SiteEmailBroadcasts_get).
@@ -707,6 +732,11 @@ func SkippedEntriesList(workspaceId, automationId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/automations/{automationId}/skipped-entries").Link(workspaceId, automationId)
 }
 
+// SMSBroadcastSeriesGet is the link of GET /ui/workspaces/{workspaceId}/sms-broadcast-series/{broadcastSeriesId} (SiteSmsBroadcastSeries_get).
+func SMSBroadcastSeriesGet(workspaceId, broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/sms-broadcast-series/{broadcastSeriesId}").Link(workspaceId, broadcastSeriesId)
+}
+
 // SMSBroadcastsGet is the link of GET /ui/workspaces/{workspaceId}/sms-broadcasts/{broadcastId} (SiteSmsBroadcasts_get).
 func SMSBroadcastsGet(workspaceId, broadcastId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/sms-broadcasts/{broadcastId}").Link(workspaceId, broadcastId)
@@ -735,6 +765,11 @@ func TagsList(workspaceId string) applink.Link {
 // TagsListForContact is the link of GET /ui/workspaces/{workspaceId}/contacts/{contactId}/tags (SiteTags_listForContact).
 func TagsListForContact(workspaceId, contactId string) applink.Link {
 	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/contacts/{contactId}/tags").Link(workspaceId, contactId)
+}
+
+// TelegramBroadcastSeriesGet is the link of GET /ui/workspaces/{workspaceId}/telegram-broadcast-series/{broadcastSeriesId} (SiteTelegramBroadcastSeries_get).
+func TelegramBroadcastSeriesGet(workspaceId, broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/telegram-broadcast-series/{broadcastSeriesId}").Link(workspaceId, broadcastSeriesId)
 }
 
 // TelegramBroadcastsGet is the link of GET /ui/workspaces/{workspaceId}/telegram-broadcasts/{broadcastId} (SiteTelegramBroadcasts_get).
@@ -810,6 +845,11 @@ func WebhooksGet(workspaceId, webhookId string) applink.Link {
 // WebhooksList is the link of GET /ui/workspaces/{workspaceId}/webhooks (SiteWebhooks_list).
 func WebhooksList(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/webhooks").Link(workspaceId)
+}
+
+// WhatsAppBroadcastSeriesGet is the link of GET /ui/workspaces/{workspaceId}/whatsapp-broadcast-series/{broadcastSeriesId} (SiteWhatsAppBroadcastSeries_get).
+func WhatsAppBroadcastSeriesGet(workspaceId, broadcastSeriesId string) applink.Link {
+	return applink.NewEndpoint(paths.Site+"/workspaces/{workspaceId}/whatsapp-broadcast-series/{broadcastSeriesId}").Link(workspaceId, broadcastSeriesId)
 }
 
 // WhatsAppBroadcastsGet is the link of GET /ui/workspaces/{workspaceId}/whatsapp-broadcasts/{broadcastId} (SiteWhatsAppBroadcasts_get).

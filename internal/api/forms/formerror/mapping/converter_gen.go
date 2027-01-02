@@ -178,6 +178,8 @@ func (c *ConverterImpl) UsedByKind(source liveuse.Kind) forms.UsedByKind {
 		formsapiUsedByKind = forms.UsedByKindAutomation
 	case liveuse.Broadcast:
 		formsapiUsedByKind = forms.UsedByKindBroadcast
+	case liveuse.BroadcastSeries:
+		formsapiUsedByKind = forms.UsedByKindBroadcastSeries
 	case liveuse.Enrollment:
 		formsapiUsedByKind = forms.UsedByKindEnrollment
 	case liveuse.OnsiteForm:

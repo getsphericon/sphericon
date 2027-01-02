@@ -12,7 +12,7 @@ func (PruneStartTokensArgs) Kind() string { return "start_tokens_prune" }
 
 // run deletes the lapsed and used Start tokens of every Workspace, lapsed by the clock of the
 // Chats.
-func (PruneStartTokensArgs) run(ctx context.Context, d Deps) error {
+func (PruneStartTokensArgs) run(ctx context.Context, d *Deps) error {
 	deleted, err := d.Chats.PruneStartTokens(ctx, d.Unscoped)
 	return logPruned(ctx, "lapsed and used start tokens pruned", deleted, err)
 }

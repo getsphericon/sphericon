@@ -39,6 +39,12 @@ import (
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	"github.com/getsphericon/sphericon/ent/broadcastauthor"
 	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
+	"github.com/getsphericon/sphericon/ent/broadcastseries"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesauthor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriescursor"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesoccurrence"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesseenitem"
+	"github.com/getsphericon/sphericon/ent/broadcastseriesversion"
 	"github.com/getsphericon/sphericon/ent/broadcastvariant"
 	"github.com/getsphericon/sphericon/ent/businesseventdelivery"
 	"github.com/getsphericon/sphericon/ent/capturedmessage"
@@ -238,6 +244,18 @@ type Client struct {
 	BroadcastAuthor *BroadcastAuthorClient
 	// BroadcastRecipient is the client for interacting with the BroadcastRecipient builders.
 	BroadcastRecipient *BroadcastRecipientClient
+	// BroadcastSeries is the client for interacting with the BroadcastSeries builders.
+	BroadcastSeries *BroadcastSeriesClient
+	// BroadcastSeriesAuthor is the client for interacting with the BroadcastSeriesAuthor builders.
+	BroadcastSeriesAuthor *BroadcastSeriesAuthorClient
+	// BroadcastSeriesCursor is the client for interacting with the BroadcastSeriesCursor builders.
+	BroadcastSeriesCursor *BroadcastSeriesCursorClient
+	// BroadcastSeriesOccurrence is the client for interacting with the BroadcastSeriesOccurrence builders.
+	BroadcastSeriesOccurrence *BroadcastSeriesOccurrenceClient
+	// BroadcastSeriesSeenItem is the client for interacting with the BroadcastSeriesSeenItem builders.
+	BroadcastSeriesSeenItem *BroadcastSeriesSeenItemClient
+	// BroadcastSeriesVersion is the client for interacting with the BroadcastSeriesVersion builders.
+	BroadcastSeriesVersion *BroadcastSeriesVersionClient
 	// BroadcastVariant is the client for interacting with the BroadcastVariant builders.
 	BroadcastVariant *BroadcastVariantClient
 	// BusinessEventDelivery is the client for interacting with the BusinessEventDelivery builders.
@@ -557,6 +575,12 @@ func (c *Client) init() {
 	c.Broadcast = NewBroadcastClient(c.config)
 	c.BroadcastAuthor = NewBroadcastAuthorClient(c.config)
 	c.BroadcastRecipient = NewBroadcastRecipientClient(c.config)
+	c.BroadcastSeries = NewBroadcastSeriesClient(c.config)
+	c.BroadcastSeriesAuthor = NewBroadcastSeriesAuthorClient(c.config)
+	c.BroadcastSeriesCursor = NewBroadcastSeriesCursorClient(c.config)
+	c.BroadcastSeriesOccurrence = NewBroadcastSeriesOccurrenceClient(c.config)
+	c.BroadcastSeriesSeenItem = NewBroadcastSeriesSeenItemClient(c.config)
+	c.BroadcastSeriesVersion = NewBroadcastSeriesVersionClient(c.config)
 	c.BroadcastVariant = NewBroadcastVariantClient(c.config)
 	c.BusinessEventDelivery = NewBusinessEventDeliveryClient(c.config)
 	c.CapturedMessage = NewCapturedMessageClient(c.config)
@@ -815,6 +839,12 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Broadcast:                     NewBroadcastClient(cfg),
 		BroadcastAuthor:               NewBroadcastAuthorClient(cfg),
 		BroadcastRecipient:            NewBroadcastRecipientClient(cfg),
+		BroadcastSeries:               NewBroadcastSeriesClient(cfg),
+		BroadcastSeriesAuthor:         NewBroadcastSeriesAuthorClient(cfg),
+		BroadcastSeriesCursor:         NewBroadcastSeriesCursorClient(cfg),
+		BroadcastSeriesOccurrence:     NewBroadcastSeriesOccurrenceClient(cfg),
+		BroadcastSeriesSeenItem:       NewBroadcastSeriesSeenItemClient(cfg),
+		BroadcastSeriesVersion:        NewBroadcastSeriesVersionClient(cfg),
 		BroadcastVariant:              NewBroadcastVariantClient(cfg),
 		BusinessEventDelivery:         NewBusinessEventDeliveryClient(cfg),
 		CapturedMessage:               NewCapturedMessageClient(cfg),
@@ -1000,6 +1030,12 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Broadcast:                     NewBroadcastClient(cfg),
 		BroadcastAuthor:               NewBroadcastAuthorClient(cfg),
 		BroadcastRecipient:            NewBroadcastRecipientClient(cfg),
+		BroadcastSeries:               NewBroadcastSeriesClient(cfg),
+		BroadcastSeriesAuthor:         NewBroadcastSeriesAuthorClient(cfg),
+		BroadcastSeriesCursor:         NewBroadcastSeriesCursorClient(cfg),
+		BroadcastSeriesOccurrence:     NewBroadcastSeriesOccurrenceClient(cfg),
+		BroadcastSeriesSeenItem:       NewBroadcastSeriesSeenItemClient(cfg),
+		BroadcastSeriesVersion:        NewBroadcastSeriesVersionClient(cfg),
 		BroadcastVariant:              NewBroadcastVariantClient(cfg),
 		BusinessEventDelivery:         NewBusinessEventDeliveryClient(cfg),
 		CapturedMessage:               NewCapturedMessageClient(cfg),
@@ -1177,11 +1213,13 @@ func (c *Client) Use(hooks ...Hook) {
 		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
 		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BootstrapSpend,
 		c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
-		c.BroadcastVariant, c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation,
-		c.Connection, c.ConnectionImportStream, c.ConnectionLimiter,
-		c.ConnectionProviderState, c.ConnectionSubscriber, c.ConnectionSyncRun,
-		c.ConnectionSystemState, c.ConnectionTopicSubscription, c.ConsentRecord,
-		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.BroadcastSeries, c.BroadcastSeriesAuthor, c.BroadcastSeriesCursor,
+		c.BroadcastSeriesOccurrence, c.BroadcastSeriesSeenItem,
+		c.BroadcastSeriesVersion, c.BroadcastVariant, c.BusinessEventDelivery,
+		c.CapturedMessage, c.Confirmation, c.Connection, c.ConnectionImportStream,
+		c.ConnectionLimiter, c.ConnectionProviderState, c.ConnectionSubscriber,
+		c.ConnectionSyncRun, c.ConnectionSystemState, c.ConnectionTopicSubscription,
+		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactSource, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DealTurn, c.DefaultSendCap,
 		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
@@ -1229,11 +1267,13 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.AutomationOccurrenceCursor, c.AutomationRun, c.AutomationSkippedEntry,
 		c.AutomationStepRecord, c.AutomationVersion, c.Binding, c.BootstrapSpend,
 		c.BrandKit, c.Broadcast, c.BroadcastAuthor, c.BroadcastRecipient,
-		c.BroadcastVariant, c.BusinessEventDelivery, c.CapturedMessage, c.Confirmation,
-		c.Connection, c.ConnectionImportStream, c.ConnectionLimiter,
-		c.ConnectionProviderState, c.ConnectionSubscriber, c.ConnectionSyncRun,
-		c.ConnectionSystemState, c.ConnectionTopicSubscription, c.ConsentRecord,
-		c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
+		c.BroadcastSeries, c.BroadcastSeriesAuthor, c.BroadcastSeriesCursor,
+		c.BroadcastSeriesOccurrence, c.BroadcastSeriesSeenItem,
+		c.BroadcastSeriesVersion, c.BroadcastVariant, c.BusinessEventDelivery,
+		c.CapturedMessage, c.Confirmation, c.Connection, c.ConnectionImportStream,
+		c.ConnectionLimiter, c.ConnectionProviderState, c.ConnectionSubscriber,
+		c.ConnectionSyncRun, c.ConnectionSystemState, c.ConnectionTopicSubscription,
+		c.ConsentRecord, c.ConsentStamp, c.Contact, c.ContactDate, c.ContactImport,
 		c.ContactImportChunk, c.ContactImportReportRow, c.ContactSource, c.ContactTag,
 		c.ControlGroupPeriod, c.CustomField, c.DealTurn, c.DefaultSendCap,
 		c.DownloadLink, c.EmailChangeRecovery, c.EmailTemplate, c.EmailTemplateAuthor,
@@ -1322,6 +1362,18 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.BroadcastAuthor.mutate(ctx, m)
 	case *BroadcastRecipientMutation:
 		return c.BroadcastRecipient.mutate(ctx, m)
+	case *BroadcastSeriesMutation:
+		return c.BroadcastSeries.mutate(ctx, m)
+	case *BroadcastSeriesAuthorMutation:
+		return c.BroadcastSeriesAuthor.mutate(ctx, m)
+	case *BroadcastSeriesCursorMutation:
+		return c.BroadcastSeriesCursor.mutate(ctx, m)
+	case *BroadcastSeriesOccurrenceMutation:
+		return c.BroadcastSeriesOccurrence.mutate(ctx, m)
+	case *BroadcastSeriesSeenItemMutation:
+		return c.BroadcastSeriesSeenItem.mutate(ctx, m)
+	case *BroadcastSeriesVersionMutation:
+		return c.BroadcastSeriesVersion.mutate(ctx, m)
 	case *BroadcastVariantMutation:
 		return c.BroadcastVariant.mutate(ctx, m)
 	case *BusinessEventDeliveryMutation:
@@ -6016,6 +6068,1140 @@ func (c *BroadcastRecipientClient) mutate(ctx context.Context, m *BroadcastRecip
 		return (&BroadcastRecipientDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown BroadcastRecipient mutation op: %q", m.Op())
+	}
+}
+
+// BroadcastSeriesClient is a client for the BroadcastSeries schema.
+type BroadcastSeriesClient struct {
+	config
+}
+
+// NewBroadcastSeriesClient returns a client for the BroadcastSeries from the given config.
+func NewBroadcastSeriesClient(c config) *BroadcastSeriesClient {
+	return &BroadcastSeriesClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `broadcastseries.Hooks(f(g(h())))`.
+func (c *BroadcastSeriesClient) Use(hooks ...Hook) {
+	c.hooks.BroadcastSeries = append(c.hooks.BroadcastSeries, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `broadcastseries.Intercept(f(g(h())))`.
+func (c *BroadcastSeriesClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BroadcastSeries = append(c.inters.BroadcastSeries, interceptors...)
+}
+
+// Create returns a builder for creating a BroadcastSeries entity.
+func (c *BroadcastSeriesClient) Create() *BroadcastSeriesCreate {
+	mutation := newBroadcastSeriesMutation(c.config, OpCreate)
+	return &BroadcastSeriesCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BroadcastSeries entities.
+func (c *BroadcastSeriesClient) CreateBulk(builders ...*BroadcastSeriesCreate) *BroadcastSeriesCreateBulk {
+	return &BroadcastSeriesCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BroadcastSeriesClient) MapCreateBulk(slice any, setFunc func(*BroadcastSeriesCreate, int)) *BroadcastSeriesCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BroadcastSeriesCreateBulk{err: fmt.Errorf("calling to BroadcastSeriesClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BroadcastSeriesCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BroadcastSeriesCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BroadcastSeries.
+func (c *BroadcastSeriesClient) Update() *BroadcastSeriesUpdate {
+	mutation := newBroadcastSeriesMutation(c.config, OpUpdate)
+	return &BroadcastSeriesUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BroadcastSeriesClient) UpdateOne(_m *BroadcastSeries) *BroadcastSeriesUpdateOne {
+	mutation := newBroadcastSeriesMutation(c.config, OpUpdateOne, withBroadcastSeries(_m))
+	return &BroadcastSeriesUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BroadcastSeriesClient) UpdateOneID(id int64) *BroadcastSeriesUpdateOne {
+	mutation := newBroadcastSeriesMutation(c.config, OpUpdateOne, withBroadcastSeriesID(id))
+	return &BroadcastSeriesUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BroadcastSeries.
+func (c *BroadcastSeriesClient) Delete() *BroadcastSeriesDelete {
+	mutation := newBroadcastSeriesMutation(c.config, OpDelete)
+	return &BroadcastSeriesDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BroadcastSeriesClient) DeleteOne(_m *BroadcastSeries) *BroadcastSeriesDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BroadcastSeriesClient) DeleteOneID(id int64) *BroadcastSeriesDeleteOne {
+	builder := c.Delete().Where(broadcastseries.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &BroadcastSeriesDeleteOne{builder}
+}
+
+// Query returns a query builder for BroadcastSeries.
+func (c *BroadcastSeriesClient) Query() *BroadcastSeriesQuery {
+	return &BroadcastSeriesQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBroadcastSeries},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BroadcastSeries entity by its id.
+func (c *BroadcastSeriesClient) Get(ctx context.Context, id int64) (*BroadcastSeries, error) {
+	return c.Query().Where(broadcastseries.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BroadcastSeriesClient) GetX(ctx context.Context, id int64) *BroadcastSeries {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a BroadcastSeries.
+func (c *BroadcastSeriesClient) QueryWorkspace(_m *BroadcastSeries) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseries.Table, broadcastseries.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, broadcastseries.WorkspaceTable, broadcastseries.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryVersions queries the versions edge of a BroadcastSeries.
+func (c *BroadcastSeriesClient) QueryVersions(_m *BroadcastSeries) *BroadcastSeriesVersionQuery {
+	query := (&BroadcastSeriesVersionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseries.Table, broadcastseries.FieldID, id),
+			sqlgraph.To(broadcastseriesversion.Table, broadcastseriesversion.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, broadcastseries.VersionsTable, broadcastseries.VersionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryCursor queries the cursor edge of a BroadcastSeries.
+func (c *BroadcastSeriesClient) QueryCursor(_m *BroadcastSeries) *BroadcastSeriesCursorQuery {
+	query := (&BroadcastSeriesCursorClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseries.Table, broadcastseries.FieldID, id),
+			sqlgraph.To(broadcastseriescursor.Table, broadcastseriescursor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, broadcastseries.CursorTable, broadcastseries.CursorColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOccurrences queries the occurrences edge of a BroadcastSeries.
+func (c *BroadcastSeriesClient) QueryOccurrences(_m *BroadcastSeries) *BroadcastSeriesOccurrenceQuery {
+	query := (&BroadcastSeriesOccurrenceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseries.Table, broadcastseries.FieldID, id),
+			sqlgraph.To(broadcastseriesoccurrence.Table, broadcastseriesoccurrence.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, broadcastseries.OccurrencesTable, broadcastseries.OccurrencesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QuerySeenItems queries the seen_items edge of a BroadcastSeries.
+func (c *BroadcastSeriesClient) QuerySeenItems(_m *BroadcastSeries) *BroadcastSeriesSeenItemQuery {
+	query := (&BroadcastSeriesSeenItemClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseries.Table, broadcastseries.FieldID, id),
+			sqlgraph.To(broadcastseriesseenitem.Table, broadcastseriesseenitem.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, broadcastseries.SeenItemsTable, broadcastseries.SeenItemsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *BroadcastSeriesClient) Hooks() []Hook {
+	return c.hooks.BroadcastSeries
+}
+
+// Interceptors returns the client interceptors.
+func (c *BroadcastSeriesClient) Interceptors() []Interceptor {
+	return c.inters.BroadcastSeries
+}
+
+func (c *BroadcastSeriesClient) mutate(ctx context.Context, m *BroadcastSeriesMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BroadcastSeriesCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BroadcastSeriesUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BroadcastSeriesUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BroadcastSeriesDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BroadcastSeries mutation op: %q", m.Op())
+	}
+}
+
+// BroadcastSeriesAuthorClient is a client for the BroadcastSeriesAuthor schema.
+type BroadcastSeriesAuthorClient struct {
+	config
+}
+
+// NewBroadcastSeriesAuthorClient returns a client for the BroadcastSeriesAuthor from the given config.
+func NewBroadcastSeriesAuthorClient(c config) *BroadcastSeriesAuthorClient {
+	return &BroadcastSeriesAuthorClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `broadcastseriesauthor.Hooks(f(g(h())))`.
+func (c *BroadcastSeriesAuthorClient) Use(hooks ...Hook) {
+	c.hooks.BroadcastSeriesAuthor = append(c.hooks.BroadcastSeriesAuthor, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `broadcastseriesauthor.Intercept(f(g(h())))`.
+func (c *BroadcastSeriesAuthorClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BroadcastSeriesAuthor = append(c.inters.BroadcastSeriesAuthor, interceptors...)
+}
+
+// Create returns a builder for creating a BroadcastSeriesAuthor entity.
+func (c *BroadcastSeriesAuthorClient) Create() *BroadcastSeriesAuthorCreate {
+	mutation := newBroadcastSeriesAuthorMutation(c.config, OpCreate)
+	return &BroadcastSeriesAuthorCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BroadcastSeriesAuthor entities.
+func (c *BroadcastSeriesAuthorClient) CreateBulk(builders ...*BroadcastSeriesAuthorCreate) *BroadcastSeriesAuthorCreateBulk {
+	return &BroadcastSeriesAuthorCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BroadcastSeriesAuthorClient) MapCreateBulk(slice any, setFunc func(*BroadcastSeriesAuthorCreate, int)) *BroadcastSeriesAuthorCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BroadcastSeriesAuthorCreateBulk{err: fmt.Errorf("calling to BroadcastSeriesAuthorClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BroadcastSeriesAuthorCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BroadcastSeriesAuthorCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BroadcastSeriesAuthor.
+func (c *BroadcastSeriesAuthorClient) Update() *BroadcastSeriesAuthorUpdate {
+	mutation := newBroadcastSeriesAuthorMutation(c.config, OpUpdate)
+	return &BroadcastSeriesAuthorUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BroadcastSeriesAuthorClient) UpdateOne(_m *BroadcastSeriesAuthor) *BroadcastSeriesAuthorUpdateOne {
+	mutation := newBroadcastSeriesAuthorMutation(c.config, OpUpdateOne, withBroadcastSeriesAuthor(_m))
+	return &BroadcastSeriesAuthorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BroadcastSeriesAuthorClient) UpdateOneID(id int64) *BroadcastSeriesAuthorUpdateOne {
+	mutation := newBroadcastSeriesAuthorMutation(c.config, OpUpdateOne, withBroadcastSeriesAuthorID(id))
+	return &BroadcastSeriesAuthorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BroadcastSeriesAuthor.
+func (c *BroadcastSeriesAuthorClient) Delete() *BroadcastSeriesAuthorDelete {
+	mutation := newBroadcastSeriesAuthorMutation(c.config, OpDelete)
+	return &BroadcastSeriesAuthorDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BroadcastSeriesAuthorClient) DeleteOne(_m *BroadcastSeriesAuthor) *BroadcastSeriesAuthorDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BroadcastSeriesAuthorClient) DeleteOneID(id int64) *BroadcastSeriesAuthorDeleteOne {
+	builder := c.Delete().Where(broadcastseriesauthor.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &BroadcastSeriesAuthorDeleteOne{builder}
+}
+
+// Query returns a query builder for BroadcastSeriesAuthor.
+func (c *BroadcastSeriesAuthorClient) Query() *BroadcastSeriesAuthorQuery {
+	return &BroadcastSeriesAuthorQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBroadcastSeriesAuthor},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BroadcastSeriesAuthor entity by its id.
+func (c *BroadcastSeriesAuthorClient) Get(ctx context.Context, id int64) (*BroadcastSeriesAuthor, error) {
+	return c.Query().Where(broadcastseriesauthor.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BroadcastSeriesAuthorClient) GetX(ctx context.Context, id int64) *BroadcastSeriesAuthor {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a BroadcastSeriesAuthor.
+func (c *BroadcastSeriesAuthorClient) QueryWorkspace(_m *BroadcastSeriesAuthor) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriesauthor.Table, broadcastseriesauthor.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, broadcastseriesauthor.WorkspaceTable, broadcastseriesauthor.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeries queries the broadcast_series edge of a BroadcastSeriesAuthor.
+func (c *BroadcastSeriesAuthorClient) QueryBroadcastSeries(_m *BroadcastSeriesAuthor) *BroadcastSeriesQuery {
+	query := (&BroadcastSeriesClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriesauthor.Table, broadcastseriesauthor.FieldID, id),
+			sqlgraph.To(broadcastseries.Table, broadcastseries.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, broadcastseriesauthor.BroadcastSeriesTable, broadcastseriesauthor.BroadcastSeriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUser queries the user edge of a BroadcastSeriesAuthor.
+func (c *BroadcastSeriesAuthorClient) QueryUser(_m *BroadcastSeriesAuthor) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriesauthor.Table, broadcastseriesauthor.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, broadcastseriesauthor.UserTable, broadcastseriesauthor.UserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryToken queries the token edge of a BroadcastSeriesAuthor.
+func (c *BroadcastSeriesAuthorClient) QueryToken(_m *BroadcastSeriesAuthor) *APITokenQuery {
+	query := (&APITokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriesauthor.Table, broadcastseriesauthor.FieldID, id),
+			sqlgraph.To(apitoken.Table, apitoken.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, broadcastseriesauthor.TokenTable, broadcastseriesauthor.TokenColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *BroadcastSeriesAuthorClient) Hooks() []Hook {
+	return c.hooks.BroadcastSeriesAuthor
+}
+
+// Interceptors returns the client interceptors.
+func (c *BroadcastSeriesAuthorClient) Interceptors() []Interceptor {
+	return c.inters.BroadcastSeriesAuthor
+}
+
+func (c *BroadcastSeriesAuthorClient) mutate(ctx context.Context, m *BroadcastSeriesAuthorMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BroadcastSeriesAuthorCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BroadcastSeriesAuthorUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BroadcastSeriesAuthorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BroadcastSeriesAuthorDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BroadcastSeriesAuthor mutation op: %q", m.Op())
+	}
+}
+
+// BroadcastSeriesCursorClient is a client for the BroadcastSeriesCursor schema.
+type BroadcastSeriesCursorClient struct {
+	config
+}
+
+// NewBroadcastSeriesCursorClient returns a client for the BroadcastSeriesCursor from the given config.
+func NewBroadcastSeriesCursorClient(c config) *BroadcastSeriesCursorClient {
+	return &BroadcastSeriesCursorClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `broadcastseriescursor.Hooks(f(g(h())))`.
+func (c *BroadcastSeriesCursorClient) Use(hooks ...Hook) {
+	c.hooks.BroadcastSeriesCursor = append(c.hooks.BroadcastSeriesCursor, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `broadcastseriescursor.Intercept(f(g(h())))`.
+func (c *BroadcastSeriesCursorClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BroadcastSeriesCursor = append(c.inters.BroadcastSeriesCursor, interceptors...)
+}
+
+// Create returns a builder for creating a BroadcastSeriesCursor entity.
+func (c *BroadcastSeriesCursorClient) Create() *BroadcastSeriesCursorCreate {
+	mutation := newBroadcastSeriesCursorMutation(c.config, OpCreate)
+	return &BroadcastSeriesCursorCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BroadcastSeriesCursor entities.
+func (c *BroadcastSeriesCursorClient) CreateBulk(builders ...*BroadcastSeriesCursorCreate) *BroadcastSeriesCursorCreateBulk {
+	return &BroadcastSeriesCursorCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BroadcastSeriesCursorClient) MapCreateBulk(slice any, setFunc func(*BroadcastSeriesCursorCreate, int)) *BroadcastSeriesCursorCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BroadcastSeriesCursorCreateBulk{err: fmt.Errorf("calling to BroadcastSeriesCursorClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BroadcastSeriesCursorCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BroadcastSeriesCursorCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BroadcastSeriesCursor.
+func (c *BroadcastSeriesCursorClient) Update() *BroadcastSeriesCursorUpdate {
+	mutation := newBroadcastSeriesCursorMutation(c.config, OpUpdate)
+	return &BroadcastSeriesCursorUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BroadcastSeriesCursorClient) UpdateOne(_m *BroadcastSeriesCursor) *BroadcastSeriesCursorUpdateOne {
+	mutation := newBroadcastSeriesCursorMutation(c.config, OpUpdateOne, withBroadcastSeriesCursor(_m))
+	return &BroadcastSeriesCursorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BroadcastSeriesCursorClient) UpdateOneID(id int64) *BroadcastSeriesCursorUpdateOne {
+	mutation := newBroadcastSeriesCursorMutation(c.config, OpUpdateOne, withBroadcastSeriesCursorID(id))
+	return &BroadcastSeriesCursorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BroadcastSeriesCursor.
+func (c *BroadcastSeriesCursorClient) Delete() *BroadcastSeriesCursorDelete {
+	mutation := newBroadcastSeriesCursorMutation(c.config, OpDelete)
+	return &BroadcastSeriesCursorDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BroadcastSeriesCursorClient) DeleteOne(_m *BroadcastSeriesCursor) *BroadcastSeriesCursorDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BroadcastSeriesCursorClient) DeleteOneID(id int64) *BroadcastSeriesCursorDeleteOne {
+	builder := c.Delete().Where(broadcastseriescursor.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &BroadcastSeriesCursorDeleteOne{builder}
+}
+
+// Query returns a query builder for BroadcastSeriesCursor.
+func (c *BroadcastSeriesCursorClient) Query() *BroadcastSeriesCursorQuery {
+	return &BroadcastSeriesCursorQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBroadcastSeriesCursor},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BroadcastSeriesCursor entity by its id.
+func (c *BroadcastSeriesCursorClient) Get(ctx context.Context, id int64) (*BroadcastSeriesCursor, error) {
+	return c.Query().Where(broadcastseriescursor.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BroadcastSeriesCursorClient) GetX(ctx context.Context, id int64) *BroadcastSeriesCursor {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a BroadcastSeriesCursor.
+func (c *BroadcastSeriesCursorClient) QueryWorkspace(_m *BroadcastSeriesCursor) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriescursor.Table, broadcastseriescursor.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, broadcastseriescursor.WorkspaceTable, broadcastseriescursor.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeries queries the broadcast_series edge of a BroadcastSeriesCursor.
+func (c *BroadcastSeriesCursorClient) QueryBroadcastSeries(_m *BroadcastSeriesCursor) *BroadcastSeriesQuery {
+	query := (&BroadcastSeriesClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriescursor.Table, broadcastseriescursor.FieldID, id),
+			sqlgraph.To(broadcastseries.Table, broadcastseries.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, broadcastseriescursor.BroadcastSeriesTable, broadcastseriescursor.BroadcastSeriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *BroadcastSeriesCursorClient) Hooks() []Hook {
+	return c.hooks.BroadcastSeriesCursor
+}
+
+// Interceptors returns the client interceptors.
+func (c *BroadcastSeriesCursorClient) Interceptors() []Interceptor {
+	return c.inters.BroadcastSeriesCursor
+}
+
+func (c *BroadcastSeriesCursorClient) mutate(ctx context.Context, m *BroadcastSeriesCursorMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BroadcastSeriesCursorCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BroadcastSeriesCursorUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BroadcastSeriesCursorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BroadcastSeriesCursorDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BroadcastSeriesCursor mutation op: %q", m.Op())
+	}
+}
+
+// BroadcastSeriesOccurrenceClient is a client for the BroadcastSeriesOccurrence schema.
+type BroadcastSeriesOccurrenceClient struct {
+	config
+}
+
+// NewBroadcastSeriesOccurrenceClient returns a client for the BroadcastSeriesOccurrence from the given config.
+func NewBroadcastSeriesOccurrenceClient(c config) *BroadcastSeriesOccurrenceClient {
+	return &BroadcastSeriesOccurrenceClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `broadcastseriesoccurrence.Hooks(f(g(h())))`.
+func (c *BroadcastSeriesOccurrenceClient) Use(hooks ...Hook) {
+	c.hooks.BroadcastSeriesOccurrence = append(c.hooks.BroadcastSeriesOccurrence, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `broadcastseriesoccurrence.Intercept(f(g(h())))`.
+func (c *BroadcastSeriesOccurrenceClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BroadcastSeriesOccurrence = append(c.inters.BroadcastSeriesOccurrence, interceptors...)
+}
+
+// Create returns a builder for creating a BroadcastSeriesOccurrence entity.
+func (c *BroadcastSeriesOccurrenceClient) Create() *BroadcastSeriesOccurrenceCreate {
+	mutation := newBroadcastSeriesOccurrenceMutation(c.config, OpCreate)
+	return &BroadcastSeriesOccurrenceCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BroadcastSeriesOccurrence entities.
+func (c *BroadcastSeriesOccurrenceClient) CreateBulk(builders ...*BroadcastSeriesOccurrenceCreate) *BroadcastSeriesOccurrenceCreateBulk {
+	return &BroadcastSeriesOccurrenceCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BroadcastSeriesOccurrenceClient) MapCreateBulk(slice any, setFunc func(*BroadcastSeriesOccurrenceCreate, int)) *BroadcastSeriesOccurrenceCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BroadcastSeriesOccurrenceCreateBulk{err: fmt.Errorf("calling to BroadcastSeriesOccurrenceClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BroadcastSeriesOccurrenceCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BroadcastSeriesOccurrenceCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BroadcastSeriesOccurrence.
+func (c *BroadcastSeriesOccurrenceClient) Update() *BroadcastSeriesOccurrenceUpdate {
+	mutation := newBroadcastSeriesOccurrenceMutation(c.config, OpUpdate)
+	return &BroadcastSeriesOccurrenceUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BroadcastSeriesOccurrenceClient) UpdateOne(_m *BroadcastSeriesOccurrence) *BroadcastSeriesOccurrenceUpdateOne {
+	mutation := newBroadcastSeriesOccurrenceMutation(c.config, OpUpdateOne, withBroadcastSeriesOccurrence(_m))
+	return &BroadcastSeriesOccurrenceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BroadcastSeriesOccurrenceClient) UpdateOneID(id int64) *BroadcastSeriesOccurrenceUpdateOne {
+	mutation := newBroadcastSeriesOccurrenceMutation(c.config, OpUpdateOne, withBroadcastSeriesOccurrenceID(id))
+	return &BroadcastSeriesOccurrenceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BroadcastSeriesOccurrence.
+func (c *BroadcastSeriesOccurrenceClient) Delete() *BroadcastSeriesOccurrenceDelete {
+	mutation := newBroadcastSeriesOccurrenceMutation(c.config, OpDelete)
+	return &BroadcastSeriesOccurrenceDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BroadcastSeriesOccurrenceClient) DeleteOne(_m *BroadcastSeriesOccurrence) *BroadcastSeriesOccurrenceDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BroadcastSeriesOccurrenceClient) DeleteOneID(id int64) *BroadcastSeriesOccurrenceDeleteOne {
+	builder := c.Delete().Where(broadcastseriesoccurrence.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &BroadcastSeriesOccurrenceDeleteOne{builder}
+}
+
+// Query returns a query builder for BroadcastSeriesOccurrence.
+func (c *BroadcastSeriesOccurrenceClient) Query() *BroadcastSeriesOccurrenceQuery {
+	return &BroadcastSeriesOccurrenceQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBroadcastSeriesOccurrence},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BroadcastSeriesOccurrence entity by its id.
+func (c *BroadcastSeriesOccurrenceClient) Get(ctx context.Context, id int64) (*BroadcastSeriesOccurrence, error) {
+	return c.Query().Where(broadcastseriesoccurrence.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BroadcastSeriesOccurrenceClient) GetX(ctx context.Context, id int64) *BroadcastSeriesOccurrence {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a BroadcastSeriesOccurrence.
+func (c *BroadcastSeriesOccurrenceClient) QueryWorkspace(_m *BroadcastSeriesOccurrence) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriesoccurrence.Table, broadcastseriesoccurrence.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, broadcastseriesoccurrence.WorkspaceTable, broadcastseriesoccurrence.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeries queries the broadcast_series edge of a BroadcastSeriesOccurrence.
+func (c *BroadcastSeriesOccurrenceClient) QueryBroadcastSeries(_m *BroadcastSeriesOccurrence) *BroadcastSeriesQuery {
+	query := (&BroadcastSeriesClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriesoccurrence.Table, broadcastseriesoccurrence.FieldID, id),
+			sqlgraph.To(broadcastseries.Table, broadcastseries.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, broadcastseriesoccurrence.BroadcastSeriesTable, broadcastseriesoccurrence.BroadcastSeriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcast queries the broadcast edge of a BroadcastSeriesOccurrence.
+func (c *BroadcastSeriesOccurrenceClient) QueryBroadcast(_m *BroadcastSeriesOccurrence) *BroadcastQuery {
+	query := (&BroadcastClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriesoccurrence.Table, broadcastseriesoccurrence.FieldID, id),
+			sqlgraph.To(broadcast.Table, broadcast.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, broadcastseriesoccurrence.BroadcastTable, broadcastseriesoccurrence.BroadcastColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *BroadcastSeriesOccurrenceClient) Hooks() []Hook {
+	return c.hooks.BroadcastSeriesOccurrence
+}
+
+// Interceptors returns the client interceptors.
+func (c *BroadcastSeriesOccurrenceClient) Interceptors() []Interceptor {
+	return c.inters.BroadcastSeriesOccurrence
+}
+
+func (c *BroadcastSeriesOccurrenceClient) mutate(ctx context.Context, m *BroadcastSeriesOccurrenceMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BroadcastSeriesOccurrenceCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BroadcastSeriesOccurrenceUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BroadcastSeriesOccurrenceUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BroadcastSeriesOccurrenceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BroadcastSeriesOccurrence mutation op: %q", m.Op())
+	}
+}
+
+// BroadcastSeriesSeenItemClient is a client for the BroadcastSeriesSeenItem schema.
+type BroadcastSeriesSeenItemClient struct {
+	config
+}
+
+// NewBroadcastSeriesSeenItemClient returns a client for the BroadcastSeriesSeenItem from the given config.
+func NewBroadcastSeriesSeenItemClient(c config) *BroadcastSeriesSeenItemClient {
+	return &BroadcastSeriesSeenItemClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `broadcastseriesseenitem.Hooks(f(g(h())))`.
+func (c *BroadcastSeriesSeenItemClient) Use(hooks ...Hook) {
+	c.hooks.BroadcastSeriesSeenItem = append(c.hooks.BroadcastSeriesSeenItem, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `broadcastseriesseenitem.Intercept(f(g(h())))`.
+func (c *BroadcastSeriesSeenItemClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BroadcastSeriesSeenItem = append(c.inters.BroadcastSeriesSeenItem, interceptors...)
+}
+
+// Create returns a builder for creating a BroadcastSeriesSeenItem entity.
+func (c *BroadcastSeriesSeenItemClient) Create() *BroadcastSeriesSeenItemCreate {
+	mutation := newBroadcastSeriesSeenItemMutation(c.config, OpCreate)
+	return &BroadcastSeriesSeenItemCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BroadcastSeriesSeenItem entities.
+func (c *BroadcastSeriesSeenItemClient) CreateBulk(builders ...*BroadcastSeriesSeenItemCreate) *BroadcastSeriesSeenItemCreateBulk {
+	return &BroadcastSeriesSeenItemCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BroadcastSeriesSeenItemClient) MapCreateBulk(slice any, setFunc func(*BroadcastSeriesSeenItemCreate, int)) *BroadcastSeriesSeenItemCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BroadcastSeriesSeenItemCreateBulk{err: fmt.Errorf("calling to BroadcastSeriesSeenItemClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BroadcastSeriesSeenItemCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BroadcastSeriesSeenItemCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BroadcastSeriesSeenItem.
+func (c *BroadcastSeriesSeenItemClient) Update() *BroadcastSeriesSeenItemUpdate {
+	mutation := newBroadcastSeriesSeenItemMutation(c.config, OpUpdate)
+	return &BroadcastSeriesSeenItemUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BroadcastSeriesSeenItemClient) UpdateOne(_m *BroadcastSeriesSeenItem) *BroadcastSeriesSeenItemUpdateOne {
+	mutation := newBroadcastSeriesSeenItemMutation(c.config, OpUpdateOne, withBroadcastSeriesSeenItem(_m))
+	return &BroadcastSeriesSeenItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BroadcastSeriesSeenItemClient) UpdateOneID(id int64) *BroadcastSeriesSeenItemUpdateOne {
+	mutation := newBroadcastSeriesSeenItemMutation(c.config, OpUpdateOne, withBroadcastSeriesSeenItemID(id))
+	return &BroadcastSeriesSeenItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BroadcastSeriesSeenItem.
+func (c *BroadcastSeriesSeenItemClient) Delete() *BroadcastSeriesSeenItemDelete {
+	mutation := newBroadcastSeriesSeenItemMutation(c.config, OpDelete)
+	return &BroadcastSeriesSeenItemDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BroadcastSeriesSeenItemClient) DeleteOne(_m *BroadcastSeriesSeenItem) *BroadcastSeriesSeenItemDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BroadcastSeriesSeenItemClient) DeleteOneID(id int64) *BroadcastSeriesSeenItemDeleteOne {
+	builder := c.Delete().Where(broadcastseriesseenitem.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &BroadcastSeriesSeenItemDeleteOne{builder}
+}
+
+// Query returns a query builder for BroadcastSeriesSeenItem.
+func (c *BroadcastSeriesSeenItemClient) Query() *BroadcastSeriesSeenItemQuery {
+	return &BroadcastSeriesSeenItemQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBroadcastSeriesSeenItem},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BroadcastSeriesSeenItem entity by its id.
+func (c *BroadcastSeriesSeenItemClient) Get(ctx context.Context, id int64) (*BroadcastSeriesSeenItem, error) {
+	return c.Query().Where(broadcastseriesseenitem.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BroadcastSeriesSeenItemClient) GetX(ctx context.Context, id int64) *BroadcastSeriesSeenItem {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a BroadcastSeriesSeenItem.
+func (c *BroadcastSeriesSeenItemClient) QueryWorkspace(_m *BroadcastSeriesSeenItem) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriesseenitem.Table, broadcastseriesseenitem.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, broadcastseriesseenitem.WorkspaceTable, broadcastseriesseenitem.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeries queries the broadcast_series edge of a BroadcastSeriesSeenItem.
+func (c *BroadcastSeriesSeenItemClient) QueryBroadcastSeries(_m *BroadcastSeriesSeenItem) *BroadcastSeriesQuery {
+	query := (&BroadcastSeriesClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriesseenitem.Table, broadcastseriesseenitem.FieldID, id),
+			sqlgraph.To(broadcastseries.Table, broadcastseries.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, broadcastseriesseenitem.BroadcastSeriesTable, broadcastseriesseenitem.BroadcastSeriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *BroadcastSeriesSeenItemClient) Hooks() []Hook {
+	return c.hooks.BroadcastSeriesSeenItem
+}
+
+// Interceptors returns the client interceptors.
+func (c *BroadcastSeriesSeenItemClient) Interceptors() []Interceptor {
+	return c.inters.BroadcastSeriesSeenItem
+}
+
+func (c *BroadcastSeriesSeenItemClient) mutate(ctx context.Context, m *BroadcastSeriesSeenItemMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BroadcastSeriesSeenItemCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BroadcastSeriesSeenItemUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BroadcastSeriesSeenItemUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BroadcastSeriesSeenItemDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BroadcastSeriesSeenItem mutation op: %q", m.Op())
+	}
+}
+
+// BroadcastSeriesVersionClient is a client for the BroadcastSeriesVersion schema.
+type BroadcastSeriesVersionClient struct {
+	config
+}
+
+// NewBroadcastSeriesVersionClient returns a client for the BroadcastSeriesVersion from the given config.
+func NewBroadcastSeriesVersionClient(c config) *BroadcastSeriesVersionClient {
+	return &BroadcastSeriesVersionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `broadcastseriesversion.Hooks(f(g(h())))`.
+func (c *BroadcastSeriesVersionClient) Use(hooks ...Hook) {
+	c.hooks.BroadcastSeriesVersion = append(c.hooks.BroadcastSeriesVersion, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `broadcastseriesversion.Intercept(f(g(h())))`.
+func (c *BroadcastSeriesVersionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.BroadcastSeriesVersion = append(c.inters.BroadcastSeriesVersion, interceptors...)
+}
+
+// Create returns a builder for creating a BroadcastSeriesVersion entity.
+func (c *BroadcastSeriesVersionClient) Create() *BroadcastSeriesVersionCreate {
+	mutation := newBroadcastSeriesVersionMutation(c.config, OpCreate)
+	return &BroadcastSeriesVersionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of BroadcastSeriesVersion entities.
+func (c *BroadcastSeriesVersionClient) CreateBulk(builders ...*BroadcastSeriesVersionCreate) *BroadcastSeriesVersionCreateBulk {
+	return &BroadcastSeriesVersionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BroadcastSeriesVersionClient) MapCreateBulk(slice any, setFunc func(*BroadcastSeriesVersionCreate, int)) *BroadcastSeriesVersionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BroadcastSeriesVersionCreateBulk{err: fmt.Errorf("calling to BroadcastSeriesVersionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BroadcastSeriesVersionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BroadcastSeriesVersionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for BroadcastSeriesVersion.
+func (c *BroadcastSeriesVersionClient) Update() *BroadcastSeriesVersionUpdate {
+	mutation := newBroadcastSeriesVersionMutation(c.config, OpUpdate)
+	return &BroadcastSeriesVersionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BroadcastSeriesVersionClient) UpdateOne(_m *BroadcastSeriesVersion) *BroadcastSeriesVersionUpdateOne {
+	mutation := newBroadcastSeriesVersionMutation(c.config, OpUpdateOne, withBroadcastSeriesVersion(_m))
+	return &BroadcastSeriesVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BroadcastSeriesVersionClient) UpdateOneID(id int64) *BroadcastSeriesVersionUpdateOne {
+	mutation := newBroadcastSeriesVersionMutation(c.config, OpUpdateOne, withBroadcastSeriesVersionID(id))
+	return &BroadcastSeriesVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for BroadcastSeriesVersion.
+func (c *BroadcastSeriesVersionClient) Delete() *BroadcastSeriesVersionDelete {
+	mutation := newBroadcastSeriesVersionMutation(c.config, OpDelete)
+	return &BroadcastSeriesVersionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BroadcastSeriesVersionClient) DeleteOne(_m *BroadcastSeriesVersion) *BroadcastSeriesVersionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BroadcastSeriesVersionClient) DeleteOneID(id int64) *BroadcastSeriesVersionDeleteOne {
+	builder := c.Delete().Where(broadcastseriesversion.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.SetOp(OpDeleteOne)
+	return &BroadcastSeriesVersionDeleteOne{builder}
+}
+
+// Query returns a query builder for BroadcastSeriesVersion.
+func (c *BroadcastSeriesVersionClient) Query() *BroadcastSeriesVersionQuery {
+	return &BroadcastSeriesVersionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBroadcastSeriesVersion},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a BroadcastSeriesVersion entity by its id.
+func (c *BroadcastSeriesVersionClient) Get(ctx context.Context, id int64) (*BroadcastSeriesVersion, error) {
+	return c.Query().Where(broadcastseriesversion.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BroadcastSeriesVersionClient) GetX(ctx context.Context, id int64) *BroadcastSeriesVersion {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryWorkspace queries the workspace edge of a BroadcastSeriesVersion.
+func (c *BroadcastSeriesVersionClient) QueryWorkspace(_m *BroadcastSeriesVersion) *WorkspaceQuery {
+	query := (&WorkspaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriesversion.Table, broadcastseriesversion.FieldID, id),
+			sqlgraph.To(workspace.Table, workspace.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, broadcastseriesversion.WorkspaceTable, broadcastseriesversion.WorkspaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeries queries the broadcast_series edge of a BroadcastSeriesVersion.
+func (c *BroadcastSeriesVersionClient) QueryBroadcastSeries(_m *BroadcastSeriesVersion) *BroadcastSeriesQuery {
+	query := (&BroadcastSeriesClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriesversion.Table, broadcastseriesversion.FieldID, id),
+			sqlgraph.To(broadcastseries.Table, broadcastseries.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, broadcastseriesversion.BroadcastSeriesTable, broadcastseriesversion.BroadcastSeriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QuerySegment queries the segment edge of a BroadcastSeriesVersion.
+func (c *BroadcastSeriesVersionClient) QuerySegment(_m *BroadcastSeriesVersion) *SegmentQuery {
+	query := (&SegmentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriesversion.Table, broadcastseriesversion.FieldID, id),
+			sqlgraph.To(segment.Table, segment.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, broadcastseriesversion.SegmentTable, broadcastseriesversion.SegmentColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTopic queries the topic edge of a BroadcastSeriesVersion.
+func (c *BroadcastSeriesVersionClient) QueryTopic(_m *BroadcastSeriesVersion) *TopicQuery {
+	query := (&TopicClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriesversion.Table, broadcastseriesversion.FieldID, id),
+			sqlgraph.To(topic.Table, topic.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, broadcastseriesversion.TopicTable, broadcastseriesversion.TopicColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryIntegration queries the integration edge of a BroadcastSeriesVersion.
+func (c *BroadcastSeriesVersionClient) QueryIntegration(_m *BroadcastSeriesVersion) *IntegrationQuery {
+	query := (&IntegrationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(broadcastseriesversion.Table, broadcastseriesversion.FieldID, id),
+			sqlgraph.To(integration.Table, integration.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, broadcastseriesversion.IntegrationTable, broadcastseriesversion.IntegrationColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *BroadcastSeriesVersionClient) Hooks() []Hook {
+	return c.hooks.BroadcastSeriesVersion
+}
+
+// Interceptors returns the client interceptors.
+func (c *BroadcastSeriesVersionClient) Interceptors() []Interceptor {
+	return c.inters.BroadcastSeriesVersion
+}
+
+func (c *BroadcastSeriesVersionClient) mutate(ctx context.Context, m *BroadcastSeriesVersionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BroadcastSeriesVersionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BroadcastSeriesVersionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BroadcastSeriesVersionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BroadcastSeriesVersionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown BroadcastSeriesVersion mutation op: %q", m.Op())
 	}
 }
 
@@ -31746,6 +32932,102 @@ func (c *WorkspaceClient) QueryRuleVersions(_m *Workspace) *RuleVersionQuery {
 	return query
 }
 
+// QueryBroadcastSeries queries the broadcast_series edge of a Workspace.
+func (c *WorkspaceClient) QueryBroadcastSeries(_m *Workspace) *BroadcastSeriesQuery {
+	query := (&BroadcastSeriesClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(broadcastseries.Table, broadcastseries.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastSeriesTable, workspace.BroadcastSeriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeriesVersions queries the broadcast_series_versions edge of a Workspace.
+func (c *WorkspaceClient) QueryBroadcastSeriesVersions(_m *Workspace) *BroadcastSeriesVersionQuery {
+	query := (&BroadcastSeriesVersionClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(broadcastseriesversion.Table, broadcastseriesversion.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastSeriesVersionsTable, workspace.BroadcastSeriesVersionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeriesAuthors queries the broadcast_series_authors edge of a Workspace.
+func (c *WorkspaceClient) QueryBroadcastSeriesAuthors(_m *Workspace) *BroadcastSeriesAuthorQuery {
+	query := (&BroadcastSeriesAuthorClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(broadcastseriesauthor.Table, broadcastseriesauthor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastSeriesAuthorsTable, workspace.BroadcastSeriesAuthorsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeriesCursors queries the broadcast_series_cursors edge of a Workspace.
+func (c *WorkspaceClient) QueryBroadcastSeriesCursors(_m *Workspace) *BroadcastSeriesCursorQuery {
+	query := (&BroadcastSeriesCursorClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(broadcastseriescursor.Table, broadcastseriescursor.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastSeriesCursorsTable, workspace.BroadcastSeriesCursorsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeriesOccurrences queries the broadcast_series_occurrences edge of a Workspace.
+func (c *WorkspaceClient) QueryBroadcastSeriesOccurrences(_m *Workspace) *BroadcastSeriesOccurrenceQuery {
+	query := (&BroadcastSeriesOccurrenceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(broadcastseriesoccurrence.Table, broadcastseriesoccurrence.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastSeriesOccurrencesTable, workspace.BroadcastSeriesOccurrencesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBroadcastSeriesSeenItems queries the broadcast_series_seen_items edge of a Workspace.
+func (c *WorkspaceClient) QueryBroadcastSeriesSeenItems(_m *Workspace) *BroadcastSeriesSeenItemQuery {
+	query := (&BroadcastSeriesSeenItemClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(workspace.Table, workspace.FieldID, id),
+			sqlgraph.To(broadcastseriesseenitem.Table, broadcastseriesseenitem.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, workspace.BroadcastSeriesSeenItemsTable, workspace.BroadcastSeriesSeenItemsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryOnsiteForms queries the onsite_forms edge of a Workspace.
 func (c *WorkspaceClient) QueryOnsiteForms(_m *Workspace) *OnsiteFormQuery {
 	query := (&OnsiteFormClient{config: c.config}).Query()
@@ -32781,6 +34063,8 @@ type (
 		Automation, AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
 		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
 		BootstrapSpend, BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient,
+		BroadcastSeries, BroadcastSeriesAuthor, BroadcastSeriesCursor,
+		BroadcastSeriesOccurrence, BroadcastSeriesSeenItem, BroadcastSeriesVersion,
 		BroadcastVariant, BusinessEventDelivery, CapturedMessage, Confirmation,
 		Connection, ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
 		ConnectionSubscriber, ConnectionSyncRun, ConnectionSystemState,
@@ -32821,6 +34105,8 @@ type (
 		Automation, AutomationAuthor, AutomationOccurrenceCursor, AutomationRun,
 		AutomationSkippedEntry, AutomationStepRecord, AutomationVersion, Binding,
 		BootstrapSpend, BrandKit, Broadcast, BroadcastAuthor, BroadcastRecipient,
+		BroadcastSeries, BroadcastSeriesAuthor, BroadcastSeriesCursor,
+		BroadcastSeriesOccurrence, BroadcastSeriesSeenItem, BroadcastSeriesVersion,
 		BroadcastVariant, BusinessEventDelivery, CapturedMessage, Confirmation,
 		Connection, ConnectionImportStream, ConnectionLimiter, ConnectionProviderState,
 		ConnectionSubscriber, ConnectionSyncRun, ConnectionSystemState,

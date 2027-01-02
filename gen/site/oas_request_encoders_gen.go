@@ -450,6 +450,34 @@ func encodeSiteBrandKitSaveRequest(
 	return nil
 }
 
+func encodeSiteBroadcastSeriesCreateRequest(
+	req *SiteCreateBroadcastSeriesInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteBroadcastSeriesPublishRequest(
+	req *RevisionInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteBroadcastsContinueRequest(
 	req *RevisionInput,
 	r *http.Request,
@@ -798,6 +826,20 @@ func encodeSiteCustomFieldsUpdateRequest(
 
 func encodeSiteDomainJoinSetRequest(
 	req *SiteSetDomainJoinInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteEmailBroadcastSeriesUpdateRequest(
+	req *SiteUpdateEmailBroadcastSeriesInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
@@ -1492,6 +1534,20 @@ func encodeSiteRulesUpdateRequest(
 	return nil
 }
 
+func encodeSiteSMSBroadcastSeriesUpdateRequest(
+	req *SiteUpdateSMSBroadcastSeriesInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteSMSBroadcastsCreateRequest(
 	req *SiteCreateSMSBroadcastInput,
 	r *http.Request,
@@ -1814,6 +1870,20 @@ func encodeSiteTagsApplyRequest(
 	return nil
 }
 
+func encodeSiteTelegramBroadcastSeriesUpdateRequest(
+	req *SiteUpdateTelegramBroadcastSeriesInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
 func encodeSiteTelegramBroadcastsCreateRequest(
 	req *SiteCreateTelegramBroadcastInput,
 	r *http.Request,
@@ -2096,6 +2166,20 @@ func encodeSiteWebhooksTestRequest(
 
 func encodeSiteWebhooksUpdateRequest(
 	req *SiteUpdateWebhookInput,
+	r *http.Request,
+) error {
+	const contentType = "application/json"
+	e := new(jx.Encoder)
+	{
+		req.Encode(e)
+	}
+	encoded := e.Bytes()
+	ht.SetBody(r, bytes.NewReader(encoded), contentType)
+	return nil
+}
+
+func encodeSiteWhatsAppBroadcastSeriesUpdateRequest(
+	req *SiteUpdateWhatsAppBroadcastSeriesInput,
 	r *http.Request,
 ) error {
 	const contentType = "application/json"
