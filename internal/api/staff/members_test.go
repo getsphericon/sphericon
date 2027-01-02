@@ -10,9 +10,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/staffmember"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/staffpermission"
 )
@@ -119,10 +122,10 @@ func TestAStaffGrantIsStoredAndRecorded(t *testing.T) {
 	member := h.member(t, fixtures.StaffAlsoCustomerID)
 	assert.Contains(t, member.Permissions, staffpermission.InstanceAuditLogRead)
 	recorded := h.auditLog(t, staffGrant)
-	want := testhelper.Document(t, map[string]any{
-		"id": map[string]any{"to": fixtures.StaffAlsoCustomerID}, "email": map[string]any{"to": fixtures.StaffAlsoCustomerEmail},
-		"permission": map[string]any{"to": "instance_audit_log.read"},
-	})
+	want := map[string]any{
+		staffmember.FieldID: events.Became(float64(fixtures.StaffAlsoCustomerID)), staffmember.FieldEmail: events.Became(fixtures.StaffAlsoCustomerEmail),
+		fieldname.Permission: events.Became("instance_audit_log.read"),
+	}
 	assert.Equal(t, []staffAudit{{By: fixtures.StaffEnrolledID, Diff: want}}, recorded)
 }
 
@@ -150,10 +153,10 @@ func TestAStaffRevocationIsStoredAndRecorded(t *testing.T) {
 	member := h.member(t, fixtures.StaffEnrolledID)
 	assert.NotContains(t, member.Permissions, staffpermission.InstanceAuditLogRead)
 	recorded := h.auditLog(t, staffRevoke)
-	want := testhelper.Document(t, map[string]any{
-		"id": map[string]any{"to": fixtures.StaffEnrolledID}, "email": map[string]any{"to": fixtures.StaffEnrolledEmail},
-		"permission": map[string]any{"from": "instance_audit_log.read"},
-	})
+	want := map[string]any{
+		staffmember.FieldID: events.Became(float64(fixtures.StaffEnrolledID)), staffmember.FieldEmail: events.Became(fixtures.StaffEnrolledEmail),
+		fieldname.Permission: map[string]any{events.DiffFrom: "instance_audit_log.read"},
+	}
 	assert.Equal(t, []staffAudit{{By: fixtures.StaffGrantRevokerID, Diff: want}}, recorded)
 }
 
@@ -317,11 +320,12 @@ func TestDisablingAStaffMemberRetainsTheIdentityAndRecordsIt(t *testing.T) {
 	assert.Equal(t, before.Email, disabled.Email)
 	assert.Equal(t, before.Permissions, disabled.Permissions)
 	recorded := h.auditLog(t, staffDisable)
-	want := testhelper.Document(t, map[string]any{
-		"id": map[string]any{"to": fixtures.StaffAlsoCustomerID}, "email": map[string]any{"to": fixtures.StaffAlsoCustomerEmail},
-		"disabled_at": map[string]any{"to": disabled.DisabledAt.In(h.clock.Now().Location()).Format(time.RFC3339Nano)},
-		"permissions": map[string]any{"from": before.Permissions, "to": []string{}},
-	})
+	permissionsBefore := lo.Map(before.Permissions, func(p staffpermission.Permission, _ int) any { return string(p) })
+	want := map[string]any{
+		staffmember.FieldID: events.Became(float64(fixtures.StaffAlsoCustomerID)), staffmember.FieldEmail: events.Became(fixtures.StaffAlsoCustomerEmail),
+		staffmember.FieldDisabledAt:  events.Became(disabled.DisabledAt.In(h.clock.Now().Location()).Format(time.RFC3339Nano)),
+		staffmember.FieldPermissions: events.Change(permissionsBefore, []any{}),
+	}
 	assert.Equal(t, []staffAudit{{By: fixtures.StaffEnrolledID, Diff: want}}, recorded)
 }
 

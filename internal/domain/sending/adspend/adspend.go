@@ -179,10 +179,10 @@ func (m *Module) UpsertBatch(ctx context.Context, s *scoped.Scoped, rows []Row) 
 
 // The keys of an import's Audit diff: how many rows were kept and how many refused.
 const (
-	diffOrigin  = "origin"
-	diffSaved   = "saved"
-	diffFailed  = "failed"
-	diffDeleted = "deleted"
+	DiffOrigin  = "origin"
+	DiffSaved   = "saved"
+	DiffFailed  = "failed"
+	DiffDeleted = "deleted"
 )
 
 // takeTurn makes the writes of the Workspace's ad spend wait for each other to the end of their
@@ -225,7 +225,7 @@ func (m *Module) keep(ctx context.Context, s *scoped.Scoped, by giver, items []b
 		}
 		record := &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: auditaction.AdSpendImport, TargetType: entadspend.Label,
-			Diff: map[string]any{diffOrigin: string(by.origin), diffSaved: len(rows), diffFailed: len(items) - len(rows)},
+			Diff: map[string]any{DiffOrigin: string(by.origin), DiffSaved: len(rows), DiffFailed: len(items) - len(rows)},
 		}
 		from := source{origin: by.origin}
 		if by.loader != nil {
@@ -366,7 +366,7 @@ func (m *Module) deleteRows(ctx context.Context, ts *scoped.Scoped, ids []int64)
 	}
 	return n, m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 		WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: auditaction.AdSpendDelete, TargetType: entadspend.Label,
-		Diff: map[string]any{diffDeleted: n},
+		Diff: map[string]any{DiffDeleted: n},
 	})
 }
 

@@ -159,7 +159,7 @@ func (m *Module) removeGiven(ctx context.Context, ts *scoped.Scoped, rows []chec
 	}
 	return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 		WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: auditaction.AdSpendDelete, TargetType: entadspend.Label,
-		Diff: map[string]any{diffDeleted: len(ids)},
+		Diff: map[string]any{DiffDeleted: len(ids)},
 	})
 }
 

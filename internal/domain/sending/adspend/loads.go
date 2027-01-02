@@ -31,8 +31,8 @@ var (
 	ErrLoadChanged = validation.Conflict("adspend: the load has other rows than confirmed", i18n.ErrorsAdSpendLoadChanged)
 )
 
-// The key of an undo's Audit diff beside diffDeleted: how many of the deleted rows had replaced earlier ones.
-const diffReplaced = "replaced"
+// DiffReplaced is the key of an undo's Audit diff beside DiffDeleted: how many of the deleted rows had replaced earlier ones.
+const DiffReplaced = "replaced"
 
 // Load is a load of a file and what is left of it.
 type Load struct {
@@ -133,7 +133,7 @@ func (m *Module) UndoLoad(ctx context.Context, s *scoped.Scoped, id int64, confi
 		return m.bus.RecordAuditIn(ctx, ts, &events.AuditEntry{
 			WorkspaceID: ts.WorkspaceID(), Actor: ts.Actor(), Action: auditaction.AdSpendUndoImport,
 			TargetType: adspendload.Label, TargetID: strconv.FormatInt(id, 10),
-			Diff: map[string]any{diffDeleted: left.rows, diffReplaced: left.replaced},
+			Diff: map[string]any{DiffDeleted: left.rows, DiffReplaced: left.replaced},
 		})
 	})
 }

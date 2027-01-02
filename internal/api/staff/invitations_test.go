@@ -19,6 +19,7 @@ import (
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
 	"github.com/getsphericon/sphericon/internal/domain/identity/staffmembers"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -130,9 +131,9 @@ func TestStaffCanIssueAnInvitationAndCopyItsLink(t *testing.T) {
 	row := h.invitation(t, testhelper.Key(issued.Invitation.ID))
 	assert.Equal(t, credentials.HashSecret(token), row.TokenHash)
 	recorded := h.auditLog(t, invitationCreate)
-	want := testhelper.Document(t, map[string]any{
-		"id": map[string]any{"to": row.ID}, "email": map[string]any{"to": "invitee@example.com"}, "permissions": map[string]any{"to": []string{}},
-	})
+	want := map[string]any{
+		staffinvitation.FieldID: events.Became(float64(row.ID)), staffinvitation.FieldEmail: events.Became("invitee@example.com"), staffinvitation.FieldPermissions: events.Became([]any{}),
+	}
 	assert.Equal(t, []staffAudit{{By: fixtures.StaffEnrolledID, Diff: want}}, recorded)
 }
 
@@ -280,10 +281,10 @@ func TestTheConfirmedActivationOpensAnAccountAndASession(t *testing.T) {
 	rows := h.invitationsOf(t, fixtures.StaffInvitationActivatingEmail)
 	assert.Empty(t, rows)
 	recorded := h.auditLog(t, invitationActivate)
-	want := testhelper.Document(t, map[string]any{
-		"id": map[string]any{"to": fixtures.StaffInvitationActivatingID}, "email": map[string]any{"to": fixtures.StaffInvitationActivatingEmail},
-		"permissions": map[string]any{"to": []string{"jobs.read"}},
-	})
+	want := map[string]any{
+		staffinvitation.FieldID: events.Became(float64(fixtures.StaffInvitationActivatingID)), staffinvitation.FieldEmail: events.Became(fixtures.StaffInvitationActivatingEmail),
+		staffinvitation.FieldPermissions: events.Became([]any{"jobs.read"}),
+	}
 	assert.Equal(t, []staffAudit{{By: session.Member.ID, Diff: want}}, recorded)
 }
 
@@ -348,12 +349,11 @@ func TestStaffActivationRefusesABlankCodeUnderItsField(t *testing.T) {
 }
 
 // reissueEntry is the audit entry of a reissue of the fixture invitation under way by StaffEnrolled.
-func reissueEntry(t *testing.T) staffAudit {
-	t.Helper()
-	return staffAudit{By: fixtures.StaffEnrolledID, Diff: testhelper.Document(t, map[string]any{
-		"id": map[string]any{"to": fixtures.StaffInvitationActivatingID}, "email": map[string]any{"to": fixtures.StaffInvitationActivatingEmail},
-		"permissions": map[string]any{"from": []string{"jobs.read"}, "to": []string{"jobs.read"}},
-	})}
+func reissueEntry() staffAudit {
+	return staffAudit{By: fixtures.StaffEnrolledID, Diff: map[string]any{
+		staffinvitation.FieldID: events.Became(float64(fixtures.StaffInvitationActivatingID)), staffinvitation.FieldEmail: events.Became(fixtures.StaffInvitationActivatingEmail),
+		staffinvitation.FieldPermissions: events.Change([]any{"jobs.read"}, []any{"jobs.read"}),
+	}}
 }
 
 // A reissue keeps the invitation and drops the link and the attempt under way.
@@ -376,7 +376,7 @@ func TestStaffInvitationReissueReplacesTheLink(t *testing.T) {
 	assert.Empty(t, row.PasswordHash)
 	assert.Empty(t, row.TotpSecretEncrypted)
 	recorded := h.auditLog(t, invitationReissue)
-	want := reissueEntry(t)
+	want := reissueEntry()
 	assert.Equal(t, []staffAudit{want}, recorded)
 }
 
@@ -438,10 +438,10 @@ func TestStaffInvitationCancelRemovesItAndRecordsIt(t *testing.T) {
 	rows := h.invitationsOf(t, fixtures.StaffInvitationActivatingEmail)
 	assert.Empty(t, rows)
 	recorded := h.auditLog(t, invitationCancel)
-	want := testhelper.Document(t, map[string]any{
-		"id": map[string]any{"to": fixtures.StaffInvitationActivatingID}, "email": map[string]any{"to": fixtures.StaffInvitationActivatingEmail},
-		"permissions": map[string]any{"from": []string{"jobs.read"}, "to": nil},
-	})
+	want := map[string]any{
+		staffinvitation.FieldID: events.Became(float64(fixtures.StaffInvitationActivatingID)), staffinvitation.FieldEmail: events.Became(fixtures.StaffInvitationActivatingEmail),
+		staffinvitation.FieldPermissions: events.Change([]any{"jobs.read"}, nil),
+	}
 	assert.Equal(t, []staffAudit{{By: fixtures.StaffEnrolledID, Diff: want}}, recorded)
 }
 
@@ -615,7 +615,7 @@ func TestOnlyTheCurrentInvitationLinkIsMailed(t *testing.T) {
 	invitation := h.invitation(t, fixtures.StaffInvitationActivatingID)
 	assert.Equal(t, credentials.HashSecret(token), invitation.TokenHash)
 	recorded := h.auditLog(t, invitationReissue)
-	want := reissueEntry(t)
+	want := reissueEntry()
 	require.Equal(t, []staffAudit{want, want}, recorded)
 	log := testhelper.Document(t, recorded)
 	assert.NotContains(t, log, token)

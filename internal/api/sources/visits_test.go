@@ -3,7 +3,6 @@ package sources_test
 import (
 	"encoding/json"
 	"maps"
-	"strings"
 	"testing"
 	"time"
 
@@ -170,9 +169,12 @@ func TestALatePageAfterAPauseIsOfTheVisitThatFollows(t *testing.T) {
 func TestAPageWithoutAWebAddressAndAScreenStartNoVisit(t *testing.T) {
 	env := setup(t)
 
+	page := pageAt(t, "08:01", anonymousPerson, "https://shop.example/", "")
+	screen := testhelper.EditJSON(t, page, func(message map[string]any) { message["type"] = "screen" })
+
 	deliverMessages(t, env,
 		pageAt(t, "08:00", anonymousPerson, "/pricing", ""),
-		strings.Replace(pageAt(t, "08:01", anonymousPerson, "https://shop.example/", ""), `"page"`, `"screen"`, 1),
+		screen,
 	)
 
 	got := visits(t, env)

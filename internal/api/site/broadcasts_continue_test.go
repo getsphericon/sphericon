@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -9,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/broadcast"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -32,9 +32,7 @@ func TestSiteBroadcastsContinueLiftsTheHoldForBouncesAndIsAudited(t *testing.T) 
 	assert.Equal(t, siteapi.BroadcastSendStateSending, continued.SendState)
 	entries := env.AuditEntries(t, fixtures.DuetID, "broadcast.update")
 	require.Equal(t, []auditaction.Action{"broadcast.update"}, lo.Map(entries, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action }))
-	diff, err := json.Marshal(entries[0].Diff)
-	require.NoError(t, err)
-	assert.Contains(t, string(diff), "bounces_accepted_at")
+	assert.Contains(t, entries[0].Diff, broadcast.FieldBouncesAcceptedAt)
 	assert.Equal(t, fixtures.DuetOwnerName, entries[0].Actor.Name, "the Audit entry names who accepted the bounces")
 }
 

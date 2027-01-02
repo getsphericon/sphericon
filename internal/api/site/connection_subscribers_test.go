@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"testing"
@@ -18,6 +17,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/getsphericon/sphericon/ent"
+	entconnection "github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionsubscriber"
 	"github.com/getsphericon/sphericon/ent/contact"
 	"github.com/getsphericon/sphericon/ent/event"
@@ -896,13 +896,12 @@ func TestAnImportForgetsWhomTheServiceNoLongerCallsSubscribed(t *testing.T) {
 func wordsInTheAuditLog(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
 	return lo.FilterMap(env.AuditEntries(t, fixtures.LetterboxID, "connection.update"), func(entry *events.AuditEntry, _ int) (string, bool) {
-		diff, err := json.Marshal(entry.Diff["subscribers_vouched_since"])
-		require.NoError(t, err)
-		var change struct {
-			From *time.Time `json:"from"`
-			To   *time.Time `json:"to"`
+		change, _ := entry.Diff[entconnection.FieldSubscribersVouchedSince].(map[string]any)
+		vouched := lo.PickBy(change, func(_ string, since any) bool { return since != nil })
+		for _, since := range vouched {
+			_, err := time.Parse(time.RFC3339Nano, since.(string))
+			require.NoError(t, err)
 		}
-		require.NoError(t, json.Unmarshal(diff, &change))
-		return fmt.Sprintf("%s on=%t", entry.Actor.ID, change.To != nil), change.From != nil || change.To != nil
+		return fmt.Sprintf("%s on=%t", entry.Actor.ID, lo.HasKey(vouched, events.DiffTo)), len(vouched) > 0
 	})
 }

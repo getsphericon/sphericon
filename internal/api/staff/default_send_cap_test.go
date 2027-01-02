@@ -6,6 +6,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -14,7 +15,9 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/defaultsendcap"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -28,9 +31,9 @@ const defaultSendCapChange = "instance.default_send_cap_change"
 // (fixtures/instance_audit_entries.yml), oldest first: set, raised and cleared.
 func fixtureSendCapLog() []staffAudit {
 	return []staffAudit{
-		{By: fixtures.StaffEnrolledID, Diff: `{"default_send_cap":{"to":100}}`},
-		{By: fixtures.StaffEnrolledID, Diff: `{"default_send_cap":{"from":100,"to":200}}`},
-		{By: fixtures.StaffEnrolledID, Diff: `{"default_send_cap":{"from":200}}`},
+		{By: fixtures.StaffEnrolledID, Diff: map[string]any{instancestates.DiffDefaultSendCap: events.Became(100.0)}},
+		{By: fixtures.StaffEnrolledID, Diff: map[string]any{instancestates.DiffDefaultSendCap: events.Change(100.0, 200.0)}},
+		{By: fixtures.StaffEnrolledID, Diff: map[string]any{instancestates.DiffDefaultSendCap: map[string]any{events.DiffFrom: 200.0}}},
 	}
 }
 
@@ -48,10 +51,10 @@ func (h *harness) defaultSendCap(t *testing.T) *int {
 func TestAStaffMemberSetsTheDefaultSendCap(t *testing.T) {
 	tests := map[string]struct {
 		opts []testhelper.Option
-		diff string
+		diff map[string]any
 	}{
-		"an Instance with none": {diff: `{"default_send_cap":{"to":500}}`},
-		"a stored default":      {opts: []testhelper.Option{testhelper.WithDefaultSendCap(2000)}, diff: `{"default_send_cap":{"from":2000,"to":500}}`},
+		"an Instance with none": {diff: map[string]any{instancestates.DiffDefaultSendCap: events.Became(500.0)}},
+		"a stored default":      {opts: []testhelper.Option{testhelper.WithDefaultSendCap(2000)}, diff: map[string]any{instancestates.DiffDefaultSendCap: events.Change(2000.0, 500.0)}},
 	}
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -84,7 +87,7 @@ func TestAStaffMemberClearsTheDefaultSendCap(t *testing.T) {
 	perDay := h.defaultSendCap(t)
 	assert.Nil(t, perDay)
 	recorded := h.auditLog(t, defaultSendCapChange)
-	assert.Equal(t, append(fixtureSendCapLog(), staffAudit{By: fixtures.StaffEnrolledID, Diff: `{"default_send_cap":{"from":2000}}`}), recorded)
+	assert.Equal(t, append(fixtureSendCapLog(), staffAudit{By: fixtures.StaffEnrolledID, Diff: map[string]any{instancestates.DiffDefaultSendCap: map[string]any{events.DiffFrom: 2000.0}}}), recorded)
 }
 
 func TestSettingTheSameDefaultSendCapChangesNothing(t *testing.T) {
@@ -174,7 +177,7 @@ func TestTheInstanceAuditLogIsReadPageByPageNewestFirst(t *testing.T) {
 			assert.Equal(t, int32(3), got.TotalItems, "every page carries the total of the action")
 			assert.Equal(t, int32(2), got.TotalPages)
 			entries := lo.Map(got.Items, func(e staffapi.StaffInstanceAuditEntryResource, _ int) staffAudit {
-				return staffAudit{By: testhelper.Key(e.Actor.Value.ID), Diff: testhelper.Document(t, e.Diff)}
+				return staffAudit{By: testhelper.Key(e.Actor.Value.ID), Diff: lo.MapValues(e.Diff, func(raw jx.Raw, _ string) any { return testhelper.JSONValue[any](t, raw) })}
 			})
 			assert.Equal(t, want, entries)
 			emails := lo.Map(got.Items, func(e staffapi.StaffInstanceAuditEntryResource, _ int) staffapi.EmailAddress {

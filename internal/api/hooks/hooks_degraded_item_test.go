@@ -50,7 +50,12 @@ func rejected(addresses []string, code, reason string) []map[string]any {
 
 // rejectionOf is the callback that reports a bounce of mail from codebasics.dev to recipients.
 func rejectionOf(recipients ...[]map[string]any) string {
-	return sesEvent("Bounce", "rej", map[string]any{"bounce": sesBounceOf("Permanent", "General", lo.Flatten(recipients)...)})
+	return rejectionFrom(fixtures.SendingDomainCodebasicsDomain, recipients...)
+}
+
+// rejectionFrom is rejectionOf of mail from the domain.
+func rejectionFrom(domain string, recipients ...[]map[string]any) string {
+	return sesEventFrom(domain, "Bounce", "rej", map[string]any{"bounce": sesBounceOf("Permanent", "General", lo.Flatten(recipients)...)})
 }
 
 // setupRejections is a clock a hundred days before the fixtures' present, where the sends of the
@@ -98,8 +103,7 @@ func TestTheItemAppearsAtTwentyRejectionsOfTenPercent(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			env, clock := setupRejections(t)
-			body := strings.ReplaceAll(rejectionOf(rejected(addressesAt("gmail-hosted.test", "u", tc.rejections), "5.7.26", "550 5.7.26 unauthenticated")),
-				"codebasics.dev", tc.domain)
+			body := rejectionFrom(tc.domain, rejected(addressesAt("gmail-hosted.test", "u", tc.rejections), "5.7.26", "550 5.7.26 unauthenticated"))
 
 			rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
 
@@ -179,8 +183,7 @@ func TestARecipientDomainNotLookedUpMakesNoItemUntilTheJobHasRun(t *testing.T) {
 // An archived Sending domain makes no item.
 func TestAnArchivedSendingDomainMakesNoItem(t *testing.T) {
 	env, clock := setupRejections(t)
-	body := strings.ReplaceAll(rejectionOf(rejected(addressesAt("gmail-hosted.test", "u", 20), "5.7.26", "550 5.7.26 unauthenticated")),
-		"codebasics.dev", fixtures.SendingDomainArchivedDomain)
+	body := rejectionFrom(fixtures.SendingDomainArchivedDomain, rejected(addressesAt("gmail-hosted.test", "u", 20), "5.7.26", "550 5.7.26 unauthenticated"))
 
 	rec := postFeedback(t, env, fixtures.IntegrationAcmeGenericAIngestKey, secretA, body)
 

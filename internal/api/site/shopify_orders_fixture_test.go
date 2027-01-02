@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"net/http/httptest"
 	"strconv"
-	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -26,12 +25,12 @@ type shopifyOrders struct {
 }
 
 // shopifyOrderNode is a paid order as the Admin API answers it.
-func shopifyOrderNode(t *testing.T, id, processedAt, updatedAt, email, total string) string {
+func shopifyOrderNode(t *testing.T, id, processedAt, updatedAt, email, total, currency string) string {
 	t.Helper()
 	return testhelper.Document(t, map[string]any{
 		"id": "gid://shopify/Order/" + id, "processedAt": processedAt, "updatedAt": updatedAt,
 		"displayFinancialStatus": "PAID", "email": email,
-		"totalReceivedSet": map[string]any{"shopMoney": map[string]any{"amount": total, "currencyCode": "USD"}},
+		"totalReceivedSet": map[string]any{"shopMoney": map[string]any{"amount": total, "currencyCode": currency}},
 		"lineItems":        map[string]any{"nodes": []any{}},
 	})
 }
@@ -65,8 +64,8 @@ func (o *shopifyOrders) post(t *testing.T, env *testhelper.TestEnv, path, orderI
 		if o.nodes == nil {
 			o.nodes = map[string]string{}
 		}
-		node := shopifyOrderNode(t, orderID, at, updatedAt, customer, total)
-		o.nodes["gid://shopify/Order/"+orderID] = strings.ReplaceAll(node, `"USD"`, strconv.Quote(cmp.Or(o.currency, "USD")))
+		node := shopifyOrderNode(t, orderID, at, updatedAt, customer, total, cmp.Or(o.currency, "USD"))
+		o.nodes["gid://shopify/Order/"+orderID] = node
 		o.mu.Unlock()
 	}
 	req := integrationstest.ShopifyPaidOrder(t.Context(), path, secret, shop, orderID, updatedAt)

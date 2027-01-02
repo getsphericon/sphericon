@@ -13,8 +13,8 @@ import (
 // SignUp is the sign-up switch as a Staff member sees it (ADR 0237), signupswitch's.
 type SignUp = signupswitch.State
 
-// diffSignUp is the Diff key of a change of the switch in the Instance audit log.
-const diffSignUp = "sign_up"
+// DiffSignUp is the Diff key of a change of the switch in the Instance audit log.
+const DiffSignUp = "sign_up"
 
 // SetSignUp opens or closes sign-up as the Staff member by (ADR 0237), through signupswitch, which
 // owns it. The change is recorded in the Instance audit log with the old and the new value, in the
@@ -41,7 +41,7 @@ func (m *Settings) setSignUpIn(ctx context.Context, tx *ent.Client, by *ent.Staf
 	}
 	err = m.audit.Record(ctx, tx, instanceauditentries.RecordInput{
 		StaffMemberID: by.ID, Action: instanceauditentries.ActionSignUpChange,
-		Diff: map[string]any{diffSignUp: change.Diff},
+		Diff: map[string]any{DiffSignUp: change.Diff},
 	})
 	return change.State, err
 }

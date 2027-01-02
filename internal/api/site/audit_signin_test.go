@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"net/url"
 	"testing"
@@ -21,20 +20,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
-// diffOf is the entry's diff as JSON text.
-func diffOf(t *testing.T, e *events.AuditEntry) string {
-	t.Helper()
-	diff, err := json.Marshal(e.Diff)
-	require.NoError(t, err)
-	return string(diff)
-}
-
 // auditedOfUser is what one entry about a User's account says: the Workspace whose log it is in, the User it is
-// about, who acted, and the diff as JSON text, which shows no secret, subject or address.
+// about, who acted, and the whole diff, which shows no secret, subject or address.
 type auditedOfUser struct {
-	workspaceID   int64
-	targetID      string
-	actor, change string
+	workspaceID int64
+	targetID    string
+	actor       string
+	diff        map[string]any
 }
 
 // auditedOfUsers are the queued entries of action, in every Workspace.
@@ -42,14 +34,14 @@ func auditedOfUsers(t *testing.T, env *testhelper.TestEnv, action auditaction.Ac
 	t.Helper()
 	entries := lo.Filter(testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry), func(e *events.AuditEntry, _ int) bool { return e.Action == action })
 	return lo.Map(entries, func(e *events.AuditEntry, _ int) auditedOfUser {
-		return auditedOfUser{e.WorkspaceID, e.TargetID, e.Actor.Kind + " " + e.Actor.Name, diffOf(t, e)}
+		return auditedOfUser{e.WorkspaceID, e.TargetID, e.Actor.Kind + " " + e.Actor.Name, e.Diff}
 	})
 }
 
 // ofMaryWith is Mary's entry of the change in each of her Workspaces, Acme and Globex.
-func ofMaryWith(change string) []auditedOfUser {
+func ofMaryWith(diff map[string]any) []auditedOfUser {
 	mary := testhelper.ID(fixtures.MemberMaryID)
-	return []auditedOfUser{{fixtures.AcmeID, mary, "user Mary", change}, {fixtures.GlobexID, mary, "user Mary", change}}
+	return []auditedOfUser{{fixtures.AcmeID, mary, "user Mary", diff}, {fixtures.GlobexID, mary, "user Mary", diff}}
 }
 
 // A login is recorded in each of the User's Workspaces, and in no other, with its method.
@@ -59,8 +51,8 @@ func TestSiteAuthLoginIsAuditedInEachOfTheUsersWorkspaces(t *testing.T) {
 		status          int
 		audited         []auditedOfUser
 	}{
-		"of a member of two":            {fixtures.MemberMaryEmail, fixtures.MemberMaryPassword, http.StatusOK, ofMaryWith(`{"method":"password"}`)},
-		"of a member of one":            {fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword, http.StatusOK, []auditedOfUser{{fixtures.AcmeID, testhelper.ID(fixtures.OwnerJohnID), "user John", `{"method":"password"}`}}},
+		"of a member of two":            {fixtures.MemberMaryEmail, fixtures.MemberMaryPassword, http.StatusOK, ofMaryWith(map[string]any{"method": "password"})},
+		"of a member of one":            {fixtures.OwnerJohnEmail, fixtures.OwnerJohnPassword, http.StatusOK, []auditedOfUser{{fixtures.AcmeID, testhelper.ID(fixtures.OwnerJohnID), "user John", map[string]any{"method": "password"}}}},
 		"but not with another password": {fixtures.OwnerJohnEmail, "wrong", http.StatusUnauthorized, []auditedOfUser{}},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -84,7 +76,7 @@ func TestSiteAuthSignInProviderCallbackIsAuditedWithTheProvider(t *testing.T) {
 
 	require.NoError(t, err)
 	audited := auditedOfUsers(t, env, auditaction.UserLogin)
-	assert.ElementsMatch(t, ofMaryWith(`{"method":"google"}`), audited)
+	assert.ElementsMatch(t, ofMaryWith(map[string]any{"method": "google"}), audited)
 }
 
 // The login that waits for a Second factor is not one yet. Its challenge carries the provider and the time of its
@@ -126,8 +118,8 @@ func TestSiteAuthSessionSecondFactorCreateIsAuditedWithTheProvider(t *testing.T)
 	require.NoError(t, err)
 	audited := auditedOfUsers(t, env, auditaction.UserLogin)
 	assert.ElementsMatch(t, []auditedOfUser{
-		{fixtures.GlobexID, testhelper.ID(fixtures.SecondFactorSamID), "user " + fixtures.SecondFactorSamName, `{"method":"google"}`},
-		{fixtures.UmbrellaID, testhelper.ID(fixtures.SecondFactorSamID), "user " + fixtures.SecondFactorSamName, `{"method":"google"}`},
+		{fixtures.GlobexID, testhelper.ID(fixtures.SecondFactorSamID), "user " + fixtures.SecondFactorSamName, map[string]any{"method": "google"}},
+		{fixtures.UmbrellaID, testhelper.ID(fixtures.SecondFactorSamID), "user " + fixtures.SecondFactorSamName, map[string]any{"method": "google"}},
 	}, audited)
 }
 
@@ -141,7 +133,7 @@ func TestSiteAuthSignInProviderCallbackOfALinkIsAuditedWithTheProvider(t *testin
 
 	require.NoError(t, err)
 	audited := auditedOfUsers(t, env, auditaction.UserIdentityLink)
-	assert.ElementsMatch(t, ofMaryWith(`{"provider":"google"}`), audited)
+	assert.ElementsMatch(t, ofMaryWith(map[string]any{"provider": "google"}), audited)
 }
 
 func TestSiteIdentitiesUnlinkIsAuditedWithTheProvider(t *testing.T) {
@@ -154,5 +146,5 @@ func TestSiteIdentitiesUnlinkIsAuditedWithTheProvider(t *testing.T) {
 
 	require.NoError(t, err)
 	audited := auditedOfUsers(t, env, auditaction.UserIdentityUnlink)
-	assert.ElementsMatch(t, ofMaryWith(`{"provider":"google"}`), audited)
+	assert.ElementsMatch(t, ofMaryWith(map[string]any{"provider": "google"}), audited)
 }

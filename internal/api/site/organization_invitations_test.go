@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"path"
 	"testing"
@@ -18,7 +17,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/invitation"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationaudit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
@@ -400,14 +401,10 @@ func TestTheInvitationsEndWhenTheirAuthorStopsBeingAnOrganizationOwner(t *testin
 			revoked := auditedOn(t, env, fixtures.TidewaterForgeID, auditaction.InvitationRevoke)
 			assert.ElementsMatch(t, []string{testhelper.ID(fixtures.InvitationTidewaterThreeID), testhelper.ID(fixtures.InvitationTidewaterCalID)}, revoked)
 			ofBilling := env.OrganizationAuditEntries(t, fixtures.TidewaterOrganizationID, "organization.billing_member_invite_revoke")
-			named := lo.Map(ofBilling, func(e *ent.OrganizationAuditEntry, _ int) string {
-				diff, err := json.Marshal(e.Diff)
-				require.NoError(t, err)
-				return string(diff)
-			})
-			wantNamed := []string{
-				testhelper.Document(t, map[string]any{"invitationId": map[string]any{"from": fixtures.InvitationTidewaterBillingID}}),
-				testhelper.Document(t, map[string]any{"invitationId": map[string]any{"from": fixtures.InvitationTidewaterBillingNellID}}),
+			named := lo.Map(ofBilling, func(e *ent.OrganizationAuditEntry, _ int) map[string]any { return e.Diff })
+			wantNamed := []map[string]any{
+				{organizationaudit.DiffInvitation: map[string]any{events.DiffFrom: float64(fixtures.InvitationTidewaterBillingID)}},
+				{organizationaudit.DiffInvitation: map[string]any{events.DiffFrom: float64(fixtures.InvitationTidewaterBillingNellID)}},
 			}
 			assert.ElementsMatch(t, wantNamed, named)
 		})

@@ -63,7 +63,7 @@ func textWithBoth(id, number, userID, text, at string) string {
 }
 
 func preferenceByUserID(userID, choice, at string) string {
-	return userPreferences(firstWhatsAppNumber, map[string]any{"user_id": userID}, choice, at)
+	return userPreferences(chatFirstNumber, map[string]any{"user_id": userID}, choice, at)
 }
 
 func numberChangedWebhook(id string) string {

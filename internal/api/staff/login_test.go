@@ -104,10 +104,10 @@ func (h *harness) member(t *testing.T, id int64) *ent.StaffMember {
 }
 
 // staffAudit is what the Instance audit log holds of one change: who made it (0 for the Instance)
-// and its diff as JSON.
+// and its diff.
 type staffAudit struct {
 	By   int64
-	Diff string
+	Diff map[string]any
 }
 
 // auditLog is the Instance audit log's entries of action, oldest first.
@@ -119,7 +119,7 @@ func (h *harness) auditLog(t *testing.T, action string) []staffAudit {
 		All(t.Context())
 	require.NoError(t, err)
 	return lo.Map(rows, func(row *ent.InstanceAuditEntry, _ int) staffAudit {
-		return staffAudit{By: lo.FromPtr(row.StaffMemberID), Diff: testhelper.Document(t, row.Diff)}
+		return staffAudit{By: lo.FromPtr(row.StaffMemberID), Diff: row.Diff}
 	})
 }
 

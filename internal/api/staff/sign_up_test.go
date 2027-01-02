@@ -11,7 +11,9 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/signupsetting"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -98,10 +100,10 @@ func TestAChangeOfTheSwitchIsInTheInstanceAuditLogWithItsStaffMember(t *testing.
 	tests := map[string]struct {
 		opts []testhelper.Option
 		open bool
-		diff string
+		diff map[string]any
 	}{
-		"from the mode default": {open: true, diff: `{"sign_up":{"from":"mode_default","to":"open"}}`},
-		"from a stored choice":  {opts: []testhelper.Option{testhelper.WithSignUpOpen()}, open: false, diff: `{"sign_up":{"from":"open","to":"closed"}}`},
+		"from the mode default": {open: true, diff: map[string]any{instancestates.DiffSignUp: events.Change("mode_default", "open")}},
+		"from a stored choice":  {opts: []testhelper.Option{testhelper.WithSignUpOpen()}, open: false, diff: map[string]any{instancestates.DiffSignUp: events.Change("open", "closed")}},
 	}
 	for name, tc := range tests {
 		t.Run(name, func(t *testing.T) {

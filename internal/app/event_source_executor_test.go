@@ -2,7 +2,6 @@ package app_test
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -13,6 +12,7 @@ import (
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/providers/segment"
 	"github.com/samber/do/v2"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
@@ -33,7 +33,14 @@ import (
 
 const segmentKey = "omes_starksegment_stark-segment-secret-0000000000000000000"
 
-const segmentTrack = `{"type":"track","event":"Pricing Viewed","anonymousId":"segment-switch-visitor","messageId":"segment-switch-first","properties":{"seats":3}}`
+// segmentTrack is a track call of Segment about the seats of the page a Visitor viewed.
+func segmentTrack(t *testing.T, messageID string, seats int) string {
+	t.Helper()
+	return testhelper.Document(t, map[string]any{
+		"type": "track", "event": "Pricing Viewed", "anonymousId": "segment-switch-visitor", "messageId": messageID,
+		"properties": map[string]any{"seats": seats},
+	})
+}
 
 func TestSegmentIntakeSwitchesToTheSelectedRemoteExecutor(t *testing.T) {
 	var calls atomic.Int32
@@ -50,23 +57,24 @@ func TestSegmentIntakeSwitchesToTheSelectedRemoteExecutor(t *testing.T) {
 		}))
 	cfg := segmentExecutorConfig(t)
 	embedded, _ := segmentExecutorApp(t, cfg)
-	first := postSegment(t, embedded, segmentKey, segmentTrack)
+	track := segmentTrack(t, "segment-switch-first", 3)
+	first := postSegment(t, embedded, segmentKey, track)
 	require.Equal(t, http.StatusOK, first.Code)
 
 	remote, client := segmentExecutorApp(t, segmentRemoteConfig(t, cfg, transport))
-	wrong := postSegment(t, remote, "omes_starksegment_stark-segment-secret-1111111111111111111", segmentTrack)
+	wrong := postSegment(t, remote, "omes_starksegment_stark-segment-secret-1111111111111111111", track)
 	require.Equal(t, http.StatusUnauthorized, wrong.Code)
 	require.Zero(t, calls.Load())
 
 	auth := postSegmentAt(t, remote, "/sources/segment/test-auth", segmentKey, "")
 	require.Equal(t, http.StatusOK, auth.Code)
 	require.Empty(t, recordedSegmentDelivery(deliveries).GetBody())
-	sample := postSegmentAt(t, remote, "/sources/segment/test", segmentKey, segmentTrack)
+	sample := postSegmentAt(t, remote, "/sources/segment/test", segmentKey, track)
 	require.Equal(t, http.StatusOK, sample.Code)
-	require.JSONEq(t, segmentTrack, string(recordedSegmentDelivery(deliveries).GetBody()))
+	require.JSONEq(t, track, string(recordedSegmentDelivery(deliveries).GetBody()))
 
-	second := strings.NewReplacer("segment-switch-first", "segment-switch-second", `"seats":3`, `"seats":4`).Replace(segmentTrack)
-	for _, body := range []string{segmentTrack, second} {
+	second := segmentTrack(t, "segment-switch-second", 4)
+	for _, body := range []string{track, second} {
 		response := postSegment(t, remote, segmentKey, body)
 		require.Equal(t, http.StatusOK, response.Code)
 		delivery := recordedSegmentDelivery(deliveries)
@@ -83,7 +91,7 @@ func TestSegmentIntakeSwitchesToTheSelectedRemoteExecutor(t *testing.T) {
 	stop()
 	auth = postSegmentAt(t, remote, "/sources/segment/test-auth", segmentKey, "")
 	require.Equal(t, http.StatusServiceUnavailable, auth.Code)
-	third := strings.Replace(segmentTrack, "segment-switch-first", "segment-switch-third", 1)
+	third := segmentTrack(t, "segment-switch-third", 3)
 	unavailable := postSegment(t, remote, segmentKey, third)
 	require.Equal(t, http.StatusServiceUnavailable, unavailable.Code)
 
@@ -93,13 +101,8 @@ func TestSegmentIntakeSwitchesToTheSelectedRemoteExecutor(t *testing.T) {
 	assert.Equal(t, inputtrust.Claim, input.TrustState)
 	events, err := scope.Event().Query().Where(event.EventSourceID(input.EventSourceID), event.VisitorID("segment-switch-visitor"), event.Action("Pricing Viewed")).All(t.Context())
 	require.NoError(t, err)
-	properties := make([]string, 0, len(events))
-	for _, recorded := range events {
-		payload, err := json.Marshal(recorded.Properties)
-		require.NoError(t, err)
-		properties = append(properties, string(payload))
-	}
-	assert.ElementsMatch(t, []string{`{"seats":3}`, `{"seats":4}`}, properties)
+	properties := lo.Map(events, func(e *ent.Event, _ int) map[string]any { return e.Properties })
+	assert.ElementsMatch(t, []map[string]any{{"seats": 3.0}, {"seats": 4.0}}, properties)
 }
 
 func recordedSegmentDelivery(deliveries <-chan *integrationv1.NormalizeEventSourceRequest) *integrationv1.NormalizeEventSourceRequest {
@@ -125,7 +128,7 @@ func TestSegmentIntakeWithholdsTheBodyFromAnIncompatibleExecutor(t *testing.T) {
 		}))
 	cfg := segmentExecutorConfig(t)
 	handler, _ := segmentExecutorApp(t, segmentRemoteConfig(t, cfg, transport))
-	response := postSegment(t, handler, segmentKey, segmentTrack)
+	response := postSegment(t, handler, segmentKey, segmentTrack(t, "segment-switch-first", 3))
 	assert.Equal(t, http.StatusServiceUnavailable, response.Code)
 	assert.Zero(t, calls.Load())
 }

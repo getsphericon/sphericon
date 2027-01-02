@@ -39,10 +39,15 @@ func webhookJSON(v any) string { return string(lo.Must(json.Marshal(v))) }
 
 // messagesWebhook is a `messages` webhook of the first number holding the value's members.
 func messagesWebhook(members map[string]any) string {
+	return messagesWebhookOf(chatFirstNumber, members)
+}
+
+// messagesWebhookOf is messagesWebhook of the business number.
+func messagesWebhookOf(number string, members map[string]any) string {
 	return webhookJSON(map[string]any{
 		"object": "whatsapp_business_account",
 		"entry": []any{map[string]any{"id": "2000000001", "changes": []any{map[string]any{"field": "messages", "value": lo.Assign(map[string]any{
-			"messaging_product": "whatsapp", "metadata": map[string]any{"phone_number_id": firstWhatsAppNumber},
+			"messaging_product": "whatsapp", "metadata": map[string]any{"phone_number_id": number},
 		}, members)}}}},
 	})
 }
@@ -242,7 +247,7 @@ func TestExternalWhatsAppRefusesABadSignature(t *testing.T) {
 	env := chatline(t)
 
 	res := env.PostMetaWebhook(t, env.ingest(fixtures.IntegrationChatlineFirstSenderIngestKey), "another-secret",
-		chatBody(statusWebhook("wamid.chat-1", "delivered", nil)))
+		statusWebhook("wamid.chat-1", "delivered", nil))
 
 	message, err := env.Unscoped.OutboundMessage.Get(t.Context(), fixtures.OutboundMessageChatlineSentID)
 	require.NoError(t, err)

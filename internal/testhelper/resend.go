@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"maps"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -73,6 +74,17 @@ func JSONValue[V any](tb testing.TB, raw []byte) V {
 	require.NoError(tb, json.Unmarshal(raw, &value), string(raw))
 	require.NotNil(tb, value, "the property is null")
 	return *value
+}
+
+// EditJSON is the JSON object document after edit changed it, its numbers as they were written.
+func EditJSON(tb testing.TB, document string, edit func(object map[string]any)) string {
+	tb.Helper()
+	decoder := json.NewDecoder(strings.NewReader(document))
+	decoder.UseNumber()
+	var object map[string]any
+	require.NoError(tb, decoder.Decode(&object), document)
+	edit(object)
+	return Document(tb, object)
 }
 
 // JSONFieldsOf is the top-level fields of the JSON object raw holds.

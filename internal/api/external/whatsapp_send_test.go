@@ -23,8 +23,8 @@ import (
 	"github.com/getsphericon/sphericon/libs/whatsapp"
 )
 
-// whatsAppRecipient is the number the webhook builders write; chatBody puts Chatline's Tess in its place.
-const whatsAppRecipient = fixtures.ContactTexterPhone
+// whatsAppRecipient is the number the webhook builders write: Chatline's Tess.
+const whatsAppRecipient = fixtures.ContactChatlineTessPhone
 
 func springSale() outboundmessages.WhatsAppContent {
 	return outboundmessages.WhatsAppContent{
