@@ -130,7 +130,7 @@ test('shows no identity secret to a member without tokens:manage', async () => {
     .not.toBeInTheDocument()
 })
 
-test('an owner turns link identity tokens on for their sites', async () => {
+test('an owner lists their sites with the link identity tokens off, and the switch keeps the list', async () => {
   const owner = { ...workspace, permissions: ['workspace:update'] satisfies Permission[] }
   let stored: SiteWorkspaceResource = owner
   const bodies: unknown[] = []
@@ -159,23 +159,46 @@ test('an owner turns link identity tokens on for their sites', async () => {
   )
 
   const { screen } = await renderWithRouter(<WebsiteSourcePage />, IDENTITY_ROUTE)
-  const setting = settingOf(screen, 'Tokens on tracked links')
-  const pencil = screen.getByRole('button', { name: 'Edit link identity tokens' })
-  await pencil.click()
-  const dialog = screen.getByRole('dialog', { name: 'Tokens on tracked links' })
-  await expectAccessible()
-  await dialog.getByRole('checkbox', { name: 'Add link identity tokens to tracked links' }).click()
-  await dialog.getByRole('combobox', { name: 'Your sites' }).fill('shop.acme.test')
-  await userEvent.keyboard('{Enter}')
-  await dialog.getByRole('button', { name: 'Save' }).click()
+  const sites = settingOf(screen, 'Listed sites')
+  const tokens = settingOf(screen, 'Tokens on tracked links')
+  const editTokens = screen.getByRole('button', { name: 'Edit link identity tokens' })
+  const tokensDialog = screen.getByRole('dialog', { name: 'Tokens on tracked links' })
+  const tokensSwitch = tokensDialog.getByRole('checkbox', {
+    name: 'Add link identity tokens to tracked links',
+  })
+  const sitesDialog = screen.getByRole('dialog', { name: 'Listed sites' })
 
-  await expect.element(dialog).not.toBeInTheDocument()
-  await expect.element(setting.getByText('On for shop.acme.test')).toBeInTheDocument()
+  await editTokens.click()
+  await expect.element(tokensSwitch).toBeDisabled()
+  await expect
+    .element(tokensSwitch)
+    .toHaveAccessibleDescription('List a site under Your sites first')
+  await tokensDialog.getByRole('button', { name: 'Cancel' }).click()
+
+  await screen.getByRole('button', { name: 'Edit your sites' }).click()
+  await expectAccessible()
+  await sitesDialog.getByRole('combobox', { name: 'Host names' }).fill('shop.acme.test')
+  await userEvent.keyboard('{Enter}')
+  await sitesDialog.getByRole('button', { name: 'Save' }).click()
+  await expect.element(sitesDialog).not.toBeInTheDocument()
+  await expect.element(sites.getByText('shop.acme.test')).toBeVisible()
+  await expect.element(tokens.getByText(/^Off/)).toBeVisible()
+
+  await editTokens.click()
+  await expectAccessible()
+  await tokensSwitch.click()
+  await tokensDialog.getByRole('button', { name: 'Save' }).click()
+  await expect.element(tokens.getByText('On for shop.acme.test')).toBeVisible()
+
+  await editTokens.click()
+  await tokensSwitch.click()
+  await tokensDialog.getByRole('button', { name: 'Save' }).click()
+  await expect.element(tokens.getByText(/^Off/)).toBeVisible()
+  await expect.element(sites.getByText('shop.acme.test')).toBeVisible()
+  const listed = { linkIdentityHosts: ['shop.acme.test'] }
   expect(bodies).toEqual([
-    expect.objectContaining({
-      revision: owner.revision,
-      linkIdentityEnabled: true,
-      linkIdentityHosts: ['shop.acme.test'],
-    }),
+    expect.objectContaining({ ...listed, linkIdentityEnabled: false }),
+    expect.objectContaining({ ...listed, linkIdentityEnabled: true }),
+    expect.objectContaining({ ...listed, linkIdentityEnabled: false }),
   ])
 })

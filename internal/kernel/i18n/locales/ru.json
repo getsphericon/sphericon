@@ -884,7 +884,7 @@
   "errors.sending_window_hours": "окно отправки должно закрываться позже, чем открывается",
   "errors.excluded_referrer_invalid": "{{.Host}} не является именем хоста: введите домен, например pay.example.com",
   "errors.link_identity_host_invalid": "{{.Host}} не является именем хоста: введите домен, например shop.example.com",
-  "errors.link_identity_host_required": "перечислите хотя бы один сайт, прежде чем включать токены идентичности в ссылках",
+  "errors.link_identity_host_required": "для токенов идентичности в ссылках нужен хотя бы один указанный сайт",
   "errors.contact_email_missing": "у контакта нет email",
   "errors.contact_email_verified_unnamed": "передайте вместе с ним email, который подтверждается",
   "errors.contact_phone_missing": "у контакта нет телефона",

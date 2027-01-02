@@ -13,7 +13,7 @@ async function loadTracker(policyResolved = true): Promise<Tracker> {
   loads += 1
   const tracker: Tracker = await import(/* @vite-ignore */ `./index.ts?load=${loads}`)
   if (policyResolved) {
-    tracker.configureTrackerConsent({ requireTrackerConsent: false })
+    tracker.configureTrackerConsent({ requireTrackerConsent: false, sites: [] })
   }
   return tracker
 }
@@ -262,7 +262,7 @@ test('an identify being sent again survives a refresh of the workspace settings'
   await vi.advanceTimersByTimeAsync(100)
   configureTrackerConsent(null)
   await vi.advanceTimersByTimeAsync(5000)
-  configureTrackerConsent({ requireTrackerConsent: false })
+  configureTrackerConsent({ requireTrackerConsent: false, sites: [] })
   await identified
 
   const bodies = await sentBodies('/collect/identify')
@@ -1103,7 +1103,9 @@ test('a custom banner queues a returning visitor’s saved grant and current pag
     ['setTrackerConsent', 'granted'],
     ['track', 'page.view', currentPageView()],
   ]
-  fetchStub.mockResolvedValueOnce(Response.json({ requireTrackerConsent: true, forms: [] }))
+  fetchStub.mockResolvedValueOnce(
+    Response.json({ requireTrackerConsent: true, sites: [], forms: [] }),
+  )
   const tracker = await loadTracker(false)
   tracker.initTracking(CONFIG)
   await vi.waitFor(() => expect(tracker.getTrackerConsent()).toBe('granted'))
@@ -1121,7 +1123,9 @@ test('a custom banner queues a returning visitor’s saved grant and current pag
 test('a custom banner reports the current page after a first-time grant without replaying earlier activity', async () => {
   landFromTrackedLink('?journey=entry')
   window._spq = [['setTrackerConsent', 'pending']]
-  fetchStub.mockResolvedValueOnce(Response.json({ requireTrackerConsent: true, forms: [] }))
+  fetchStub.mockResolvedValueOnce(
+    Response.json({ requireTrackerConsent: true, sites: [], forms: [] }),
+  )
   const tracker = await loadTracker(false)
   tracker.initTracking(CONFIG)
   await vi.waitFor(() => expect(tracker.getTrackerConsent()).toBe('pending'))
@@ -1187,7 +1191,7 @@ test('the off default replays initial tracking calls in order after the Form hos
     'https://collect.example/forms/config?key=ck_test',
   ])
 
-  policy.resolve(Response.json({ requireTrackerConsent: false, forms: [] }))
+  policy.resolve(Response.json({ requireTrackerConsent: false, sites: [], forms: [] }))
   await vi.waitFor(() => expect(tracker.getTrackerConsent()).toBe('granted'))
   await vi.advanceTimersByTimeAsync(200)
 
@@ -1202,10 +1206,10 @@ test('a Workspace policy refresh pauses tracking without overwriting a later sit
     changes.push(state)
   })
 
-  tracker.configureTrackerConsent({ requireTrackerConsent: true })
+  tracker.configureTrackerConsent({ requireTrackerConsent: true, sites: [] })
   tracker.track('workspace-requires-consent')
   tracker.setTrackerConsent('granted')
-  tracker.configureTrackerConsent({ requireTrackerConsent: true })
+  tracker.configureTrackerConsent({ requireTrackerConsent: true, sites: [] })
   tracker.track('site-granted')
   await vi.advanceTimersByTimeAsync(200)
 
@@ -1215,7 +1219,7 @@ test('a Workspace policy refresh pauses tracking without overwriting a later sit
   tracker.track('configuration-expired')
   await vi.advanceTimersByTimeAsync(200)
   expect(await sentActions()).toEqual([['site-granted']])
-  tracker.configureTrackerConsent({ requireTrackerConsent: false })
+  tracker.configureTrackerConsent({ requireTrackerConsent: false, sites: [] })
   await vi.advanceTimersByTimeAsync(200)
 
   const actions = await sentActions()
@@ -1241,7 +1245,7 @@ test('calls held for the configuration leave in order, each for the person of it
   void identify({ subjectId: 'joan' })
   await vi.advanceTimersByTimeAsync(5000)
   expect(sentRequests).toEqual([])
-  configureTrackerConsent({ requireTrackerConsent: false })
+  configureTrackerConsent({ requireTrackerConsent: false, sites: [] })
   await vi.advanceTimersByTimeAsync(200)
 
   const identifies = await sentBodies('/collect/identify')
@@ -1280,7 +1284,7 @@ test.each(['denied', 'pending'] as const)(
     tracker.track('without-a-grant')
     tracker.setTrackerConsent('granted')
     tracker.track('after-a-new-grant')
-    tracker.configureTrackerConsent({ requireTrackerConsent: false })
+    tracker.configureTrackerConsent({ requireTrackerConsent: false, sites: [] })
     expect(storedQueue()).toMatchObject([{ action: 'after-a-new-grant' }])
     await vi.advanceTimersByTimeAsync(200)
 
@@ -1301,7 +1305,7 @@ test('a withdrawal in another tab drops the calls held for the configuration', a
   await vi.waitFor(() => expect(tracker.getTrackerConsent()).toBe('denied'))
   tracker.setTrackerConsent('granted')
   tracker.track('after-a-new-grant')
-  tracker.configureTrackerConsent({ requireTrackerConsent: false })
+  tracker.configureTrackerConsent({ requireTrackerConsent: false, sites: [] })
   await vi.advanceTimersByTimeAsync(200)
 
   expect(await sentActions()).toEqual([['after-a-new-grant']])
@@ -1314,7 +1318,7 @@ test('a refreshed configuration that requires consent drops the calls its defaul
 
   void tracker.identify({ subjectId: 'held' })
   tracker.track('held')
-  tracker.configureTrackerConsent({ requireTrackerConsent: true })
+  tracker.configureTrackerConsent({ requireTrackerConsent: true, sites: [] })
   expect(localStorage.getItem(QUEUE_KEY)).toBeNull()
   tracker.setTrackerConsent('granted')
   tracker.track('after-a-new-grant')
@@ -1333,7 +1337,7 @@ test('an identify held for the configuration leaves its Identity token to nobody
 
   void tracker.identify({ identityToken: 'signed.out.token' })
   tracker.reset()
-  tracker.configureTrackerConsent({ requireTrackerConsent: false })
+  tracker.configureTrackerConsent({ requireTrackerConsent: false, sites: [] })
   await flushMicrotasks()
   answerStartLink(200, START_LINK)
   await tracker.telegramStartLink()
@@ -1355,7 +1359,7 @@ test('calls held for the configuration are bounded, and the oldest Events give w
   for (const action of actions) {
     track(action)
   }
-  configureTrackerConsent({ requireTrackerConsent: false })
+  configureTrackerConsent({ requireTrackerConsent: false, sites: [] })
   await vi.advanceTimersByTimeAsync(200)
 
   const identified = await sentBody('/collect/identify')
@@ -1458,7 +1462,7 @@ test('tracker startup loads the Form host policy before tracking and filters cal
   expect(sentRequests[0]?.referrerPolicy).toBe('no-referrer')
   expect(document.cookie).not.toContain('sph_vid_ck_test=')
 
-  policy.resolve(Response.json({ requireTrackerConsent: true, forms: [] }))
+  policy.resolve(Response.json({ requireTrackerConsent: true, sites: [], forms: [] }))
   await vi.waitFor(() => expect(document.cookie).toContain('sph_vid_ck_test='))
   await vi.advanceTimersByTimeAsync(200)
 
@@ -1474,7 +1478,7 @@ test('a refusal during lookup wins over the off default and discards buffered ac
   tracker.track('before-refusal')
   tracker.setTrackerConsent('denied')
 
-  const response = Response.json({ requireTrackerConsent: false, forms: [] })
+  const response = Response.json({ requireTrackerConsent: false, sites: [], forms: [] })
   policy.resolve(response)
   await vi.waitFor(() => expect(response.bodyUsed).toBe(true))
   await vi.advanceTimersByTimeAsync(200)
@@ -1499,7 +1503,7 @@ test('a timed-out policy fails closed and never replays startup calls', async ()
   await vi.advanceTimersByTimeAsync(5000)
   expect(sentRequests[0]?.signal.aborted).toBe(true)
 
-  policy.resolve(Response.json({ requireTrackerConsent: false, forms: [] }))
+  policy.resolve(Response.json({ requireTrackerConsent: false, sites: [], forms: [] }))
   await vi.advanceTimersByTimeAsync(200)
   expect(tracker.getTrackerConsent()).toBe('pending')
   expect(document.cookie).not.toContain('sph_vid_ck_test=')
@@ -1507,7 +1511,7 @@ test('a timed-out policy fails closed and never replays startup calls', async ()
     'https://collect.example/forms/config?key=ck_test',
   ])
 
-  tracker.configureTrackerConsent({ requireTrackerConsent: false })
+  tracker.configureTrackerConsent({ requireTrackerConsent: false, sites: [] })
   tracker.track('after-recovery')
   await vi.advanceTimersByTimeAsync(200)
   expect(await sentActions()).toEqual([['after-recovery']])

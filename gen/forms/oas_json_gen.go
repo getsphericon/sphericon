@@ -963,6 +963,14 @@ func (s *FormConfig) encodeFields(e *jx.Encoder) {
 		e.Bool(s.RequireTrackerConsent)
 	}
 	{
+		e.FieldStart("sites")
+		e.ArrStart()
+		for _, elem := range s.Sites {
+			e.Str(elem)
+		}
+		e.ArrEnd()
+	}
+	{
 		e.FieldStart("forms")
 		e.ArrStart()
 		for _, elem := range s.Forms {
@@ -972,9 +980,10 @@ func (s *FormConfig) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfFormConfig = [2]string{
+var jsonFieldsNameOfFormConfig = [3]string{
 	0: "requireTrackerConsent",
-	1: "forms",
+	1: "sites",
+	2: "forms",
 }
 
 // Decode decodes FormConfig from json.
@@ -998,8 +1007,28 @@ func (s *FormConfig) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"requireTrackerConsent\"")
 			}
-		case "forms":
+		case "sites":
 			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				s.Sites = make([]string, 0)
+				if err := d.Arr(func(d *jx.Decoder) error {
+					var elem string
+					v, err := d.Str()
+					elem = string(v)
+					if err != nil {
+						return err
+					}
+					s.Sites = append(s.Sites, elem)
+					return nil
+				}); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"sites\"")
+			}
+		case "forms":
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				s.Forms = make([]PublishedForm, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
@@ -1026,7 +1055,7 @@ func (s *FormConfig) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.

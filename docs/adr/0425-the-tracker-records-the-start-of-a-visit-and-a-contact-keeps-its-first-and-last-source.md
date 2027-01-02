@@ -82,9 +82,9 @@ Building it settled the following:
 - **`direct` is a visit with none of these. No visit and no lead seen is `unknown`**: an import, the API, a refused
   consent.
 - **A payment or a sign-in page is no source.** Left out by themselves are a built-in list, the domain of the
-  page entered with its subdomains, and the sites the Workspace lists for its Link identity tokens
-  ([[0160-a-tracked-links-identity-token-binds-only-an-anonymous-visitor]]). The Workspace lists any other, such as its
-  shop.de beside its shop.com. The website of a Brand kit is not taken: it may be a page on a social network. Such an
+  page entered with its subdomains, and the sites the Workspace lists as its own
+  ([[0431-a-visitor-goes-on-between-the-workspaces-sites-in-the-fragment-of-a-link]]). The Workspace lists any other, such
+  as its shop.de beside its shop.com. The website of a Brand kit is not taken: it may be a page on a social network. Such an
   entry continues the visit before it, whatever campaign its address carries, and a Contact with no other entry has the
   source `unknown`. A change of the hosts in the two lists finds the sources of every Contact again, and ends the search
   a change before it began.

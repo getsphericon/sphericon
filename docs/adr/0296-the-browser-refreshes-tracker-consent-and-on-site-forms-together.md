@@ -18,7 +18,9 @@ Form host can now prevent the SDK itself from loading. Use a single installation
 There is no legacy installation to migrate. ADR 0036 still governs published paths going forward.
 
 Fetch the public Workspace configuration at startup without visitor identifiers, credentials
-or referrer. Include the consent default and a list of live form IDs, versions and display rules.
+or referrer. Include the consent default, the Workspace's sites
+([[0431-a-visitor-goes-on-between-the-workspaces-sites-in-the-fragment-of-a-link]]) and a list of live form IDs,
+versions and display rules.
 Fetch a version's content separately when needed. Keep drafts, Segment definitions, Conditions
 and personal audience answers out of public caches (ADR 0090).
 

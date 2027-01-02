@@ -27,6 +27,7 @@ test('tracks keyboard and pointer activation of URL buttons on both steps withou
     http.get('/forms/config', () =>
       HttpResponse.json({
         requireTrackerConsent: true,
+        sites: [],
         forms: [
           {
             id: '51',

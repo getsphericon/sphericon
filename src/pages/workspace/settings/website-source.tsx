@@ -10,6 +10,7 @@ import { ExcludedReferrersSection } from './ExcludedReferrersSection.tsx'
 import { IdentitySecretSection } from './IdentitySecretSection.tsx'
 import { LinkIdentitySection } from './LinkIdentitySection.tsx'
 import { SettingsFrame } from './SettingsFrame.tsx'
+import { SitesSection } from './SitesSection.tsx'
 import { VerifiedAddressSetup } from './VerifiedAddressSetup.tsx'
 import { TrackerConsentSetting, TrackerSetup } from './WebsiteTracking.tsx'
 
@@ -41,6 +42,7 @@ export function WebsiteSourcePage() {
             <Title order={2}>{t(($) => $.settings.dataSources.installation)}</Title>
             <TrackerSetup workspace={workspace} />
           </Stack>
+          <SitesSection workspace={workspace} />
           <Stack gap="md">
             <Title order={2}>{t(($) => $.settings.nav.trackingIdentity)}</Title>
             {can(workspace, 'tokens:manage') && (

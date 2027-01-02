@@ -122,7 +122,7 @@ test.each([
     }),
     http.get('https://forms.sphericon.test/forms/config', ({ request }) => {
       expect(new URL(request.url).searchParams.get('key')).toBe(collectKey)
-      return HttpResponse.json({ requireTrackerConsent: false, forms: [] })
+      return HttpResponse.json({ requireTrackerConsent: false, sites: [], forms: [] })
     }),
     http.post(`${trackerUrl}/collect/events`, async ({ request }) => {
       events.push({
@@ -182,6 +182,7 @@ test('submits a form from the installed snippet while the Tracking origin is blo
     http.get(`${formOrigin}/forms/config`, () =>
       HttpResponse.json({
         requireTrackerConsent: false,
+        sites: [],
         forms: [{ ...form, format: 'popup', audience: 'everyone', rules: {} }],
       }),
     ),

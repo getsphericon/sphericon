@@ -84,6 +84,7 @@ export function observeWorkspaceConfig(
       }
       if (
         typeof policy?.requireTrackerConsent !== 'boolean' ||
+        !Array.isArray(policy.sites) ||
         !Array.isArray(policy.forms) ||
         expiresAt <= Date.now()
       ) {

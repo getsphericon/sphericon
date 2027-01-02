@@ -39,7 +39,7 @@ test('a click on a Teaser during a refresh of the configuration waits for the ne
       (config) => config,
       async () => {
         await withdrawn.hold()
-        return HttpResponse.json({ requireTrackerConsent: true, forms: [] })
+        return HttpResponse.json({ requireTrackerConsent: true, sites: [], forms: [] })
       },
     ),
     http.post('/collect/onsite-form-observations', recording(observations)),

@@ -38,7 +38,7 @@ test('picks the highest-priority overlay and breaks ties by latest publication',
   worker.use(
     http.get('/forms/config', () => {
       return HttpResponse.json(
-        { requireTrackerConsent: true, forms: published },
+        { requireTrackerConsent: true, sites: [], forms: published },
         { headers: { Age: '59' } },
       )
     }),

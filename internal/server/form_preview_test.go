@@ -71,7 +71,7 @@ func TestSavedOnsiteFormPreviewIsPrivateAndBoundToTheDraft(t *testing.T) {
 
 	config := env.Serve(httptest.NewRequestWithContext(t.Context(), http.MethodGet, applink.At(paths.Forms, "config").With(url.Values{"key": {fixtures.AcmeCollectKey}}).On(origin.Origin(env.AppURL)), nil))
 	require.Equal(t, http.StatusOK, config.Code)
-	assert.JSONEq(t, `{"requireTrackerConsent":false,"forms":[]}`, config.Body.String())
+	assert.JSONEq(t, `{"requireTrackerConsent":false,"sites":[],"forms":[]}`, config.Body.String())
 	assert.Contains(t, config.Header().Get("Cache-Control"), "public")
 
 	definition.Content = testFormDocument(`{"type":"Heading","props":{"id":"heading","text":"Revised draft"}},

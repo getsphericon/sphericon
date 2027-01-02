@@ -446,7 +446,7 @@ func NewCollectSecurityHandler(w *workspaces.Module) *CollectSecurityHandler {
 // *ratelimit.LimitedError.
 func (h *CollectSecurityHandler) Authenticate(ctx context.Context, raw string) (context.Context, error) {
 	key, err := guardedAuth(ctx,
-		func() (workspaces.CollectKeyScope, error) { return h.resolve(ctx, raw) },
+		func() (workspaces.CollectKeyScope, error) { return h.ResolveKey(ctx, raw) },
 		func(limits *ratelimit.Exchange, key workspaces.CollectKeyScope) error {
 			return limits.ChargeCollect(key.WorkspaceID)
 		})
@@ -456,19 +456,10 @@ func (h *CollectSecurityHandler) Authenticate(ctx context.Context, raw string) (
 	return WithCollectAuth(ctx, &CollectAuth{WorkspaceID: key.WorkspaceID, Scoped: events.Ingest(key.Scoped)}), nil
 }
 
-// FormWorkspace resolves the public Workspace configuration and scopes On-site form lookups.
-func (h *CollectSecurityHandler) FormWorkspace(ctx context.Context, key string) (*scoped.Scoped, bool, error) {
-	k, err := h.resolve(ctx, key)
-	if err != nil {
-		return nil, false, err
-	}
-	return k.Scoped, k.RequireTrackerConsent, nil
-}
-
-// resolve asks the workspaces module what the key opens on the host the request arrived on. Its
+// ResolveKey asks the workspaces module what the key opens on the host the request arrived on. Its
 // refusal is answered as ErrUnauthorized alone, as it always was, so it counts as a failed
 // authentication and the problem keeps its detail.
-func (h *CollectSecurityHandler) resolve(ctx context.Context, key string) (workspaces.CollectKeyScope, error) {
+func (h *CollectSecurityHandler) ResolveKey(ctx context.Context, key string) (workspaces.CollectKeyScope, error) {
 	k, err := h.workspaces.ResolveCollectKey(ctx, key, HostWorkspace(ctx))
 	if errors.Is(err, workspaces.ErrInvalidCollectKey) {
 		return k, ErrUnauthorized

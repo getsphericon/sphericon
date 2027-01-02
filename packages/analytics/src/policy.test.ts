@@ -15,7 +15,7 @@ afterEach(() => {
 })
 
 function policy(required: boolean, age = 0) {
-  return formTestConfig({ requireTrackerConsent: required, forms: [] }, String(age))
+  return formTestConfig({ requireTrackerConsent: required, sites: [], forms: [] }, String(age))
 }
 
 test('refreshes empty Workspace configuration by cache age and recovers on a visible page', async () => {

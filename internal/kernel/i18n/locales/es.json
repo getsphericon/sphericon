@@ -882,7 +882,7 @@
   "errors.sending_window_hours": "una ventana de envío se cierra después de abrirse",
   "errors.excluded_referrer_invalid": "{{.Host}} no es un nombre de host: introduce un dominio como pay.example.com",
   "errors.link_identity_host_invalid": "{{.Host}} no es un nombre de host: introduce un dominio como shop.example.com",
-  "errors.link_identity_host_required": "indica al menos un sitio antes de activar los tokens de identidad en enlaces",
+  "errors.link_identity_host_required": "los tokens de identidad en enlaces necesitan al menos un sitio indicado",
   "errors.contact_email_missing": "el contacto no tiene correo electrónico",
   "errors.contact_email_verified_unnamed": "envía junto a él el correo electrónico que verifica",
   "errors.contact_phone_missing": "el contacto no tiene teléfono",

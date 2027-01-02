@@ -5024,7 +5024,7 @@ export default interface Resources {
         "waitingForEvents": "Waiting for events"
       },
       "excludedReferrers": {
-        "description": "A person who returns from a payment or sign-in page, or moves between your sites, keeps the source that brought them. Left out automatically: common payment and sign-in pages, the domain the person enters with its subdomains, and the sites listed under Link identity tokens. Add any other page or site of yours, such as example.de beside example.com.",
+        "description": "A person who returns from a payment or sign-in page, or moves between your sites, keeps the source that brought them. Left out automatically: common payment and sign-in pages, the domain the person enters with its subdomains, and the sites listed under Your sites. Add any other page or site of yours, such as example.de beside example.com.",
         "edit": "Edit excluded referrers",
         "errorTitle": "Could not save the excluded referrers",
         "hostsDescription": "Host names such as pay.example.com. Each stands for its subdomains too. A change recounts the sources of all your contacts.",
@@ -5186,14 +5186,13 @@ export default interface Resources {
         "whatsappContactBook": "Keep the contact book of your business portfolio on in Meta Business Suite. Without it, webhooks lose the numbers of people who have a username."
       },
       "linkIdentity": {
-        "description": "Recognize a recipient who follows a link of a tracked message to your own site: the click adds a signed token naming them, and the tracker there links the visitor to their contact on their first click, key press or touch. It never moves a visitor that already belongs to another contact, and a token is ignored 7 days after its message was sent. Only links over https to the sites listed here carry it.",
+        "description": "Recognize a recipient who follows a link of a tracked message to your own site: the click adds a signed token naming them, and the tracker there links the visitor to their contact on their first click, key press or touch. It never moves a visitor that already belongs to another contact, and a token is ignored 7 days after its message was sent. Only links over https to the sites listed under Your sites carry it.",
         "edit": "Edit link identity tokens",
         "enabledLabel": "Add link identity tokens to tracked links",
         "errorTitle": "Could not save the link identity tokens",
-        "hostsDescription": "The host names where your tracker runs, such as shop.example.com. Each is matched exactly: list a subdomain on its own. Your sites and their subdomains are also never a contact's source, so do not list a host you share with others. A change recounts the sources of all your contacts.",
-        "hostsLabel": "Your sites",
         "label": "Tokens on tracked links",
         "loadError": "Could not load the link identity tokens",
+        "needsSite": "List a site under Your sites first",
         "off": "Off: tracked links carry no link identity token",
         "on": "On for {{hosts, list}}",
         "title": "Link identity tokens"
@@ -5743,6 +5742,18 @@ export default interface Resources {
         "windowsDescription": "The hours a marketing text or WhatsApp message goes out, in the recipient's local time; a text outside them waits until they open. A country's window applies to the numbers of that country instead. Closing at 00:00 means midnight at the end of the day. Email and Telegram go out at any hour.",
         "windowsLimitReached": "You have reached the limit of {{limit, number}} windows",
         "windowsTitle": "Sending windows"
+      },
+      "sites": {
+        "description": "The sites where your tracker runs. An https link from one of them to another on a different domain can keep the visitor the same, if tracking is allowed on both sites and the second does not know the browser yet. Only links to these sites carry link identity tokens, when those are on. These sites and their subdomains are never a contact's source. Anyone can read this list, since the tracker loads it in the page.",
+        "edit": "Edit your sites",
+        "errorTitle": "Could not save your sites",
+        "hostsDescription": "Host names such as shop.example.com. Each is matched exactly: list a subdomain on its own. Do not list a host you share with others. A change recounts the sources of all your contacts.",
+        "hostsLabel": "Host names",
+        "label": "Listed sites",
+        "list": "{{hosts, list}}",
+        "loadError": "Could not load your sites",
+        "none": "None listed",
+        "title": "Your sites"
       },
       "store": {
         "accountCredentials": "This Connection uses credentials configured for the provider account.",

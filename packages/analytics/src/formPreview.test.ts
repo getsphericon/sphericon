@@ -58,6 +58,7 @@ test('the installed tracker previews drafts and live forms without affecting the
   const configuration = () =>
     HttpResponse.json({
       requireTrackerConsent: true,
+      sites: [],
       forms: [
         {
           id: '91',

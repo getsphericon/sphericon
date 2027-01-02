@@ -89443,7 +89443,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The hostnames of the Workspace's own sites a Link identity token may be added to a link of"
+            "description": "The hostnames of the Workspace's own sites: a Link identity token may be added to a link of one, and\nthe tracker, which anyone can read the list from, hands a Visitor over between them (ADR 0431)"
           },
           "excludedReferrers": {
             "type": "array",

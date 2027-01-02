@@ -54,15 +54,17 @@ func New(keys *auth.CollectSecurityHandler, forms *onsiteforms.Module, submissio
 }
 
 func (h handlers) FormConfigRead(ctx context.Context, params formsapi.FormConfigReadParams) (formsapi.FormConfigReadRes, error) {
-	scope, required, err := h.keys.FormWorkspace(ctx, params.Key)
+	workspace, err := h.keys.ResolveKey(ctx, params.Key)
 	if err != nil {
 		return nil, err
 	}
-	forms, err := h.forms.PublicList(ctx, scope)
+	forms, err := h.forms.PublicList(ctx, workspace.Scoped)
 	if err != nil {
 		return nil, err
 	}
-	config := formsapi.FormConfig{RequireTrackerConsent: required, Forms: converter.PublishedForms(forms)}
+	config := formsapi.FormConfig{
+		RequireTrackerConsent: workspace.RequireTrackerConsent, Sites: workspace.Sites, Forms: converter.PublishedForms(forms),
+	}
 	tag, err := etagOf(&config)
 	if err != nil {
 		return nil, err
@@ -76,11 +78,11 @@ func (h handlers) FormConfigRead(ctx context.Context, params formsapi.FormConfig
 }
 
 func (h handlers) FormContentRead(ctx context.Context, params formsapi.FormContentReadParams) (formsapi.FormContentReadRes, error) {
-	scope, _, err := h.keys.FormWorkspace(ctx, params.Key)
+	workspace, err := h.keys.ResolveKey(ctx, params.Key)
 	if err != nil {
 		return nil, err
 	}
-	content, err := h.forms.PublicVersion(ctx, scope, convert.Key(params.ID), convert.Key(params.Version))
+	content, err := h.forms.PublicVersion(ctx, workspace.Scoped, convert.Key(params.ID), convert.Key(params.Version))
 	if err != nil {
 		return nil, err
 	}
@@ -96,11 +98,11 @@ func (h handlers) FormContentRead(ctx context.Context, params formsapi.FormConte
 }
 
 func (h handlers) FormPreviewRead(ctx context.Context, req *formsapi.FormPreviewInput) (*formsapi.FormPreviewContent, error) {
-	scope, _, err := h.keys.FormWorkspace(ctx, req.Key)
+	workspace, err := h.keys.ResolveKey(ctx, req.Key)
 	if err != nil {
 		return nil, err
 	}
-	content, err := h.forms.ReadPreview(ctx, scope, req.Token)
+	content, err := h.forms.ReadPreview(ctx, workspace.Scoped, req.Token)
 	if err != nil {
 		return nil, err
 	}

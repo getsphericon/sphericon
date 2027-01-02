@@ -128,6 +128,17 @@ func (s *FormConfig) Validate() error {
 
 	var failures []validate.FieldError
 	if err := func() error {
+		if s.Sites == nil {
+			return errors.New("nil is invalid value")
+		}
+		return nil
+	}(); err != nil {
+		failures = append(failures, validate.FieldError{
+			Name:  "sites",
+			Error: err,
+		})
+	}
+	if err := func() error {
 		if s.Forms == nil {
 			return errors.New("nil is invalid value")
 		}

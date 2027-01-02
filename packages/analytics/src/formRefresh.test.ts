@@ -20,7 +20,7 @@ const delayed: PublicForm = {
 const replacement = { ...delayed, version: '83' }
 
 function config(forms: PublicForm[], age = '0'): Response {
-  return formTestConfig({ requireTrackerConsent: true, forms }, age)
+  return formTestConfig({ requireTrackerConsent: true, sites: [], forms }, age)
 }
 
 test('discovers new versions on a visible tab and keeps open content while a stopped version stays closed', async () => {

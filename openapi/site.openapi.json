@@ -64115,7 +64115,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to\none of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its\nown. With their subdomains they are never a source of a contact either (ADR 0425)."
+            "description": "The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to\none of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its\nown. With their subdomains they are never a source of a contact either (ADR 0425), and the\ntracker, which anyone can read the list from, hands a Visitor over between them (ADR 0431)."
           },
           "revision": {
             "$ref": "#/components/schemas/Revision",
@@ -74301,7 +74301,7 @@
             "items": {
               "type": "string"
             },
-            "description": "The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to\none of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its\nown. With their subdomains they are never a source of a contact either (ADR 0425)."
+            "description": "The hostnames of the Workspace's own sites, where its tracker runs: only an `https` link to\none of them gets a Link identity token. Each is matched exactly, so a subdomain is listed on its\nown. With their subdomains they are never a source of a contact either (ADR 0425), and the\ntracker, which anyone can read the list from, hands a Visitor over between them (ADR 0431)."
           },
           "role": {
             "$ref": "#/components/schemas/SiteMembershipRole",

@@ -24,6 +24,7 @@ test('reconsiders URL rules on pushState without refreshing fresh configuration'
   const fetchConfig = vi.fn<(url: string) => Response>(() =>
     HttpResponse.json({
       requireTrackerConsent: true,
+      sites: [],
       forms: [
         form,
         { ...form, id: '52', version: '83', rules: { ...form.rules, priority: 'low' } },

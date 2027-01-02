@@ -48,7 +48,7 @@ function formHost(forms: PublicForm[], answers: Record<string, Answer[]>) {
   return {
     fetch: async (url: URL, options?: RequestInit): Promise<Response> => {
       if (url.pathname === '/forms/config') {
-        return formTestConfig({ requireTrackerConsent: true, forms }, '0')
+        return formTestConfig({ requireTrackerConsent: true, sites: [], forms }, '0')
       }
       // A shown form asks for its challenge; nothing here submits one.
       if (url.pathname !== '/forms/content') {

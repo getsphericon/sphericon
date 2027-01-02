@@ -41,7 +41,7 @@ export function formHost(hosted: HostedForm[], ...refreshes: ConfigAnswer[]) {
     rules: {},
     ...form,
   }))
-  const config = () => HttpResponse.json({ requireTrackerConsent: true, forms })
+  const config = () => HttpResponse.json({ requireTrackerConsent: true, sites: [], forms })
   const answers = new Map<RequestCache, () => Response | Promise<Response>>([
     ['default', config],
     ['no-cache', inTurn(...refreshes.map((answer) => async () => answer(config())))],

@@ -38,7 +38,7 @@ func TestPublishedOnsiteFormRemainsStableAcrossDraftEdits(t *testing.T) {
 
 	empty := request("config"+acme, "")
 	require.Equal(t, http.StatusOK, empty.Code)
-	assert.JSONEq(t, `{"requireTrackerConsent":false,"forms":[]}`, empty.Body.String())
+	assert.JSONEq(t, `{"requireTrackerConsent":false,"sites":[],"forms":[]}`, empty.Body.String())
 
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	member := env.SiteActor(t, fixtures.MemberMaryEmail)
