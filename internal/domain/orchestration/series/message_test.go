@@ -6,6 +6,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
+	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -34,4 +36,20 @@ func TestTheTextOfAFeedReachesTheMessageAsText(t *testing.T) {
 	assert.NotContains(t, sent.HTML, "javascript:")
 	assert.Contains(t, sent.Text, "{{ contact.email }}")
 	assert.NotContains(t, sent.HTML+sent.Text, "For Ada")
+}
+
+// A Test send of an issue shows the feed's items the issue went out with.
+func TestATestSendOfAnIssueCarriesItsItems(t *testing.T) {
+	w := newWorld(t, firstMonday)
+	w.blog.Post("fresh")
+	w.decideAt(t, fixtures.AlmanacID, fixtures.SeriesAlmanacWeeklyID, firstMonday)
+	issue := w.latestIssue(t, fixtures.SeriesAlmanacWeeklyID)
+
+	_, err := testhelper.Module[*broadcasts.Module](w.TestEnv).SendEmailTest(t.Context(), w.almanac(), issue.ID, outboundmessages.EmailTestAddress{Email: "author@example.com"})
+
+	require.NoError(t, err)
+	messages := w.CustomerMail.Messages()
+	require.Equal(t, []string{"author@example.com"}, testhelper.MailRecipients(messages))
+	assert.Equal(t, "[Test] New on the blog: Post fresh", messages[0].Subject)
+	assert.Contains(t, messages[0].HTML, "<b>Post fresh</b>")
 }

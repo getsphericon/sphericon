@@ -122,8 +122,9 @@ func TestEditingTheSegmentReachesAnIssueOnlyAfterAnotherPublish(t *testing.T) {
 	w.decideAt(t, fixtures.AlmanacID, fixtures.SeriesAlmanacWeeklyID, secondMonday)
 	w.finish(t, fixtures.SeriesAlmanacWeeklyID)
 
+	after := w.recipients(t, fixtures.SeriesAlmanacWeeklyID)
 	assert.Equal(t, []string{fixtures.ContactAlmanacAdaEmail}, before, "Ben left Broadcasts, Cleo left the Topic, and Dee is not in the pinned version")
-	assert.Equal(t, []string{fixtures.ContactAlmanacDeeEmail}, w.recipients(t, fixtures.SeriesAlmanacWeeklyID), "the latest version is Dee alone")
+	assert.Equal(t, []string{fixtures.ContactAlmanacDeeEmail}, after, "the latest version is Dee alone")
 }
 
 // A stopped series that is published again goes on with the Segment version it pinned, and its review

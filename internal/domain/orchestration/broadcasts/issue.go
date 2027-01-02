@@ -164,7 +164,8 @@ func (m *Module) Hold(ctx context.Context, s *scoped.Scoped, msg Message) (holdr
 }
 
 // Digest is the items of a feed as the message shows them, rendered once: ErrTextTooLong when the
-// message with them is over its Channel's length limit.
+// message with them is over its Channel's length limit. It is measured with no Contact, so a merge tag of
+// one counts as its fallback, or as nothing.
 func (m *Module) Digest(ctx context.Context, s *scoped.Scoped, msg Message, items []feeditem.Item) (feeditem.Digest, error) {
 	digest := feedlist.Render(msg.Channel, items)
 	content, err := contentOf(msg.unsaved())

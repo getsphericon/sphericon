@@ -78,14 +78,14 @@ func emailContent(b *ent.Broadcast, v *ent.BroadcastVariant) outboundmessages.Em
 	}
 }
 
-// broadcastTest is the Test send of Broadcast b: its content, through the Integration a real send of
+// broadcastTest is the Test send of Broadcast b: its content, with the feed items of an issue, through the Integration a real send of
 // it would use.
 func broadcastTest(b *ent.Broadcast) (outboundmessages.BroadcastTest, error) {
 	c, err := contentOf(b)
 	if err != nil {
 		return outboundmessages.BroadcastTest{}, err
 	}
-	return outboundmessages.BroadcastTest{Content: c, IntegrationID: b.IntegrationID}, nil
+	return outboundmessages.BroadcastTest{Content: c, Variables: digestVariables(b), IntegrationID: b.IntegrationID}, nil
 }
 
 // recipientRequest is the Request for one recipient's message of Broadcast b, with its Variant v, on

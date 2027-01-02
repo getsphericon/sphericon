@@ -81,5 +81,5 @@ func (s Schedule) Next(after time.Time, loc *time.Location) (time.Time, error) {
 	if err != nil {
 		return time.Time{}, err
 	}
-	return cal.Next(after.Add(time.Microsecond), loc), nil
+	return cal.Next(after.Add(time.Nanosecond), loc), nil
 }

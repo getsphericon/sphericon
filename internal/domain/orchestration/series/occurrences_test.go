@@ -343,6 +343,28 @@ func TestTheReadOfAnOldFeedSaysNothingOfTheNewOne(t *testing.T) {
 	assert.Empty(t, seriesIDs(failing))
 }
 
+// A series stopped and published again while its feed was read starts afresh: what the read found of the
+// feed is not put back on it.
+func TestTheReadOfAFeedSaysNothingOfASeriesPublishedAgain(t *testing.T) {
+	now := firstMonday.Add(-30 * time.Minute)
+	w := newWorld(t, now)
+	on := series.Address{ID: fixtures.SeriesAlmanacUnreadableID}
+	w.blog.SetDown(true)
+	w.blog.WhileRead(func() {
+		stopped, err := w.series.Deactivate(t.Context(), w.almanac(), on)
+		assert.NoError(t, err)
+		w.blog.SetDown(false)
+		_, err = w.series.Publish(t.Context(), w.almanac(), on, stopped.Series.Revision)
+		assert.NoError(t, err)
+	})
+
+	w.decideAt(t, fixtures.AlmanacID, fixtures.SeriesAlmanacUnreadableID, now)
+
+	failing, err := w.series.UnreadableFeeds(t.Context(), w.almanac())
+	require.NoError(t, err)
+	assert.Empty(t, seriesIDs(failing))
+}
+
 // The occurrences follow the Workspace time zone as it is now: none is made up for at the old one.
 func TestTheOccurrencesFollowAChangeOfTheWorkspaceTimeZone(t *testing.T) {
 	w := newWorld(t, firstMonday.Add(-time.Minute))

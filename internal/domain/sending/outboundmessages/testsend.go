@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/samber/lo"
+
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/content/brandkits"
@@ -80,7 +82,10 @@ type EmailTestAddress struct {
 // the Test send renders and sends, and the Integration a real send of it would go through (nil: the
 // Channel's default).
 type BroadcastTest struct {
-	Content       Content
+	Content Content
+	// Variables are the merge tags of the Broadcast's own that a real send has too, besides the sample
+	// Contact's; none for most.
+	Variables     map[string]any
 	IntegrationID *int64
 }
 
@@ -107,7 +112,7 @@ func (m *Module) SendEmailBroadcastTest(ctx context.Context, s *scoped.Scoped, b
 	return m.sendEmailTest(ctx, s, TestRequest{
 		To:        to.Email,
 		Content:   content,
-		Variables: testVariables(to.Email),
+		Variables: lo.Assign(testVariables(to.Email), b.Variables),
 		// The Integration a real send of the Broadcast would go through.
 		IntegrationID: b.IntegrationID,
 	})
@@ -128,8 +133,7 @@ type SMSTestAddress struct {
 // with its country code, and ErrTestOtherPhone when to.EmailOnly is set (ADR 0132). It is held and
 // refused as SendEmailBroadcastTest is; a Broadcast of another Channel is ErrNoTestSend.
 func (m *Module) SendSMSBroadcastTest(ctx context.Context, s *scoped.Scoped, b BroadcastTest, to SMSTestAddress) error {
-	content, ok := b.Content.(SMSContent)
-	if !ok {
+	if _, ok := b.Content.(SMSContent); !ok {
 		return ErrNoTestSend
 	}
 	if to.EmailOnly {
@@ -139,24 +143,25 @@ func (m *Module) SendSMSBroadcastTest(ctx context.Context, s *scoped.Scoped, b B
 	if err != nil {
 		return ErrTestPhoneInvalid
 	}
-	return m.sendPhoneTest(ctx, s, content, number, b.IntegrationID)
+	return m.sendPhoneTest(ctx, s, b, number)
 }
 
 // sendPhoneTest is the Test send of an SMS or a WhatsApp message to the number to, which the author
-// typed. It goes through the Send route of the Integration integrationID names (nil: the Channel's
-// default) after the Workspace freeze, either holding it as ErrHeld, and skips Send-eligibility: the
+// typed. It goes through the Send route of the Integration the test names (nil: the Channel's default)
+// after the Workspace freeze, either holding it as ErrHeld, and skips Send-eligibility: the
 // author names the number. It is rendered with sample merge data, and since it has no Sending source it
 // gets no unsubscribe link that opts anyone out. It takes no Provider limit or Send cap, records no
 // Outbound message and no Event, so a delivery report finds no message to land on. A refusal of the
 // provider is read as it came, never classified: it holds nothing, defers nothing and suppresses no
 // number, it is the author's ErrTestRefused, with the provider's words when it gave any
 // (providerRefusal). Content that does not render is emailrender.ErrInvalidContent.
-func (m *Module) sendPhoneTest(ctx context.Context, s *scoped.Scoped, content Content, to string, integrationID *int64) error {
+func (m *Module) sendPhoneTest(ctx context.Context, s *scoped.Scoped, b BroadcastTest, to string) error {
+	content := b.Content
 	ws, err := workspace(ctx, s)
 	if err != nil {
 		return err
 	}
-	g, err := m.gate(ctx, s, ws, content, integrationID)
+	g, err := m.gate(ctx, s, ws, content, b.IntegrationID)
 	if err != nil {
 		return err
 	}
@@ -167,7 +172,7 @@ func (m *Module) sendPhoneTest(ctx context.Context, s *scoped.Scoped, content Co
 	if err != nil {
 		return err
 	}
-	req := Request{inert: true, Track: true, Content: content, Variables: testVariables(testSampleEmail), Ref: TransactionalRef{}}
+	req := Request{inert: true, Track: true, Content: content, Variables: lo.Assign(testVariables(testSampleEmail), b.Variables), Ref: TransactionalRef{}}
 	rendered, err := ch.render(ctx, s, rendering{req: req, dest: to, ws: ws}, ch.tracks(req))
 	if err != nil {
 		if isContentError(err) {

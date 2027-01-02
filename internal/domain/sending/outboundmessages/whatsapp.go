@@ -477,7 +477,7 @@ func (m *Module) SendWhatsAppTest(ctx context.Context, s *scoped.Scoped, in Send
 	if err := content.CheckWritten(); err != nil {
 		return emailrender.InvalidContent("", validation.TextOf(err))
 	}
-	return m.sendPhoneTest(ctx, s, content, number, integrationID)
+	return m.sendPhoneTest(ctx, s, BroadcastTest{Content: content, IntegrationID: integrationID}, number)
 }
 
 // WhatsAppPreview is the values of WhatsApp content rendered for a Contact, as a message would carry

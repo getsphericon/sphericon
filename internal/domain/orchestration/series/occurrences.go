@@ -260,13 +260,25 @@ func (m *Module) settle(ctx context.Context, s *scoped.Scoped, r *run, at time.T
 	})
 }
 
-// requireCurrent is errOvertaken for a series that is no longer active on the version the run read.
+// requireCurrent is errOvertaken for a series that is no longer active on the version the run read, or
+// whose cursor is no longer where the run has it: a series stopped and published again is on the same
+// version, and what the run read of its cursor and its feed is of before.
 func requireCurrent(ctx context.Context, s *scoped.Scoped, r *run) error {
-	row, err := active(s, r.row.ID).Only(ctx)
-	if ent.IsNotFound(err) || err == nil && row.LiveVersion().ID != r.live.ID {
+	row, err := active(s, r.row.ID).WithCursor().Only(ctx)
+	if ent.IsNotFound(err) {
 		return errOvertaken
 	}
-	return err
+	if err != nil {
+		return err
+	}
+	cursor, err := row.Edges.CursorOrErr()
+	if err != nil {
+		return err
+	}
+	if row.LiveVersion().ID != r.live.ID || !cursor.DecidedThroughAt.Equal(r.through) {
+		return errOvertaken
+	}
+	return nil
 }
 
 // issueName is the series' name with the issue's date, within the bound of a name.
