@@ -4783,10 +4783,6 @@ const (
 	BroadcastDaycapSharedDraftID = 977011
 	// BroadcastDaycapSharedDraftName is from fixtures/broadcasts.
 	BroadcastDaycapSharedDraftName = "Daycap shared draft"
-	// BroadcastDispatchABCID is from fixtures/broadcasts.
-	BroadcastDispatchABCID = 903107
-	// BroadcastDispatchABCName is from fixtures/broadcasts.
-	BroadcastDispatchABCName = "Dispatch ABC"
 	// BroadcastDispatchABID is from fixtures/broadcasts.
 	BroadcastDispatchABID = 903105
 	// BroadcastDispatchABName is from fixtures/broadcasts.
@@ -18487,12 +18483,6 @@ const (
 	InvitationInitechSamAdminID = 7320
 	// InvitationInitechSamAdminToken is from fixtures/invitations.
 	InvitationInitechSamAdminToken = "inv_fixture_token_initech_sam_admin"
-	// InvitationInvitedOscarMemberEmail is from fixtures/invitations.
-	InvitationInvitedOscarMemberEmail = "vera@invited.test"
-	// InvitationInvitedOscarMemberID is from fixtures/invitations.
-	InvitationInvitedOscarMemberID = 995040
-	// InvitationInvitedOscarMemberToken is from fixtures/invitations.
-	InvitationInvitedOscarMemberToken = "inv_fixture_token_invited_oscar"
 	// InvitationJoinOffNewcomerEmail is from fixtures/invitations.
 	InvitationJoinOffNewcomerEmail = "invited@joinder.test"
 	// InvitationJoinOffNewcomerID is from fixtures/invitations.
@@ -18631,20 +18621,6 @@ const (
 	InvitedAddressGlobexStaleID = 900
 	// InvitedAddressTidewaterTodayID is from fixtures/invited_addresses.
 	InvitedAddressTidewaterTodayID = 3600000
-	// InvitedOscarCollectKey is from fixtures/workspaces.
-	InvitedOscarCollectKey = "omck_test_invitedoscar_collect_key"
-	// InvitedOscarID is from fixtures/workspaces.
-	InvitedOscarID = 995040
-	// InvitedOscarName is from fixtures/workspaces.
-	InvitedOscarName = "Invited Oscar"
-	// InvitedVeraEmail is from fixtures/users.
-	InvitedVeraEmail = "vera@invited.test"
-	// InvitedVeraID is from fixtures/users.
-	InvitedVeraID = 995041
-	// InvitedVeraName is from fixtures/users.
-	InvitedVeraName = "Vera"
-	// InvitedVeraPassword is from fixtures/users.
-	InvitedVeraPassword = "password"
 	// JcAttentionCollectKey is from fixtures/workspaces.
 	JcAttentionCollectKey = "omck_test_jcattention_collect_key"
 	// JcAttentionID is from fixtures/workspaces.

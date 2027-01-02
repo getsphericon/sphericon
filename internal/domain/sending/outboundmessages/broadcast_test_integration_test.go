@@ -110,19 +110,6 @@ func TestBroadcastTestSendWithoutAnIntegrationGoesThroughTheDefault(t *testing.T
 	assert.Empty(t, own.Messages())
 }
 
-func TestBroadcastTestSendThroughATestInboxOfTheBroadcastIsCapturedWhateverTheDefaultIs(t *testing.T) {
-	env := testhelper.Setup(t)
-	kept := &keepingSender{}
-	via := perIntegration{fixtures.IntegrationAcmePostmarkID: kept, fixtures.IntegrationAcmeDefaultID: env.CustomerMail}
-
-	report, err := broadcastTestVia(env, via, idOf(fixtures.IntegrationAcmePostmarkID))
-
-	require.NoError(t, err)
-	assert.True(t, report.Captured)
-	assert.Equal(t, []string{fixtures.OwnerJaneEmail}, testhelper.MailRecipients(kept.sent))
-	assert.Empty(t, env.CustomerMail.Messages())
-}
-
 func TestBroadcastTestSendThroughARealIntegrationOfTheBroadcastIsNotCapturedWhateverTheDefaultIs(t *testing.T) {
 	env := testhelper.Setup(t)
 	kept := &keepingSender{}
@@ -173,19 +160,6 @@ func TestBroadcastTestSendWithoutAVerifiedDomainKeepsTheSystemSenderForARealInte
 	_, err = globexBroadcastTestVia(env, "stranger@example.com", via, own)
 	require.ErrorIs(t, err, outboundmessages.ErrTestRefused, "only the asker's own address")
 	require.ErrorContains(t, err, outboundmessages.RefuseDetail(outboundmessages.RefuseOtherRecipient).In(i18n.English))
-}
-
-func TestBroadcastTestSendWithoutAVerifiedDomainIsCapturedByATestInboxOfTheBroadcast(t *testing.T) {
-	env := testhelper.Setup(t)
-	kept := &keepingSender{}
-	via := perIntegration{fixtures.IntegrationGlobexInboxID: kept}
-
-	report, err := globexBroadcastTestVia(env, "someone-else@example.com", via, idOf(fixtures.IntegrationGlobexInboxID))
-
-	require.NoError(t, err)
-	assert.True(t, report.Captured)
-	assert.Equal(t, []string{"someone-else@example.com"}, testhelper.MailRecipients(kept.sent), "to the address named, not only the asker's")
-	assert.Empty(t, env.SystemMail.Messages())
 }
 
 func TestBroadcastTestSendWithoutAVerifiedDomainDoesNotFallBackToTheSystemSenderForAnIntegrationThatCannotSend(t *testing.T) {

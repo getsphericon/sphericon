@@ -224,13 +224,13 @@ func TestSiteContactImportsAreRefusedToAMemberWithoutContactsImport(t *testing.T
 
 // A file saved with a byte order mark and semicolons uploads; its mapping is proposed from its
 // header, the date column with the one format its sample reads in, numbers with a comma. An unknown
-// or repeated column is left for the Member to decide.
+// or repeated column is left for the Member to decide, and a semicolon inside a quoted cell splits nothing.
 func TestSiteContactImportsCreateReadsAFileWithABOMAndSemicolons(t *testing.T) {
 	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteContactImportsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
 	form := siteapi.SiteContactImportsCreateReq{Data: strings.NewReader(
-		"\xEF\xBB\xBFEmail;First name;birthday;Notes;email\nann@example.com;Ann;1990-02-03;;dup@example.com\nbob@example.com;Bob\n")}
+		"\xEF\xBB\xBFEmail;First name;birthday;Notes;email\nann@example.com;\"Ann; the first\";1990-02-03;;dup@example.com\nbob@example.com;Bob\n")}
 
 	imp, err := john.SiteContactImportsCreate(t.Context(), form, params)
 

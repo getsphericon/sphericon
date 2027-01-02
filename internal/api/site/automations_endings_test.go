@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/automation"
+	"github.com/getsphericon/sphericon/ent/automationversion"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -77,6 +78,24 @@ func TestSiteAutomationsUpdateRemovesTheGoalAndKeepsTheExits(t *testing.T) {
 	assert.True(t, updated.Draft.Value.GoalEvent.Null)
 	draftExits := testhelper.JSONOfEach(t, updated.Draft.Value.ExitEvents)
 	assert.JSONEq(t, paymentRecoveryExits, draftExits)
+}
+
+// An empty list removes every exit of the draft, and an omitted goal event is kept.
+func TestSiteAutomationsUpdateRemovesTheExitsAndKeepsTheGoal(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), AutomationID: eid(fixtures.AutomationPaymentRecoveryID)}
+	form := &siteapi.SiteUpdateAutomationInput{ExitEvents: []siteapi.AutomationExitMatcherInput{}}
+
+	_, err := john.SiteAutomationsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	live := env.Unscoped.AutomationVersion.GetX(t.Context(), fixtures.AutomationPaymentRecoveryVersionID)
+	draft := env.Unscoped.AutomationVersion.Query().
+		Where(automationversion.AutomationID(fixtures.AutomationPaymentRecoveryID), automationversion.IDNEQ(live.ID)).OnlyX(t.Context())
+	assert.Empty(t, draft.Exits)
+	assert.Equal(t, live.Goal, draft.Goal)
+	assert.NotEmpty(t, live.Exits, "the live version keeps its own")
 }
 
 // An exit's or the goal's filter says which Event, never which Contact: a test of the Contact is

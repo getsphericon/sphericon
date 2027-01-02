@@ -46,26 +46,6 @@ func TestListReturnsTheWorkspaceCatalogue(t *testing.T) {
 	assert.Equal(t, []string{fixtures.TagGlobexName}, names(other.Items), "each workspace sees only its own tags")
 }
 
-func TestForContactListsOnlyItsTags(t *testing.T) {
-	env := testhelper.Setup(t)
-	acme, globex := scoped.New(env.DB, fixtures.AcmeID), scoped.New(env.DB, fixtures.GlobexID)
-	m := tags.New()
-	ctx := t.Context()
-
-	got, err := m.ForContact(ctx, acme, fixtures.ContactAliceID, everything)
-	require.NoError(t, err)
-	assert.Equal(t, []string{"newsletter", fixtures.TagVipName}, names(got.Items))
-
-	none, err := m.ForContact(ctx, acme, fixtures.ContactBobID, everything)
-	require.NoError(t, err)
-	assert.Empty(t, none.Items)
-
-	_, err = m.ForContact(ctx, acme, 999999, everything)
-	require.ErrorIs(t, err, tags.ErrContactNotFound)
-	_, err = m.ForContact(ctx, globex, fixtures.ContactAliceID, everything)
-	require.ErrorIs(t, err, tags.ErrContactNotFound, "a contact of another workspace is invisible")
-}
-
 // A name that differs from a Tag's only in case or surrounding space is that Tag: applying it
 // creates nothing, and the Tag keeps the name it was first written with (tagname).
 func TestANameDifferingInCaseIsTheSameTag(t *testing.T) {

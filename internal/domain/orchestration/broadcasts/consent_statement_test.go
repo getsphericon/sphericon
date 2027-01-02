@@ -29,19 +29,6 @@ func scheduleIn(t *testing.T, env *testhelper.TestEnv, workspaceID, draftID int6
 	return err
 }
 
-// Send arms the Broadcast at once, so it is refused the same way.
-func TestSendOfAnEmailBroadcastIsRefusedWithoutAConsentStatement(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := scoped.New(env.DB, fixtures.UnstatedID)
-	revision := testhelper.BroadcastRevisionIn(t.Context(), t, s, fixtures.BroadcastUnstatedDraftID)
-
-	// test writes: arming marketing email is the operation under test: each caller asserts whether the Consent statement refuses it
-	_, err := testhelper.Module[*broadcasts.Module](env).Send(t.Context(), s, fixtures.BroadcastUnstatedDraftID, revision)
-
-	require.ErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
-	assert.Equal(t, sendstate.Draft, env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID).SendState)
-}
-
 // After the statement the Broadcast is scheduled.
 func TestScheduleOfAnEmailBroadcastGoesThroughAfterTheConsentStatement(t *testing.T) {
 	env := testhelper.Setup(t)

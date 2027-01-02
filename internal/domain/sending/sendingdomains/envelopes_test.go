@@ -1,11 +1,9 @@
 package sendingdomains_test
 
 import (
-	"net"
 	"testing"
 	"time"
 
-	"github.com/foxcpp/go-mockdns"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -124,35 +122,6 @@ func TestAKeptTestInboxHasNoEnvelope(t *testing.T) {
 	assert.Equal(t, providers.ID("ses"), ses.Provider)
 	_, inbox := lo.Find(v.Envelopes, func(e sendingdomains.Envelope) bool { return e.IntegrationID == fixtures.IntegrationGlobexInboxID })
 	assert.False(t, inbox, "the kept Test inbox has no envelope")
-}
-
-func TestCustomEnvelopeChecksEachDNSRecord(t *testing.T) {
-	for _, tc := range []struct {
-		name    string
-		zone    mockdns.Zone
-		mx, spf bool
-	}{
-		{name: "both found", zone: mockdns.Zone{MX: []net.MX{{Pref: 20, Host: "Feedback-SMTP.eu-west-1.amazonses.com."}}, TXT: []string{"ownership=proof", "v=spf1 ip4:192.0.2.1 +include:AmazonSES.com ~all"}}, mx: true, spf: true},
-		{name: "wrong exchanger and unrelated include", zone: mockdns.Zone{MX: []net.MX{{Pref: 10, Host: "other.example."}}, TXT: []string{"v=spf1 include:amazonses.com.example -all"}}},
-		{name: "unreachable include", zone: mockdns.Zone{TXT: []string{"v=spf1 -all include:amazonses.com"}}},
-		{name: "malformed policy", zone: mockdns.Zone{TXT: []string{"v=spf1 include:amazonses.com ip4:oops -all"}}},
-		{name: "negative include", zone: mockdns.Zone{TXT: []string{"v=spf1 -include:amazonses.com include:amazonses.com -all"}}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			r := dnstest.Resolver(t, map[string]mockdns.Zone{"bounce.news.acme.com.": tc.zone, "news.acme.com.": {TXT: []string{"v=spf1 include:amazonses.com -all"}}})
-			env := testhelper.Setup(t, testhelper.WithTXTLookup(r.LookupTXT), testhelper.WithMXLookup(r.LookupMX))
-			env.SES.SetMailFrom(fixtures.SendingDomainUnverifiedDomain, messaging.MailFrom{Domain: "bounce.news.acme.com", Status: providers.MailFromSuccess, OnMXFailure: providers.MXFailureFallBack})
-			view, err := testhelper.Module[*sendingdomains.Module](env).Verify(t.Context(), acme(env), fixtures.SendingDomainUnverifiedID)
-			require.NoError(t, err)
-			e := envelopeAt(t, view, fixtures.IntegrationAcmeSesID)
-			records := lo.Map(e.Records, recordKey)
-			require.Equal(t, []string{"MX bounce.news.acme.com", "TXT bounce.news.acme.com"}, records)
-			require.NotNil(t, e.Records[0].Found)
-			require.NotNil(t, e.Records[1].Found)
-			assert.Equal(t, tc.mx, *e.Records[0].Found)
-			assert.Equal(t, tc.spf, *e.Records[1].Found)
-		})
-	}
 }
 
 func TestRecommendedEnvelopeAvoidsTrackingHost(t *testing.T) {

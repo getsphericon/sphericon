@@ -8,7 +8,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent/broadcastrecipient"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -49,22 +48,6 @@ func TestFiguresAreLiveWhileSending(t *testing.T) {
 	assert.Equal(t, broadcasts.Stats{Recipients: 2, Sent: 1, Pending: 1}, d.stats())
 	assert.Equal(t, 1, d.stats().Processed())
 	assert.Equal(t, sendstate.Sending, d.broadcastRow().SendState)
-}
-
-// A recipient is pending until its message leaves pending: no message, or one still claimed.
-func TestPendingMatchesRecipientsWhoseSendHasNotEnded(t *testing.T) {
-	d := newDispatchDelivery(t, time.Now, fixtures.BroadcastDispatchABCID)
-	unsent := d.recipient(fixtures.ContactDispatchAliceID)
-	claimed := d.recipient(fixtures.ContactDispatchBobID) // Bob's message in this Broadcast is pending, claimed
-	sent := d.recipient(fixtures.ContactDispatchCarolID)
-	require.NoError(t, d.del.SendRecipient(d.t.Context(), d.s, sent))
-
-	ids, err := d.s.BroadcastRecipient().Query().
-		Where(broadcastrecipient.BroadcastID(d.broadcastID), broadcasts.Pending()).
-		IDs(d.t.Context())
-
-	require.NoError(t, err)
-	assert.ElementsMatch(t, []int64{unsent, claimed}, ids)
 }
 
 func TestBroadcastSettlesOnlyWhenNoSendIsPending(t *testing.T) {

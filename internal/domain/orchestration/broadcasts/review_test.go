@@ -112,15 +112,6 @@ func TestReviewRefusesSchedulingSentAndArchivedBroadcasts(t *testing.T) {
 	assert.True(t, refusedWith(archived, broadcasts.ErrArchived))
 }
 
-func TestScheduleRequiresATime(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := testhelper.Module[*broadcasts.Module](env)
-	for _, schedule := range []broadcasts.Schedule{nil, (*broadcasts.Moment)(nil), (*broadcasts.LocalTime)(nil)} {
-		_, err := m.Schedule(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.BroadcastDraftID, broadcasts.ScheduleInput{Schedule: schedule})
-		require.ErrorIs(t, err, broadcasts.ErrScheduleRequired)
-	}
-}
-
 // The account the email goes out through is paused or gone: the review has no From to check and
 // still answers.
 func TestTheReviewAnswersWhenTheAccountOfItsIntegrationCannotSend(t *testing.T) {

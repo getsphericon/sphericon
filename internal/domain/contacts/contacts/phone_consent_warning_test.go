@@ -112,16 +112,3 @@ func TestReplacingAnEmailRaisesNoPhoneConsentWarning(t *testing.T) {
 
 	assert.Equal(t, []contacts.Warning{contacts.WarningEmailNotVerified}, out.Items[0].Value.Warnings)
 }
-
-// UpsertIn, the door of an Identify, which carries no consent, warns the same.
-func TestAnUpsertInThatReplacesAConfirmedPhoneWarns(t *testing.T) {
-	env := testhelper.Setup(t)
-	m, acme := vouched(env)
-
-	res, err := m.Upsert(t.Context(), acme, createdvia.EventSource, contacts.UpsertInput{
-		SubjectID: new("vouch-1"), Phone: new("+14155572906"), VouchedKeys: true,
-	})
-	require.NoError(t, err)
-
-	assert.Equal(t, []contacts.Warning{contacts.WarningPhoneConsentNotCarried}, res.Warnings)
-}

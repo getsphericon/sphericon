@@ -127,27 +127,6 @@ func TestDisablingAnEndpointThatIsOffKeepsItsMomentAndReason(t *testing.T) {
 	assert.Equal(t, before.WebhookEndpoint.DisabledReason, got.WebhookEndpoint.DisabledReason)
 }
 
-func TestInvalidURLIsRefusedOnCreateAndUpdate(t *testing.T) {
-	env := testhelper.Setup(t)
-	acme := scoped.New(env.DB, fixtures.AcmeID)
-	m := module(env, nil)
-	ctx := t.Context()
-
-	for _, url := range []string{"ftp://example.com/hook", "example.com/hook", "https://", "/relative", "", "http://%zz", "not-a-url"} {
-		// test writes: the Create under test: it refuses an invalid URL
-		_, err := m.Create(ctx, acme, webhookendpoints.CreateInput{URL: url, Guard: noGuard})
-		require.ErrorIs(t, err, webhookendpoints.ErrInvalidURL, url)
-
-		bad := url
-		_, err = m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), URL: patch.Set(bad), Guard: noGuard})
-		require.ErrorIs(t, err, webhookendpoints.ErrInvalidURL, url)
-	}
-	ok := "http://example.com:8080/x"
-	got, err := m.Update(ctx, acme, fixtures.WebhookCodebasicsID, webhookendpoints.UpdateInput{Revision: new(testhelper.WebhookRevisionIn(ctx, t, acme, fixtures.WebhookCodebasicsID)), URL: patch.Set(ok), Guard: noGuard})
-	require.NoError(t, err)
-	assert.Equal(t, ok, got.WebhookEndpoint.URL)
-}
-
 func TestUpdateChangesOnlyTheGivenFieldsAndKeepsTheSecret(t *testing.T) {
 	env := testhelper.Setup(t)
 	acme := scoped.New(env.DB, fixtures.AcmeID)

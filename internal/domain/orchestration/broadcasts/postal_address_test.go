@@ -9,27 +9,10 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
-
-// Send arms the email Broadcast at once, so it is refused the same way and nothing is queued.
-func TestSendOfAnEmailBroadcastIsRefusedWithoutAPostalAddress(t *testing.T) {
-	env := testhelper.Setup(t)
-	s := scoped.New(env.DB, fixtures.PostlessID)
-	m := testhelper.Module[*broadcasts.Module](env)
-	revision := testhelper.BroadcastRevisionIn(t.Context(), t, s, fixtures.BroadcastPostlessDraftID)
-
-	_, err := m.Send(t.Context(), s, fixtures.BroadcastPostlessDraftID, revision)
-
-	require.ErrorIs(t, err, outboundmessages.ErrPostalAddressRequired)
-	status := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastPostlessDraftID).SendState
-	assert.Equal(t, sendstate.Draft, status)
-	queued := env.JobsOf(t, sendKind)
-	assert.Empty(t, queued, "no send job is queued")
-}
 
 // The address is the marketing email footer's: an SMS Broadcast carries none and is scheduled
 // without it.

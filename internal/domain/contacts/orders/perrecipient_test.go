@@ -63,19 +63,6 @@ func TestRevenuePerRecipientOfTrackedMessagesThatEarnedNothingIsZero(t *testing.
 	assert.Zero(t, *got.Value)
 }
 
-// Without a Reporting currency there is no value, and the tracked messages and the date the credit
-// closes are still given.
-func TestRevenuePerRecipientHasNoValueWithoutAReportingCurrency(t *testing.T) {
-	revenue := counted(nil, "0")
-
-	got := revenue.PerRecipient(orders.Tracked{Messages: 2, LastSentAt: &sentAt}, 5)
-
-	assert.Nil(t, got.Currency)
-	assert.Nil(t, got.Value)
-	assert.Equal(t, 2, got.TrackedMessages)
-	assert.NotNil(t, got.CreditClosesAt)
-}
-
 // For every revenue and set: the value is the amount over the tracked messages, null exactly when
 // there is no currency or no tracked message, and the credit closes the window's days after the last
 // tracked message, null when none is tracked.

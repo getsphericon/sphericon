@@ -1455,18 +1455,6 @@
   segment_version: 1
   created_at: '{{daysAgo 1}}'
   updated_at: '{{hoursAgo 1}}'
-- id: 903107 # fixture: BroadcastDispatchABC
-  channel: email
-  revision: 1
-  name: Dispatch ABC
-  from_email: hello@mail.dispatch.test
-  send_state: sending
-  sending_started_at: '{{daysAgo 1}}'
-  workspace_id: 903100
-  segment_id: 903100
-  segment_version: 1
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{hoursAgo 1}}'
 - id: 903108 # fixture: BroadcastDispatchBobSent
   channel: email
   revision: 1

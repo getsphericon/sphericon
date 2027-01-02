@@ -1190,11 +1190,6 @@
   workspace_id: 995030
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# 995040.
-- id: 995040
-  workspace_id: 995040
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
 # Pennant, PennantBare.
 - id: 996000
   workspace_id: 996000

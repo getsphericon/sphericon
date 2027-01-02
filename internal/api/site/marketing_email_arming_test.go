@@ -81,26 +81,33 @@ func TestArmingABroadcastLocksTheTwoFactorRequirement(t *testing.T) {
 	}
 }
 
-// Publishing an Automation that emails arms it too.
+// Publishing an Automation that emails arms it too, whether its draft goes live or its live version is activated.
 func TestPublishingAnAutomationThatEmailsLocksTheTwoFactorRequirement(t *testing.T) {
-	at := time.Now().UTC().Truncate(time.Second)
-	env := requirementEnv(t, at)
-	owner := env.SiteActor(t, fixtures.StatedConfirmingOwnerEmail)
-	params := siteapi.SiteAutomationsPublishParams{WorkspaceID: eid(fixtures.StatedConfirmingID), AutomationID: eid(fixtures.AutomationStatedConfirmingInactiveID)}
-	form := &siteapi.RevisionInput{Revision: 1}
+	for name, id := range map[string]int64{
+		"a draft":                  fixtures.AutomationStatedConfirmingWinBackID,
+		"an inactive live version": fixtures.AutomationStatedConfirmingInactiveID,
+	} {
+		t.Run(name, func(t *testing.T) {
+			at := time.Now().UTC().Truncate(time.Second)
+			env := requirementEnv(t, at)
+			owner := env.SiteActor(t, fixtures.StatedConfirmingOwnerEmail)
+			params := siteapi.SiteAutomationsPublishParams{WorkspaceID: eid(fixtures.StatedConfirmingID), AutomationID: eid(id)}
+			form := &siteapi.RevisionInput{Revision: 1}
 
-	_, err := owner.SiteAutomationsPublish(t.Context(), form, params)
+			_, err := owner.SiteAutomationsPublish(t.Context(), form, params)
 
-	require.NoError(t, err)
-	workspace, err := env.DB.Workspace.Get(t.Context(), fixtures.StatedConfirmingID)
-	require.NoError(t, err)
-	armedAt, requiredAt := workspace.MarketingEmailArmedAt.UTC(), workspace.SecondFactorRequiredAt.UTC()
-	assert.Equal(t, at, armedAt)
-	assert.Equal(t, at, requiredAt)
-	recipients := testhelper.MailRecipients(armingNotices(env))
-	assert.Equal(t, []string{fixtures.StatedConfirmingOwnerEmail}, recipients)
-	targets := armingTargets(t, env)
-	assert.Equal(t, []string{testhelper.ID(fixtures.StatedConfirmingID)}, targets)
+			require.NoError(t, err)
+			workspace, err := env.DB.Workspace.Get(t.Context(), fixtures.StatedConfirmingID)
+			require.NoError(t, err)
+			armedAt, requiredAt := workspace.MarketingEmailArmedAt.UTC(), workspace.SecondFactorRequiredAt.UTC()
+			assert.Equal(t, at, armedAt)
+			assert.Equal(t, at, requiredAt)
+			recipients := testhelper.MailRecipients(armingNotices(env))
+			assert.Equal(t, []string{fixtures.StatedConfirmingOwnerEmail}, recipients)
+			targets := armingTargets(t, env)
+			assert.Equal(t, []string{testhelper.ID(fixtures.StatedConfirmingID)}, targets)
+		})
+	}
 }
 
 // A second arming finds the Workspace armed: it starts no other grace, notifies no one and records none.
