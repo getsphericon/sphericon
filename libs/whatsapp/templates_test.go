@@ -113,3 +113,28 @@ func TestVariables(t *testing.T) {
 		})
 	}
 }
+
+// An answer without its list says nothing of the templates, so it is no end of them.
+func TestTemplatesRefusesAPageWithoutAList(t *testing.T) {
+	for name, page := range map[string]string{"null": `{"data": null}`, "no list": `{}`} {
+		t.Run(name, func(t *testing.T) {
+			api, _ := graphAPI(t, ok(firstTemplatePage), ok(page))
+
+			templates, err := api.Templates(t.Context(), "token-1", "1")
+
+			var unusable *whatsapp.ResponseError
+			require.ErrorAs(t, err, &unusable)
+			assert.Equal(t, http.StatusOK, unusable.Status)
+			assert.Empty(t, templates)
+		})
+	}
+}
+
+func TestTemplatesOfAnAccountWithoutAny(t *testing.T) {
+	api, _ := graphAPI(t, ok(`{"data": []}`))
+
+	templates, err := api.Templates(t.Context(), "token-1", "1")
+
+	require.NoError(t, err)
+	assert.Empty(t, templates)
+}

@@ -111,6 +111,9 @@ func (c *Client) AppSubscriptions(ctx context.Context, appToken, appID string) (
 	if err != nil {
 		return nil, err
 	}
+	if answer.Data == nil {
+		return nil, errNoList
+	}
 	var subscriptions []AppSubscription
 	for _, s := range answer.Data {
 		subscription := AppSubscription{Object: s.Object, CallbackURL: s.CallbackURL, Active: s.Active}

@@ -77,6 +77,31 @@ func TestAppSubscriptions(t *testing.T) {
 	}}, *received)
 }
 
+// An answer without its list does not say that the app has no address, which a caller would then write over.
+func TestAppSubscriptionsRefusesAnAnswerWithoutAList(t *testing.T) {
+	for name, body := range map[string]string{"null": `{"data": null}`, "no list": `{}`} {
+		t.Run(name, func(t *testing.T) {
+			api, _ := graphAPI(t, ok(body))
+
+			subscriptions, err := api.AppSubscriptions(t.Context(), "1|secret", "1")
+
+			var unusable *whatsapp.ResponseError
+			require.ErrorAs(t, err, &unusable)
+			assert.Equal(t, http.StatusOK, unusable.Status)
+			assert.Empty(t, subscriptions)
+		})
+	}
+}
+
+func TestAppSubscriptionsOfAnAppWithoutAny(t *testing.T) {
+	api, _ := graphAPI(t, ok(`{"data": []}`))
+
+	subscriptions, err := api.AppSubscriptions(t.Context(), "1|secret", "1")
+
+	require.NoError(t, err)
+	assert.Empty(t, subscriptions)
+}
+
 func TestSubscribeAppWebhooks(t *testing.T) {
 	// Meta's example answers with a string, its reference with a boolean.
 	for name, success := range map[string]string{"boolean": `{"success": true}`, "string": `{"success": "true"}`} {

@@ -54,6 +54,10 @@ func (e *ResponseError) Error() string {
 // Unwrap returns what was wrong with the answer.
 func (e *ResponseError) Unwrap() error { return e.Err }
 
+// errNoList is an answer that should hold a list and holds none. An empty list says that there is nothing, and this
+// says nothing.
+var errNoList = &ResponseError{Status: http.StatusOK, Err: errors.New("the answer holds no list")}
+
 // receive sends the request once and decodes a successful answer into out.
 func (c *Client) receive(req *http.Request, out any) error {
 	resp, err := c.http.Do(req)
