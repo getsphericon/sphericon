@@ -23,8 +23,8 @@ container.
 - **The Edition fills two values.** `EditionGrant` is what is switched on: the License features in
   effect, when the key lapsed, the ent hooks and the event consumers. It is read before any module is
   built, because the ent client carries the hooks and the bus the consumers. `EditionParts` is what is
-  built over the core's modules: the Audit log, the Condition's event sets, the Staff console's
-  sections, the service endpoints and the jobs. One value could not hold both: the parts need the
+  built over the core's modules: the Audit log, the Staff console's sections, the service endpoints
+  and the jobs. One value could not hold both: the parts need the
   client that the grant's hooks go into.
 - **The defaults add nothing.** A program with no Edition is the whole core. It refuses the `saas`
   Mode, which needs the `staff` feature (ADR 0060): the core states that rule once

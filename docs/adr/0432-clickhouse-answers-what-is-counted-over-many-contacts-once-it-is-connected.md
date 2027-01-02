@@ -56,6 +56,26 @@ A small Instance needs none of this: Postgres answers it at once, and a second d
   wins.
   The tables are sorted by the Workspace first, and never by what can change: an Event gets its Contact later at an
   Identify and another at a Merge, and ClickHouse replaces a row only by one in the same place.
+- **The Events are sorted by `(workspace_id, action, occurred_at, id)`.** Every test names one action and most a window,
+  so a test reads little but its rows: one over 90 days took 0.09 s, against 0.15 s sorted by the time and 0.25–0.55 s by
+  the id (1M Contacts, 20M Events, #4619). An Event's action and moment never change, and its Contact is left out because
+  it does. There are no partitions: by the month, a read over all time takes 1.3 GB in place of 0.25, and some of them
+  ran out of memory on a server of 2 GB.
+- **The Orders and the Outbound messages are sorted by `(workspace_id, id)`, and the Movements of Orders by
+  `(workspace_id, occurred_at, id)`.** What reads them goes through most of a Workspace's rows, so the order decides
+  little. Sorted by the moment of the claim, the email report took 0.37 s in place of 0.22.
+- **A read takes the newest version of a row with `FINAL`**, and a test of what can change (the Contact, the properties)
+  is never moved before it. On 21M versions of 20M Events it costs about twice a read that ignores versions, 0.37 s and
+  0.17 s over the 10M Events of the commonest action, and 0.25 GB of memory. `argMax` by the id takes 1.6 GB for the
+  same answer and ran out of memory there too.
+- **No column is Nullable**: an absent Contact is 0, and a moment that has not come is the epoch. A null costs a column of
+  its own, and `argMax` passes over it to the Contact an Event had before.
+- **The properties are kept as text**, and a filter reads them with the JSON functions, which answer every filter of the
+  shared corpus as Postgres does. ClickHouse's JSON type is up to twice as fast, but it drops a null, so it cannot tell
+  one from a missing key, and it keeps a list by the types of its elements, so each test of a list needs a form for
+  every type.
+- **The store answers a test with the Contacts that have the Events or the Orders, and Postgres takes the rest.** The
+  store holds no Contacts, so for "at most" it gives those that fail the test.
 - **A hard delete reaches the store through the log of removals.** A deleted row carries no `written_xid`, so its delete
   records a removal in the same transaction, on every client of the application. A Workspace's final erasure
   records one instead of one for each row. Removals are applied apart from the rows, and a row read before its removal
@@ -106,6 +126,12 @@ A small Instance needs none of this: Postgres answers it at once, and a second d
 
 ## Consequences
 
+- A count that Postgres answers from an index alone, an Event at least once or never with no filter, does not get faster:
+  0.4 s on Postgres and 0.8 s with the store, half of it the copy of the ids into Postgres and the count there. A count
+  that has to read the Events or the Orders does: 0.7–6.7 s on Postgres, 0.06–1.5 s with the store. With nothing in
+  memory Postgres takes up to 38 s and the store about as long as before.
+- A server of 2 GB counts 20M Events as fast as one of 16 GB, a few counts at a time: three at once over the whole
+  history of the commonest Event passed, and of eight most were refused for memory.
 - Each figure counted over many Contacts is written twice, for Postgres and for ClickHouse, and a new report is not done
   until both give the same.
 - An Instance that connects the store depends on it: while it is down, no Broadcast to a Segment starts.
