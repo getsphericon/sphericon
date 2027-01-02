@@ -1,14 +1,15 @@
 package sources_test
 
 import (
-	"encoding/json"
 	"maps"
 	"testing"
 	"time"
 
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -41,19 +42,21 @@ func deliverMessages(t *testing.T, env *testhelper.TestEnv, messages ...string) 
 	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: batchOf(t, messages...)})
 }
 
-// visits is "<time> <properties>" of each visit of the Workspace, in the order they happened.
-func visits(t *testing.T, env *testhelper.TestEnv) []string {
+// visit is the hour and minute a visit started at, and the properties of its Event.
+type visit struct {
+	at         string
+	properties map[string]any
+}
+
+// visits is each visit of the Workspace, in the order they happened.
+func visits(t *testing.T, env *testhelper.TestEnv) []visit {
 	t.Helper()
 	rows, err := scoped.New(env.DB, fixtures.StarkID).Event().Query().
 		Where(event.Action(systemevent.VisitStarted)).Order(event.ByOccurredAt()).All(t.Context())
 	require.NoError(t, err)
-	out := make([]string, len(rows))
-	for i, row := range rows {
-		properties, err := json.Marshal(row.Properties)
-		require.NoError(t, err)
-		out[i] = row.OccurredAt.UTC().Format("15:04") + " " + string(properties)
-	}
-	return out
+	return lo.Map(rows, func(row *ent.Event, _ int) visit {
+		return visit{row.OccurredAt.UTC().Format("15:04"), row.Properties}
+	})
 }
 
 func TestThePagesOfAnEventSourceGiveTheVisitsTheTrackerWould(t *testing.T) {
@@ -74,11 +77,11 @@ func TestThePagesOfAnEventSourceGiveTheVisitsTheTrackerWould(t *testing.T) {
 			)
 
 			got := visits(t, env)
-			assert.Equal(t, []string{
-				`08:00 {"referrer":"https://search.example/","url":"https://shop.example/","utm_source":"news"}`,
-				`09:15 {"referrer":"https://shop.example/pay","url":"https://shop.example/idle"}`,
-				`09:20 {"referrer":"https://blog.example/post","url":"https://shop.example/entered"}`,
-				`09:25 {"url":"https://shop.example/campaign","utm_source":"social"}`,
+			assert.Equal(t, []visit{
+				{"08:00", map[string]any{"referrer": "https://search.example/", "url": "https://shop.example/", "utm_source": "news"}},
+				{"09:15", map[string]any{"referrer": "https://shop.example/pay", "url": "https://shop.example/idle"}},
+				{"09:20", map[string]any{"referrer": "https://blog.example/post", "url": "https://shop.example/entered"}},
+				{"09:25", map[string]any{"url": "https://shop.example/campaign", "utm_source": "social"}},
 			}, got)
 		})
 	}
@@ -91,7 +94,7 @@ func TestAPageSentAgainStartsNoSecondVisit(t *testing.T) {
 	deliverMessages(t, env, page, page)
 
 	got := visits(t, env)
-	assert.Equal(t, []string{`08:00 {"url":"https://shop.example/"}`}, got)
+	assert.Equal(t, []visit{{"08:00", map[string]any{"url": "https://shop.example/"}}}, got)
 }
 
 func TestAnOlderPageThatArrivesLateIsOfTheVisitAroundIt(t *testing.T) {
@@ -103,7 +106,7 @@ func TestAnOlderPageThatArrivesLateIsOfTheVisitAroundIt(t *testing.T) {
 	)
 
 	got := visits(t, env)
-	assert.Equal(t, []string{`08:10 {"referrer":"https://shop.example/","url":"https://shop.example/second"}`}, got)
+	assert.Equal(t, []visit{{"08:10", map[string]any{"referrer": "https://shop.example/", "url": "https://shop.example/second"}}}, got)
 }
 
 func TestOnlyWhatABrowserDidKeepsAVisitOfAContactOn(t *testing.T) {
@@ -117,7 +120,7 @@ func TestOnlyWhatABrowserDidKeepsAVisitOfAContactOn(t *testing.T) {
 	)
 
 	got := visits(t, env)
-	assert.Equal(t, []string{`08:00 {"url":"https://shop.example/"}`, `09:00 {"url":"https://shop.example/"}`}, got)
+	assert.Equal(t, []visit{{"08:00", map[string]any{"url": "https://shop.example/"}}, {"09:00", map[string]any{"url": "https://shop.example/"}}}, got)
 }
 
 func TestAnEventOfAVisitorKeepsItsVisitOn(t *testing.T) {
@@ -130,7 +133,7 @@ func TestAnEventOfAVisitorKeepsItsVisitOn(t *testing.T) {
 	)
 
 	got := visits(t, env)
-	assert.Equal(t, []string{`08:00 {"url":"https://shop.example/"}`}, got)
+	assert.Equal(t, []visit{{"08:00", map[string]any{"url": "https://shop.example/"}}}, got)
 }
 
 func TestAnEventAfterAPauseBringsNoVisitBack(t *testing.T) {
@@ -144,9 +147,9 @@ func TestAnEventAfterAPauseBringsNoVisitBack(t *testing.T) {
 	)
 
 	got := visits(t, env)
-	assert.Equal(t, []string{
-		`08:00 {"referrer":"https://search.example/","url":"https://shop.example/"}`,
-		`09:05 {"referrer":"https://search.example/","url":"https://shop.example/"}`,
+	assert.Equal(t, []visit{
+		{"08:00", map[string]any{"referrer": "https://search.example/", "url": "https://shop.example/"}},
+		{"09:05", map[string]any{"referrer": "https://search.example/", "url": "https://shop.example/"}},
 	}, got)
 }
 
@@ -160,9 +163,9 @@ func TestALatePageAfterAPauseIsOfTheVisitThatFollows(t *testing.T) {
 	)
 
 	got := visits(t, env)
-	assert.Equal(t, []string{
-		`08:00 {"url":"https://shop.example/"}`,
-		`08:50 {"referrer":"https://shop.example/first","url":"https://shop.example/second"}`,
+	assert.Equal(t, []visit{
+		{"08:00", map[string]any{"url": "https://shop.example/"}},
+		{"08:50", map[string]any{"referrer": "https://shop.example/first", "url": "https://shop.example/second"}},
 	}, got)
 }
 
@@ -192,7 +195,7 @@ func TestAVisitReadFromHistoryIsHistory(t *testing.T) {
 	}))
 
 	got := visits(t, env)
-	assert.Equal(t, []string{`12:00 {"url":"https://shop.example/"}`}, got)
+	assert.Equal(t, []visit{{"12:00", map[string]any{"url": "https://shop.example/"}}}, got)
 	told := testhelper.Queued[*contactevents.VisitStarted](t, env, systemevent.VisitStarted)
 	assert.Empty(t, told, "no webhook, Rule or Automation is told")
 }

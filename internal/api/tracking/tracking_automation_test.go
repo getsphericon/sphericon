@@ -1,7 +1,6 @@
 package tracking_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
@@ -84,15 +83,14 @@ func TestAClickOfAnAutomationEmailNamesItsVersionAndStep(t *testing.T) {
 	click, err := env.Unscoped.Event.Query().Where(event.Action(systemevent.MessageClicked), event.ContactID(fixtures.ContactAliceID)).
 		Order(ent.Desc(event.FieldID)).First(t.Context())
 	require.NoError(t, err)
-	properties := testhelper.Document(t, click.Properties)
-	var got map[string]json.RawMessage
-	require.NoError(t, json.Unmarshal([]byte(properties), &got))
-	automationID := testhelper.JSONValue[int64](t, got[systemevent.AutomationIDProperty])
-	version := testhelper.JSONValue[int64](t, got[systemevent.AutomationVersionProperty])
-	step := testhelper.JSONValue[string](t, got[systemevent.AutomationStepIDProperty])
-	assert.Equal(t, int64(fixtures.AutomationWelcomeSeriesID), automationID)
-	assert.Equal(t, int64(1), version, "the version by its number")
-	assert.Equal(t, "8cdd0b49-43f8-527f-8de5-aa77c9a36138", step, "the welcome email's Step")
+	named := lo.PickByKeys(click.Properties, []string{
+		systemevent.AutomationIDProperty, systemevent.AutomationVersionProperty, systemevent.AutomationStepIDProperty,
+	})
+	assert.Equal(t, map[string]any{
+		systemevent.AutomationIDProperty: float64(fixtures.AutomationWelcomeSeriesID),
+		// The version by its number, and the welcome email's Step.
+		systemevent.AutomationVersionProperty: 1.0, systemevent.AutomationStepIDProperty: "8cdd0b49-43f8-527f-8de5-aa77c9a36138",
+	}, named)
 }
 
 // stampsOf is when the Automation message was first opened and clicked, once the projection ran.

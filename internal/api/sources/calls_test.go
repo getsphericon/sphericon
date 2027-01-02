@@ -17,10 +17,13 @@ import (
 )
 
 func TestAPageAndAScreenAreRecordedWithTheFieldsTheTrackerRecords(t *testing.T) {
-	for name, tc := range map[string]struct{ message, action, recorded string }{
+	for name, tc := range map[string]struct {
+		message, action string
+		recorded        storedEvent
+	}{
 		"page": {"page", "page.view",
-			`2026-12-11T11:10:00.123Z {"path":"/pricing","referrer":"https://www.google.com/","title":"Pricing","url":"https://stark.example.com/pricing?plan=pro"}`},
-		"screen": {"screen", "screen.view", `2026-12-11T11:15:00Z {"name":"Course Library"}`},
+			storedEvent{"2026-12-11T11:10:00.123Z", map[string]any{"path": "/pricing", "referrer": "https://www.google.com/", "title": "Pricing", "url": "https://stark.example.com/pricing?plan=pro"}}},
+		"screen": {"screen", "screen.view", storedEvent{"2026-12-11T11:15:00Z", map[string]any{"name": "Course Library"}}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)
@@ -28,7 +31,7 @@ func TestAPageAndAScreenAreRecordedWithTheFieldsTheTrackerRecords(t *testing.T) 
 			deliverSegmentOK(t, env, tc.message)
 			stored := storedEvents(t, env, tc.action)
 			outcomes := attemptOutcomes(t, env, "segment")
-			assert.Equal(t, []string{tc.recorded}, stored)
+			assert.Equal(t, []storedEvent{tc.recorded}, stored)
 			assert.Equal(t, []string{"accepted"}, outcomes)
 		})
 	}
@@ -94,7 +97,7 @@ func TestATrackOlderThanTheLiveWindowIsABackfillThatEnrollsNoAutomation(t *testi
 
 	stored := storedEvents(t, env, "Subscription Renewed")
 	queued := env.EvaluatedEvents(t, jobs.EvaluateTriggerArgs{}.Kind())
-	assert.Equal(t, []string{`2026-12-01T09:00:00Z {"plan":"pro"}`}, stored)
+	assert.Equal(t, []storedEvent{{"2026-12-01T09:00:00Z", map[string]any{"plan": "pro"}}}, stored)
 	assert.Empty(t, queued, "a late Event is a Backfill and queues no evaluation")
 }
 
@@ -126,7 +129,7 @@ func TestARepeatOfAnOrderCompletedChangesNothing(t *testing.T) {
 	orderIDs := lo.Map(orders, func(o *ent.Order, _ int) string { return o.OrderID })
 	require.Equal(t, []string{"A-7731"}, orderIDs)
 	assert.EqualValues(t, fixtures.ContactStarkFullID, *orders[0].ContactID)
-	assert.Equal(t, []string{`2026-12-11T10:00:00Z {"currency":"USD","order_id":"A-7731","products":[{"name":"Go basics course","price":59.9,"product_id":"sku-1","quantity":1}],"total":59.9}`}, stored)
+	assert.Equal(t, []storedEvent{completedOrder}, stored)
 	assert.Equal(t, []string{"duplicate", "accepted"}, outcomes)
 }
 

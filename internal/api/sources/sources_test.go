@@ -21,9 +21,11 @@ import (
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/trackingattempt"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eventsources"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
 // The Event sources of Stark in fixtures/event_sources.yml; the Contact of Stark whose Subject ID the
@@ -114,17 +116,20 @@ func segmentBatch(t *testing.T, env *testhelper.TestEnv, names ...string) {
 	deliverOK(t, env, delivery{path: segmentPath, key: segmentKey, body: batchOf(t, messages...)})
 }
 
-// storedEvents is the time and properties of each Event of action Stark has, in order, each on the
-// Contact user-1 names.
-func storedEvents(t *testing.T, env *testhelper.TestEnv, action string) []string {
+// storedEvent is when an Event happened, as RFC 3339, and its properties.
+type storedEvent struct {
+	at         string
+	properties map[string]any
+}
+
+// storedEvents is each Event of action Stark has, in order, each on the Contact user-1 names.
+func storedEvents(t *testing.T, env *testhelper.TestEnv, action string) []storedEvent {
 	t.Helper()
 	rows, err := scoped.New(env.DB, fixtures.StarkID).Event().Query().Where(event.Action(action)).Order(ent.Asc(event.FieldID)).All(t.Context())
 	require.NoError(t, err)
-	out := make([]string, len(rows))
+	out := make([]storedEvent, len(rows))
 	for i, e := range rows {
-		props, err := json.Marshal(e.Properties)
-		require.NoError(t, err)
-		out[i] = e.OccurredAt.UTC().Format(time.RFC3339Nano) + " " + string(props)
+		out[i] = storedEvent{e.OccurredAt.UTC().Format(time.RFC3339Nano), e.Properties}
 		require.NotNil(t, e.ContactID)
 		assert.Equal(t, int64(fixtures.ContactStarkFullID), *e.ContactID)
 	}
@@ -155,23 +160,24 @@ func attemptOutcomes(t *testing.T, env *testhelper.TestEnv, source string) []str
 
 func TestATrackOfEveryPlatformAndLibraryRecordsOneEventWithItsActionPropertiesAndTime(t *testing.T) {
 	for name, tc := range map[string]struct {
-		path, key, platform, message, action, recorded string
+		path, key, platform, message, action string
+		recorded                             storedEvent
 	}{
 		"segment browser": {segmentPath, segmentKey, "segment", "track_browser", "Course Started",
-			`2026-12-11T11:00:00.551Z {"course":"go-basics","lessons":12}`},
+			storedEvent{"2026-12-11T11:00:00.551Z", map[string]any{"course": "go-basics", "lessons": 12.0}}},
 		"segment server": {segmentPath, segmentKey, "segment", "track_server", "Subscription Renewed",
-			`2026-12-11T11:30:00Z {"plan":"pro","seats":3}`},
+			storedEvent{"2026-12-11T11:30:00Z", map[string]any{"plan": "pro", "seats": 3.0}}},
 		"rudderstack browser": {rudderPath, rudderKey, "rudderstack", "track_browser", "Lesson Completed",
-			`2026-12-11T11:20:00.95Z {"course":"go-basics","lesson":4}`},
+			storedEvent{"2026-12-11T11:20:00.95Z", map[string]any{"course": "go-basics", "lesson": 4.0}}},
 		"rudderstack server": {rudderPath, rudderKey, "rudderstack", "track_server", "Invoice Paid",
-			`2026-12-11T11:40:01.102Z {"amount":4200,"currency":"EUR"}`},
+			storedEvent{"2026-12-11T11:40:01.102Z", map[string]any{"amount": 4200.0, "currency": "EUR"}}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := setup(t)
 
 			deliverOK(t, env, delivery{path: tc.path, key: tc.key, body: recorded(t, tc.platform, tc.message)})
 			stored := storedEvents(t, env, tc.action)
-			assert.Equal(t, []string{tc.recorded}, stored)
+			assert.Equal(t, []storedEvent{tc.recorded}, stored)
 		})
 	}
 }
@@ -181,7 +187,7 @@ func TestAMessageWithoutATimestampTakesItsOriginalTimestamp(t *testing.T) {
 
 	deliverSegmentOK(t, env, "track_without_timestamp")
 	stored := storedEvents(t, env, "Report Exported")
-	assert.Equal(t, []string{`2026-12-11T09:15:00Z {"format":"csv"}`}, stored)
+	assert.Equal(t, []storedEvent{{"2026-12-11T09:15:00Z", map[string]any{"format": "csv"}}}, stored)
 }
 
 // takenTrack is a track of the message id the Segment source has already taken (a receipt of
@@ -340,12 +346,21 @@ func TestAMessageThatCanNeverBeValidAnswers400WithItsReason(t *testing.T) {
 	}
 }
 
+// completedOrder is the Event of the recorded track_order_completed.
+var completedOrder = storedEvent{"2026-12-11T10:00:00Z", map[string]any{
+	orders.OrderIDProperty: "A-7731", orders.CurrencyProperty: "USD", "total": 59.9,
+	"products": []any{map[string]any{
+		string(conditiontree.LineKeyProductID): "sku-1", string(conditiontree.LineKeyName): "Go basics course",
+		string(conditiontree.LineKeyPrice): 59.9, string(conditiontree.LineKeyQuantity): 1.0,
+	}},
+}}
+
 func TestAnOrderCompletedIsAnEventUnderItsOwnName(t *testing.T) {
 	env := setup(t)
 
 	deliverSegmentOK(t, env, "track_order_completed")
 	stored := storedEvents(t, env, "Order Completed")
-	assert.Equal(t, []string{`2026-12-11T10:00:00Z {"currency":"USD","order_id":"A-7731","products":[{"name":"Go basics course","price":59.9,"product_id":"sku-1","quantity":1}],"total":59.9}`}, stored)
+	assert.Equal(t, []storedEvent{completedOrder}, stored)
 }
 
 func TestEveryRequestIsAnAttemptUnderItsPlatformAndNoRowHoldsTheKey(t *testing.T) {
