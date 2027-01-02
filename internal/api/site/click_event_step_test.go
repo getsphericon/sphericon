@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"testing"
 
 	"github.com/samber/lo"
@@ -30,23 +29,16 @@ func textLink(t *testing.T, env *testhelper.TestEnv, messageID int64) string {
 	return link.Token
 }
 
-// textClick is the properties of the one message.clicked Event the Contact has of the text with the id, each as
-// its JSON.
-func textClick(t *testing.T, env *testhelper.TestEnv, contactID, messageID int64) map[string]string {
+// textClick is the properties of the one message.clicked Event the Contact has of the text with the id.
+func textClick(t *testing.T, env *testhelper.TestEnv, contactID, messageID int64) map[string]any {
 	t.Helper()
 	recorded, err := env.Unscoped.Event.Query().Where(event.ContactID(contactID), event.Action(systemevent.MessageClicked)).All(t.Context())
 	require.NoError(t, err)
-	about := testhelper.ID(messageID)
-	clicks := lo.FilterMap(recorded, func(e *ent.Event, _ int) (map[string]string, bool) {
-		encoded, err := json.Marshal(e.Properties)
-		require.NoError(t, err)
-		var properties map[string]json.RawMessage
-		err = json.Unmarshal(encoded, &properties)
-		require.NoError(t, err)
-		return lo.MapValues(properties, func(raw json.RawMessage, _ string) string { return string(raw) }), string(properties["outboundMessageId"]) == about
+	clicks := lo.FilterMap(recorded, func(e *ent.Event, _ int) (map[string]any, bool) {
+		return e.Properties, e.Properties["outboundMessageId"] == float64(messageID)
 	})
-	messages := lo.Map(clicks, func(c map[string]string, _ int) string { return c["outboundMessageId"] })
-	require.Equal(t, []string{about}, messages, "the one click of the text")
+	messages := lo.Map(clicks, func(c map[string]any, _ int) any { return c["outboundMessageId"] })
+	require.Equal(t, []any{float64(messageID)}, messages, "the one click of the text")
 	return clicks[0]
 }
 
@@ -58,11 +50,14 @@ func TestAClickOfAnAutomationTextNamesItsVersionAndStep(t *testing.T) {
 	env.FollowShortLink(t, token)
 
 	click := textClick(t, env, fixtures.ContactCartwheelAdaID, fixtures.OutboundMessageCartwheelAdaCartID)
-	assert.Equal(t, testhelper.ID(fixtures.AutomationCartwheelCartID), click[systemevent.AutomationIDProperty])
-	assert.Equal(t, `"sms"`, click["channel"])
-	assert.Equal(t, "false", click["machine"])
-	assert.Equal(t, "1", click[systemevent.AutomationVersionProperty], "the version by its number")
-	assert.Equal(t, `"000f3304-a000-4000-8000-000000000001"`, click[systemevent.AutomationStepIDProperty], "the Step that texted Ada, the cart Automation's only one")
+	named := lo.PickByKeys(click, []string{
+		"channel", "machine", systemevent.AutomationIDProperty, systemevent.AutomationVersionProperty, systemevent.AutomationStepIDProperty,
+	})
+	assert.Equal(t, map[string]any{
+		"channel": "sms", "machine": false, systemevent.AutomationIDProperty: float64(fixtures.AutomationCartwheelCartID),
+		// The version by its number, and the Step that texted Ada, the cart Automation's only one.
+		systemevent.AutomationVersionProperty: 1.0, systemevent.AutomationStepIDProperty: "000f3304-a000-4000-8000-000000000001",
+	}, named)
 }
 
 // Ada's text of the Pennant offer was not followed yet.
@@ -73,9 +68,10 @@ func TestAClickOfABroadcastTextNamesNoVersionOrStep(t *testing.T) {
 	env.FollowShortLink(t, token)
 
 	click := textClick(t, env, fixtures.ContactPennantAdaID, fixtures.OutboundMessagePennantAdaOfferID)
-	assert.Equal(t, testhelper.ID(fixtures.BroadcastPennantOfferID), click[systemevent.BroadcastIDProperty])
-	assert.NotContains(t, click, systemevent.AutomationVersionProperty)
-	assert.NotContains(t, click, systemevent.AutomationStepIDProperty)
+	named := lo.PickByKeys(click, []string{
+		systemevent.BroadcastIDProperty, systemevent.AutomationVersionProperty, systemevent.AutomationStepIDProperty,
+	})
+	assert.Equal(t, map[string]any{systemevent.BroadcastIDProperty: float64(fixtures.BroadcastPennantOfferID)}, named)
 }
 
 // beaCartClick is the click of Bea's text of the Cartwheel cart Automation, a fixture Event, as the Event list

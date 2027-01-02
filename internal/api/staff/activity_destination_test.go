@@ -2,13 +2,13 @@ package staff_test
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
 	"testing"
 	"time"
 
+	"github.com/go-faster/jx"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -551,9 +551,8 @@ func assertDomainActivity(t *testing.T, entries []siteapi.SiteEventResource, at 
 		ContactID:  siteapi.NilEntityID{Null: true},
 		Email:      siteapi.NilString{Null: true},
 	}}, actual)
-	props, err := json.Marshal(entries[0].Properties.Value)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"sendingDomainId":"2","sourceWorkspaceId":"1","sourceOrganizationId":"1"}`, string(props))
+	properties := lo.MapValues(entries[0].Properties.Value, func(raw jx.Raw, _ string) string { return testhelper.JSONValue[string](t, raw) })
+	assert.Equal(t, map[string]string{"sendingDomainId": "2", "sourceWorkspaceId": "1", "sourceOrganizationId": "1"}, properties)
 }
 
 type rollbackDomainVerification struct{}

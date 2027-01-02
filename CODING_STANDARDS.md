@@ -555,8 +555,8 @@ Two kinds of check run in `mise run check`, chosen by what the rule needs (`REVI
   `ElementsMatch` and `testhelper.SiteRefusal`. `Equal` compares the type too, so a number is written in the
   type of its field (`int32(3)`); `EqualValues` converts, and hides a field that changed its type.
 - **A value is compared as a value, and a JSON document with `JSONEq`.** An Audit entry's `Diff` is a map already
-  (`events.Change`, `events.Became`), a generated type is written as that type, and a property left as raw JSON is
-  read with `testhelper.JSONValue`: none of them is marshalled to be compared. `JSONEq` is for a whole document: a
+  (`events.Change`, `events.Became`), and so are an Event's `Properties`; a generated type is written as that type,
+  and a property left as raw JSON is read with `testhelper.JSONValue`: none of them is marshalled to be compared. `JSONEq` is for a whole document: a
   stored one (ADR 0169), a definition read back as its author wrote it (a Condition, a Trigger, Steps), a request's
   model against the response's, which are different types, and a body read as it was written, where a typed decoder
   would skip a field that must not be there.

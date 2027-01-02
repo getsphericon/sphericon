@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"slices"
 	"strconv"
@@ -130,23 +129,27 @@ func (c *crm) reconciles(t *testing.T, events ...*v1.EventSourceResult) {
 
 // dealOrder is an Order of a deal, by its Events: how many cancel and correct it.
 type dealOrder struct {
-	deal, total, currency string
-	cancelled, corrected  int
+	deal                 string
+	total                float64
+	currency             string
+	cancelled, corrected int
 }
 
-func usd(deal, total string) dealOrder { return dealOrder{deal: deal, total: total, currency: "USD"} }
+func usd(deal string, total float64) dealOrder {
+	return dealOrder{deal: deal, total: total, currency: "USD"}
+}
 
 func cancelledOnce(order dealOrder) dealOrder {
 	order.cancelled = 1
 	return order
 }
 
-// eventProperty is a property of the Event, as its JSON text without quotes.
-func eventProperty(t *testing.T, event *ent.Event, name string) string {
+// eventProperty is a property of the Event, which must be a V.
+func eventProperty[V any](t *testing.T, event *ent.Event, name string) V {
 	t.Helper()
-	text, err := json.Marshal(event.Properties[name])
-	require.NoError(t, err)
-	return strings.Trim(string(text), `"`)
+	value, ok := event.Properties[name].(V)
+	require.True(t, ok, "%s is %v", name, event.Properties[name])
+	return value
 }
 
 // events are the order Events of the CRM's deals.
@@ -159,13 +162,13 @@ func (c *crm) events(t *testing.T, action string) []*ent.Event {
 func (c *crm) orders(t *testing.T) []dealOrder {
 	t.Helper()
 	about := func(action string) map[string]int {
-		return lo.CountValuesBy(c.events(t, action), func(event *ent.Event) string { return eventProperty(t, event, "order_id") })
+		return lo.CountValuesBy(c.events(t, action), func(event *ent.Event) string { return eventProperty[string](t, event, "order_id") })
 	}
 	cancelled, corrected := about(orders.ActionCancelled), about(orders.ActionUpdated)
 	return lo.Map(c.events(t, orders.ActionCompleted), func(event *ent.Event, _ int) dealOrder {
-		id := eventProperty(t, event, "order_id")
+		id := eventProperty[string](t, event, "order_id")
 		deal, _, _ := strings.Cut(id, ":")
-		return dealOrder{deal: deal, total: eventProperty(t, event, "total"), currency: eventProperty(t, event, "currency"), cancelled: cancelled[id], corrected: corrected[id]}
+		return dealOrder{deal: deal, total: eventProperty[float64](t, event, "total"), currency: eventProperty[string](t, event, "currency"), cancelled: cancelled[id], corrected: corrected[id]}
 	})
 }
 
@@ -195,7 +198,7 @@ var dealStories = map[string]struct {
 		t.Helper()
 		countedDeal(t, c, tell)
 	},
-		revenue: "19.50", orders: []dealOrder{usd("deal", "19.5")},
+		revenue: "19.50", orders: []dealOrder{usd("deal", 19.5)},
 	},
 	"won and left after the setting was turned off again": {connection: fixtures.ConnectionDealerID, tell: func(t *testing.T, c *crm, tell tell) {
 		t.Helper()
@@ -204,14 +207,14 @@ var dealStories = map[string]struct {
 		c.clock.Advance(time.Hour)
 		tell(t, testhelper.DealWon("late", dealPerson, c.clock.Now(), "7", "USD"), testhelper.DealLeftWon("deal", dealPerson, c.clock.Now()))
 	},
-		revenue: "19.50", orders: []dealOrder{usd("deal", "19.5")},
+		revenue: "19.50", orders: []dealOrder{usd("deal", 19.5)},
 	},
 	// Turned on again, it counts from then on, and not what was won or left Won while it was off.
 	"told late of what happened while the setting was off": {connection: fixtures.ConnectionDealerID, tell: func(t *testing.T, c *crm, tell tell) {
 		t.Helper()
 		countedAgain(t, c, tell)
 	},
-		revenue: "24.50", orders: []dealOrder{usd("deal", "19.5"), usd("next", "5")},
+		revenue: "24.50", orders: []dealOrder{usd("deal", 19.5), usd("next", 5)},
 	},
 	// Its new Order takes the place of the one it kept while the setting was off.
 	"won again after the setting was off": {connection: fixtures.ConnectionDealerID, tell: func(t *testing.T, c *crm, tell tell) {
@@ -220,31 +223,31 @@ var dealStories = map[string]struct {
 		c.clock.Advance(time.Hour)
 		tell(t, testhelper.DealWon("deal", dealPerson, c.clock.Now(), "30", "USD"))
 	},
-		revenue: "35.00", orders: []dealOrder{cancelledOnce(usd("deal", "19.5")), usd("deal", "30"), usd("next", "5")},
+		revenue: "35.00", orders: []dealOrder{cancelledOnce(usd("deal", 19.5)), usd("deal", 30), usd("next", 5)},
 	},
 	// The first read of a CRM brings years of deals, and one won before the setting makes no Order however late it is
 	// told. Saving the setting again does not move the moment.
-	"won before the setting and told after it": {connection: fixtures.ConnectionDealerID, tell: toldOfYears, revenue: "3.00", orders: []dealOrder{usd("at-once", "3")}},
+	"won before the setting and told after it": {connection: fixtures.ConnectionDealerID, tell: toldOfYears, revenue: "3.00", orders: []dealOrder{usd("at-once", 3)}},
 	// The leaving names no person, and the Order is cancelled all the same.
 	"left Won": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
 		t.Helper()
 		leftDeal(t, c, tell)
 	},
-		revenue: "0.00", orders: []dealOrder{cancelledOnce(usd("deal", "10"))},
+		revenue: "0.00", orders: []dealOrder{cancelledOnce(usd("deal", 10))},
 	},
 	"left Won and told of again": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
 		t.Helper()
 		won := leftDeal(t, c, tell)
 		tell(t, testhelper.DealWon("deal", dealPerson, won, "10", "USD"), testhelper.DealLeftWon("deal", "", won.Add(time.Hour)))
 	},
-		revenue: "0.00", orders: []dealOrder{cancelledOnce(usd("deal", "10"))},
+		revenue: "0.00", orders: []dealOrder{cancelledOnce(usd("deal", 10))},
 	},
 	"won again after it left Won": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
 		t.Helper()
 		won := leftDeal(t, c, tell)
 		tell(t, testhelper.DealWon("deal", dealPerson, won.Add(2*time.Hour), "12", "USD"))
 	},
-		revenue: "12.00", orders: []dealOrder{cancelledOnce(usd("deal", "10")), usd("deal", "12")},
+		revenue: "12.00", orders: []dealOrder{cancelledOnce(usd("deal", 10)), usd("deal", 12)},
 	},
 	// The reports of one deal may be processed in any order.
 	"left Won and never told as won": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
@@ -261,7 +264,7 @@ var dealStories = map[string]struct {
 		tell(t, testhelper.DealWon("deal", dealPerson, won.Add(2*time.Hour), "12", "USD"))
 		tell(t, testhelper.DealWon("deal", dealPerson, won, "10", "USD"))
 	},
-		revenue: "12.00", orders: []dealOrder{cancelledOnce(usd("deal", "10")), usd("deal", "12")},
+		revenue: "12.00", orders: []dealOrder{cancelledOnce(usd("deal", 10)), usd("deal", 12)},
 	},
 	// The older of two winnings is over by the later one, also when it is told after it and no leaving is.
 	"told as won a second time before the first": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
@@ -270,7 +273,7 @@ var dealStories = map[string]struct {
 		tell(t, testhelper.DealWon("deal", dealPerson, won.Add(time.Hour), "12", "USD"))
 		tell(t, testhelper.DealWon("deal", dealPerson, won, "10", "USD"))
 	},
-		revenue: "12.00", orders: []dealOrder{cancelledOnce(usd("deal", "10")), usd("deal", "12")},
+		revenue: "12.00", orders: []dealOrder{cancelledOnce(usd("deal", 10)), usd("deal", 12)},
 	},
 	// A deal won and left within one second of the CRM's clock is not won, whichever is told first.
 	"won and left at once": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
@@ -281,7 +284,7 @@ var dealStories = map[string]struct {
 		tell(t, testhelper.DealLeftWon("left-first", "", at))
 		tell(t, testhelper.DealWon("left-first", dealPerson, at, "7", "USD"))
 	},
-		revenue: "0.00", orders: []dealOrder{cancelledOnce(usd("won-first", "10")), cancelledOnce(usd("left-first", "7"))},
+		revenue: "0.00", orders: []dealOrder{cancelledOnce(usd("won-first", 10)), cancelledOnce(usd("left-first", 7))},
 	},
 	"won without a usable amount": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) { t.Helper(); unusableAmounts(t, c, tell) }, revenue: "0"},
 	"given its amount later": {connection: fixtures.ConnectionDealerCountingID, tell: func(t *testing.T, c *crm, tell tell) {
@@ -289,7 +292,7 @@ var dealStories = map[string]struct {
 		at := unusableAmounts(t, c, tell)
 		tell(t, testhelper.DealWon("no-amount", dealPerson, at, "10", "USD"))
 	},
-		revenue: "10.00", orders: []dealOrder{usd("no-amount", "10")},
+		revenue: "10.00", orders: []dealOrder{usd("no-amount", 10)},
 	},
 }
 
@@ -425,7 +428,7 @@ func TestWonDealsAreRevenueThroughTheRemoteExecutor(t *testing.T) {
 
 // One winning makes one Order, whoever tells it and how often, and an amount corrected in the CRM corrects it.
 func TestAWinningMakesOneOrderHoweverItIsTold(t *testing.T) {
-	corrected := []dealOrder{{deal: "deal", total: "19.5", currency: "USD", corrected: 1}}
+	corrected := []dealOrder{{deal: "deal", total: 19.5, currency: "USD", corrected: 1}}
 	correct := func(t *testing.T, c *crm, won *v1.EventSourceResult) *v1.EventSourceResult {
 		t.Helper()
 		at := c.clock.Now()
@@ -441,14 +444,14 @@ func TestAWinningMakesOneOrderHoweverItIsTold(t *testing.T) {
 		orders  []dealOrder
 	}{
 		"twice": {
-			func(t *testing.T, c *crm, won *v1.EventSourceResult) { t.Helper(); c.calls(t, won, won) }, "19.50", []dealOrder{usd("deal", "19.5")},
+			func(t *testing.T, c *crm, won *v1.EventSourceResult) { t.Helper(); c.calls(t, won, won) }, "19.50", []dealOrder{usd("deal", 19.5)},
 		},
 		"by two Connections of one account": {
 			func(t *testing.T, c *crm, won *v1.EventSourceResult) {
 				t.Helper()
 				c.calls(t, won)
 				c.callsAt(t, fixtures.ConnectionDealerCountingTooID, won)
-			}, "19.50", []dealOrder{usd("deal", "19.5")},
+			}, "19.50", []dealOrder{usd("deal", 19.5)},
 		},
 		"with its amount corrected": {
 			func(t *testing.T, c *crm, won *v1.EventSourceResult) { t.Helper(); correct(t, c, won) }, "21.00", corrected,
@@ -492,7 +495,7 @@ func TestAWinningEndsOnceAtTheEarliestTurnKnown(t *testing.T) {
 	unpriced := func(start time.Time) *v1.EventSourceResult {
 		return testhelper.DealWon("deal", dealPerson, start.Add(time.Hour), "", "")
 	}
-	both := []dealOrder{cancelledOnce(usd("deal", "10")), usd("deal", "12")}
+	both := []dealOrder{cancelledOnce(usd("deal", 10)), usd("deal", 12)}
 	for name, tc := range map[string]struct {
 		told    []func(start time.Time) *v1.EventSourceResult
 		ended   time.Duration
@@ -543,7 +546,7 @@ func TestADeliveryWhosePersonIsRefusedKeepsTheTurnOfTheDeal(t *testing.T) {
 		siteapi.BusinessEventDeliveryOutcomeApplied, siteapi.BusinessEventDeliveryOutcomeInvalid, siteapi.BusinessEventDeliveryOutcomeInvalid,
 	}, deliveryOutcomes(history))
 	made := c.orders(t)
-	assert.ElementsMatch(t, []dealOrder{cancelledOnce(usd("left", "10")), usd("won", "7")}, made)
+	assert.ElementsMatch(t, []dealOrder{cancelledOnce(usd("left", 10)), usd("won", 7)}, made)
 }
 
 func TestAReconciliationWhosePersonIsRefusedKeepsTheTurnOfTheDeal(t *testing.T) {
@@ -559,7 +562,7 @@ func TestAReconciliationWhosePersonIsRefusedKeepsTheTurnOfTheDeal(t *testing.T) 
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SyncRunSkipReasonEmailInvalid, runs.Items[0].LastSkipped.Value.Reason)
 	made := c.orders(t)
-	assert.ElementsMatch(t, []dealOrder{cancelledOnce(usd("left", "10")), usd("won", "7")}, made)
+	assert.ElementsMatch(t, []dealOrder{cancelledOnce(usd("left", 10)), usd("won", 7)}, made)
 }
 
 // A callback names its person in an Identify before the Track of the deal. A name that is too long is left
@@ -595,7 +598,7 @@ func TestTheOrderOfADealIsOfWhomItsCallbackIdentifies(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, []siteapi.BusinessEventDeliveryOutcome{tc.outcome}, deliveryOutcomes(history))
 			made := c.orders(t)
-			assert.Equal(t, []dealOrder{usd("deal", "10")}, made)
+			assert.Equal(t, []dealOrder{usd("deal", 10)}, made)
 			buyers := lo.Map(c.events(t, orders.ActionCompleted), func(event *ent.Event, _ int) *int64 { return event.ContactID })
 			assert.Equal(t, []*int64{tc.of}, buyers)
 		})
@@ -616,7 +619,7 @@ func TestAnImportShowsAWonDealInAnotherCurrency(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.SyncRunSkippedRecord{ID: other.GetMessageId(), Reason: siteapi.SyncRunSkipReasonOrderConflict}, runs.Items[0].LastSkipped.Value)
 	made := c.orders(t)
-	assert.Equal(t, []dealOrder{usd("deal", "10")}, made)
+	assert.Equal(t, []dealOrder{usd("deal", 10)}, made)
 }
 
 // A report in another currency does not change the Order, and says so where deliveries are listed. It is a
@@ -628,8 +631,8 @@ func TestAWonDealToldInAnotherCurrencyIsAConflict(t *testing.T) {
 		outcomes []siteapi.BusinessEventDeliveryOutcome
 		orders   []dealOrder
 	}{
-		"of a deal still won":     {false, []siteapi.BusinessEventDeliveryOutcome{applied, conflict}, []dealOrder{usd("deal", "10")}},
-		"of a deal that left Won": {true, []siteapi.BusinessEventDeliveryOutcome{applied, applied, conflict}, []dealOrder{cancelledOnce(usd("deal", "10"))}},
+		"of a deal still won":     {false, []siteapi.BusinessEventDeliveryOutcome{applied, conflict}, []dealOrder{usd("deal", 10)}},
+		"of a deal that left Won": {true, []siteapi.BusinessEventDeliveryOutcome{applied, applied, conflict}, []dealOrder{cancelledOnce(usd("deal", 10))}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			c := setupCRM(t, "embedded", fixtures.ConnectionDealerCountingID)
@@ -672,7 +675,7 @@ func TestAnOrderOfADealCancelledAnotherWayIsCancelledOnce(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.MoneyAmount("0.00"), revenue.Current.Total)
 			made := c.orders(t)
-			assert.Equal(t, []dealOrder{cancelledOnce(usd("deal", "10"))}, made)
+			assert.Equal(t, []dealOrder{cancelledOnce(usd("deal", 10))}, made)
 		})
 	}
 }
@@ -701,7 +704,7 @@ func TestAReconciliationGivesAndCancelsTheOrdersOfDeals(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, siteapi.MoneyAmount("10.00"), revenue.Current.Total)
 	made := c.orders(t)
-	assert.ElementsMatch(t, []dealOrder{usd("deal", "10"), cancelledOnce(usd("stranger", "6"))}, made)
+	assert.ElementsMatch(t, []dealOrder{usd("deal", 10), cancelledOnce(usd("stranger", 6))}, made)
 }
 
 // An unknown person of the past becomes no Contact by an import, which gives their Order all the same.
@@ -716,7 +719,7 @@ func TestAnImportedDealMakesNoContactOfAStranger(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, strangers.Items)
 	made := c.orders(t)
-	assert.Equal(t, []dealOrder{usd("stranger", "6")}, made)
+	assert.Equal(t, []dealOrder{usd("stranger", 6)}, made)
 }
 
 // readStranger imports a deal of a person the Workspace does not know.
@@ -792,7 +795,7 @@ func TestAWonDealKeepsItsExactAmount(t *testing.T) {
 	assert.Equal(t, int64(0), account.WonDeals.Value.WithoutOrder)
 	made := c.orders(t)
 	assert.ElementsMatch(t, []dealOrder{
-		{deal: "yen", total: "1200", currency: "JPY"}, {deal: "dinar", total: "1.234", currency: "KWD"}, usd("large", "1234567890123.45"),
+		{deal: "yen", total: 1200, currency: "JPY"}, {deal: "dinar", total: 1.234, currency: "KWD"}, usd("large", 1234567890123.45),
 	}, made)
 }
 

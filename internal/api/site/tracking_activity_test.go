@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -98,12 +97,12 @@ func TestARejectedIdentifyIsKeptWithoutItsCredentials(t *testing.T) {
 	assert.True(t, attempt.IdentityTokenPresent)
 	assert.Equal(t, "failed", attempt.IdentityVerification)
 	assert.Equal(t, "the identity token does not verify: it must be an HS256 token signed with the workspace's identity secret, name a subject, email or phone, and expire within a day", attempt.Reason)
-	payload, err := json.Marshal(attempt.Payload)
-	require.NoError(t, err)
-	assert.Contains(t, string(payload), `"count":3`)
-	assert.Contains(t, string(payload), `"tokenCount":2`)
+	payload := testhelper.Document(t, attempt.Payload)
+	counts, tokenCounts := testhelper.JSONValuesOf(t, payload, "count"), testhelper.JSONValuesOf(t, payload, "tokenCount")
+	assert.Equal(t, []any{3.0}, counts)
+	assert.Equal(t, []any{2.0}, tokenCounts)
 	for _, secret := range []string{"bad-proof", "private-value", fixtures.AcmeCollectKey} {
-		assert.NotContains(t, string(payload), secret)
+		assert.NotContains(t, payload, secret)
 	}
 }
 
