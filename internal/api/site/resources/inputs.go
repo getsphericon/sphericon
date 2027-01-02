@@ -105,6 +105,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingcall"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingconsent"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptoutcome"
 	"github.com/getsphericon/sphericon/internal/vocabulary/whatsappmessage"
@@ -368,6 +369,9 @@ type Inputs interface {
 	EngagementTrackingDefaultIn(source siteapi.EngagementTrackingDecision) trackingdecision.Decision
 	TrackerConsentSet(source *siteapi.SiteSetTrackerConsentInput) workspaceview.SetTrackerConsentInput
 	ExcludedReferrersSet(source *siteapi.SiteSetExcludedReferrersInput) workspaceview.SetExcludedReferrersInput
+	VisitorRetentionSet(source *siteapi.SiteSetVisitorRetentionInput) workspaceview.SetVisitorRetentionInput
+	// goverter:enum:transform value
+	VisitorRetentionIn(source siteapi.VisitorRetention) visitorretention.Period
 	VerifiedAddressRuleSet(source *siteapi.SiteSetVerifiedAddressRuleInput) workspaceview.SetVerifiedAddressRuleInput
 	LinkIdentitySet(source *siteapi.SiteSetLinkIdentityInput) workspaceview.SetLinkIdentityInput
 	RevenueSettingsSet(source *siteapi.SiteUpdateRevenueSettingsInput) workspaces.SetRevenueSettingsInput

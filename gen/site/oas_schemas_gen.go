@@ -79287,6 +79287,9 @@ type SiteAdLinks struct {
 	UntaggedVisits int32 `json:"untaggedVisits"`
 	// The largest groups of them, 20 at most.
 	Untagged []SiteUntaggedPaidVisits `json:"untagged"`
+	// Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it:
+	// their visits are missing there, the tagged ones too. Null when nothing is missing.
+	VisitorsDeletedUpTo NilTimestamp `json:"visitorsDeletedUpTo"`
 }
 
 // GetLinks returns the value of Links.
@@ -79314,6 +79317,11 @@ func (s *SiteAdLinks) GetUntagged() []SiteUntaggedPaidVisits {
 	return s.Untagged
 }
 
+// GetVisitorsDeletedUpTo returns the value of VisitorsDeletedUpTo.
+func (s *SiteAdLinks) GetVisitorsDeletedUpTo() NilTimestamp {
+	return s.VisitorsDeletedUpTo
+}
+
 // SetLinks sets the value of Links.
 func (s *SiteAdLinks) SetLinks(val []SiteAdLink) {
 	s.Links = val
@@ -79337,6 +79345,11 @@ func (s *SiteAdLinks) SetUntaggedVisits(val int32) {
 // SetUntagged sets the value of Untagged.
 func (s *SiteAdLinks) SetUntagged(val []SiteUntaggedPaidVisits) {
 	s.Untagged = val
+}
+
+// SetVisitorsDeletedUpTo sets the value of VisitorsDeletedUpTo.
+func (s *SiteAdLinks) SetVisitorsDeletedUpTo(val NilTimestamp) {
+	s.VisitorsDeletedUpTo = val
 }
 
 // What a Provider says of the ad spend it tells (ADR 0427).
@@ -81492,6 +81505,9 @@ func (s *SiteAnalyticsEventAction) SetLastAt(val Timestamp) {
 type SiteAnalyticsEvents struct {
 	// One row per action.
 	Actions []SiteAnalyticsEventAction `json:"actions"`
+	// Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it:
+	// the counts are without their Events there. Null when nothing is missing.
+	VisitorsDeletedUpTo NilTimestamp `json:"visitorsDeletedUpTo"`
 }
 
 // GetActions returns the value of Actions.
@@ -81499,9 +81515,19 @@ func (s *SiteAnalyticsEvents) GetActions() []SiteAnalyticsEventAction {
 	return s.Actions
 }
 
+// GetVisitorsDeletedUpTo returns the value of VisitorsDeletedUpTo.
+func (s *SiteAnalyticsEvents) GetVisitorsDeletedUpTo() NilTimestamp {
+	return s.VisitorsDeletedUpTo
+}
+
 // SetActions sets the value of Actions.
 func (s *SiteAnalyticsEvents) SetActions(val []SiteAnalyticsEventAction) {
 	s.Actions = val
+}
+
+// SetVisitorsDeletedUpTo sets the value of VisitorsDeletedUpTo.
+func (s *SiteAnalyticsEvents) SetVisitorsDeletedUpTo(val NilTimestamp) {
+	s.VisitorsDeletedUpTo = val
 }
 
 // One clicked link with its clicks in the range, split by the Broadcast or Automation that carried it.
@@ -81966,6 +81992,9 @@ type SiteAnalyticsResult struct {
 	// A row per Channel of the Channels table, and per Channel with a credited Event. Their credited
 	// counts add up to `credited`.
 	Channels []SiteAnalyticsResultChannel `json:"channels"`
+	// Up to when the Visitors nobody identified were deleted (ADR 0215), when the period or the one before
+	// it starts before it: the totals are without their Events there. Null when nothing is missing.
+	VisitorsDeletedUpTo NilTimestamp `json:"visitorsDeletedUpTo"`
 }
 
 // GetResultID returns the value of ResultID.
@@ -82003,6 +82032,11 @@ func (s *SiteAnalyticsResult) GetChannels() []SiteAnalyticsResultChannel {
 	return s.Channels
 }
 
+// GetVisitorsDeletedUpTo returns the value of VisitorsDeletedUpTo.
+func (s *SiteAnalyticsResult) GetVisitorsDeletedUpTo() NilTimestamp {
+	return s.VisitorsDeletedUpTo
+}
+
 // SetResultID sets the value of ResultID.
 func (s *SiteAnalyticsResult) SetResultID(val EntityID) {
 	s.ResultID = val
@@ -82036,6 +82070,11 @@ func (s *SiteAnalyticsResult) SetSeries(val []SiteAnalyticsResultCounts) {
 // SetChannels sets the value of Channels.
 func (s *SiteAnalyticsResult) SetChannels(val []SiteAnalyticsResultChannel) {
 	s.Channels = val
+}
+
+// SetVisitorsDeletedUpTo sets the value of VisitorsDeletedUpTo.
+func (s *SiteAnalyticsResult) SetVisitorsDeletedUpTo(val NilTimestamp) {
+	s.VisitorsDeletedUpTo = val
 }
 
 // What one Channel's messages led to of a Result. Its count is by the day of the Event, and its rate
@@ -86451,6 +86490,10 @@ type SiteCampaignReport struct {
 	// False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most
 	// visited of them have a row then, and no campaign is told to have no visits.
 	AllVisitsRead bool `json:"allVisitsRead"`
+	// Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it:
+	// a campaign only they came by has no row then, or is told to have no visits. Null when nothing is
+	// missing.
+	VisitorsDeletedUpTo NilTimestamp `json:"visitorsDeletedUpTo"`
 }
 
 // GetItems returns the value of Items.
@@ -86513,6 +86556,11 @@ func (s *SiteCampaignReport) GetAllVisitsRead() bool {
 	return s.AllVisitsRead
 }
 
+// GetVisitorsDeletedUpTo returns the value of VisitorsDeletedUpTo.
+func (s *SiteCampaignReport) GetVisitorsDeletedUpTo() NilTimestamp {
+	return s.VisitorsDeletedUpTo
+}
+
 // SetItems sets the value of Items.
 func (s *SiteCampaignReport) SetItems(val []SiteCampaignRow) {
 	s.Items = val
@@ -86571,6 +86619,11 @@ func (s *SiteCampaignReport) SetOtherCurrencyOrders(val []SiteOrdersInCurrency) 
 // SetAllVisitsRead sets the value of AllVisitsRead.
 func (s *SiteCampaignReport) SetAllVisitsRead(val bool) {
 	s.AllVisitsRead = val
+}
+
+// SetVisitorsDeletedUpTo sets the value of VisitorsDeletedUpTo.
+func (s *SiteCampaignReport) SetVisitorsDeletedUpTo(val NilTimestamp) {
+	s.VisitorsDeletedUpTo = val
 }
 
 // A row of the report of campaigns.
@@ -109898,6 +109951,34 @@ func (s *SiteSetVerifiedAddressRuleInput) SetRevision(val jx.Raw) {
 	s.Revision = val
 }
 
+// Set how long the Workspace keeps a Visitor nobody identified (ADR 0215).
+// Ref: #/components/schemas/SiteSetVisitorRetentionInput
+type SiteSetVisitorRetentionInput struct {
+	VisitorRetention VisitorRetention `json:"visitorRetention"`
+	// The resource's `revision` as read: taken and ignored.
+	Revision jx.Raw `json:"revision"`
+}
+
+// GetVisitorRetention returns the value of VisitorRetention.
+func (s *SiteSetVisitorRetentionInput) GetVisitorRetention() VisitorRetention {
+	return s.VisitorRetention
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteSetVisitorRetentionInput) GetRevision() jx.Raw {
+	return s.Revision
+}
+
+// SetVisitorRetention sets the value of VisitorRetention.
+func (s *SiteSetVisitorRetentionInput) SetVisitorRetention(val VisitorRetention) {
+	s.VisitorRetention = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteSetVisitorRetentionInput) SetRevision(val jx.Raw) {
+	s.Revision = val
+}
+
 // Ref: #/components/schemas/SiteSettleAdSpendOverlapInput
 type SiteSettleAdSpendOverlapInput struct {
 	// Every place of `overlap` that the person was shown, in any order.
@@ -118340,6 +118421,54 @@ func (s *SiteVerifyEmailResultHeaders) SetSetCookie(val string) {
 // SetResponse sets the value of Response.
 func (s *SiteVerifyEmailResultHeaders) SetResponse(val SiteVerifyEmailResult) {
 	s.Response = val
+}
+
+// What a period would delete (ADR 0215).
+// Ref: #/components/schemas/SiteVisitorRetentionPreview
+type SiteVisitorRetentionPreview struct {
+	// Visitors with no contact last seen longer ago than the period asked for.
+	Visitors int32 `json:"visitors"`
+}
+
+// GetVisitors returns the value of Visitors.
+func (s *SiteVisitorRetentionPreview) GetVisitors() int32 {
+	return s.Visitors
+}
+
+// SetVisitors sets the value of Visitors.
+func (s *SiteVisitorRetentionPreview) SetVisitors(val int32) {
+	s.Visitors = val
+}
+
+// How long the Workspace keeps a Visitor nobody identified (ADR 0215).
+// Ref: #/components/schemas/SiteVisitorRetentionResource
+type SiteVisitorRetentionResource struct {
+	// A Visitor with no contact last seen longer ago than this is deleted with its events by the next
+	// daily run; `13m` until an Owner or Admin sets another.
+	VisitorRetention VisitorRetention `json:"visitorRetention"`
+	// The Workspace's revision this answer shows (ADR 0119): a change of the period may carry it, and it
+	// is ignored (ADR 0205).
+	Revision Revision `json:"revision"`
+}
+
+// GetVisitorRetention returns the value of VisitorRetention.
+func (s *SiteVisitorRetentionResource) GetVisitorRetention() VisitorRetention {
+	return s.VisitorRetention
+}
+
+// GetRevision returns the value of Revision.
+func (s *SiteVisitorRetentionResource) GetRevision() Revision {
+	return s.Revision
+}
+
+// SetVisitorRetention sets the value of VisitorRetention.
+func (s *SiteVisitorRetentionResource) SetVisitorRetention(val VisitorRetention) {
+	s.VisitorRetention = val
+}
+
+// SetRevision sets the value of Revision.
+func (s *SiteVisitorRetentionResource) SetRevision(val Revision) {
+	s.Revision = val
 }
 
 // The Warehouse feed of a Connection: the Workspace's data kept up to date in the customer's own
@@ -130463,6 +130592,70 @@ func (s *VisitStartedHistoryEventAction) UnmarshalText(data []byte) error {
 	switch VisitStartedHistoryEventAction(data) {
 	case VisitStartedHistoryEventActionVisitStarted:
 		*s = VisitStartedHistoryEventActionVisitStarted
+		return nil
+	default:
+		return errors.Errorf("invalid value: %q", data)
+	}
+}
+
+// How long after its last visit a Visitor nobody identified is kept, in calendar months (ADR 0215).
+// Ref: #/components/schemas/VisitorRetention
+type VisitorRetention string
+
+const (
+	VisitorRetention1m  VisitorRetention = "1m"
+	VisitorRetention3m  VisitorRetention = "3m"
+	VisitorRetention6m  VisitorRetention = "6m"
+	VisitorRetention13m VisitorRetention = "13m"
+	VisitorRetention25m VisitorRetention = "25m"
+)
+
+// AllValues returns all VisitorRetention values.
+func (VisitorRetention) AllValues() []VisitorRetention {
+	return []VisitorRetention{
+		VisitorRetention1m,
+		VisitorRetention3m,
+		VisitorRetention6m,
+		VisitorRetention13m,
+		VisitorRetention25m,
+	}
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s VisitorRetention) MarshalText() ([]byte, error) {
+	switch s {
+	case VisitorRetention1m:
+		return []byte(s), nil
+	case VisitorRetention3m:
+		return []byte(s), nil
+	case VisitorRetention6m:
+		return []byte(s), nil
+	case VisitorRetention13m:
+		return []byte(s), nil
+	case VisitorRetention25m:
+		return []byte(s), nil
+	default:
+		return nil, errors.Errorf("invalid value: %q", s)
+	}
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler.
+func (s *VisitorRetention) UnmarshalText(data []byte) error {
+	switch VisitorRetention(data) {
+	case VisitorRetention1m:
+		*s = VisitorRetention1m
+		return nil
+	case VisitorRetention3m:
+		*s = VisitorRetention3m
+		return nil
+	case VisitorRetention6m:
+		*s = VisitorRetention6m
+		return nil
+	case VisitorRetention13m:
+		*s = VisitorRetention13m
+		return nil
+	case VisitorRetention25m:
+		*s = VisitorRetention25m
 		return nil
 	default:
 		return errors.Errorf("invalid value: %q", data)

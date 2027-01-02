@@ -115,6 +115,10 @@ model SiteCampaignReport {
   /** False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most visited of
    * them have a row then, and no campaign is told to have no visits */
   allVisitsRead: boolean;
+
+  /** Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it: a
+   * campaign only they came by has no row then, or is told to have no visits. Null when nothing is missing. */
+  visitorsDeletedUpTo: Timestamp | null;
 }
 
 namespace SiteAnalytics {

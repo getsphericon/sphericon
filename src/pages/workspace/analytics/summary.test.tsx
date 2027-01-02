@@ -43,6 +43,7 @@ const answerFor = (resultId: string) => ({
   resultId,
   name: resultId === '1' ? 'Trial' : 'Demo',
   counting: null,
+  visitorsDeletedUpTo: null,
   current: resultId === '1' ? counts(48, 12) : counts(9, 3),
   previous: counts(20, 5),
   series: [],
@@ -97,4 +98,17 @@ test('the page opens on the first Result, and the picked one stays in the URL wi
     result: '2',
   })
   expect(reads).toEqual(['1?from=2026-11-01&to=2026-11-30', '2?from=2026-11-01&to=2026-11-30'])
+})
+
+test('a count of a Result says that events of deleted visitors are missing', async () => {
+  worker.use(
+    getSiteWorkspaceResultsListMockHandler({ items: [named('1', 'Trial')] }),
+    http.get(getSiteAnalyticsResultUrl(':workspaceId', ':resultId'), () =>
+      HttpResponse.json({ ...answerFor('1'), visitorsDeletedUpTo: '2026-11-15T12:00:00Z' }),
+    ),
+  )
+
+  const { screen } = await renderWithRouter(<SummaryPage />, november)
+
+  await expect.element(screen.getByText(/^Some events before .* may be missing/)).toBeVisible()
 })

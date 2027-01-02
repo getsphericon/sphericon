@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 )
 
 // Mutation represents an operation that mutates the Workspace nodes in the graph.
@@ -55,6 +56,7 @@ type Mutation struct {
 	addattribution_window_days               *int
 	ad_window_days                           *int
 	addad_window_days                        *int
+	visitor_retention                        *visitorretention.Period
 	send_cap                                 *int
 	addsend_cap                              *int
 	domain_join_enabled                      *bool
@@ -1444,6 +1446,38 @@ func (m *Mutation) ResetAdWindowDays() {
 	m.ad_window_days = nil
 	m.addad_window_days = nil
 	delete(m.clearedFields, FieldAdWindowDays)
+}
+
+// SetVisitorRetention sets the "visitor_retention" field.
+func (m *Mutation) SetVisitorRetention(v visitorretention.Period) {
+	m.visitor_retention = &v
+}
+
+// VisitorRetention returns the value of the "visitor_retention" field in the mutation.
+func (m *Mutation) VisitorRetention() (r visitorretention.Period, exists bool) {
+	v := m.visitor_retention
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearVisitorRetention clears the value of the "visitor_retention" field.
+func (m *Mutation) ClearVisitorRetention() {
+	m.visitor_retention = nil
+	m.clearedFields[FieldVisitorRetention] = struct{}{}
+}
+
+// VisitorRetentionCleared returns if the "visitor_retention" field was cleared in this mutation.
+func (m *Mutation) VisitorRetentionCleared() bool {
+	_, ok := m.clearedFields[FieldVisitorRetention]
+	return ok
+}
+
+// ResetVisitorRetention resets all changes to the "visitor_retention" field.
+func (m *Mutation) ResetVisitorRetention() {
+	m.visitor_retention = nil
+	delete(m.clearedFields, FieldVisitorRetention)
 }
 
 // SetSendCap sets the "send_cap" field.
@@ -8629,7 +8663,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 49)
+	fields := make([]string, 0, 50)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -8722,6 +8756,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.ad_window_days != nil {
 		fields = append(fields, FieldAdWindowDays)
+	}
+	if m.visitor_retention != nil {
+		fields = append(fields, FieldVisitorRetention)
 	}
 	if m.send_cap != nil {
 		fields = append(fields, FieldSendCap)
@@ -8847,6 +8884,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.AttributionWindowDays()
 	case FieldAdWindowDays:
 		return m.AdWindowDays()
+	case FieldVisitorRetention:
+		return m.VisitorRetention()
 	case FieldSendCap:
 		return m.SendCap()
 	case FieldDomainJoinEnabled:
@@ -9115,6 +9154,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetAdWindowDays(v)
+		return nil
+	case FieldVisitorRetention:
+		v, ok := value.(visitorretention.Period)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVisitorRetention(v)
 		return nil
 	case FieldSendCap:
 		v, ok := value.(int)
@@ -9404,6 +9450,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldAdWindowDays) {
 		fields = append(fields, FieldAdWindowDays)
 	}
+	if m.FieldCleared(FieldVisitorRetention) {
+		fields = append(fields, FieldVisitorRetention)
+	}
 	if m.FieldCleared(FieldSendCap) {
 		fields = append(fields, FieldSendCap)
 	}
@@ -9519,6 +9568,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldAdWindowDays:
 		m.ClearAdWindowDays()
+		return nil
+	case FieldVisitorRetention:
+		m.ClearVisitorRetention()
 		return nil
 	case FieldSendCap:
 		m.ClearSendCap()
@@ -9653,6 +9705,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldAdWindowDays:
 		m.ResetAdWindowDays()
+		return nil
+	case FieldVisitorRetention:
+		m.ResetVisitorRetention()
 		return nil
 	case FieldSendCap:
 		m.ResetSendCap()

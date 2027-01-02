@@ -4159,6 +4159,12 @@ const (
 	BindingPacerTia91032Destination = "91032"
 	// BindingPacerTia91032ID is from fixtures/bindings.
 	BindingPacerTia91032ID = 910301
+	// BindingPasserbyLongAgoDestination is from fixtures/bindings.
+	BindingPasserbyLongAgoDestination = "453600"
+	// BindingPasserbyLongAgoID is from fixtures/bindings.
+	BindingPasserbyLongAgoID = 453600
+	// BindingPasserbyLongAgoVisitorID is from fixtures/bindings.
+	BindingPasserbyLongAgoVisitorID = "453601"
 	// BindingTgVisitorEmmaDestination is from fixtures/bindings.
 	BindingTgVisitorEmmaDestination = "70002"
 	// BindingTgVisitorEmmaID is from fixtures/bindings.
@@ -10771,6 +10777,10 @@ const (
 	ContactPaidBeforeEnrolledEmail = "paid.early@codebasics.dev"
 	// ContactPaidBeforeEnrolledID is from fixtures/contacts.
 	ContactPaidBeforeEnrolledID = 132
+	// ContactPasserbyReaderEmail is from fixtures/contacts.
+	ContactPasserbyReaderEmail = "reader@passerby.test"
+	// ContactPasserbyReaderID is from fixtures/contacts.
+	ContactPasserbyReaderID = 453600
 	// ContactPatientEmail is from fixtures/contacts.
 	ContactPatientEmail = "contact@patient.example.com"
 	// ContactPatientID is from fixtures/contacts.
@@ -12419,6 +12429,22 @@ const (
 	DrafteryOwnerDoraPassword = "password"
 	// DrafteryOwnerMembershipID is from fixtures/memberships.
 	DrafteryOwnerMembershipID = 3500000
+	// DrifterCollectKey is from fixtures/workspaces.
+	DrifterCollectKey = "omck_test_drifter_collect_key"
+	// DrifterID is from fixtures/workspaces.
+	DrifterID = 453700
+	// DrifterName is from fixtures/workspaces.
+	DrifterName = "Drifter"
+	// DrifterOwnerEmail is from fixtures/users.
+	DrifterOwnerEmail = "owner@drifter.test"
+	// DrifterOwnerID is from fixtures/users.
+	DrifterOwnerID = 453700
+	// DrifterOwnerMembershipID is from fixtures/memberships.
+	DrifterOwnerMembershipID = 453700
+	// DrifterOwnerName is from fixtures/users.
+	DrifterOwnerName = "Drifter owner"
+	// DrifterOwnerPassword is from fixtures/users.
+	DrifterOwnerPassword = "password"
 	// DualingCollectKey is from fixtures/workspaces.
 	DualingCollectKey = "omck_test_dualing_collect_key"
 	// DualingID is from fixtures/workspaces.
@@ -12911,6 +12937,24 @@ const (
 	EventDomInstanceOwnAction = "instance_activity.workspace_created"
 	// EventDomInstanceOwnID is from fixtures/events.
 	EventDomInstanceOwnID = 950095
+	// EventDrifterFreshFirstAction is from fixtures/events.
+	EventDrifterFreshFirstAction = "page_view"
+	// EventDrifterFreshFirstID is from fixtures/events.
+	EventDrifterFreshFirstID = 453702
+	// EventDrifterFreshFirstVisitorID is from fixtures/events.
+	EventDrifterFreshFirstVisitorID = "vis-fresh"
+	// EventDrifterFreshLastAction is from fixtures/events.
+	EventDrifterFreshLastAction = "page_view"
+	// EventDrifterFreshLastID is from fixtures/events.
+	EventDrifterFreshLastID = 453703
+	// EventDrifterFreshLastVisitorID is from fixtures/events.
+	EventDrifterFreshLastVisitorID = "vis-fresh"
+	// EventDrifterLongAgoAction is from fixtures/events.
+	EventDrifterLongAgoAction = "page_view"
+	// EventDrifterLongAgoID is from fixtures/events.
+	EventDrifterLongAgoID = 453701
+	// EventDrifterLongAgoVisitorID is from fixtures/events.
+	EventDrifterLongAgoVisitorID = "vis-long-ago"
 	// EventEnrolledArchivedAutomationAction is from fixtures/events.
 	EventEnrolledArchivedAutomationAction = "automation.enrolled"
 	// EventEnrolledArchivedAutomationEmail is from fixtures/events.
@@ -13739,6 +13783,48 @@ const (
 	EventPageView300DaysOldEmail = "old310@example.com"
 	// EventPageView300DaysOldID is from fixtures/events.
 	EventPageView300DaysOldID = 310
+	// EventPasserbyGuestOrderAction is from fixtures/events.
+	EventPasserbyGuestOrderAction = "order.completed"
+	// EventPasserbyGuestOrderID is from fixtures/events.
+	EventPasserbyGuestOrderID = 453603
+	// EventPasserbyGuestOrderVisitorID is from fixtures/events.
+	EventPasserbyGuestOrderVisitorID = "vis-twin"
+	// EventPasserbyLongAgoFirstAction is from fixtures/events.
+	EventPasserbyLongAgoFirstAction = "page_view"
+	// EventPasserbyLongAgoFirstID is from fixtures/events.
+	EventPasserbyLongAgoFirstID = 453601
+	// EventPasserbyLongAgoFirstVisitorID is from fixtures/events.
+	EventPasserbyLongAgoFirstVisitorID = "vis-long-ago"
+	// EventPasserbyLongAgoLastAction is from fixtures/events.
+	EventPasserbyLongAgoLastAction = "page_view"
+	// EventPasserbyLongAgoLastID is from fixtures/events.
+	EventPasserbyLongAgoLastID = 453602
+	// EventPasserbyLongAgoLastVisitorID is from fixtures/events.
+	EventPasserbyLongAgoLastVisitorID = "vis-long-ago"
+	// EventPasserbyReaderAction is from fixtures/events.
+	EventPasserbyReaderAction = "page_view"
+	// EventPasserbyReaderElsewhereAction is from fixtures/events.
+	EventPasserbyReaderElsewhereAction = "page_view"
+	// EventPasserbyReaderElsewhereID is from fixtures/events.
+	EventPasserbyReaderElsewhereID = 453607
+	// EventPasserbyReaderElsewhereVisitorID is from fixtures/events.
+	EventPasserbyReaderElsewhereVisitorID = "vis-long-ago"
+	// EventPasserbyReaderID is from fixtures/events.
+	EventPasserbyReaderID = 453606
+	// EventPasserbyReaderVisitorID is from fixtures/events.
+	EventPasserbyReaderVisitorID = "vis-reader"
+	// EventPasserbyRegularFirstAction is from fixtures/events.
+	EventPasserbyRegularFirstAction = "page_view"
+	// EventPasserbyRegularFirstID is from fixtures/events.
+	EventPasserbyRegularFirstID = 453604
+	// EventPasserbyRegularFirstVisitorID is from fixtures/events.
+	EventPasserbyRegularFirstVisitorID = "vis-twin"
+	// EventPasserbyRegularLastAction is from fixtures/events.
+	EventPasserbyRegularLastAction = "page_view"
+	// EventPasserbyRegularLastID is from fixtures/events.
+	EventPasserbyRegularLastID = 453605
+	// EventPasserbyRegularLastVisitorID is from fixtures/events.
+	EventPasserbyRegularLastVisitorID = "vis-twin"
 	// EventPaymentFailedAction is from fixtures/events.
 	EventPaymentFailedAction = "payment_failed"
 	// EventPaymentFailedEmail is from fixtures/events.
@@ -13989,6 +14075,8 @@ const (
 	EventSourceMuffledServerID = 4600821
 	// EventSourceMuffledServerName is from fixtures/event_source_inputs.
 	EventSourceMuffledServerName = "Server"
+	// EventSourcePasserbyID is from fixtures/event_sources.
+	EventSourcePasserbyID = 453600
 	// EventSourceRelayExampleCDPDefaultID is from fixtures/event_source_inputs.
 	EventSourceRelayExampleCDPDefaultID = 4830000
 	// EventSourceRelayExampleCDPDefaultName is from fixtures/event_source_inputs.
@@ -17661,6 +17749,12 @@ const (
 	IntegrationPapermillPaperIngestKey = "omik_test_integrationpapermillpaper"
 	// IntegrationPapermillPaperName is from fixtures/integrations.
 	IntegrationPapermillPaperName = "Paper sender"
+	// IntegrationPasserbyTelegramID is from fixtures/integrations.
+	IntegrationPasserbyTelegramID = 453600
+	// IntegrationPasserbyTelegramIngestKey is from fixtures/integrations.
+	IntegrationPasserbyTelegramIngestKey = "omik_test_integrationpasserbytelegram"
+	// IntegrationPasserbyTelegramName is from fixtures/integrations.
+	IntegrationPasserbyTelegramName = "Passerby bot"
 	// IntegrationPatientDefaultID is from fixtures/integrations.
 	IntegrationPatientDefaultID = 903400
 	// IntegrationPatientDefaultIngestKey is from fixtures/integrations.
@@ -19655,6 +19749,22 @@ const (
 	LetterboxOwnerName = "Letterbox owner"
 	// LetterboxOwnerPassword is from fixtures/users.
 	LetterboxOwnerPassword = "password"
+	// LingererCollectKey is from fixtures/workspaces.
+	LingererCollectKey = "omck_test_lingerer_collect_key"
+	// LingererID is from fixtures/workspaces.
+	LingererID = 453800
+	// LingererName is from fixtures/workspaces.
+	LingererName = "Lingerer"
+	// LingererOwnerEmail is from fixtures/users.
+	LingererOwnerEmail = "owner@lingerer.test"
+	// LingererOwnerID is from fixtures/users.
+	LingererOwnerID = 453800
+	// LingererOwnerMembershipID is from fixtures/memberships.
+	LingererOwnerMembershipID = 453800
+	// LingererOwnerName is from fixtures/users.
+	LingererOwnerName = "Lingerer owner"
+	// LingererOwnerPassword is from fixtures/users.
+	LingererOwnerPassword = "password"
 	// LinkedUnverifiedLenaEmail is from fixtures/users.
 	LinkedUnverifiedLenaEmail = "lena@unverified.test"
 	// LinkedUnverifiedLenaID is from fixtures/users.
@@ -20569,6 +20679,8 @@ const (
 	OrderMovementGuestOrdersAvaID = 1120011
 	// OrderMovementGuestOrdersGuestID is from fixtures/order_movements.
 	OrderMovementGuestOrdersGuestID = 1120010
+	// OrderPasserbyGuestID is from fixtures/orders.
+	OrderPasserbyGuestID = 453600
 	// OrderSegLinesErasureID is from fixtures/orders.
 	OrderSegLinesErasureID = 1110010
 	// OrderSegRevenueID is from fixtures/orders.
@@ -21777,6 +21889,22 @@ const (
 	PartnerOffersID = 4
 	// PartnerOffersKey is from fixtures/signup_items.
 	PartnerOffersKey = "partner-offers"
+	// PasserbyCollectKey is from fixtures/workspaces.
+	PasserbyCollectKey = "omck_test_passerby_collect_key"
+	// PasserbyID is from fixtures/workspaces.
+	PasserbyID = 453600
+	// PasserbyName is from fixtures/workspaces.
+	PasserbyName = "Passerby"
+	// PasserbyOwnerEmail is from fixtures/users.
+	PasserbyOwnerEmail = "owner@passerby.test"
+	// PasserbyOwnerID is from fixtures/users.
+	PasserbyOwnerID = 453600
+	// PasserbyOwnerMembershipID is from fixtures/memberships.
+	PasserbyOwnerMembershipID = 453600
+	// PasserbyOwnerName is from fixtures/users.
+	PasserbyOwnerName = "Passerby owner"
+	// PasserbyOwnerPassword is from fixtures/users.
+	PasserbyOwnerPassword = "password"
 	// PasskeyKeysOwnerKeyCredentialID is from fixtures/passkeys.
 	PasskeyKeysOwnerKeyCredentialID = "ECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gIQ"
 	// PasskeyKeysOwnerKeyID is from fixtures/passkeys.
@@ -29079,6 +29207,14 @@ const (
 	VisitorAnonymousID = 301
 	// VisitorAnonymousVisitorID is from fixtures/visitors.
 	VisitorAnonymousVisitorID = "vis-anonymous-301"
+	// VisitorDrifterFreshID is from fixtures/visitors.
+	VisitorDrifterFreshID = 453702
+	// VisitorDrifterFreshVisitorID is from fixtures/visitors.
+	VisitorDrifterFreshVisitorID = "vis-fresh"
+	// VisitorDrifterLongAgoID is from fixtures/visitors.
+	VisitorDrifterLongAgoID = 453701
+	// VisitorDrifterLongAgoVisitorID is from fixtures/visitors.
+	VisitorDrifterLongAgoVisitorID = "vis-long-ago"
 	// VisitorErasableID is from fixtures/visitors.
 	VisitorErasableID = 300
 	// VisitorErasableVisitorID is from fixtures/visitors.
@@ -29105,6 +29241,22 @@ const (
 	VisitorNamespacesID = 993000
 	// VisitorNamespacesName is from fixtures/workspaces.
 	VisitorNamespacesName = "Visitor namespaces"
+	// VisitorPasserbyGuestID is from fixtures/visitors.
+	VisitorPasserbyGuestID = 453602
+	// VisitorPasserbyGuestVisitorID is from fixtures/visitors.
+	VisitorPasserbyGuestVisitorID = "vis-twin"
+	// VisitorPasserbyLongAgoID is from fixtures/visitors.
+	VisitorPasserbyLongAgoID = 453601
+	// VisitorPasserbyLongAgoVisitorID is from fixtures/visitors.
+	VisitorPasserbyLongAgoVisitorID = "vis-long-ago"
+	// VisitorPasserbyReaderID is from fixtures/visitors.
+	VisitorPasserbyReaderID = 453604
+	// VisitorPasserbyReaderVisitorID is from fixtures/visitors.
+	VisitorPasserbyReaderVisitorID = "vis-reader"
+	// VisitorPasserbyRegularID is from fixtures/visitors.
+	VisitorPasserbyRegularID = 453603
+	// VisitorPasserbyRegularVisitorID is from fixtures/visitors.
+	VisitorPasserbyRegularVisitorID = "vis-twin"
 	// VisitorRelayAnonymousID is from fixtures/visitors.
 	VisitorRelayAnonymousID = 4830001
 	// VisitorRelayAnonymousVisitorID is from fixtures/visitors.
@@ -29897,6 +30049,10 @@ const (
 	WorkspaceResultControlledTrialID = 904100
 	// WorkspaceResultControlledTrialName is from fixtures/workspace_results.
 	WorkspaceResultControlledTrialName = "Trial Started"
+	// WorkspaceResultDrifterID is from fixtures/workspace_results.
+	WorkspaceResultDrifterID = 453700
+	// WorkspaceResultDrifterName is from fixtures/workspace_results.
+	WorkspaceResultDrifterName = "Page viewed"
 	// WorkspaceResultForktonBoughtID is from fixtures/workspace_results.
 	WorkspaceResultForktonBoughtID = 4650001
 	// WorkspaceResultForktonBoughtName is from fixtures/workspace_results.

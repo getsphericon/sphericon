@@ -23,6 +23,7 @@ type Mutation struct {
 	setup_completed_at        *time.Time
 	abuse_warning_notified_at *time.Time
 	abuse_freeze_notified_at  *time.Time
+	visitors_deleted_up_to    *time.Time
 	clearedFields             map[string]struct{}
 	workspace                 *int64
 	clearedworkspace          bool
@@ -235,6 +236,38 @@ func (m *Mutation) ResetAbuseFreezeNotifiedAt() {
 	delete(m.clearedFields, FieldAbuseFreezeNotifiedAt)
 }
 
+// SetVisitorsDeletedUpTo sets the "visitors_deleted_up_to" field.
+func (m *Mutation) SetVisitorsDeletedUpTo(t time.Time) {
+	m.visitors_deleted_up_to = &t
+}
+
+// VisitorsDeletedUpTo returns the value of the "visitors_deleted_up_to" field in the mutation.
+func (m *Mutation) VisitorsDeletedUpTo() (r time.Time, exists bool) {
+	v := m.visitors_deleted_up_to
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearVisitorsDeletedUpTo clears the value of the "visitors_deleted_up_to" field.
+func (m *Mutation) ClearVisitorsDeletedUpTo() {
+	m.visitors_deleted_up_to = nil
+	m.clearedFields[FieldVisitorsDeletedUpTo] = struct{}{}
+}
+
+// VisitorsDeletedUpToCleared returns if the "visitors_deleted_up_to" field was cleared in this mutation.
+func (m *Mutation) VisitorsDeletedUpToCleared() bool {
+	_, ok := m.clearedFields[FieldVisitorsDeletedUpTo]
+	return ok
+}
+
+// ResetVisitorsDeletedUpTo resets all changes to the "visitors_deleted_up_to" field.
+func (m *Mutation) ResetVisitorsDeletedUpTo() {
+	m.visitors_deleted_up_to = nil
+	delete(m.clearedFields, FieldVisitorsDeletedUpTo)
+}
+
 // ClearWorkspace clears the "workspace" edge to the Workspace entity.
 func (m *Mutation) ClearWorkspace() {
 	m.clearedworkspace = true
@@ -296,7 +329,7 @@ func (m *Mutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *Mutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 8)
 	if m.created_at != nil {
 		fields = append(fields, FieldCreatedAt)
 	}
@@ -317,6 +350,9 @@ func (m *Mutation) Fields() []string {
 	}
 	if m.abuse_freeze_notified_at != nil {
 		fields = append(fields, FieldAbuseFreezeNotifiedAt)
+	}
+	if m.visitors_deleted_up_to != nil {
+		fields = append(fields, FieldVisitorsDeletedUpTo)
 	}
 	return fields
 }
@@ -340,6 +376,8 @@ func (m *Mutation) Field(name string) (ent.Value, bool) {
 		return m.AbuseWarningNotifiedAt()
 	case FieldAbuseFreezeNotifiedAt:
 		return m.AbuseFreezeNotifiedAt()
+	case FieldVisitorsDeletedUpTo:
+		return m.VisitorsDeletedUpTo()
 	}
 	return nil, false
 }
@@ -405,6 +443,13 @@ func (m *Mutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetAbuseFreezeNotifiedAt(v)
 		return nil
+	case FieldVisitorsDeletedUpTo:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVisitorsDeletedUpTo(v)
+		return nil
 	}
 	return fmt.Errorf("unknown WorkspaceStanding field %s", name)
 }
@@ -459,6 +504,9 @@ func (m *Mutation) ClearedFields() []string {
 	if m.FieldCleared(FieldAbuseFreezeNotifiedAt) {
 		fields = append(fields, FieldAbuseFreezeNotifiedAt)
 	}
+	if m.FieldCleared(FieldVisitorsDeletedUpTo) {
+		fields = append(fields, FieldVisitorsDeletedUpTo)
+	}
 	return fields
 }
 
@@ -481,6 +529,9 @@ func (m *Mutation) ClearField(name string) error {
 		return nil
 	case FieldAbuseFreezeNotifiedAt:
 		m.ClearAbuseFreezeNotifiedAt()
+		return nil
+	case FieldVisitorsDeletedUpTo:
+		m.ClearVisitorsDeletedUpTo()
 		return nil
 	}
 	return fmt.Errorf("unknown WorkspaceStanding nullable field %s", name)
@@ -510,6 +561,9 @@ func (m *Mutation) ResetField(name string) error {
 		return nil
 	case FieldAbuseFreezeNotifiedAt:
 		m.ResetAbuseFreezeNotifiedAt()
+		return nil
+	case FieldVisitorsDeletedUpTo:
+		m.ResetVisitorsDeletedUpTo()
 		return nil
 	}
 	return fmt.Errorf("unknown WorkspaceStanding field %s", name)

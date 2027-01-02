@@ -168,28 +168,20 @@ func (m *Module) BindIn(ctx context.Context, s *scoped.Scoped, in BindInput) (*e
 	return vis, nil
 }
 
-// EnsureIn returns the Visitor visitorID (VisitorID), creating it when it has not been seen; a
-// Visitor that exists is left as it is. A chat started on its behalf binds to it
-// (internal/domain/contacts/bindings).
+// EnsureIn returns the Visitor visitorID (VisitorID), creating it when it has not been seen, and marks it
+// seen now: its browser asks for the chat, which binds to it (internal/domain/contacts/bindings), so the next
+// deletion of the Visitors nobody identified does not take it and the start link with it.
 func (m *Module) EnsureIn(ctx context.Context, s *scoped.Scoped, visitorID string) (*ent.Visitor, error) {
-	visitorID, err := VisitorID(visitorID)
-	if err != nil {
-		return nil, err
-	}
-	// A Visitor already there is left as it is, and read below like a new one.
-	err = s.Visitor().Create().SetVisitorID(visitorID).SetLastSeenAt(m.now()).
-		OnConflictColumns(visitor.FieldWorkspaceID, visitor.FieldEventSourceID, visitor.FieldVisitorID).
-		DoNothing().
-		Exec(ctx)
-	_, err = db.Inserted(err)
-	if err != nil {
-		return nil, fmt.Errorf("create visitor: %w", err)
-	}
-	return s.Visitor().Query().Where(Ref{VisitorID: visitorID}.Match()...).Only(ctx)
+	return findOrCreateVisitor(ctx, s, Ref{VisitorID: visitorID}, m.now())
+}
+
+// Unidentified selects the Visitors nobody identified that were last seen before a moment (ADR 0215).
+func Unidentified(before time.Time) predicate.Visitor {
+	return visitor.And(visitor.ContactIDIsNil(), visitor.LastSeenAtLT(before))
 }
 
 // The unique constraint of the Visitor's table (ADR 0106): one Visitor per Visitor id in the tracker's
-// namespace and in each Event source's, which EnsureIn and findOrCreateVisitor insert ON CONFLICT on.
+// namespace and in each Event source's, which findOrCreateVisitor inserts ON CONFLICT on.
 var _ = db.Declare(
 	db.Fault(visitornamespace.VisitorIndex, "a Visitor is inserted ON CONFLICT (workspace_id, event_source_id, visitor_id), and neither its Visitor id nor its Event source ever changes"),
 )

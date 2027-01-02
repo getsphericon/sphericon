@@ -2016,3 +2016,10 @@
   workspace_id: 4820000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Passerby: a guest's Order, of a Visitor past the period.
+- id: 453600 # fixture: OrderPasserbyGuest
+  order_id: 'PASSERBY-1'
+  currency: USD
+  workspace_id: 453600
+  created_at: '{{daysAgo 450}}'
+  updated_at: '{{daysAgo 450}}'

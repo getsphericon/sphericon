@@ -214,7 +214,7 @@ type Deps struct {
 }
 
 // Registrations is every job the runner works: the core's over deps, its periodic ones with their
-// schedules, and more, those of the Instance's ticks and of the Edition. It is the one list: a job
+// schedules, and more, those of the Instance's ticks, of the Visitor retention and of the Edition. It is the one list: a job
 // is added here, and the worker client and the test harness both know it.
 func Registrations(deps Deps, more ...jobextension.Registration) []jobextension.Registration {
 	entClient, unscoped := deps.Ent, deps.Unscoped

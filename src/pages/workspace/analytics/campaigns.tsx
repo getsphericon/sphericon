@@ -20,6 +20,7 @@ import { Route as adSpendRoute } from '../../../routes/workspaces/$workspaceId/a
 import { Route as campaignsRoute } from '../../../routes/workspaces/$workspaceId/analytics/campaigns.tsx'
 import { Route as settingsRoute } from '../../../routes/workspaces/$workspaceId/settings/_general/index.tsx'
 import { withPage } from '../../../searchSchemas.ts'
+import { DeletedVisitorsNote } from './DeletedVisitorsNote.tsx'
 import { ReportBoundary } from './ReportBoundary.tsx'
 
 const ofNoCampaign = ({ kind }: SiteCampaignRow) =>
@@ -71,6 +72,7 @@ function CampaignsReport() {
             {t(($) => $.analytics.campaigns.visitsNotAllRead)}
           </Text>
         )}
+        <DeletedVisitorsNote upTo={report.visitorsDeletedUpTo} />
       </Stack>
       {report.overlappingCampaigns > 0 && (
         <Alert color="yellow" title={t(($) => $.analytics.campaigns.overlapTitle)}>

@@ -235,6 +235,15 @@ type orderFact struct {
 	properties map[string]any
 }
 
+// notAhead is at, or now when it is ahead of our clock: what happened did, and only the clock that dated it
+// is wrong.
+func (m *Module) notAhead(at time.Time) time.Time {
+	if now := m.live.Now(); at.After(now) {
+		return now
+	}
+	return at
+}
+
 // orderInput is the order Event of a fact, with the properties every one of them has beside its own.
 // What a read of the past brings is a Backfill, which starts nothing (ADR 0044). A time ahead of ours,
 // by the store's clock, is read as now.
@@ -244,10 +253,7 @@ func (m *Module) orderInput(fact ProviderOrder, stated orderFact) Input {
 		"currency": fact.Order.GetCurrency(),
 	}
 	maps.Copy(properties, stated.properties)
-	at := stated.at
-	if now := m.live.Now(); at.After(now) {
-		at = now
-	}
+	at := m.notAhead(stated.at)
 	return m.settled(Input{
 		Action: stated.action, OccurredAt: at, ClientEventID: stated.clientID,
 		Backfill:   fact.Historical || stated.past || (fact.LiveSince != nil && at.Before(*fact.LiveSince)),

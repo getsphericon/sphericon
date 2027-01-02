@@ -115838,14 +115838,19 @@ func (s *SiteAdLinks) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("visitorsDeletedUpTo")
+		s.VisitorsDeletedUpTo.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfSiteAdLinks = [5]string{
+var jsonFieldsNameOfSiteAdLinks = [6]string{
 	0: "links",
 	1: "period",
 	2: "lastTaggedAt",
 	3: "untaggedVisits",
 	4: "untagged",
+	5: "visitorsDeletedUpTo",
 }
 
 // Decode decodes SiteAdLinks from json.
@@ -115925,6 +115930,16 @@ func (s *SiteAdLinks) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"untagged\"")
 			}
+		case "visitorsDeletedUpTo":
+			requiredBitSet[0] |= 1 << 5
+			if err := func() error {
+				if err := s.VisitorsDeletedUpTo.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"visitorsDeletedUpTo\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -115935,7 +115950,7 @@ func (s *SiteAdLinks) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00011111,
+		0b00111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -121277,10 +121292,15 @@ func (s *SiteAnalyticsEvents) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("visitorsDeletedUpTo")
+		s.VisitorsDeletedUpTo.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfSiteAnalyticsEvents = [1]string{
+var jsonFieldsNameOfSiteAnalyticsEvents = [2]string{
 	0: "actions",
+	1: "visitorsDeletedUpTo",
 }
 
 // Decode decodes SiteAnalyticsEvents from json.
@@ -121310,6 +121330,16 @@ func (s *SiteAnalyticsEvents) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"actions\"")
 			}
+		case "visitorsDeletedUpTo":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.VisitorsDeletedUpTo.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"visitorsDeletedUpTo\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -121320,7 +121350,7 @@ func (s *SiteAnalyticsEvents) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000001,
+		0b00000011,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -122543,9 +122573,13 @@ func (s *SiteAnalyticsResult) encodeFields(e *jx.Encoder) {
 		}
 		e.ArrEnd()
 	}
+	{
+		e.FieldStart("visitorsDeletedUpTo")
+		s.VisitorsDeletedUpTo.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfSiteAnalyticsResult = [7]string{
+var jsonFieldsNameOfSiteAnalyticsResult = [8]string{
 	0: "resultId",
 	1: "name",
 	2: "counting",
@@ -122553,6 +122587,7 @@ var jsonFieldsNameOfSiteAnalyticsResult = [7]string{
 	4: "previous",
 	5: "series",
 	6: "channels",
+	7: "visitorsDeletedUpTo",
 }
 
 // Decode decodes SiteAnalyticsResult from json.
@@ -122650,6 +122685,16 @@ func (s *SiteAnalyticsResult) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"channels\"")
 			}
+		case "visitorsDeletedUpTo":
+			requiredBitSet[0] |= 1 << 7
+			if err := func() error {
+				if err := s.VisitorsDeletedUpTo.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"visitorsDeletedUpTo\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -122660,7 +122705,7 @@ func (s *SiteAnalyticsResult) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b01111111,
+		0b11111111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -131954,9 +131999,13 @@ func (s *SiteCampaignReport) encodeFields(e *jx.Encoder) {
 		e.FieldStart("allVisitsRead")
 		e.Bool(s.AllVisitsRead)
 	}
+	{
+		e.FieldStart("visitorsDeletedUpTo")
+		s.VisitorsDeletedUpTo.Encode(e)
+	}
 }
 
-var jsonFieldsNameOfSiteCampaignReport = [12]string{
+var jsonFieldsNameOfSiteCampaignReport = [13]string{
 	0:  "items",
 	1:  "page",
 	2:  "pageSize",
@@ -131969,6 +132018,7 @@ var jsonFieldsNameOfSiteCampaignReport = [12]string{
 	9:  "overlappingCampaigns",
 	10: "otherCurrencyOrders",
 	11: "allVisitsRead",
+	12: "visitorsDeletedUpTo",
 }
 
 // Decode decodes SiteCampaignReport from json.
@@ -132128,6 +132178,16 @@ func (s *SiteCampaignReport) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"allVisitsRead\"")
 			}
+		case "visitorsDeletedUpTo":
+			requiredBitSet[1] |= 1 << 4
+			if err := func() error {
+				if err := s.VisitorsDeletedUpTo.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"visitorsDeletedUpTo\"")
+			}
 		default:
 			return d.Skip()
 		}
@@ -132139,7 +132199,7 @@ func (s *SiteCampaignReport) Decode(d *jx.Decoder) error {
 	var failures []validate.FieldError
 	for i, mask := range [2]uint8{
 		0b11111111,
-		0b00001111,
+		0b00011111,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -184905,6 +184965,118 @@ func (s *SiteSetVerifiedAddressRuleInput) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *SiteSetVisitorRetentionInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteSetVisitorRetentionInput) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("visitorRetention")
+		s.VisitorRetention.Encode(e)
+	}
+	{
+		if len(s.Revision) != 0 {
+			e.FieldStart("revision")
+			e.Raw(s.Revision)
+		}
+	}
+}
+
+var jsonFieldsNameOfSiteSetVisitorRetentionInput = [2]string{
+	0: "visitorRetention",
+	1: "revision",
+}
+
+// Decode decodes SiteSetVisitorRetentionInput from json.
+func (s *SiteSetVisitorRetentionInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteSetVisitorRetentionInput to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "visitorRetention":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.VisitorRetention.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"visitorRetention\"")
+			}
+		case "revision":
+			if err := func() error {
+				v, err := d.RawAppend(nil)
+				s.Revision = jx.Raw(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revision\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteSetVisitorRetentionInput")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteSetVisitorRetentionInput) {
+					name = jsonFieldsNameOfSiteSetVisitorRetentionInput[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteSetVisitorRetentionInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteSetVisitorRetentionInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *SiteSettleAdSpendOverlapInput) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -202256,6 +202428,211 @@ func (s *SiteVerifyEmailResult) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *SiteVerifyEmailResult) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteVisitorRetentionPreview) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteVisitorRetentionPreview) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("visitors")
+		e.Int32(s.Visitors)
+	}
+}
+
+var jsonFieldsNameOfSiteVisitorRetentionPreview = [1]string{
+	0: "visitors",
+}
+
+// Decode decodes SiteVisitorRetentionPreview from json.
+func (s *SiteVisitorRetentionPreview) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteVisitorRetentionPreview to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "visitors":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				v, err := d.Int32()
+				s.Visitors = int32(v)
+				if err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"visitors\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteVisitorRetentionPreview")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000001,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteVisitorRetentionPreview) {
+					name = jsonFieldsNameOfSiteVisitorRetentionPreview[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteVisitorRetentionPreview) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteVisitorRetentionPreview) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s *SiteVisitorRetentionResource) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *SiteVisitorRetentionResource) encodeFields(e *jx.Encoder) {
+	{
+		e.FieldStart("visitorRetention")
+		s.VisitorRetention.Encode(e)
+	}
+	{
+		e.FieldStart("revision")
+		s.Revision.Encode(e)
+	}
+}
+
+var jsonFieldsNameOfSiteVisitorRetentionResource = [2]string{
+	0: "visitorRetention",
+	1: "revision",
+}
+
+// Decode decodes SiteVisitorRetentionResource from json.
+func (s *SiteVisitorRetentionResource) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode SiteVisitorRetentionResource to nil")
+	}
+	var requiredBitSet [1]uint8
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "visitorRetention":
+			requiredBitSet[0] |= 1 << 0
+			if err := func() error {
+				if err := s.VisitorRetention.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"visitorRetention\"")
+			}
+		case "revision":
+			requiredBitSet[0] |= 1 << 1
+			if err := func() error {
+				if err := s.Revision.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"revision\"")
+			}
+		default:
+			return d.Skip()
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode SiteVisitorRetentionResource")
+	}
+	// Validate required fields.
+	var failures []validate.FieldError
+	for i, mask := range [1]uint8{
+		0b00000011,
+	} {
+		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
+			// Mask only required fields and check equality to mask using XOR.
+			//
+			// If XOR result is not zero, result is not equal to expected, so some fields are missed.
+			// Bits of fields which would be set are actually bits of missed fields.
+			missed := bits.OnesCount8(result)
+			for bitN := 0; bitN < missed; bitN++ {
+				bitIdx := bits.TrailingZeros8(result)
+				fieldIdx := i*8 + bitIdx
+				var name string
+				if fieldIdx < len(jsonFieldsNameOfSiteVisitorRetentionResource) {
+					name = jsonFieldsNameOfSiteVisitorRetentionResource[fieldIdx]
+				} else {
+					name = strconv.Itoa(fieldIdx)
+				}
+				failures = append(failures, validate.FieldError{
+					Name:  name,
+					Error: validate.ErrFieldRequired,
+				})
+				// Reset bit.
+				result &^= 1 << bitIdx
+			}
+		}
+	}
+	if len(failures) > 0 {
+		return &validate.Error{Fields: failures}
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *SiteVisitorRetentionResource) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *SiteVisitorRetentionResource) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -222456,6 +222833,52 @@ func (s VisitStartedHistoryEventAction) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *VisitStartedHistoryEventAction) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes VisitorRetention as json.
+func (s VisitorRetention) Encode(e *jx.Encoder) {
+	e.Str(string(s))
+}
+
+// Decode decodes VisitorRetention from json.
+func (s *VisitorRetention) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode VisitorRetention to nil")
+	}
+	v, err := d.StrBytes()
+	if err != nil {
+		return err
+	}
+	// Try to use constant string.
+	switch VisitorRetention(v) {
+	case VisitorRetention1m:
+		*s = VisitorRetention1m
+	case VisitorRetention3m:
+		*s = VisitorRetention3m
+	case VisitorRetention6m:
+		*s = VisitorRetention6m
+	case VisitorRetention13m:
+		*s = VisitorRetention13m
+	case VisitorRetention25m:
+		*s = VisitorRetention25m
+	default:
+		*s = VisitorRetention(v)
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s VisitorRetention) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *VisitorRetention) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

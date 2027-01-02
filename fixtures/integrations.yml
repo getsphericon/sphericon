@@ -5436,3 +5436,17 @@
   workspace_id: 4842000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+- id: 453600 # fixture: IntegrationPasserbyTelegram
+  revision: 1
+  ingest_key: omik_test_integrationpasserbytelegram
+  name: Passerby bot
+  channel: telegram
+  connection_id: 453600
+  config_encrypted: '{{ encrypt "{\"providerId\":\"telegram\",\"channel\":\"telegram\",\"values\":{\"username\":\"passerby_fixture_bot\"},\"address\":\"passerby_fixture_bot\",\"displayName\":\"Telegram\"}" }}'
+  inbound_adapter: telegram
+  inbound_settings_encrypted: '{{ encrypt "{\"secrets\":{\"secret\":{\"current\":\"fixture-passerby-webhook-secret\"}}}" }}'
+  enabled: true
+  is_default: true
+  workspace_id: 453600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

@@ -11878,3 +11878,79 @@
   workspace_id: 4840000
   occurred_at: '2025-12-01 00:00:00'
   created_at: '2025-12-01 00:00:00'
+# Passerby and Drifter: the Events of their Visitors (visitors.yml).
+- id: 453601 # fixture: EventPasserbyLongAgoFirst
+  visitor_id: vis-long-ago
+  action: page_view
+  properties: '{}'
+  workspace_id: 453600
+  occurred_at: '{{daysAgo 510}}'
+  created_at: '{{daysAgo 510}}'
+- id: 453602 # fixture: EventPasserbyLongAgoLast
+  visitor_id: vis-long-ago
+  action: page_view
+  properties: '{}'
+  workspace_id: 453600
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
+# What the guest of its Event source bought (orders.yml).
+- id: 453603 # fixture: EventPasserbyGuestOrder
+  visitor_id: vis-twin
+  event_source_id: 453600
+  action: order.completed
+  properties: '{"order_id":"PASSERBY-1","total":80,"currency":"USD"}'
+  workspace_id: 453600
+  occurred_at: '{{daysAgo 450}}'
+  created_at: '{{daysAgo 450}}'
+- id: 453604 # fixture: EventPasserbyRegularFirst
+  visitor_id: vis-twin
+  action: page_view
+  properties: '{}'
+  workspace_id: 453600
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
+- id: 453605 # fixture: EventPasserbyRegularLast
+  visitor_id: vis-twin
+  action: page_view
+  properties: '{}'
+  workspace_id: 453600
+  occurred_at: '{{daysAgo 40}}'
+  created_at: '{{daysAgo 40}}'
+# The Contact's, the second from the browser of a Visitor past the period.
+- id: 453606 # fixture: EventPasserbyReader
+  contact_id: 453600
+  visitor_id: vis-reader
+  action: page_view
+  properties: '{}'
+  workspace_id: 453600
+  occurred_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
+- id: 453607 # fixture: EventPasserbyReaderElsewhere
+  contact_id: 453600
+  visitor_id: vis-long-ago
+  action: page_view
+  properties: '{}'
+  workspace_id: 453600
+  occurred_at: '{{daysAgo 505}}'
+  created_at: '{{daysAgo 505}}'
+- id: 453701 # fixture: EventDrifterLongAgo
+  visitor_id: vis-long-ago
+  action: page_view
+  properties: '{}'
+  workspace_id: 453700
+  occurred_at: '{{daysAgo 40}}'
+  created_at: '{{daysAgo 40}}'
+- id: 453702 # fixture: EventDrifterFreshFirst
+  visitor_id: vis-fresh
+  action: page_view
+  properties: '{}'
+  workspace_id: 453700
+  occurred_at: '{{daysAgo 45}}'
+  created_at: '{{daysAgo 45}}'
+- id: 453703 # fixture: EventDrifterFreshLast
+  visitor_id: vis-fresh
+  action: page_view
+  properties: '{}'
+  workspace_id: 453700
+  occurred_at: '{{daysAgo 10}}'
+  created_at: '{{daysAgo 10}}'

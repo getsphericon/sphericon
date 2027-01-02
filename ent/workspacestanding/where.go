@@ -90,6 +90,11 @@ func AbuseFreezeNotifiedAt(v time.Time) predicate.WorkspaceStanding {
 	return predicate.WorkspaceStanding(sql.FieldEQ(FieldAbuseFreezeNotifiedAt, v))
 }
 
+// VisitorsDeletedUpTo applies equality check predicate on the "visitors_deleted_up_to" field. It's identical to VisitorsDeletedUpToEQ.
+func VisitorsDeletedUpTo(v time.Time) predicate.WorkspaceStanding {
+	return predicate.WorkspaceStanding(sql.FieldEQ(FieldVisitorsDeletedUpTo, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.WorkspaceStanding {
 	return predicate.WorkspaceStanding(sql.FieldEQ(FieldCreatedAt, v))
@@ -378,6 +383,56 @@ func AbuseFreezeNotifiedAtIsNil() predicate.WorkspaceStanding {
 // AbuseFreezeNotifiedAtNotNil applies the NotNil predicate on the "abuse_freeze_notified_at" field.
 func AbuseFreezeNotifiedAtNotNil() predicate.WorkspaceStanding {
 	return predicate.WorkspaceStanding(sql.FieldNotNull(FieldAbuseFreezeNotifiedAt))
+}
+
+// VisitorsDeletedUpToEQ applies the EQ predicate on the "visitors_deleted_up_to" field.
+func VisitorsDeletedUpToEQ(v time.Time) predicate.WorkspaceStanding {
+	return predicate.WorkspaceStanding(sql.FieldEQ(FieldVisitorsDeletedUpTo, v))
+}
+
+// VisitorsDeletedUpToNEQ applies the NEQ predicate on the "visitors_deleted_up_to" field.
+func VisitorsDeletedUpToNEQ(v time.Time) predicate.WorkspaceStanding {
+	return predicate.WorkspaceStanding(sql.FieldNEQ(FieldVisitorsDeletedUpTo, v))
+}
+
+// VisitorsDeletedUpToIn applies the In predicate on the "visitors_deleted_up_to" field.
+func VisitorsDeletedUpToIn(vs ...time.Time) predicate.WorkspaceStanding {
+	return predicate.WorkspaceStanding(sql.FieldIn(FieldVisitorsDeletedUpTo, vs...))
+}
+
+// VisitorsDeletedUpToNotIn applies the NotIn predicate on the "visitors_deleted_up_to" field.
+func VisitorsDeletedUpToNotIn(vs ...time.Time) predicate.WorkspaceStanding {
+	return predicate.WorkspaceStanding(sql.FieldNotIn(FieldVisitorsDeletedUpTo, vs...))
+}
+
+// VisitorsDeletedUpToGT applies the GT predicate on the "visitors_deleted_up_to" field.
+func VisitorsDeletedUpToGT(v time.Time) predicate.WorkspaceStanding {
+	return predicate.WorkspaceStanding(sql.FieldGT(FieldVisitorsDeletedUpTo, v))
+}
+
+// VisitorsDeletedUpToGTE applies the GTE predicate on the "visitors_deleted_up_to" field.
+func VisitorsDeletedUpToGTE(v time.Time) predicate.WorkspaceStanding {
+	return predicate.WorkspaceStanding(sql.FieldGTE(FieldVisitorsDeletedUpTo, v))
+}
+
+// VisitorsDeletedUpToLT applies the LT predicate on the "visitors_deleted_up_to" field.
+func VisitorsDeletedUpToLT(v time.Time) predicate.WorkspaceStanding {
+	return predicate.WorkspaceStanding(sql.FieldLT(FieldVisitorsDeletedUpTo, v))
+}
+
+// VisitorsDeletedUpToLTE applies the LTE predicate on the "visitors_deleted_up_to" field.
+func VisitorsDeletedUpToLTE(v time.Time) predicate.WorkspaceStanding {
+	return predicate.WorkspaceStanding(sql.FieldLTE(FieldVisitorsDeletedUpTo, v))
+}
+
+// VisitorsDeletedUpToIsNil applies the IsNil predicate on the "visitors_deleted_up_to" field.
+func VisitorsDeletedUpToIsNil() predicate.WorkspaceStanding {
+	return predicate.WorkspaceStanding(sql.FieldIsNull(FieldVisitorsDeletedUpTo))
+}
+
+// VisitorsDeletedUpToNotNil applies the NotNil predicate on the "visitors_deleted_up_to" field.
+func VisitorsDeletedUpToNotNil() predicate.WorkspaceStanding {
+	return predicate.WorkspaceStanding(sql.FieldNotNull(FieldVisitorsDeletedUpTo))
 }
 
 // HasWorkspace applies the HasEdge predicate on the "workspace" edge.

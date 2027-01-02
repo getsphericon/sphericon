@@ -14,7 +14,7 @@ import { AnalyticsLayout } from './AnalyticsLayout.tsx'
 // The layout is mounted on a report other than the one the section opens on (the email report), where a
 // navigation to the section itself would land through its redirect, in a period not the default.
 async function renderReport(search: Record<string, string> = { range: '30d' }) {
-  worker.use(getSiteAnalyticsEventsMockHandler({ actions: [] }))
+  worker.use(getSiteAnalyticsEventsMockHandler({ actions: [], visitorsDeletedUpTo: null }))
   return renderWithRouter(
     <>
       <AnalyticsLayout />

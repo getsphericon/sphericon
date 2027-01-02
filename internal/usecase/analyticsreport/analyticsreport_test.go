@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/orders"
+	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
@@ -30,6 +31,7 @@ func newReport(env *testhelper.TestEnv, now func() time.Time) *analyticsreport.U
 		Broadcasts: testhelper.Module[*broadcasts.Module](env), Automations: testhelper.Module[*automations.Module](env),
 		Revenues: testhelper.Module[*orders.Revenues](env),
 		Results:  testhelper.Module[*workspaceresults.Module](env), Bus: env.Bus,
+		Workspaces: testhelper.Module[*workspaces.Module](env),
 	}, now)
 }
 

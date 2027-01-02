@@ -19,6 +19,7 @@ import {
   getSiteWorkspacesGetTrackerConsentMockHandler,
   getSiteWorkspacesGetExcludedReferrersMockHandler,
   getSiteWorkspacesGetVerifiedAddressRuleMockHandler,
+  getSiteWorkspacesGetVisitorRetentionMockHandler,
   getSiteWorkspacesGetLinkIdentityMockHandler,
   getSiteWorkspacesGetEngagementTrackingDefaultMockHandler,
   getSiteWorkspacesGetConfirmationEmailMockHandler,
@@ -47,6 +48,7 @@ export const worker = setupWorker(
     engagementTrackingDefault: 'track',
     revision: 1,
   }),
+  getSiteWorkspacesGetVisitorRetentionMockHandler({ visitorRetention: '13m', revision: 1 }),
   getSiteWorkspacesGetVerifiedAddressRuleMockHandler({
     requireVerifiedAddress: true,
     heldBackAt: null,

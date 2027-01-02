@@ -138,6 +138,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 )
 
 // WorkspaceCreate is the builder for creating a Workspace entity.
@@ -505,6 +506,20 @@ func (_c *WorkspaceCreate) SetAdWindowDays(v int) *WorkspaceCreate {
 func (_c *WorkspaceCreate) SetNillableAdWindowDays(v *int) *WorkspaceCreate {
 	if v != nil {
 		_c.SetAdWindowDays(*v)
+	}
+	return _c
+}
+
+// SetVisitorRetention sets the "visitor_retention" field.
+func (_c *WorkspaceCreate) SetVisitorRetention(v visitorretention.Period) *WorkspaceCreate {
+	_c.mutation.SetVisitorRetention(v)
+	return _c
+}
+
+// SetNillableVisitorRetention sets the "visitor_retention" field if the given value is not nil.
+func (_c *WorkspaceCreate) SetNillableVisitorRetention(v *visitorretention.Period) *WorkspaceCreate {
+	if v != nil {
+		_c.SetVisitorRetention(*v)
 	}
 	return _c
 }
@@ -2776,6 +2791,11 @@ func (_c *WorkspaceCreate) check() error {
 			return &ValidationError{Name: "ad_window_days", err: fmt.Errorf(`ent: validator failed for field "Workspace.ad_window_days": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.VisitorRetention(); ok {
+		if err := workspace.VisitorRetentionValidator(v); err != nil {
+			return &ValidationError{Name: "visitor_retention", err: fmt.Errorf(`ent: validator failed for field "Workspace.visitor_retention": %w`, err)}
+		}
+	}
 	if v, ok := _c.mutation.SendCap(); ok {
 		if err := workspace.SendCapValidator(v); err != nil {
 			return &ValidationError{Name: "send_cap", err: fmt.Errorf(`ent: validator failed for field "Workspace.send_cap": %w`, err)}
@@ -2958,6 +2978,10 @@ func (_c *WorkspaceCreate) createSpec() (*Workspace, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.AdWindowDays(); ok {
 		_spec.SetField(workspace.FieldAdWindowDays, field.TypeInt, value)
 		_node.AdWindowDays = &value
+	}
+	if value, ok := _c.mutation.VisitorRetention(); ok {
+		_spec.SetField(workspace.FieldVisitorRetention, field.TypeEnum, value)
+		_node.VisitorRetention = &value
 	}
 	if value, ok := _c.mutation.SendCap(); ok {
 		_spec.SetField(workspace.FieldSendCap, field.TypeInt, value)

@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 )
 
 const (
@@ -79,6 +80,8 @@ const (
 	FieldAttributionWindowDays = "attribution_window_days"
 	// FieldAdWindowDays holds the string denoting the ad_window_days field in the database.
 	FieldAdWindowDays = "ad_window_days"
+	// FieldVisitorRetention holds the string denoting the visitor_retention field in the database.
+	FieldVisitorRetention = "visitor_retention"
 	// FieldSendCap holds the string denoting the send_cap field in the database.
 	FieldSendCap = "send_cap"
 	// FieldDomainJoinEnabled holds the string denoting the domain_join_enabled field in the database.
@@ -1287,6 +1290,7 @@ var Columns = []string{
 	FieldReportingCurrency,
 	FieldAttributionWindowDays,
 	FieldAdWindowDays,
+	FieldVisitorRetention,
 	FieldSendCap,
 	FieldDomainJoinEnabled,
 	FieldDomainJoinOpenerID,
@@ -1395,6 +1399,16 @@ func EngagementTrackingDefaultValidator(etd trackingdecision.Decision) error {
 		return nil
 	default:
 		return fmt.Errorf("workspace: invalid enum value for engagement_tracking_default field: %q", etd)
+	}
+}
+
+// VisitorRetentionValidator is a validator for the "visitor_retention" field enum values. It is called by the builders before save.
+func VisitorRetentionValidator(vr visitorretention.Period) error {
+	switch vr {
+	case "1m", "3m", "6m", "13m", "25m":
+		return nil
+	default:
+		return fmt.Errorf("workspace: invalid enum value for visitor_retention field: %q", vr)
 	}
 }
 
@@ -1564,6 +1578,11 @@ func ByAttributionWindowDays(opts ...sql.OrderTermOption) OrderOption {
 // ByAdWindowDays orders the results by the ad_window_days field.
 func ByAdWindowDays(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAdWindowDays, opts...).ToFunc()
+}
+
+// ByVisitorRetention orders the results by the visitor_retention field.
+func ByVisitorRetention(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVisitorRetention, opts...).ToFunc()
 }
 
 // BySendCap orders the results by the send_cap field.

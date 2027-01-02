@@ -7962,3 +7962,17 @@
   authorization_encrypted: '{{ encrypt "{\"accessToken\":\"fixture-meta-token\",\"appId\":\"1000000042\",\"appSecret\":\"fixture-app-secret\",\"verifyToken\":\"fixture-verify-token\"}" }}'
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Passerby: its bot, which a Visitor past the period started.
+- id: 453600
+  workspace_id: 453600
+  name: Passerby bot
+  managed: false
+  can_change_authorization: true
+  can_set_pause: true
+  can_delete: true
+  provider_id: telegram
+  settings_version: 1
+  revision: 1
+  authorization_encrypted: '{{ encrypt "{\"token\":\"7453600:AAfixturetokenpasserby00000000000000\"}" }}'
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

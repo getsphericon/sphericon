@@ -30508,6 +30508,192 @@
         "x-required-permissions": ["workspace:update"]
       }
     },
+    "/workspaces/{workspaceId}/visitor-retention": {
+      "get": {
+        "operationId": "SiteWorkspaces_getVisitorRetention",
+        "description": "Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteVisitorRetentionResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspaces"],
+        "x-required-permissions": []
+      },
+      "put": {
+        "operationId": "SiteWorkspaces_setVisitorRetention",
+        "description": "Set how long the Workspace keeps a Visitor nobody identified (Owner and Admin, ADR 0215). The next daily\nrun deletes what is past a shorter period, and a longer one brings nothing back. A change is recorded\nas an Audit entry.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteVisitorRetentionResource"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspaces"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteSetVisitorRetentionInput"
+              }
+            }
+          }
+        },
+        "x-required-permissions": ["workspace:update"]
+      }
+    },
+    "/workspaces/{workspaceId}/visitor-retention-preview": {
+      "get": {
+        "operationId": "SiteWorkspaces_previewVisitorRetention",
+        "description": "Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215)",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/SiteWorkspaceResourceKey"
+          },
+          {
+            "name": "visitorRetention",
+            "in": "query",
+            "required": true,
+            "description": "The period to count by",
+            "schema": {
+              "$ref": "#/components/schemas/VisitorRetention"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteVisitorRetentionPreview"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "headers": {
+              "Retry-After": {
+                "required": false,
+                "schema": {
+                  "type": "integer",
+                  "format": "int32"
+                }
+              },
+              "RateLimit": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "required": false,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteError"
+                }
+              }
+            }
+          }
+        },
+        "tags": ["Site Workspaces"],
+        "x-required-permissions": ["workspace:update"]
+      }
+    },
     "/workspaces/{workspaceId}/webhooks": {
       "get": {
         "operationId": "SiteWebhooks_list",
@@ -54753,7 +54939,14 @@
       },
       "SiteAdLinks": {
         "type": "object",
-        "required": ["links", "period", "lastTaggedAt", "untaggedVisits", "untagged"],
+        "required": [
+          "links",
+          "period",
+          "lastTaggedAt",
+          "untaggedVisits",
+          "untagged",
+          "visitorsDeletedUpTo"
+        ],
         "properties": {
           "links": {
             "type": "array",
@@ -54787,6 +54980,17 @@
               "$ref": "#/components/schemas/SiteUntaggedPaidVisits"
             },
             "description": "The largest groups of them, 20 at most"
+          },
+          "visitorsDeletedUpTo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it: their\nvisits are missing there, the tagged ones too. Null when nothing is missing."
           }
         },
         "description": "The link suffixes of the ad platforms, and whether visits tagged by them arrive"
@@ -55779,7 +55983,7 @@
       },
       "SiteAnalyticsEvents": {
         "type": "object",
-        "required": ["actions"],
+        "required": ["actions", "visitorsDeletedUpTo"],
         "properties": {
           "actions": {
             "type": "array",
@@ -55787,6 +55991,17 @@
               "$ref": "#/components/schemas/SiteAnalyticsEventAction"
             },
             "description": "One row per action"
+          },
+          "visitorsDeletedUpTo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it: the\ncounts are without their Events there. Null when nothing is missing."
           }
         },
         "description": "The Events report: each action in the range, most frequent first. Machine opens and\nclicks are left out."
@@ -55971,7 +56186,16 @@
       },
       "SiteAnalyticsResult": {
         "type": "object",
-        "required": ["resultId", "name", "counting", "current", "previous", "series", "channels"],
+        "required": [
+          "resultId",
+          "name",
+          "counting",
+          "current",
+          "previous",
+          "series",
+          "channels",
+          "visitorsDeletedUpTo"
+        ],
         "properties": {
           "resultId": {
             "$ref": "#/components/schemas/EntityId"
@@ -56011,6 +56235,17 @@
               "$ref": "#/components/schemas/SiteAnalyticsResultChannel"
             },
             "description": "A row per Channel of the Channels table, and per Channel with a credited Event. Their\ncredited counts add up to `credited`."
+          },
+          "visitorsDeletedUpTo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Up to when the Visitors nobody identified were deleted (ADR 0215), when the period or the one before it\nstarts before it: the totals are without their Events there. Null when nothing is missing."
           }
         },
         "description": "One Result of the Workspace's list over a period and over the one before it (ADR 0404)"
@@ -58576,7 +58811,8 @@
           "total",
           "overlappingCampaigns",
           "otherCurrencyOrders",
-          "allVisitsRead"
+          "allVisitsRead",
+          "visitorsDeletedUpTo"
         ],
         "properties": {
           "items": {
@@ -58644,6 +58880,17 @@
           "allVisitsRead": {
             "type": "boolean",
             "description": "False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most visited of\nthem have a row then, and no campaign is told to have no visits"
+          },
+          "visitorsDeletedUpTo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Timestamp"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it: a\ncampaign only they came by has no row then, or is told to have no visits. Null when nothing is missing."
           }
         },
         "description": "What each campaign cost and brought (ADR 0427): an Order belongs to the last Source before it that is\nnot direct, within the Ad window. It is apart from the revenue credited to messages: an Order may stand\nin both, and the two are never added up. The rows are the two of no campaign, when anything\ncame to them, then the campaigns, the most spent first."
@@ -69468,6 +69715,20 @@
         "description": "Set the verified address rule (ADR 0428)",
         "additionalProperties": false
       },
+      "SiteSetVisitorRetentionInput": {
+        "type": "object",
+        "required": ["visitorRetention"],
+        "properties": {
+          "visitorRetention": {
+            "$ref": "#/components/schemas/VisitorRetention"
+          },
+          "revision": {
+            "description": "The resource's `revision` as read: taken and ignored"
+          }
+        },
+        "description": "Set how long the Workspace keeps a Visitor nobody identified (ADR 0215)",
+        "additionalProperties": false
+      },
       "SiteSettleAdSpendOverlapInput": {
         "type": "object",
         "required": ["places", "choice"],
@@ -73441,6 +73702,33 @@
           }
         },
         "description": "Where a User who proved their address goes next"
+      },
+      "SiteVisitorRetentionPreview": {
+        "type": "object",
+        "required": ["visitors"],
+        "properties": {
+          "visitors": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Visitors with no contact last seen longer ago than the period asked for"
+          }
+        },
+        "description": "What a period would delete (ADR 0215)"
+      },
+      "SiteVisitorRetentionResource": {
+        "type": "object",
+        "required": ["visitorRetention", "revision"],
+        "properties": {
+          "visitorRetention": {
+            "$ref": "#/components/schemas/VisitorRetention",
+            "description": "A Visitor with no contact last seen longer ago than this is deleted with its events by the next daily\nrun; `13m` until an Owner or Admin sets another"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision",
+            "description": "The Workspace's revision this answer shows (ADR 0119): a change of the period may carry it, and it is ignored (ADR 0205)"
+          }
+        },
+        "description": "How long the Workspace keeps a Visitor nobody identified (ADR 0215)"
       },
       "SiteWarehouseFeed": {
         "type": "object",
@@ -78373,6 +78661,11 @@
             "result": false
           }
         }
+      },
+      "VisitorRetention": {
+        "type": "string",
+        "enum": ["1m", "3m", "6m", "13m", "25m"],
+        "description": "How long after its last visit a Visitor nobody identified is kept, in calendar months (ADR 0215)"
       },
       "WaitEventMatcher": {
         "type": "object",

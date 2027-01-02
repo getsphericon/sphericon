@@ -419,6 +419,37 @@ model SiteSetExcludedReferrersInput {
   excludedReferrers: ListedHostname[];
 }
 
+/** How long after its last visit a Visitor nobody identified is kept, in calendar months (ADR 0215) */
+enum VisitorRetention {
+  `1m`,
+  `3m`,
+  `6m`,
+  `13m`,
+  `25m`,
+}
+
+/** How long the Workspace keeps a Visitor nobody identified (ADR 0215) */
+model SiteVisitorRetentionResource {
+  /** A Visitor with no contact last seen longer ago than this is deleted with its events by the next daily
+   * run; `13m` until an Owner or Admin sets another */
+  visitorRetention: VisitorRetention;
+
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the period may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
+}
+
+/** Set how long the Workspace keeps a Visitor nobody identified (ADR 0215) */
+@takesTheRead(SiteVisitorRetentionResource)
+model SiteSetVisitorRetentionInput {
+  visitorRetention: VisitorRetention;
+}
+
+/** What a period would delete (ADR 0215) */
+model SiteVisitorRetentionPreview {
+  /** Visitors with no contact last seen longer ago than the period asked for */
+  visitors: int32;
+}
+
 /** The texts the confirmation email goes out with while the Workspace sets none of its own: the
  * Instance's defaults naming the Workspace */
 model SiteConfirmationEmailDefaults {
@@ -972,6 +1003,39 @@ namespace SiteWorkspaces {
     ...ResourceParameters<SiteWorkspaceResource>,
     @body body: SiteSetExcludedReferrersInput,
   ): SiteExcludedReferrersResource | SiteErrorResponse;
+
+  /** Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member. */
+  @get
+  @action("visitor-retention")
+  @autoRoute
+  @requiresPermissions(#[])
+  op getVisitorRetention(...ResourceParameters<SiteWorkspaceResource>):
+    | SiteVisitorRetentionResource
+    | SiteErrorResponse;
+
+  /** Set how long the Workspace keeps a Visitor nobody identified (Owner and Admin, ADR 0215). The next daily
+   * run deletes what is past a shorter period, and a longer one brings nothing back. A change is recorded
+   * as an Audit entry. */
+  @put
+  @action("visitor-retention")
+  @autoRoute
+  @requiresPermissions(#[Permission.workspaceUpdate])
+  op setVisitorRetention(
+    ...ResourceParameters<SiteWorkspaceResource>,
+    @body body: SiteSetVisitorRetentionInput,
+  ): SiteVisitorRetentionResource | SiteErrorResponse;
+
+  /** Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215) */
+  @get
+  @action("visitor-retention-preview")
+  @autoRoute
+  @requiresPermissions(#[Permission.workspaceUpdate])
+  op previewVisitorRetention(
+    ...ResourceParameters<SiteWorkspaceResource>,
+
+    /** The period to count by */
+    @query visitorRetention: VisitorRetention,
+  ): SiteVisitorRetentionPreview | SiteErrorResponse;
 
   /** Read the Two-factor requirement (ADR 0020): when it was switched on and when arming marketing
    * email locked it. Open to every member. */

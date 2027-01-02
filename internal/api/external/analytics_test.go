@@ -168,6 +168,29 @@ func TestExternalReportOfCampaignsIsReadWithTheScopesOfSpendAndOfAnalytics(t *te
 	assert.Equal(t, int32(30), report.AdWindowDays)
 }
 
+// Drifter's Visitors nobody identified were deleted up to 100 days ago (ADR 0215), and it has one Result.
+func TestExternalOverviewSaysUpToWhenVisitorsWereDeleted(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.DrifterID, apitokens.ScopeAdSpendRead, apitokens.ScopeAnalyticsRead))
+	from := externalapi.NewOptDate(env.FixturesNow().UTC().AddDate(0, 0, -120))
+
+	overview, err := c.AnalyticsOverviewGet(t.Context(), externalapi.AnalyticsOverviewGetParams{From: from})
+
+	require.NoError(t, err)
+	assert.WithinDuration(t, env.FixturesNow().AddDate(0, 0, -100), time.Time(overview.Result.Value.VisitorsDeletedUpTo.Value), 24*time.Hour)
+}
+
+func TestExternalReportOfCampaignsSaysUpToWhenVisitorsWereDeleted(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.DrifterID, apitokens.ScopeAdSpendRead, apitokens.ScopeAnalyticsRead))
+	from := externalapi.NewOptDate(env.FixturesNow().UTC().AddDate(0, 0, -120))
+
+	campaigns, err := c.AnalyticsCampaignsList(t.Context(), externalapi.AnalyticsCampaignsListParams{From: from})
+
+	require.NoError(t, err)
+	assert.WithinDuration(t, env.FixturesNow().AddDate(0, 0, -100), time.Time(campaigns.VisitorsDeletedUpTo.Value), 24*time.Hour)
+}
+
 // Of Mercado's two Orders of the range, 20.00 is credited to its Broadcast and 7.25 to none.
 func TestExternalAnalyticsOverviewCountsTheAttributedOrders(t *testing.T) {
 	_, client := analyticsClient(t, fixtures.MercadoID)

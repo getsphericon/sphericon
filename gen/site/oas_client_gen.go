@@ -3407,6 +3407,12 @@ type Invoker interface {
 	//
 	// GET /workspaces/{workspaceId}/verified-address-rule
 	SiteWorkspacesGetVerifiedAddressRule(ctx context.Context, params SiteWorkspacesGetVerifiedAddressRuleParams, options ...RequestOption) (*SiteVerifiedAddressRuleResource, error)
+	// SiteWorkspacesGetVisitorRetention invokes SiteWorkspaces_getVisitorRetention operation.
+	//
+	// Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.
+	//
+	// GET /workspaces/{workspaceId}/visitor-retention
+	SiteWorkspacesGetVisitorRetention(ctx context.Context, params SiteWorkspacesGetVisitorRetentionParams, options ...RequestOption) (*SiteVisitorRetentionResource, error)
 	// SiteWorkspacesLiftSecondFactorRequirement invokes SiteWorkspaces_liftSecondFactorRequirement operation.
 	//
 	// Switch the Two-factor requirement off (owner and admin only). It is the one operation a User
@@ -3422,6 +3428,12 @@ type Invoker interface {
 	//
 	// GET /workspaces
 	SiteWorkspacesList(ctx context.Context, options ...RequestOption) ([]SiteWorkspaceResource, error)
+	// SiteWorkspacesPreviewVisitorRetention invokes SiteWorkspaces_previewVisitorRetention operation.
+	//
+	// Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215).
+	//
+	// GET /workspaces/{workspaceId}/visitor-retention-preview
+	SiteWorkspacesPreviewVisitorRetention(ctx context.Context, params SiteWorkspacesPreviewVisitorRetentionParams, options ...RequestOption) (*SiteVisitorRetentionPreview, error)
 	// SiteWorkspacesReplaceSendingRules invokes SiteWorkspaces_replaceSendingRules operation.
 	//
 	// Replace the Workspace's sending rules as a whole (Owner and Admin only): its Frequency caps and its
@@ -3491,6 +3503,14 @@ type Invoker interface {
 	//
 	// PUT /workspaces/{workspaceId}/verified-address-rule
 	SiteWorkspacesSetVerifiedAddressRule(ctx context.Context, request *SiteSetVerifiedAddressRuleInput, params SiteWorkspacesSetVerifiedAddressRuleParams, options ...RequestOption) (*SiteVerifiedAddressRuleResource, error)
+	// SiteWorkspacesSetVisitorRetention invokes SiteWorkspaces_setVisitorRetention operation.
+	//
+	// Set how long the Workspace keeps a Visitor nobody identified (Owner and Admin, ADR 0215). The next
+	// daily run deletes what is past a shorter period, and a longer one brings nothing back. A change is
+	// recorded as an Audit entry.
+	//
+	// PUT /workspaces/{workspaceId}/visitor-retention
+	SiteWorkspacesSetVisitorRetention(ctx context.Context, request *SiteSetVisitorRetentionInput, params SiteWorkspacesSetVisitorRetentionParams, options ...RequestOption) (*SiteVisitorRetentionResource, error)
 	// SiteWorkspacesUpdate invokes SiteWorkspaces_update operation.
 	//
 	// Rename a workspace, change its postal address or its time zone (Owner and Admin only; the time zone,
@@ -87023,6 +87043,167 @@ func (c *Client) sendSiteWorkspacesGetVerifiedAddressRule(ctx context.Context, p
 	return result, nil
 }
 
+// SiteWorkspacesGetVisitorRetention invokes SiteWorkspaces_getVisitorRetention operation.
+//
+// Read how long the Workspace keeps a Visitor nobody identified (ADR 0215). Open to every member.
+//
+// GET /workspaces/{workspaceId}/visitor-retention
+func (c *Client) SiteWorkspacesGetVisitorRetention(ctx context.Context, params SiteWorkspacesGetVisitorRetentionParams, options ...RequestOption) (*SiteVisitorRetentionResource, error) {
+	res, err := c.sendSiteWorkspacesGetVisitorRetention(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesGetVisitorRetention(ctx context.Context, params SiteWorkspacesGetVisitorRetentionParams, requestOptions ...RequestOption) (res *SiteVisitorRetentionResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_getVisitorRetention"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/visitor-retention"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesGetVisitorRetentionOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/visitor-retention"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesGetVisitorRetentionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesGetVisitorRetentionResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
 // SiteWorkspacesLiftSecondFactorRequirement invokes SiteWorkspaces_liftSecondFactorRequirement operation.
 //
 // Switch the Two-factor requirement off (owner and admin only). It is the one operation a User
@@ -87319,6 +87500,185 @@ func (c *Client) sendSiteWorkspacesList(ctx context.Context, requestOptions ...R
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteWorkspacesListResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteWorkspacesPreviewVisitorRetention invokes SiteWorkspaces_previewVisitorRetention operation.
+//
+// Count the Visitors that are past a period now, to show before it is set (Owner and Admin, ADR 0215).
+//
+// GET /workspaces/{workspaceId}/visitor-retention-preview
+func (c *Client) SiteWorkspacesPreviewVisitorRetention(ctx context.Context, params SiteWorkspacesPreviewVisitorRetentionParams, options ...RequestOption) (*SiteVisitorRetentionPreview, error) {
+	res, err := c.sendSiteWorkspacesPreviewVisitorRetention(ctx, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesPreviewVisitorRetention(ctx context.Context, params SiteWorkspacesPreviewVisitorRetentionParams, requestOptions ...RequestOption) (res *SiteVisitorRetentionPreview, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_previewVisitorRetention"),
+		semconv.HTTPRequestMethodKey.String("GET"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/visitor-retention-preview"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesPreviewVisitorRetentionOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/visitor-retention-preview"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeQueryParams"
+	q := uri.NewQueryEncoder()
+	{
+		// Encode "visitorRetention" parameter.
+		cfg := uri.QueryParameterEncodingConfig{
+			Name:    "visitorRetention",
+			Style:   uri.QueryStyleForm,
+			Explode: false,
+		}
+
+		if err := q.EncodeParam(cfg, func(e uri.Encoder) error {
+			return e.EncodeValue(conv.StringToString(string(params.VisitorRetention)))
+		}); err != nil {
+			return res, errors.Wrap(err, "encode query")
+		}
+	}
+	u.RawQuery = q.Values().Encode()
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesPreviewVisitorRetentionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesPreviewVisitorRetentionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}
@@ -88652,6 +89012,172 @@ func (c *Client) sendSiteWorkspacesSetVerifiedAddressRule(ctx context.Context, r
 
 	stage = "DecodeResponse"
 	result, err := decodeSiteWorkspacesSetVerifiedAddressRuleResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// SiteWorkspacesSetVisitorRetention invokes SiteWorkspaces_setVisitorRetention operation.
+//
+// Set how long the Workspace keeps a Visitor nobody identified (Owner and Admin, ADR 0215). The next
+// daily run deletes what is past a shorter period, and a longer one brings nothing back. A change is
+// recorded as an Audit entry.
+//
+// PUT /workspaces/{workspaceId}/visitor-retention
+func (c *Client) SiteWorkspacesSetVisitorRetention(ctx context.Context, request *SiteSetVisitorRetentionInput, params SiteWorkspacesSetVisitorRetentionParams, options ...RequestOption) (*SiteVisitorRetentionResource, error) {
+	res, err := c.sendSiteWorkspacesSetVisitorRetention(ctx, request, params, options...)
+	return res, err
+}
+
+func (c *Client) sendSiteWorkspacesSetVisitorRetention(ctx context.Context, request *SiteSetVisitorRetentionInput, params SiteWorkspacesSetVisitorRetentionParams, requestOptions ...RequestOption) (res *SiteVisitorRetentionResource, err error) {
+	otelAttrs := []attribute.KeyValue{
+		otelogen.OperationID("SiteWorkspaces_setVisitorRetention"),
+		semconv.HTTPRequestMethodKey.String("PUT"),
+		semconv.URLTemplateKey.String("/workspaces/{workspaceId}/visitor-retention"),
+	}
+	otelAttrs = append(otelAttrs, c.cfg.Attributes...)
+
+	// Run stopwatch.
+	startTime := time.Now()
+	defer func() {
+		// Use floating point division here for higher precision (instead of Millisecond method).
+		elapsedDuration := time.Since(startTime)
+		c.duration.Record(ctx, float64(elapsedDuration)/float64(time.Millisecond), metric.WithAttributes(otelAttrs...))
+	}()
+
+	// Increment request counter.
+	c.requests.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+
+	// Start a span for this request.
+	ctx, span := c.cfg.Tracer.Start(ctx, SiteWorkspacesSetVisitorRetentionOperation,
+		trace.WithAttributes(otelAttrs...),
+		clientSpanKind,
+	)
+	// Track stage for error reporting.
+	var stage string
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, stage)
+			c.errors.Add(ctx, 1, metric.WithAttributes(otelAttrs...))
+		}
+		span.End()
+	}()
+
+	var reqCfg requestConfig
+	reqCfg.setDefaults(c.baseClient)
+	for _, o := range requestOptions {
+		o(&reqCfg)
+	}
+
+	stage = "BuildURL"
+	u := c.serverURL
+	if override := reqCfg.ServerURL; override != nil {
+		u = override
+	}
+	u = uri.Clone(u)
+	var pathParts [3]string
+	pathParts[0] = "/workspaces/"
+	{
+		// Encode "workspaceId" parameter.
+		e := uri.NewPathEncoder(uri.PathEncoderConfig{
+			Param:   "workspaceId",
+			Style:   uri.PathStyleSimple,
+			Explode: false,
+		})
+		if err := func() error {
+			if unwrapped := string(params.WorkspaceID); true {
+				return e.EncodeValue(conv.StringToString(unwrapped))
+			}
+			return nil
+		}(); err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		encoded, err := e.Result()
+		if err != nil {
+			return res, errors.Wrap(err, "encode path")
+		}
+		pathParts[1] = encoded
+	}
+	pathParts[2] = "/visitor-retention"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	stage = "EncodeRequest"
+	r, err := ht.NewRequest(ctx, "PUT", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+	if err := encodeSiteWorkspacesSetVisitorRetentionRequest(request, r); err != nil {
+		return res, errors.Wrap(err, "encode request")
+	}
+
+	{
+		type bitset = [1]uint8
+		var satisfied bitset
+		{
+			stage = "Security:APIKeyAuth"
+			switch err := c.securityAPIKeyAuth(ctx, SiteWorkspacesSetVisitorRetentionOperation, r); {
+			case err == nil: // if NO error
+				satisfied[0] |= 1 << 0
+			case errors.Is(err, ogenerrors.ErrSkipClientSecurity):
+				// Skip this security.
+			default:
+				return res, errors.Wrap(err, "security \"APIKeyAuth\"")
+			}
+		}
+
+		if ok := func() bool {
+		nextRequirement:
+			for _, requirement := range []bitset{
+				{0b00000001},
+			} {
+				for i, mask := range requirement {
+					if satisfied[i]&mask != mask {
+						continue nextRequirement
+					}
+				}
+				return true
+			}
+			return false
+		}(); !ok {
+			return res, ogenerrors.ErrSecurityRequirementIsNotSatisfied
+		}
+	}
+
+	if err := c.onRequest(ctx, r); err != nil {
+		return res, errors.Wrap(err, "client edit request")
+	}
+
+	if err := reqCfg.onRequest(r); err != nil {
+		return res, errors.Wrap(err, "edit request")
+	}
+
+	stage = "SendRequest"
+	resp, err := reqCfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	if err := c.onResponse(ctx, resp); err != nil {
+		return res, errors.Wrap(err, "client edit response")
+	}
+
+	if err := reqCfg.onResponse(resp); err != nil {
+		return res, errors.Wrap(err, "edit response")
+	}
+
+	stage = "DecodeResponse"
+	result, err := decodeSiteWorkspacesSetVisitorRetentionResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

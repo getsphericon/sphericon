@@ -7624,6 +7624,14 @@ var (
 				Unique:  false,
 				Columns: []*schema.Column{VisitorsColumns[7], VisitorsColumns[5]},
 			},
+			{
+				Name:    "visitors_unidentified_last_seen_at",
+				Unique:  false,
+				Columns: []*schema.Column{VisitorsColumns[7], VisitorsColumns[4]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "contact_id IS NULL",
+				},
+			},
 		},
 	}
 	// WarehouseFeedsColumns holds the columns for the "warehouse_feeds" table.
@@ -8047,6 +8055,7 @@ var (
 		{Name: "reporting_currency", Type: field.TypeString, Nullable: true},
 		{Name: "attribution_window_days", Type: field.TypeInt},
 		{Name: "ad_window_days", Type: field.TypeInt, Nullable: true},
+		{Name: "visitor_retention", Type: field.TypeEnum, Nullable: true, Enums: []string{"1m", "3m", "6m", "13m", "25m"}},
 		{Name: "send_cap", Type: field.TypeInt, Nullable: true},
 		{Name: "domain_join_enabled", Type: field.TypeBool, Default: false},
 		{Name: "domain_join_notify", Type: field.TypeBool, Default: false},
@@ -8075,19 +8084,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "workspaces_organizations_workspaces",
-				Columns:    []*schema.Column{WorkspacesColumns[47]},
+				Columns:    []*schema.Column{WorkspacesColumns[48]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.Restrict,
 			},
 			{
 				Symbol:     "workspaces_memberships_domain_join_opener",
-				Columns:    []*schema.Column{WorkspacesColumns[48]},
+				Columns:    []*schema.Column{WorkspacesColumns[49]},
 				RefColumns: []*schema.Column{MembershipsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "workspaces_users_consent_stater",
-				Columns:    []*schema.Column{WorkspacesColumns[49]},
+				Columns:    []*schema.Column{WorkspacesColumns[50]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -8096,17 +8105,17 @@ var (
 			{
 				Name:    "workspace_consent_stated_by",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[49]},
+				Columns: []*schema.Column{WorkspacesColumns[50]},
 			},
 			{
 				Name:    "workspace_domain_join_opener_id",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[48]},
+				Columns: []*schema.Column{WorkspacesColumns[49]},
 			},
 			{
 				Name:    "workspace_organization_id",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspacesColumns[47]},
+				Columns: []*schema.Column{WorkspacesColumns[48]},
 			},
 		},
 	}
@@ -8151,6 +8160,7 @@ var (
 		{Name: "setup_completed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "abuse_warning_notified_at", Type: field.TypeTime, Nullable: true},
 		{Name: "abuse_freeze_notified_at", Type: field.TypeTime, Nullable: true},
+		{Name: "visitors_deleted_up_to", Type: field.TypeTime, Nullable: true},
 		{Name: "workspace_id", Type: field.TypeInt64, Unique: true},
 	}
 	// WorkspaceStandingTable holds the schema information for the "workspace_standing" table.
@@ -8161,7 +8171,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "workspace_standing_workspaces_standing",
-				Columns:    []*schema.Column{WorkspaceStandingColumns[7]},
+				Columns:    []*schema.Column{WorkspaceStandingColumns[8]},
 				RefColumns: []*schema.Column{WorkspacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -8170,7 +8180,7 @@ var (
 			{
 				Name:    "workspacestanding_feed_position_workspace_id",
 				Unique:  false,
-				Columns: []*schema.Column{WorkspaceStandingColumns[3], WorkspaceStandingColumns[7]},
+				Columns: []*schema.Column{WorkspaceStandingColumns[3], WorkspaceStandingColumns[8]},
 			},
 		},
 	}

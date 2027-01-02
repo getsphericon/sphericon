@@ -14083,6 +14083,11 @@ export interface SiteAdLinks {
   untaggedVisits: number;
   /** The largest groups of them, 20 at most */
   untagged: SiteUntaggedPaidVisits[];
+  /**
+     * Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it: their
+     * visits are missing there, the tagged ones too. Null when nothing is missing.
+     */
+  visitorsDeletedUpTo: Timestamp | null;
 }
 
 /**
@@ -14711,6 +14716,11 @@ export interface SiteAnalyticsEventAction {
 export interface SiteAnalyticsEvents {
   /** One row per action */
   actions: SiteAnalyticsEventAction[];
+  /**
+     * Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it: the
+     * counts are without their Events there. Null when nothing is missing.
+     */
+  visitorsDeletedUpTo: Timestamp | null;
 }
 
 /**
@@ -14872,6 +14882,11 @@ export interface SiteAnalyticsResult {
      * credited counts add up to `credited`.
      */
   channels: SiteAnalyticsResultChannel[];
+  /**
+     * Up to when the Visitors nobody identified were deleted (ADR 0215), when the period or the one before it
+     * starts before it: the totals are without their Events there. Null when nothing is missing.
+     */
+  visitorsDeletedUpTo: Timestamp | null;
 }
 
 /**
@@ -16155,6 +16170,11 @@ export interface SiteCampaignReport {
      * them have a row then, and no campaign is told to have no visits
      */
   allVisitsRead: boolean;
+  /**
+     * Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it: a
+     * campaign only they came by has no row then, or is told to have no visits. Null when nothing is missing.
+     */
+  visitorsDeletedUpTo: Timestamp | null;
 }
 
 /**
@@ -22279,6 +22299,29 @@ export interface SiteSetVerifiedAddressRuleInput {
   revision?: unknown;
 }
 
+/**
+ * How long after its last visit a Visitor nobody identified is kept, in calendar months (ADR 0215)
+ */
+export type VisitorRetention = typeof VisitorRetention[keyof typeof VisitorRetention];
+
+
+export const VisitorRetention = {
+  '1m': '1m',
+  '3m': '3m',
+  '6m': '6m',
+  '13m': '13m',
+  '25m': '25m',
+} as const;
+
+/**
+ * Set how long the Workspace keeps a Visitor nobody identified (ADR 0215)
+ */
+export interface SiteSetVisitorRetentionInput {
+  visitorRetention: VisitorRetention;
+  /** The resource's `revision` as read: taken and ignored */
+  revision?: unknown;
+}
+
 export interface SiteSettleAdSpendOverlapInput {
   /**
      * Every place of `overlap` that the person was shown, in any order.
@@ -24292,6 +24335,27 @@ export interface SiteVerifyEmailResult {
      * (ADR 0411)
      */
   landingWorkspaceId: EntityId | null;
+}
+
+/**
+ * What a period would delete (ADR 0215)
+ */
+export interface SiteVisitorRetentionPreview {
+  /** Visitors with no contact last seen longer ago than the period asked for */
+  visitors: number;
+}
+
+/**
+ * How long the Workspace keeps a Visitor nobody identified (ADR 0215)
+ */
+export interface SiteVisitorRetentionResource {
+  /**
+     * A Visitor with no contact last seen longer ago than this is deleted with its events by the next daily
+     * run; `13m` until an Owner or Admin sets another
+     */
+  visitorRetention: VisitorRetention;
+  /** The Workspace's revision this answer shows (ADR 0119): a change of the period may carry it, and it is ignored (ADR 0205) */
+  revision: Revision;
 }
 
 /**
@@ -27708,6 +27772,11 @@ export type SiteTopicsList200 = {
   totalItems: number;
   /** Total number of pages */
   totalPages: number;
+};
+
+export type SiteWorkspacesPreviewVisitorRetentionParams = {
+  /** The period to count by */
+  visitorRetention: VisitorRetention;
 };
 
 export type SiteWebhooksListParams = {

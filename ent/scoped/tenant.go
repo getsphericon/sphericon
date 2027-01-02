@@ -13,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/orderorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 
 	"github.com/getsphericon/sphericon/ent/adaudience"
 	"github.com/getsphericon/sphericon/ent/adspend"
@@ -2300,6 +2301,22 @@ func (x *WorkspaceScopedUpdateOne) ClearAdWindowDays() *WorkspaceScopedUpdateOne
 }
 
 const RoleOf_WorkspaceScopedUpdateOne_ClearAdWindowDays = ent.RoleStep
+
+// SetVisitorRetention sets the "visitor_retention" field.
+func (x *WorkspaceScopedUpdateOne) SetVisitorRetention(v visitorretention.Period) *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.WorkspaceUpdateOne) { b.SetVisitorRetention(v) })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_SetVisitorRetention = ent.RoleStep
+
+// ClearVisitorRetention clears the value of the "visitor_retention" field.
+func (x *WorkspaceScopedUpdateOne) ClearVisitorRetention() *WorkspaceScopedUpdateOne {
+	x.set = append(x.set, func(b *ent.WorkspaceUpdateOne) { b.ClearVisitorRetention() })
+	return x
+}
+
+const RoleOf_WorkspaceScopedUpdateOne_ClearVisitorRetention = ent.RoleStep
 
 // SetSendCap sets the "send_cap" field.
 func (x *WorkspaceScopedUpdateOne) SetSendCap(v int) *WorkspaceScopedUpdateOne {

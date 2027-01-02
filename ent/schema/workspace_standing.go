@@ -10,10 +10,10 @@ import (
 )
 
 // WorkspaceStanding is what the service keeps about one Workspace for itself (ADR 0168): its place
-// in the service feed, when its Setup checklist was found complete and when its owners were told of
-// abuse. Jobs and hooks write it, so it lives beside the Workspace and moves no revision of it; one
-// row per Workspace, made with it. It is the Workspace's own, as its columns were, not something
-// the Workspace owns: the erasure of a Workspace keeps it with the row it erases down to.
+// in the service feed, when its Setup checklist was found complete, when its owners were told of
+// abuse and up to when its Visitors nobody identified were deleted. Jobs and hooks write it, so it
+// lives beside the Workspace and moves no revision of it; one row per Workspace, made with it. It is
+// the Workspace's own, as its columns were, not something the Workspace owns: the erasure of a Workspace keeps it with the row it erases down to.
 type WorkspaceStanding struct {
 	ent.Schema
 }
@@ -57,6 +57,13 @@ func (WorkspaceStanding) Fields() []ent.Field {
 			Nillable(),
 		field.Time("abuse_freeze_notified_at").
 			Annotations(Attribute(reasonNotice)).
+			Optional().
+			Nillable(),
+		// The moment up to which the Visitors nobody identified were deleted (ADR 0215), null while none
+		// was. The period alone does not tell it after a change. Only ever moved forward
+		// (workspaces.Module.VisitorsDeletedIn).
+		field.Time("visitors_deleted_up_to").
+			Annotations(Attribute("how far the daily deletion came, moved forward alone by a write conditioned on it")).
 			Optional().
 			Nillable(),
 	}

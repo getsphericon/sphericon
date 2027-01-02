@@ -516,7 +516,7 @@ func (u *UseCase) resolve(ctx context.Context, s *scoped.Scoped, id subject) (*T
 		return nil, err
 	}
 	if c == nil {
-		return contactless(ctx, s, id)
+		return u.contactless(ctx, s, id)
 	}
 	t := &Target{ContactID: c.ID, IdentifierKind: id.kind(), SubjectID: strconv.FormatInt(c.ID, 10), Phone: lo.FromPtr(c.Phone)}
 	if c.SubjectID != nil && *c.SubjectID != "" {
@@ -653,7 +653,8 @@ func visitorRef(ctx context.Context, s *scoped.Scoped, id subject) (ref events.V
 // contactless is the Target of an address or visitor id that has no Contact: the address, the number
 // or the Visitor itself. Whether anything refers to it is not asked: the steps find what does (ADR 0021).
 // A visitor id of a platform the Workspace has no Event source of names no Visitor, so its Target is empty.
-func contactless(ctx context.Context, s *scoped.Scoped, id subject) (*Target, error) {
+// The Visitor is locked here, before the steps delete its Events (visitorsunchecked.Module.HoldIn).
+func (u *UseCase) contactless(ctx context.Context, s *scoped.Scoped, id subject) (*Target, error) {
 	t := &Target{Email: id.Email.String(), Phone: id.Phone, IdentifierKind: id.kind(), InDeliveries: inDeliveries(nil, id)}
 	if id.VisitorID == "" {
 		return t, nil
@@ -663,6 +664,9 @@ func contactless(ctx context.Context, s *scoped.Scoped, id subject) (*Target, er
 		return nil, err
 	}
 	if found {
+		if err := u.visitors.HoldIn(ctx, s, ref); err != nil {
+			return nil, err
+		}
 		t.Visitors, t.SubjectID = []events.VisitorRef{ref}, id.VisitorID
 	}
 	return t, nil

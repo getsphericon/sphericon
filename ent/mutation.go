@@ -252,6 +252,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 	"github.com/getsphericon/sphericon/internal/vocabulary/trackinghost"
 	"github.com/getsphericon/sphericon/internal/vocabulary/unsubscribevia"
+	"github.com/getsphericon/sphericon/internal/vocabulary/visitorretention"
 	"github.com/getsphericon/sphericon/internal/vocabulary/warehousefeedstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
@@ -53183,6 +53184,23 @@ func (m *WorkspaceMutation) OldAdWindowDays(ctx context.Context) (v *int, err er
 	return oldValue.AdWindowDays, nil
 }
 
+// OldVisitorRetention returns the old "visitor_retention" field's value of the Workspace entity.
+// If the Workspace object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceMutation) OldVisitorRetention(ctx context.Context) (v *visitorretention.Period, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldVisitorRetention is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldVisitorRetention requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVisitorRetention: %w", err)
+	}
+	return oldValue.VisitorRetention, nil
+}
+
 // OldSendCap returns the old "send_cap" field's value of the Workspace entity.
 // If the Workspace object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
@@ -53556,6 +53574,8 @@ func (m *WorkspaceMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldAttributionWindowDays(ctx)
 	case workspace.FieldAdWindowDays:
 		return m.OldAdWindowDays(ctx)
+	case workspace.FieldVisitorRetention:
+		return m.OldVisitorRetention(ctx)
 	case workspace.FieldSendCap:
 		return m.OldSendCap(ctx)
 	case workspace.FieldDomainJoinEnabled:
@@ -54079,6 +54099,23 @@ func (m *WorkspaceStandingMutation) OldAbuseFreezeNotifiedAt(ctx context.Context
 	return oldValue.AbuseFreezeNotifiedAt, nil
 }
 
+// OldVisitorsDeletedUpTo returns the old "visitors_deleted_up_to" field's value of the WorkspaceStanding entity.
+// If the WorkspaceStanding object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *WorkspaceStandingMutation) OldVisitorsDeletedUpTo(ctx context.Context) (v *time.Time, err error) {
+	if !m.Op().Is(OpUpdateOne) {
+		return v, errors.New("OldVisitorsDeletedUpTo is only allowed on UpdateOne operations")
+	}
+	if _, exists := m.ID(); !exists || m.oldValue == nil {
+		return v, errors.New("OldVisitorsDeletedUpTo requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVisitorsDeletedUpTo: %w", err)
+	}
+	return oldValue.VisitorsDeletedUpTo, nil
+}
+
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
@@ -54098,6 +54135,8 @@ func (m *WorkspaceStandingMutation) OldField(ctx context.Context, name string) (
 		return m.OldAbuseWarningNotifiedAt(ctx)
 	case workspacestanding.FieldAbuseFreezeNotifiedAt:
 		return m.OldAbuseFreezeNotifiedAt(ctx)
+	case workspacestanding.FieldVisitorsDeletedUpTo:
+		return m.OldVisitorsDeletedUpTo(ctx)
 	}
 	return nil, fmt.Errorf("unknown WorkspaceStanding field %s", name)
 }

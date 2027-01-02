@@ -153,3 +153,17 @@ func TestAnEventDatedAfterItsBatchHappenedWhenItWasReceived(t *testing.T) {
 	times := lo.Map(queuedCollected(t, env), func(e *events.CollectedEvent, _ int) time.Time { return e.OccurredAt.UTC() })
 	assert.Equal(t, []time.Time{received}, times)
 }
+
+// The browser that asks for a chat is seen by it: Passerby's Visitor of 500 days ago is not past a period any more.
+func TestAskingForAChatMarksTheVisitorSeen(t *testing.T) {
+	env := testhelper.Setup(t)
+	passerby := scoped.New(env.DB, fixtures.PasserbyID)
+
+	// test writes: the ask is the operation under test
+	got, err := testhelper.Module[*visitors.Module](env).EnsureIn(t.Context(), passerby, "vis-long-ago")
+
+	require.NoError(t, err)
+	assert.Equal(t, int64(fixtures.VisitorPasserbyLongAgoID), got.ID)
+	stored := passerby.Visitor().Query().Where(visitor.ID(got.ID)).OnlyX(t.Context())
+	assert.WithinDuration(t, time.Now(), stored.LastSeenAt, time.Hour)
+}

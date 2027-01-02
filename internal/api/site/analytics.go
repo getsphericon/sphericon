@@ -19,11 +19,11 @@ func (h *Handlers) SiteAnalyticsOverview(ctx context.Context, params siteapi.Sit
 
 // SiteAnalyticsEvents maps the Analytics report use case's Events report onto the DTO.
 func (h *Handlers) SiteAnalyticsEvents(ctx context.Context, params siteapi.SiteAnalyticsEventsParams) (*siteapi.SiteAnalyticsEvents, error) {
-	rows, err := h.Analytics.Events(ctx, workspaceScope(ctx), resources.ReportPeriodIn(params.Range, params.From, params.To))
+	report, err := h.Analytics.Events(ctx, workspaceScope(ctx), resources.ReportPeriodIn(params.Range, params.From, params.To))
 	if err != nil {
 		return nil, err
 	}
-	return mapper.AnalyticsEventsPage(pagination.Whole(rows)), nil
+	return new(mapper.AnalyticsEventsToResource(report)), nil
 }
 
 // SiteAnalyticsSubscribedPeople maps the Subscribed people report onto the DTO.

@@ -50,6 +50,7 @@ function report(rows: SiteCampaignRow[], rest?: Partial<SiteCampaignReport>): Si
     overlappingCampaigns: 0,
     otherCurrencyOrders: [],
     allVisitsRead: true,
+    visitorsDeletedUpTo: null,
     ...rest,
   }
 }

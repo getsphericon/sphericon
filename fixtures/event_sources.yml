@@ -133,3 +133,9 @@
   workspace_id: 4830000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Passerby's: its anonymous ids are a namespace of their own.
+- id: 453600 # fixture: EventSourcePasserby
+  platform: segment
+  workspace_id: 453600
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'

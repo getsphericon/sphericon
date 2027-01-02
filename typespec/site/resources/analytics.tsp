@@ -350,6 +350,10 @@ model SiteAnalyticsEventAction {
 model SiteAnalyticsEvents {
   /** One row per action */
   actions: SiteAnalyticsEventAction[];
+
+  /** Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it: the
+   * counts are without their Events there. Null when nothing is missing. */
+  visitorsDeletedUpTo: Timestamp | null;
 }
 
 /** One step of the Workspace's revenue (ADR 0064): the sum of the Movements of the Orders
@@ -489,6 +493,10 @@ model SiteAnalyticsResult {
   /** A row per Channel of the Channels table, and per Channel with a credited Event. Their
    * credited counts add up to `credited`. */
   channels: SiteAnalyticsResultChannel[];
+
+  /** Up to when the Visitors nobody identified were deleted (ADR 0215), when the period or the one before it
+   * starts before it: the totals are without their Events there. Null when nothing is missing. */
+  visitorsDeletedUpTo: Timestamp | null;
 }
 
 // Not a CRUD resource — a single workspace-scoped aggregate with no key, so it
@@ -674,6 +682,10 @@ model SiteAdLinks {
 
   /** The largest groups of them, 20 at most */
   untagged: SiteUntaggedPaidVisits[];
+
+  /** Up to when the Visitors nobody identified were deleted (ADR 0215), when the period starts before it: their
+   * visits are missing there, the tagged ones too. Null when nothing is missing. */
+  visitorsDeletedUpTo: Timestamp | null;
 }
 
 namespace SiteAnalytics {

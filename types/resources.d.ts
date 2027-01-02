@@ -382,6 +382,7 @@ export default interface Resources {
         "manual": "Manual",
         "tracker": "Tracker"
       },
+      "deletedVisitors": "Some events before {{date}} may be missing: visitors who never became contacts are deleted some time after their last visit",
       "deliverability": {
         "bounceRate": "Bounce rate",
         "complaintCoverage": "Covered",
@@ -5998,6 +5999,19 @@ export default interface Resources {
         "verify": "Verify the address on your site, for example with a link you email to the person"
       },
       "viewActivity": "Open Live Events",
+      "visitorRetention": {
+        "confirm": "Change",
+        "description": "A visitor who never became a contact is deleted together with their events once this much time has passed since their last visit. One with more than 100,000 events is kept. Contacts, their events and all orders are kept. A Warehouse feed loses the same events.",
+        "edit": "Edit how long unidentified visitors are kept",
+        "errorTitle": "Could not change how long unidentified visitors are kept",
+        "label": "Keep after the last visit",
+        "loadError": "Could not load how long unidentified visitors are kept",
+        "months": "{{count, number}} month" | "{{count, number}} months",
+        "shorten": "{{count, number}} visitor is past this period now. The next daily run starts to delete such visitors with their events. One with more than 100,000 events is kept. This cannot be undone: a longer period set later does not bring them back." | "{{count, number}} visitors are past this period now. The next daily run starts to delete such visitors with their events. One with more than 100,000 events is kept. This cannot be undone: a longer period set later does not bring them back.",
+        "shortenNone": "No visitor is past this period now. From now on, visitors are deleted with their events once the period has passed since their last visit. One with more than 100,000 events is kept. This cannot be undone.",
+        "shortenTitle": "Delete unidentified visitors sooner?",
+        "title": "Unidentified visitors"
+      },
       "vouchedSubscribers": {
         "description": "Broadcasts go only to verified addresses, unless your workspace turns that off. If this service checked its subscribers' addresses itself, for example with a confirmation email, you can vouch for them. This covers the people the service says are subscribed, those already here and those who come later. Nobody else is affected.",
         "saveError": "Failed to save the subscriber verification setting",

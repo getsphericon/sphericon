@@ -290,3 +290,22 @@ func TestRecordAnonymousPublishesTheNamespaceOfTheEventSource(t *testing.T) {
 	assert.Equal(t, visitornamespace.OfPlatform("rudderstack"), got[0].VisitorNamespace)
 	assert.Equal(t, int64(fixtures.EventSourceAcmeRudderStackDefaultID), got[0].EventSourceInputID)
 }
+
+// A platform whose clock is ahead dates an Event after it was received: it happened by then, so no Event of a
+// Visitor is later than the Visitor was last seen (ADR 0215).
+func TestRecordAnonymousReadsATimeAheadAsNow(t *testing.T) {
+	env := testhelper.Setup(t)
+	scope := scoped.New(env.DB, fixtures.AcmeID)
+	input, err := scope.EventSourceInput().Get(t.Context(), fixtures.EventSourceAcmeRudderStackDefaultID)
+	require.NoError(t, err)
+
+	err = newModule(env).RecordAnonymous(t.Context(), scope, eventrecording.SourceDelivery{
+		Input: input, Platform: "rudderstack", Admit: func(context.Context, *scoped.Scoped) error { return nil },
+	}, eventrecording.AnonymousInput{
+		VisitorID: "rs-ahead", Action: "Platform Viewed", ClientEventID: "rs-ahead-1", OccurredAt: testNow.AddDate(0, 2, 0),
+	})
+
+	require.NoError(t, err)
+	stored := env.Unscoped.Event.Query().Where(event.WorkspaceID(fixtures.AcmeID), event.VisitorID("rs-ahead")).OnlyX(t.Context())
+	assert.WithinDuration(t, testNow, stored.OccurredAt, 0)
+}

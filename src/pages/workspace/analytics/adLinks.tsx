@@ -11,6 +11,7 @@ import { BlockSkeleton } from '../../../components/Skeletons.tsx'
 import { getSiteAnalyticsAdLinksSuspenseQueryOptions } from '../../../generated/site-orval/site-analytics/site-analytics.ts'
 import { useFormat } from '../../../hooks/useFormat.ts'
 import { Route } from '../../../routes/workspaces/$workspaceId/analytics/ad-links.tsx'
+import { DeletedVisitorsNote } from './DeletedVisitorsNote.tsx'
 
 // The link suffix of each ad platform (ADR 0425), and whether visits tagged by them arrive.
 export function AdLinksPage() {
@@ -55,6 +56,7 @@ function AdLinks() {
             to: formatDay(data.period.to),
           })}
         </Text>
+        <DeletedVisitorsNote upTo={data.visitorsDeletedUpTo} />
         {data.lastTaggedAt === null ? (
           <Text>{t(($) => $.adLinks.noTagged)}</Text>
         ) : (

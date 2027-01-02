@@ -89,6 +89,20 @@ func (_c *WorkspaceStandingCreate) SetNillableAbuseFreezeNotifiedAt(v *time.Time
 	return _c
 }
 
+// SetVisitorsDeletedUpTo sets the "visitors_deleted_up_to" field.
+func (_c *WorkspaceStandingCreate) SetVisitorsDeletedUpTo(v time.Time) *WorkspaceStandingCreate {
+	_c.mutation.SetVisitorsDeletedUpTo(v)
+	return _c
+}
+
+// SetNillableVisitorsDeletedUpTo sets the "visitors_deleted_up_to" field if the given value is not nil.
+func (_c *WorkspaceStandingCreate) SetNillableVisitorsDeletedUpTo(v *time.Time) *WorkspaceStandingCreate {
+	if v != nil {
+		_c.SetVisitorsDeletedUpTo(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *WorkspaceStandingCreate) SetID(v int64) *WorkspaceStandingCreate {
 	_c.mutation.SetID(v)
@@ -222,6 +236,10 @@ func (_c *WorkspaceStandingCreate) createSpec() (*WorkspaceStanding, *sqlgraph.C
 	if value, ok := _c.mutation.AbuseFreezeNotifiedAt(); ok {
 		_spec.SetField(workspacestanding.FieldAbuseFreezeNotifiedAt, field.TypeTime, value)
 		_node.AbuseFreezeNotifiedAt = &value
+	}
+	if value, ok := _c.mutation.VisitorsDeletedUpTo(); ok {
+		_spec.SetField(workspacestanding.FieldVisitorsDeletedUpTo, field.TypeTime, value)
+		_node.VisitorsDeletedUpTo = &value
 	}
 	if nodes := _c.mutation.WorkspaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -376,6 +394,24 @@ func (u *WorkspaceStandingUpsert) ClearAbuseFreezeNotifiedAt() *WorkspaceStandin
 	return u
 }
 
+// SetVisitorsDeletedUpTo sets the "visitors_deleted_up_to" field.
+func (u *WorkspaceStandingUpsert) SetVisitorsDeletedUpTo(v time.Time) *WorkspaceStandingUpsert {
+	u.Set(workspacestanding.FieldVisitorsDeletedUpTo, v)
+	return u
+}
+
+// UpdateVisitorsDeletedUpTo sets the "visitors_deleted_up_to" field to the value that was provided on create.
+func (u *WorkspaceStandingUpsert) UpdateVisitorsDeletedUpTo() *WorkspaceStandingUpsert {
+	u.SetExcluded(workspacestanding.FieldVisitorsDeletedUpTo)
+	return u
+}
+
+// ClearVisitorsDeletedUpTo clears the value of the "visitors_deleted_up_to" field.
+func (u *WorkspaceStandingUpsert) ClearVisitorsDeletedUpTo() *WorkspaceStandingUpsert {
+	u.SetNull(workspacestanding.FieldVisitorsDeletedUpTo)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -525,6 +561,27 @@ func (u *WorkspaceStandingUpsertOne) UpdateAbuseFreezeNotifiedAt() *WorkspaceSta
 func (u *WorkspaceStandingUpsertOne) ClearAbuseFreezeNotifiedAt() *WorkspaceStandingUpsertOne {
 	return u.Update(func(s *WorkspaceStandingUpsert) {
 		s.ClearAbuseFreezeNotifiedAt()
+	})
+}
+
+// SetVisitorsDeletedUpTo sets the "visitors_deleted_up_to" field.
+func (u *WorkspaceStandingUpsertOne) SetVisitorsDeletedUpTo(v time.Time) *WorkspaceStandingUpsertOne {
+	return u.Update(func(s *WorkspaceStandingUpsert) {
+		s.SetVisitorsDeletedUpTo(v)
+	})
+}
+
+// UpdateVisitorsDeletedUpTo sets the "visitors_deleted_up_to" field to the value that was provided on create.
+func (u *WorkspaceStandingUpsertOne) UpdateVisitorsDeletedUpTo() *WorkspaceStandingUpsertOne {
+	return u.Update(func(s *WorkspaceStandingUpsert) {
+		s.UpdateVisitorsDeletedUpTo()
+	})
+}
+
+// ClearVisitorsDeletedUpTo clears the value of the "visitors_deleted_up_to" field.
+func (u *WorkspaceStandingUpsertOne) ClearVisitorsDeletedUpTo() *WorkspaceStandingUpsertOne {
+	return u.Update(func(s *WorkspaceStandingUpsert) {
+		s.ClearVisitorsDeletedUpTo()
 	})
 }
 
@@ -843,6 +900,27 @@ func (u *WorkspaceStandingUpsertBulk) UpdateAbuseFreezeNotifiedAt() *WorkspaceSt
 func (u *WorkspaceStandingUpsertBulk) ClearAbuseFreezeNotifiedAt() *WorkspaceStandingUpsertBulk {
 	return u.Update(func(s *WorkspaceStandingUpsert) {
 		s.ClearAbuseFreezeNotifiedAt()
+	})
+}
+
+// SetVisitorsDeletedUpTo sets the "visitors_deleted_up_to" field.
+func (u *WorkspaceStandingUpsertBulk) SetVisitorsDeletedUpTo(v time.Time) *WorkspaceStandingUpsertBulk {
+	return u.Update(func(s *WorkspaceStandingUpsert) {
+		s.SetVisitorsDeletedUpTo(v)
+	})
+}
+
+// UpdateVisitorsDeletedUpTo sets the "visitors_deleted_up_to" field to the value that was provided on create.
+func (u *WorkspaceStandingUpsertBulk) UpdateVisitorsDeletedUpTo() *WorkspaceStandingUpsertBulk {
+	return u.Update(func(s *WorkspaceStandingUpsert) {
+		s.UpdateVisitorsDeletedUpTo()
+	})
+}
+
+// ClearVisitorsDeletedUpTo clears the value of the "visitors_deleted_up_to" field.
+func (u *WorkspaceStandingUpsertBulk) ClearVisitorsDeletedUpTo() *WorkspaceStandingUpsertBulk {
+	return u.Update(func(s *WorkspaceStandingUpsert) {
+		s.ClearVisitorsDeletedUpTo()
 	})
 }
 

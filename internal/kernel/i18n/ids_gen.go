@@ -958,6 +958,7 @@ var (
 	ErrorsVerifyPasswordNeeded                            = ID{key: "errors.verify_password_needed"}
 	ErrorsVisitUrlInvalid                                 = ID{key: "errors.visit_url_invalid"}
 	ErrorsVisitorIdRequired                               = ID{key: "errors.visitor_id_required"}
+	ErrorsVisitorRetentionUnknown                         = ID{key: "errors.visitor_retention_unknown"}
 	ErrorsWarehouseFeedConnectionHeld                     = ID{key: "errors.warehouse_feed_connection_held"}
 	ErrorsWarehouseFeedConnectionPaused                   = ID{key: "errors.warehouse_feed_connection_paused"}
 	ErrorsWarehouseFeedForeignTables                      = ID{key: "errors.warehouse_feed_foreign_tables"}

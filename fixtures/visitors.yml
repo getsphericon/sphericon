@@ -337,3 +337,45 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   last_seen_at: '2026-01-01 00:00:00'
+# Passerby keeps a Visitor 13 months: this one, of the tracker, and the next, of its Event source, are past them.
+- id: 453601 # fixture: VisitorPasserbyLongAgo
+  visitor_id: vis-long-ago
+  workspace_id: 453600
+  last_seen_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 510}}'
+  updated_at: '{{daysAgo 500}}'
+- id: 453602 # fixture: VisitorPasserbyGuest
+  visitor_id: vis-twin
+  event_source_id: 453600
+  workspace_id: 453600
+  last_seen_at: '{{daysAgo 450}}'
+  created_at: '{{daysAgo 450}}'
+  updated_at: '{{daysAgo 450}}'
+# The tracker's Visitor of the same id was seen since, with an Event older than 13 months.
+- id: 453603 # fixture: VisitorPasserbyRegular
+  visitor_id: vis-twin
+  workspace_id: 453600
+  last_seen_at: '{{daysAgo 40}}'
+  created_at: '{{daysAgo 500}}'
+  updated_at: '{{daysAgo 40}}'
+# A Contact's.
+- id: 453604 # fixture: VisitorPasserbyReader
+  visitor_id: vis-reader
+  contact_id: 453600
+  workspace_id: 453600
+  last_seen_at: '{{daysAgo 500}}'
+  created_at: '{{daysAgo 500}}'
+  updated_at: '{{daysAgo 500}}'
+# Drifter keeps one a month: the first is past it, and its id is one of Passerby's.
+- id: 453701 # fixture: VisitorDrifterLongAgo
+  visitor_id: vis-long-ago
+  workspace_id: 453700
+  last_seen_at: '{{daysAgo 40}}'
+  created_at: '{{daysAgo 40}}'
+  updated_at: '{{daysAgo 40}}'
+- id: 453702 # fixture: VisitorDrifterFresh
+  visitor_id: vis-fresh
+  workspace_id: 453700
+  last_seen_at: '{{daysAgo 10}}'
+  created_at: '{{daysAgo 45}}'
+  updated_at: '{{daysAgo 10}}'

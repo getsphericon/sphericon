@@ -113,6 +113,8 @@ type AnonymousInput struct {
 // RecordAnonymous records a new Event and marks its Visitor seen in the same transaction as the
 // receipt. The Event is anonymous until an Identify binds its Visitor to a Contact and stitches it
 // (visitors.BindIn). An Event for an already bound Visitor records on its Contact.
+// A time ahead of ours is read as now (notAhead), so a Visitor has no Event later than it was last seen: the
+// deletion of the Visitors nobody identified says by that up to when Events are missing (ADR 0215).
 func (m *Module) RecordAnonymous(ctx context.Context, s *scoped.Scoped, delivery SourceDelivery, in AnonymousInput) error {
 	if err := eventintake.CheckSourceMessageID(in.ClientEventID); err != nil {
 		return err
@@ -123,7 +125,7 @@ func (m *Module) RecordAnonymous(ctx context.Context, s *scoped.Scoped, delivery
 	}
 	door := eventSourceDoor(delivery.Input)
 	input := m.settled(Input{
-		Action: in.Action, OccurredAt: in.OccurredAt, Properties: in.Properties, ClientEventID: in.ClientEventID, Door: door,
+		Action: in.Action, OccurredAt: m.notAhead(in.OccurredAt), Properties: in.Properties, ClientEventID: in.ClientEventID, Door: door,
 	})
 	if err := m.validateEvent(input); err != nil {
 		return err

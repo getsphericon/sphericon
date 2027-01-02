@@ -1352,6 +1352,7 @@ func auditFieldsWorkspace(e *ent.Workspace) map[string]any {
 		"reporting_currency":                 derefAudit(e.ReportingCurrency),
 		"attribution_window_days":            e.AttributionWindowDays,
 		"ad_window_days":                     derefAudit(e.AdWindowDays),
+		"visitor_retention":                  derefAudit(e.VisitorRetention),
 		"send_cap":                           derefAudit(e.SendCap),
 		"domain_join_enabled":                e.DomainJoinEnabled,
 		"domain_join_opener_id":              derefAudit(e.DomainJoinOpenerID),

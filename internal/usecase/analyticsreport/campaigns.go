@@ -109,6 +109,10 @@ type Campaigns struct {
 	// AllVisitsRead is false when the visits of the period name more campaigns than the report takes. One that only
 	// visits name may be missing then, and none is said to have no visits.
 	AllVisitsRead bool
+	// VisitorsDeletedUpTo is set when the period reaches back before it: the visits of the Visitors nobody
+	// identified deleted up to then are missing (ADR 0215), so a campaign only they came by has no row or is
+	// said to have no visits.
+	VisitorsDeletedUpTo *time.Time
 }
 
 // Campaigns reads what each campaign cost and brought over the Report days of p. The Source of an Order is
@@ -148,6 +152,10 @@ func (m *UseCase) Campaigns(ctx context.Context, s *scoped.Scoped, p reportday.P
 		if err != nil {
 			return nil, err
 		}
+		missing, err := m.visitorsDeletedUpTo(ctx, s, days)
+		if err != nil {
+			return nil, err
+		}
 		rows.learn(newcomers, sources, visited.Campaigns)
 		for _, n := range newcomers {
 			rows.of(adcampaign.Names{ID: n.CampaignID, Name: n.CampaignName}).NewContacts += n.Contacts
@@ -162,7 +170,7 @@ func (m *UseCase) Campaigns(ctx context.Context, s *scoped.Scoped, p reportday.P
 		}
 		rows.tellVisits(visited)
 		out := rows.report(page)
-		out.AllVisitsRead = visited.All
+		out.AllVisitsRead, out.VisitorsDeletedUpTo = visited.All, missing
 		out.Period, out.AdWindowDays, out.ReportingCurrency = Days{From: days.First(), To: days.Last()}, window, ws.ReportingCurrency
 		out.OtherCurrencyOrders = byCurrency(others)
 		return out, nil

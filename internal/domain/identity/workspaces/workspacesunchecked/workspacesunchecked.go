@@ -311,6 +311,7 @@ func forgetCustomer(u *ent.WorkspaceUpdate) {
 		ClearReportingCurrency().
 		SetAttributionWindowDays(workspaces.NewAttributionWindowDays).
 		ClearAdWindowDays().
+		ClearVisitorRetention().
 		SetDomainJoinEnabled(false).ClearDomainJoinOpenerID().SetDomainJoinNotify(false).
 		SetRequireTrackerConsent(false).
 		SetLinkIdentityEnabled(false).SetLinkIdentityHosts([]string{}).

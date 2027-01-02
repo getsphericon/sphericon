@@ -892,7 +892,17 @@ func WorkspacesGetVerifiedAddressRule(workspaceId string) applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/verified-address-rule").Link(workspaceId)
 }
 
+// WorkspacesGetVisitorRetention is the link of GET /ui/workspaces/{workspaceId}/visitor-retention (SiteWorkspaces_getVisitorRetention).
+func WorkspacesGetVisitorRetention(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/visitor-retention").Link(workspaceId)
+}
+
 // WorkspacesList is the link of GET /ui/workspaces (SiteWorkspaces_list).
 func WorkspacesList() applink.Link {
 	return applink.NewEndpoint(paths.Site + "/workspaces").Link()
+}
+
+// WorkspacesPreviewVisitorRetention is the link of GET /ui/workspaces/{workspaceId}/visitor-retention-preview (SiteWorkspaces_previewVisitorRetention).
+func WorkspacesPreviewVisitorRetention(workspaceId string) applink.Link {
+	return applink.NewEndpoint(paths.Site + "/workspaces/{workspaceId}/visitor-retention-preview").Link(workspaceId)
 }

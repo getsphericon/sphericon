@@ -125,6 +125,7 @@ model CampaignRow {
   overlappingCampaigns: 0,
   otherCurrencyOrders: #[],
   allVisitsRead: true,
+  visitorsDeletedUpTo: null,
 })
 model CampaignReport {
   ...NumberedPage<CampaignRow>;
@@ -150,6 +151,11 @@ model CampaignReport {
   /** False when the visits of the period, or its leads, name more than 10,000 campaigns: only the most visited of
    * them have a row then, and no campaign is told to have no visits */
   allVisitsRead: boolean;
+
+  /** Set when the period starts before it: the Visitors nobody identified were deleted up to this moment with
+   * their Events, so a campaign only they came by has no row before it, or is told to have no visits. Null when
+   * nothing is missing */
+  visitorsDeletedUpTo: Timestamp | null;
 }
 
 /** Orders in a currency other than the Reporting currency */

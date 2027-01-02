@@ -48,6 +48,9 @@ type AdLinks struct {
 	// largest groups of them.
 	UntaggedVisits int
 	Untagged       []UntaggedVisits
+	// VisitorsDeletedUpTo is set when the period reaches back before it: the visits of the Visitors nobody
+	// identified deleted up to then are missing (ADR 0215), the tagged ones too.
+	VisitorsDeletedUpTo *time.Time
 }
 
 // AdLinks reads the last adLinkDays Report days. A visit is paid when the parameters of its address
@@ -60,7 +63,18 @@ type AdLinks struct {
 // beside a medium that names nothing known is left to the rule, which asks the source: of those the
 // doubtfulGroups largest are read.
 func (m *UseCase) AdLinks(ctx context.Context, s *scoped.Scoped) (*AdLinks, error) {
-	return readOver(ctx, m, s, reportday.Last(adLinkDays), adLinks)
+	return readOver(ctx, m, s, reportday.Last(adLinkDays), func(ctx context.Context, s *scoped.Scoped, window reportday.Window) (*AdLinks, error) {
+		missing, err := m.visitorsDeletedUpTo(ctx, s, window)
+		if err != nil {
+			return nil, err
+		}
+		out, err := adLinks(ctx, s, window)
+		if err != nil {
+			return nil, err
+		}
+		out.VisitorsDeletedUpTo = missing
+		return out, nil
+	})
 }
 
 func adLinks(ctx context.Context, s *scoped.Scoped, window reportday.Window) (*AdLinks, error) {
