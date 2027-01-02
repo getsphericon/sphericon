@@ -11,6 +11,7 @@ model SiteSignUpInput {
 
   /** Required whenever sign-up is open. Stored hashed on the Unverified User; an accepted repeated
    * Sign-up of the address replaces it. */
+  @secret
   password?: string;
 
   /** The answers to the Sign-up items in effect (ADR 0062). Every required acceptance must be
@@ -41,6 +42,7 @@ model SiteLoginInput {
   email: string;
 
   @minLength(1)
+  @secret
   password: string;
 }
 
@@ -60,15 +62,18 @@ model SiteLoginResult {
 
   /** The signed challenge, present when the outcome is `challenge`. It is bound to
    * the User, valid for 5 minutes and works for one successful second step. */
+  @secret
   challenge?: string;
 }
 
 /** The second login step: the challenge from the password step and a code */
 model SiteLoginSecondFactorInput {
+  @secret
   challenge: string;
 
   /** A current TOTP code from the authenticator app, or an unused Recovery code */
   @minLength(1)
+  @secret
   code: string;
 }
 
@@ -96,7 +101,10 @@ model SiteResendVerificationInput {
 
 /** Set a new password using a reset token */
 model SiteResetPasswordInput {
+  @secret
   token: string;
+
+  @secret
   password: string;
 
   /** The answers to the Sign-up items in effect (ADR 0062), needed only when the reset completes a
@@ -106,10 +114,12 @@ model SiteResetPasswordInput {
 
 /** Prove an email address with the token sent to it */
 model SiteVerifyEmailInput {
+  @secret
   token: string;
 
   /** Needed only when the link is not opened in the Sign-up browser: it replaces
    * the password given at Sign-up. Ignored in the Sign-up browser. */
+  @secret
   password?: string;
 
   /** The answers to the Sign-up items in effect (ADR 0062), sent with the password outside the
@@ -128,16 +138,19 @@ model SiteVerifyEmailResult {
 
 /** Restore the login address using the recovery link mailed to the former address. */
 model SiteUndoEmailChangeInput {
+  @secret
   token: string;
 }
 
 /** Confirm a requested email change using the token sent to the new address */
 model SiteConfirmEmailChangeInput {
+  @secret
   token: string;
 }
 
 /** The "this was not me" link of the notice mailed when a Sign-in provider was linked to an account */
 model SiteSigninNotMeInput {
+  @secret
   token: string;
 }
 
@@ -157,6 +170,7 @@ model SitePendingSignup {
 /** The answers that complete a pending sign-up */
 model SiteSigninPendingSubmitInput {
   /** The signed reference from the screen's URL */
+  @secret
   token: string;
 
   /** The answers to the Sign-up items in effect, by the rules of the sign-up form's
@@ -167,18 +181,21 @@ model SiteSigninPendingSubmitInput {
 /** Decline a pending sign-up */
 model SiteSigninPendingDeclineInput {
   /** The signed reference from the screen's URL */
+  @secret
   token: string;
 }
 
 /** The link mailed to confirm a provider sign-in, followed (ADR 0048) */
 model SiteSigninConfirmationInput {
   /** The signed token of the link */
+  @secret
   token: string;
 }
 
 /** Where the browser goes once it followed the link of a provider sign-in */
 model SiteSigninConfirmationResult {
   /** The relative in-app path to go on to: where a callback would have redirected */
+  @secret
   location: string;
 }
 
@@ -310,7 +327,7 @@ namespace SiteAuth {
 
         /** The session cookie when the outcome is `session`, the Sign-up browser cookie when it is
          * `unverified`, absent when it is `challenge` */
-        @header("Set-Cookie") setCookie?: string;
+        @header("Set-Cookie") @secret setCookie?: string;
 
         @body body: SiteLoginResult;
       }
@@ -332,7 +349,7 @@ namespace SiteAuth {
 
         /** The session cookie (always set here; optional only because the
          * response shares its shape with the login operation's) */
-        @header("Set-Cookie") setCookie?: string;
+        @header("Set-Cookie") @secret setCookie?: string;
 
         @body body: SiteLoginResult;
       }
@@ -370,7 +387,7 @@ namespace SiteAuth {
      * provider's trusted email is the invited address, and an Invitation opens a closed
      * Sign-up for that address (ADR 0237). A mismatch creates nothing. A User with a Second factor
      * accepts it on the Invitation page, after the second step. */
-    @query invitation?: string,
+    @query @secret invitation?: string,
 
     /** The token of a Join link (ADR 0317): the sign-in then joins that Workspace as a member, a
      * Join link opens a closed Sign-up, and an unusable link or a Deactivated member refuses the
@@ -384,8 +401,8 @@ namespace SiteAuth {
         /** The provider's authorization URL */
         @header("Location") location: string;
 
-        /** The flow cookie */
-        @header("Set-Cookie") setCookie: string;
+        /** The flow cookie, which is signed and not encrypted: it holds the Invitation's token */
+        @header("Set-Cookie") @secret setCookie: string;
       }
     | SiteErrorResponse;
 
@@ -413,7 +430,7 @@ namespace SiteAuth {
     @path provider: string,
 
     /** The authorization code */
-    @query code?: string,
+    @query @secret code?: string,
 
     /** The flow's `state`, echoed by the provider */
     @query state?: string,
@@ -422,20 +439,20 @@ namespace SiteAuth {
     @query error?: string,
 
     /** The flow cookie set by `start` */
-    @cookie("SIGNIN") flow?: string,
+    @cookie("SIGNIN") @secret flow?: string,
 
     /** The session cookie: read only when the flow is a link (it names a User), which
      * must be completed by the browser that is signed in as that User */
-    @cookie("JWT") session?: string,
+    @cookie("JWT") @secret session?: string,
   ):
     | {
         @statusCode statusCode: 302;
 
         /** Where to go next */
-        @header("Location") location: string;
+        @header("Location") @secret location: string;
 
         /** The session cookie on success; the expired flow cookie on a refusal */
-        @header("Set-Cookie") setCookie?: string;
+        @header("Set-Cookie") @secret setCookie?: string;
       }
     | SiteErrorResponse;
 
@@ -446,7 +463,7 @@ namespace SiteAuth {
   @get
   // A singleton of the signed-in caller (`/me`, `/session`) or a sign-in step: it has no id to `@key`, so `@autoRoute` cannot build it.
   @route("/pending-sign-up")
-  op pendingSignUpGet(@query reference: string):
+  op pendingSignUpGet(@query @secret reference: string):
     | SitePendingSignup
     | SiteErrorResponse;
 
@@ -466,7 +483,7 @@ namespace SiteAuth {
         @statusCode statusCode: 204;
 
         /** The session cookie of the new User */
-        @header("Set-Cookie") setCookie: string;
+        @header("Set-Cookie") @secret setCookie: string;
       }
     | SiteErrorResponse;
 
@@ -496,14 +513,14 @@ namespace SiteAuth {
     @body body: SiteSigninConfirmationInput,
 
     /** The cookie the callback set in the browser the sign-in began in */
-    @cookie("SIGNIN_CONFIRM") browser?: string,
+    @cookie("SIGNIN_CONFIRM") @secret browser?: string,
   ):
     | {
         @statusCode statusCode: 200;
         @body body: SiteSigninConfirmationResult;
 
         /** The session cookie, when the link signed the person in */
-        @header("Set-Cookie") setCookie?: string;
+        @header("Set-Cookie") @secret setCookie?: string;
       }
     | SiteErrorResponse;
 
@@ -581,7 +598,7 @@ namespace SiteAuth {
         @statusCode statusCode: 200;
 
         /** The session cookie of the verified User */
-        @header("Set-Cookie") setCookie: string;
+        @header("Set-Cookie") @secret setCookie: string;
 
         @body body: SiteVerifyEmailResult;
       }
@@ -615,7 +632,7 @@ namespace SiteAuth {
   @route("/email-change-confirmations")
   op emailChangeConfirmationsCreate(
     /** The confirming browser's session, if any */
-    @cookie("JWT") session?: string,
+    @cookie("JWT") @secret session?: string,
 
     @body body: SiteConfirmEmailChangeInput,
   ):
@@ -623,7 +640,7 @@ namespace SiteAuth {
         @statusCode statusCode: 200;
 
         /** The confirming session reissued, set when the request carried one */
-        @header("Set-Cookie") setCookie?: string;
+        @header("Set-Cookie") @secret setCookie?: string;
       }
     | SiteErrorResponse;
 

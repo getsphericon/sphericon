@@ -143,6 +143,7 @@ test('draws the sender form of a made-up Provider from its use schema and sends 
           connectionId: account.id,
           channel: 'email',
           values: { from: 'hello@example.com' },
+          secrets: {},
         },
       },
     ])

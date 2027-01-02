@@ -41,7 +41,8 @@
               "Set-Cookie": {
                 "required": true,
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "format": "password"
                 }
               }
             },
@@ -2636,7 +2637,8 @@
                 "required": true,
                 "description": "The Staff member session cookie",
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "format": "password"
                 }
               }
             },
@@ -2710,7 +2712,8 @@
               "Set-Cookie": {
                 "required": true,
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "format": "password"
                 }
               }
             }
@@ -3693,11 +3696,13 @@
         "required": ["challenge", "code"],
         "properties": {
           "challenge": {
-            "type": "string"
+            "type": "string",
+            "format": "password"
           },
           "code": {
             "type": "string",
             "minLength": 1,
+            "format": "password",
             "description": "A current TOTP code from the authenticator app being enrolled"
           }
         },
@@ -3708,10 +3713,12 @@
         "required": ["token", "password"],
         "properties": {
           "token": {
-            "type": "string"
+            "type": "string",
+            "format": "password"
           },
           "password": {
-            "type": "string"
+            "type": "string",
+            "format": "password"
           }
         },
         "additionalProperties": false
@@ -3721,7 +3728,8 @@
         "required": ["challenge", "enrolment"],
         "properties": {
           "challenge": {
-            "type": "string"
+            "type": "string",
+            "format": "password"
           },
           "enrolment": {
             "$ref": "#/components/schemas/StaffEnrolment"
@@ -3781,6 +3789,7 @@
         "properties": {
           "challenge": {
             "type": "string",
+            "format": "password",
             "description": "A short-lived challenge for this Staff member and this replacement key"
           },
           "enrolment": {
@@ -3793,14 +3802,17 @@
         "required": ["currentPassword", "newPassword", "code"],
         "properties": {
           "currentPassword": {
-            "type": "string"
+            "type": "string",
+            "format": "password"
           },
           "newPassword": {
-            "type": "string"
+            "type": "string",
+            "format": "password"
           },
           "code": {
             "type": "string",
             "minLength": 1,
+            "format": "password",
             "description": "A fresh code from the current authenticator app"
           }
         },
@@ -3855,10 +3867,12 @@
         "properties": {
           "secret": {
             "type": "string",
+            "format": "password",
             "description": "Base32 key"
           },
           "uri": {
             "type": "string",
+            "format": "password",
             "description": "otpauth:// URI, which the page shows as a QR code"
           }
         },
@@ -4088,6 +4102,7 @@
           },
           "activationUrl": {
             "type": "string",
+            "format": "password",
             "description": "Available only in this response when Staff must deliver the link directly."
           }
         }
@@ -4097,7 +4112,8 @@
         "required": ["token"],
         "properties": {
           "token": {
-            "type": "string"
+            "type": "string",
+            "format": "password"
           }
         },
         "additionalProperties": false
@@ -4280,7 +4296,8 @@
           },
           "password": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "format": "password"
           }
         },
         "description": "Sign in with an email and password. The email is a plain string: a malformed\naddress must answer like an unknown one. A blank email or password is refused (400) before\nthe account's login throttle is consulted: it is never an account's, so it costs no attempt.",
@@ -4300,6 +4317,7 @@
           },
           "challenge": {
             "type": "string",
+            "format": "password",
             "description": "The signed challenge for one successful second step, bound to the Staff member."
           },
           "challengeLifetimeSeconds": {
@@ -4406,7 +4424,8 @@
         "properties": {
           "code": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "format": "password"
           }
         },
         "description": "A current TOTP code from the Staff member's authenticator app.",
@@ -4417,19 +4436,23 @@
         "required": ["challenge", "currentPassword", "code", "newCode"],
         "properties": {
           "challenge": {
-            "type": "string"
+            "type": "string",
+            "format": "password"
           },
           "currentPassword": {
-            "type": "string"
+            "type": "string",
+            "format": "password"
           },
           "code": {
             "type": "string",
             "minLength": 1,
+            "format": "password",
             "description": "A fresh code from the current authenticator app"
           },
           "newCode": {
             "type": "string",
             "minLength": 1,
+            "format": "password",
             "description": "A code from the replacement authenticator app"
           }
         },
@@ -4455,11 +4478,13 @@
         "required": ["challenge", "code"],
         "properties": {
           "challenge": {
-            "type": "string"
+            "type": "string",
+            "format": "password"
           },
           "code": {
             "type": "string",
             "minLength": 1,
+            "format": "password",
             "description": "A current TOTP code from the authenticator app"
           }
         },

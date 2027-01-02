@@ -56,12 +56,10 @@ func TestVonageDeliveryCallback(t *testing.T) {
 			workspace := testhelper.EID[siteapi.EntityID](fixtures.LacunaID)
 			// test writes: configure and use the callback-enabled Connection and a second route
 			connection, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
-				ProviderID: "vonage",
-				Name:       "Callback account",
-				Authorization: siteapi.ConnectionSettings{
-					"apiKey": "fixture-key", "apiSecret": "fixture-secret", "signatureSecret": signatureSecret,
-				},
-				Sender: smsFirstSender("vonage", "Lacuna"),
+				ProviderID:    "vonage",
+				Name:          "Callback account",
+				Authorization: testhelper.SiteAccess(nil, map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "signatureSecret": signatureSecret}),
+				Sender:        smsFirstSender("vonage", "Lacuna"),
 			}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 			require.NoError(t, err)
 			routeFor := func(from string) *siteapi.SiteIntegrationResource {

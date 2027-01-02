@@ -19,7 +19,7 @@ import type * as z from 'zod'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
+import { settingsDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteUpdateIntegrationInput as zSiteUpdateIntegrationInput } from '../../generated/site-orval/forms.ts'
 import type {
@@ -51,7 +51,7 @@ const READS_UPDATES: Record<IntegrationChannel, boolean> = {
 }
 
 // What the adapter's form holds: the update's input, of which only `inbound` is written (ADR 0206).
-// The adapter's secrets are read blank, and a secret left blank keeps the stored one.
+// No read shows the adapter's secrets, and a secret left blank keeps the stored one.
 type AdapterValues = z.input<typeof zSiteUpdateIntegrationInput>
 
 function useInboundTexts(telegram: boolean) {
@@ -265,7 +265,7 @@ function AdapterForm({
   const setup = useSchemaParts()
   const saved = data.inbound
   const defaultValues: AdapterValues = {
-    inbound: saved ? { adapter: saved.adapter, values: saved.values } : null,
+    inbound: saved ? { adapter: saved.adapter, values: saved.values, secrets: {} } : null,
   }
   const form = useAppForm({
     defaultValues,
@@ -316,8 +316,8 @@ function AdapterForm({
                 }
                 // The saved adapter comes back as it was read; another starts from its defaults.
                 return saved?.adapter === next.name
-                  ? { adapter: next.name, values: saved.values }
-                  : { adapter: next.name, values: schemaDefaults(next.secretSchema) }
+                  ? { adapter: next.name, values: saved.values, secrets: {} }
+                  : { adapter: next.name, ...settingsDefaults(next.secretSchema) }
               }}
               clearable
               clearButtonProps={{ 'aria-label': t(($) => $.actions.clear) }}
@@ -327,7 +327,8 @@ function AdapterForm({
         {chosen && (
           <form.AppField name="inbound.values" validators={setup.validators}>
             {(field) => (
-              <field.SchemaField
+              <field.SettingsField
+                secrets="inbound.secrets"
                 // A newly chosen adapter draws its own fields afresh.
                 key={chosen.name}
                 schema={chosen.secretSchema}

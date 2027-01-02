@@ -33,17 +33,17 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteEventSourcesUpdateResponseMock = (overrideResponse: Partial<Extract<SiteEventSourceTrustResponse, object>> = {}): SiteEventSourceTrustResponse => ({...(faker.datatype.boolean() ? {key: faker.string.alpha({length: {min: 10, max: 20}})} : {}), resource: { ...getSiteEventSourceResourceMock() }, ...overrideResponse})
+export const getSiteEventSourcesUpdateResponseMock = (overrideResponse: Partial<Extract<SiteEventSourceTrustResponse, object>> = {}): SiteEventSourceTrustResponse => ({...(faker.datatype.boolean() ? {key: faker.internet.password()} : {}), resource: { ...getSiteEventSourceResourceMock() }, ...overrideResponse})
 
-export const getSiteEventSourcesCreateKeyRotationResponseMock = (overrideResponse: Partial<Extract<SiteEventSourceKeyResponse, object>> = {}): SiteEventSourceKeyResponse => ({key: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSiteEventSourceResourceMock() }, ...overrideResponse})
+export const getSiteEventSourcesCreateKeyRotationResponseMock = (overrideResponse: Partial<Extract<SiteEventSourceKeyResponse, object>> = {}): SiteEventSourceKeyResponse => ({key: faker.internet.password(), resource: { ...getSiteEventSourceResourceMock() }, ...overrideResponse})
 
 export const getSiteEventSourcesListKeysResponseMock = (overrideResponse?: SiteEventSourceKeyResource[]): SiteEventSourceKeyResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteEventSourceKeyResourceMock() })))
 
-export const getSiteEventSourcesCreateKeyResponseMock = (overrideResponse: Partial<Extract<SiteEventSourceKeyResponse, object>> = {}): SiteEventSourceKeyResponse => ({key: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSiteEventSourceResourceMock() }, ...overrideResponse})
+export const getSiteEventSourcesCreateKeyResponseMock = (overrideResponse: Partial<Extract<SiteEventSourceKeyResponse, object>> = {}): SiteEventSourceKeyResponse => ({key: faker.internet.password(), resource: { ...getSiteEventSourceResourceMock() }, ...overrideResponse})
 
 export const getSiteEventSourcesListResponseMock = (overrideResponse?: SiteEventSourceResource[]): SiteEventSourceResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteEventSourceResourceMock() })))
 
-export const getSiteEventSourcesAddInputResponseMock = (overrideResponse: Partial<Extract<SiteEventSourceKeyResponse, object>> = {}): SiteEventSourceKeyResponse => ({key: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSiteEventSourceResourceMock() }, ...overrideResponse})
+export const getSiteEventSourcesAddInputResponseMock = (overrideResponse: Partial<Extract<SiteEventSourceKeyResponse, object>> = {}): SiteEventSourceKeyResponse => ({key: faker.internet.password(), resource: { ...getSiteEventSourceResourceMock() }, ...overrideResponse})
 
 
 export const getSiteEventSourcesUpdateMockHandler = (overrideResponse?: SiteEventSourceTrustResponse | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; inputId: string }, SiteUpdateEventSourceInput>>[0]) => Promise<SiteEventSourceTrustResponse> | SiteEventSourceTrustResponse), options?: RequestHandlerOptions) => {

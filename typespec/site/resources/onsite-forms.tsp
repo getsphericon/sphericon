@@ -381,5 +381,6 @@ interface SiteOnsiteForms {
 
 /** A temporary reference to a saved On-site form draft. */
 model SiteOnsiteFormPreview {
+  @secret
   token: string;
 }

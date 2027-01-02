@@ -65,7 +65,8 @@ func (m *Module) Reception(ctx context.Context, s *scoped.Scoped, id int64, inge
 }
 
 type ConfigureReceptionInput struct {
-	Settings         map[string]string
+	// Settings are the verification settings.
+	Settings         providercatalog.Fields
 	ConsentQuestions map[string]string
 	Origin           origin.Origin
 }

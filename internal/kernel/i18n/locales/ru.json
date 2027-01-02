@@ -339,6 +339,8 @@
   "errors.provider_setting_format": "значение поля {{.Field}} должно соответствовать формату {{.Format}}",
   "errors.provider_setting_invalid": "этот провайдер не принимает такое значение поля {{.Field}}",
   "errors.provider_setting_looked_up": "значение поля {{.Field}} находит этот поиск: не передавайте его в запросе",
+  "errors.provider_setting_secret": "значение поля {{.Field}} секретное: передавайте его в `secrets`, а не в `values`",
+  "errors.provider_setting_not_secret": "значение поля {{.Field}} не секретное: передавайте его в `values`, а не в `secrets`",
   "errors.provider_settings_do_not_fit": "Эти параметры не согласуются друг с другом: сверьте каждый с инструкциями провайдера",
   "errors.provider_setup_unsupported": "Эта версия Sphericon не может настроить установленного провайдера.",
   "errors.contact_import_not_found": "импорт не найден",

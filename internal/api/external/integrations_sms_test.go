@@ -31,7 +31,7 @@ func TestExternalSMSAccountIsConnectedWithItsSenderAndWebhook(t *testing.T) {
 	manager := env.ExternalScoped(t, integrationAuditScopes...)
 	first := firstSenderOf(testhelper.SMSProviderID, externalapi.IntegrationChannelSMS, externalapi.SenderValues{"from": connectedNumber, "senderKind": "number"})
 	form := &externalapi.CreateConnectionInput{
-		Name: externalapi.Name(gofakeit.New(1).Company()), ProviderID: testhelper.SMSProviderID, Authorization: testhelper.SMSAccount(), Sender: first,
+		Name: externalapi.Name(gofakeit.New(1).Company()), ProviderID: testhelper.SMSProviderID, Authorization: testhelper.ExternalAccess(testhelper.SMSAccount()), Sender: first,
 	}
 
 	connection, err := manager.ConnectionsCreate(t.Context(), form, externalapi.ConnectionsCreateParams{})

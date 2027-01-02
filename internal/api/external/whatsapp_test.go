@@ -350,10 +350,10 @@ func TestExternalWhatsAppNewCredentialsLiftAConnectionsHold(t *testing.T) {
 	id := entityIDString(fixtures.ConnectionChatlineRefusedID)
 	authorization := env.Meta.Account("a-new-token")
 	// The same Meta app as the Connection's: another one is another Connection.
-	authorization["appId"] = "1000000006"
+	authorization.Values.Value["appId"] = "1000000006"
 
 	_, err := env.c.ConnectionsUpdate(t.Context(), &externalapi.UpdateConnectionInput{
-		Name: "Refused", Authorization: externalapi.NewOptConnectionSettings(authorization),
+		Name: "Refused", Authorization: externalapi.NewOptConnectionAuthorizationInput(authorization),
 	}, externalapi.ConnectionsUpdateParams{ConnectionID: id, IfMatch: testhelper.ETag(1)})
 
 	require.NoError(t, err)

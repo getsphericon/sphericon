@@ -24,7 +24,7 @@ import (
 func fixtureAccount(sender externalapi.OptFirstSenderInput) *externalapi.CreateConnectionInput {
 	return &externalapi.CreateConnectionInput{
 		Name: "Fixture account", ProviderID: testhelper.FixtureSendingProviderID,
-		Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key"}, Sender: sender,
+		Authorization: testhelper.ExternalAccess(nil, map[string]string{"apiKey": "fixture-key"}), Sender: sender,
 	}
 }
 

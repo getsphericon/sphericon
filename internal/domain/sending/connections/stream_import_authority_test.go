@@ -10,6 +10,7 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
@@ -85,7 +86,7 @@ func connectImportStore(t *testing.T, env *testhelper.TestEnv) int64 {
 	// test writes: authorize the store whose imports are asked for.
 	account, err := testhelper.Module[*connections.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), connections.CreateInput{
 		Name: "Store", ProviderID: providers.ID(testhelper.ImportStore{}.Manifest().GetProviderId()),
-		Authorization: map[string]string{"team": "example-team", "apiKey": "fixture-key"},
+		Authorization: providercatalog.Fields{Values: map[string]string{"team": "example-team"}, Secrets: map[string]string{"apiKey": "fixture-key"}},
 	})
 	require.NoError(t, err)
 	return account.Connection.ID

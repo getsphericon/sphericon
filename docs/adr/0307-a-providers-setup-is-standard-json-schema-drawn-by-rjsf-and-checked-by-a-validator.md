@@ -36,9 +36,20 @@ other way: a ready-made library draws a dynamic schema.
   `x-identity` (with `x-identity-until` on a field, the part of its value before that marker is the
   identity, a bot id in front of its token's colon), `x-callback`, `x-callback-only`, `x-options` (`source`,
   `dependsOn`, `exclusive`), and the Provider-specific sender rules.
+- **A request gives the secrets apart from the plain values**: the fields the schema marks `writeOnly`
+  in `secrets`, every other one in `values`, side by side, for an account's access, a sender, an
+  Inbound adapter and the settings of direct callbacks. So the contract can mark each secret as a
+  password (`@secret`), which a map that mixes the two cannot say truthfully, and a generated client
+  or a log filter tells a credential without the manifest. The server refuses a field sent in the
+  other map, joins the two and checks them as the one object the schema describes, so a rule may span
+  both; what it stores and sends to the Provider is that object. The parameters of a topic
+  or of a stream's import have no `secrets`: a Provider whose manifest marks a topic's `writeOnly` cannot be set
+  up, and an import refuses a stream's.
 - **A refusal names its fields.** A Connection's `authorization` is checked with the compiled schema;
-  each refused field is reported at its own path (`/authorization/region`, ADR 0206), and a problem
+  each refused field is reported at its own path (`/authorization/values/region`,
+  `/authorization/secrets/apiKey`, ADR 0206), and a problem
   with no field (a rule of the root, such as `not` or `dependentRequired`) is a refusal of the whole,
+  reported at `/authorization/values`. What the Provider refuses of the account as a whole is
   reported at `/authorization`. The validator asserts `format`, as the console's does. Errors are
   worded from the kind of the failure, with the field's `title`, and never carry the value; a
   refusal is a 400 (rule 15), never a 422. The console words its own validation errors the same
@@ -58,12 +69,13 @@ other way: a ready-made library draws a dynamic schema.
   rjsf-team/react-jsonschema-form#6243 released. Each `@rjsf/*` bump reads that beta's changelog
   first, since v7 is a beta that breaks between betas.
 - **The RJSF form is embedded in the step's TanStack form** as the value of one field (`authorization`
-  for a Connection, the sender's settings for an SMS sender), as the Preset params form was: a `div`
+  for a Connection) or of two side by side (a sender's `values` and `secrets`), which the form holds
+  as the contract has them and RJSF draws as one object: a `div`
   instead of a nested `form`, `formData` and `onChange` bound to the field, the field's submit
   validator calling RJSF's `validateForm`, RJSF's error list off, server refusals passed in as
   `extraErrors`. The rest of the step stays a TanStack form (ADR 0205), whose validation
   timing holds here too: RJSF's `liveValidate` is off until the step's first submit, then `'onChange'`, set once in the
-  component the shared form setup binds (`SchemaField`). What the library does, checked in the page
+  component that draws the fields (`SchemaForm`, under the three field components the shared form setup binds). What the library does, checked in the page
   tests, differs from the plan in four places. The Mantine theme's object template already draws a
   refusal of the whole object, so none is drawn by hand. In 7.0.0-beta.5 `extraErrors` block a
   submit until cleared, and the field's own validator runs before the form has dropped the last

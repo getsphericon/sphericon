@@ -51,6 +51,7 @@ model SiteEmailChangeInput {
   newEmail: EmailAddress;
 
   /** Current password, required to authorize the change */
+  @secret
   currentPassword: string;
 }
 
@@ -70,9 +71,11 @@ model SiteUpdateMeInput {
   regionalFormat?: RegionalFormat | null;
 
   /** Current password — required when changing the password */
+  @secret
   currentPassword?: string;
 
   /** New password; absent keeps the current one, and a blank one is refused (400) */
+  @secret
   newPassword?: string;
 }
 
@@ -80,9 +83,11 @@ model SiteUpdateMeInput {
  * factor is enrolled, a current code. */
 model SitePasswordProofInput {
   /** Current password */
+  @secret
   currentPassword: string;
 
   /** A current TOTP code, or an unused Recovery code; required when a Second factor is enrolled */
+  @secret
   code?: string;
 }
 
@@ -90,9 +95,11 @@ model SitePasswordProofInput {
  * deletion link mailed to them and, when a Second factor is enrolled, a current code. */
 model SiteDeletionLinkProofInput {
   /** The token of the mailed deletion link */
+  @secret
   token: string;
 
   /** A current TOTP code, or an unused Recovery code; required when a Second factor is enrolled */
+  @secret
   code?: string;
 }
 
@@ -119,7 +126,7 @@ namespace SiteUser {
         @statusCode statusCode: 200;
 
         /** The acting session reissued, set when the password changed */
-        @header("Set-Cookie") setCookie?: string;
+        @header("Set-Cookie") @secret setCookie?: string;
 
         @body body: SiteUserResource;
       }
@@ -159,7 +166,7 @@ namespace SiteUser {
         @statusCode statusCode: 204;
 
         /** The acting session reissued with the proof */
-        @header("Set-Cookie") setCookie: string;
+        @header("Set-Cookie") @secret setCookie: string;
       }
     | SiteErrorResponse;
 
@@ -175,7 +182,7 @@ namespace SiteUser {
         @statusCode statusCode: 204;
 
         /** The acting session reissued with the proof */
-        @header("Set-Cookie") setCookie: string;
+        @header("Set-Cookie") @secret setCookie: string;
       }
     | SiteErrorResponse;
 

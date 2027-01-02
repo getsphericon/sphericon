@@ -308,10 +308,10 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 	confirmed, err := owner.SiteSecondFactorConfirmEnrollment(ctx, &siteapi.SiteSecondFactorConfirmInput{EnrollmentID: started.EnrollmentID, CurrentPassword: siteapi.NewOptString("another-pass-1"), Code: code}) // user.second_factor_enroll
 	require.NoError(t, err)
 	regenerated, err := owner.SiteSecondFactorRegenerateRecoveryCodes(ctx, // user.recovery_codes_regenerate
-		&siteapi.SiteRecoveryCodesInput{CurrentPassword: siteapi.NewOptString("another-pass-1"), Code: confirmed.Response.Codes[0]})
+		&siteapi.SiteRecoveryCodesInput{CurrentPassword: siteapi.NewOptString("another-pass-1"), Code: string(confirmed.Response.Codes[0])})
 	require.NoError(t, err)
 	_, err = owner.SiteSecondFactorDisable(ctx, &siteapi.SiteSecondFactorDisableInput{ // user.recovery_code_use, user.second_factor_disable
-		CurrentPassword: siteapi.NewOptString("another-pass-1"), Code: regenerated.Response.Codes[0]})
+		CurrentPassword: siteapi.NewOptString("another-pass-1"), Code: string(regenerated.Response.Codes[0])})
 	require.NoError(t, err)
 
 	err = env.SiteActor(t, fixtures.ResetOwnerOlgaEmail).SiteMembershipsResetSecondFactor(ctx, // user.second_factor_reset
@@ -377,7 +377,7 @@ func TestExplicitAuditPathsAreAllListed(t *testing.T) {
 
 	_, err = owner.SiteConnectionsUpdate(ctx, &siteapi.SiteUpdateConnectionInput{
 		Name:          "Acme Vonage account",
-		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "rotated-fixture-secret"}),
+		Authorization: siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"apiSecret": "rotated-fixture-secret"})),
 	}, siteapi.SiteConnectionsUpdateParams{
 		WorkspaceID:  testhelper.EID[siteapi.EntityID](fixtures.AcmeID),
 		ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionAcmeVonageID),
@@ -433,7 +433,7 @@ func configureStreamImport(t *testing.T, owner *siteapi.Client, workspace siteap
 	// test writes: the source is connected only for the save below, one of the explicit audit paths
 	source, err := owner.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		Name: "Customer directory", ProviderID: "fixture-customer-feed",
-		Authorization: map[string]string{"team": "example-team", "apiKey": "fixture-key"},
+		Authorization: testhelper.SiteAccess(map[string]string{"team": "example-team"}, map[string]string{"apiKey": "fixture-key"}),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	saveStreamImport(t, owner, streamImportAt{WorkspaceID: workspace, ConnectionID: source.ID, StreamID: "people"},

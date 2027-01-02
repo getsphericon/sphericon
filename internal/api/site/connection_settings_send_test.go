@@ -104,7 +104,7 @@ func TestSiteConnectionsUpdateReleasesWhatUnusableSettingsHeld(t *testing.T) {
 				owner := env.SiteActor(t, u.email)
 				params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(u.workspace), ConnectionID: eid(u.account)}
 				form := fakeConnectionForm(gofakeit.New(1))
-				form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"key": "second"})
+				form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"key": "second"}))
 
 				_, err := owner.SiteConnectionsUpdate(t.Context(), form, params)
 

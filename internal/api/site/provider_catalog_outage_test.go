@@ -96,7 +96,7 @@ func TestSiteConnectionIsNotCreatedDuringAnOutage(t *testing.T) {
 	env := afterRestartInOutage(t, vonage.New(nil, "").Manifest)
 	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
 	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
-	form := fakeIntegrationAccountForm(gofakeit.New(1), "vonage", siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}, smsFirstSender("vonage"))
+	form := fakeIntegrationAccountForm(gofakeit.New(1), "vonage", testhelper.SiteAccess(nil, map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}), smsFirstSender("vonage"))
 
 	_, err := cora.SiteConnectionsCreate(t.Context(), form, params)
 

@@ -195,6 +195,7 @@ import type {
   ConfirmationRequestOutcome,
   ConfirmationRequestResult,
   ConnectionAccountBalance,
+  ConnectionAuthorizationInput,
   ConnectionCheck,
   ConnectionCheckIssue,
   ConnectionCheckState,
@@ -227,6 +228,7 @@ import type {
   ConsentEvidence,
   ConsentHistoryEntry,
   ConsentHistoryKind,
+  ConsentQuestionSelection,
   ConsentReturnVia,
   ConsentTopic,
   ContactAttribute,
@@ -657,6 +659,8 @@ import type {
   ProviderLimitWarning,
   ProviderMaturity,
   ProviderSchemaProblem,
+  ProviderSecret,
+  ProviderSecrets,
   ProviderSendersPerAccount,
   ProviderSetup,
   ProviderSetupKind,
@@ -667,6 +671,7 @@ import type {
   RecordOptOutActionInput,
   RecordOptOutStep,
   RecordOptOutStepInput,
+  RecoveryCode,
   RegionalFormat,
   RemoveTagAction,
   RemoveTagActionInput,
@@ -1443,6 +1448,7 @@ import type {
   TimeZoneName,
   Timestamp,
   TokenOnlyScope,
+  TopicParameters,
   TopicSubscriptionState,
   TrackingDecisionEventProperties,
   TrackingDomainResource,
@@ -1657,7 +1663,15 @@ export const getConnectionSettingsMock = (): ConnectionSettings => ({
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
       })
 
-export const getAuthorizeConnectionInputMock = (overrideResponse: Partial<AuthorizeConnectionInput> = {}): AuthorizeConnectionInput => ({name: getNameMock(), providerId: faker.string.alpha({length: {min: 10, max: 20}}), authorization: { ...getConnectionSettingsMock() }, ...overrideResponse})
+export const getProviderSecretMock = (): ProviderSecret => (faker.internet.password())
+
+export const getProviderSecretsMock = (): ProviderSecrets => ({
+        [faker.string.alphanumeric(5)]: getProviderSecretMock()
+      })
+
+export const getConnectionAuthorizationInputMock = (overrideResponse: Partial<ConnectionAuthorizationInput> = {}): ConnectionAuthorizationInput => ({...(faker.datatype.boolean() ? {values: { ...getConnectionSettingsMock() }} : {}), ...(faker.datatype.boolean() ? {secrets: { ...getProviderSecretsMock() }} : {}), ...overrideResponse})
+
+export const getAuthorizeConnectionInputMock = (overrideResponse: Partial<AuthorizeConnectionInput> = {}): AuthorizeConnectionInput => ({name: getNameMock(), providerId: faker.string.alpha({length: {min: 10, max: 20}}), authorization: { ...getConnectionAuthorizationInputMock() }, ...overrideResponse})
 
 export const getAutomationActivityStateMock = (): AutomationActivityState => (faker.helpers.arrayElement(['active','inactive'] as const))
 
@@ -1817,9 +1831,9 @@ export const getAutomationGoalSelectionInputMock = (): AutomationGoalSelectionIn
 
 export const getAutomationHttpErrorKindMock = (): AutomationHttpErrorKind => (faker.helpers.arrayElement(['invalid_body'] as const))
 
-export const getAutomationHttpHeaderMock = (overrideResponse: Partial<AutomationHttpHeader> = {}): AutomationHttpHeader => ({name: faker.string.alpha({length: {min: 10, max: 20}}), value: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getAutomationHttpHeaderMock = (overrideResponse: Partial<AutomationHttpHeader> = {}): AutomationHttpHeader => ({name: faker.string.alpha({length: {min: 10, max: 20}}), value: faker.internet.password(), ...overrideResponse})
 
-export const getAutomationHttpHeaderInputMock = (overrideResponse: Partial<AutomationHttpHeaderInput> = {}): AutomationHttpHeaderInput => ({name: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {value: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getAutomationHttpHeaderInputMock = (overrideResponse: Partial<AutomationHttpHeaderInput> = {}): AutomationHttpHeaderInput => ({name: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {value: faker.internet.password()} : {}), ...overrideResponse})
 
 export const getAutomationMessageEventPropertiesMock = (overrideResponse: Partial<AutomationMessageEventProperties> = {}): AutomationMessageEventProperties => ({...(faker.datatype.boolean() ? {automationVersion: faker.number.int()} : {}), ...(faker.datatype.boolean() ? {automationStepId: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
 
@@ -1889,7 +1903,7 @@ export const getRemoveTagStepMock = (overrideResponse: Partial<RemoveTagStep> = 
 
 export const getStepNameMock = (): StepName => ((() => faker.string.alpha({ length: 12, casing: 'lower' }))())
 
-export const getHttpStepMock = (overrideResponse: Partial<HttpStep> = {}): HttpStep => ({id: getStepIdMock(), type: faker.helpers.arrayElement(['http'] as const), name: getStepNameMock(), body: faker.string.alpha({length: {min: 10, max: 20}}), url: faker.string.alpha({length: {min: 10, max: 20}}), headers: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getAutomationHttpHeaderMock() })), secret: faker.string.alpha({length: {min: 10, max: 20}}), hasSecret: faker.datatype.boolean(), ...overrideResponse})
+export const getHttpStepMock = (overrideResponse: Partial<HttpStep> = {}): HttpStep => ({id: getStepIdMock(), type: faker.helpers.arrayElement(['http'] as const), name: getStepNameMock(), body: faker.string.alpha({length: {min: 10, max: 20}}), url: faker.internet.password(), headers: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getAutomationHttpHeaderMock() })), secret: faker.internet.password(), hasSecret: faker.datatype.boolean(), ...overrideResponse})
 
 export const getEndStepMock = (overrideResponse: Partial<EndStep> = {}): EndStep => ({id: getStepIdMock(), type: faker.helpers.arrayElement(['end'] as const), ...overrideResponse})
 
@@ -2097,7 +2111,7 @@ export const getWaitUntilStepInputMock = (overrideResponse: Partial<WaitUntilSte
 
 export const getRemoveTagStepInputMock = (overrideResponse: Partial<RemoveTagStepInput> = {}): RemoveTagStepInput => ({...(faker.datatype.boolean() ? {id: getStepIdMock()} : {}), type: faker.helpers.arrayElement(['remove_tag'] as const), tag: faker.string.alpha({length: {min: 1, max: 20}}), ...overrideResponse})
 
-export const getHttpStepInputMock = (overrideResponse: Partial<HttpStepInput> = {}): HttpStepInput => ({...(faker.datatype.boolean() ? {id: getStepIdMock()} : {}), type: faker.helpers.arrayElement(['http'] as const), name: getStepNameMock(), body: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {url: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {headers: Array.from({ length: faker.number.int({min: 0, max: 5}) }, (_, i) => i + 1).map(() => ({ ...getAutomationHttpHeaderInputMock() }))} : {}), ...(faker.datatype.boolean() ? {secret: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {clearSecret: faker.datatype.boolean()} : {}), ...overrideResponse})
+export const getHttpStepInputMock = (overrideResponse: Partial<HttpStepInput> = {}): HttpStepInput => ({...(faker.datatype.boolean() ? {id: getStepIdMock()} : {}), type: faker.helpers.arrayElement(['http'] as const), name: getStepNameMock(), body: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {url: faker.internet.password()} : {}), ...(faker.datatype.boolean() ? {headers: Array.from({ length: faker.number.int({min: 0, max: 5}) }, (_, i) => i + 1).map(() => ({ ...getAutomationHttpHeaderInputMock() }))} : {}), ...(faker.datatype.boolean() ? {secret: faker.internet.password()} : {}), ...(faker.datatype.boolean() ? {clearSecret: faker.datatype.boolean()} : {}), ...overrideResponse})
 
 export const getEndStepInputMock = (overrideResponse: Partial<EndStepInput> = {}): EndStepInput => ({...(faker.datatype.boolean() ? {id: getStepIdMock()} : {}), type: faker.helpers.arrayElement(['end'] as const), ...overrideResponse})
 
@@ -2519,6 +2533,10 @@ export const getConsentConnectionMock = (overrideResponse: Partial<ConsentConnec
 
 export const getConsentEvidenceMock = (overrideResponse: Partial<ConsentEvidence> = {}): ConsentEvidence => ({wording: faker.string.alpha({length: {min: 1, max: 2000}}), source: faker.string.alpha({length: {min: 1, max: 500}}), brand: faker.string.alpha({length: {min: 1, max: 255}}), ...overrideResponse})
 
+export const getConsentQuestionSelectionMock = (): ConsentQuestionSelection => ({
+        [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
+      })
+
 export const getConsentTopicMock = (overrideResponse: Partial<ConsentTopic> = {}): ConsentTopic => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
 export const getContactCityMock = (): ContactCity => (faker.string.alpha({length: {min: 10, max: 255}}))
@@ -2721,7 +2739,7 @@ export const getSenderValuesMock = (): SenderValues => ({
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
       })
 
-export const getGenericConfigInputMock = (overrideResponse: Partial<GenericConfigInput> = {}): GenericConfigInput => ({kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {connectionId: getEntityIdMock()} : {}), channel: getIntegrationChannelMock(), values: { ...getSenderValuesMock() }, ...overrideResponse})
+export const getGenericConfigInputMock = (overrideResponse: Partial<GenericConfigInput> = {}): GenericConfigInput => ({kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {connectionId: getEntityIdMock()} : {}), channel: getIntegrationChannelMock(), values: { ...getSenderValuesMock() }, ...(faker.datatype.boolean() ? {secrets: { ...getProviderSecretsMock() }} : {}), ...overrideResponse})
 
 export const getCreateIntegrationConfigInputMock = (): CreateIntegrationConfigInput => (faker.helpers.arrayElement([{ ...getGenericConfigInputMock() },]))
 
@@ -2729,7 +2747,7 @@ export const getInboundValuesMock = (): InboundValues => ({
         [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
       })
 
-export const getInboundInputMock = (overrideResponse: Partial<InboundInput> = {}): InboundInput => ({adapter: faker.string.alpha({length: {min: 10, max: 20}}), values: { ...getInboundValuesMock() }, ...overrideResponse})
+export const getInboundInputMock = (overrideResponse: Partial<InboundInput> = {}): InboundInput => ({adapter: faker.string.alpha({length: {min: 10, max: 20}}), values: { ...getInboundValuesMock() }, ...(faker.datatype.boolean() ? {secrets: { ...getProviderSecretsMock() }} : {}), ...overrideResponse})
 
 export const getCreateIntegrationInputMock = (overrideResponse: Partial<CreateIntegrationInput> = {}): CreateIntegrationInput => ({name: getNameMock(), ...(faker.datatype.boolean() ? {enabled: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {isDefault: faker.datatype.boolean()} : {}), config: { ...getCreateIntegrationConfigInputMock() }, inbound: faker.helpers.arrayElement([{ ...getInboundInputMock() },null,]), ...overrideResponse})
 
@@ -2755,7 +2773,7 @@ export const getEnrollActionInputMock = (overrideResponse: Partial<EnrollActionI
 
 export const getSigningSecretMock = (): SigningSecret => ((() => `whsec_${faker.string.alphanumeric(32)}`)())
 
-export const getHttpActionInputMock = (overrideResponse: Partial<HttpActionInput> = {}): HttpActionInput => ({type: faker.helpers.arrayElement(['http'] as const), ...(faker.datatype.boolean() ? {id: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {url: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {headers: Array.from({ length: faker.number.int({min: 0, max: 5}) }, (_, i) => i + 1).map(() => ({ ...getAutomationHttpHeaderInputMock() }))} : {}), ...(faker.datatype.boolean() ? {body: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {secret: getSigningSecretMock()} : {}), ...(faker.datatype.boolean() ? {clearSecret: faker.datatype.boolean()} : {}), ...overrideResponse})
+export const getHttpActionInputMock = (overrideResponse: Partial<HttpActionInput> = {}): HttpActionInput => ({type: faker.helpers.arrayElement(['http'] as const), ...(faker.datatype.boolean() ? {id: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {url: faker.internet.password()} : {}), ...(faker.datatype.boolean() ? {headers: Array.from({ length: faker.number.int({min: 0, max: 5}) }, (_, i) => i + 1).map(() => ({ ...getAutomationHttpHeaderInputMock() }))} : {}), ...(faker.datatype.boolean() ? {body: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {secret: getSigningSecretMock()} : {}), ...(faker.datatype.boolean() ? {clearSecret: faker.datatype.boolean()} : {}), ...overrideResponse})
 
 export const getNotifyActionInputMock = (overrideResponse: Partial<NotifyActionInput> = {}): NotifyActionInput => ({type: faker.helpers.arrayElement(['notify'] as const), membershipIds: Array.from({ length: faker.number.int({min: 1, max: 10}) }, (_, i) => i + 1).map(() => (getEntityIdMock())), text: faker.string.alpha({length: {min: 10, max: 1000}}), ...overrideResponse})
 
@@ -2943,7 +2961,7 @@ export const getEventActionSelectionMock = (): EventActionSelection => (faker.he
 
 export const getEventSourceInputLabelMock = (): EventSourceInputLabel => ((() => faker.lorem.word())())
 
-export const getFirstSenderGenericConfigMock = (overrideResponse: Partial<FirstSenderGenericConfig> = {}): FirstSenderGenericConfig => ({kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), channel: getIntegrationChannelMock(), values: { ...getSiteSenderValuesMock() }, ...overrideResponse})
+export const getFirstSenderGenericConfigMock = (overrideResponse: Partial<FirstSenderGenericConfig> = {}): FirstSenderGenericConfig => ({kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), channel: getIntegrationChannelMock(), values: { ...getSiteSenderValuesMock() }, ...(faker.datatype.boolean() ? {secrets: { ...getProviderSecretsMock() }} : {}), ...overrideResponse})
 
 export const getFirstSenderConfigInputMock = (): FirstSenderConfigInput => (faker.helpers.arrayElement([{ ...getFirstSenderGenericConfigMock() },]))
 
@@ -2969,7 +2987,7 @@ export const getFrequencyCapInputMock = (overrideResponse: Partial<FrequencyCapI
 
 export const getGenericAttachmentSettingsMock = (overrideResponse: Partial<GenericAttachmentSettings> = {}): GenericAttachmentSettings => ({kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), channel: getIntegrationChannelMock(), values: { ...getSiteSenderValuesMock() }, ...overrideResponse})
 
-export const getGenericConfigMock = (overrideResponse: Partial<GenericConfig> = {}): GenericConfig => ({kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {connectionId: getEntityIdMock()} : {}), channel: getIntegrationChannelMock(), values: { ...getSenderValuesMock() }, address: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {callbackSetup: getCallbackSetupMock()} : {}), ...(faker.datatype.boolean() ? {verifyToken: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getGenericConfigMock = (overrideResponse: Partial<GenericConfig> = {}): GenericConfig => ({kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {connectionId: getEntityIdMock()} : {}), channel: getIntegrationChannelMock(), values: { ...getSenderValuesMock() }, address: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {callbackSetup: getCallbackSetupMock()} : {}), ...(faker.datatype.boolean() ? {verifyToken: faker.internet.password()} : {}), ...overrideResponse})
 
 export const getGrantableScopeMock = (): GrantableScope => (faker.helpers.arrayElement(['ad_spend:read','ad_spend:write','analytics:read','attention:read','contacts:read','contacts:write','contacts:export','suppressions:write','events:read','events:write','segments:read','segments:write','topics:read','topics:write','results:read','results:write','broadcasts:read','broadcasts:write','automations:read','automations:write','enrollments:read','messages:read','templates:read','templates:write','webhooks:read','webhooks:rotate','webhooks:test','custom_fields:read','custom_fields:write','sending_domains:read','tracking_domains:read','integrations:read'] as const))
 
@@ -3137,9 +3155,9 @@ export const getPostalAddressFormatMock = (overrideResponse: Partial<PostalAddre
 
 export const getPostalAddressInputMock = (overrideResponse: Partial<PostalAddressInput> = {}): PostalAddressInput => ({...(faker.datatype.boolean() ? {country: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {line1: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {line2: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {line3: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {sublocality: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {locality: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {region: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {postalCode: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
 
-export const getPreviewAccountOptionsInputMock = (overrideResponse: Partial<PreviewAccountOptionsInput> = {}): PreviewAccountOptionsInput => ({providerId: faker.string.alpha({length: {min: 10, max: 20}}), authorization: { ...getConnectionSettingsMock() }, lookup: { ...getAccountOptionsLookupMock() }, ...overrideResponse})
+export const getPreviewAccountOptionsInputMock = (overrideResponse: Partial<PreviewAccountOptionsInput> = {}): PreviewAccountOptionsInput => ({providerId: faker.string.alpha({length: {min: 10, max: 20}}), authorization: { ...getConnectionAuthorizationInputMock() }, lookup: { ...getAccountOptionsLookupMock() }, ...overrideResponse})
 
-export const getPreviewSenderOptionsInputMock = (overrideResponse: Partial<PreviewSenderOptionsInput> = {}): PreviewSenderOptionsInput => ({providerId: faker.string.alpha({length: {min: 10, max: 20}}), authorization: { ...getConnectionSettingsMock() }, lookup: { ...getConnectionOptionsInputMock() }, ...overrideResponse})
+export const getPreviewSenderOptionsInputMock = (overrideResponse: Partial<PreviewSenderOptionsInput> = {}): PreviewSenderOptionsInput => ({providerId: faker.string.alpha({length: {min: 10, max: 20}}), authorization: { ...getConnectionAuthorizationInputMock() }, lookup: { ...getConnectionOptionsInputMock() }, ...overrideResponse})
 
 export const getProviderMaturityMock = (): ProviderMaturity => (faker.helpers.arrayElement(['stable','beta','experimental','deprecated'] as const))
 
@@ -3160,6 +3178,8 @@ export const getProviderSetupKindMock = (): ProviderSetupKind => (faker.helpers.
 export const getProviderSetupStepMock = (): ProviderSetupStep => (faker.helpers.arrayElement(['sendingDomain','deliveryNotifications','businessDetails'] as const))
 
 export const getRecordOptOutActionMock = (overrideResponse: Partial<RecordOptOutAction> = {}): RecordOptOutAction => ({type: faker.helpers.arrayElement(['record_opt_out'] as const), channel: getChannelStateChannelMock(), sendingSource: { ...getSendingSourceMock() }, ...overrideResponse})
+
+export const getRecoveryCodeMock = (): RecoveryCode => (faker.internet.password())
 
 export const getRegionalFormatMock = (): RegionalFormat => ((() => faker.helpers.arrayElement(['en-US', 'en-GB', 'es-ES']))())
 
@@ -3315,11 +3335,11 @@ export const getUserNameMock = (): UserName => (faker.string.alpha({length: {min
 
 export const getSiteSignupItemAnswerMock = (overrideResponse: Partial<SiteSignupItemAnswer> = {}): SiteSignupItemAnswer => ({key: getSignupItemKeyMock(), version: faker.number.int(), ...(faker.datatype.boolean() ? {accepted: faker.datatype.boolean()} : {}), ...overrideResponse})
 
-export const getSiteAcceptInvitationInputMock = (overrideResponse: Partial<SiteAcceptInvitationInput> = {}): SiteAcceptInvitationInput => ({...(faker.datatype.boolean() ? {name: getUserNameMock()} : {}), ...(faker.datatype.boolean() ? {password: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {signupItems: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSignupItemAnswerMock() }))} : {}), ...overrideResponse})
+export const getSiteAcceptInvitationInputMock = (overrideResponse: Partial<SiteAcceptInvitationInput> = {}): SiteAcceptInvitationInput => ({...(faker.datatype.boolean() ? {name: getUserNameMock()} : {}), ...(faker.datatype.boolean() ? {password: faker.internet.password()} : {}), ...(faker.datatype.boolean() ? {signupItems: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSignupItemAnswerMock() }))} : {}), ...overrideResponse})
 
-export const getSiteAccountCallbackMock = (overrideResponse: Partial<SiteAccountCallback> = {}): SiteAccountCallback => ({setup: getCallbackSetupMock(), ...(faker.datatype.boolean() ? {url: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {verifyToken: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteAccountCallbackMock = (overrideResponse: Partial<SiteAccountCallback> = {}): SiteAccountCallback => ({setup: getCallbackSetupMock(), ...(faker.datatype.boolean() ? {url: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {verifyToken: faker.internet.password()} : {}), ...overrideResponse})
 
-export const getSiteAccountLinkResourceMock = (overrideResponse: Partial<SiteAccountLinkResource> = {}): SiteAccountLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), token: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: getTimestampMock(), ...overrideResponse})
+export const getSiteAccountLinkResourceMock = (overrideResponse: Partial<SiteAccountLinkResource> = {}): SiteAccountLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), token: faker.internet.password(), expiresAt: getTimestampMock(), ...overrideResponse})
 
 export const getSiteAdAudienceConnectionMock = (overrideResponse: Partial<SiteAdAudienceConnection> = {}): SiteAdAudienceConnection => ({connectionId: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), providerId: faker.string.alpha({length: {min: 10, max: 20}}), providerName: faker.string.alpha({length: {min: 10, max: 20}}), minimumMembers: faker.number.int(), ...overrideResponse})
 
@@ -3599,9 +3619,9 @@ export const getSiteCapturedMessageResourceMock = (overrideResponse: Partial<Sit
 
 export const getSiteCapturedMessageSummaryMock = (overrideResponse: Partial<SiteCapturedMessageSummary> = {}): SiteCapturedMessageSummary => ({id: getEntityIdMock(), integrationId: getEntityIdMock(), outboundMessageId: faker.helpers.arrayElement([getEntityIdMock(),null,]), surface: getCapturedMessageSurfaceMock(), sendingSource: faker.helpers.arrayElement([{ ...getSendingSourceMock() },null,]), recipient: faker.string.alpha({length: {min: 10, max: 20}}), from: faker.string.alpha({length: {min: 10, max: 20}}), fromName: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), subject: faker.string.alpha({length: {min: 10, max: 20}}), fromUnverified: faker.datatype.boolean(), createdAt: getTimestampMock(), ...overrideResponse})
 
-export const getSiteCompleteConnectionOAuthInputMock = (overrideResponse: Partial<SiteCompleteConnectionOAuthInput> = {}): SiteCompleteConnectionOAuthInput => ({callbackQuery: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteCompleteConnectionOAuthInputMock = (overrideResponse: Partial<SiteCompleteConnectionOAuthInput> = {}): SiteCompleteConnectionOAuthInput => ({callbackQuery: faker.internet.password(), ...overrideResponse})
 
-export const getSiteConfirmEmailChangeInputMock = (overrideResponse: Partial<SiteConfirmEmailChangeInput> = {}): SiteConfirmEmailChangeInput => ({token: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteConfirmEmailChangeInputMock = (overrideResponse: Partial<SiteConfirmEmailChangeInput> = {}): SiteConfirmEmailChangeInput => ({token: faker.internet.password(), ...overrideResponse})
 
 export const getSiteConfirmationEmailDefaultsMock = (overrideResponse: Partial<SiteConfirmationEmailDefaults> = {}): SiteConfirmationEmailDefaults => ({fromName: faker.string.alpha({length: {min: 10, max: 20}}), subject: faker.string.alpha({length: {min: 10, max: 20}}), intro: faker.string.alpha({length: {min: 10, max: 20}}), buttonLabel: faker.string.alpha({length: {min: 10, max: 20}}), closing: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
@@ -3693,7 +3713,7 @@ export const getSiteControlGroupResourceMock = (overrideResponse: Partial<SiteCo
 
 export const getSiteCreateBroadcastFieldsMock = (overrideResponse: Partial<SiteCreateBroadcastFields> = {}): SiteCreateBroadcastFields => ({name: getNameMock(), ...(faker.datatype.boolean() ? {segmentId: getEntityIdMock()} : {}), topicId: faker.helpers.arrayElement([getEntityIdMock(),null,]), integrationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), testShare: faker.helpers.arrayElement([getSplitTestShareMock(),null,]), winnerMetric: faker.helpers.arrayElement([getWinnerMetricMock(),null,]), testDuration: faker.helpers.arrayElement([getSplitTestHoursMock(),null,]), ...overrideResponse})
 
-export const getSiteCreateConnectionInputMock = (overrideResponse: Partial<SiteCreateConnectionInput> = {}): SiteCreateConnectionInput => ({name: getNameMock(), providerId: faker.string.alpha({length: {min: 10, max: 20}}), authorization: { ...getConnectionSettingsMock() }, ...(faker.datatype.boolean() ? {sender: { ...getFirstSenderInputMock() }} : {}), ...overrideResponse})
+export const getSiteCreateConnectionInputMock = (overrideResponse: Partial<SiteCreateConnectionInput> = {}): SiteCreateConnectionInput => ({name: getNameMock(), providerId: faker.string.alpha({length: {min: 10, max: 20}}), authorization: { ...getConnectionAuthorizationInputMock() }, ...(faker.datatype.boolean() ? {sender: { ...getFirstSenderInputMock() }} : {}), ...overrideResponse})
 
 export const getSiteCreateContactInputMock = (overrideResponse: Partial<SiteCreateContactInput> = {}): SiteCreateContactInput => ({email: faker.string.alpha({length: {min: 10, max: 320}}), phone: faker.string.alpha({length: {min: 10, max: 20}}), firstName: faker.string.alpha({length: {min: 10, max: 255}}), lastName: faker.string.alpha({length: {min: 10, max: 255}}), timeZone: faker.helpers.arrayElement([getTimeZoneNameMock(),null,]), country: faker.helpers.arrayElement([getCountryCodeMock(),null,]), locale: faker.string.alpha({length: {min: 10, max: 35}}), birthday: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10),null,]), city: faker.string.alpha({length: {min: 10, max: 255}}), avatar: faker.string.alpha({length: {min: 10, max: 2048}}), tags: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
 
@@ -3701,11 +3721,11 @@ export const getSiteCreateEmailBroadcastInputMock = (overrideResponse: Partial<S
 
 export const getSiteCreateEventSourceInputMock = (overrideResponse: Partial<SiteCreateEventSourceInput> = {}): SiteCreateEventSourceInput => ({name: getEventSourceInputLabelMock(), ...(faker.datatype.boolean() ? {serverOnly: faker.datatype.boolean()} : {}), ...overrideResponse})
 
-export const getSiteGenericConfigInputMock = (overrideResponse: Partial<SiteGenericConfigInput> = {}): SiteGenericConfigInput => ({kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {connectionId: getEntityIdMock()} : {}), channel: getIntegrationChannelMock(), values: { ...getSiteSenderValuesMock() }, ...overrideResponse})
+export const getSiteGenericConfigInputMock = (overrideResponse: Partial<SiteGenericConfigInput> = {}): SiteGenericConfigInput => ({kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {connectionId: getEntityIdMock()} : {}), channel: getIntegrationChannelMock(), values: { ...getSiteSenderValuesMock() }, ...(faker.datatype.boolean() ? {secrets: { ...getProviderSecretsMock() }} : {}), ...overrideResponse})
 
 export const getSiteCreateIntegrationConfigInputMock = (): SiteCreateIntegrationConfigInput => (faker.helpers.arrayElement([{ ...getSiteGenericConfigInputMock() },]))
 
-export const getSiteInboundInputMock = (overrideResponse: Partial<SiteInboundInput> = {}): SiteInboundInput => ({adapter: faker.string.alpha({length: {min: 10, max: 20}}), values: { ...getInboundValuesMock() }, ...(faker.datatype.boolean() ? {secretsSet: {}} : {}), ...(faker.datatype.boolean() ? {secretsRetiring: {}} : {}), ...overrideResponse})
+export const getSiteInboundInputMock = (overrideResponse: Partial<SiteInboundInput> = {}): SiteInboundInput => ({adapter: faker.string.alpha({length: {min: 10, max: 20}}), values: { ...getInboundValuesMock() }, ...(faker.datatype.boolean() ? {secrets: { ...getProviderSecretsMock() }} : {}), ...(faker.datatype.boolean() ? {secretsSet: {}} : {}), ...(faker.datatype.boolean() ? {secretsRetiring: {}} : {}), ...overrideResponse})
 
 export const getSiteCreateIntegrationInputMock = (overrideResponse: Partial<SiteCreateIntegrationInput> = {}): SiteCreateIntegrationInput => ({...(faker.datatype.boolean() ? {name: getNameMock()} : {}), ...(faker.datatype.boolean() ? {enabled: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {isDefault: faker.datatype.boolean()} : {}), config: { ...getSiteCreateIntegrationConfigInputMock() }, inbound: faker.helpers.arrayElement([{ ...getSiteInboundInputMock() },null,]), ...overrideResponse})
 
@@ -3717,7 +3737,7 @@ export const getSiteCreateInvitationInputMock = (overrideResponse: Partial<SiteC
 
 export const getSiteInvitationResourceMock = (overrideResponse: Partial<SiteInvitationResource> = {}): SiteInvitationResource => ({id: getEntityIdMock(), email: getEmailAddressMock(), role: getSiteInvitableRoleMock(), expiresAt: getTimestampMock(), invitedByEmail: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), byOrganization: faker.datatype.boolean(), createdAt: getTimestampMock(), ...overrideResponse})
 
-export const getSiteIssuedInvitationMock = (overrideResponse: Partial<SiteIssuedInvitation> = {}): SiteIssuedInvitation => ({inviteUrl: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSiteInvitationResourceMock() }, ...overrideResponse})
+export const getSiteIssuedInvitationMock = (overrideResponse: Partial<SiteIssuedInvitation> = {}): SiteIssuedInvitation => ({inviteUrl: faker.internet.password(), resource: { ...getSiteInvitationResourceMock() }, ...overrideResponse})
 
 export const getSiteInvitationSkipReasonMock = (): SiteInvitationSkipReason => (faker.helpers.arrayElement(['already_member','deactivated_member'] as const))
 
@@ -3729,7 +3749,7 @@ export const getSiteCreateJoinLinkInputMock = (overrideResponse: Partial<SiteCre
 
 export const getSiteCreateOrganizationBillingMemberInputMock = (overrideResponse: Partial<SiteCreateOrganizationBillingMemberInput> = {}): SiteCreateOrganizationBillingMemberInput => ({email: getSiteInvitationAddressMock(), ...overrideResponse})
 
-export const getSiteIssuedOrganizationInvitationMock = (overrideResponse: Partial<SiteIssuedOrganizationInvitation> = {}): SiteIssuedOrganizationInvitation => ({id: getEntityIdMock(), email: getEmailAddressMock(), inviteUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteIssuedOrganizationInvitationMock = (overrideResponse: Partial<SiteIssuedOrganizationInvitation> = {}): SiteIssuedOrganizationInvitation => ({id: getEntityIdMock(), email: getEmailAddressMock(), inviteUrl: faker.internet.password(), ...overrideResponse})
 
 export const getSiteCreateOrganizationBillingMemberResponseMock = (overrideResponse: Partial<SiteCreateOrganizationBillingMemberResponse> = {}): SiteCreateOrganizationBillingMemberResponse => ({invitation: faker.helpers.arrayElement([{ ...getSiteIssuedOrganizationInvitationMock() },null,]), ...overrideResponse})
 
@@ -3745,17 +3765,17 @@ export const getSiteCreateOrganizationTokenInputMock = (overrideResponse: Partia
 
 export const getSiteOrganizationTokenResourceMock = (overrideResponse: Partial<SiteOrganizationTokenResource> = {}): SiteOrganizationTokenResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), prefix: faker.string.alpha({length: {min: 10, max: 20}}), scopes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getOrganizationTokenScopeMock())), lastUsedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), expiresAt: faker.helpers.arrayElement([getTimestampMock(),null,]), revokedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), createdAt: getTimestampMock(), ...overrideResponse})
 
-export const getSiteCreateOrganizationTokenResponseMock = (overrideResponse: Partial<SiteCreateOrganizationTokenResponse> = {}): SiteCreateOrganizationTokenResponse => ({token: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSiteOrganizationTokenResourceMock() }, ...overrideResponse})
+export const getSiteCreateOrganizationTokenResponseMock = (overrideResponse: Partial<SiteCreateOrganizationTokenResponse> = {}): SiteCreateOrganizationTokenResponse => ({token: faker.internet.password(), resource: { ...getSiteOrganizationTokenResourceMock() }, ...overrideResponse})
 
-export const getSiteCreatePersonalTokenInputMock = (overrideResponse: Partial<SiteCreatePersonalTokenInput> = {}): SiteCreatePersonalTokenInput => ({name: getNameMock(), scopes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getPersonalScopeMock())), lifetimeDays: faker.helpers.arrayElement([getPersonalTokenLifetimeDaysMock(),null,]), ...(faker.datatype.boolean() ? {currentPassword: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteCreatePersonalTokenInputMock = (overrideResponse: Partial<SiteCreatePersonalTokenInput> = {}): SiteCreatePersonalTokenInput => ({name: getNameMock(), scopes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getPersonalScopeMock())), lifetimeDays: faker.helpers.arrayElement([getPersonalTokenLifetimeDaysMock(),null,]), ...(faker.datatype.boolean() ? {currentPassword: faker.internet.password()} : {}), ...overrideResponse})
 
 export const getSitePersonalTokenResourceMock = (overrideResponse: Partial<SitePersonalTokenResource> = {}): SitePersonalTokenResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), prefix: faker.string.alpha({length: {min: 10, max: 20}}), scopes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getPersonalScopeMock())), expiresAt: faker.helpers.arrayElement([getTimestampMock(),null,]), userId: getEntityIdMock(), userName: faker.string.alpha({length: {min: 10, max: 20}}), userEmail: getEmailAddressMock(), createdAt: getTimestampMock(), ...overrideResponse})
 
-export const getSiteCreatePersonalTokenResponseMock = (overrideResponse: Partial<SiteCreatePersonalTokenResponse> = {}): SiteCreatePersonalTokenResponse => ({token: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSitePersonalTokenResourceMock() }, ...overrideResponse})
+export const getSiteCreatePersonalTokenResponseMock = (overrideResponse: Partial<SiteCreatePersonalTokenResponse> = {}): SiteCreatePersonalTokenResponse => ({token: faker.internet.password(), resource: { ...getSitePersonalTokenResourceMock() }, ...overrideResponse})
 
-export const getSiteRuleHttpHeaderInputMock = (overrideResponse: Partial<SiteRuleHttpHeaderInput> = {}): SiteRuleHttpHeaderInput => ({name: faker.string.alpha({length: {min: 10, max: 20}}), value: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteRuleHttpHeaderInputMock = (overrideResponse: Partial<SiteRuleHttpHeaderInput> = {}): SiteRuleHttpHeaderInput => ({name: faker.string.alpha({length: {min: 10, max: 20}}), value: faker.internet.password(), ...overrideResponse})
 
-export const getSiteRuleActionInputMock = (overrideResponse: Partial<SiteRuleActionInput> = {}): SiteRuleActionInput => ({type: getRuleActionTypeMock(), tag: faker.string.alpha({length: {min: 10, max: 20}}), automationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), membershipIds: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getEntityIdMock())), text: faker.string.alpha({length: {min: 10, max: 1000}}), field: faker.string.alpha({length: {min: 10, max: 20}}), valueKind: getSetFieldValueKindMock(), ...(faker.datatype.boolean() ? {literal: {}} : {}), propertyKey: faker.string.alpha({length: {min: 10, max: 20}}), optOutChannel: getChannelStateChannelMock(), optOutSourceKind: getSendingSourceKindMock(), optOutAutomationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), optOutTopicId: faker.helpers.arrayElement([getEntityIdMock(),null,]), id: faker.string.alpha({length: {min: 10, max: 20}}), url: faker.string.alpha({length: {min: 10, max: 20}}), headers: Array.from({ length: faker.number.int({min: 0, max: 5}) }, (_, i) => i + 1).map(() => ({ ...getSiteRuleHttpHeaderInputMock() })), body: faker.string.alpha({length: {min: 10, max: 20}}), secret: faker.string.alpha({length: {min: 10, max: 20}}), clearSecret: faker.datatype.boolean(), hasSecret: faker.datatype.boolean(), ...overrideResponse})
+export const getSiteRuleActionInputMock = (overrideResponse: Partial<SiteRuleActionInput> = {}): SiteRuleActionInput => ({type: getRuleActionTypeMock(), tag: faker.string.alpha({length: {min: 10, max: 20}}), automationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), membershipIds: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getEntityIdMock())), text: faker.string.alpha({length: {min: 10, max: 1000}}), field: faker.string.alpha({length: {min: 10, max: 20}}), valueKind: getSetFieldValueKindMock(), ...(faker.datatype.boolean() ? {literal: {}} : {}), propertyKey: faker.string.alpha({length: {min: 10, max: 20}}), optOutChannel: getChannelStateChannelMock(), optOutSourceKind: getSendingSourceKindMock(), optOutAutomationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), optOutTopicId: faker.helpers.arrayElement([getEntityIdMock(),null,]), id: faker.string.alpha({length: {min: 10, max: 20}}), url: faker.internet.password(), headers: Array.from({ length: faker.number.int({min: 0, max: 5}) }, (_, i) => i + 1).map(() => ({ ...getSiteRuleHttpHeaderInputMock() })), body: faker.string.alpha({length: {min: 10, max: 20}}), secret: faker.internet.password(), clearSecret: faker.datatype.boolean(), hasSecret: faker.datatype.boolean(), ...overrideResponse})
 
 export const getSiteCreateRuleInputMock = (overrideResponse: Partial<SiteCreateRuleInput> = {}): SiteCreateRuleInput => ({name: getNameMock(), triggerEvents: Array.from({ length: faker.number.int({min: 1, max: 1}) }, (_, i) => i + 1).map(() => ({ ...getRuleTriggerEventInputMock() })), ...(faker.datatype.boolean() ? {condition: { ...getRuleConditionInputMock() }} : {}), actions: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteRuleActionInputMock() })), ...overrideResponse})
 
@@ -3773,7 +3793,7 @@ export const getSiteCreateTemplateInputMock = (overrideResponse: Partial<SiteCre
 
 export const getSiteCreateTokenInputMock = (overrideResponse: Partial<SiteCreateTokenInput> = {}): SiteCreateTokenInput => ({name: getNameMock(), scopes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getApiTokenScopeMock())), expiresAt: faker.helpers.arrayElement([getTimestampMock(),null,]), ...overrideResponse})
 
-export const getSiteCreateTokenResponseMock = (overrideResponse: Partial<SiteCreateTokenResponse> = {}): SiteCreateTokenResponse => ({token: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSiteApiTokenResourceMock() }, ...overrideResponse})
+export const getSiteCreateTokenResponseMock = (overrideResponse: Partial<SiteCreateTokenResponse> = {}): SiteCreateTokenResponse => ({token: faker.internet.password(), resource: { ...getSiteApiTokenResourceMock() }, ...overrideResponse})
 
 export const getSiteCreateTopicInputMock = (overrideResponse: Partial<SiteCreateTopicInput> = {}): SiteCreateTopicInput => ({name: getNameMock(), ...overrideResponse})
 
@@ -3809,7 +3829,7 @@ export const getSiteDeleteAdSpendInputMock = (overrideResponse: Partial<SiteDele
 
 export const getSiteDeletedWorkspaceResourceMock = (overrideResponse: Partial<SiteDeletedWorkspaceResource> = {}): SiteDeletedWorkspaceResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), discardedAt: getTimestampMock(), eraseAt: getTimestampMock(), onlyOwner: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSiteDeletionLinkProofInputMock = (overrideResponse: Partial<SiteDeletionLinkProofInput> = {}): SiteDeletionLinkProofInput => ({token: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {code: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteDeletionLinkProofInputMock = (overrideResponse: Partial<SiteDeletionLinkProofInput> = {}): SiteDeletionLinkProofInput => ({token: faker.internet.password(), ...(faker.datatype.boolean() ? {code: faker.internet.password()} : {}), ...overrideResponse})
 
 export const getSiteDomainJoinResourceMock = (overrideResponse: Partial<SiteDomainJoinResource> = {}): SiteDomainJoinResource => ({enabled: faker.datatype.boolean(), notifyMe: faker.datatype.boolean(), revision: getRevisionMock(), ...overrideResponse})
 
@@ -3821,7 +3841,7 @@ export const getSiteEmailBroadcastResourceMock = (overrideResponse: Partial<Site
 
 export const getSiteEmailBroadcastVariantInputMock = (overrideResponse: Partial<SiteEmailBroadcastVariantInput> = {}): SiteEmailBroadcastVariantInput => ({...(faker.datatype.boolean() ? {id: getEntityIdMock()} : {}), channel: faker.helpers.arrayElement(['email'] as const), subject: faker.string.alpha({length: {min: 10, max: 20}}), previewText: getPreviewTextMock(), style: { ...getMessageStyleInputMock() }, fromName: faker.string.alpha({length: {min: 10, max: 20}}), doc: faker.helpers.arrayElement([Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getEmailBlockMock() })),null,]), ...(faker.datatype.boolean() ? {body: {}} : {}), ...overrideResponse})
 
-export const getSiteEmailChangeInputMock = (overrideResponse: Partial<SiteEmailChangeInput> = {}): SiteEmailChangeInput => ({newEmail: getEmailAddressMock(), currentPassword: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteEmailChangeInputMock = (overrideResponse: Partial<SiteEmailChangeInput> = {}): SiteEmailChangeInput => ({newEmail: getEmailAddressMock(), currentPassword: faker.internet.password(), ...overrideResponse})
 
 export const getSiteEmailTemplateResourceMock = (overrideResponse: Partial<SiteEmailTemplateResource> = {}): SiteEmailTemplateResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), purpose: getTemplatePurposeMock(), subject: faker.string.alpha({length: {min: 10, max: 20}}), previewText: faker.string.alpha({length: {min: 10, max: 20}}), style: { ...getMessageStyleMock() }, body: faker.string.alpha({length: {min: 10, max: 20}}), doc: faker.helpers.arrayElement([Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getEmailBlockMock() })),null,]), authors: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getAuthorMock() })), ...(faker.datatype.boolean() ? {warnings: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getLintFindingMock() }))} : {}), revision: getRevisionMock(), createdAt: getTimestampMock(), updatedAt: getTimestampMock(), ...overrideResponse})
 
@@ -3925,11 +3945,11 @@ export const getSiteEventSourcePreviousKeyMock = (overrideResponse: Partial<Site
 
 export const getSiteEventSourceResourceMock = (overrideResponse: Partial<SiteEventSourceResource> = {}): SiteEventSourceResource => ({id: getEntityIdMock(), platform: faker.string.alpha({length: {min: 10, max: 20}}), inputId: getEntityIdMock(), inputName: faker.string.alpha({length: {min: 10, max: 20}}), keyPrefix: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), keyIssuedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), keyExpiresAt: faker.helpers.arrayElement([getTimestampMock(),null,]), keyLastUsedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), ...(faker.datatype.boolean() ? {previousKey: { ...getSiteEventSourcePreviousKeyMock() }} : {}), serverOnly: faker.datatype.boolean(), state: getSiteEventSourceInputStateMock(), lastDeliveredAt: faker.helpers.arrayElement([getTimestampMock(),null,]), createdAt: getTimestampMock(), ...overrideResponse})
 
-export const getSiteEventSourceKeyResponseMock = (overrideResponse: Partial<SiteEventSourceKeyResponse> = {}): SiteEventSourceKeyResponse => ({key: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSiteEventSourceResourceMock() }, ...overrideResponse})
+export const getSiteEventSourceKeyResponseMock = (overrideResponse: Partial<SiteEventSourceKeyResponse> = {}): SiteEventSourceKeyResponse => ({key: faker.internet.password(), resource: { ...getSiteEventSourceResourceMock() }, ...overrideResponse})
 
 export const getSiteEventSourceKeyRotationMock = (overrideResponse: Partial<SiteEventSourceKeyRotation> = {}): SiteEventSourceKeyRotation => ({id: getEntityIdMock(), ...overrideResponse})
 
-export const getSiteEventSourceTrustResponseMock = (overrideResponse: Partial<SiteEventSourceTrustResponse> = {}): SiteEventSourceTrustResponse => ({...(faker.datatype.boolean() ? {key: faker.string.alpha({length: {min: 10, max: 20}})} : {}), resource: { ...getSiteEventSourceResourceMock() }, ...overrideResponse})
+export const getSiteEventSourceTrustResponseMock = (overrideResponse: Partial<SiteEventSourceTrustResponse> = {}): SiteEventSourceTrustResponse => ({...(faker.datatype.boolean() ? {key: faker.internet.password()} : {}), resource: { ...getSiteEventSourceResourceMock() }, ...overrideResponse})
 
 export const getSiteEventSourceUrlsMock = (overrideResponse: Partial<SiteEventSourceUrls> = {}): SiteEventSourceUrls => ({delivery: faker.string.alpha({length: {min: 10, max: 20}}), testAuth: faker.string.alpha({length: {min: 10, max: 20}}), testDelivery: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
@@ -3943,17 +3963,17 @@ export const getSiteFirstWorkspaceResultMock = (overrideResponse: Partial<SiteFi
 
 export const getSiteForgotPasswordInputMock = (overrideResponse: Partial<SiteForgotPasswordInput> = {}): SiteForgotPasswordInput => ({email: getEmailAddressMock(), ...(faker.datatype.boolean() ? {turnstileToken: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
 
-export const getSiteGenericConfigMock = (overrideResponse: Partial<SiteGenericConfig> = {}): SiteGenericConfig => ({kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {connectionId: getEntityIdMock()} : {}), channel: getIntegrationChannelMock(), values: { ...getSiteSenderValuesMock() }, address: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {callbackSetup: getCallbackSetupMock()} : {}), ...(faker.datatype.boolean() ? {verifyToken: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {accountCallback: { ...getSiteAccountCallbackMock() }} : {}), ...overrideResponse})
+export const getSiteGenericConfigMock = (overrideResponse: Partial<SiteGenericConfig> = {}): SiteGenericConfig => ({kind: faker.helpers.arrayElement(['generic'] as const), providerId: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {connectionId: getEntityIdMock()} : {}), channel: getIntegrationChannelMock(), values: { ...getSiteSenderValuesMock() }, address: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {callbackSetup: getCallbackSetupMock()} : {}), ...(faker.datatype.boolean() ? {verifyToken: faker.internet.password()} : {}), ...(faker.datatype.boolean() ? {accountCallback: { ...getSiteAccountCallbackMock() }} : {}), ...overrideResponse})
 
 export const getSiteHoldActionUrlMock = (): SiteHoldActionUrl => ((() => faker.internet.url({ protocol: 'https' }))())
 
-export const getSiteIdentityLinkInputMock = (overrideResponse: Partial<SiteIdentityLinkInput> = {}): SiteIdentityLinkInput => ({provider: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {currentPassword: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteIdentityLinkInputMock = (overrideResponse: Partial<SiteIdentityLinkInput> = {}): SiteIdentityLinkInput => ({provider: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {currentPassword: faker.internet.password()} : {}), ...overrideResponse})
 
 export const getSiteIdentityLinkStartedMock = (overrideResponse: Partial<SiteIdentityLinkStarted> = {}): SiteIdentityLinkStarted => ({redirectUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
-export const getSiteIdentitySecretResourceMock = (overrideResponse: Partial<SiteIdentitySecretResource> = {}): SiteIdentitySecretResource => ({...(faker.datatype.boolean() ? {secret: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteIdentitySecretResourceMock = (overrideResponse: Partial<SiteIdentitySecretResource> = {}): SiteIdentitySecretResource => ({...(faker.datatype.boolean() ? {secret: faker.internet.password()} : {}), ...overrideResponse})
 
-export const getSiteIdentityUnlinkInputMock = (overrideResponse: Partial<SiteIdentityUnlinkInput> = {}): SiteIdentityUnlinkInput => ({...(faker.datatype.boolean() ? {currentPassword: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteIdentityUnlinkInputMock = (overrideResponse: Partial<SiteIdentityUnlinkInput> = {}): SiteIdentityUnlinkInput => ({...(faker.datatype.boolean() ? {currentPassword: faker.internet.password()} : {}), ...overrideResponse})
 
 export const getSiteImageMock = (overrideResponse: Partial<SiteImage> = {}): SiteImage => ({id: getEntityIdMock(), url: faker.string.alpha({length: {min: 10, max: 20}}), type: getImageTypeMock(), size: faker.number.int(), createdAt: getTimestampMock(), ...overrideResponse})
 
@@ -3989,13 +4009,13 @@ export const getSiteLinkedIdentityMock = (overrideResponse: Partial<SiteLinkedId
 
 export const getSiteLinkedIdentitiesMock = (overrideResponse: Partial<SiteLinkedIdentities> = {}): SiteLinkedIdentities => ({items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteLinkedIdentityMock() })), passwordSet: faker.datatype.boolean(), identityProofFresh: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSiteLoginInputMock = (overrideResponse: Partial<SiteLoginInput> = {}): SiteLoginInput => ({email: faker.string.alpha({length: {min: 1, max: 20}}), password: faker.string.alpha({length: {min: 1, max: 20}}), ...overrideResponse})
+export const getSiteLoginInputMock = (overrideResponse: Partial<SiteLoginInput> = {}): SiteLoginInput => ({email: faker.string.alpha({length: {min: 1, max: 20}}), password: faker.internet.password(), ...overrideResponse})
 
 export const getSiteLoginOutcomeMock = (): SiteLoginOutcome => (faker.helpers.arrayElement(['session','challenge','unverified'] as const))
 
-export const getSiteLoginResultMock = (overrideResponse: Partial<SiteLoginResult> = {}): SiteLoginResult => ({outcome: getSiteLoginOutcomeMock(), ...(faker.datatype.boolean() ? {challenge: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteLoginResultMock = (overrideResponse: Partial<SiteLoginResult> = {}): SiteLoginResult => ({outcome: getSiteLoginOutcomeMock(), ...(faker.datatype.boolean() ? {challenge: faker.internet.password()} : {}), ...overrideResponse})
 
-export const getSiteLoginSecondFactorInputMock = (overrideResponse: Partial<SiteLoginSecondFactorInput> = {}): SiteLoginSecondFactorInput => ({challenge: faker.string.alpha({length: {min: 10, max: 20}}), code: faker.string.alpha({length: {min: 1, max: 20}}), ...overrideResponse})
+export const getSiteLoginSecondFactorInputMock = (overrideResponse: Partial<SiteLoginSecondFactorInput> = {}): SiteLoginSecondFactorInput => ({challenge: faker.internet.password(), code: faker.internet.password(), ...overrideResponse})
 
 export const getSiteMaskedDestinationMock = (overrideResponse: Partial<SiteMaskedDestination> = {}): SiteMaskedDestination => ({label: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
@@ -4021,9 +4041,9 @@ export const getSiteOAuthAuthorizationRequestMock = (overrideResponse: Partial<S
         [faker.string.alphanumeric(5)]: getPermissionMock()
       }, organizationScopes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getOrganizationTokenScopeMock())), ...overrideResponse})
 
-export const getSiteOAuthConsentInputMock = (overrideResponse: Partial<SiteOAuthConsentInput> = {}): SiteOAuthConsentInput => ({clientId: faker.string.alpha({length: {min: 10, max: 20}}), redirectUri: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {state: faker.string.alpha({length: {min: 10, max: 20}})} : {}), codeChallenge: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {scope: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {workspaceId: getEntityIdMock()} : {}), ...(faker.datatype.boolean() ? {organizationId: getEntityIdMock()} : {}), ...(faker.datatype.boolean() ? {allowSend: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {allowPersistentApproval: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {allowSetup: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {currentPassword: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteOAuthConsentInputMock = (overrideResponse: Partial<SiteOAuthConsentInput> = {}): SiteOAuthConsentInput => ({clientId: faker.string.alpha({length: {min: 10, max: 20}}), redirectUri: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {state: faker.string.alpha({length: {min: 10, max: 20}})} : {}), codeChallenge: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {scope: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {workspaceId: getEntityIdMock()} : {}), ...(faker.datatype.boolean() ? {organizationId: getEntityIdMock()} : {}), ...(faker.datatype.boolean() ? {allowSend: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {allowPersistentApproval: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {allowSetup: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {currentPassword: faker.internet.password()} : {}), ...overrideResponse})
 
-export const getSiteOAuthDecisionResultMock = (overrideResponse: Partial<SiteOAuthDecisionResult> = {}): SiteOAuthDecisionResult => ({redirectUrl: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteOAuthDecisionResultMock = (overrideResponse: Partial<SiteOAuthDecisionResult> = {}): SiteOAuthDecisionResult => ({redirectUrl: faker.internet.password(), ...overrideResponse})
 
 export const getSiteOAuthDenialInputMock = (overrideResponse: Partial<SiteOAuthDenialInput> = {}): SiteOAuthDenialInput => ({clientId: faker.string.alpha({length: {min: 10, max: 20}}), redirectUri: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {state: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {workspaceId: getEntityIdMock()} : {}), ...(faker.datatype.boolean() ? {organizationId: getEntityIdMock()} : {}), ...overrideResponse})
 
@@ -4067,7 +4087,7 @@ export const getSiteOnsiteFormInputMock = (overrideResponse: Partial<SiteOnsiteF
 
 export const getSiteOnsiteFormListItemMock = (overrideResponse: Partial<SiteOnsiteFormListItem> = {}): SiteOnsiteFormListItem => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), format: getSiteOnsiteFormFormatMock(), revision: getRevisionMock(), activityState: getSiteOnsiteFormActivityStateMock(), archivedAt: faker.helpers.arrayElement([(() => null)(), null]), liveVersion: faker.helpers.arrayElement([faker.number.int(),null,]), draftVersion: faker.helpers.arrayElement([faker.number.int(),null,]), purpose: getSiteOnsiteFormPurposeMock(), priority: getSiteOnsiteFormPriorityMock(), views: faker.number.int(), submitRate: faker.helpers.arrayElement([faker.number.float({fractionDigits: 2}),null,]), newContacts: faker.number.int(), ...overrideResponse})
 
-export const getSiteOnsiteFormPreviewMock = (overrideResponse: Partial<SiteOnsiteFormPreview> = {}): SiteOnsiteFormPreview => ({token: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteOnsiteFormPreviewMock = (overrideResponse: Partial<SiteOnsiteFormPreview> = {}): SiteOnsiteFormPreview => ({token: faker.internet.password(), ...overrideResponse})
 
 export const getSiteOnsiteFormResourceMock = (overrideResponse: Partial<SiteOnsiteFormResource> = {}): SiteOnsiteFormResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), format: getSiteOnsiteFormFormatMock(), revision: getRevisionMock(), ...overrideResponse})
 
@@ -4157,13 +4177,13 @@ export const getSitePasskeyRegistrationResponseMock = (): SitePasskeyRegistratio
         [faker.string.alphanumeric(5)]: {}
       })
 
-export const getSitePasskeyRegistrationInputMock = (overrideResponse: Partial<SitePasskeyRegistrationInput> = {}): SitePasskeyRegistrationInput => ({...(faker.datatype.boolean() ? {currentPassword: faker.string.alpha({length: {min: 10, max: 20}})} : {}), name: getNameMock(), credential: { ...getSitePasskeyRegistrationResponseMock() }, ...overrideResponse})
+export const getSitePasskeyRegistrationInputMock = (overrideResponse: Partial<SitePasskeyRegistrationInput> = {}): SitePasskeyRegistrationInput => ({...(faker.datatype.boolean() ? {currentPassword: faker.internet.password()} : {}), name: getNameMock(), credential: { ...getSitePasskeyRegistrationResponseMock() }, ...overrideResponse})
 
-export const getSitePasskeyRemoveInputMock = (overrideResponse: Partial<SitePasskeyRemoveInput> = {}): SitePasskeyRemoveInput => ({...(faker.datatype.boolean() ? {currentPassword: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSitePasskeyRemoveInputMock = (overrideResponse: Partial<SitePasskeyRemoveInput> = {}): SitePasskeyRemoveInput => ({...(faker.datatype.boolean() ? {currentPassword: faker.internet.password()} : {}), ...overrideResponse})
 
 export const getSitePasskeyRenameInputMock = (overrideResponse: Partial<SitePasskeyRenameInput> = {}): SitePasskeyRenameInput => ({name: getNameMock(), ...overrideResponse})
 
-export const getSitePasswordProofInputMock = (overrideResponse: Partial<SitePasswordProofInput> = {}): SitePasswordProofInput => ({currentPassword: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {code: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSitePasswordProofInputMock = (overrideResponse: Partial<SitePasswordProofInput> = {}): SitePasswordProofInput => ({currentPassword: faker.internet.password(), ...(faker.datatype.boolean() ? {code: faker.internet.password()} : {}), ...overrideResponse})
 
 export const getSitePendingSignupMock = (overrideResponse: Partial<SitePendingSignup> = {}): SitePendingSignup => ({provider: faker.string.alpha({length: {min: 10, max: 20}}), email: getEmailAddressMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
@@ -4231,15 +4251,15 @@ export const getSiteRecentActivityItemMock = (overrideResponse: Partial<SiteRece
 
 export const getSiteRecentActivityMock = (overrideResponse: Partial<SiteRecentActivity> = {}): SiteRecentActivity => ({day: faker.string.alpha({length: {min: 10, max: 20}}), items: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteRecentActivityItemMock() })), ...overrideResponse})
 
-export const getSiteReceptionMock = (overrideResponse: Partial<SiteReception> = {}): SiteReception => ({address: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), configured: faker.datatype.boolean(), settings: { ...getConnectionSettingsMock() }, consentQuestions: { ...getConnectionSettingsMock() }, ...overrideResponse})
+export const getSiteReceptionMock = (overrideResponse: Partial<SiteReception> = {}): SiteReception => ({address: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), configured: faker.datatype.boolean(), values: { ...getConnectionSettingsMock() }, consentQuestions: { ...getConsentQuestionSelectionMock() }, ...overrideResponse})
 
-export const getSiteReceptionInputMock = (overrideResponse: Partial<SiteReceptionInput> = {}): SiteReceptionInput => ({settings: { ...getConnectionSettingsMock() }, consentQuestions: { ...getConnectionSettingsMock() }, ...overrideResponse})
+export const getSiteReceptionInputMock = (overrideResponse: Partial<SiteReceptionInput> = {}): SiteReceptionInput => ({values: { ...getConnectionSettingsMock() }, ...(faker.datatype.boolean() ? {secrets: { ...getProviderSecretsMock() }} : {}), consentQuestions: { ...getConsentQuestionSelectionMock() }, ...overrideResponse})
 
 export const getSiteRecordEngagementTrackingInputMock = (overrideResponse: Partial<SiteRecordEngagementTrackingInput> = {}): SiteRecordEngagementTrackingInput => ({channel: getEngagementTrackingChannelMock(), destination: faker.string.alpha({length: {min: 10, max: 320}}), ...overrideResponse})
 
-export const getSiteRecoveryCodesMock = (overrideResponse: Partial<SiteRecoveryCodes> = {}): SiteRecoveryCodes => ({codes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), ...overrideResponse})
+export const getSiteRecoveryCodesMock = (overrideResponse: Partial<SiteRecoveryCodes> = {}): SiteRecoveryCodes => ({codes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getRecoveryCodeMock())), ...overrideResponse})
 
-export const getSiteRecoveryCodesInputMock = (overrideResponse: Partial<SiteRecoveryCodesInput> = {}): SiteRecoveryCodesInput => ({...(faker.datatype.boolean() ? {currentPassword: faker.string.alpha({length: {min: 10, max: 20}})} : {}), code: faker.string.alpha({length: {min: 1, max: 20}}), ...overrideResponse})
+export const getSiteRecoveryCodesInputMock = (overrideResponse: Partial<SiteRecoveryCodesInput> = {}): SiteRecoveryCodesInput => ({...(faker.datatype.boolean() ? {currentPassword: faker.internet.password()} : {}), code: faker.internet.password(), ...overrideResponse})
 
 export const getSiteRedeliverWebhookInputMock = (overrideResponse: Partial<SiteRedeliverWebhookInput> = {}): SiteRedeliverWebhookInput => ({deliveryId: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
@@ -4253,19 +4273,19 @@ export const getSiteRequireSecondFactorInputMock = (overrideResponse: Partial<Si
 
 export const getSiteResendVerificationInputMock = (overrideResponse: Partial<SiteResendVerificationInput> = {}): SiteResendVerificationInput => ({email: getEmailAddressMock(), ...(faker.datatype.boolean() ? {turnstileToken: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
 
-export const getSiteResetPasswordInputMock = (overrideResponse: Partial<SiteResetPasswordInput> = {}): SiteResetPasswordInput => ({token: faker.string.alpha({length: {min: 10, max: 20}}), password: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {signupItems: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSignupItemAnswerMock() }))} : {}), ...overrideResponse})
+export const getSiteResetPasswordInputMock = (overrideResponse: Partial<SiteResetPasswordInput> = {}): SiteResetPasswordInput => ({token: faker.internet.password(), password: faker.internet.password(), ...(faker.datatype.boolean() ? {signupItems: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSignupItemAnswerMock() }))} : {}), ...overrideResponse})
 
 export const getSiteRevenueSettingsResourceMock = (overrideResponse: Partial<SiteRevenueSettingsResource> = {}): SiteRevenueSettingsResource => ({reportingCurrency: faker.helpers.arrayElement([getCurrencyCodeMock(),null,]), attributionWindowDays: getAttributionWindowDaysMock(), adWindowDays: getAdWindowDaysMock(), authoritativeOrderFeeds: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrderFeedRuleMock() })), revision: getRevisionMock(), ...overrideResponse})
 
 export const getSiteReviewStartKindMock = (): SiteReviewStartKind => (faker.helpers.arrayElement(['moment','localTime'] as const))
 
-export const getSiteRuleHttpHeaderMock = (overrideResponse: Partial<SiteRuleHttpHeader> = {}): SiteRuleHttpHeader => ({name: faker.string.alpha({length: {min: 10, max: 20}}), value: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteRuleHttpHeaderMock = (overrideResponse: Partial<SiteRuleHttpHeader> = {}): SiteRuleHttpHeader => ({name: faker.string.alpha({length: {min: 10, max: 20}}), value: faker.internet.password(), ...overrideResponse})
 
-export const getSiteRuleActionMock = (overrideResponse: Partial<SiteRuleAction> = {}): SiteRuleAction => ({type: getRuleActionTypeMock(), tag: faker.string.alpha({length: {min: 10, max: 20}}), automationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), membershipIds: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getEntityIdMock())), text: faker.string.alpha({length: {min: 10, max: 1000}}), field: faker.string.alpha({length: {min: 10, max: 20}}), valueKind: getSetFieldValueKindMock(), ...(faker.datatype.boolean() ? {literal: {}} : {}), propertyKey: faker.string.alpha({length: {min: 10, max: 20}}), optOutChannel: getChannelStateChannelMock(), optOutSourceKind: getSendingSourceKindMock(), optOutAutomationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), optOutTopicId: faker.helpers.arrayElement([getEntityIdMock(),null,]), id: faker.string.alpha({length: {min: 10, max: 20}}), url: faker.string.alpha({length: {min: 10, max: 20}}), body: faker.string.alpha({length: {min: 10, max: 20}}), secret: faker.string.alpha({length: {min: 10, max: 20}}), clearSecret: faker.datatype.boolean(), hasSecret: faker.datatype.boolean(), headers: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteRuleHttpHeaderMock() })), ...overrideResponse})
+export const getSiteRuleActionMock = (overrideResponse: Partial<SiteRuleAction> = {}): SiteRuleAction => ({type: getRuleActionTypeMock(), tag: faker.string.alpha({length: {min: 10, max: 20}}), automationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), membershipIds: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getEntityIdMock())), text: faker.string.alpha({length: {min: 10, max: 1000}}), field: faker.string.alpha({length: {min: 10, max: 20}}), valueKind: getSetFieldValueKindMock(), ...(faker.datatype.boolean() ? {literal: {}} : {}), propertyKey: faker.string.alpha({length: {min: 10, max: 20}}), optOutChannel: getChannelStateChannelMock(), optOutSourceKind: getSendingSourceKindMock(), optOutAutomationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), optOutTopicId: faker.helpers.arrayElement([getEntityIdMock(),null,]), id: faker.string.alpha({length: {min: 10, max: 20}}), url: faker.internet.password(), body: faker.string.alpha({length: {min: 10, max: 20}}), secret: faker.internet.password(), clearSecret: faker.datatype.boolean(), hasSecret: faker.datatype.boolean(), headers: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteRuleHttpHeaderMock() })), ...overrideResponse})
 
-export const getSiteRuleActionEditMock = (overrideResponse: Partial<SiteRuleActionEdit> = {}): SiteRuleActionEdit => ({type: getRuleActionTypeMock(), tag: faker.string.alpha({length: {min: 10, max: 20}}), automationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), membershipIds: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getEntityIdMock())), text: faker.string.alpha({length: {min: 10, max: 1000}}), field: faker.string.alpha({length: {min: 10, max: 20}}), valueKind: getSetFieldValueKindMock(), ...(faker.datatype.boolean() ? {literal: {}} : {}), propertyKey: faker.string.alpha({length: {min: 10, max: 20}}), optOutChannel: getChannelStateChannelMock(), optOutSourceKind: getSendingSourceKindMock(), optOutAutomationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), optOutTopicId: faker.helpers.arrayElement([getEntityIdMock(),null,]), id: faker.string.alpha({length: {min: 10, max: 20}}), url: faker.string.alpha({length: {min: 10, max: 20}}), headers: Array.from({ length: faker.number.int({min: 0, max: 5}) }, (_, i) => i + 1).map(() => ({ ...getSiteRuleHttpHeaderInputMock() })), body: faker.string.alpha({length: {min: 10, max: 20}}), secret: faker.string.alpha({length: {min: 10, max: 20}}), clearSecret: faker.datatype.boolean(), hasSecret: faker.datatype.boolean(), ...overrideResponse})
+export const getSiteRuleActionEditMock = (overrideResponse: Partial<SiteRuleActionEdit> = {}): SiteRuleActionEdit => ({type: getRuleActionTypeMock(), tag: faker.string.alpha({length: {min: 10, max: 20}}), automationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), membershipIds: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getEntityIdMock())), text: faker.string.alpha({length: {min: 10, max: 1000}}), field: faker.string.alpha({length: {min: 10, max: 20}}), valueKind: getSetFieldValueKindMock(), ...(faker.datatype.boolean() ? {literal: {}} : {}), propertyKey: faker.string.alpha({length: {min: 10, max: 20}}), optOutChannel: getChannelStateChannelMock(), optOutSourceKind: getSendingSourceKindMock(), optOutAutomationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), optOutTopicId: faker.helpers.arrayElement([getEntityIdMock(),null,]), id: faker.string.alpha({length: {min: 10, max: 20}}), url: faker.internet.password(), headers: Array.from({ length: faker.number.int({min: 0, max: 5}) }, (_, i) => i + 1).map(() => ({ ...getSiteRuleHttpHeaderInputMock() })), body: faker.string.alpha({length: {min: 10, max: 20}}), secret: faker.internet.password(), clearSecret: faker.datatype.boolean(), hasSecret: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSiteRuleActionFieldsMock = (overrideResponse: Partial<SiteRuleActionFields> = {}): SiteRuleActionFields => ({type: getRuleActionTypeMock(), tag: faker.string.alpha({length: {min: 10, max: 20}}), automationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), membershipIds: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getEntityIdMock())), text: faker.string.alpha({length: {min: 10, max: 1000}}), field: faker.string.alpha({length: {min: 10, max: 20}}), valueKind: getSetFieldValueKindMock(), ...(faker.datatype.boolean() ? {literal: {}} : {}), propertyKey: faker.string.alpha({length: {min: 10, max: 20}}), optOutChannel: getChannelStateChannelMock(), optOutSourceKind: getSendingSourceKindMock(), optOutAutomationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), optOutTopicId: faker.helpers.arrayElement([getEntityIdMock(),null,]), id: faker.string.alpha({length: {min: 10, max: 20}}), url: faker.string.alpha({length: {min: 10, max: 20}}), headers: Array.from({ length: faker.number.int({min: 0, max: 5}) }, (_, i) => i + 1).map(() => ({ ...getSiteRuleHttpHeaderInputMock() })), body: faker.string.alpha({length: {min: 10, max: 20}}), secret: faker.string.alpha({length: {min: 10, max: 20}}), clearSecret: faker.datatype.boolean(), hasSecret: faker.datatype.boolean(), ...overrideResponse})
+export const getSiteRuleActionFieldsMock = (overrideResponse: Partial<SiteRuleActionFields> = {}): SiteRuleActionFields => ({type: getRuleActionTypeMock(), tag: faker.string.alpha({length: {min: 10, max: 20}}), automationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), membershipIds: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getEntityIdMock())), text: faker.string.alpha({length: {min: 10, max: 1000}}), field: faker.string.alpha({length: {min: 10, max: 20}}), valueKind: getSetFieldValueKindMock(), ...(faker.datatype.boolean() ? {literal: {}} : {}), propertyKey: faker.string.alpha({length: {min: 10, max: 20}}), optOutChannel: getChannelStateChannelMock(), optOutSourceKind: getSendingSourceKindMock(), optOutAutomationId: faker.helpers.arrayElement([getEntityIdMock(),null,]), optOutTopicId: faker.helpers.arrayElement([getEntityIdMock(),null,]), id: faker.string.alpha({length: {min: 10, max: 20}}), url: faker.internet.password(), headers: Array.from({ length: faker.number.int({min: 0, max: 5}) }, (_, i) => i + 1).map(() => ({ ...getSiteRuleHttpHeaderInputMock() })), body: faker.string.alpha({length: {min: 10, max: 20}}), secret: faker.internet.password(), clearSecret: faker.datatype.boolean(), hasSecret: faker.datatype.boolean(), ...overrideResponse})
 
 export const getSiteRuleDraftReviewMock = (overrideResponse: Partial<SiteRuleDraftReview> = {}): SiteRuleDraftReview => ({revision: getRevisionMock(), authors: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getAuthorMock() })), hosts: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getReviewHostMock() })), publicationDecision: getSitePublicationDecisionMock(), ...overrideResponse})
 
@@ -4287,15 +4307,15 @@ export const getSiteSaveIntegrationCredentialsInputMock = (overrideResponse: Par
 
 export const getSiteScheduleBroadcastInputMock = (overrideResponse: Partial<SiteScheduleBroadcastInput> = {}): SiteScheduleBroadcastInput => ({revision: getRevisionMock(), schedule: { ...getSiteBroadcastScheduleInputMock() }, ...overrideResponse})
 
-export const getSiteSecondFactorConfirmInputMock = (overrideResponse: Partial<SiteSecondFactorConfirmInput> = {}): SiteSecondFactorConfirmInput => ({enrollmentId: getEntityIdMock(), ...(faker.datatype.boolean() ? {currentPassword: faker.string.alpha({length: {min: 10, max: 20}})} : {}), code: faker.string.alpha({length: {min: 1, max: 20}}), ...overrideResponse})
+export const getSiteSecondFactorConfirmInputMock = (overrideResponse: Partial<SiteSecondFactorConfirmInput> = {}): SiteSecondFactorConfirmInput => ({enrollmentId: getEntityIdMock(), ...(faker.datatype.boolean() ? {currentPassword: faker.internet.password()} : {}), code: faker.internet.password(), ...overrideResponse})
 
-export const getSiteSecondFactorDisableInputMock = (overrideResponse: Partial<SiteSecondFactorDisableInput> = {}): SiteSecondFactorDisableInput => ({...(faker.datatype.boolean() ? {currentPassword: faker.string.alpha({length: {min: 10, max: 20}})} : {}), code: faker.string.alpha({length: {min: 1, max: 20}}), ...overrideResponse})
+export const getSiteSecondFactorDisableInputMock = (overrideResponse: Partial<SiteSecondFactorDisableInput> = {}): SiteSecondFactorDisableInput => ({...(faker.datatype.boolean() ? {currentPassword: faker.internet.password()} : {}), code: faker.internet.password(), ...overrideResponse})
 
-export const getSiteSecondFactorEnrollmentMock = (overrideResponse: Partial<SiteSecondFactorEnrollment> = {}): SiteSecondFactorEnrollment => ({enrollmentId: getEntityIdMock(), secret: faker.string.alpha({length: {min: 10, max: 20}}), otpauthUri: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteSecondFactorEnrollmentMock = (overrideResponse: Partial<SiteSecondFactorEnrollment> = {}): SiteSecondFactorEnrollment => ({enrollmentId: getEntityIdMock(), secret: faker.internet.password(), otpauthUri: faker.internet.password(), ...overrideResponse})
 
 export const getSiteSecondFactorRequirementResourceMock = (overrideResponse: Partial<SiteSecondFactorRequirementResource> = {}): SiteSecondFactorRequirementResource => ({secondFactorRequiredAt: faker.helpers.arrayElement([getTimestampMock(),null,]), marketingEmailArmedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), secondFactorRequirementGraceEndsAt: faker.helpers.arrayElement([(() => null)(), null]), revision: getRevisionMock(), ...overrideResponse})
 
-export const getSiteSecondFactorStartInputMock = (overrideResponse: Partial<SiteSecondFactorStartInput> = {}): SiteSecondFactorStartInput => ({...(faker.datatype.boolean() ? {currentPassword: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteSecondFactorStartInputMock = (overrideResponse: Partial<SiteSecondFactorStartInput> = {}): SiteSecondFactorStartInput => ({...(faker.datatype.boolean() ? {currentPassword: faker.internet.password()} : {}), ...overrideResponse})
 
 export const getSiteSecondFactorStatusMock = (overrideResponse: Partial<SiteSecondFactorStatus> = {}): SiteSecondFactorStatus => ({enabled: faker.datatype.boolean(), pending: faker.datatype.boolean(), recoveryCodesRemaining: faker.number.int(), passwordSet: faker.datatype.boolean(), identityProofFresh: faker.datatype.boolean(), ...overrideResponse})
 
@@ -4337,19 +4357,19 @@ export const getSiteSetupSenderMock = (overrideResponse: Partial<SiteSetupSender
 
 export const getSiteSetupProgressMock = (overrideResponse: Partial<SiteSetupProgress> = {}): SiteSetupProgress => ({senders: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSetupSenderMock() })), dismissed: faker.datatype.boolean(), completedAt: faker.helpers.arrayElement([getTimestampMock(),null,]), ...overrideResponse})
 
-export const getSiteSignUpInputMock = (overrideResponse: Partial<SiteSignUpInput> = {}): SiteSignUpInput => ({name: getUserNameMock(), email: getEmailAddressMock(), ...(faker.datatype.boolean() ? {password: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {signupItems: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSignupItemAnswerMock() }))} : {}), ...(faker.datatype.boolean() ? {turnstileToken: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {joinLink: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
+export const getSiteSignUpInputMock = (overrideResponse: Partial<SiteSignUpInput> = {}): SiteSignUpInput => ({name: getUserNameMock(), email: getEmailAddressMock(), ...(faker.datatype.boolean() ? {password: faker.internet.password()} : {}), ...(faker.datatype.boolean() ? {signupItems: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSignupItemAnswerMock() }))} : {}), ...(faker.datatype.boolean() ? {turnstileToken: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {joinLink: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...overrideResponse})
 
-export const getSiteSigninConfirmationInputMock = (overrideResponse: Partial<SiteSigninConfirmationInput> = {}): SiteSigninConfirmationInput => ({token: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteSigninConfirmationInputMock = (overrideResponse: Partial<SiteSigninConfirmationInput> = {}): SiteSigninConfirmationInput => ({token: faker.internet.password(), ...overrideResponse})
 
-export const getSiteSigninConfirmationResultMock = (overrideResponse: Partial<SiteSigninConfirmationResult> = {}): SiteSigninConfirmationResult => ({location: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteSigninConfirmationResultMock = (overrideResponse: Partial<SiteSigninConfirmationResult> = {}): SiteSigninConfirmationResult => ({location: faker.internet.password(), ...overrideResponse})
 
 export const getSiteSigninErrorMock = (): SiteSigninError => (faker.helpers.arrayElement(['denied','provider_error','invalid_state','provider_unavailable','email_unverified','email_not_trusted','identity_in_use','invitation_email_mismatch','invitation_invalid','signup_closed','join_link_invalid','access_removed'] as const))
 
-export const getSiteSigninNotMeInputMock = (overrideResponse: Partial<SiteSigninNotMeInput> = {}): SiteSigninNotMeInput => ({token: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteSigninNotMeInputMock = (overrideResponse: Partial<SiteSigninNotMeInput> = {}): SiteSigninNotMeInput => ({token: faker.internet.password(), ...overrideResponse})
 
-export const getSiteSigninPendingDeclineInputMock = (overrideResponse: Partial<SiteSigninPendingDeclineInput> = {}): SiteSigninPendingDeclineInput => ({token: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteSigninPendingDeclineInputMock = (overrideResponse: Partial<SiteSigninPendingDeclineInput> = {}): SiteSigninPendingDeclineInput => ({token: faker.internet.password(), ...overrideResponse})
 
-export const getSiteSigninPendingSubmitInputMock = (overrideResponse: Partial<SiteSigninPendingSubmitInput> = {}): SiteSigninPendingSubmitInput => ({token: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {signupItems: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSignupItemAnswerMock() }))} : {}), ...overrideResponse})
+export const getSiteSigninPendingSubmitInputMock = (overrideResponse: Partial<SiteSigninPendingSubmitInput> = {}): SiteSigninPendingSubmitInput => ({token: faker.internet.password(), ...(faker.datatype.boolean() ? {signupItems: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSignupItemAnswerMock() }))} : {}), ...overrideResponse})
 
 export const getSiteSigninProviderMock = (overrideResponse: Partial<SiteSigninProvider> = {}): SiteSigninProvider => ({name: faker.string.alpha({length: {min: 10, max: 20}}), displayName: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 
@@ -4373,7 +4393,7 @@ export const getSiteSmsBroadcastVariantInputMock = (overrideResponse: Partial<Si
 
 export const getSiteSmsLengthLimitMock = (overrideResponse: Partial<SiteSmsLengthLimit> = {}): SiteSmsLengthLimit => ({gsm7: faker.number.int(), ucs2: faker.number.int(), ...overrideResponse})
 
-export const getSiteStartConnectionOAuthInputMock = (overrideResponse: Partial<SiteStartConnectionOAuthInput> = {}): SiteStartConnectionOAuthInput => ({providerId: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {authorization: { ...getConnectionSettingsMock() }} : {}), ...(faker.datatype.boolean() ? {connectionId: getEntityIdMock()} : {}), ...overrideResponse})
+export const getSiteStartConnectionOAuthInputMock = (overrideResponse: Partial<SiteStartConnectionOAuthInput> = {}): SiteStartConnectionOAuthInput => ({providerId: faker.string.alpha({length: {min: 10, max: 20}}), name: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {authorization: { ...getConnectionAuthorizationInputMock() }} : {}), ...(faker.datatype.boolean() ? {connectionId: getEntityIdMock()} : {}), ...overrideResponse})
 
 export const getSiteStartContactErasureInputMock = (overrideResponse: Partial<SiteStartContactErasureInput> = {}): SiteStartContactErasureInput => ({...(faker.datatype.boolean() ? {contactIds: Array.from({ length: faker.number.int({min: 1, max: 100}) }, (_, i) => i + 1).map(() => (getEntityIdMock()))} : {}), confirmedCount: faker.number.int(), ...overrideResponse})
 
@@ -4403,11 +4423,15 @@ export const getSiteTopicChoiceMock = (overrideResponse: Partial<SiteTopicChoice
 
 export const getSiteTopicResourceMock = (overrideResponse: Partial<SiteTopicResource> = {}): SiteTopicResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), archivedAt: faker.helpers.arrayElement([(() => null)(), null]), automations: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteTopicAutomationMock() })), broadcasts: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteTopicBroadcastMock() })), createdAt: getTimestampMock(), updatedAt: getTimestampMock(), ...overrideResponse})
 
+export const getTopicParametersMock = (): TopicParameters => ({
+        [faker.string.alphanumeric(5)]: faker.string.alpha({length: {min: 10, max: 20}})
+      })
+
 export const getTopicSubscriptionStateMock = (): TopicSubscriptionState => (faker.helpers.arrayElement(['inactive','active','pending','failed'] as const))
 
-export const getSiteTopicSubscriptionMock = (overrideResponse: Partial<SiteTopicSubscription> = {}): SiteTopicSubscription => ({id: faker.string.alpha({length: {min: 10, max: 20}}), displayName: faker.string.alpha({length: {min: 10, max: 20}}), parametersSchema: faker.string.alpha({length: {min: 10, max: 20}}), parameters: { ...getConnectionSettingsMock() }, state: getTopicSubscriptionStateMock(), active: faker.datatype.boolean(), desiredActive: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {issue: getConnectionCheckIssueMock()} : {}), canActivate: faker.datatype.boolean(), canRemove: faker.datatype.boolean(), offered: faker.datatype.boolean(), ...overrideResponse})
+export const getSiteTopicSubscriptionMock = (overrideResponse: Partial<SiteTopicSubscription> = {}): SiteTopicSubscription => ({id: faker.string.alpha({length: {min: 10, max: 20}}), displayName: faker.string.alpha({length: {min: 10, max: 20}}), parametersSchema: faker.string.alpha({length: {min: 10, max: 20}}), parameters: { ...getTopicParametersMock() }, state: getTopicSubscriptionStateMock(), active: faker.datatype.boolean(), desiredActive: faker.datatype.boolean(), ...(faker.datatype.boolean() ? {issue: getConnectionCheckIssueMock()} : {}), canActivate: faker.datatype.boolean(), canRemove: faker.datatype.boolean(), offered: faker.datatype.boolean(), ...overrideResponse})
 
-export const getSiteTopicSubscriptionChangeMock = (overrideResponse: Partial<SiteTopicSubscriptionChange> = {}): SiteTopicSubscriptionChange => ({active: faker.datatype.boolean(), parameters: { ...getConnectionSettingsMock() }, ...overrideResponse})
+export const getSiteTopicSubscriptionChangeMock = (overrideResponse: Partial<SiteTopicSubscriptionChange> = {}): SiteTopicSubscriptionChange => ({active: faker.datatype.boolean(), parameters: { ...getTopicParametersMock() }, ...overrideResponse})
 
 export const getSiteTrackerConsentResourceMock = (overrideResponse: Partial<SiteTrackerConsentResource> = {}): SiteTrackerConsentResource => ({requireTrackerConsent: faker.datatype.boolean(), revision: getRevisionMock(), ...overrideResponse})
 
@@ -4425,13 +4449,13 @@ export const getSiteTurnOnWarehouseFeedInputMock = (overrideResponse: Partial<Si
 
 export const getSiteUndoAdSpendLoadInputMock = (overrideResponse: Partial<SiteUndoAdSpendLoadInput> = {}): SiteUndoAdSpendLoadInput => ({confirmedRows: faker.number.int(), ...overrideResponse})
 
-export const getSiteUndoEmailChangeInputMock = (overrideResponse: Partial<SiteUndoEmailChangeInput> = {}): SiteUndoEmailChangeInput => ({token: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteUndoEmailChangeInputMock = (overrideResponse: Partial<SiteUndoEmailChangeInput> = {}): SiteUndoEmailChangeInput => ({token: faker.internet.password(), ...overrideResponse})
 
 export const getSiteUpdateAutomationInputMock = (overrideResponse: Partial<SiteUpdateAutomationInput> = {}): SiteUpdateAutomationInput => ({...(faker.datatype.boolean() ? {name: getNameMock()} : {}), topicId: faker.helpers.arrayElement([getEntityIdMock(),null,]), publicName: faker.helpers.arrayElement([getNameMock(),null,]), ...(faker.datatype.boolean() ? {trigger: { ...getAutomationTriggerInputMock() }} : {}), ...(faker.datatype.boolean() ? {exitEvents: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getAutomationExitMatcherInputMock() }))} : {}), goalEvent: faker.helpers.arrayElement([{ ...getEventMatcherInputMock() },null,]), ...(faker.datatype.boolean() ? {steps: { ...getAutomationPathInputMock() }} : {}), ...(faker.datatype.boolean() ? {id: {}} : {}), ...(faker.datatype.boolean() ? {activityState: {}} : {}), ...(faker.datatype.boolean() ? {publicationDecision: {}} : {}), ...(faker.datatype.boolean() ? {live: {}} : {}), ...(faker.datatype.boolean() ? {draft: {}} : {}), archivedAt: (() => null)(), ...(faker.datatype.boolean() ? {warnings: {}} : {}), ...(faker.datatype.boolean() ? {counts: {}} : {}), holdReason: (() => null)(), templateHold: (() => null)(), ...(faker.datatype.boolean() ? {templateHolds: {}} : {}), ...(faker.datatype.boolean() ? {revision: {}} : {}), ...(faker.datatype.boolean() ? {createdAt: {}} : {}), ...(faker.datatype.boolean() ? {updatedAt: {}} : {}), ...(faker.datatype.boolean() ? {ended: {}} : {}), ...overrideResponse})
 
 export const getSiteUpdateConfirmationEmailInputMock = (overrideResponse: Partial<SiteUpdateConfirmationEmailInput> = {}): SiteUpdateConfirmationEmailInput => ({fromEmail: getEmailAddressMock(), ...(faker.datatype.boolean() ? {fromName: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {subject: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {intro: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {buttonLabel: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {closing: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {defaults: {}} : {}), ...(faker.datatype.boolean() ? {revision: {}} : {}), ...overrideResponse})
 
-export const getSiteUpdateConnectionInputMock = (overrideResponse: Partial<SiteUpdateConnectionInput> = {}): SiteUpdateConnectionInput => ({name: getNameMock(), ...(faker.datatype.boolean() ? {authorization: { ...getConnectionSettingsMock() }} : {}), maxPerSecond: faker.helpers.arrayElement([getMaxPerSecondMock(),null,]), maxPerDay: faker.helpers.arrayElement([getMaxPerDayMock(),null,]), ...(faker.datatype.boolean() ? {countWonDeals: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {vouchForSubscribers: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {id: {}} : {}), ...(faker.datatype.boolean() ? {providerId: {}} : {}), ...(faker.datatype.boolean() ? {settingsVersion: {}} : {}), ...(faker.datatype.boolean() ? {paused: {}} : {}), ...(faker.datatype.boolean() ? {managed: {}} : {}), ...(faker.datatype.boolean() ? {canChangeAuthorization: {}} : {}), ...(faker.datatype.boolean() ? {canSetPause: {}} : {}), ...(faker.datatype.boolean() ? {canDelete: {}} : {}), ...(faker.datatype.boolean() ? {canCheck: {}} : {}), ...(faker.datatype.boolean() ? {providerLimit: {}} : {}), ...(faker.datatype.boolean() ? {wonDealsCountedSince: {}} : {}), ...(faker.datatype.boolean() ? {subscribersVouchedSince: {}} : {}), ...(faker.datatype.boolean() ? {standing: {}} : {}), ...(faker.datatype.boolean() ? {status: {}} : {}), ...(faker.datatype.boolean() ? {troubles: {}} : {}), ...(faker.datatype.boolean() ? {senderChannels: {}} : {}), ...(faker.datatype.boolean() ? {senderBlockedBy: {}} : {}), ...(faker.datatype.boolean() ? {revision: {}} : {}), ...(faker.datatype.boolean() ? {oauthMetadata: {}} : {}), ...(faker.datatype.boolean() ? {waitingDeliveries: {}} : {}), ...(faker.datatype.boolean() ? {wonDeals: {}} : {}), ...(faker.datatype.boolean() ? {subscribers: {}} : {}), ...(faker.datatype.boolean() ? {subscribersUnread: {}} : {}), ...overrideResponse})
+export const getSiteUpdateConnectionInputMock = (overrideResponse: Partial<SiteUpdateConnectionInput> = {}): SiteUpdateConnectionInput => ({name: getNameMock(), ...(faker.datatype.boolean() ? {authorization: { ...getConnectionAuthorizationInputMock() }} : {}), maxPerSecond: faker.helpers.arrayElement([getMaxPerSecondMock(),null,]), maxPerDay: faker.helpers.arrayElement([getMaxPerDayMock(),null,]), ...(faker.datatype.boolean() ? {countWonDeals: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {vouchForSubscribers: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {id: {}} : {}), ...(faker.datatype.boolean() ? {providerId: {}} : {}), ...(faker.datatype.boolean() ? {settingsVersion: {}} : {}), ...(faker.datatype.boolean() ? {paused: {}} : {}), ...(faker.datatype.boolean() ? {managed: {}} : {}), ...(faker.datatype.boolean() ? {canChangeAuthorization: {}} : {}), ...(faker.datatype.boolean() ? {canSetPause: {}} : {}), ...(faker.datatype.boolean() ? {canDelete: {}} : {}), ...(faker.datatype.boolean() ? {canCheck: {}} : {}), ...(faker.datatype.boolean() ? {providerLimit: {}} : {}), ...(faker.datatype.boolean() ? {wonDealsCountedSince: {}} : {}), ...(faker.datatype.boolean() ? {subscribersVouchedSince: {}} : {}), ...(faker.datatype.boolean() ? {standing: {}} : {}), ...(faker.datatype.boolean() ? {status: {}} : {}), ...(faker.datatype.boolean() ? {troubles: {}} : {}), ...(faker.datatype.boolean() ? {senderChannels: {}} : {}), ...(faker.datatype.boolean() ? {senderBlockedBy: {}} : {}), ...(faker.datatype.boolean() ? {revision: {}} : {}), ...(faker.datatype.boolean() ? {oauthMetadata: {}} : {}), ...(faker.datatype.boolean() ? {waitingDeliveries: {}} : {}), ...(faker.datatype.boolean() ? {wonDeals: {}} : {}), ...(faker.datatype.boolean() ? {subscribers: {}} : {}), ...(faker.datatype.boolean() ? {subscribersUnread: {}} : {}), ...overrideResponse})
 
 export const getSiteUpdateContactInputMock = (overrideResponse: Partial<SiteUpdateContactInput> = {}): SiteUpdateContactInput => ({email: faker.string.alpha({length: {min: 10, max: 320}}), phone: faker.string.alpha({length: {min: 10, max: 20}}), firstName: faker.string.alpha({length: {min: 10, max: 255}}), lastName: faker.string.alpha({length: {min: 10, max: 255}}), timeZone: faker.helpers.arrayElement([getTimeZoneNameMock(),null,]), country: faker.helpers.arrayElement([getCountryCodeMock(),null,]), locale: faker.string.alpha({length: {min: 10, max: 35}}), birthday: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10),null,]), city: faker.string.alpha({length: {min: 10, max: 255}}), avatar: faker.string.alpha({length: {min: 10, max: 2048}}), tags: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (faker.string.alpha({length: {min: 10, max: 20}}))), customFields: faker.helpers.arrayElement([{ ...getJsonObjectMock() },null,]), ...(faker.datatype.boolean() ? {id: {}} : {}), ...(faker.datatype.boolean() ? {subjectId: {}} : {}), ...(faker.datatype.boolean() ? {emailVerification: {}} : {}), ...(faker.datatype.boolean() ? {firstSource: {}} : {}), ...(faker.datatype.boolean() ? {lastSource: {}} : {}), ...(faker.datatype.boolean() ? {revision: {}} : {}), ...(faker.datatype.boolean() ? {createdAt: {}} : {}), ...(faker.datatype.boolean() ? {updatedAt: {}} : {}), ...overrideResponse})
 
@@ -4445,7 +4469,7 @@ export const getSiteUpdateEventSourceInputMock = (overrideResponse: Partial<Site
 
 export const getSiteUpdateIntegrationInputMock = (overrideResponse: Partial<SiteUpdateIntegrationInput> = {}): SiteUpdateIntegrationInput => ({...(faker.datatype.boolean() ? {name: getNameMock()} : {}), ...(faker.datatype.boolean() ? {enabled: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {isDefault: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {retireSecrets: faker.datatype.boolean()} : {}), inbound: faker.helpers.arrayElement([{ ...getSiteInboundInputMock() },null,]), ...(faker.datatype.boolean() ? {id: {}} : {}), ...(faker.datatype.boolean() ? {channel: {}} : {}), ...(faker.datatype.boolean() ? {provider: {}} : {}), connectionHold: (() => null)(), senderHold: (() => null)(), ...(faker.datatype.boolean() ? {throughputPerSecond: {}} : {}), ...(faker.datatype.boolean() ? {builtIn: {}} : {}), needsAttention: (() => false)(), ...(faker.datatype.boolean() ? {config: {}} : {}), ...(faker.datatype.boolean() ? {warnings: {}} : {}), ...(faker.datatype.boolean() ? {editableSettings: {}} : {}), ...(faker.datatype.boolean() ? {attachmentSettings: {}} : {}), ...(faker.datatype.boolean() ? {inboundAdapters: {}} : {}), hookUrl: (() => faker.internet.url({ protocol: 'https' }))(), ...(faker.datatype.boolean() ? {lastDeliveryNoticeAt: {}} : {}), discardedAt: (() => null)(), ...(faker.datatype.boolean() ? {revision: {}} : {}), ...(faker.datatype.boolean() ? {createdAt: {}} : {}), ...(faker.datatype.boolean() ? {updatedAt: {}} : {}), ...overrideResponse})
 
-export const getSiteUpdateMeInputMock = (overrideResponse: Partial<SiteUpdateMeInput> = {}): SiteUpdateMeInput => ({...(faker.datatype.boolean() ? {name: getUserNameMock()} : {}), timezone: faker.helpers.arrayElement([getTimeZoneNameMock(),null,]), regionalFormat: faker.helpers.arrayElement([getRegionalFormatMock(),null,]), ...(faker.datatype.boolean() ? {currentPassword: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {newPassword: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {id: {}} : {}), ...(faker.datatype.boolean() ? {email: {}} : {}), ...(faker.datatype.boolean() ? {emailVerified: {}} : {}), signupSurveyDue: (() => false)(), ...(faker.datatype.boolean() ? {organizations: {}} : {}), ...(faker.datatype.boolean() ? {createdAt: {}} : {}), ...overrideResponse})
+export const getSiteUpdateMeInputMock = (overrideResponse: Partial<SiteUpdateMeInput> = {}): SiteUpdateMeInput => ({...(faker.datatype.boolean() ? {name: getUserNameMock()} : {}), timezone: faker.helpers.arrayElement([getTimeZoneNameMock(),null,]), regionalFormat: faker.helpers.arrayElement([getRegionalFormatMock(),null,]), ...(faker.datatype.boolean() ? {currentPassword: faker.internet.password()} : {}), ...(faker.datatype.boolean() ? {newPassword: faker.internet.password()} : {}), ...(faker.datatype.boolean() ? {id: {}} : {}), ...(faker.datatype.boolean() ? {email: {}} : {}), ...(faker.datatype.boolean() ? {emailVerified: {}} : {}), signupSurveyDue: (() => false)(), ...(faker.datatype.boolean() ? {organizations: {}} : {}), ...(faker.datatype.boolean() ? {createdAt: {}} : {}), ...overrideResponse})
 
 export const getSiteUpdateMembershipInputMock = (overrideResponse: Partial<SiteUpdateMembershipInput> = {}): SiteUpdateMembershipInput => ({role: getSiteMembershipRoleMock(), ...(faker.datatype.boolean() ? {id: {}} : {}), ...(faker.datatype.boolean() ? {userId: {}} : {}), ...(faker.datatype.boolean() ? {email: {}} : {}), ...(faker.datatype.boolean() ? {name: {}} : {}), ...(faker.datatype.boolean() ? {source: {}} : {}), ...(faker.datatype.boolean() ? {createdAt: {}} : {}), ...(faker.datatype.boolean() ? {deactivatedAt: {}} : {}), ...(faker.datatype.boolean() ? {hasJoinLink: {}} : {}), ...overrideResponse})
 
@@ -4485,7 +4509,7 @@ export const getSiteVerificationRequestAcceptedMock = (overrideResponse: Partial
 
 export const getSiteVerifiedAddressRuleResourceMock = (overrideResponse: Partial<SiteVerifiedAddressRuleResource> = {}): SiteVerifiedAddressRuleResource => ({requireVerifiedAddress: faker.datatype.boolean(), heldBackAt: faker.helpers.arrayElement([getTimestampMock(),null,]), revision: getRevisionMock(), ...overrideResponse})
 
-export const getSiteVerifyEmailInputMock = (overrideResponse: Partial<SiteVerifyEmailInput> = {}): SiteVerifyEmailInput => ({token: faker.string.alpha({length: {min: 10, max: 20}}), ...(faker.datatype.boolean() ? {password: faker.string.alpha({length: {min: 10, max: 20}})} : {}), ...(faker.datatype.boolean() ? {signupItems: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSignupItemAnswerMock() }))} : {}), ...overrideResponse})
+export const getSiteVerifyEmailInputMock = (overrideResponse: Partial<SiteVerifyEmailInput> = {}): SiteVerifyEmailInput => ({token: faker.internet.password(), ...(faker.datatype.boolean() ? {password: faker.internet.password()} : {}), ...(faker.datatype.boolean() ? {signupItems: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSignupItemAnswerMock() }))} : {}), ...overrideResponse})
 
 export const getSiteVerifyEmailResultMock = (overrideResponse: Partial<SiteVerifyEmailResult> = {}): SiteVerifyEmailResult => ({landingWorkspaceId: faker.helpers.arrayElement([getEntityIdMock(),null,]), ...overrideResponse})
 
@@ -4515,7 +4539,7 @@ export const getWebhookDisabledReasonMock = (): WebhookDisabledReason => (faker.
 
 export const getWebhookFailureMock = (overrideResponse: Partial<WebhookFailure> = {}): WebhookFailure => ({consecutiveFailures: faker.number.int(), since: getTimestampMock(), lastFailureAt: getTimestampMock(), kind: getWebhookErrorKindMock(), ...(faker.datatype.boolean() ? {status: faker.number.int()} : {}), ...overrideResponse})
 
-export const getSiteWebhookEndpointResourceMock = (overrideResponse: Partial<SiteWebhookEndpointResource> = {}): SiteWebhookEndpointResource => ({id: getEntityIdMock(), url: faker.string.alpha({length: {min: 10, max: 20}}), secret: faker.string.alpha({length: {min: 10, max: 20}}), eventTypes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getWebhookEventSelectionMock() })), enabled: faker.datatype.boolean(), excludedApiTokenIds: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getEntityIdMock())), ...(faker.datatype.boolean() ? {disabledAt: getTimestampMock()} : {}), ...(faker.datatype.boolean() ? {disabledReason: getWebhookDisabledReasonMock()} : {}), ...(faker.datatype.boolean() ? {failure: { ...getWebhookFailureMock() }} : {}), pausedUntil: faker.helpers.arrayElement([getTimestampMock(),null,]), revision: getRevisionMock(), createdAt: getTimestampMock(), updatedAt: getTimestampMock(), ...(faker.datatype.boolean() ? {waitingDeliveries: faker.number.int()} : {}), ...overrideResponse})
+export const getSiteWebhookEndpointResourceMock = (overrideResponse: Partial<SiteWebhookEndpointResource> = {}): SiteWebhookEndpointResource => ({id: getEntityIdMock(), url: faker.string.alpha({length: {min: 10, max: 20}}), secret: faker.internet.password(), eventTypes: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getWebhookEventSelectionMock() })), enabled: faker.datatype.boolean(), excludedApiTokenIds: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getEntityIdMock())), ...(faker.datatype.boolean() ? {disabledAt: getTimestampMock()} : {}), ...(faker.datatype.boolean() ? {disabledReason: getWebhookDisabledReasonMock()} : {}), ...(faker.datatype.boolean() ? {failure: { ...getWebhookFailureMock() }} : {}), pausedUntil: faker.helpers.arrayElement([getTimestampMock(),null,]), revision: getRevisionMock(), createdAt: getTimestampMock(), updatedAt: getTimestampMock(), ...(faker.datatype.boolean() ? {waitingDeliveries: faker.number.int()} : {}), ...overrideResponse})
 
 export const getSiteWebhookRedeliveryMock = (overrideResponse: Partial<SiteWebhookRedelivery> = {}): SiteWebhookRedelivery => ({id: getEntityIdMock(), ...overrideResponse})
 
@@ -4591,7 +4615,7 @@ export const getSyncRunMock = (overrideResponse: Partial<SyncRun> = {}): SyncRun
 
 export const getTelegramBroadcastVariantMock = (overrideResponse: Partial<TelegramBroadcastVariant> = {}): TelegramBroadcastVariant => ({id: getEntityIdMock(), channel: faker.helpers.arrayElement(['telegram'] as const), text: faker.string.alpha({length: {min: 10, max: 20}}), imageUrl: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), buttons: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getTelegramButtonMock() })), linkPreview: faker.datatype.boolean(), unsubscribeButton: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), ...overrideResponse})
 
-export const getTelegramStartLinkResourceMock = (overrideResponse: Partial<TelegramStartLinkResource> = {}): TelegramStartLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: getTimestampMock(), ...overrideResponse})
+export const getTelegramStartLinkResourceMock = (overrideResponse: Partial<TelegramStartLinkResource> = {}): TelegramStartLinkResource => ({url: faker.internet.password(), expiresAt: getTimestampMock(), ...overrideResponse})
 
 export const getTestSendSenderMock = (): TestSendSender => (faker.helpers.arrayElement(['system','integration'] as const))
 
@@ -4613,7 +4637,7 @@ export const getTrackingDomainResourceMock = (overrideResponse: Partial<Tracking
 
 export const getUpdateAutomationInputMock = (overrideResponse: Partial<UpdateAutomationInput> = {}): UpdateAutomationInput => ({...(faker.datatype.boolean() ? {name: getNameMock()} : {}), topicId: faker.helpers.arrayElement([getEntityIdMock(),null,]), publicName: faker.helpers.arrayElement([getNameMock(),null,]), ...(faker.datatype.boolean() ? {trigger: { ...getAutomationTriggerInputMock() }} : {}), ...(faker.datatype.boolean() ? {exitEvents: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getAutomationExitMatcherInputMock() }))} : {}), goalEvent: faker.helpers.arrayElement([{ ...getEventMatcherInputMock() },null,]), ...(faker.datatype.boolean() ? {steps: { ...getAutomationPathInputMock() }} : {}), ...overrideResponse})
 
-export const getUpdateConnectionInputMock = (overrideResponse: Partial<UpdateConnectionInput> = {}): UpdateConnectionInput => ({name: getNameMock(), ...(faker.datatype.boolean() ? {authorization: { ...getConnectionSettingsMock() }} : {}), maxPerSecond: faker.helpers.arrayElement([getMaxPerSecondMock(),null,]), maxPerDay: faker.helpers.arrayElement([getMaxPerDayMock(),null,]), ...(faker.datatype.boolean() ? {countWonDeals: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {vouchForSubscribers: faker.datatype.boolean()} : {}), ...overrideResponse})
+export const getUpdateConnectionInputMock = (overrideResponse: Partial<UpdateConnectionInput> = {}): UpdateConnectionInput => ({name: getNameMock(), ...(faker.datatype.boolean() ? {authorization: { ...getConnectionAuthorizationInputMock() }} : {}), maxPerSecond: faker.helpers.arrayElement([getMaxPerSecondMock(),null,]), maxPerDay: faker.helpers.arrayElement([getMaxPerDayMock(),null,]), ...(faker.datatype.boolean() ? {countWonDeals: faker.datatype.boolean()} : {}), ...(faker.datatype.boolean() ? {vouchForSubscribers: faker.datatype.boolean()} : {}), ...overrideResponse})
 
 export const getUpdateContactInputMock = (overrideResponse: Partial<UpdateContactInput> = {}): UpdateContactInput => ({subjectId: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), email: faker.helpers.arrayElement([getEmailAddressMock(),null,]), phone: faker.helpers.arrayElement([faker.string.alpha({length: {min: 10, max: 20}}),null,]), firstName: faker.helpers.arrayElement([getContactNameMock(),null,]), lastName: faker.helpers.arrayElement([getContactNameMock(),null,]), timeZone: faker.helpers.arrayElement([getTimeZoneNameMock(),null,]), country: faker.helpers.arrayElement([getCountryCodeMock(),null,]), locale: faker.helpers.arrayElement([getLocaleTagMock(),null,]), birthday: faker.helpers.arrayElement([faker.date.past().toISOString().slice(0, 10),null,]), city: faker.helpers.arrayElement([getContactCityMock(),null,]), avatar: faker.helpers.arrayElement([getImageUrlMock(),null,]), customFields: faker.helpers.arrayElement([{ ...getJsonObjectMock() },null,]), ...overrideResponse})
 
@@ -4637,7 +4661,7 @@ export const getWebhookTestResultMock = (overrideResponse: Partial<WebhookTestRe
 
 export const getWhatsAppButtonKindMock = (): WhatsAppButtonKind => (faker.helpers.arrayElement(['url','phone_number','quick_reply','other'] as const))
 
-export const getWhatsAppStartLinkResourceMock = (overrideResponse: Partial<WhatsAppStartLinkResource> = {}): WhatsAppStartLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: getTimestampMock(), ...overrideResponse})
+export const getWhatsAppStartLinkResourceMock = (overrideResponse: Partial<WhatsAppStartLinkResource> = {}): WhatsAppStartLinkResource => ({url: faker.internet.password(), expiresAt: getTimestampMock(), ...overrideResponse})
 
 export const getWhatsAppTemplateVariableMock = (overrideResponse: Partial<WhatsAppTemplateVariable> = {}): WhatsAppTemplateVariable => ({placeholder: faker.string.alpha({length: {min: 10, max: 20}}), parameterName: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
 

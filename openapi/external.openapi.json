@@ -45000,6 +45000,7 @@
           },
           "verifyToken": {
             "type": "string",
+            "format": "password",
             "description": "The verify token to paste beside it; present only while `setup` is `manual`."
           }
         },
@@ -48320,7 +48321,7 @@
             "type": "string"
           },
           "authorization": {
-            "$ref": "#/components/schemas/ConnectionSettings"
+            "$ref": "#/components/schemas/ConnectionAuthorizationInput"
           }
         },
         "description": "The account half of a new Connection: its name, Provider and authorization."
@@ -49443,6 +49444,7 @@
           },
           "value": {
             "type": "string",
+            "format": "password",
             "description": "Header value: blank on a read"
           }
         },
@@ -49458,6 +49460,7 @@
           },
           "value": {
             "type": "string",
+            "format": "password",
             "description": "Header value. Omitted or blank, the header keeps the stored value of the header with this name."
           }
         },
@@ -55231,6 +55234,21 @@
           }
         }
       },
+      "ConnectionAuthorizationInput": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "$ref": "#/components/schemas/ConnectionSettings",
+            "description": "The fields that are not secrets. An edit keeps what is left out."
+          },
+          "secrets": {
+            "$ref": "#/components/schemas/ProviderSecrets",
+            "description": "The secrets, the fields the schema marks `writeOnly`. A secret among the `values` is refused."
+          }
+        },
+        "description": "The access to a Provider's account: every field of the Provider's account schema, its secrets apart. A refused field is reported where it was sent: `authorization.values.<property>` or `authorization.secrets.<property>`.",
+        "additionalProperties": false
+      },
       "ConnectionCheck": {
         "type": "object",
         "required": ["access", "permissions", "features", "warnings"],
@@ -55786,7 +55804,7 @@
         "additionalProperties": {
           "type": "string"
         },
-        "description": "Write-only account settings. Field names come from the installed Provider manifest."
+        "description": "The fields of a Connection that are not secrets, by the property names of the Provider's schema."
       },
       "ConnectionSettingsFault": {
         "type": "string",
@@ -59718,7 +59736,8 @@
         "required": ["token", "tokenInfo"],
         "properties": {
           "token": {
-            "type": "string"
+            "type": "string",
+            "format": "password"
           },
           "tokenInfo": {
             "$ref": "#/components/schemas/ApiTokenInfo"
@@ -59953,7 +59972,7 @@
             "type": "string"
           },
           "authorization": {
-            "$ref": "#/components/schemas/ConnectionSettings"
+            "$ref": "#/components/schemas/ConnectionAuthorizationInput"
           },
           "sender": {
             "$ref": "#/components/schemas/FirstSenderInput"
@@ -59965,8 +59984,12 @@
             "name": "SMS account",
             "providerId": "example-sms",
             "authorization": {
-              "apiKey": "example-key",
-              "apiSecret": "example-secret"
+              "values": {
+                "accountId": "example-account"
+              },
+              "secrets": {
+                "apiKey": "example-key"
+              }
             },
             "sender": {
               "name": "Support",
@@ -67642,7 +67665,11 @@
           },
           "values": {
             "$ref": "#/components/schemas/SenderValues",
-            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one."
+            "description": "The sender's fields that are not secrets, each a string, as the use schema for the Channel's Capability describes them. A refused one is reported at `config.values.<property>`."
+          },
+          "secrets": {
+            "$ref": "#/components/schemas/ProviderSecrets",
+            "description": "The sender's secrets, the fields the use schema marks `writeOnly`. An edit that leaves one out or blank keeps the saved one. A refused one is reported at `config.secrets.<property>`, and a secret among the `values` is refused."
           }
         },
         "description": "The template for omitting properties.",
@@ -67761,7 +67788,7 @@
           },
           "values": {
             "$ref": "#/components/schemas/SenderValues",
-            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one."
+            "description": "The sender's fields that are not secrets, each a string, as the use schema for the Channel's Capability describes them. A refused one is reported at `config.values.<property>`."
           },
           "address": {
             "type": "string",
@@ -67773,6 +67800,7 @@
           },
           "verifyToken": {
             "type": "string",
+            "format": "password",
             "description": "The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present\nonly while `callbackSetup` is `manual`."
           },
           "accountCallback": {
@@ -67804,7 +67832,11 @@
           },
           "values": {
             "$ref": "#/components/schemas/SenderValues",
-            "description": "The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one."
+            "description": "The sender's fields that are not secrets, each a string, as the use schema for the Channel's Capability describes them. A refused one is reported at `config.values.<property>`."
+          },
+          "secrets": {
+            "$ref": "#/components/schemas/ProviderSecrets",
+            "description": "The sender's secrets, the fields the use schema marks `writeOnly`. An edit that leaves one out or blank keeps the saved one. A refused one is reported at `config.secrets.<property>`, and a secret among the `values` is refused."
           }
         },
         "description": "A sender of any Provider: the Channel, the Connection it sends through and string values checked against the Provider's use schema for the Channel's Capability (ADR 0319).",
@@ -68031,6 +68063,7 @@
           },
           "url": {
             "type": "string",
+            "format": "password",
             "description": "URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. A URL with another scheme, host or port asks for the header values and the signing secret again."
           },
           "headers": {
@@ -68115,6 +68148,7 @@
           },
           "url": {
             "type": "string",
+            "format": "password",
             "description": "Hook URL to POST to: a secret, blank on a read"
           },
           "headers": {
@@ -68126,6 +68160,7 @@
           },
           "secret": {
             "type": "string",
+            "format": "password",
             "description": "Signing secret: a secret, blank on a read"
           },
           "hasSecret": {
@@ -68157,6 +68192,7 @@
           },
           "url": {
             "type": "string",
+            "format": "password",
             "description": "Hook URL to POST to, trimmed. Omitted or blank, an edited Step keeps the stored URL. Up to 2 KiB, http or https."
           },
           "headers": {
@@ -68169,6 +68205,7 @@
           },
           "secret": {
             "type": "string",
+            "format": "password",
             "description": "Signing secret, a Standard Webhooks key (base64, optionally prefixed `whsec_`): when set, the request is signed with Standard Webhooks. Omitted or blank, an edited Step keeps the stored secret."
           },
           "clearSecret": {
@@ -68336,7 +68373,12 @@
             "description": "The adapter's name, as the Provider's manifest in the provider catalog lists it"
           },
           "values": {
-            "$ref": "#/components/schemas/InboundValues"
+            "$ref": "#/components/schemas/InboundValues",
+            "description": "The fields that are not secrets"
+          },
+          "secrets": {
+            "$ref": "#/components/schemas/ProviderSecrets",
+            "description": "The secrets, the fields the adapter's schema marks `writeOnly`. A secret among the `values` is refused"
           }
         },
         "description": "The Inbound adapter to read provider callbacks with, and its settings. Changing the adapter requires its settings in full: no secret carries over. A blank secret stays as saved; a new value rotates it",
@@ -68376,7 +68418,7 @@
         "additionalProperties": {
           "type": "string"
         },
-        "description": "The value of each field of an Inbound adapter, by the property names of the adapter's schema in the provider catalog; a secret is a field the schema marks `writeOnly`"
+        "description": "The fields of an Inbound adapter that are not secrets, by the property names of the adapter's schema in the provider catalog"
       },
       "InstanceActivityAction": {
         "type": "string",
@@ -74154,6 +74196,7 @@
         "properties": {
           "url": {
             "type": "string",
+            "format": "password",
             "description": "The link to put behind your button. The token is shown only here: treat the link as a secret until it lapses."
           },
           "expiresAt": {
@@ -74928,6 +74971,18 @@
           "requiredNotDeclared"
         ],
         "description": "Why the app cannot take a Provider's setup schema; its page words each itself."
+      },
+      "ProviderSecret": {
+        "type": "string",
+        "format": "password",
+        "description": "A secret of a Provider's schema: a field it marks `writeOnly`."
+      },
+      "ProviderSecrets": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/components/schemas/ProviderSecret"
+        },
+        "description": "The secrets among a Provider's fields, by the property names of its schema: the ones it marks `writeOnly`. No read shows them, and one left out or blank on an edit keeps the saved one."
       },
       "ProviderSetup": {
         "type": "string",
@@ -77303,7 +77358,7 @@
         "additionalProperties": {
           "type": "string"
         },
-        "description": "The values of a sender's fields, by the property names of the Provider's use schema."
+        "description": "The fields of a sender that are not secrets, by the property names of the Provider's use schema."
       },
       "SenderWarning": {
         "type": "object",
@@ -78357,6 +78412,7 @@
       "SigningSecret": {
         "type": "string",
         "pattern": "^(?:whsec_)?(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=|[A-Za-z0-9+/]{4})$",
+        "format": "password",
         "description": "A Standard Webhooks signing secret: a non-empty base64 key, usually prefixed `whsec_`, such as\n`whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw`."
       },
       "SkippedEntryPage": {
@@ -82493,6 +82549,7 @@
         "properties": {
           "url": {
             "type": "string",
+            "format": "password",
             "description": "`https://t.me/<bot>?start=<token>`. The token is shown only here: treat the link as a secret until it is used."
           },
           "expiresAt": {
@@ -83454,6 +83511,13 @@
           }
         ]
       },
+      "TopicParameters": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "string"
+        },
+        "description": "The settings of a topic, by the property names of its `parametersSchema`. None of them is a secret."
+      },
       "TopicResource": {
         "type": "object",
         "required": ["id", "name", "archivedAt", "revision", "createdAt", "updatedAt"],
@@ -83527,7 +83591,7 @@
             "type": "string"
           },
           "parameters": {
-            "$ref": "#/components/schemas/ConnectionSettings"
+            "$ref": "#/components/schemas/TopicParameters"
           },
           "state": {
             "$ref": "#/components/schemas/TopicSubscriptionState"
@@ -83576,7 +83640,7 @@
             "type": "boolean"
           },
           "parameters": {
-            "$ref": "#/components/schemas/ConnectionSettings"
+            "$ref": "#/components/schemas/TopicParameters"
           }
         },
         "examples": [
@@ -84109,7 +84173,7 @@
             "$ref": "#/components/schemas/Name"
           },
           "authorization": {
-            "$ref": "#/components/schemas/ConnectionSettings"
+            "$ref": "#/components/schemas/ConnectionAuthorizationInput"
           },
           "maxPerSecond": {
             "anyOf": [
@@ -87175,6 +87239,7 @@
           },
           "secret": {
             "type": "string",
+            "format": "password",
             "description": "The new signing secret. It is shown once: no read returns it afterwards."
           }
         },
@@ -87625,6 +87690,7 @@
         "properties": {
           "url": {
             "type": "string",
+            "format": "password",
             "description": "`https://wa.me/<number>?text=START%20<token>`. The token is shown only here: treat the link as a secret until it is used."
           },
           "expiresAt": {

@@ -32,7 +32,7 @@ import type {
 
 export const getSiteTelegramListBindingsResponseMock = (overrideResponse?: SiteBindingResource[]): SiteBindingResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteBindingResourceMock() })))
 
-export const getSiteTelegramCreateStartLinkResponseMock = (overrideResponse: Partial<Extract<TelegramStartLinkResource, object>> = {}): TelegramStartLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: getTimestampMock(), ...overrideResponse})
+export const getSiteTelegramCreateStartLinkResponseMock = (overrideResponse: Partial<Extract<TelegramStartLinkResource, object>> = {}): TelegramStartLinkResource => ({url: faker.internet.password(), expiresAt: getTimestampMock(), ...overrideResponse})
 
 
 export const getSiteTelegramListBindingsMockHandler = (overrideResponse?: SiteBindingResource[] | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }>>[0]) => Promise<SiteBindingResource[]> | SiteBindingResource[]), options?: RequestHandlerOptions) => {

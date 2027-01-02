@@ -36,7 +36,7 @@ import type {
 
 export const getStaffMeGetResponseMock = (): StaffMeResource => ({...{...{ ...getStaffResourceMock() },}, permissions: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => (getStaffPermissionMock())), ...(faker.datatype.boolean() ? {totpConfirmedAt: getTimestampMock()} : {})})
 
-export const getStaffMeStartAuthenticatorReplacementResponseMock = (overrideResponse: Partial<Extract<StaffAuthenticatorReplacement, object>> = {}): StaffAuthenticatorReplacement => ({challenge: faker.string.alpha({length: {min: 10, max: 20}}), enrolment: { ...getStaffEnrolmentMock() }, ...overrideResponse})
+export const getStaffMeStartAuthenticatorReplacementResponseMock = (overrideResponse: Partial<Extract<StaffAuthenticatorReplacement, object>> = {}): StaffAuthenticatorReplacement => ({challenge: faker.internet.password(), enrolment: { ...getStaffEnrolmentMock() }, ...overrideResponse})
 
 
 export const getStaffMeGetMockHandler = (overrideResponse?: StaffMeResource | ((info: Parameters<HttpResponseResolver>[0]) => Promise<StaffMeResource> | StaffMeResource), options?: RequestHandlerOptions) => {

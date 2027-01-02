@@ -19,6 +19,7 @@ import (
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -192,7 +193,7 @@ func TestSiteConnectionsUpdateReplacesARevokedAuthorization(t *testing.T) {
 	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborRevokedID)}
 	form := fakeConnectionForm(gofakeit.New(1))
 	form.Name = fixtures.ConnectionHarborRevokedName
-	form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "rotated-fixture-secret"})
+	form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"apiSecret": "rotated-fixture-secret"}))
 
 	rotated, err := owner.SiteConnectionsUpdate(t.Context(), form, params)
 
@@ -221,7 +222,7 @@ func TestSiteConnectionsCheckReadsTheNewAuthorization(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(checkRotationRegistry(t)))
 	// test writes: a sequence under test, the check after the revoked secret was replaced.
 	_, err := testhelper.Module[*integrations.Module](env).UpdateConnection(t.Context(), scoped.New(env.DB, fixtures.HarborID), fixtures.ConnectionHarborRevokedID,
-		connections.UpdateInput{Name: fixtures.ConnectionHarborRevokedName, Authorization: map[string]string{"apiSecret": "rotated-fixture-secret"}})
+		connections.UpdateInput{Name: fixtures.ConnectionHarborRevokedName, Authorization: providercatalog.Fields{Secrets: map[string]string{"apiSecret": "rotated-fixture-secret"}}})
 	require.NoError(t, err)
 	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
 	params := siteapi.SiteConnectionsCheckParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborRevokedID)}
@@ -239,7 +240,7 @@ func TestSiteConnectionsUpdateRefusalDoesNotTellTheSecret(t *testing.T) {
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), ConnectionID: eid(fixtures.ConnectionAcmeVonageID)}
 	form := fakeConnectionForm(gofakeit.New(1))
-	form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiSecret": "rejected-fixture-secret"})
+	form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"apiSecret": "rejected-fixture-secret"}))
 
 	_, err := john.SiteConnectionsUpdate(t.Context(), form, params)
 

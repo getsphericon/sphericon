@@ -44,9 +44,9 @@ export const getStaffActivationConfirmationCreateResponseMock = (overrideRespons
 
 export const getStaffActivationLookupCreateResponseMock = (overrideResponse: Partial<Extract<StaffInvitationRecipient, object>> = {}): StaffInvitationRecipient => ({email: getEmailAddressMock(), ...overrideResponse})
 
-export const getStaffActivationCreateResponseMock = (overrideResponse: Partial<Extract<StaffActivationStartResult, object>> = {}): StaffActivationStartResult => ({challenge: faker.string.alpha({length: {min: 10, max: 20}}), enrolment: { ...getStaffEnrolmentMock() }, ...overrideResponse})
+export const getStaffActivationCreateResponseMock = (overrideResponse: Partial<Extract<StaffActivationStartResult, object>> = {}): StaffActivationStartResult => ({challenge: faker.internet.password(), enrolment: { ...getStaffEnrolmentMock() }, ...overrideResponse})
 
-export const getStaffSessionCreateResponseMock = (overrideResponse: Partial<Extract<StaffLoginResult, object>> = {}): StaffLoginResult => ({outcome: getStaffLoginOutcomeMock(), challenge: faker.string.alpha({length: {min: 10, max: 20}}), challengeLifetimeSeconds: faker.number.int(), ...(faker.datatype.boolean() ? {enrolment: { ...getStaffEnrolmentMock() }} : {}), ...overrideResponse})
+export const getStaffSessionCreateResponseMock = (overrideResponse: Partial<Extract<StaffLoginResult, object>> = {}): StaffLoginResult => ({outcome: getStaffLoginOutcomeMock(), challenge: faker.internet.password(), challengeLifetimeSeconds: faker.number.int(), ...(faker.datatype.boolean() ? {enrolment: { ...getStaffEnrolmentMock() }} : {}), ...overrideResponse})
 
 export const getStaffSessionSecondFactorCreateResponseMock = (overrideResponse: Partial<Extract<StaffResource, object>> = {}): StaffResource => ({id: getEntityIdMock(), email: getEmailAddressMock(), ...overrideResponse})
 

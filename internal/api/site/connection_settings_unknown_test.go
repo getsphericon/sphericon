@@ -185,7 +185,7 @@ func TestSiteConnectionsUpdateKeepsAFieldTheOlderReleaseDoesNotKnow(t *testing.T
 			owner := apps.env.SiteActor(t, fixtures.FootedOwnerEmail)
 			params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.FootedID), ConnectionID: eid(fixtures.ConnectionFootedID)}
 			form := fakeConnectionForm(gofakeit.New(1))
-			form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"key": "second-key"})
+			form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"key": "second-key"}))
 
 			updated, err := owner.SiteConnectionsUpdate(t.Context(), form, params)
 
@@ -206,7 +206,7 @@ func TestSiteConnectionsUpdateRefusesAFieldTheOlderReleaseDoesNotKnow(t *testing
 			owner := apps.env.SiteActor(t, fixtures.FootedOwnerEmail)
 			params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.FootedID), ConnectionID: eid(fixtures.ConnectionFootedID)}
 			form := fakeConnectionForm(gofakeit.New(1))
-			form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"region": "south"})
+			form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(map[string]string{"region": "south"}, nil))
 
 			_, err := owner.SiteConnectionsUpdate(t.Context(), form, params)
 
@@ -264,7 +264,7 @@ func TestAnOlderReleaseEditsASubscriptionAroundAParameterItDoesNotKnow(t *testin
 	env, _ := deskEnv(t)
 	owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
 	params := siteapi.SiteConnectionsPutTopicSubscriptionParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborDeskID), TopicID: "ticket-closed"}
-	form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{"queue": "priority"}}
+	form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.TopicParameters{"queue": "priority"}}
 
 	changed, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
 

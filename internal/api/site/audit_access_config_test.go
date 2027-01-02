@@ -61,7 +61,7 @@ func TestSiteConnectionsCreateIsAuditedWithoutTheCredentials(t *testing.T) {
 	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
 	form := fakeNewFixtureConnectionForm(gofakeit.New(1))
 	form.Name = "Audited account"
-	form.Authorization = siteapi.ConnectionSettings{"apiKey": "integration-pass-9"}
+	form.Authorization = testhelper.SiteAccess(nil, map[string]string{"apiKey": "integration-pass-9"})
 
 	_, err := john.SiteConnectionsCreate(t.Context(), form, params)
 

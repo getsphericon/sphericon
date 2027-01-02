@@ -17,6 +17,7 @@ import (
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -44,7 +45,7 @@ func TestTwoAuthorizationsCannotClaimTheSameStore(t *testing.T) {
 	scope := env.Bus.Act(scoped.New(env.DB, fixtures.AcmeID), events.Actor{Kind: events.ActorUser, ID: testhelper.ID(fixtures.OwnerJohnID), Name: "John"})
 	accounts := testhelper.Module[*connections.Module](env)
 	connect := func(name string) error {
-		redirect, err := accounts.StartOAuth(ctx, scope, connections.OAuthStartInput{ProviderID: "shopify", Authorization: map[string]string{"shop": "fixture-store.myshopify.com"}, Name: name})
+		redirect, err := accounts.StartOAuth(ctx, scope, connections.OAuthStartInput{ProviderID: "shopify", Authorization: providercatalog.Fields{Values: map[string]string{"shop": "fixture-store.myshopify.com"}}, Name: name})
 		require.NoError(t, err)
 		target, err := url.Parse(redirect)
 		require.NoError(t, err)

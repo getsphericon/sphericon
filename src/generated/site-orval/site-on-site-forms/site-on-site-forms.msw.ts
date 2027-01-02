@@ -62,7 +62,7 @@ export const getSiteOnsiteFormsArchiveResponseMock = (overrideResponse: Partial<
 
 export const getSiteOnsiteFormsDeactivateResponseMock = (overrideResponse: Partial<Extract<SiteOnsiteFormResource, object>> = {}): SiteOnsiteFormResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), format: getSiteOnsiteFormFormatMock(), revision: getRevisionMock(), ...overrideResponse})
 
-export const getSiteOnsiteFormsPreviewResponseMock = (overrideResponse: Partial<Extract<SiteOnsiteFormPreview, object>> = {}): SiteOnsiteFormPreview => ({token: faker.string.alpha({length: {min: 10, max: 20}}), ...overrideResponse})
+export const getSiteOnsiteFormsPreviewResponseMock = (overrideResponse: Partial<Extract<SiteOnsiteFormPreview, object>> = {}): SiteOnsiteFormPreview => ({token: faker.internet.password(), ...overrideResponse})
 
 export const getSiteOnsiteFormsPublishResponseMock = (overrideResponse: Partial<Extract<SiteOnsiteFormResource, object>> = {}): SiteOnsiteFormResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), format: getSiteOnsiteFormFormatMock(), revision: getRevisionMock(), ...overrideResponse})
 

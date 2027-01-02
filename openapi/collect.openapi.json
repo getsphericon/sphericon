@@ -607,6 +607,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 4096,
+            "format": "password",
             "description": "The token of the `sph_lit` query parameter a tracked link's click added to the address"
           }
         },
@@ -618,6 +619,7 @@
         "properties": {
           "url": {
             "type": "string",
+            "format": "password",
             "description": "`https://t.me/<bot>?start=<token>`"
           },
           "expiresAt": {
@@ -726,6 +728,7 @@
       "IdentityToken": {
         "type": "string",
         "maxLength": 4096,
+        "format": "password",
         "description": "An identity token, a JWT the site's server signs; its length caps only what the server reads"
       },
       "JsonObject": {

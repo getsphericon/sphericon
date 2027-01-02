@@ -17,6 +17,7 @@ model CollectTelegramStartLinkInput {
 /** A Telegram start link for a visitor: pressing Start in the bot binds the chat to the visitor, which reaches no contact until a proven identify hands it over, or to the contact an identity token proves. The link works once. */
 model CollectTelegramStartLink {
   /** `https://t.me/<bot>?start=<token>` */
+  @secret
   url: string;
 
   /** When the link lapses, 30 days after it is issued */

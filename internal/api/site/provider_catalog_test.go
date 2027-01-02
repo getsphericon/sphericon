@@ -154,7 +154,7 @@ func TestSiteConnectionsCreateRefusesAProviderThatNeedsAnUpgrade(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{upgradedVonage()})))
 	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
 	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
-	form := fakeIntegrationAccountForm(gofakeit.New(1), "vonage", siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}, smsFirstSender("vonage"))
+	form := fakeIntegrationAccountForm(gofakeit.New(1), "vonage", testhelper.SiteAccess(nil, map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}), smsFirstSender("vonage"))
 
 	_, err := cora.SiteConnectionsCreate(t.Context(), form, params)
 
@@ -335,7 +335,7 @@ func TestSiteDataProviderCatalogOffersAMemberNoSetup(t *testing.T) {
 func dataProviderOAuthForm(faker *gofakeit.Faker) *siteapi.SiteStartConnectionOAuthInput {
 	return &siteapi.SiteStartConnectionOAuthInput{
 		ProviderID: "fixture-data", Name: faker.Company(),
-		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"tenant": "MainTenant", "zone": "north", "secret": "example-credential"}),
+		Authorization: siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(map[string]string{"tenant": "MainTenant", "zone": "north"}, map[string]string{"secret": "example-credential"})),
 	}
 }
 
@@ -359,18 +359,18 @@ func TestSiteDataProviderOAuthStartsAtTheAccount(t *testing.T) {
 func TestSiteDataProviderOAuthRefusesSettingsAtTheirFields(t *testing.T) {
 	for _, mode := range []string{"embedded", "grpc"} {
 		for name, tc := range map[string]struct {
-			settings siteapi.ConnectionSettings
+			settings siteapi.ConnectionAuthorizationInput
 			fields   []string
 		}{
-			"no zone and no secret": {siteapi.ConnectionSettings{"tenant": "MainTenant"}, []string{"authorization.zone", "authorization.secret"}},
-			"a tenant with a space": {siteapi.ConnectionSettings{"tenant": "not a tenant", "zone": "north", "secret": "example-credential"}, []string{"authorization.tenant"}},
+			"no zone and no secret": {testhelper.SiteAccess(map[string]string{"tenant": "MainTenant"}, nil), []string{"authorization.values.zone", "authorization.secrets.secret"}},
+			"a tenant with a space": {testhelper.SiteAccess(map[string]string{"tenant": "not a tenant", "zone": "north"}, map[string]string{"secret": "example-credential"}), []string{"authorization.values.tenant"}},
 		} {
 			t.Run(mode+"/"+name, func(t *testing.T) {
 				env := dataProviders(t, mode)
 				cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
 				params := siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: eid(fixtures.CourierID)}
 				form := dataProviderOAuthForm(gofakeit.New(1))
-				form.Authorization = siteapi.NewOptConnectionSettings(tc.settings)
+				form.Authorization = siteapi.NewOptConnectionAuthorizationInput(tc.settings)
 
 				_, err := cora.SiteConnectionsCreateOAuthAttempt(t.Context(), form, params)
 
@@ -486,27 +486,49 @@ func TestSiteProviderCatalogIgnoresUnknownOptionalCapabilities(t *testing.T) {
 	assert.Contains(t, catalog[0].UseSchemas["smsSend"], `"from"`)
 }
 
-// The account's settings are checked by the schema of the manifest: a choice, a pattern and a length. The
-// refusal does not repeat what was sent.
+// The account's settings are checked by the schema of the manifest: a choice, a pattern, a length, and
+// which fields are secrets. The refusal names the field where it was sent and does not repeat the value.
 func TestSiteConnectionsCreateRefusesSettingsTheSchemaDoesNotTake(t *testing.T) {
-	for name, tc := range map[string]struct{ setting, value string }{
-		"none of the choices": {"region", "other"},
-		"against the pattern": {"apiSecret", "Bad Secret 1"},
-		"over the length":     {"optional", "nonempty"},
+	for name, tc := range map[string]struct {
+		settings     siteapi.ConnectionAuthorizationInput
+		field, value string
+	}{
+		"none of the choices": {
+			testhelper.SiteAccess(map[string]string{"region": "other"}, map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}),
+			"authorization.values.region", "other",
+		},
+		"against the pattern": {
+			testhelper.SiteAccess(map[string]string{"region": "eu"}, map[string]string{"apiKey": "fixture-key", "apiSecret": "Bad Secret 1"}),
+			"authorization.secrets.apiSecret", "Bad Secret 1",
+		},
+		"over the length": {
+			testhelper.SiteAccess(map[string]string{"region": "eu", "optional": "nonempty"}, map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}),
+			"authorization.values.optional", "nonempty",
+		},
+		"a secret among the plain values": {
+			testhelper.SiteAccess(map[string]string{"region": "eu", "apiSecret": "misplaced-secret"}, map[string]string{"apiKey": "fixture-key"}),
+			"authorization.values.apiSecret", "misplaced-secret",
+		},
+		"a plain value among the secrets": {
+			testhelper.SiteAccess(nil, map[string]string{"region": "misplaced-region", "apiKey": "fixture-key", "apiSecret": "fixture-secret"}),
+			"authorization.secrets.region", "misplaced-region",
+		},
+		"a secret the schema does not name": {
+			testhelper.SiteAccess(map[string]string{"region": "eu"}, map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "apiSecrett": "unnamed-secret"}),
+			"authorization.secrets.apiSecrett", "unnamed-secret",
+		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{regionalVonage()})))
 			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
 			params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
-			form := fakeIntegrationAccountForm(gofakeit.New(1), "vonage",
-				siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "eu"}, smsFirstSender("vonage"))
-			form.Authorization[tc.setting] = tc.value
+			form := fakeIntegrationAccountForm(gofakeit.New(1), "vonage", tc.settings, smsFirstSender("vonage"))
 
 			_, err := cora.SiteConnectionsCreate(t.Context(), form, params)
 
 			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
 			fields := webhookRefusalFields(refusal.Fields)
-			assert.Equal(t, []string{"authorization." + tc.setting}, fields)
+			assert.Equal(t, []string{tc.field}, fields)
 			message := testhelper.SiteMessage(refusal)
 			assert.NotContains(t, message, tc.value)
 			saved := connectionNamed(t, env, form.Name)
@@ -533,7 +555,7 @@ func TestSiteConnectionsCreateStoresTheSettingsOfTheSchema(t *testing.T) {
 	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
 	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
 	form := fakeIntegrationAccountForm(gofakeit.New(1), "vonage",
-		siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "region": "eu", "optional": "", "alias": "😀"}, smsFirstSender("vonage"))
+		testhelper.SiteAccess(map[string]string{"region": "eu", "optional": "", "alias": "😀"}, map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}), smsFirstSender("vonage"))
 
 	account, err := cora.SiteConnectionsCreate(t.Context(), form, params)
 
@@ -551,7 +573,7 @@ func TestSiteConnectionsUpdateKeepsTheSecretsItDoesNotName(t *testing.T) {
 	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.CourierID), ConnectionID: eid(fixtures.ConnectionCourierVonageID)}
 	form := &siteapi.SiteUpdateConnectionInput{
 		Name:          "Moved account",
-		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"region": "us", "apiKey": ""}),
+		Authorization: siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(map[string]string{"region": "us"}, map[string]string{"apiKey": ""})),
 	}
 
 	updated, err := cora.SiteConnectionsUpdate(t.Context(), form, params)
@@ -563,6 +585,54 @@ func TestSiteConnectionsUpdateKeepsTheSecretsItDoesNotName(t *testing.T) {
 	account, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionCourierVonageID)
 	require.NoError(t, err)
 	assert.Equal(t, "Moved account", account.Name)
+}
+
+// A field in the wrong map is refused whatever its value, and a blank one in the right map does not hide
+// it: an edit never says that it saved an authorization it dropped.
+func TestSiteConnectionsUpdateRefusesAFieldInTheWrongMap(t *testing.T) {
+	for name, tc := range map[string]struct {
+		authorization siteapi.ConnectionAuthorizationInput
+		field         string
+	}{
+		"a secret among the values, blank among the secrets": {
+			testhelper.SiteAccess(map[string]string{"apiKey": "misplaced"}, map[string]string{"apiKey": ""}), "authorization.values.apiKey",
+		},
+		"a blank secret among the values": {testhelper.SiteAccess(map[string]string{"apiKey": ""}, nil), "authorization.values.apiKey"},
+		"a blank value among the secrets": {testhelper.SiteAccess(nil, map[string]string{"region": ""}), "authorization.secrets.region"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{regionalVonage()})))
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.CourierID), ConnectionID: eid(fixtures.ConnectionCourierVonageID)}
+			form := &siteapi.SiteUpdateConnectionInput{Name: "Moved account", Authorization: siteapi.NewOptConnectionAuthorizationInput(tc.authorization)}
+
+			_, err := cora.SiteConnectionsUpdate(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, []string{tc.field}, webhookRefusalFields(refusal.Fields))
+			account, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionCourierVonageID)
+			require.NoError(t, err)
+			assert.NotEqual(t, "Moved account", account.Name)
+		})
+	}
+}
+
+// An edit whose fields are all blank changes the name alone.
+func TestSiteConnectionsUpdateWithABlankAuthorizationKeepsIt(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{regionalVonage()})))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.CourierID), ConnectionID: eid(fixtures.ConnectionCourierVonageID)}
+	form := &siteapi.SiteUpdateConnectionInput{
+		Name:          "Moved account",
+		Authorization: siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(map[string]string{"region": ""}, map[string]string{"apiKey": ""})),
+	}
+
+	updated, err := cora.SiteConnectionsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.Name("Moved account"), updated.Name)
+	stored := courierAccount(t, env, fixtures.ConnectionCourierVonageID)
+	assert.Equal(t, map[string]string{"apiKey": "courier-vonage", "apiSecret": "courier-vonage-secret"}, stored)
 }
 
 // strictVonage is a manifest whose schema has a rule of the whole object and a format.
@@ -583,16 +653,16 @@ func strictVonage() *integrationv1.ProviderManifest {
 
 func TestSiteConnectionIsRefusedAsAWholeAndByFormat(t *testing.T) {
 	for name, tc := range map[string]struct {
-		settings siteapi.ConnectionSettings
+		settings siteapi.ConnectionAuthorizationInput
 		field    string
 		message  string
 	}{
 		// A rule of the whole schema that names no property refuses the settings as a whole.
-		"as a whole": {siteapi.ConnectionSettings{"apiKey": "reserved", "apiSecret": "fixture-secret"}, "authorization", "These settings do not fit together: check each against the Provider's instructions"},
+		"as a whole": {testhelper.SiteAccess(nil, map[string]string{"apiKey": "reserved", "apiSecret": "fixture-secret"}), "authorization.values", "These settings do not fit together: check each against the Provider's instructions"},
 		// The server asserts `format`, as the frontend does, and words the field by its title.
 		"by format": {
-			siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "contact": "not-an-address"},
-			"authorization.contact", "Contact email must be a valid email",
+			testhelper.SiteAccess(map[string]string{"contact": "not-an-address"}, map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}),
+			"authorization.values.contact", "Contact email must be a valid email",
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -616,7 +686,7 @@ func TestSiteConnectionIsTakenWhenItsSettingsMeetTheFormat(t *testing.T) {
 	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
 	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
 	form := fakeIntegrationAccountForm(gofakeit.New(1), "vonage",
-		siteapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret", "contact": "ops@example.com"}, smsFirstSender("vonage"))
+		testhelper.SiteAccess(map[string]string{"contact": "ops@example.com"}, map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}), smsFirstSender("vonage"))
 
 	account, err := cora.SiteConnectionsCreate(t.Context(), form, params)
 
@@ -650,6 +720,13 @@ func TestSiteProviderCatalogSaysWhyASchemaCannotBeTaken(t *testing.T) {
 	fine := proto.CloneOf(vonage.New(nil, "").Manifest)
 	fine.ProviderId, fine.AccountSchemaJson = "fine", `{`+draft+`"type":"object","required":["a"],"properties":{"a":{"type":"string","oneOf":[{"const":"x","title":"X"}]}}}`
 	manifests = append(manifests, fine)
+	secretTopic := proto.CloneOf(fine)
+	secretTopic.ProviderId = "secret-topic"
+	secretTopic.DataSource = &integrationv1.DataSourceDefinition{SubscriptionTopics: []*integrationv1.SubscriptionTopic{{
+		Id: "ticket-closed", DisplayName: "Ticket closed",
+		ParametersSchemaJson: `{` + draft + `"type":"object","properties":{"key":{"type":"string","writeOnly":true}}}`,
+	}}}
+	manifests = append(manifests, secretTopic)
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, manifests)))
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteConnectionsCatalogParams{WorkspaceID: acme()}
@@ -668,6 +745,9 @@ func TestSiteProviderCatalogSaysWhyASchemaCannotBeTaken(t *testing.T) {
 		assert.Equal(t, c.problem, reason.Problem, c.id)
 		assert.Equal(t, c.property, reason.Property.Or(""), c.id)
 	}
+	// The contract carries a topic's parameters as plain values, so none may be a secret.
+	assert.Equal(t, siteapi.ProviderSetupUnsupportedProvider, entries["secret-topic"].Setup)
+	assert.Equal(t, "key", entries["secret-topic"].Unsupported.Value.Property.Or(""))
 	assert.Equal(t, siteapi.ProviderSetupAccountSchema, entries["fine"].Setup)
 	assert.False(t, entries["fine"].Unsupported.IsSet())
 }

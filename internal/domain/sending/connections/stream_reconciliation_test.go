@@ -87,7 +87,7 @@ func (r *reconciledStore) connect(t *testing.T, shop string) int64 {
 	ctx, s := t.Context(), r.member()
 	// test writes: start the OAuth authorization whose completed Connection owns the import.
 	redirect, err := r.module().StartOAuth(ctx, s, connections.OAuthStartInput{
-		ProviderID: testhelper.ChangingStoreID, Name: shop, Authorization: map[string]string{"shop": shop},
+		ProviderID: testhelper.ChangingStoreID, Name: shop, Authorization: providercatalog.Fields{Values: map[string]string{"shop": shop}},
 	})
 	require.NoError(t, err)
 	authorization, err := url.Parse(redirect)

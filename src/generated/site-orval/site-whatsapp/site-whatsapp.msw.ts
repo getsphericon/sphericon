@@ -28,7 +28,7 @@ import type {
 } from '../models.ts';
 
 
-export const getSiteWhatsAppCreateStartLinkResponseMock = (overrideResponse: Partial<Extract<WhatsAppStartLinkResource, object>> = {}): WhatsAppStartLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: getTimestampMock(), ...overrideResponse})
+export const getSiteWhatsAppCreateStartLinkResponseMock = (overrideResponse: Partial<Extract<WhatsAppStartLinkResource, object>> = {}): WhatsAppStartLinkResource => ({url: faker.internet.password(), expiresAt: getTimestampMock(), ...overrideResponse})
 
 
 export const getSiteWhatsAppCreateStartLinkMockHandler = (overrideResponse?: WhatsAppStartLinkResource | ((info: Parameters<HttpResponseResolver<{ workspaceId: string; contactId: string }, IssueWhatsAppStartLinkInput>>[0]) => Promise<WhatsAppStartLinkResource> | WhatsAppStartLinkResource), options?: RequestHandlerOptions) => {

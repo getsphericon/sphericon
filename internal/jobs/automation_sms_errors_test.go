@@ -126,7 +126,7 @@ func replaceJcSmsKey(t *testing.T, env *testhelper.TestEnv) {
 	// test writes: the owner replacing the refused key is part of the recovery the caller verifies by sending the held step.
 	_, err := env.SiteActor(t, fixtures.JcSmsOwnerEmail).SiteConnectionsUpdate(t.Context(), &siteapi.SiteUpdateConnectionInput{
 		Name:          fixtures.ConnectionJcSmsTwilioKeyName,
-		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"apiKeySid": "SK" + strings.Repeat("01234567", 4), "apiKeySecret": "replaced-secret"}),
+		Authorization: siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"apiKeySid": "SK" + strings.Repeat("01234567", 4), "apiKeySecret": "replaced-secret"})),
 	}, siteapi.SiteConnectionsUpdateParams{
 		WorkspaceID: testhelper.EID[siteapi.EntityID](fixtures.JcSmsID), ConnectionID: testhelper.EID[siteapi.EntityID](fixtures.ConnectionJcSmsTwilioKeyID),
 	})

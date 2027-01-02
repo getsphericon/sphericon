@@ -1,7 +1,7 @@
 import { Alert } from '@mantine/core'
 import type { FormRef } from '@rjsf/core'
 import { Form } from '@rjsf/mantine'
-import { useSelector } from '@tanstack/react-form'
+import { useField, useSelector } from '@tanstack/react-form'
 import { omit, pick } from 'es-toolkit'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ErrorBoundary } from 'react-error-boundary'
@@ -10,18 +10,21 @@ import { useTranslation } from 'react-i18next'
 import { ExamplesWidget } from './ExamplesWidget.tsx'
 import { OptionsWidget } from './OptionsWidget.tsx'
 import type { OptionsSource } from './OptionsWidget.tsx'
+import type { Refusal } from './refusals.ts'
 import {
   extraErrorsOf,
+  joined,
   OPTIONS_WIDGET,
   parseSchema,
   partSchema,
   readableErrors,
+  split,
   stringsOf,
   uiSchemaOf,
   validator,
   withoutStaleChoices,
 } from './schemaForm.ts'
-import type { Data, Editing, SchemaParts, Values } from './schemaForm.ts'
+import type { Data, Editing, SchemaParts, Settings, Values } from './schemaForm.ts'
 import { useBoundField } from './useBoundField.ts'
 import { useRefusals } from './useRefusals.ts'
 
@@ -40,14 +43,74 @@ interface SchemaFieldProps {
 // Our widgets, by the key `uiSchemaOf` gives a field. Hoisted: RJSF compares its props shallowly.
 const widgets = { examples: ExamplesWidget, [OPTIONS_WIDGET]: OptionsWidget }
 
-// SchemaField draws a Provider's fields from the manifest's JSON Schema with react-jsonschema-form
-// (ADR 0307), as the value of the field of the enclosing `form.AppField`: that value is the object
-// the schema describes, as it is sent (ADR 0206). `names` draws some of the properties (a part: the
+// SchemaField draws the parameters of a Provider's operation, none of which is a secret, as the value
+// of the field of the enclosing `form.AppField`: that value is the object the schema describes, as it
+// is sent (ADR 0206).
+export function SchemaField(props: SchemaFieldProps) {
+  const { field } = useBoundField<Values>()
+  return (
+    <SchemaForm
+      {...props}
+      value={field.state.value}
+      refusals={useRefusals()}
+      onChange={field.handleChange}
+    />
+  )
+}
+
+// AuthorizationField is SchemaField for the access to an account: the value of the field is the object
+// that holds its settings and its secrets apart.
+export function AuthorizationField(props: SchemaFieldProps) {
+  const { field } = useBoundField<Settings>()
+  return (
+    <SchemaForm
+      {...props}
+      value={joined(field.state.value)}
+      refusals={useRefusals().map(({ path, message }) => ({
+        path: path.replace(/^(values|secrets)(\.|$)/, ''),
+        message,
+      }))}
+      onChange={(value) => field.handleChange(split(parseSchema(props.schema), value))}
+    />
+  )
+}
+
+// SettingsField is SchemaField for settings whose secrets are in a field beside their own: `secrets`
+// names it (`config.secrets` beside `config.values`). The one form writes both.
+export function SettingsField({
+  secrets: secretsName,
+  ...props
+}: SchemaFieldProps & { secrets: string }) {
+  const { field } = useBoundField<Values>()
+  const secrets = useField({ form: field.form, name: secretsName })
+  return (
+    <SchemaForm
+      {...props}
+      value={joined({ values: field.state.value, secrets: secrets.state.value })}
+      refusals={useRefusals(secretsName)}
+      onChange={(value) => {
+        const parted = split(parseSchema(props.schema), value)
+        field.handleChange(parted.values)
+        secrets.handleChange(parted.secrets)
+      }}
+    />
+  )
+}
+
+// What the three fields draw with: the settings as one object, and the refusals of its properties.
+interface SchemaFormProps extends SchemaFieldProps {
+  value: Values
+  onChange: (value: Values) => void
+  refusals: readonly Refusal[]
+}
+
+// SchemaForm draws a Provider's fields from the manifest's JSON Schema with react-jsonschema-form
+// (ADR 0307). `names` draws some of the properties (a part: the
 // fields up front, the ones under Advanced settings). The field's own submit validator
 // (`useSchemaParts`) makes RJSF validate and show its errors; after the step's first submit each
 // change validates (ADR 0205); the server's refusals come in as `extraErrors`, which the field's
 // next change takes off.
-export function SchemaField(props: SchemaFieldProps) {
+function SchemaForm(props: SchemaFormProps) {
   const { t } = useTranslation()
   return (
     <ErrorBoundary
@@ -68,10 +131,12 @@ function SchemaPart({
   whole = true,
   editing,
   connection,
-}: SchemaFieldProps) {
+  value,
+  onChange,
+  refusals,
+}: SchemaFormProps) {
   const { t } = useTranslation()
-  const { field } = useBoundField<Values>()
-  const refusals = useRefusals()
+  const { field } = useBoundField<unknown>()
   const attempts = useSelector(field.form.store, (state) => state.submissionAttempts)
   const handle = useRef<FormRef<Data> | null>(null)
   const [drawn] = useState(() => {
@@ -113,7 +178,6 @@ function SchemaPart({
       handle.current?.validateForm()
     }
   }, [attempts])
-  const value = field.state.value
   // A read-only property is the server's: not drawn, so neither shown to the form nor written back.
   const { readOnly } = drawn
   const shown: Data = omit(names ? pick(value, [...names]) : value, readOnly)
@@ -148,7 +212,7 @@ function SchemaPart({
       formData={shown}
       // RJSF leaves an emptied field out of its data, so a blank value is never sent.
       onChange={({ formData }) =>
-        field.handleChange(
+        onChange(
           withoutStaleChoices(drawn.manifest, value, {
             ...(names ? omit(value, [...names]) : {}),
             ...omit(stringsOf(formData), readOnly),

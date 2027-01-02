@@ -44,6 +44,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/eventlogpage"
@@ -180,6 +181,10 @@ type Inputs interface {
 	CustomerImportMode(source externalapi.CustomerImportMode) customerimportmode.Mode
 	// goverter:map PageToken.Value PageToken
 	CustomerPreview(source *externalapi.CustomerImportPageInput) connections.CustomerPreviewInput
+
+	// goverter:map Values.Value Values
+	// goverter:map Secrets Secrets | providerSecrets
+	ConnectionAuthorization(input externalapi.ConnectionAuthorizationInput) providercatalog.Fields
 
 	ConnectionCreate(input *externalapi.CreateConnectionInput) connections.CreateInput
 
@@ -1514,7 +1519,7 @@ func firstSenderConfigIn(c Inputs, in externalapi.FirstSenderConfigInput) (integ
 	if in.OneOf.Type == externalapi.FirstSenderGenericConfigFirstSenderConfigInputSum {
 		cfg := in.OneOf.FirstSenderGenericConfig
 		return integrations.ConfigInput{Generic: &integrations.GenericConfig{
-			ProviderID: providers.ID(cfg.ProviderID), Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
+			ProviderID: providers.ID(cfg.ProviderID), Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values, Secrets: providerSecrets(cfg.Secrets),
 		}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
@@ -1537,7 +1542,7 @@ func genericConfigIn(c Inputs, cfg externalapi.GenericConfigInput) integrations.
 	}
 	return integrations.ConfigInput{Generic: &integrations.GenericConfig{
 		ProviderID: providers.ID(cfg.ProviderID), ConnectionID: connection,
-		Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
+		Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values, Secrets: providerSecrets(cfg.Secrets),
 	}}
 }
 
@@ -1730,4 +1735,11 @@ func splitMetricIn(o externalapi.OptNilWinnerMetric) patch.Field[winnermetric.Me
 
 func splitHoursIn(o externalapi.OptNilSplitTestHours) patch.Field[int] {
 	return patch.Of(int(o.Value), o.Set, o.Null)
+}
+
+// providerSecrets are the secrets of a Provider's fields as a write gives them, nil for none.
+func providerSecrets(in externalapi.OptProviderSecrets) map[string]string {
+	return convert.Via(in, func(secrets externalapi.ProviderSecrets) map[string]string {
+		return lo.MapValues(secrets, func(secret externalapi.ProviderSecret, _ string) string { return string(secret) })
+	})
 }

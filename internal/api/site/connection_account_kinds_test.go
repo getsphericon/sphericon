@@ -143,7 +143,7 @@ func TestSiteConnectionsCreateConnectsAnAccountByItsKey(t *testing.T) {
 			env := kindsEnv(t)
 			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
-			form := fakeNewSourceForm(gofakeit.New(1), provider, siteapi.ConnectionSettings{"team": "example-team", "apiKey": "fixture-key"})
+			form := fakeNewSourceForm(gofakeit.New(1), provider, testhelper.SiteAccess(map[string]string{"team": "example-team"}, map[string]string{"apiKey": "fixture-key"}))
 
 			account, err := john.SiteConnectionsCreate(t.Context(), form, params)
 
@@ -151,7 +151,7 @@ func TestSiteConnectionsCreateConnectsAnAccountByItsKey(t *testing.T) {
 			assert.Equal(t, provider, account.ProviderID)
 			assert.True(t, account.CanCheck)
 			stored := storedAccountOf(t, env, testhelper.Key(account.ID))
-			assert.Equal(t, storedAccount{string(form.Name), provider, map[string]string(form.Authorization)}, stored)
+			assert.Equal(t, storedAccount{string(form.Name), provider, map[string]string{"team": "example-team", "apiKey": "fixture-key"}}, stored)
 		})
 	}
 }
@@ -163,7 +163,7 @@ func TestSiteConnectionsCreateRefusesAKeyItsProviderRejects(t *testing.T) {
 			env := kindsEnv(t)
 			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 			params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
-			form := fakeNewSourceForm(gofakeit.New(1), provider, siteapi.ConnectionSettings{"team": "example-team", "apiKey": "wrong-key"})
+			form := fakeNewSourceForm(gofakeit.New(1), provider, testhelper.SiteAccess(map[string]string{"team": "example-team"}, map[string]string{"apiKey": "wrong-key"}))
 
 			_, err := john.SiteConnectionsCreate(t.Context(), form, params)
 
@@ -178,7 +178,7 @@ func TestSiteConnectionsCreateConnectsAProviderWithNoAccount(t *testing.T) {
 	env := kindsEnv(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
-	form := fakeNewSourceForm(gofakeit.New(1), "fixture-manual-feed", siteapi.ConnectionSettings{})
+	form := fakeNewSourceForm(gofakeit.New(1), "fixture-manual-feed", testhelper.SiteAccess(nil, nil))
 
 	account, err := john.SiteConnectionsCreate(t.Context(), form, params)
 
@@ -198,7 +198,7 @@ func TestSiteConnectionsPreviewAccountOptions(t *testing.T) {
 			params := siteapi.SiteConnectionsPreviewAccountOptionsParams{WorkspaceID: eid(fixtures.AcmeID)}
 			form := &siteapi.PreviewAccountOptionsInput{
 				ProviderID:    provider,
-				Authorization: siteapi.ConnectionSettings{"team": "example-team", "apiKey": "fixture-key"},
+				Authorization: testhelper.SiteAccess(map[string]string{"team": "example-team"}, map[string]string{"apiKey": "fixture-key"}),
 				Lookup: siteapi.AccountOptionsLookup{
 					Field:        "region",
 					Dependencies: siteapi.NewOptIntegrationOptionDependencies(siteapi.IntegrationOptionDependencies{"team": "example-team"}),

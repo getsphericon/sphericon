@@ -131,7 +131,7 @@ beforeEach(() => {
     getSiteConnectionsGetReceptionMockHandler({
       address: null,
       configured: false,
-      settings: {},
+      values: {},
       consentQuestions: {},
     }),
   )
@@ -632,7 +632,7 @@ test('configures and copies the receiving address for a manual callback source',
   let reception: SiteReception = {
     address,
     configured: false,
-    settings: {},
+    values: {},
     consentQuestions: {},
   }
   worker.use(
@@ -643,13 +643,14 @@ test('configures and copies the receiving address for a manual callback source',
     getSiteConnectionsGetReceptionMockHandler(() => reception),
     getSiteConnectionsPutReceptionMockHandler(async ({ request }) => {
       expect(await request.json()).toEqual({
-        settings: { token: 'verification-test-value' },
+        values: {},
+        secrets: { token: 'verification-test-value' },
         consentQuestions: { 'ticket-form': 'required' },
       })
       reception = {
         address,
         configured: true,
-        settings: {},
+        values: {},
         consentQuestions: { 'ticket-form': 'required' },
       }
       return reception
@@ -721,7 +722,7 @@ async function openLeadForms(reception: Partial<SiteReception> = {}) {
     getSiteConnectionsGetReceptionMockHandler({
       address: 'https://app.example.com/hooks/connections/lead-forms',
       configured: true,
-      settings: { appId: '42' },
+      values: { appId: '42' },
       consentQuestions: {},
       ...reception,
     }),
@@ -747,7 +748,7 @@ test('picks the consent question of an account form without typing the secret ag
     }),
     getSiteConnectionsPutReceptionMockHandler(async ({ request }) => {
       saved = await request.json()
-      return { address: null, configured: true, settings: {}, consentQuestions: { spring: 'news' } }
+      return { address: null, configured: true, values: {}, consentQuestions: { spring: 'news' } }
     }),
   )
 
@@ -763,7 +764,7 @@ test('picks the consent question of an account form without typing the secret ag
     .click()
   await expect
     .poll(() => saved)
-    .toEqual({ settings: { appId: '42' }, consentQuestions: { spring: 'news' } })
+    .toEqual({ values: { appId: '42' }, secrets: {}, consentQuestions: { spring: 'news' } })
 })
 
 test('shows a saved question that is no longer listed and takes it back', async () => {
@@ -772,7 +773,7 @@ test('shows a saved question that is no longer listed and takes it back', async 
     getSiteConnectionsListConsentFormsMockHandler({ forms: [], incomplete: false }),
     getSiteConnectionsPutReceptionMockHandler(async ({ request }) => {
       saved = await request.json()
-      return { address: null, configured: true, settings: {}, consentQuestions: {} }
+      return { address: null, configured: true, values: {}, consentQuestions: {} }
     }),
   )
 
@@ -786,7 +787,9 @@ test('shows a saved question that is no longer listed and takes it back', async 
     .getByRole('dialog', { name: 'Direct callbacks' })
     .getByRole('button', { name: 'Save', exact: true })
     .click()
-  await expect.poll(() => saved).toEqual({ settings: { appId: '42' }, consentQuestions: {} })
+  await expect
+    .poll(() => saved)
+    .toEqual({ values: { appId: '42' }, secrets: {}, consentQuestions: {} })
 })
 
 test('renders subscription settings and recovers from a failed topic change', async () => {

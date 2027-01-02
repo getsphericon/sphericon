@@ -30,12 +30,12 @@ func TestSiteAccountOfAOneSenderProviderIsClaimedOnce(t *testing.T) {
 			owner := env.SiteActor(t, email)
 			params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(workspaceID)}
 			sender := firstSenderOf(testhelper.FixtureHookedProviderID, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"username": "claimed@example.com"})
-			form := fakeIntegrationAccountForm(gofakeit.New(1), testhelper.FixtureHookedProviderID, siteapi.ConnectionSettings{"apiKey": "courier-hooked"}, sender)
+			form := fakeIntegrationAccountForm(gofakeit.New(1), testhelper.FixtureHookedProviderID, testhelper.SiteAccess(nil, map[string]string{"apiKey": "courier-hooked"}), sender)
 
 			_, err := owner.SiteConnectionsCreate(t.Context(), form, params)
 
 			refusal := testhelper.SiteRefusal(t, err, http.StatusConflict)
-			assert.Contains(t, refusal.Fields, "authorization.apiKey")
+			assert.Contains(t, refusal.Fields, "authorization.secrets.apiKey")
 			saved, err := env.Unscoped.Connection.Query().Where(connection.WorkspaceID(workspaceID), connection.Name(string(form.Name))).Exist(t.Context())
 			require.NoError(t, err)
 			assert.False(t, saved)

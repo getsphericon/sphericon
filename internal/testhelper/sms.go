@@ -32,9 +32,9 @@ const SMSProviderID = twilio.ID
 const SMSNumber = "+15017250604"
 
 // SMSAccount is the authorization of an account of SMSProviderID no fixture has, for a test that
-// connects one of its own.
-func SMSAccount() map[string]string {
-	return map[string]string{"accountSid": "AC" + strings.Repeat("01234567", 4), "authToken": "fixture-token"}
+// connects one of its own: what SiteAccess and ExternalAccess take.
+func SMSAccount() (values, secrets map[string]string) {
+	return nil, map[string]string{"accountSid": "AC" + strings.Repeat("01234567", 4), "authToken": "fixture-token"}
 }
 
 // FakeSMS stands in for the adapter of SMSProviderID at the executor contract, as FakeSES does for

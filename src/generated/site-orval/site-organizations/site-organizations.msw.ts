@@ -48,7 +48,7 @@ export const getSiteOrganizationsGetResponseMock = (overrideResponse: Partial<Ex
 
 export const getSiteOrganizationsUpdateResponseMock = (overrideResponse: Partial<Extract<SiteOrganizationResource, object>> = {}): SiteOrganizationResource => ({id: getEntityIdMock(), name: faker.string.alpha({length: {min: 10, max: 20}}), revision: getRevisionMock(), ...overrideResponse})
 
-export const getSiteOrganizationsCreateAccountLinkTokenResponseMock = (overrideResponse: Partial<Extract<SiteAccountLinkResource, object>> = {}): SiteAccountLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), token: faker.string.alpha({length: {min: 10, max: 20}}), expiresAt: getTimestampMock(), ...overrideResponse})
+export const getSiteOrganizationsCreateAccountLinkTokenResponseMock = (overrideResponse: Partial<Extract<SiteAccountLinkResource, object>> = {}): SiteAccountLinkResource => ({url: faker.string.alpha({length: {min: 10, max: 20}}), token: faker.internet.password(), expiresAt: getTimestampMock(), ...overrideResponse})
 
 export const getSiteOrganizationAgentConnectionsListResponseMock = (overrideResponse?: SiteOrganizationAgentConnectionResource[]): SiteOrganizationAgentConnectionResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationAgentConnectionResourceMock() })))
 
@@ -58,7 +58,7 @@ export const getSiteOrganizationsListHoldsResponseMock = (overrideResponse?: Sit
 
 export const getSiteOrganizationTokensListResponseMock = (overrideResponse?: SiteOrganizationTokenResource[]): SiteOrganizationTokenResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationTokenResourceMock() })))
 
-export const getSiteOrganizationTokensCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateOrganizationTokenResponse, object>> = {}): SiteCreateOrganizationTokenResponse => ({token: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSiteOrganizationTokenResourceMock() }, ...overrideResponse})
+export const getSiteOrganizationTokensCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateOrganizationTokenResponse, object>> = {}): SiteCreateOrganizationTokenResponse => ({token: faker.internet.password(), resource: { ...getSiteOrganizationTokenResourceMock() }, ...overrideResponse})
 
 export const getSiteOrganizationWorkspacesListResponseMock = (overrideResponse?: SiteOrganizationWorkspaceResource[]): SiteOrganizationWorkspaceResource[] => (overrideResponse ?? Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteOrganizationWorkspaceResourceMock() })))
 

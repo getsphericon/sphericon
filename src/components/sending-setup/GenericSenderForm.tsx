@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { refusedBy } from '../../forms/refusals.ts'
 import type { Refused } from '../../forms/refusals.ts'
 import { SaveForm } from '../../forms/SaveForm.tsx'
-import { schemaDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
+import { settingsDefaults, useSchemaParts } from '../../forms/schemaForm.ts'
 import { useAppForm } from '../../forms/useAppForm.ts'
 import { SiteCreateIntegrationInput as zSiteCreateIntegrationInput } from '../../generated/site-orval/forms.ts'
 import type {
@@ -49,14 +49,15 @@ export function GenericSenderForm({
       providerId: provider.providerId,
       connectionId: connection.id,
       channel,
-      values: schemaDefaults(schema),
+      ...settingsDefaults(schema),
     },
   }
   const form = useAppForm({
     defaultValues,
     validators: {
       onDynamic: zSiteCreateIntegrationInput,
-      // The server's refusals come back at the field they name (`config.values.<property>`).
+      // The server's refusals come back at the field they name (`config.values.<property>`,
+      // `config.secrets.<property>`).
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, save(value)),
     },
@@ -89,7 +90,8 @@ export function GenericSenderForm({
         <Stack>
           <form.AppField name="config.values" validators={setup.validators}>
             {(field) => (
-              <field.SchemaField
+              <field.SettingsField
+                secrets="config.secrets"
                 schema={schema}
                 parts={setup.parts}
                 connection={{ workspaceId, channel, connectionId: connection.id }}

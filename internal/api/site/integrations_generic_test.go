@@ -143,7 +143,7 @@ func TestSiteGenericSenderTakesTheAdapterOfItsProvider(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureSendingExecutor(t)))
 	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
 	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierFixtureBareID)}
-	form := &siteapi.SiteUpdateIntegrationInput{Inbound: createWith(inboundOf("fixture-hook", map[string]string{"secret": "new-hook-secret"}))}
+	form := &siteapi.SiteUpdateIntegrationInput{Inbound: createWith(inboundOf("fixture-hook", nil, map[string]string{"secret": "new-hook-secret"}))}
 
 	updated, err := cora.SiteIntegrationsUpdate(t.Context(), form, params)
 

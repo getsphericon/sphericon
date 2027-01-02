@@ -289,7 +289,10 @@ model FirstSenderInput {
 @example(#{
   name: "SMS account",
   providerId: "example-sms",
-  authorization: #{ apiKey: "example-key", apiSecret: "example-secret" },
+  authorization: #{
+    values: #{ accountId: "example-account" },
+    secrets: #{ apiKey: "example-key" },
+  },
   sender: #{
     name: "Support",
     config: #{

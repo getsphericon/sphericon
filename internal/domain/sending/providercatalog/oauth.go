@@ -55,13 +55,22 @@ func (s OAuthSettings) AccountSchema() *Schema { return s.account }
 // AccountProperty is the property of the account schema that identifies the account.
 func (s OAuthSettings) AccountProperty() string { return oauthAccountField(s.account) }
 
+// JoinAuthorization is Schema.Join of the settings an authorization starts with.
+func (s OAuthSettings) JoinAuthorization(in Fields) (map[string]string, error) {
+	values, refusal := s.account.Join(in)
+	if refusal != nil {
+		return nil, refusal.Under(fieldname.Authorization)
+	}
+	return values, nil
+}
+
 // SplitAuthorization checks the values an authorization starts with, and parts the account's
 // identifier from the other settings, which go to the Provider apart from it. A refusal names its
 // fields under `authorization`, where the request holds them.
 func (s OAuthSettings) SplitAuthorization(authorization map[string]string) (account string, settings map[string]string, err error) {
 	err = s.account.Validate(authorization)
 	if form, ok := errors.AsType[*validation.FieldsError](err); ok {
-		return "", nil, form.Under(fieldname.Authorization)
+		return "", nil, s.account.Place(form).Under(fieldname.Authorization)
 	}
 	if err != nil {
 		return "", nil, err

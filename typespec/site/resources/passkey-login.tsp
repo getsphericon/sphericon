@@ -81,7 +81,7 @@ namespace SiteAuth {
 
         /** The session cookie (always set here; optional only because the response shares its
          * shape with the login operation's) */
-        @header("Set-Cookie") setCookie?: string;
+        @header("Set-Cookie") @secret setCookie?: string;
 
         @body body: SiteLoginResult;
       }

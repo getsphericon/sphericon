@@ -378,15 +378,13 @@ func TestSiteConnectionsRefuseAnInsecureSesEndpoint(t *testing.T) {
 	env := testhelper.Setup(t)
 	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
 	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
-	authorization := siteapi.ConnectionSettings{
-		"region": "eu-west-1", "accessKeyId": "fixture-key", "secretAccessKey": "fixture-secret", "endpoint": "http://relay.example.com",
-	}
+	authorization := testhelper.SiteAccess(map[string]string{"region": "eu-west-1", "accessKeyId": "fixture-key", "endpoint": "http://relay.example.com"}, map[string]string{"secretAccessKey": "fixture-secret"})
 	form := fakeIntegrationAccountForm(gofakeit.New(1), "ses", authorization, emailFirstSender("ses"))
 
 	_, err := cora.SiteConnectionsCreate(t.Context(), form, params)
 
 	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
-	assert.Contains(t, refusal.Fields, "authorization.endpoint")
+	assert.Contains(t, refusal.Fields, "authorization.values.endpoint")
 	saved, err := scoped.New(env.DB, fixtures.CourierID).Connection().Query().Where(connection.Name(string(form.Name))).Exist(t.Context())
 	require.NoError(t, err)
 	assert.False(t, saved)

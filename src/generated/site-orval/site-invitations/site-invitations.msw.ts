@@ -42,7 +42,7 @@ export const getSiteInvitationsListResponseMock = (overrideResponse?: SiteInvita
 
 export const getSiteInvitationsCreateResponseMock = (overrideResponse: Partial<Extract<SiteCreateInvitationsResponse, object>> = {}): SiteCreateInvitationsResponse => ({invitations: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteIssuedInvitationMock() })), skipped: Array.from({ length: faker.number.int({min: 0, max: 0}) }, (_, i) => i + 1).map(() => ({ ...getSiteSkippedInvitationMock() })), ...overrideResponse})
 
-export const getSiteInvitationsResendResponseMock = (overrideResponse: Partial<Extract<SiteIssuedInvitation, object>> = {}): SiteIssuedInvitation => ({inviteUrl: faker.string.alpha({length: {min: 10, max: 20}}), resource: { ...getSiteInvitationResourceMock() }, ...overrideResponse})
+export const getSiteInvitationsResendResponseMock = (overrideResponse: Partial<Extract<SiteIssuedInvitation, object>> = {}): SiteIssuedInvitation => ({inviteUrl: faker.internet.password(), resource: { ...getSiteInvitationResourceMock() }, ...overrideResponse})
 
 
 export const getSitePublicInvitationsLookupMockHandler = (overrideResponse?: SiteInvitationLookupResult | ((info: Parameters<HttpResponseResolver<{ token: string }>>[0]) => Promise<SiteInvitationLookupResult> | SiteInvitationLookupResult), options?: RequestHandlerOptions) => {

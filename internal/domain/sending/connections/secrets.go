@@ -108,7 +108,7 @@ func (m *Module) refuseClaimed(ctx context.Context, s *scoped.Scoped, setup prov
 		}
 		if setup.Account.IdentityValue(other) == identity {
 			field := setup.Account.Identity[0]
-			return validation.ConflictField(validation.Nested(fieldname.Authorization, field),
+			return validation.ConflictField(validation.Nested(fieldname.Authorization, setup.Account.At(field)),
 				"connections: the account's identity is taken", i18n.ErrorsConnectionIdentityTaken).Args(map[string]any{"Field": cmp.Or(setup.Account.Properties[field].Title, field)})
 		}
 	}

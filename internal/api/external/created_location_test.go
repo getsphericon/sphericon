@@ -344,7 +344,7 @@ func createLocatedConnection(t *testing.T, c *externalapi.Client) created {
 	res, err := c.ConnectionsCreate(t.Context(), &externalapi.CreateConnectionInput{
 		Name:          "Located",
 		ProviderID:    "vonage",
-		Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "fixture-secret"},
+		Authorization: testhelper.ExternalAccess(nil, map[string]string{"apiKey": "fixture-key", "apiSecret": "fixture-secret"}),
 		Sender:        firstSenderOf("vonage", externalapi.IntegrationChannelSMS, externalapi.SenderValues{"from": "Acme"}),
 	}, externalapi.ConnectionsCreateParams{})
 	require.NoError(t, err)

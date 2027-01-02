@@ -18,7 +18,9 @@ namespace SitePublicConfirmations {
   @post
   @route("/{token}")
   @rateLimited("human")
-  op perform(@path token: string): NoContentResponse | SiteErrorResponse;
+  op perform(@path @secret token: string):
+    | NoContentResponse
+    | SiteErrorResponse;
 
   /** Read what the confirmation page shows for a link (ADR 0013): whether it has expired, the
    * Workspace's name and its Brand kit as it stands. A link past its 7 days still names its
@@ -28,7 +30,9 @@ namespace SitePublicConfirmations {
   @get
   @route("/{token}")
   @rateLimited("human")
-  op read(@path token: string): SiteConfirmationPage | SiteErrorResponse;
+  op read(@path @secret token: string):
+    | SiteConfirmationPage
+    | SiteErrorResponse;
 
   /** Send a new confirmation link, from the page of an expired one (ADR 0013): a request the person
    * makes, which only a Suppression of the address stops. The answer is the same whether or not a
@@ -39,7 +43,7 @@ namespace SitePublicConfirmations {
   @post
   @route("/{token}/renewals")
   @rateLimited("human")
-  op createRenewal(@path token: string):
+  op createRenewal(@path @secret token: string):
     | {
         @statusCode statusCode: 202;
         @body body: ConfirmationRequestResult;
@@ -199,31 +203,33 @@ namespace SitePublicPreferences {
   @get
   @route("/{token}")
   @rateLimited("human")
-  op read(@path token: string): SitePreferencePage | SiteErrorResponse;
+  op read(@path @secret token: string): SitePreferencePage | SiteErrorResponse;
 
   /** Opt out of one listed source. An SMS opt-out stops the entire Channel. */
   @useAuth(NoAuth)
   @post
   @route("/{token}/opt-outs")
   @rateLimited("human")
-  op createOptOut(@path token: string, @body input: SitePreferenceOptOutInput):
-    | SitePreferenceResult
-    | SiteErrorResponse;
+  op createOptOut(
+    @path @secret token: string,
+    @body input: SitePreferenceOptOutInput,
+  ): SitePreferenceResult | SiteErrorResponse;
 
   /** Return to a source on email or Telegram, or from everything on email, using fresh proof. */
   @useAuth(NoAuth)
   @post
   @route("/{token}/returns")
   @rateLimited("human")
-  op createReturn(@path token: string, @body input: SitePreferenceReturnInput):
-    | SitePreferenceResult
-    | SiteErrorResponse;
+  op createReturn(
+    @path @secret token: string,
+    @body input: SitePreferenceReturnInput,
+  ): SitePreferenceResult | SiteErrorResponse;
   /** Request a confirmation email to return from everything using an older link. */
   @useAuth(NoAuth)
   @post
   @route("/{token}/confirmation-requests")
   @rateLimited("human")
-  op createConfirmationRequest(@path token: string):
+  op createConfirmationRequest(@path @secret token: string):
     | {
         @statusCode statusCode: 202;
         @body body: SitePreferenceResult;
@@ -235,7 +241,7 @@ namespace SitePublicPreferences {
   @post
   @route("/{token}/fresh-links")
   @rateLimited("human")
-  op createFreshLink(@path token: string):
+  op createFreshLink(@path @secret token: string):
     | {
         @statusCode statusCode: 202;
         @body body: SitePreferenceResult;
@@ -247,7 +253,7 @@ namespace SitePublicPreferences {
   @post
   @route("/{token}/engagement-tracking-refusals")
   @rateLimited("human")
-  op createEngagementTrackingRefusal(@path token: string):
+  op createEngagementTrackingRefusal(@path @secret token: string):
     | SitePreferenceResult
     | SiteErrorResponse;
 
@@ -256,7 +262,7 @@ namespace SitePublicPreferences {
   @post
   @route("/{token}/engagement-tracking-grants")
   @rateLimited("human")
-  op createEngagementTrackingGrant(@path token: string):
+  op createEngagementTrackingGrant(@path @secret token: string):
     | SitePreferenceResult
     | SiteErrorResponse;
 }

@@ -42,7 +42,9 @@ func TestMCPRunsImportsUnderTheAPIScopes(t *testing.T) {
 	// test writes: authorize the store the imports read.
 	created := call(t, manager, "connections_create", map[string]any{
 		"providerId": testhelper.ImportStore{}.Manifest().GetProviderId(), "name": "Store",
-		"authorization": map[string]any{"team": "example-team", "apiKey": "fixture-key"},
+		"authorization": map[string]any{
+			"values": map[string]any{"team": "example-team"}, "secrets": map[string]any{"apiKey": "fixture-key"},
+		},
 	})
 	require.False(t, created.IsError, created.Text)
 	var account struct {

@@ -455,7 +455,7 @@ model SiteStartConnectionOAuthInput {
    * The settings the Provider's OAuth flow starts from, under the names of its account schema, the one
    * that identifies the account among them. A Connection authorized again keeps what is left out.
    */
-  authorization?: ConnectionSettings;
+  authorization?: ConnectionAuthorizationInput;
 
   connectionId?: EntityId;
 }
@@ -466,6 +466,7 @@ model SiteConnectionOAuthRedirect {
 
 model SiteCompleteConnectionOAuthInput {
   /** The original query string from the Provider redirect, including its signature. */
+  @secret
   callbackQuery: string;
 }
 
@@ -631,7 +632,7 @@ namespace SiteConnections {
 /** The access of an account that is not saved yet, and what to look up with it. */
 model PreviewSenderOptionsInput {
   providerId: string;
-  authorization: ConnectionSettings;
+  authorization: ConnectionAuthorizationInput;
   lookup: ConnectionOptionsInput;
 }
 
@@ -639,7 +640,7 @@ model AccountOptionsLookup is OmitProperties<ConnectionOptionsInput, "channel">;
 
 model PreviewAccountOptionsInput {
   providerId: string;
-  authorization: ConnectionSettings;
+  authorization: ConnectionAuthorizationInput;
   lookup: AccountOptionsLookup;
 }
 
@@ -730,6 +731,10 @@ namespace SiteDataSources {
     | SiteErrorResponse;
 }
 
+/** The consent question picked in each form of the service: its ID by the ID of the form. */
+@openMap
+model ConsentQuestionSelection is Record<string>;
+
 /** The event reception of this Connection. */
 model SiteReception {
   /**
@@ -742,18 +747,21 @@ model SiteReception {
   configured: boolean;
 
   /** The saved verification settings without the secrets, which are never shown. */
-  settings: ConnectionSettings;
+  values: ConnectionSettings;
 
   /** Selected consent question IDs keyed by form ID. */
-  consentQuestions: ConnectionSettings;
+  consentQuestions: ConsentQuestionSelection;
 }
 
 model SiteReceptionInput {
-  /** The verification settings. A secret that is left out stays as saved. */
-  settings: ConnectionSettings;
+  /** The verification settings that are not secrets. */
+  values: ConnectionSettings;
+
+  /** The verification secrets. One that is left out stays as saved. */
+  secrets?: ProviderSecrets;
 
   /** Selected consent question IDs keyed by form ID. Omit a form to collect no consent from it. */
-  consentQuestions: ConnectionSettings;
+  consentQuestions: ConsentQuestionSelection;
 }
 
 namespace SiteConnections {
@@ -777,7 +785,7 @@ namespace SiteConnections {
       }
     | SiteErrorResponse;
 
-  /** Save the write-only settings needed to verify direct callbacks. A field left out stays as saved. */
+  /** Save the settings needed to verify direct callbacks. A secret left out stays as saved. */
   @segment("reception")
   @put
   @autoRoute
@@ -795,12 +803,16 @@ enum TopicSubscriptionState {
   failed,
 }
 
+/** The settings of a topic, by the property names of its `parametersSchema`. None of them is a secret. */
+@openMap
+model TopicParameters is Record<string>;
+
 /** The desired settings and last confirmed state of a topic. */
 model SiteTopicSubscription {
   id: string;
   displayName: string;
   parametersSchema: string;
-  parameters: ConnectionSettings;
+  parameters: TopicParameters;
   state: TopicSubscriptionState;
   active: boolean;
   desiredActive: boolean;
@@ -817,7 +829,7 @@ model SiteTopicSubscription {
 
 model SiteTopicSubscriptionChange {
   active: boolean;
-  parameters: ConnectionSettings;
+  parameters: TopicParameters;
 }
 
 namespace SiteConnections {

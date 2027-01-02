@@ -60,7 +60,7 @@ func assertInstalledProviderIsConnected(t *testing.T, env *testhelper.TestEnv) {
 	pia := env.SiteActor(t, fixtures.PressOwnerEmail)
 	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.PressID)}
 	id := integrationstest.InstalledEmail().ID
-	form := fakeIntegrationAccountForm(gofakeit.New(1), id, siteapi.ConnectionSettings{"key": "another"},
+	form := fakeIntegrationAccountForm(gofakeit.New(1), id, testhelper.SiteAccess(nil, map[string]string{"key": "another"}),
 		firstSenderOf(id, siteapi.IntegrationChannelEmail, siteapi.SiteSenderValues{"mailbox": "desk@mail.press.test", "byline": "Press Gazette"}))
 
 	// test writes: connecting the installed Provider is the operation under test

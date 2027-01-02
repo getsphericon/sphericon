@@ -39,7 +39,7 @@ func TestExternalConnectionRefusesCredentialsTheProviderRejects(t *testing.T) {
 	form := &externalapi.CreateConnectionInput{
 		Name:          "Refused account",
 		ProviderID:    "vonage",
-		Authorization: externalapi.ConnectionSettings{"apiKey": "fixture-key", "apiSecret": "wrong-secret"},
+		Authorization: testhelper.ExternalAccess(nil, map[string]string{"apiKey": "fixture-key", "apiSecret": "wrong-secret"}),
 		Sender:        firstSenderOf("vonage", externalapi.IntegrationChannelSMS, externalapi.SenderValues{"from": "Acme"}),
 	}
 	before := env.Unscoped.Connection.Query().Where(connection.WorkspaceID(fixtures.AcmeID)).IDsX(t.Context())

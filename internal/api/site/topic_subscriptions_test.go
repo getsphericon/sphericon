@@ -87,7 +87,7 @@ func TestSiteTopicSubscriptionKeepsTheSecretTheServiceMade(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.TopicSubscriptionStateActive, subscribed.State)
 			assert.True(t, subscribed.Active)
-			assert.Equal(t, siteapi.ConnectionSettings{"queue": "general"}, subscribed.Parameters)
+			assert.Equal(t, siteapi.TopicParameters{"queue": "general"}, subscribed.Parameters)
 			stored := storedTopic(t, env, fixtures.ConnectionTopicDeskFreshID, "closed")
 			secret := topicSecretOf(t, env, stored)
 			assert.Equal(t, "desk-made-secret-1", secret)
@@ -181,7 +181,7 @@ func TestSiteAChangedTopicSubscriptionKeepsItsAddressAndSecret(t *testing.T) {
 
 			require.NoError(t, err)
 			assert.Equal(t, siteapi.TopicSubscriptionStateActive, changed.State)
-			assert.Equal(t, siteapi.ConnectionSettings{"queue": "priority"}, changed.Parameters)
+			assert.Equal(t, siteapi.TopicParameters{"queue": "priority"}, changed.Parameters)
 			registered := desk.Subscription("ticket-closed")
 			assert.Equal(t, topicDeskAddress+"topic-desk-confirmed-closed", registered.GetUrl())
 			assert.Equal(t, map[string]string{"secret": topicDeskSecret}, registered.GetVerificationSettings())
@@ -299,7 +299,7 @@ func TestSiteTopicSubscriptionIsRemovedAtTheService(t *testing.T) {
 	env := setupTopicDesk(t, desk)
 	ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
 	params := closedTopicOf(fixtures.ConnectionTopicDeskConfirmedID)
-	form := &siteapi.SiteTopicSubscriptionChange{Active: false, Parameters: siteapi.ConnectionSettings{}}
+	form := &siteapi.SiteTopicSubscriptionChange{Active: false, Parameters: siteapi.TopicParameters{}}
 
 	// test writes: switching the topic off is the operation under test.
 	removed, err := ivy.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
@@ -325,7 +325,7 @@ func TestSiteTopicSubscriptionWhoseRemovalGotNoAnswerStaysFailed(t *testing.T) {
 	env := setupTopicDesk(t, desk)
 	ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
 	params := closedTopicOf(fixtures.ConnectionTopicDeskConfirmedID)
-	form := &siteapi.SiteTopicSubscriptionChange{Active: false, Parameters: siteapi.ConnectionSettings{}}
+	form := &siteapi.SiteTopicSubscriptionChange{Active: false, Parameters: siteapi.TopicParameters{}}
 
 	// test writes: switching the topic off is the operation under test.
 	left, err := ivy.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
@@ -373,11 +373,11 @@ func TestSiteTopicSubscriptionRefusals(t *testing.T) {
 }
 
 // topicParameters are the parameters topic asks for: only a closed ticket has a queue.
-func topicParameters(topic string) siteapi.ConnectionSettings {
+func topicParameters(topic string) siteapi.TopicParameters {
 	if topic == "closed" {
-		return siteapi.ConnectionSettings{"queue": "general"}
+		return siteapi.TopicParameters{"queue": "general"}
 	}
-	return siteapi.ConnectionSettings{}
+	return siteapi.TopicParameters{}
 }
 
 func TestSiteATopicIsUnsupportedOnAnInstanceWithoutHTTPS(t *testing.T) {
@@ -416,7 +416,7 @@ func TestSiteANewReceptionSecretReachesTheTopicSubscriptions(t *testing.T) {
 			ivy := env.SiteActor(t, fixtures.TopicDeskOwnerEmail)
 			params := siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: eid(fixtures.TopicDeskID), ConnectionID: eid(connectionID)}
 			form := fakeReceptionForm(gofakeit.New(1))
-			form.Settings["secret"] = "new-secret"
+			form.Secrets = testhelper.SiteSecrets(map[string]string{"secret": "new-secret"})
 
 			// test writes: entering the secret is the operation under test.
 			reception, err := ivy.SiteConnectionsPutReception(t.Context(), form, params)

@@ -23,7 +23,7 @@ import {
 import { useChannelLabels } from '../../../components/sending-setup/useChannelLabels.ts'
 import { TableSkeleton } from '../../../components/Skeletons.tsx'
 import { StatusIndicator } from '../../../components/StatusIndicator.tsx'
-import { schemaDefaults } from '../../../forms/schemaForm.ts'
+import { settingsDefaults } from '../../../forms/schemaForm.ts'
 import type {
   SiteIntegrationResource,
   SiteProviderCatalogEntry,
@@ -185,7 +185,7 @@ function useAddBuiltInSender(workspaceId: string, provider: SiteProviderCatalogE
             kind: 'generic',
             providerId: provider.providerId,
             channel,
-            values: schemaDefaults(senderUseSchema(provider, channel)),
+            ...settingsDefaults(senderUseSchema(provider, channel)),
           },
         },
       })

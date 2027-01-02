@@ -46,7 +46,7 @@ function EditConnection({
   const setup = useSchemaParts()
   const defaultValues: UpdateConnectionInput = {
     name: record.name,
-    authorization: {},
+    authorization: { values: {}, secrets: {} },
   }
   const form = useAppForm({
     defaultValues,
@@ -98,7 +98,7 @@ function EditConnection({
               </Text>
               <form.AppField name="authorization" validators={setup.validators}>
                 {(field) => (
-                  <field.SchemaField
+                  <field.AuthorizationField
                     schema={accountSchema}
                     parts={setup.parts}
                     editing={{

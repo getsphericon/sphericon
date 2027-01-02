@@ -250,6 +250,7 @@ model HttpActionInput {
   id?: string;
 
   /** URL to POST to. A secret: never returned. Omit it when editing to keep the stored URL. Up to 2 KiB, http or https. A URL with another scheme, host or port asks for the header values and the signing secret again. */
+  @secret
   url?: string;
 
   /** Up to 5 request headers */

@@ -26034,6 +26034,86 @@ func (s *ConnectionAccountBalance) UnmarshalJSON(data []byte) error {
 }
 
 // Encode implements json.Marshaler.
+func (s *ConnectionAuthorizationInput) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields encodes fields.
+func (s *ConnectionAuthorizationInput) encodeFields(e *jx.Encoder) {
+	{
+		if s.Values.Set {
+			e.FieldStart("values")
+			s.Values.Encode(e)
+		}
+	}
+	{
+		if s.Secrets.Set {
+			e.FieldStart("secrets")
+			s.Secrets.Encode(e)
+		}
+	}
+}
+
+var jsonFieldsNameOfConnectionAuthorizationInput = [2]string{
+	0: "values",
+	1: "secrets",
+}
+
+// Decode decodes ConnectionAuthorizationInput from json.
+func (s *ConnectionAuthorizationInput) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConnectionAuthorizationInput to nil")
+	}
+
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		switch string(k) {
+		case "values":
+			if err := func() error {
+				s.Values.Reset()
+				if err := s.Values.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"values\"")
+			}
+		case "secrets":
+			if err := func() error {
+				s.Secrets.Reset()
+				if err := s.Secrets.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secrets\"")
+			}
+		default:
+			return errors.Errorf("unexpected field %q", k)
+		}
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ConnectionAuthorizationInput")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s *ConnectionAuthorizationInput) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConnectionAuthorizationInput) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
 func (s *ConnectionCheck) Encode(e *jx.Encoder) {
 	e.ObjStart()
 	s.encodeFields(e)
@@ -30410,6 +30490,62 @@ func (s ConsentHistoryKind) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *ConsentHistoryKind) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s ConsentQuestionSelection) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields implements json.Marshaler.
+func (s ConsentQuestionSelection) encodeFields(e *jx.Encoder) {
+	for k, elem := range s {
+		e.FieldStart(k)
+
+		e.Str(elem)
+	}
+}
+
+// Decode decodes ConsentQuestionSelection from json.
+func (s *ConsentQuestionSelection) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ConsentQuestionSelection to nil")
+	}
+	m := s.init()
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		var elem string
+		if err := func() error {
+			v, err := d.Str()
+			elem = string(v)
+			if err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrapf(err, "decode field %q", k)
+		}
+		m[string(k)] = elem
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ConsentQuestionSelection")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ConsentQuestionSelection) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ConsentQuestionSelection) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -63009,6 +63145,12 @@ func (s FirstSenderConfigInputSum) encodeFields(e *jx.Encoder) {
 				e.FieldStart("values")
 				s.Values.Encode(e)
 			}
+			{
+				if s.Secrets.Set {
+					e.FieldStart("secrets")
+					s.Secrets.Encode(e)
+				}
+			}
 		}
 	}
 }
@@ -63101,13 +63243,20 @@ func (s *FirstSenderGenericConfig) encodeFields(e *jx.Encoder) {
 		e.FieldStart("values")
 		s.Values.Encode(e)
 	}
+	{
+		if s.Secrets.Set {
+			e.FieldStart("secrets")
+			s.Secrets.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfFirstSenderGenericConfig = [4]string{
+var jsonFieldsNameOfFirstSenderGenericConfig = [5]string{
 	0: "kind",
 	1: "providerId",
 	2: "channel",
 	3: "values",
+	4: "secrets",
 }
 
 // Decode decodes FirstSenderGenericConfig from json.
@@ -63160,6 +63309,16 @@ func (s *FirstSenderGenericConfig) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"values\"")
+			}
+		case "secrets":
+			if err := func() error {
+				s.Secrets.Reset()
+				if err := s.Secrets.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secrets\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -84219,6 +84378,46 @@ func (s *OptConnectionAccountBalance) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ConnectionAuthorizationInput as json.
+func (o OptConnectionAuthorizationInput) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes ConnectionAuthorizationInput from json.
+func (o *OptConnectionAuthorizationInput) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptConnectionAuthorizationInput to nil")
+	}
+	o.Set = true
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptConnectionAuthorizationInput) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptConnectionAuthorizationInput) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptConnectionAuthorizationInput{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ConnectionCheckIssue as json.
 func (o OptConnectionCheckIssue) Encode(e *jx.Encoder) {
 	if !o.Set {
@@ -87609,6 +87808,47 @@ func (s OptProviderMaturity) MarshalJSON() ([]byte, error) {
 func (s *OptProviderMaturity) UnmarshalJSON(data []byte) error {
 	if string(data) == "null" {
 		*s = OptProviderMaturity{}
+		return nil
+	}
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes ProviderSecrets as json.
+func (o OptProviderSecrets) Encode(e *jx.Encoder) {
+	if !o.Set {
+		return
+	}
+	o.Value.Encode(e)
+}
+
+// Decode decodes ProviderSecrets from json.
+func (o *OptProviderSecrets) Decode(d *jx.Decoder) error {
+	if o == nil {
+		return errors.New("invalid: unable to decode OptProviderSecrets to nil")
+	}
+	o.Set = true
+	o.Value = make(ProviderSecrets)
+	if err := o.Value.Decode(d); err != nil {
+		return err
+	}
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s OptProviderSecrets) MarshalJSON() ([]byte, error) {
+	if !s.Set {
+		return []byte("null"), nil
+	}
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *OptProviderSecrets) UnmarshalJSON(data []byte) error {
+	if string(data) == "null" {
+		*s = OptProviderSecrets{}
 		return nil
 	}
 	d := jx.DecodeBytes(data)
@@ -98672,6 +98912,100 @@ func (s *ProviderSchemaProblem) UnmarshalJSON(data []byte) error {
 	return s.Decode(d)
 }
 
+// Encode encodes ProviderSecret as json.
+func (s ProviderSecret) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes ProviderSecret from json.
+func (s *ProviderSecret) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ProviderSecret to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = ProviderSecret(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ProviderSecret) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ProviderSecret) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s ProviderSecrets) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields implements json.Marshaler.
+func (s ProviderSecrets) encodeFields(e *jx.Encoder) {
+	for k, elem := range s {
+		e.FieldStart(k)
+
+		elem.Encode(e)
+	}
+}
+
+// Decode decodes ProviderSecrets from json.
+func (s *ProviderSecrets) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode ProviderSecrets to nil")
+	}
+	m := s.init()
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		var elem ProviderSecret
+		if err := func() error {
+			if err := elem.Decode(d); err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrapf(err, "decode field %q", k)
+		}
+		m[string(k)] = elem
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode ProviderSecrets")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s ProviderSecrets) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *ProviderSecrets) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
 // Encode encodes ProviderSendersPerAccount as json.
 func (s ProviderSendersPerAccount) Encode(e *jx.Encoder) {
 	e.Str(string(s))
@@ -99453,6 +99787,46 @@ func (s RecordOptOutStepType) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *RecordOptOutStepType) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode encodes RecoveryCode as json.
+func (s RecoveryCode) Encode(e *jx.Encoder) {
+	unwrapped := string(s)
+
+	e.Str(unwrapped)
+}
+
+// Decode decodes RecoveryCode from json.
+func (s *RecoveryCode) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode RecoveryCode to nil")
+	}
+	var unwrapped string
+	if err := func() error {
+		v, err := d.Str()
+		unwrapped = string(v)
+		if err != nil {
+			return err
+		}
+		return nil
+	}(); err != nil {
+		return errors.Wrap(err, "alias")
+	}
+	*s = RecoveryCode(unwrapped)
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s RecoveryCode) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *RecoveryCode) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }
@@ -140384,6 +140758,12 @@ func (s SiteCreateIntegrationConfigInputSum) encodeFields(e *jx.Encoder) {
 				e.FieldStart("values")
 				s.Values.Encode(e)
 			}
+			{
+				if s.Secrets.Set {
+					e.FieldStart("secrets")
+					s.Secrets.Encode(e)
+				}
+			}
 		}
 	}
 }
@@ -151780,14 +152160,21 @@ func (s *SiteGenericConfigInput) encodeFields(e *jx.Encoder) {
 		e.FieldStart("values")
 		s.Values.Encode(e)
 	}
+	{
+		if s.Secrets.Set {
+			e.FieldStart("secrets")
+			s.Secrets.Encode(e)
+		}
+	}
 }
 
-var jsonFieldsNameOfSiteGenericConfigInput = [5]string{
+var jsonFieldsNameOfSiteGenericConfigInput = [6]string{
 	0: "kind",
 	1: "providerId",
 	2: "connectionId",
 	3: "channel",
 	4: "values",
+	5: "secrets",
 }
 
 // Decode decodes SiteGenericConfigInput from json.
@@ -151850,6 +152237,16 @@ func (s *SiteGenericConfigInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"values\"")
+			}
+		case "secrets":
+			if err := func() error {
+				s.Secrets.Reset()
+				if err := s.Secrets.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secrets\"")
 			}
 		default:
 			return errors.Errorf("unexpected field %q", k)
@@ -153383,6 +153780,12 @@ func (s *SiteInboundInput) encodeFields(e *jx.Encoder) {
 		s.Values.Encode(e)
 	}
 	{
+		if s.Secrets.Set {
+			e.FieldStart("secrets")
+			s.Secrets.Encode(e)
+		}
+	}
+	{
 		if len(s.SecretsSet) != 0 {
 			e.FieldStart("secretsSet")
 			e.Raw(s.SecretsSet)
@@ -153396,11 +153799,12 @@ func (s *SiteInboundInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteInboundInput = [4]string{
+var jsonFieldsNameOfSiteInboundInput = [5]string{
 	0: "adapter",
 	1: "values",
-	2: "secretsSet",
-	3: "secretsRetiring",
+	2: "secrets",
+	3: "secretsSet",
+	4: "secretsRetiring",
 }
 
 // Decode decodes SiteInboundInput from json.
@@ -153433,6 +153837,16 @@ func (s *SiteInboundInput) Decode(d *jx.Decoder) error {
 				return nil
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"values\"")
+			}
+		case "secrets":
+			if err := func() error {
+				s.Secrets.Reset()
+				if err := s.Secrets.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secrets\"")
 			}
 		case "secretsSet":
 			if err := func() error {
@@ -153740,6 +154154,12 @@ func (s SiteIntegrationConfigInputSum) encodeFields(e *jx.Encoder) {
 			{
 				e.FieldStart("values")
 				s.Values.Encode(e)
+			}
+			{
+				if s.Secrets.Set {
+					e.FieldStart("secrets")
+					s.Secrets.Encode(e)
+				}
 			}
 		}
 	}
@@ -174052,8 +174472,8 @@ func (s *SiteReception) encodeFields(e *jx.Encoder) {
 		e.Bool(s.Configured)
 	}
 	{
-		e.FieldStart("settings")
-		s.Settings.Encode(e)
+		e.FieldStart("values")
+		s.Values.Encode(e)
 	}
 	{
 		e.FieldStart("consentQuestions")
@@ -174064,7 +174484,7 @@ func (s *SiteReception) encodeFields(e *jx.Encoder) {
 var jsonFieldsNameOfSiteReception = [4]string{
 	0: "address",
 	1: "configured",
-	2: "settings",
+	2: "values",
 	3: "consentQuestions",
 }
 
@@ -174099,15 +174519,15 @@ func (s *SiteReception) Decode(d *jx.Decoder) error {
 			}(); err != nil {
 				return errors.Wrap(err, "decode field \"configured\"")
 			}
-		case "settings":
+		case "values":
 			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
-				if err := s.Settings.Decode(d); err != nil {
+				if err := s.Values.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"settings\"")
+				return errors.Wrap(err, "decode field \"values\"")
 			}
 		case "consentQuestions":
 			requiredBitSet[0] |= 1 << 3
@@ -174185,8 +174605,14 @@ func (s *SiteReceptionInput) Encode(e *jx.Encoder) {
 // encodeFields encodes fields.
 func (s *SiteReceptionInput) encodeFields(e *jx.Encoder) {
 	{
-		e.FieldStart("settings")
-		s.Settings.Encode(e)
+		e.FieldStart("values")
+		s.Values.Encode(e)
+	}
+	{
+		if s.Secrets.Set {
+			e.FieldStart("secrets")
+			s.Secrets.Encode(e)
+		}
 	}
 	{
 		e.FieldStart("consentQuestions")
@@ -174194,9 +174620,10 @@ func (s *SiteReceptionInput) encodeFields(e *jx.Encoder) {
 	}
 }
 
-var jsonFieldsNameOfSiteReceptionInput = [2]string{
-	0: "settings",
-	1: "consentQuestions",
+var jsonFieldsNameOfSiteReceptionInput = [3]string{
+	0: "values",
+	1: "secrets",
+	2: "consentQuestions",
 }
 
 // Decode decodes SiteReceptionInput from json.
@@ -174208,18 +174635,28 @@ func (s *SiteReceptionInput) Decode(d *jx.Decoder) error {
 
 	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
 		switch string(k) {
-		case "settings":
+		case "values":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				if err := s.Settings.Decode(d); err != nil {
+				if err := s.Values.Decode(d); err != nil {
 					return err
 				}
 				return nil
 			}(); err != nil {
-				return errors.Wrap(err, "decode field \"settings\"")
+				return errors.Wrap(err, "decode field \"values\"")
+			}
+		case "secrets":
+			if err := func() error {
+				s.Secrets.Reset()
+				if err := s.Secrets.Decode(d); err != nil {
+					return err
+				}
+				return nil
+			}(); err != nil {
+				return errors.Wrap(err, "decode field \"secrets\"")
 			}
 		case "consentQuestions":
-			requiredBitSet[0] |= 1 << 1
+			requiredBitSet[0] |= 1 << 2
 			if err := func() error {
 				if err := s.ConsentQuestions.Decode(d); err != nil {
 					return err
@@ -174238,7 +174675,7 @@ func (s *SiteReceptionInput) Decode(d *jx.Decoder) error {
 	// Validate required fields.
 	var failures []validate.FieldError
 	for i, mask := range [1]uint8{
-		0b00000011,
+		0b00000101,
 	} {
 		if result := (requiredBitSet[i] & mask) ^ mask; result != 0 {
 			// Mask only required fields and check equality to mask using XOR.
@@ -174408,7 +174845,7 @@ func (s *SiteRecoveryCodes) encodeFields(e *jx.Encoder) {
 		e.FieldStart("codes")
 		e.ArrStart()
 		for _, elem := range s.Codes {
-			e.Str(elem)
+			elem.Encode(e)
 		}
 		e.ArrEnd()
 	}
@@ -174430,12 +174867,10 @@ func (s *SiteRecoveryCodes) Decode(d *jx.Decoder) error {
 		case "codes":
 			requiredBitSet[0] |= 1 << 0
 			if err := func() error {
-				s.Codes = make([]string, 0)
+				s.Codes = make([]RecoveryCode, 0)
 				if err := d.Arr(func(d *jx.Decoder) error {
-					var elem string
-					v, err := d.Str()
-					elem = string(v)
-					if err != nil {
+					var elem RecoveryCode
+					if err := elem.Decode(d); err != nil {
 						return err
 					}
 					s.Codes = append(s.Codes, elem)
@@ -220463,6 +220898,62 @@ func (s Timestamp) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements stdjson.Unmarshaler.
 func (s *Timestamp) UnmarshalJSON(data []byte) error {
+	d := jx.DecodeBytes(data)
+	return s.Decode(d)
+}
+
+// Encode implements json.Marshaler.
+func (s TopicParameters) Encode(e *jx.Encoder) {
+	e.ObjStart()
+	s.encodeFields(e)
+	e.ObjEnd()
+}
+
+// encodeFields implements json.Marshaler.
+func (s TopicParameters) encodeFields(e *jx.Encoder) {
+	for k, elem := range s {
+		e.FieldStart(k)
+
+		e.Str(elem)
+	}
+}
+
+// Decode decodes TopicParameters from json.
+func (s *TopicParameters) Decode(d *jx.Decoder) error {
+	if s == nil {
+		return errors.New("invalid: unable to decode TopicParameters to nil")
+	}
+	m := s.init()
+	if err := d.ObjBytes(func(d *jx.Decoder, k []byte) error {
+		var elem string
+		if err := func() error {
+			v, err := d.Str()
+			elem = string(v)
+			if err != nil {
+				return err
+			}
+			return nil
+		}(); err != nil {
+			return errors.Wrapf(err, "decode field %q", k)
+		}
+		m[string(k)] = elem
+		return nil
+	}); err != nil {
+		return errors.Wrap(err, "decode TopicParameters")
+	}
+
+	return nil
+}
+
+// MarshalJSON implements stdjson.Marshaler.
+func (s TopicParameters) MarshalJSON() ([]byte, error) {
+	e := jx.Encoder{}
+	s.Encode(&e)
+	return e.Bytes(), nil
+}
+
+// UnmarshalJSON implements stdjson.Unmarshaler.
+func (s *TopicParameters) UnmarshalJSON(data []byte) error {
 	d := jx.DecodeBytes(data)
 	return s.Decode(d)
 }

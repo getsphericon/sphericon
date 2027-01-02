@@ -29,8 +29,6 @@ type PreparedAccount struct {
 
 	managed  bool
 	controls MemberControls
-	// authorization is what the sender is checked against while the account is not saved yet.
-	authorization map[string]string
 }
 
 // row is what opening the authorization reads of the account, as InsertAccount will write it.
@@ -63,24 +61,28 @@ func (m *Module) PrepareAccount(ctx context.Context, input CreateInput) (*Prepar
 	if err != nil {
 		return nil, err
 	}
-	return &PreparedAccount{preparedCreate: prepared, controls: ownerControls, authorization: input.Authorization}, nil
+	return &PreparedAccount{preparedCreate: prepared, controls: ownerControls}, nil
 }
 
 // ManagedInput is an account an operator provisions for a Workspace, with what its managers may do.
 type ManagedInput struct {
-	CreateInput
-
-	Controls MemberControls
+	Name       string
+	ProviderID providers.ID
+	// Authorization are the account's settings as the operator gives them, its secrets among them.
+	Authorization map[string]string
+	Controls      MemberControls
 }
 
 // PrepareManaged validates an operator-provisioned account's settings and seals them, before taking
 // the Workspace lock. The operator vouches for the credentials, so the Provider is not asked.
 func (m *Module) PrepareManaged(ctx context.Context, in ManagedInput) (*PreparedAccount, error) {
-	prepared, err := m.sealAccount(ctx, in.CreateInput)
+	prepared, err := m.sealAccount(ctx, in.Name, in.ProviderID, func(providercatalog.Setup) (map[string]string, error) {
+		return in.Authorization, nil
+	})
 	if err != nil {
 		return nil, err
 	}
-	return &PreparedAccount{preparedCreate: prepared, managed: true, controls: in.Controls, authorization: in.Authorization}, nil
+	return &PreparedAccount{preparedCreate: prepared, managed: true, controls: in.Controls}, nil
 }
 
 // InsertAccount saves the prepared account in the transaction of its first sender.

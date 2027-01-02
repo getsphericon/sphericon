@@ -55,9 +55,9 @@ are the words to use.
   back as the notice's `TestSend`. The names `BuildMIME` switches on are kept in
   `internal/vocabulary/inboundadapter` until a Provider's own echo moves into its adapter.
 - **The Site and external API contracts** each declare an `inbound` object in their own
-  `transport/integrations.tsp`: `{adapter, values}` to write, with the adapter's secrets
-  among its values, and `{adapter, values, secretsSet, secretsRetiring}` to read, the secrets left
-  out. An update's blank secret keeps the stored one and a new value rotates it (ADR 0234); the Site
+  `transport/integrations.tsp`: `{adapter, values, secrets}` to write, the fields the adapter's
+  schema marks `writeOnly` in `secrets` and the rest in `values` (ADR 0307), and `{adapter, values,
+  secretsSet, secretsRetiring}` to read, the secrets left out. An update's blank secret keeps the stored one and a new value rotates it (ADR 0234); the Site
   API's write takes the read (ADR 0203, 0206). The frontend draws the adapter's fields from its
   schema (ADR 0307) in a dialog its pencil opens, converting nothing.
 

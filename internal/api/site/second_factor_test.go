@@ -32,6 +32,11 @@ func storedRecoveryCodeHashes(t *testing.T, env *testhelper.TestEnv, userID int6
 	return hashes
 }
 
+// shownRecoveryCodes are the codes of an answer as the texts a person copies.
+func shownRecoveryCodes(answer siteapi.SiteRecoveryCodes) []string {
+	return lo.Map(answer.Codes, func(code siteapi.RecoveryCode, _ int) string { return string(code) })
+}
+
 // recoveryCodeHashes are the hashes the store keeps of codes.
 func recoveryCodeHashes(codes []string) []string {
 	return lo.Map(codes, func(code string, _ int) string { return credentials.HashRecoveryCode(code) })
@@ -129,10 +134,11 @@ func TestSecondFactorConfirmationActivatesItAndIssuesTheRecoveryCodes(t *testing
 
 	require.NoError(t, err)
 	stored := storedRecoveryCodeHashes(t, env, fixtures.SignetPendingPennyID)
-	shown := recoveryCodeHashes(issued.Response.Codes)
+	codes := shownRecoveryCodes(issued.Response)
+	shown := recoveryCodeHashes(codes)
 	assert.ElementsMatch(t, stored, shown, "the codes shown are the set stored")
-	distinct := lo.Uniq(issued.Response.Codes)
-	assert.Equal(t, distinct, issued.Response.Codes, "every code differs")
+	distinct := lo.Uniq(codes)
+	assert.Equal(t, distinct, codes, "every code differs")
 	factor := signinFactorOf(t, env, fixtures.SignetPendingPennyID)
 	assert.Equal(t, secondfactors.Status{Enabled: true, RecoveryCodesRemaining: 10}, factor)
 	row, err := env.Unscoped.SecondFactor.Query().Where(secondfactor.UserID(fixtures.SignetPendingPennyID)).Only(t.Context())
@@ -143,7 +149,7 @@ func TestSecondFactorConfirmationActivatesItAndIssuesTheRecoveryCodes(t *testing
 	after := env.User(t, fixtures.SignetPendingPennyID)
 	assert.Equal(t, int64(1), after.SessionEpoch, "every earlier session ended")
 	assertSigninAudited(t, env, signinAudit{fixtures.SignetID, auditaction.UserSecondFactorEnroll, fixtures.SignetPendingPennyID, "Penny"},
-		append(issued.Response.Codes, fixtures.SignetPennySecondFactorTotpSecret, code)...)
+		append(codes, fixtures.SignetPennySecondFactorTotpSecret, code)...)
 }
 
 func TestSecondFactorConfirmationRefusals(t *testing.T) {
@@ -187,18 +193,19 @@ func TestRecoveryCodesRegeneratedReplaceThePreviousSet(t *testing.T) {
 
 	require.NoError(t, err)
 	stored := storedRecoveryCodeHashes(t, env, fixtures.SecondFactorSamID)
-	shown := recoveryCodeHashes(issued.Response.Codes)
+	codes := shownRecoveryCodes(issued.Response)
+	shown := recoveryCodeHashes(codes)
 	assert.ElementsMatch(t, stored, shown, "the codes shown are the set stored")
-	distinct := lo.Uniq(issued.Response.Codes)
-	assert.Equal(t, distinct, issued.Response.Codes, "every code differs")
-	assert.NotContains(t, issued.Response.Codes, fixtures.SecondFactorSamRecoveryCode)
+	distinct := lo.Uniq(codes)
+	assert.Equal(t, distinct, codes, "every code differs")
+	assert.NotContains(t, codes, fixtures.SecondFactorSamRecoveryCode)
 	factor := signinFactorOf(t, env, fixtures.SecondFactorSamID)
 	assert.Equal(t, secondfactors.Status{Enabled: true, RecoveryCodesRemaining: 10}, factor)
 	session := signinSessionOf(t, env, issued.SetCookie)
 	assert.Equal(t, signinSession{UserID: fixtures.SecondFactorSamID, Epoch: 1, Method: sessions.MethodPassword}, session)
 	after := env.User(t, fixtures.SecondFactorSamID)
 	assert.Equal(t, int64(1), after.SessionEpoch, "every earlier session ended")
-	secrets := slices.Concat(issued.Response.Codes, []string{fixtures.SecondFactorSamRecoveryCode, fixtures.SamSecondFactorTotpSecret})
+	secrets := slices.Concat(codes, []string{fixtures.SecondFactorSamRecoveryCode, fixtures.SamSecondFactorTotpSecret})
 	assertSigninAudited(t, env, signinAudit{fixtures.GlobexID, auditaction.UserRecoveryCodesRegenerate, fixtures.SecondFactorSamID, "Sam"}, secrets...)
 	assertSigninAudited(t, env, signinAudit{fixtures.GlobexID, auditaction.UserRecoveryCodeUse, fixtures.SecondFactorSamID, "Sam"}, secrets...)
 }

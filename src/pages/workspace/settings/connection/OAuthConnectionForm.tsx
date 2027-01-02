@@ -4,10 +4,11 @@ import { useTranslation } from 'react-i18next'
 import { refusedBy } from '../../../../forms/refusals.ts'
 import type { Refused } from '../../../../forms/refusals.ts'
 import { SaveForm } from '../../../../forms/SaveForm.tsx'
-import { parseSchema, schemaDefaults, useSchemaParts } from '../../../../forms/schemaForm.ts'
+import { parseSchema, settingsDefaults, useSchemaParts } from '../../../../forms/schemaForm.ts'
+import type { Settings } from '../../../../forms/schemaForm.ts'
 import { useAppForm } from '../../../../forms/useAppForm.ts'
 import {
-  ConnectionSettings as zConnectionSettings,
+  ConnectionAuthorizationInput as zConnectionAuthorizationInput,
   SiteStartConnectionOAuthInput as zSiteStartConnectionOAuthInput,
 } from '../../../../generated/site-orval/forms.ts'
 import type { OAuthDraft } from '../../../../utils/oauthDraft.ts'
@@ -36,33 +37,33 @@ export function OAuthConnectionForm({
   const cancel = useModalCloseGuard()
   const account = accountProperty(parseSchema(accountSchema))
   const setup = useSchemaParts()
+  const defaults = settingsDefaults(accountSchema)
+  // The account's identifier is no secret.
+  const access: Settings = {
+    ...defaults,
+    values: { ...defaults.values, ...(draft && { [account]: draft.account }) },
+  }
   const form = useAppForm({
-    defaultValues: {
-      name: draft?.name ?? '',
-      authorization: {
-        ...schemaDefaults(accountSchema),
-        ...(draft && { [account]: draft.account }),
-      },
-    },
+    defaultValues: { name: draft?.name ?? '', authorization: access },
     validators: {
       onDynamic: zSiteStartConnectionOAuthInput.pick({ name: true }).extend({
-        authorization: zConnectionSettings,
+        authorization: zConnectionAuthorizationInput,
       }),
       onSubmitAsync: async ({ value, formApi }): Promise<Refused> =>
         refusedBy(formApi, submit(value.name, value.authorization)),
     },
   })
   const authorization = useStartAuthorization({ workspaceId, form })
-  async function submit(name: string, values: Record<string, string>) {
+  async function submit(name: string, given: Settings) {
     await authorization.startAndWait(
       {
         name,
         providerId,
-        authorization: values,
+        authorization: given,
         ...(connectionId && { connectionId }),
       },
       // A Connection that exists has nothing to type again.
-      connectionId ? undefined : { name, account: values[account] ?? '' },
+      connectionId ? undefined : { name, account: given.values?.[account] ?? '' },
     )
   }
   return (
@@ -82,7 +83,7 @@ export function OAuthConnectionForm({
           )}
           <form.AppField name="authorization" validators={setup.validators}>
             {(field) => (
-              <field.SchemaField
+              <field.AuthorizationField
                 schema={accountSchema}
                 parts={setup.parts}
                 editing={

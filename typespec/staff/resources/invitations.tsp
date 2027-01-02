@@ -40,10 +40,12 @@ model StaffInvitationIssued {
   delivery: StaffInvitationDelivery;
 
   /** Available only in this response when Staff must deliver the link directly. */
+  @secret
   activationUrl?: string;
 }
 
 model StaffInvitationLinkInput {
+  @secret
   token: string;
 }
 
@@ -52,20 +54,27 @@ model StaffInvitationRecipient {
 }
 
 model StaffActivationStartInput {
+  @secret
   token: string;
+
+  @secret
   password: string;
 }
 
 model StaffActivationStartResult {
+  @secret
   challenge: string;
+
   enrolment: StaffEnrolment;
 }
 
 model StaffActivationConfirmInput {
+  @secret
   challenge: string;
 
   /** A current TOTP code from the authenticator app being enrolled */
   @minLength(1)
+  @secret
   code: string;
 }
 
@@ -135,7 +144,7 @@ namespace StaffActivation {
   op confirmationCreate(@body body: StaffActivationConfirmInput):
     | {
         @statusCode statusCode: 200;
-        @header("Set-Cookie") setCookie: string;
+        @header("Set-Cookie") @secret setCookie: string;
         @body body: StaffResource;
       }
     | Problem;

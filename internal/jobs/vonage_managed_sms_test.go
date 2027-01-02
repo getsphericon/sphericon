@@ -98,11 +98,11 @@ func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, acto
 			IsDefault: true,
 			Channel:   channels.SMS,
 			Sender:    map[string]string{"from": "Lacuna"},
-			Account: connections.ManagedInput{CreateInput: connections.CreateInput{
+			Account: connections.ManagedInput{
 				Name:          "Approved SMS account",
 				ProviderID:    "vonage",
 				Authorization: map[string]string{"apiKey": "managed-key", "apiSecret": "fixture-secret"},
-			}},
+			},
 		})
 	require.NoError(t, err)
 	managed, err = actor.SiteIntegrationsGet(ctx, siteapi.SiteIntegrationsGetParams{
@@ -113,7 +113,7 @@ func provisionVonageBroadcastSenders(t *testing.T, env *testhelper.TestEnv, acto
 	account, err := actor.SiteConnectionsCreate(ctx, &siteapi.SiteCreateConnectionInput{
 		ProviderID:    "vonage",
 		Name:          "Workspace SMS account",
-		Authorization: siteapi.ConnectionSettings{"apiKey": "workspace-key", "apiSecret": "fixture-secret"},
+		Authorization: testhelper.SiteAccess(nil, map[string]string{"apiKey": "workspace-key", "apiSecret": "fixture-secret"}),
 		Sender:        smsFirstSender("vonage", "LacunaOps"),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)

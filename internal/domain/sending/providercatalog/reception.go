@@ -29,15 +29,24 @@ func (m *Module) DirectReception(ctx context.Context, provider providers.ID) (*v
 
 // ValidateReceptionSettings uses the same closed, string-valued schema as the setup form.
 func ValidateReceptionSettings(definition *v1.EventReception, values map[string]string) error {
-	return validateReceptionFields(definition.GetSettingsSchemaJson(), values, fieldname.Settings)
+	schema, err := validateReceptionFields(definition.GetSettingsSchemaJson(), values)
+	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
+		return schema.Place(fields)
+	}
+	return err
 }
 
 // MergeReceptionSettings are the verification settings an edit saves: the submitted ones, the saved secrets left
 // blank, which no screen shows, and what another release of the adapter saved (Schema.Known).
-func MergeReceptionSettings(definition *v1.EventReception, saved, submitted map[string]string) (map[string]string, error) {
+func MergeReceptionSettings(definition *v1.EventReception, saved map[string]string, in Fields) (map[string]string, error) {
 	schema, err := parseUseSchema(definition.GetSettingsSchemaJson())
 	if err != nil || schema == nil {
+		submitted := in.joined()
 		return submitted, ValidateReceptionSettings(definition, submitted)
+	}
+	submitted, refusal := schema.Join(in)
+	if refusal != nil {
+		return nil, refusal
 	}
 	merged := map[string]string{}
 	for name, value := range saved {
@@ -76,7 +85,11 @@ func HoldsReceptionSecrets(definition *v1.EventReception, values map[string]stri
 }
 
 func ValidateTopicParameters(raw string, values map[string]string) error {
-	return validateReceptionFields(raw, values, fieldname.Parameters)
+	_, err := validateReceptionFields(raw, values)
+	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
+		return fields.Under(fieldname.Parameters)
+	}
+	return err
 }
 
 // KeptTopicParameters are the parameters an edit saves: the submitted ones over the saved ones the
@@ -102,22 +115,20 @@ func ValidateStoredTopicParameters(raw string, values map[string]string) error {
 	return ValidateTopicParameters(raw, values)
 }
 
-func validateReceptionFields(raw string, values map[string]string, parent string) error {
+// validateReceptionFields answers the schema beside a refusal too, for the caller that places it.
+func validateReceptionFields(raw string, values map[string]string) (*Schema, error) {
 	schema, err := parseUseSchema(raw)
 	if err != nil {
-		return invalidSetup()
+		return nil, invalidSetup()
 	}
 	if schema == nil {
 		if len(values) != 0 {
-			return invalidSetup()
+			return nil, invalidSetup()
 		}
-		return nil
+		return nil, nil
 	}
 	err = schema.Validate(values)
-	if fields, ok := errors.AsType[*validation.FieldsError](err); ok {
-		return fields.Under(parent)
-	}
-	return err
+	return schema, err
 }
 
 // ShownValues are the values a screen may show: those the schema names, without its secrets.

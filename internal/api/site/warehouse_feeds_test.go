@@ -274,7 +274,7 @@ func connectDatabase(t *testing.T, client *siteapi.Client, workspace siteapi.Ent
 	// test writes: a walk of every audited change makes the Connection it changes
 	account, err := client.SiteConnectionsCreate(t.Context(), &siteapi.SiteCreateConnectionInput{
 		ProviderID: integrationstest.WarehouseID, Name: "Reports",
-		Authorization: siteapi.ConnectionSettings{"database": database, "password": "fixture-warehouse-password"},
+		Authorization: testhelper.SiteAccess(map[string]string{"database": database}, map[string]string{"password": "fixture-warehouse-password"}),
 	}, siteapi.SiteConnectionsCreateParams{WorkspaceID: workspace})
 	require.NoError(t, err)
 	return account.ID

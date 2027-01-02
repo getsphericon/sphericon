@@ -2089,6 +2089,7 @@ type Converter interface {
 	// A page of the Audit log by number (ADR 0342): the module's page of the customer's views.
 	AuditEntriesListPage(source pagination.Page[auditlog.View]) *siteapi.SiteAuditListOK
 	OrganizationAuditEntriesListPage(source pagination.Page[auditlog.OrganizationView]) *siteapi.SiteOrganizationAuditListOK
+	// goverter:map Settings Values
 	ReceptionToResource(source connections.Reception) siteapi.SiteReception
 	// goverter:map Issue | optCheckIssue
 	TopicSubscriptionToResource(source connections.TopicSubscription) siteapi.SiteTopicSubscription
@@ -2337,6 +2338,8 @@ type Converter interface {
 	// goverter:map ID EnrollmentID
 	// goverter:map URI OtpauthURI
 	SecondFactorEnrollmentToResource(source *secondfactors.Enrollment) siteapi.SiteSecondFactorEnrollment
+	// goverter:map RecoveryCodes Codes
+	RecoveryCodesToResource(source *secondfactors.CodesIssued) siteapi.SiteRecoveryCodes
 	// A token a mint answers: the value shown once, and the token's resource.
 	// goverter:map Value Token
 	// goverter:map Token Resource

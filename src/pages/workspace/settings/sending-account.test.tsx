@@ -206,7 +206,7 @@ test('replaces the token of the selected bot and checks its access again', async
         getSiteConnectionsUpdateUrl(':workspaceId', ':connectionId'),
         async ({ params, request }) => {
           const { authorization } = await request.json()
-          access.set(params.connectionId, authorization?.token)
+          access.set(params.connectionId, authorization?.secrets?.token)
           return HttpResponse.json(bot)
         },
       ),

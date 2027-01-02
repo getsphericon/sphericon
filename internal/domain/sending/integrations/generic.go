@@ -23,13 +23,14 @@ import (
 )
 
 // GenericConfig is a sender of any Provider as a write names it (ADR 0319): its Channel, its
-// Connection (nil for a Built-in provider) and the values of the Provider's use schema for the
-// Channel's Capability. The app names no Provider for it.
+// Connection (nil for a Built-in provider) and the fields of the Provider's use schema for the
+// Channel's Capability, its secrets apart. The app names no Provider for it.
 type GenericConfig struct {
 	ProviderID   providers.ID
 	ConnectionID *int64
 	Channel      channels.Channel
 	Values       map[string]string
+	Secrets      map[string]string
 	// pending is the account the sender is written with, which the same transaction inserts: it has
 	// no Connection to look up yet (CreateAccount, ProvisionManaged).
 	pending *connections.PreparedAccount
@@ -84,7 +85,8 @@ func redactGeneric(plaintext []byte) (RedactedConfig, error) {
 }
 
 // marshalGeneric checks a generic sender against its Provider's use schema and returns the
-// cleartext JSON to seal. A value the schema refuses is refused at `config.values.<property>`.
+// cleartext JSON to seal. A field the schema refuses is refused where the request gives it
+// (providercatalog.Schema.Place), under `config`.
 func (m *Module) marshalGeneric(ctx context.Context, s *scoped.Scoped, in GenericConfig) (channels.Channel, []byte, error) {
 	use, err := m.providerCatalog.SenderUse(ctx, in.ProviderID, in.Channel)
 	if err != nil {
@@ -110,8 +112,11 @@ func (m *Module) marshalGeneric(ctx context.Context, s *scoped.Scoped, in Generi
 			return "", nil, refuse(account, i18n.ErrorsIntegrationKindMismatch, nil)
 		}
 	}
-	values := make(map[string]string, len(in.Values))
-	for name, value := range in.Values {
+	values, refusal := use.Schema.Join(providercatalog.Fields{Values: in.Values, Secrets: in.Secrets})
+	if refusal != nil {
+		return "", nil, refusal.Under(fieldname.Config)
+	}
+	for name, value := range values {
 		values[name] = strings.TrimSpace(value)
 	}
 	if err := m.identifySender(ctx, s, in, use, values); err != nil {
@@ -130,7 +135,7 @@ func (m *Module) marshalGeneric(ctx context.Context, s *scoped.Scoped, in Generi
 		}
 		if field := use.Schema.AddressField(values); field != "" {
 			// The declared From is stored in Email case, with the domain in ASCII (ADR 0244).
-			path := validation.Nested(fieldname.Config, validation.Nested(fieldname.Values, field))
+			path := validation.Nested(fieldname.Config, use.Schema.At(field))
 			address, err := validation.ParseEmail(path, values[field])
 			if err != nil {
 				return "", nil, err
@@ -187,14 +192,14 @@ func (m *Module) keepSecrets(ctx context.Context, row *ent.Integration, in Gener
 	if err != nil {
 		return in, err
 	}
-	values := map[string]string{}
-	maps.Copy(values, in.Values)
-	for name, value := range saved.Values {
-		if use.Schema.IsSecret(name) && strings.TrimSpace(values[name]) == "" {
-			values[name] = value
+	kept := use.Schema.Split(saved.Values).Secrets
+	for name, value := range in.Secrets {
+		// A blank field that is no secret stays, for marshalGeneric to refuse.
+		if strings.TrimSpace(value) != "" || !use.Schema.IsSecret(name) {
+			kept[name] = value
 		}
 	}
-	in.Values = values
+	in.Secrets = kept
 	return in, nil
 }
 
@@ -265,7 +270,7 @@ func (m *Module) refuseGenericChange(row *ent.Integration, in GenericConfig) err
 func (m *Module) validateValues(ctx context.Context, s *scoped.Scoped, in GenericConfig, use providercatalog.SenderUse, values map[string]string) error {
 	if err := use.Schema.Validate(values); err != nil {
 		if form, ok := errors.AsType[*validation.FieldsError](err); ok {
-			return form.Under(fieldname.Values).Under(fieldname.Config)
+			return use.Schema.Place(form).Under(fieldname.Config)
 		}
 		return err
 	}

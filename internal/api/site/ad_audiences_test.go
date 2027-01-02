@@ -709,7 +709,7 @@ func (d *adDriver) connect() siteapi.EntityID {
 	// test writes: connecting an Ad platform is what the callers check, and no fixture row authorizes one
 	start, err := d.owner.SiteConnectionsCreateOAuthAttempt(d.t.Context(), &siteapi.SiteStartConnectionOAuthInput{
 		ProviderID: integrationstest.AdPlatformID, Name: "Example ads",
-		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"login": integrationstest.AdPlatformAccount}),
+		Authorization: siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(map[string]string{"login": integrationstest.AdPlatformAccount}, nil)),
 	}, siteapi.SiteConnectionsCreateOAuthAttemptParams{WorkspaceID: d.acme})
 	require.NoError(d.t, err)
 	authorization, err := url.Parse(start.AuthorizationURL)

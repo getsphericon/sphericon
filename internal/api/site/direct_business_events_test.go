@@ -60,6 +60,20 @@ func TestSiteConnectionsGetReceptionShowsTheAddressBeforeItsSettings(t *testing.
 	assert.False(t, reception.Configured)
 }
 
+// The saved verification secret is never shown: a read says only that the settings are there.
+func TestSiteConnectionsGetReceptionDoesNotShowTheSecret(t *testing.T) {
+	env := accountFreeDeskEnv(t, "embedded")
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+	params := siteapi.SiteConnectionsGetReceptionParams{WorkspaceID: eid(fixtures.TidewaterID), ConnectionID: eid(fixtures.ConnectionTidewaterFormsID)}
+
+	reception, err := owner.SiteConnectionsGetReception(t.Context(), params)
+
+	require.NoError(t, err)
+	assert.True(t, reception.Configured)
+	answer := testhelper.JSONOf(t, reception)
+	assert.NotContains(t, answer, "desk-fixture-secret")
+}
+
 func TestSiteConnectionsGetReceptionDoesNotFindAnotherWorkspacesConnection(t *testing.T) {
 	env := accountFreeDeskEnv(t, "embedded")
 	jane := env.SiteActor(t, fixtures.OwnerJaneEmail)
@@ -85,13 +99,29 @@ func TestSiteConnectionsPutReceptionKeepsTheAddress(t *testing.T) {
 	require.NoError(t, err)
 	saved, err := secrets.OpenJSON[storedReception](env.Cipher, connection.ReceptionVerificationEncrypted)
 	require.NoError(t, err)
-	assert.Equal(t, storedReception{Verification: form.Settings, ConsentQuestions: form.ConsentQuestions}, saved)
+	assert.Equal(t, storedReception{Verification: map[string]string{"secret": string(form.Secrets.Value["secret"])}, ConsentQuestions: form.ConsentQuestions}, saved)
 }
 
 // storedReception is what the app keeps sealed of a Connection's own address.
 type storedReception struct {
-	Verification     siteapi.ConnectionSettings `json:"verification"`
-	ConsentQuestions siteapi.ConnectionSettings `json:"consentQuestions"`
+	Verification     map[string]string `json:"verification"`
+	ConsentQuestions map[string]string `json:"consentQuestions"`
+}
+
+func TestSiteConnectionsPutReceptionRefusesASecretAmongTheValues(t *testing.T) {
+	env := accountFreeDeskEnv(t, "embedded")
+	owner := env.SiteActor(t, fixtures.TidewaterOwnerEmail)
+	form := fakeReceptionForm(gofakeit.New(1))
+	form.Values, form.Secrets = siteapi.ConnectionSettings{"secret": "misplaced"}, siteapi.OptProviderSecrets{}
+	params := siteapi.SiteConnectionsPutReceptionParams{WorkspaceID: eid(fixtures.TidewaterID), ConnectionID: eid(fixtures.ConnectionTidewaterUnverifiedFormsID)}
+
+	_, err := owner.SiteConnectionsPutReception(t.Context(), form, params)
+
+	refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+	assert.Equal(t, []string{"values.secret"}, webhookRefusalFields(refusal.Fields))
+	connection, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionTidewaterUnverifiedFormsID)
+	require.NoError(t, err)
+	assert.Empty(t, connection.ReceptionVerificationEncrypted)
 }
 
 func TestSiteConnectionsPutReceptionIsRefusedToAMember(t *testing.T) {

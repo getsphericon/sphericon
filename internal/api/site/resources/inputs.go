@@ -56,6 +56,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
@@ -286,7 +287,12 @@ type Inputs interface {
 	CustomerPreview(source *siteapi.CustomerImportPageInput) connections.CustomerPreviewInput
 
 	// goverter:ignore Origin
+	// goverter:map . Settings | receptionSettings
 	ConfigureReception(source *siteapi.SiteReceptionInput) connections.ConfigureReceptionInput
+
+	// goverter:map Values.Value Values
+	// goverter:map Secrets Secrets | providerSecrets
+	ConnectionAuthorization(input siteapi.ConnectionAuthorizationInput) providercatalog.Fields
 
 	ConnectionCreate(input *siteapi.SiteCreateConnectionInput) connections.CreateInput
 
@@ -1711,7 +1717,7 @@ func genericConfigIn(c Inputs, cfg siteapi.SiteGenericConfigInput) integrations.
 	}
 	return integrations.ConfigInput{Generic: &integrations.GenericConfig{
 		ProviderID: providers.ID(cfg.ProviderID), ConnectionID: connection,
-		Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
+		Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values, Secrets: providerSecrets(cfg.Secrets),
 	}}
 }
 
@@ -1720,7 +1726,7 @@ func firstSenderConfigIn(c Inputs, in siteapi.FirstSenderConfigInput) (integrati
 	if in.OneOf.Type == siteapi.FirstSenderGenericConfigFirstSenderConfigInputSum {
 		cfg := in.OneOf.FirstSenderGenericConfig
 		return integrations.ConfigInput{Generic: &integrations.GenericConfig{
-			ProviderID: providers.ID(cfg.ProviderID), Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values,
+			ProviderID: providers.ID(cfg.ProviderID), Channel: c.IntegrationChannelIn(cfg.Channel), Values: cfg.Values, Secrets: providerSecrets(cfg.Secrets),
 		}}, nil
 	}
 	return integrations.ConfigInput{}, errUnknownProvider
@@ -2249,4 +2255,16 @@ func splitMetricSet(o siteapi.NilWinnerMetric) patch.Field[winnermetric.Metric] 
 
 func splitHoursSet(o siteapi.NilSplitTestHours) patch.Field[int] {
 	return patch.Of(int(o.Value), true, o.Null)
+}
+
+// providerSecrets are the secrets of a Provider's fields as a write gives them, nil for none.
+func providerSecrets(in siteapi.OptProviderSecrets) map[string]string {
+	return convert.Via(in, func(secrets siteapi.ProviderSecrets) map[string]string {
+		return lo.MapValues(secrets, func(secret siteapi.ProviderSecret, _ string) string { return string(secret) })
+	})
+}
+
+// receptionSettings are the verification settings a reception is saved with.
+func receptionSettings(in siteapi.SiteReceptionInput) providercatalog.Fields {
+	return providercatalog.Fields{Values: in.Values, Secrets: providerSecrets(in.Secrets)}
 }

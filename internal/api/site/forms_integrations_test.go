@@ -101,7 +101,7 @@ func fakeIntegrationChannelForm(faker *gofakeit.Faker, provider string, channel 
 }
 
 // fakeIntegrationAccountForm is a new account of the Provider with its first sender.
-func fakeIntegrationAccountForm(faker *gofakeit.Faker, provider string, authorization siteapi.ConnectionSettings, sender siteapi.OptFirstSenderInput) *siteapi.SiteCreateConnectionInput {
+func fakeIntegrationAccountForm(faker *gofakeit.Faker, provider string, authorization siteapi.ConnectionAuthorizationInput, sender siteapi.OptFirstSenderInput) *siteapi.SiteCreateConnectionInput {
 	return &siteapi.SiteCreateConnectionInput{
 		Name: siteapi.Name(faker.Company()), ProviderID: provider, Authorization: authorization, Sender: sender,
 	}

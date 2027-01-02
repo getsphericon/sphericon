@@ -161,7 +161,7 @@ func silentServer(report *v1.CheckConnectionResponse) {
 // warehouseForm is the form of a second account of the database.
 func warehouseForm() *siteapi.SiteCreateConnectionInput {
 	return fakeNewSourceForm(gofakeit.New(1), integrationstest.WarehouseID,
-		siteapi.ConnectionSettings{"database": feedDatabase, "password": "fixture-warehouse-password"})
+		testhelper.SiteAccess(map[string]string{"database": feedDatabase}, map[string]string{"password": "fixture-warehouse-password"}))
 }
 
 func TestSiteConnectionsCreateSaysThatTheServerDidNotAnswer(t *testing.T) {
@@ -195,7 +195,7 @@ var refusedSettings = map[string]struct {
 	// recorded is the issue the Audit log has of the authorization that was not replaced.
 	recorded siteapi.ConnectionCheckIssue
 }{
-	"a setting": {wrongSetting("database"), "authorization.database", "This value of Database does not work", siteapi.ConnectionCheckIssueSetupRequired},
+	"a setting": {wrongSetting("database"), "authorization.values.database", "This value of Database does not work", siteapi.ConnectionCheckIssueSetupRequired},
 	"a setting that is not known": {
 		wrongSetting("engine Ordinary"), "authorization", "cannot be used with these settings", siteapi.ConnectionCheckIssueSetupRequired,
 	},
@@ -235,7 +235,7 @@ func TestSiteConnectionsUpdateIsRefusedAtTheSettingThatIsWrong(t *testing.T) {
 			owner := env.SiteActor(t, fixtures.HarborOwnerEmail)
 			params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.HarborID), ConnectionID: eid(fixtures.ConnectionHarborWarehouseID)}
 			form := fakeConnectionForm(gofakeit.New(1))
-			form.Authorization = siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"database": feedDatabase, "password": "fixture-warehouse-password"})
+			form.Authorization = siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(map[string]string{"database": feedDatabase}, map[string]string{"password": "fixture-warehouse-password"}))
 
 			_, err := owner.SiteConnectionsUpdate(t.Context(), form, params)
 

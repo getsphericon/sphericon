@@ -174,6 +174,7 @@ test('saves an SMS sender with the choices its number depends on and none of the
           connectionId: smsAccount.id,
           channel: 'sms',
           values: { from: '+15017250605', region: 'us1' },
+          secrets: {},
         },
       },
     ])

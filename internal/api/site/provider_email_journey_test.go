@@ -105,7 +105,7 @@ func TestSiteMadeUpEmailProviderIsConnectedWithItsSender(t *testing.T) {
 				pia := env.SiteActor(t, fixtures.PressOwnerEmail)
 				params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.PressID)}
 				values := siteapi.SiteSenderValues{provider.address: "Desk@MAIL.PRESS.TEST", provider.name: "Press Gazette"}
-				form := fakeIntegrationAccountForm(gofakeit.New(1), provider.id, siteapi.ConnectionSettings{"key": "another"},
+				form := fakeIntegrationAccountForm(gofakeit.New(1), provider.id, testhelper.SiteAccess(nil, map[string]string{"key": "another"}),
 					firstSenderOf(provider.id, siteapi.IntegrationChannelEmail, values))
 
 				account, err := pia.SiteConnectionsCreate(t.Context(), form, params)

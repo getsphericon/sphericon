@@ -26,6 +26,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
+	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/domain/sending/syncedrecords"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -113,7 +114,7 @@ func (f *feedImport) connect(t *testing.T) {
 	// test writes: authorize the account the test imports from.
 	account, err := testhelper.Module[*connections.Module](f.env).Create(t.Context(), f.member(), connections.CreateInput{
 		ProviderID: integrationstest.ChangingFeedID, Name: "Feed",
-		Authorization: map[string]string{"team": "example-team", "apiKey": "fixture-key"},
+		Authorization: providercatalog.Fields{Values: map[string]string{"team": "example-team"}, Secrets: map[string]string{"apiKey": "fixture-key"}},
 	})
 	require.NoError(t, err)
 	f.connection = account.Connection.ID

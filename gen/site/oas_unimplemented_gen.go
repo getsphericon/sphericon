@@ -1346,7 +1346,7 @@ func (UnimplementedHandler) SiteConnectionsPreviewSenderOptions(ctx context.Cont
 
 // SiteConnectionsPutReception implements SiteConnections_putReception operation.
 //
-// Save the write-only settings needed to verify direct callbacks. A field left out stays as saved.
+// Save the settings needed to verify direct callbacks. A secret left out stays as saved.
 //
 // PUT /workspaces/{workspaceId}/connections/{connectionId}/reception
 func (UnimplementedHandler) SiteConnectionsPutReception(ctx context.Context, req *SiteReceptionInput, params SiteConnectionsPutReceptionParams) (r *SiteReception, _ error) {

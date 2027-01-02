@@ -3,7 +3,7 @@
 
 namespace Sphericon;
 
-/** The values of a sender's fields, by the property names of the Provider's use schema. */
+/** The fields of a sender that are not secrets, by the property names of the Provider's use schema. */
 @openMap
 model SenderValues is Record<string>;
 
@@ -20,13 +20,16 @@ model GenericConfigInput {
   /** The Channel the sender sends on. */
   channel: IntegrationChannel;
 
-  /** The sender's fields, each a string, as the use schema for the Channel's Capability describes them. A refused value is reported at `config.values.<property>`. A read leaves out the secrets (`writeOnly` in the schema); an edit that leaves one blank keeps the saved one. */
+  /** The sender's fields that are not secrets, each a string, as the use schema for the Channel's Capability describes them. A refused one is reported at `config.values.<property>`. */
   values: SenderValues;
+
+  /** The sender's secrets, the fields the use schema marks `writeOnly`. An edit that leaves one out or blank keeps the saved one. A refused one is reported at `config.secrets.<property>`, and a secret among the `values` is refused. */
+  secrets?: ProviderSecrets;
 }
 
 /** A sender of any Provider as returned. */
 model GenericConfig {
-  ...GenericConfigInput;
+  ...OmitProperties<GenericConfigInput, "secrets">;
 
   /** The address the sender is shown by: the value of the use schema's field annotated `x-identity`. */
   address: string;
@@ -41,6 +44,7 @@ model GenericConfig {
    * The token to paste into the Provider beside `hookUrl`, where the Provider asks for one; present
    * only while `callbackSetup` is `manual`.
    */
+  @secret
   verifyToken?: string;
 
   /** The Callback setup of the Connection's own address, where the Provider also posts to it; absent elsewhere. */
@@ -55,6 +59,7 @@ model AccountCallback {
   url?: string;
 
   /** The verify token to paste beside it; present only while `setup` is `manual`. */
+  @secret
   verifyToken?: string;
 }
 
@@ -135,7 +140,7 @@ union IntegrationConfig {
 // secret schema. The contract names no adapter and no field: the provider catalog carries the list
 // and the schemas (docs/architecture/inbound-adapters.md).
 
-/** The value of each field of an Inbound adapter, by the property names of the adapter's schema in the provider catalog; a secret is a field the schema marks `writeOnly` */
+/** The fields of an Inbound adapter that are not secrets, by the property names of the adapter's schema in the provider catalog */
 @openMap
 model InboundValues is Record<string>;
 
@@ -144,7 +149,11 @@ model InboundInput {
   /** The adapter's name, as the Provider's manifest in the provider catalog lists it */
   adapter: string;
 
+  /** The fields that are not secrets */
   values: InboundValues;
+
+  /** The secrets, the fields the adapter's schema marks `writeOnly`. A secret among the `values` is refused */
+  secrets?: ProviderSecrets;
 }
 
 /** The Inbound adapter an Integration reads its callbacks with, as saved */

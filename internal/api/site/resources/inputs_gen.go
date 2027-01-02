@@ -51,6 +51,7 @@ import (
 	frequencycap "github.com/getsphericon/sphericon/internal/domain/sending/frequencycap"
 	integrations "github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	outboundmessages "github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
+	providercatalog "github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	sendingdomains "github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
 	sendingrules "github.com/getsphericon/sphericon/internal/domain/sending/sendingrules"
 	sendingwindow "github.com/getsphericon/sphericon/internal/domain/sending/sendingwindow"
@@ -870,8 +871,8 @@ func (c *InputsImpl) ChannelStateIn(source site.ChannelState) eligibility.State 
 func (c *InputsImpl) ConfigureReception(source *site.SiteReceptionInput) connections.ConfigureReceptionInput {
 	var connectionsConfigureReceptionInput connections.ConfigureReceptionInput
 	if source != nil {
-		connectionsConfigureReceptionInput.Settings = c.siteapiConnectionSettingsToMapStringString((*source).Settings)
-		connectionsConfigureReceptionInput.ConsentQuestions = c.siteapiConnectionSettingsToMapStringString((*source).ConsentQuestions)
+		connectionsConfigureReceptionInput.Settings = receptionSettings((*source))
+		connectionsConfigureReceptionInput.ConsentQuestions = c.siteapiConsentQuestionSelectionToMapStringString((*source).ConsentQuestions)
 		// connectionsConfigureReceptionInput.Origin: ignore
 	}
 	return connectionsConfigureReceptionInput
@@ -889,12 +890,18 @@ func (c *InputsImpl) ConfirmationEmailSet(source *site.SiteUpdateConfirmationEma
 	}
 	return workspacesSetConfirmationEmailInput
 }
+func (c *InputsImpl) ConnectionAuthorization(source site.ConnectionAuthorizationInput) providercatalog.Fields {
+	var providercatalogFields providercatalog.Fields
+	providercatalogFields.Values = c.siteapiConnectionSettingsToMapStringString(source.Values.Value)
+	providercatalogFields.Secrets = providerSecrets(source.Secrets)
+	return providercatalogFields
+}
 func (c *InputsImpl) ConnectionCreate(source *site.SiteCreateConnectionInput) connections.CreateInput {
 	var connectionsCreateInput connections.CreateInput
 	if source != nil {
 		connectionsCreateInput.Name = nameIn((*source).Name)
 		connectionsCreateInput.ProviderID = providerIDIn((*source).ProviderID)
-		connectionsCreateInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization)
+		connectionsCreateInput.Authorization = c.ConnectionAuthorization((*source).Authorization)
 	}
 	return connectionsCreateInput
 }
@@ -902,7 +909,7 @@ func (c *InputsImpl) ConnectionOAuth(source *site.SiteStartConnectionOAuthInput)
 	var connectionsOAuthStartInput connections.OAuthStartInput
 	if source != nil {
 		connectionsOAuthStartInput.ProviderID = providerIDIn((*source).ProviderID)
-		connectionsOAuthStartInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization.Value)
+		connectionsOAuthStartInput.Authorization = c.ConnectionAuthorization((*source).Authorization.Value)
 		connectionsOAuthStartInput.Name = (*source).Name
 		connectionsOAuthStartInput.ConnectionID = entityIDIn((*source).ConnectionID)
 	}
@@ -924,7 +931,7 @@ func (c *InputsImpl) ConnectionUpdate(source *site.SiteUpdateConnectionInput) co
 	if source != nil {
 		// connectionsUpdateInput.Revision: ignore
 		connectionsUpdateInput.Name = nameIn((*source).Name)
-		connectionsUpdateInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization.Value)
+		connectionsUpdateInput.Authorization = c.ConnectionAuthorization((*source).Authorization.Value)
 		connectionsUpdateInput.MaxPerSecond = maxPerSecondPatch((*source).MaxPerSecond)
 		connectionsUpdateInput.MaxPerDay = maxPerDayPatch((*source).MaxPerDay)
 		connectionsUpdateInput.CountWonDeals = boolPtrIn((*source).CountWonDeals)
@@ -2442,7 +2449,7 @@ func (c *InputsImpl) PreviewAccountOptions(source *site.PreviewAccountOptionsInp
 	var connectionsPreviewSenderOptionsInput connections.PreviewSenderOptionsInput
 	if source != nil {
 		connectionsPreviewSenderOptionsInput.Provider = providerIDIn((*source).ProviderID)
-		connectionsPreviewSenderOptionsInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization)
+		connectionsPreviewSenderOptionsInput.Authorization = c.ConnectionAuthorization((*source).Authorization)
 		connectionsPreviewSenderOptionsInput.Lookup = c.AccountOptionLookup((*source).Lookup)
 	}
 	return connectionsPreviewSenderOptionsInput
@@ -2451,7 +2458,7 @@ func (c *InputsImpl) PreviewSenderOptions(source *site.PreviewSenderOptionsInput
 	var connectionsPreviewSenderOptionsInput connections.PreviewSenderOptionsInput
 	if source != nil {
 		connectionsPreviewSenderOptionsInput.Provider = providerIDIn((*source).ProviderID)
-		connectionsPreviewSenderOptionsInput.Authorization = c.siteapiConnectionSettingsToMapStringString((*source).Authorization)
+		connectionsPreviewSenderOptionsInput.Authorization = c.ConnectionAuthorization((*source).Authorization)
 		connectionsPreviewSenderOptionsInput.Lookup = previewOptions(c, (*source).Lookup)
 	}
 	return connectionsPreviewSenderOptionsInput
@@ -3665,6 +3672,16 @@ func (c *InputsImpl) siteapiAutomationHTTPHeaderInputToHttpspecHeader(source sit
 	return httpspecHeader
 }
 func (c *InputsImpl) siteapiConnectionSettingsToMapStringString(source site.ConnectionSettings) map[string]string {
+	var mapStringString map[string]string
+	if source != nil {
+		mapStringString = make(map[string]string, len(source))
+		for key, value := range source {
+			mapStringString[key] = value
+		}
+	}
+	return mapStringString
+}
+func (c *InputsImpl) siteapiConsentQuestionSelectionToMapStringString(source site.ConsentQuestionSelection) map[string]string {
 	var mapStringString map[string]string
 	if source != nil {
 		mapStringString = make(map[string]string, len(source))

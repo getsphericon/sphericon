@@ -19,6 +19,14 @@ test('the HTTP step form takes a base64 signing secret, or none to keep the stor
   expect(refusedTaken).toEqual([])
 })
 
+test('a malformed signing secret is refused in the words of the field', () => {
+  const malformed = stepSchemas.http.safeParse({ ...HTTP, secret: 'submitted-secret' })
+
+  expect(malformed.error?.issues.map((issue) => [issue.path, issue.message])).toEqual([
+    [['secret'], 'The secret is not a valid base64 key'],
+  ])
+})
+
 test('a new HTTP step needs its URL, a stored one keeps the stored URL when left empty', () => {
   const fresh = stepSchemas.http.safeParse({ ...HTTP, stored: false })
   const stored = stepSchemas.http.safeParse(HTTP)

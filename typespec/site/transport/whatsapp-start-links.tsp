@@ -17,6 +17,7 @@ model IssueWhatsAppStartLinkInput {
 })
 model WhatsAppStartLinkResource {
   /** `https://wa.me/<number>?text=START%20<token>`. The token is shown only here: treat the link as a secret until it is used. */
+  @secret
   url: string;
 
   /** When the link lapses, 30 days after it is issued */

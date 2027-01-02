@@ -308,7 +308,7 @@ func TestSiteNoSubscriptionStartsWhileTheAccessIsRevoked(t *testing.T) {
 	params := siteapi.SiteConnectionsPutTopicSubscriptionParams{
 		WorkspaceID: eid(fixtures.TidewaterID), ConnectionID: eid(fixtures.ConnectionTidewaterLeavingStoreID), TopicID: "orders",
 	}
-	form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.ConnectionSettings{}}
+	form := &siteapi.SiteTopicSubscriptionChange{Active: true, Parameters: siteapi.TopicParameters{}}
 
 	_, err := owner.SiteConnectionsPutTopicSubscription(t.Context(), form, params)
 

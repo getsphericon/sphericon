@@ -24,7 +24,7 @@ func TestExternalTelegramConnectsABot(t *testing.T) {
 	manager := env.ExternalScoped(t, integrationAuditScopes...)
 	form := &externalapi.CreateConnectionInput{
 		Name: "Acme bot", ProviderID: "telegram",
-		Authorization: externalapi.ConnectionSettings{"token": env.Telegram.AddBot(7000000002, "acme_api_bot")},
+		Authorization: testhelper.ExternalAccess(nil, map[string]string{"token": env.Telegram.AddBot(7000000002, "acme_api_bot")}),
 		Sender:        firstSenderOf("telegram", externalapi.IntegrationChannelTelegram, externalapi.SenderValues{}),
 	}
 

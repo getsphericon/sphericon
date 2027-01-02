@@ -83,7 +83,7 @@ func TestSiteTelegramConnectionHasTheLimitOfItsProvider(t *testing.T) {
 	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
 	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
 	sender := firstSenderOf("telegram", siteapi.IntegrationChannelTelegram, siteapi.SiteSenderValues{})
-	form := fakeIntegrationAccountForm(gofakeit.New(1), "telegram", siteapi.ConnectionSettings{"token": token}, sender)
+	form := fakeIntegrationAccountForm(gofakeit.New(1), "telegram", testhelper.SiteAccess(nil, map[string]string{"token": token}), sender)
 
 	account, err := cora.SiteConnectionsCreate(t.Context(), form, params)
 
@@ -331,7 +331,7 @@ func TestSiteTelegramDeletedIntegrationTouchesNoBot(t *testing.T) {
 func TestSiteTelegramRefusesATokenTelegramDoesNotAccept(t *testing.T) {
 	for name, tc := range map[string]struct{ token, field string }{
 		"unknown to Telegram": {"3900199:AAfixturetokennobodyissued000000000", "authorization"},
-		"not shaped like one": {"not-a-token", "authorization.token"},
+		"not shaped like one": {"not-a-token", "authorization.secrets.token"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -339,7 +339,7 @@ func TestSiteTelegramRefusesATokenTelegramDoesNotAccept(t *testing.T) {
 			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
 			params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.CourierID)}
 			sender := firstSenderOf("telegram", siteapi.IntegrationChannelTelegram, siteapi.SiteSenderValues{})
-			form := fakeIntegrationAccountForm(gofakeit.New(1), "telegram", siteapi.ConnectionSettings{"token": tc.token}, sender)
+			form := fakeIntegrationAccountForm(gofakeit.New(1), "telegram", testhelper.SiteAccess(nil, map[string]string{"token": tc.token}), sender)
 
 			_, err := cora.SiteConnectionsCreate(t.Context(), form, params)
 
@@ -398,7 +398,7 @@ func TestSiteTelegramTakesItsAdapterBackAsRead(t *testing.T) {
 	env := testhelper.Setup(t)
 	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
 	params := siteapi.SiteIntegrationsUpdateParams{WorkspaceID: eid(fixtures.CourierID), IntegrationID: eid(fixtures.IntegrationCourierBotID)}
-	form := &siteapi.SiteUpdateIntegrationInput{Inbound: createWith(inboundOf("telegram", nil))}
+	form := &siteapi.SiteUpdateIntegrationInput{Inbound: createWith(inboundOf("telegram", nil, nil))}
 
 	updated, err := cora.SiteIntegrationsUpdate(t.Context(), form, params)
 
@@ -426,7 +426,7 @@ func TestSiteTelegramRefusesAnotherWorkspacesAccountOfTheSameBot(t *testing.T) {
 				pam := env.SiteActor(t, fixtures.PapermillOwnerEmail)
 				params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.PapermillID)}
 				sender := firstSenderOf("telegram", siteapi.IntegrationChannelTelegram, siteapi.SiteSenderValues{})
-				form := fakeIntegrationAccountForm(gofakeit.New(1), "telegram", siteapi.ConnectionSettings{"token": tokenOf(env)}, sender)
+				form := fakeIntegrationAccountForm(gofakeit.New(1), "telegram", testhelper.SiteAccess(nil, map[string]string{"token": tokenOf(env)}), sender)
 
 				_, err := pam.SiteConnectionsCreate(t.Context(), form, params)
 

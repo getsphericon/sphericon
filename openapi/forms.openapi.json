@@ -914,7 +914,8 @@
             "type": "string"
           },
           "token": {
-            "type": "string"
+            "type": "string",
+            "format": "password"
           }
         },
         "description": "A temporary draft reference and the Workspace collect key from the page."

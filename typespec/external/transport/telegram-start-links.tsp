@@ -17,6 +17,7 @@ model IssueTelegramStartLinkInput {
 })
 model TelegramStartLinkResource {
   /** `https://t.me/<bot>?start=<token>`. The token is shown only here: treat the link as a secret until it is used. */
+  @secret
   url: string;
 
   /** When the link lapses, 30 days after it is issued */

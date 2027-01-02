@@ -182,8 +182,20 @@ func (s Setup) compatibleSenderOptions(identity string, from Field) bool {
 	return true
 }
 
+// JoinAccount is Schema.Join of a Connection's authorization.
+func (s Setup) JoinAccount(in Fields) (map[string]string, error) {
+	if s.Account == nil {
+		return in.joined(), nil
+	}
+	values, refusal := s.Account.Join(in)
+	if refusal != nil {
+		return nil, refusal.Under(fieldname.Authorization)
+	}
+	return values, nil
+}
+
 // ValidateAccount checks a Connection's authorization; a refusal names its fields under
-// `authorization`, where the request holds them.
+// `authorization`, where the request holds them (Schema.Place).
 func (s Setup) ValidateAccount(values map[string]string) error {
 	if s.AccountFree {
 		if len(values) != 0 {
@@ -196,7 +208,7 @@ func (s Setup) ValidateAccount(values map[string]string) error {
 	}
 	err := s.Account.Validate(values)
 	if form, ok := errors.AsType[*validation.FieldsError](err); ok {
-		return form.Under(fieldname.Authorization)
+		return s.Account.Place(form).Under(fieldname.Authorization)
 	}
 	return err
 }
@@ -253,6 +265,21 @@ const maxSchemas = 1024
 // and each refresh, and a manifest changes only with its adapter. A kept Schema is shared, so it is
 // only read.
 var schemas = otter.Must(&otter.Options[schemaKey, *Schema]{MaximumSize: maxSchemas})
+
+// parseTopicSchema is parseUseSchema for the parameters of a topic, none of which is a secret: the
+// contract carries them as plain values.
+func parseTopicSchema(raw string) (*Schema, error) {
+	schema, err := parseUseSchema(raw)
+	if err != nil || schema == nil {
+		return schema, err
+	}
+	for _, name := range slices.Sorted(maps.Keys(schema.Properties)) {
+		if schema.IsSecret(name) {
+			return nil, schemaProblem(ProblemDoesNotCompile, name, errors.New("a topic parameter must not be writeOnly"))
+		}
+	}
+	return schema, nil
+}
 
 func parseSchemaOf(raw string, noFields bool) (*Schema, error) {
 	if raw == "" {
@@ -435,10 +462,10 @@ func (s *Schema) Validate(values map[string]string) error {
 }
 
 // Refuse refuses the setting name with the message id, worded with the setting's title: a refusal
-// at that field, for a rule the schema cannot state.
+// at that field, where a request gives it (Schema.Place), for a rule the schema cannot state.
 func (s *Schema) Refuse(name string, id i18n.ID) *validation.FieldsError {
 	form := &validation.FieldsError{}
-	form.Add(name, i18n.ID{}, i18n.Msg(id, s.field(name)))
+	form.Add(s.At(name), i18n.ID{}, i18n.Msg(id, s.field(name)))
 	return form
 }
 

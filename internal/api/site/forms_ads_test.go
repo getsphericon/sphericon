@@ -7,6 +7,7 @@ import (
 	"github.com/brianvoe/gofakeit/v7"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // adDay is a calendar day, held as midnight UTC of it.
@@ -64,6 +65,6 @@ func fakeUpdateWarehouseFeedForm() *siteapi.SiteUpdateWarehouseFeedInput {
 func feedCredentialsForm() *siteapi.SiteUpdateConnectionInput {
 	return &siteapi.SiteUpdateConnectionInput{
 		Name:          "Reports",
-		Authorization: siteapi.NewOptConnectionSettings(siteapi.ConnectionSettings{"password": "fixture-warehouse-password"}),
+		Authorization: siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(nil, map[string]string{"password": "fixture-warehouse-password"})),
 	}
 }

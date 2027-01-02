@@ -4,6 +4,7 @@ import (
 	"github.com/brianvoe/gofakeit/v7"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
 // fakeNewTopicForm is a valid form of a new Topic filled from faker.
@@ -61,13 +62,14 @@ func fakeRuleForm(faker *gofakeit.Faker) *siteapi.SiteUpdateRuleInput {
 // fakeTopicSubscriptionForm subscribes the topic of closed tickets, which asks for a queue.
 func fakeTopicSubscriptionForm(faker *gofakeit.Faker) *siteapi.SiteTopicSubscriptionChange {
 	return &siteapi.SiteTopicSubscriptionChange{
-		Active: true, Parameters: siteapi.ConnectionSettings{"queue": faker.RandomString([]string{"general", "priority"})},
+		Active: true, Parameters: siteapi.TopicParameters{"queue": faker.RandomString([]string{"general", "priority"})},
 	}
 }
 
 func fakeReceptionForm(faker *gofakeit.Faker) *siteapi.SiteReceptionInput {
 	return &siteapi.SiteReceptionInput{
-		Settings: siteapi.ConnectionSettings{"secret": faker.LetterN(16)}, ConsentQuestions: siteapi.ConnectionSettings{},
+		Values: siteapi.ConnectionSettings{}, Secrets: testhelper.SiteSecrets(map[string]string{"secret": faker.LetterN(16)}),
+		ConsentQuestions: siteapi.ConsentQuestionSelection{},
 	}
 }
 

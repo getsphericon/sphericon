@@ -84,7 +84,7 @@ func TestTheUnsubscribeAddressOfADeliveredBroadcastStopsTheNextOne(t *testing.T)
 	ctx := t.Context()
 	// test writes: the relay listens on a port of this run, which no fixture row can name
 	_, err := client.ConnectionsCreate(ctx, &externalapi.CreateConnectionInput{
-		Name: "relay", ProviderID: "smtp", Authorization: relay.Account(),
+		Name: "relay", ProviderID: "smtp", Authorization: testhelper.ExternalAccess(relay.Account(), nil),
 		Sender: externalapi.NewOptFirstSenderInput(externalapi.FirstSenderInput{
 			Name: "relay", IsDefault: externalapi.NewOptBool(true),
 			Config: externalapi.FirstSenderConfigInput{OneOf: externalapi.NewFirstSenderGenericConfigFirstSenderConfigInputSum(externalapi.FirstSenderGenericConfig{

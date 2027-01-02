@@ -57,7 +57,7 @@ func TestSiteFirstRealSenderBesideABuiltInOneIsTheDefault(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureProvidersExecutor(t)))
 	olive := env.SiteActor(t, fixtures.OliveOwnerEmail)
 	params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.OliveID)}
-	form := fakeIntegrationAccountForm(gofakeit.New(1), testhelper.FixtureSendingProviderID, siteapi.ConnectionSettings{"apiKey": "flow-key"},
+	form := fakeIntegrationAccountForm(gofakeit.New(1), testhelper.FixtureSendingProviderID, testhelper.SiteAccess(nil, map[string]string{"apiKey": "flow-key"}),
 		firstSender(siteapi.SiteSenderValues{"from": "hello@example.com"}))
 
 	account, err := olive.SiteConnectionsCreate(t.Context(), form, params)
@@ -75,11 +75,11 @@ func TestSiteFirstRealSenderBesideABuiltInOneIsTheDefault(t *testing.T) {
 // saves nothing.
 func TestSiteMadeUpAccountIsRefusedAtItsFieldPath(t *testing.T) {
 	for name, tc := range map[string]struct {
-		authorization siteapi.ConnectionSettings
+		authorization siteapi.ConnectionAuthorizationInput
 		from, field   string
 	}{
-		"no key":       {siteapi.ConnectionSettings{}, "hello@example.com", "authorization.apiKey"},
-		"a blank From": {siteapi.ConnectionSettings{"apiKey": "flow-key"}, "", "sender.config.values.from"},
+		"no key":       {testhelper.SiteAccess(nil, nil), "hello@example.com", "authorization.secrets.apiKey"},
+		"a blank From": {testhelper.SiteAccess(nil, map[string]string{"apiKey": "flow-key"}), "", "sender.config.values.from"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t, testhelper.WithProviderExecutor(testhelper.FixtureProvidersExecutor(t)))

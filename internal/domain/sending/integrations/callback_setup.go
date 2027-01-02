@@ -43,7 +43,7 @@ func (m *Module) setSMSCallbacks(ctx context.Context, account connections.Opened
 func smsHookRefusal(account connections.OpenedAccount, values map[string]string, err error) error {
 	if refusedIssue(err).GetKind() == v1.IssueKind_ISSUE_KIND_SETUP_REQUIRED {
 		identity := account.Setup.SMS.AddressField(values)
-		return refuse(validation.Nested(fieldname.Config, validation.Nested(fieldname.Values, identity)),
+		return refuse(validation.Nested(fieldname.Config, account.Setup.SMS.At(identity)),
 			i18n.ErrorsIntegrationSmsSenderNotFound, map[string]any{providerKey: account.Setup.DisplayName, "From": values[identity]})
 	}
 	return hookRefusal(account.Setup.DisplayName, err)

@@ -138,6 +138,7 @@ model SiteEventSourceKeyRotation {
 /** An Event source with its Key, which is shown only once */
 model SiteEventSourceKeyResponse {
   /** The full Key, to send as `Authorization: Bearer <key>` */
+  @secret
   key: string;
 
   resource: SiteEventSourceResource;
@@ -145,7 +146,9 @@ model SiteEventSourceKeyResponse {
 
 /** The input after a trust change, with a one-time secret only if the change issued a Key. */
 model SiteEventSourceTrustResponse {
+  @secret
   key?: string;
+
   resource: SiteEventSourceResource;
 }
 

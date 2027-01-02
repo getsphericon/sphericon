@@ -255,22 +255,40 @@ model ConnectionStanding {
   warnings: ConnectionStandingWarning[];
 }
 
-/** Write-only account settings. Field names come from the installed Provider manifest. */
+/** The fields of a Connection that are not secrets, by the property names of the Provider's schema. */
 @openMap
 model ConnectionSettings is Record<string>;
+
+/** A secret of a Provider's schema: a field it marks `writeOnly`. */
+// A scalar because `@secret` on a property does not reach the values of a map.
+@secret
+scalar ProviderSecret extends string;
+
+/** The secrets among a Provider's fields, by the property names of its schema: the ones it marks `writeOnly`. No read shows them, and one left out or blank on an edit keeps the saved one. */
+@openMap
+model ProviderSecrets is Record<ProviderSecret>;
+
+/** The access to a Provider's account: every field of the Provider's account schema, its secrets apart. A refused field is reported where it was sent: `authorization.values.<property>` or `authorization.secrets.<property>`. */
+model ConnectionAuthorizationInput {
+  /** The fields that are not secrets. An edit keeps what is left out. */
+  values?: ConnectionSettings;
+
+  /** The secrets, the fields the schema marks `writeOnly`. A secret among the `values` is refused. */
+  secrets?: ProviderSecrets;
+}
 
 /** The account half of a new Connection: its name, Provider and authorization. */
 model AuthorizeConnectionInput {
   name: Name;
   providerId: string;
-  authorization: ConnectionSettings;
+  authorization: ConnectionAuthorizationInput;
 }
 
 /** Update the Connection's name and Provider limit. Supplied settings are verified for the same Provider account before saving. */
 @example(#{ name: "Production SMS", maxPerSecond: 10 })
 model UpdateConnectionInput {
   name: Name;
-  authorization?: ConnectionSettings;
+  authorization?: ConnectionAuthorizationInput;
 
   /** Provider limit: most messages per second (1 to 10 000) for every Integration through the Connection together; null clears the limit, omit to keep */
   maxPerSecond?: MaxPerSecond | null;

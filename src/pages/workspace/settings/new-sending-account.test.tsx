@@ -40,7 +40,9 @@ const madeUp = siteProvider({
   setup: 'accountSchema',
   categories: [{ id: 'email', title: 'Email' }],
   capabilities: ['emailSend'],
-  accountSchema: object(['apiKey'], { apiKey: { type: 'string', title: 'API key' } }),
+  accountSchema: object(['apiKey'], {
+    apiKey: { type: 'string', title: 'API key', writeOnly: true },
+  }),
   useSchemas: { emailSend: object(['from'], { from: { type: 'string', title: 'From address' } }) },
   accountNoun: 'workspace',
   accountNounPlural: 'workspaces',
@@ -70,7 +72,10 @@ test('walks the two steps of an account of any Provider, goes back to the access
       recording(
         bodies,
         inTurn(
-          () => siteRefusal(400, { fields: { 'authorization.apiKey': 'The key is not accepted' } }),
+          () =>
+            siteRefusal(400, {
+              fields: { 'authorization.secrets.apiKey': 'The key is not accepted' },
+            }),
           () => HttpResponse.json(created, { status: 201 }),
         ),
       ),
@@ -101,7 +106,7 @@ test('walks the two steps of an account of any Provider, goes back to the access
     {
       name: 'Fixture Sender',
       providerId: 'fixture-sender',
-      authorization: { apiKey: 'wrong-key' },
+      authorization: { values: {}, secrets: { apiKey: 'wrong-key' } },
       sender: {
         name: '',
         isDefault: false,
@@ -110,6 +115,7 @@ test('walks the two steps of an account of any Provider, goes back to the access
           providerId: 'fixture-sender',
           channel: 'email',
           values: { from: 'hello@example.com' },
+          secrets: {},
         },
       },
     },
@@ -123,7 +129,7 @@ test('walks the two steps of an account of any Provider, goes back to the access
     .toBe(
       `/workspaces/${workspace.id}/settings/sending-providers/fixture-sender/accounts/${created.id}`,
     )
-  expect(bodies.at(-1)).toMatchObject({ authorization: { apiKey: 'right-key' } })
+  expect(bodies.at(-1)).toMatchObject({ authorization: { secrets: { apiKey: 'right-key' } } })
 })
 
 test('recovers from an unavailable directory and selects from the current sender choices', async () => {
@@ -237,7 +243,10 @@ test('recovers from an unavailable directory and selects from the current sender
     .poll(() => lookups)
     .toContainEqual({
       providerId: madeUp.providerId,
-      authorization: { passphrase: 'directory-key', comment: 'Newsroom' },
+      authorization: {
+        values: { comment: 'Newsroom' },
+        secrets: { passphrase: 'directory-key' },
+      },
       lookup: {
         channel: 'email',
         field: 'mailbox',
@@ -282,7 +291,10 @@ test('recovers from an unavailable directory and selects from the current sender
     .poll(() => saved)
     .toMatchObject([
       {
-        authorization: { passphrase: 'directory-key', comment: 'Newsroom' },
+        authorization: {
+          values: { comment: 'Newsroom' },
+          secrets: { passphrase: 'directory-key' },
+        },
         sender: {
           config: {
             channel: 'email',

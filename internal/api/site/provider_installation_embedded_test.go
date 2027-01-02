@@ -60,7 +60,7 @@ func TestSiteEmbeddedProviderInstallation(t *testing.T) {
 		params := siteapi.SiteConnectionsCreateParams{WorkspaceID: eid(fixtures.PressID)}
 		form := &siteapi.SiteCreateConnectionInput{
 			ProviderID: integrationstest.SupportDeskProviderID, Name: siteapi.Name(gofakeit.New(1).Company()),
-			Authorization: siteapi.ConnectionSettings{"apiKey": "desk-key"},
+			Authorization: testhelper.SiteAccess(nil, map[string]string{"apiKey": "desk-key"}),
 		}
 
 		account, err := pia.SiteConnectionsCreate(t.Context(), form, params)
