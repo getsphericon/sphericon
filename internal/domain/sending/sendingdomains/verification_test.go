@@ -13,6 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/dnstest"
@@ -27,7 +28,7 @@ import (
 
 // domains is the module over the test's database, its checks resolving through lookup.
 func domains(env *testhelper.TestEnv, lookup domainname.TXTLookup) *sendingdomains.Module {
-	return sendingdomains.New(env.Bus, nil, lookup, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now)
+	return sendingdomains.New(env.Bus, nil, lookup, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), testhelper.Module[*config.Config](env).MailstreamAdviceFloor, time.Now)
 }
 
 // acme is the scope of the Workspace the checked fixture domains belong to.
@@ -147,7 +148,7 @@ func TestVerify_aFailingNoticeNeverFailsTheCheck(t *testing.T) {
 func TestRecheck_withoutASystemSenderStillFlips(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutSystemSender())
 	ctx := t.Context()
-	m := sendingdomains.New(env.Bus, nil, dnstest.Resolver(t, nil).LookupTXT, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now)
+	m := sendingdomains.New(env.Bus, nil, dnstest.Resolver(t, nil).LookupTXT, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), testhelper.Module[*config.Config](env).MailstreamAdviceFloor, time.Now)
 
 	err := m.Recheck(ctx, acme(env), fixtures.SendingDomainVerifiedID)
 

@@ -269,8 +269,9 @@ table's one file, written as comments so the file stays valid YAML for the forma
 same `Load` as the other rows; loading a table a second time would wipe the first (the loader
 deletes every table of its files first), so volume never comes from a second loader. The generator
 reads a loop body once and refuses a `# fixture:` name inside one. Every row is one INSERT into the
-template of every test run, so keep the volume small and scale the code under test's thresholds
-down in the test, with scenarios at day offsets of their own in `events.yml`.
+template of every test run, so keep the volume small, with scenarios at day offsets of their own in
+`events.yml`. A bound of the product that takes many rows to reach is a field of `config.Fixed`, and the
+test lowers it with `WithConfig`. A test of an index needs no volume: it turns the other kinds of scan off.
 
 ### Credentials and anchor identities
 

@@ -13,10 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/messagekind"
 )
 
-const (
-	mailstreamAdviceWindow    = 30 * 24 * time.Hour
-	mailstreamAdviceThreshold = 50_000
-)
+const mailstreamAdviceWindow = 30 * 24 * time.Hour
 
 // Detail is a Sending domain with its recommendation based on recent email traffic (ADR 0280).
 type Detail struct {
@@ -68,5 +65,5 @@ func (m *Module) recommendSeparateMarketingDomain(ctx context.Context, s *scoped
 			transactional = true
 		}
 	}
-	return total > mailstreamAdviceThreshold && marketing && transactional, nil
+	return total > m.adviceFloor && marketing && transactional, nil
 }

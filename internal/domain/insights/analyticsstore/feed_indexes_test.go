@@ -2,6 +2,7 @@ package analyticsstore_test
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"testing"
 
@@ -15,7 +16,8 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// planOf is PostgreSQL's plan of the query, the statistics of the table brought up to date first.
+// planOf is PostgreSQL's plan of the query, the statistics of the table brought up to date first, when an
+// index alone may give the rows and their order: on the fixtures' small tables it would read and sort them all.
 func planOf(t *testing.T, env *testhelper.TestEnv, table, query string) string {
 	t.Helper()
 	tx, err := env.DB.Tx(t.Context())
@@ -25,6 +27,10 @@ func planOf(t *testing.T, env *testhelper.TestEnv, table, query string) string {
 	require.True(t, ok, "the client runs on the application's driver")
 	// raw sql: ANALYZE is a server command.
 	require.NoError(t, conn.Exec(t.Context(), "ANALYZE "+table, []any{}, nil))
+	for _, step := range []string{"seqscan", "bitmapscan", "sort"} {
+		// raw sql: a setting of the planner, for this transaction.
+		require.NoError(t, conn.Exec(t.Context(), "SET LOCAL enable_"+step+" = off", []any{}, nil))
+	}
 	var rows entsql.Rows
 	// raw sql: EXPLAIN is a server command.
 	require.NoError(t, conn.Query(t.Context(), "EXPLAIN "+query, []any{}, &rows))
@@ -34,14 +40,13 @@ func planOf(t *testing.T, env *testhelper.TestEnv, table, query string) string {
 	return strings.Join(lines, "\n")
 }
 
-// A Warehouse feed reads what one Workspace wrote between two transactions (ADR 0417): among the
-// writes of others, that read takes the index that starts with the Workspace. The dataset's few new
-// writes of Acme lie among its own history, where an index of the Workspace alone would read it
-// all, and among Initech's new writes, which an index of the stamp alone would read too.
+// A Warehouse feed reads what one Workspace wrote between two transactions (ADR 0417), in the order it was
+// written. That read takes the index that starts with the Workspace: the index of the stamp alone would read
+// what every other Workspace wrote too.
 func TestOneWorkspacesChangesAreReadByTheIndexThatStartsWithIt(t *testing.T) {
-	env := testhelper.Setup(t, testhelper.WithFixtureDataset("warehouse-feed-volume"))
-	// The dataset's stamps: 5 before the position, 10 at it. No transaction of a load is that old.
-	const position, horizon = 10, 11
+	env := testhelper.Setup(t)
+	// Every row of the fixtures lies between the two.
+	const position, horizon = 1, math.MaxInt64
 
 	for index, table := range map[string]string{
 		"contact_workspace_id_written_xid_id":          "contacts",

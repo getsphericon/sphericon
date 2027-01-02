@@ -73,6 +73,8 @@ type Module struct {
 	lookupMX domainname.MXLookup
 	// integrations are the Workspace's email Integrations, whose envelopes a check reads.
 	integrations *integrations.EmailProvider
+	// adviceFloor is the volume past which a domain gets the advice of ADR 0280 (MailstreamAdviceFloor).
+	adviceFloor int
 	// now is the Instance clock a check and a lost verification are stamped by.
 	now func() time.Time
 }
@@ -80,9 +82,10 @@ type Module struct {
 // New builds the module over the bus, which opens the transactions its writes run in (a check's DKIM outcome is
 // stored and its loss published in one, which tells the Owners, ADR 0105), lookup resolves the
 // DNS records a check reads, integs are the Workspace's email Integrations whose envelopes
-// a check reads (ADR 0184), and now is the Instance clock.
-func New(bus *events.Bus, cipher *secrets.Cipher, lookup domainname.TXTLookup, lookupMX domainname.MXLookup, integs *integrations.EmailProvider, now func() time.Time) *Module {
-	return &Module{bus: bus, cipher: cipher, dns: NewDNS(lookup), lookupMX: lookupMX, integrations: integs, now: now}
+// a check reads (ADR 0184), adviceFloor is the configuration's MailstreamAdviceFloor, and now is the
+// Instance clock.
+func New(bus *events.Bus, cipher *secrets.Cipher, lookup domainname.TXTLookup, lookupMX domainname.MXLookup, integs *integrations.EmailProvider, adviceFloor int, now func() time.Time) *Module {
+	return &Module{bus: bus, cipher: cipher, dns: NewDNS(lookup), lookupMX: lookupMX, integrations: integs, adviceFloor: adviceFloor, now: now}
 }
 
 // CreateInput is a new Sending domain. An empty Selector means DefaultSelector.
