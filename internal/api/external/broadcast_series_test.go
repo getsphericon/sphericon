@@ -44,7 +44,7 @@ func fakeNewEmailSeriesForm(faker *gofakeit.Faker) *externalapi.CreateEmailBroad
 		Definition: externalapi.EmailBroadcastSeriesDefinitionInput{
 			Schedule:  fakeSeriesSchedule(faker),
 			FeedURL:   fakeSeriesFeed(faker),
-			MaxItems:  externalapi.BroadcastSeriesMaxItems(faker.IntRange(1, 10)),
+			MaxItems:  5,
 			SegmentID: externalapi.NewOptNilEntityID(testhelper.EID[externalapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 			Content: externalapi.EmailBroadcastVariantInput{
 				Channel: externalapi.EmailBroadcastVariantInputChannelEmail,
@@ -61,7 +61,7 @@ func fakeNewSMSSeriesForm(faker *gofakeit.Faker) *externalapi.CreateSMSBroadcast
 		Definition: externalapi.SMSBroadcastSeriesDefinitionInput{
 			Schedule:  fakeSeriesSchedule(faker),
 			FeedURL:   fakeSeriesFeed(faker),
-			MaxItems:  externalapi.BroadcastSeriesMaxItems(faker.IntRange(1, 10)),
+			MaxItems:  5,
 			SegmentID: externalapi.NewOptNilEntityID(testhelper.EID[externalapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 			Content: externalapi.SMSBroadcastVariantInput{
 				Channel: externalapi.SMSBroadcastVariantInputChannelSMS,
@@ -78,7 +78,7 @@ func fakeNewTelegramSeriesForm(faker *gofakeit.Faker) *externalapi.CreateTelegra
 		Definition: externalapi.TelegramBroadcastSeriesDefinitionInput{
 			Schedule:  fakeSeriesSchedule(faker),
 			FeedURL:   fakeSeriesFeed(faker),
-			MaxItems:  externalapi.BroadcastSeriesMaxItems(faker.IntRange(1, 10)),
+			MaxItems:  5,
 			SegmentID: externalapi.NewOptNilEntityID(testhelper.EID[externalapi.EntityID](fixtures.SegmentAllContactsAcmeID)),
 			Content: externalapi.TelegramBroadcastVariantInput{
 				Channel: externalapi.TelegramBroadcastVariantInputChannelTelegram,

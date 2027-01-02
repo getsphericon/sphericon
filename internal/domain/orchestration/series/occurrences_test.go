@@ -1,6 +1,7 @@
 package series_test
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -343,6 +344,18 @@ func TestTheReadOfAnOldFeedSaysNothingOfTheNewOne(t *testing.T) {
 	assert.Empty(t, seriesIDs(failing))
 }
 
+// publishAgain stops the series and publishes its live version again.
+func (w world) publishAgain(ctx context.Context, on series.Address) error {
+	// test writes: the stop that overtakes the read of the feed is what the callers check
+	stopped, err := w.series.Deactivate(ctx, w.almanac(), on)
+	if err != nil {
+		return err
+	}
+	// test writes: so is the Publish after it
+	_, err = w.series.Publish(ctx, w.almanac(), on, stopped.Series.Revision)
+	return err
+}
+
 // A series stopped and published again while its feed was read starts afresh: what the read found of the
 // feed is not put back on it.
 func TestTheReadOfAFeedSaysNothingOfASeriesPublishedAgain(t *testing.T) {
@@ -351,10 +364,8 @@ func TestTheReadOfAFeedSaysNothingOfASeriesPublishedAgain(t *testing.T) {
 	on := series.Address{ID: fixtures.SeriesAlmanacUnreadableID}
 	w.blog.SetDown(true)
 	w.blog.WhileRead(func() {
-		stopped, err := w.series.Deactivate(t.Context(), w.almanac(), on)
-		assert.NoError(t, err)
 		w.blog.SetDown(false)
-		_, err = w.series.Publish(t.Context(), w.almanac(), on, stopped.Series.Revision)
+		err := w.publishAgain(t.Context(), on)
 		assert.NoError(t, err)
 	})
 

@@ -65,7 +65,8 @@ func seriesPublisher(t *testing.T, answer func(context.Context, *mcp.ElicitReque
 	t.Helper()
 	blog := testhelper.NewBlog(t)
 	env := testhelper.Setup(t, testhelper.WithWebhookReceiver(blog.URL))
-	return env, env.MCPClientAsking(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, broadcastSender...), answer)
+	agent := env.MCPClientAsking(t, env.AgentConnectionBearer(t, fixtures.OwnerJohnEmail, broadcastSender...), answer)
+	return env, agent
 }
 
 // Publishing a series asks a person, who is told whom it reaches, when it sends, which feed writes its

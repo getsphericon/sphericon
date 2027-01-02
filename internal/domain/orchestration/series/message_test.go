@@ -45,6 +45,7 @@ func TestATestSendOfAnIssueCarriesItsItems(t *testing.T) {
 	w.decideAt(t, fixtures.AlmanacID, fixtures.SeriesAlmanacWeeklyID, firstMonday)
 	issue := w.latestIssue(t, fixtures.SeriesAlmanacWeeklyID)
 
+	// test writes: the Test send of the issue is the operation under test
 	_, err := testhelper.Module[*broadcasts.Module](w.TestEnv).SendEmailTest(t.Context(), w.almanac(), issue.ID, outboundmessages.EmailTestAddress{Email: "author@example.com"})
 
 	require.NoError(t, err)
