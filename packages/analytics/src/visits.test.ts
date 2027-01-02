@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw'
 import { afterEach, beforeEach, expect, onTestFinished, test, vi } from 'vitest'
 
-import { formHostUrl } from '../../../src/test/trackerForms.ts'
+import { formConfigUrl } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import type { CollectEventInput, CollectEventsInput } from './generated/collect/models.ts'
 
@@ -145,7 +145,7 @@ test('consent given later sends the entry as it was, and nothing is sent or stor
     '?token=t0ken&utm_source=news&email=ann%40example.com&utm_my=x&fbclid=f1#access',
     'https://ann:secret@mail.example/inbox?q=ann%40example.com#m1',
   )
-  await expect.poll(() => configured).toEqual([formHostUrl('config', { key })])
+  await expect.poll(() => configured).toEqual([formConfigUrl({ key })])
   history.pushState(history.state, '', '?utm_source=route')
   vi.setSystemTime(OPENED_AT.getTime() + MINUTE_MS / 2)
 
@@ -170,7 +170,7 @@ test('a refusal sends no visit, and consent given after it starts one from then 
   const { events, configured } = serve(true)
   const key = 'ck_visit_denied'
   const tracker = await openTab(key, '?utm_source=news')
-  await expect.poll(() => configured).toEqual([formHostUrl('config', { key })])
+  await expect.poll(() => configured).toEqual([formConfigUrl({ key })])
   tracker.setTrackerConsent('denied')
   const grantedAt = new Date(OPENED_AT.getTime() + MINUTE_MS / 2)
   vi.setSystemTime(grantedAt)
@@ -276,7 +276,7 @@ test.each(['reload', 'back_forward'] as const)(
     const key = `ck_visit_accepted_${type}`
     const entry = ['?utm_source=news', 'https://search.example/'] as const
     await openTab(key, ...entry)
-    await expect.poll(() => configured).toEqual([formHostUrl('config', { key })])
+    await expect.poll(() => configured).toEqual([formConfigUrl({ key })])
 
     const tracker = await openAgain(type, key, ...entry)
     tracker.setTrackerConsent('granted')
@@ -291,7 +291,7 @@ test('a reset before consent leaves the entry of the person who signed out untol
   const { events, configured } = serve(true)
   const key = 'ck_visit_reset_pending'
   const tracker = await openTab(key, '?utm_source=news', 'https://search.example/')
-  await expect.poll(() => configured).toEqual([formHostUrl('config', { key })])
+  await expect.poll(() => configured).toEqual([formConfigUrl({ key })])
 
   tracker.reset()
   expect(JSON.stringify(localStorage)).not.toContain(key)

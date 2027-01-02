@@ -15,6 +15,7 @@ valid:
   - 'same := got == "/a+b"'
   - 'address + "?" + query.Encode()'
   - 'fmt.Fprintf(w, "%s %d", name, count)'
+  - 'line := fmt.Sprintf("GET %s", "/api/contacts")'
 invalid:
   - 'fmt.Fprintf(w, "/api/contacts/%d", id)'
   - 'fmt.Sprintf("%s?key=%s", address, key)'

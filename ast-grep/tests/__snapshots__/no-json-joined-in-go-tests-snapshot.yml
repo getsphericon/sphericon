@@ -188,6 +188,10 @@ snapshots:
         style: primary
         start: 39
         end: 53
+      - source: '"order_id"'
+        style: secondary
+        start: 27
+        end: 37
       - source: '"order_id": `"` + id + `"`'
         style: secondary
         start: 27
@@ -202,6 +206,10 @@ snapshots:
         style: primary
         start: 39
         end: 60
+      - source: '"order_id"'
+        style: secondary
+        start: 27
+        end: 37
       - source: '"order_id": fmt.Sprintf("%q", id)'
         style: secondary
         start: 27

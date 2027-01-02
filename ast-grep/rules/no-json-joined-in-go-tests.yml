@@ -46,18 +46,29 @@ rule:
         kind: literal_element
         inside:
           kind: keyed_element
+          # A header's value is quoted too, and is no JSON: "If-Match".
+          has:
+            nthChild: 1
+            regex: '^["`][a-z]'
     - kind: call_expression
       all:
         - has:
             field: function
-            regex: '^fmt\.(Sprintf|Fprintf|Appendf)$'
+            regex: '^fmt\.Sprintf$'
         - has:
             field: arguments
             has:
-              any:
-                - nthChild: 1
-                - nthChild: 2
-              # The start of a document, or a key whose value is formatted in.
+              nthChild: 1
+              regex: '^`(\s*[\[{]+\s*"|(?s:.*)"[\w$-]+"\s*:\s*[\[{]*"?%)'
+    - kind: call_expression
+      all:
+        - has:
+            field: function
+            regex: '^fmt\.(Fprintf|Appendf)$'
+        - has:
+            field: arguments
+            has:
+              nthChild: 2
               regex: '^`(\s*[\[{]+\s*"|(?s:.*)"[\w$-]+"\s*:\s*[\[{]*"?%)'
     - kind: call_expression
       regex: '^fmt\.Sprintf\("%q",'
@@ -65,3 +76,7 @@ rule:
         kind: literal_element
         inside:
           kind: keyed_element
+          # A header's value is quoted too, and is no JSON: "If-Match".
+          has:
+            nthChild: 1
+            regex: '^["`][a-z]'

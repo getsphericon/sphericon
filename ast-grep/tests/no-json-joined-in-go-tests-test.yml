@@ -9,6 +9,9 @@ valid:
   - 'jx.Raw(testhelper.Document(t, id))'
   - 'json.RawMessage(`{"a":1}`)'
   - 'name := fmt.Sprintf("%q", name)'
+  - 'headers := map[string]string{"If-Match": fmt.Sprintf("%q", revision)}'
+  - 'headers := map[string]string{"If-Match": `"` + revision + `"`}'
+  - 'text := fmt.Sprintf("%s", `{"name":"Renamed"}`)'
 invalid:
   - 'want := fmt.Sprintf(`"created_by":{"to":%d}`, id)'
   - 'props := map[string]string{"order_id": fmt.Sprintf("%q", id)}'

@@ -28,6 +28,14 @@ rule:
         - has:
             field: operator
             regex: '^\+$'
-        - has:
-            kind: string
-            regex: '^.(/[a-z]|[?&]\w+=)'
+        - any:
+            - has:
+                kind: string
+                regex: '^.[?&]\w+='
+            - has:
+                kind: string
+                regex: '^./[a-z]'
+              not:
+                has:
+                  field: left
+                  regex: '([oO]rigin|ORIGIN|Url)$'

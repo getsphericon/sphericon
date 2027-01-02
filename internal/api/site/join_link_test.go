@@ -278,9 +278,7 @@ func TestAVerifiedUserJoinsByTheLinkAtOnceAsAMember(t *testing.T) {
 	require.Equal(t, []string{testhelper.ID(fixtures.TidewaterInviteeNellID)}, targets)
 	assert.Equal(t, events.ActorUser, joins[0].Actor.Kind)
 	assert.Equal(t, fixtures.TidewaterInviteeNellName, joins[0].Actor.Name)
-	diff := testhelper.JSONFieldsOf(t, diffOf(t, joins[0]))
-	createdByAbe := testhelper.Document(t, map[string]int64{"to": fixtures.TidewaterManagerAbeID})
-	assert.JSONEq(t, createdByAbe, string(diff["created_by"]))
+	assert.Equal(t, events.Became(float64(fixtures.TidewaterManagerAbeID)), joins[0].Diff["created_by"])
 }
 
 func TestAMemberWhoFollowsTheLinkJoinsNothing(t *testing.T) {

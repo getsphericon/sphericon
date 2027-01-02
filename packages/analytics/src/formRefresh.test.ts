@@ -1,7 +1,11 @@
 import { expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
-import { formDisplayHandler, formHostUrl } from '../../../src/test/trackerForms.ts'
+import {
+  formDisplayHandler,
+  formConfigUrl,
+  formContentUrl,
+} from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import type { PublicForm } from './formDisplay.ts'
 import { formTestConfig } from './formTestConfig.ts'
@@ -28,8 +32,8 @@ test('discovers new versions on a visible tab and keeps open content while a sto
   const visibility = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
   const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false)
   const key = 'ck_refresh_forms'
-  const configURL = formHostUrl('config', { key })
-  const contentURL = formHostUrl('content', {
+  const configURL = formConfigUrl({ key })
+  const contentURL = formContentUrl({
     key,
     id: replacement.id,
     version: replacement.version,

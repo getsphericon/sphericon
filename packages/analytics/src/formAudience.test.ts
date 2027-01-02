@@ -3,7 +3,7 @@ import { expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
 
 import { inTurn } from '../../../src/test/answers.ts'
-import { formDisplayHandler, formHostUrl } from '../../../src/test/trackerForms.ts'
+import { formDisplayHandler, formContentUrl } from '../../../src/test/trackerForms.ts'
 import { worker } from '../../../src/test/worker.ts'
 import { formChallenge, formTestDocument, signupFields } from './formTestDocument.ts'
 import type { FormAudienceGrantInput } from './generated/forms/models.ts'
@@ -13,7 +13,7 @@ test('checks personalized forms after grants, Identify, replacement and a succes
   const calls: FormAudienceGrantInput[] = []
   const key = 'ck_form_audience'
   const audience = { key }
-  const contentURL = formHostUrl('content', { key, id: '51', version: '81' })
+  const contentURL = formContentUrl({ key, id: '51', version: '81' })
   const served = vi.fn<(url: string) => void>()
   let version = '81'
   let age = '57'

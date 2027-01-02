@@ -9,6 +9,8 @@ valid:
   - 'http.post(`${trackerUrl}/collect/events`, tracked)'
   - 'const PAGE = `${location.origin}/public/page`'
   - 'const entry = `${routePath(Route)}?${callbackQuery}`'
+  - 'http.post(trackerUrl + "/collect/events", tracked)'
+  - 'const PAGE = location.origin + "/public/page"'
 invalid:
   - 'router.history.push(`${LIST}?page=2`)'
   - 'expect(path).toBe(`/workspaces/101/contacts/${id}`)'
