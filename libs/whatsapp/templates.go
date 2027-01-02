@@ -157,6 +157,9 @@ func (c *Client) Templates(ctx context.Context, token, businessAccountID string)
 		if err != nil {
 			return nil, err
 		}
+		if page.Data == nil {
+			return nil, errNoList
+		}
 		all = append(all, page.Data...)
 		if page.Paging.Next == "" {
 			return all, nil
