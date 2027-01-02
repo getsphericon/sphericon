@@ -1,5 +1,5 @@
 ---
-build: [4607, 4608, 4609, 4610, 4611, 4612, 4613, 4614, 4615, 4616, 4617, 4618]
+build: [4619, 4607, 4608, 4609, 4610, 4611, 4612, 4613, 4614, 4615, 4616, 4617, 4618, 4620]
 ---
 
 # ClickHouse answers what is counted over many Contacts, once an Instance connects it
