@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.36.0](https://github.com/getsphericon/sphericon/compare/v0.35.0...v0.36.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* **contacts:** Visitors with no Contact last seen more than 13 months ago are deleted for good with their Events, in every Workspace, from the first 02:00 UTC after the Upgrade on. Upgrade: back up the database first if you need that history. To keep it longer, set a period of 25 months in Settings, Privacy and consent of each Workspace before that hour.
+* **contract:** a credential in `authorization`, `config.values`, `inbound.values` or the reception's `settings` is refused. Upgrade: send it in `secrets`, and the plain fields of an account in `authorization.values`.
+
+### Features
+
+* **broadcasts:** send a digest of a feed as a Broadcast series ([#4589](https://github.com/getsphericon/sphericon/issues/4589)) ([581d188](https://github.com/getsphericon/sphericon/commit/581d188d1b478e34c6a46834f26c2300a8d233b5))
+* **contacts:** delete the Visitors nobody identified after a period the Workspace sets ([#4594](https://github.com/getsphericon/sphericon/issues/4594)) ([88cd853](https://github.com/getsphericon/sphericon/commit/88cd85345a4b8935add93a9ff859a024599ed784))
+* **contract:** mark the credentials with `[@secret](https://github.com/secret)`, and take a Provider's secrets apart ([#4583](https://github.com/getsphericon/sphericon/issues/4583)) ([babd1fa](https://github.com/getsphericon/sphericon/commit/babd1fa81451088963f8e8add10868f0b18ea691))
+* **tracker:** hand a Visitor over between the Workspace's sites on different domains ([#4585](https://github.com/getsphericon/sphericon/issues/4585)) ([4a0c31c](https://github.com/getsphericon/sphericon/commit/4a0c31c9d58e81917c764b90500e7c00a87c2eba))
+
+
+### Bug Fixes
+
+* **dev:** keep other projects' databases in worktrees:gc ([6879d48](https://github.com/getsphericon/sphericon/commit/6879d48d7d9f33219cb04b19b7fc759a08e7c745))
+* **dev:** start the contract server's database first, and seed its mail port ([#4626](https://github.com/getsphericon/sphericon/issues/4626)) ([1add9f5](https://github.com/getsphericon/sphericon/commit/1add9f5d58a6f7f9f7dded80fb2086f83a88e548))
+* **whatsapp:** refuse an answer without its list ([#4623](https://github.com/getsphericon/sphericon/issues/4623)) ([5d23e04](https://github.com/getsphericon/sphericon/commit/5d23e0407a88081fea3bf1c5195adb727ee1357a))
+
 ## [0.35.0](https://github.com/getsphericon/sphericon/compare/v0.34.0...v0.35.0) (2027-01-01)
 
 
