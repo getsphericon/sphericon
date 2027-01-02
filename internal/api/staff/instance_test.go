@@ -176,8 +176,8 @@ func TestThePreviewIsTheValidReportAndWorksWithSendingOff(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, telemetryschema.Validate(body))
 	state := h.instanceState(t)
-	want := testhelper.Document(t, state.InstanceID)
-	assert.JSONEq(t, want, string(preview["instanceId"]))
+	instanceID := testhelper.JSONValue[string](t, preview["instanceId"])
+	assert.Equal(t, state.InstanceID, instanceID)
 }
 
 // The email figures are the exact counts of the 30 days before the Instance clock: on a clock in

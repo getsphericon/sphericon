@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"slices"
 	"testing"
@@ -168,6 +167,23 @@ func TestAMemberReadsTheSendingRules(t *testing.T) {
 	assert.Equal(t, []siteapi.SiteSendingWindow{acmeWindow, onWhatsApp(acmeWindow)}, rules.SendingWindows)
 }
 
+// auditedCap is a frequency cap as an Audit entry's Diff holds it: nil limits are those of a country without a cap.
+func auditedCap(channel string, country, maxMessages, periodMinutes any) map[string]any {
+	return map[string]any{"channel": channel, "country": country, "maxMessages": maxMessages, "periodMinutes": periodMinutes}
+}
+
+// auditedWindow is a sending window as an Audit entry's Diff holds it.
+func auditedWindow(channel string, country any, hours []any) map[string]any {
+	return map[string]any{"channel": channel, "country": country, "hours": hours}
+}
+
+// auditedHours are the same minutes of each of the days, as an Audit entry's Diff holds them.
+func auditedHours(start, end float64, days ...siteapi.Weekday) []any {
+	return lo.Map(days, func(day siteapi.Weekday, _ int) any {
+		return map[string]any{"day": string(day), "startMinute": start, "endMinute": end}
+	})
+}
+
 // An Owner caps email too, makes SMS stricter in one country and removes the cap in another, and
 // narrows one country's window. The change is one Audit entry.
 func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
@@ -207,47 +223,17 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	actions := lo.Map(published, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
 	require.Equal(t, []auditaction.Action{auditaction.WorkspaceSendingRulesChange}, actions)
-	diff, err := json.Marshal(published[0].Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{
-		"frequency_caps": {
-			"from": [{"channel": "sms", "country": null, "maxMessages": 3, "periodMinutes": 1440}],
-			"to": [
-				{"channel": "email", "country": null, "maxMessages": 5, "periodMinutes": 10080},
-				{"channel": "sms", "country": null, "maxMessages": 3, "periodMinutes": 1440},
-				{"channel": "sms", "country": "DE", "maxMessages": null, "periodMinutes": null},
-				{"channel": "sms", "country": "US", "maxMessages": 1, "periodMinutes": 1440}
-			]
-		},
-		"sending_windows": {
-			"from": [{"channel": "sms", "country": null, "hours": [
-				{"day": "monday", "startMinute": 0, "endMinute": 1440}, {"day": "tuesday", "startMinute": 0, "endMinute": 1440},
-				{"day": "wednesday", "startMinute": 0, "endMinute": 1440}, {"day": "thursday", "startMinute": 0, "endMinute": 1440},
-				{"day": "friday", "startMinute": 0, "endMinute": 1440}, {"day": "saturday", "startMinute": 0, "endMinute": 1440},
-				{"day": "sunday", "startMinute": 0, "endMinute": 1440}]},
-			{"channel": "whatsapp", "country": null, "hours": [
-				{"day": "monday", "startMinute": 0, "endMinute": 1440}, {"day": "tuesday", "startMinute": 0, "endMinute": 1440},
-				{"day": "wednesday", "startMinute": 0, "endMinute": 1440}, {"day": "thursday", "startMinute": 0, "endMinute": 1440},
-				{"day": "friday", "startMinute": 0, "endMinute": 1440}, {"day": "saturday", "startMinute": 0, "endMinute": 1440},
-				{"day": "sunday", "startMinute": 0, "endMinute": 1440}]}],
-			"to": [
-				{"channel": "sms", "country": null, "hours": [
-					{"day": "monday", "startMinute": 480, "endMinute": 1200}, {"day": "tuesday", "startMinute": 480, "endMinute": 1200},
-					{"day": "wednesday", "startMinute": 480, "endMinute": 1200}, {"day": "thursday", "startMinute": 480, "endMinute": 1200},
-					{"day": "friday", "startMinute": 480, "endMinute": 1200}, {"day": "saturday", "startMinute": 480, "endMinute": 1200},
-					{"day": "sunday", "startMinute": 480, "endMinute": 1200}]},
-				{"channel": "sms", "country": "US", "hours": [
-					{"day": "monday", "startMinute": 540, "endMinute": 1080}, {"day": "tuesday", "startMinute": 540, "endMinute": 1080},
-					{"day": "wednesday", "startMinute": 540, "endMinute": 1080}, {"day": "thursday", "startMinute": 540, "endMinute": 1080},
-					{"day": "friday", "startMinute": 540, "endMinute": 1080}]},
-				{"channel": "whatsapp", "country": null, "hours": [
-					{"day": "monday", "startMinute": 0, "endMinute": 1440}, {"day": "tuesday", "startMinute": 0, "endMinute": 1440},
-					{"day": "wednesday", "startMinute": 0, "endMinute": 1440}, {"day": "thursday", "startMinute": 0, "endMinute": 1440},
-					{"day": "friday", "startMinute": 0, "endMinute": 1440}, {"day": "saturday", "startMinute": 0, "endMinute": 1440},
-					{"day": "sunday", "startMinute": 0, "endMinute": 1440}]}
-			]
-		}
-	}`, string(diff))
+	wholeDay, working := auditedHours(0, 1440, everyDay...), auditedHours(540, 1080, workdays...)
+	assert.Equal(t, map[string]any{
+		sendingrules.DiffFrequencyCaps: events.Change(
+			[]any{auditedCap("sms", nil, 3.0, 1440.0)},
+			[]any{auditedCap("email", nil, 5.0, 10080.0), auditedCap("sms", nil, 3.0, 1440.0), auditedCap("sms", "DE", nil, nil), auditedCap("sms", "US", 1.0, 1440.0)},
+		),
+		sendingrules.DiffSendingWindows: events.Change(
+			[]any{auditedWindow("sms", nil, wholeDay), auditedWindow("whatsapp", nil, wholeDay)},
+			[]any{auditedWindow("sms", nil, auditedHours(480, 1200, everyDay...)), auditedWindow("sms", "US", working), auditedWindow("whatsapp", nil, wholeDay)},
+		),
+	}, published[0].Diff)
 	recorded := env.AuditEntries(t, fixtures.AcmeID, auditaction.WorkspaceSendingRulesChange)
 	actors := lo.Map(recorded, func(e *events.AuditEntry, _ int) string { return e.Actor.Name })
 	assert.Equal(t, []string{fixtures.OwnerJohnName}, actors)

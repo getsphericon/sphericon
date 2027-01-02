@@ -109,8 +109,10 @@ func TestSiteEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 	dated, err := john.SiteEnrollmentsGet(t.Context(), params)
 
 	require.NoError(t, err)
-	occurrence := testhelper.JSONOf(t, &dated.Occurrence.Value)
-	assert.JSONEq(t, `{"recurrence":"yearly","year":2026}`, occurrence)
+	occurrence := siteapi.NewYearlyEnrollmentOccurrenceEnrollmentOccurrenceSum(siteapi.YearlyEnrollmentOccurrence{
+		Recurrence: siteapi.YearlyEnrollmentOccurrenceRecurrenceYearly, Year: 2026,
+	})
+	assert.Equal(t, siteapi.NewOptEnrollmentOccurrence(siteapi.EnrollmentOccurrence{OneOf: occurrence}), dated.Occurrence)
 }
 
 // An Enrollment of a once date Trigger carries the once date's one occurrence, and no year
@@ -125,6 +127,8 @@ func TestSiteEnrollmentsShowTheOnceOccurrence(t *testing.T) {
 	require.NoError(t, err)
 	ids := lo.Map(dated.Items, func(e siteapi.EnrollmentResource, _ int) siteapi.EntityID { return e.ID })
 	require.Equal(t, []siteapi.EntityID{eid(fixtures.AutomationRunRenewalNoticeAliceID)}, ids)
-	occurrence := testhelper.JSONOf(t, &dated.Items[0].Occurrence.Value)
-	assert.JSONEq(t, `{"recurrence":"once"}`, occurrence)
+	occurrence := siteapi.NewOnceEnrollmentOccurrenceEnrollmentOccurrenceSum(siteapi.OnceEnrollmentOccurrence{
+		Recurrence: siteapi.OnceEnrollmentOccurrenceRecurrenceOnce,
+	})
+	assert.Equal(t, siteapi.NewOptEnrollmentOccurrence(siteapi.EnrollmentOccurrence{OneOf: occurrence}), dated.Items[0].Occurrence)
 }

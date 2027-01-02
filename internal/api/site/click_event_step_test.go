@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"encoding/json"
-	"strconv"
 	"testing"
 
 	"github.com/samber/lo"
@@ -87,11 +86,16 @@ func beaCartClick(t *testing.T, properties []siteapi.JSONObject) {
 	clicks := lo.Filter(properties, func(p siteapi.JSONObject, _ int) bool { return string(p["outboundMessageId"]) == about })
 	messages := lo.Map(clicks, func(p siteapi.JSONObject, _ int) string { return string(p["outboundMessageId"]) })
 	require.Equal(t, []string{about}, messages, "the one click of the text")
-	assert.JSONEq(t, `"sms"`, string(clicks[0]["channel"]))
-	assert.JSONEq(t, `false`, string(clicks[0]["machine"]))
-	assert.JSONEq(t, strconv.Itoa(fixtures.AutomationCartwheelCartID), string(clicks[0][systemevent.AutomationIDProperty]))
-	assert.JSONEq(t, `1`, string(clicks[0][systemevent.AutomationVersionProperty]))
-	assert.JSONEq(t, `"000f3304-a000-4000-8000-000000000001"`, string(clicks[0][systemevent.AutomationStepIDProperty]))
+	channel := testhelper.JSONValue[string](t, clicks[0]["channel"])
+	machine := testhelper.JSONValue[bool](t, clicks[0]["machine"])
+	automationID := testhelper.JSONValue[int64](t, clicks[0][systemevent.AutomationIDProperty])
+	version := testhelper.JSONValue[int64](t, clicks[0][systemevent.AutomationVersionProperty])
+	step := testhelper.JSONValue[string](t, clicks[0][systemevent.AutomationStepIDProperty])
+	assert.Equal(t, "sms", channel)
+	assert.False(t, machine)
+	assert.Equal(t, int64(fixtures.AutomationCartwheelCartID), automationID)
+	assert.Equal(t, int64(1), version)
+	assert.Equal(t, "000f3304-a000-4000-8000-000000000001", step)
 }
 
 func TestTheEventListShowsTheVersionAndStepOfATextClick(t *testing.T) {

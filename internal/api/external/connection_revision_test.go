@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/connection"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -32,13 +33,7 @@ func TestExternalConnectionRenameMovesTheRevisionAndIsAudited(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, testhelper.ETag(2), edited.ETag)
 	entry := connectionUpdateEntry(t, env, params.ConnectionID)
-	diff, err := json.Marshal(entry.Diff)
-	require.NoError(t, err)
-	want := testhelper.Document(t, map[string]any{
-		"name":           map[string]any{"from": "Acme relay", "to": string(form.Name)},
-		"max_per_second": map[string]any{"from": nil, "to": 5},
-	})
-	assert.JSONEq(t, want, string(diff))
+	assert.Equal(t, map[string]any{connection.FieldName: events.Change("Acme relay", string(form.Name)), connection.FieldMaxPerSecond: events.Change(nil, 5.0)}, entry.Diff)
 }
 
 // The authorization is recorded only as changed.
@@ -57,9 +52,7 @@ func TestExternalConnectionAuthorizationIsAuditedOnlyAsChanged(t *testing.T) {
 
 	require.NoError(t, err)
 	entry := connectionUpdateEntry(t, env, params.ConnectionID)
-	diff, err := json.Marshal(entry.Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"authorization_encrypted":"changed"}`, string(diff))
+	assert.Equal(t, map[string]any{connection.FieldAuthorizationEncrypted: "changed"}, entry.Diff)
 	raw, err := json.Marshal(entry)
 	require.NoError(t, err)
 	after := env.Unscoped.Connection.GetX(t.Context(), fixtures.ConnectionAcmeSmtpID)

@@ -120,10 +120,10 @@ func TestExternalEnrollmentsShowTheAnniversaryYearOfADateTrigger(t *testing.T) {
 	dated, err := c.EnrollmentsGet(t.Context(), params)
 
 	require.NoError(t, err)
-	occurrence, ok := dated.Occurrence.Get()
-	require.True(t, ok)
-	occurrenceJSON := testhelper.JSONOf(t, &occurrence)
-	assert.JSONEq(t, `{"recurrence":"yearly","year":2026}`, occurrenceJSON)
+	occurrence := externalapi.NewYearlyEnrollmentOccurrenceEnrollmentOccurrenceSum(externalapi.YearlyEnrollmentOccurrence{
+		Recurrence: externalapi.YearlyEnrollmentOccurrenceRecurrenceYearly, Year: 2026,
+	})
+	assert.Equal(t, externalapi.NewOptEnrollmentOccurrence(externalapi.EnrollmentOccurrence{OneOf: occurrence}), dated.Occurrence)
 }
 
 // An Enrollment an Event began carries no occurrence.
@@ -149,10 +149,10 @@ func TestExternalEnrollmentsShowTheOnceOccurrence(t *testing.T) {
 
 	listedIDs := lo.Map(listed.Items, func(e externalapi.EnrollmentResource, _ int) externalapi.EntityID { return e.ID })
 	require.Equal(t, []externalapi.EntityID{entityIDString(fixtures.AutomationRunRenewalNoticeAliceID)}, listedIDs)
-	occurrence, ok := listed.Items[0].Occurrence.Get()
-	require.True(t, ok)
-	occurrenceJSON := testhelper.JSONOf(t, &occurrence)
-	assert.JSONEq(t, `{"recurrence":"once"}`, occurrenceJSON)
+	occurrence := externalapi.NewOnceEnrollmentOccurrenceEnrollmentOccurrenceSum(externalapi.OnceEnrollmentOccurrence{
+		Recurrence: externalapi.OnceEnrollmentOccurrenceRecurrenceOnce,
+	})
+	assert.Equal(t, externalapi.NewOptEnrollmentOccurrence(externalapi.EnrollmentOccurrence{OneOf: occurrence}), listed.Items[0].Occurrence)
 }
 
 // unfencedSteps runs the steps with sends that are not fenced against an exit on a connection of

@@ -27,18 +27,13 @@ func eventOf(t *testing.T, items []siteapi.SiteEventResource, id int64) siteapi.
 	return item
 }
 
-// systemFacts is the wire form of the typed System event of each listed Event that carries one.
-func systemFacts(t *testing.T, items []siteapi.SiteEventResource) map[siteapi.EntityID]string {
-	t.Helper()
-	facts := map[siteapi.EntityID]string{}
+// systemFacts is the typed System event of each listed Event that carries one.
+func systemFacts(items []siteapi.SiteEventResource) map[siteapi.EntityID]siteapi.SystemHistoryEventSum {
+	facts := map[siteapi.EntityID]siteapi.SystemHistoryEventSum{}
 	for i := range items {
-		fact, ok := items[i].System.Get()
-		if !ok {
-			continue
+		if fact, ok := items[i].System.Get(); ok {
+			facts[items[i].ID] = fact.OneOf
 		}
-		body, err := fact.MarshalJSON()
-		require.NoError(t, err)
-		facts[items[i].ID] = string(body)
 	}
 	return facts
 }
@@ -62,13 +57,19 @@ func TestSiteEventsList(t *testing.T) {
 }
 
 // fieldChange is the wire form of the System event of a Contact's field change.
-func fieldChange(t *testing.T, properties siteapi.ContactFieldEventProperties) string {
-	t.Helper()
-	return testhelper.JSONOf(t, &siteapi.SystemHistoryEvent{OneOf: siteapi.NewContactFieldChangedHistoryEventSystemHistoryEventSum(
-		siteapi.ContactFieldChangedHistoryEvent{
-			Action:     siteapi.ContactFieldChangedHistoryEventActionContactFieldChanged,
-			Properties: siteapi.NewNilContactFieldEventProperties(properties),
-		})})
+func fieldChange(properties siteapi.ContactFieldEventProperties) siteapi.SystemHistoryEventSum {
+	return siteapi.NewContactFieldChangedHistoryEventSystemHistoryEventSum(siteapi.ContactFieldChangedHistoryEvent{
+		Action:     siteapi.ContactFieldChangedHistoryEventActionContactFieldChanged,
+		Properties: siteapi.NewNilContactFieldEventProperties(properties),
+	})
+}
+
+// messageClick is a click of a message of the Channel its properties name; redacted is unset for one no
+// Erasure anonymized.
+func messageClick(properties siteapi.MessageClickEventProperties, redacted siteapi.OptBool) siteapi.SystemHistoryEventSum {
+	return siteapi.NewMessageClickedHistoryEventSystemHistoryEventSum(siteapi.MessageClickedHistoryEvent{
+		Action: siteapi.MessageClickedHistoryEventActionMessageClicked, Channel: properties.Channel, Properties: properties, Redacted: redacted,
+	})
 }
 
 func newFieldValue(v string) siteapi.OptContactFieldEventPropertiesNewValue {
@@ -85,35 +86,53 @@ func TestSiteEventsListTypesTheSystemEvents(t *testing.T) {
 	log, err := lea.SiteEventsList(t.Context(), params)
 
 	require.NoError(t, err)
-	facts := systemFacts(t, log.Items)
+	facts := systemFacts(log.Items)
 	click := eventOf(t, log.Items, fixtures.EventEventLogClickID)
 	assert.Equal(t, siteapi.NewNilEntityID(eid(fixtures.ContactEventLogAnnID)), click.ContactID)
 	assert.Equal(t, siteapi.NewOptChannelStateChannel(siteapi.ChannelStateChannelEmail), click.Channel)
-	assert.JSONEq(t, `{"action":"message.clicked","channel":"email","properties":{"channel":"email","url":"https://example.com/catalogue",
-		"sendingDomain":"example.com","providerMessageId":"catalogue-provider","destination":"ann@eventlog.test","machine":false,
-		"outboundMessageId":3700199}}`, facts[eid(fixtures.EventEventLogClickID)])
-	assert.JSONEq(t, `{"action":"message.clicked","channel":"email","redacted":true,"properties":{"channel":"email","machine":false,
-		"sendingDomain":"example.com"}}`, facts[eid(fixtures.EventEventLogErasedClickID)])
-	assert.JSONEq(t, `{"action":"message.clicked","channel":"telegram","redacted":true,"properties":{"channel":"telegram","machine":false}}`,
-		facts[eid(fixtures.EventEventLogErasedTelegramClickID)])
-	assert.JSONEq(t, `{"action":"message.clicked","channel":"telegram","properties":{"channel":"telegram","machine":false,
-		"url":"https://example.com/catalogue"}}`, facts[eid(fixtures.EventEventLogNamelessClickID)])
-	assert.JSONEq(t, `{"action":"email.bounced","channel":"email","properties":{"bounceKind":"hard","providerMessageId":"unmatched-provider-message"}}`,
-		facts[eid(fixtures.EventEventLogBouncedID)])
-	assert.JSONEq(t, `{"action":"contact.created","channel":null,"properties":{"createdVia":"api"}}`,
-		facts[eid(fixtures.EventEventLogCreatedID)])
-	assert.JSONEq(t, `{"action":"email.verified","channel":"email","properties":{"via":"server"}}`,
-		facts[eid(fixtures.EventEventLogVerifiedID)])
-	coreChange := fieldChange(t, siteapi.ContactFieldEventProperties{
+	catalogueClick := messageClick(siteapi.MessageClickEventProperties{
+		Channel: siteapi.ChannelStateChannelEmail, URL: siteapi.NewOptString("https://example.com/catalogue"),
+		SendingDomain: siteapi.NewOptString("example.com"), ProviderMessageID: siteapi.NewOptString("catalogue-provider"),
+		Destination: siteapi.NewOptString("ann@eventlog.test"), OutboundMessageID: siteapi.NewOptInt64(3700199),
+	}, siteapi.OptBool{})
+	assert.Equal(t, catalogueClick, facts[eid(fixtures.EventEventLogClickID)])
+	erasedClick := messageClick(siteapi.MessageClickEventProperties{
+		Channel: siteapi.ChannelStateChannelEmail, SendingDomain: siteapi.NewOptString("example.com"),
+	}, siteapi.NewOptBool(true))
+	assert.Equal(t, erasedClick, facts[eid(fixtures.EventEventLogErasedClickID)])
+	erasedTelegramClick := messageClick(siteapi.MessageClickEventProperties{Channel: siteapi.ChannelStateChannelTelegram}, siteapi.NewOptBool(true))
+	assert.Equal(t, erasedTelegramClick, facts[eid(fixtures.EventEventLogErasedTelegramClickID)])
+	namelessClick := messageClick(siteapi.MessageClickEventProperties{
+		Channel: siteapi.ChannelStateChannelTelegram, URL: siteapi.NewOptString("https://example.com/catalogue"),
+	}, siteapi.OptBool{})
+	assert.Equal(t, namelessClick, facts[eid(fixtures.EventEventLogNamelessClickID)])
+	bounced := siteapi.NewEmailBouncedHistoryEventSystemHistoryEventSum(siteapi.EmailBouncedHistoryEvent{
+		Action: siteapi.EmailBouncedHistoryEventActionEmailBounced, Channel: siteapi.EmailBouncedHistoryEventChannelEmail,
+		Properties: siteapi.NewNilEmailDeliveryEventProperties(siteapi.EmailDeliveryEventProperties{
+			BounceKind: siteapi.NewOptBounceKind(siteapi.BounceKindHard), ProviderMessageID: siteapi.NewOptString("unmatched-provider-message"),
+		}),
+	})
+	assert.Equal(t, bounced, facts[eid(fixtures.EventEventLogBouncedID)])
+	created := siteapi.NewContactCreatedHistoryEventSystemHistoryEventSum(siteapi.ContactCreatedHistoryEvent{
+		Action:     siteapi.ContactCreatedHistoryEventActionContactCreated,
+		Properties: siteapi.NewNilContactCreatedEventProperties(siteapi.ContactCreatedEventProperties{CreatedVia: siteapi.ContactCreatedViaAPI}),
+	})
+	assert.Equal(t, created, facts[eid(fixtures.EventEventLogCreatedID)])
+	verified := siteapi.NewEmailVerifiedHistoryEventSystemHistoryEventSum(siteapi.EmailVerifiedHistoryEvent{
+		Action: siteapi.EmailVerifiedHistoryEventActionEmailVerified, Channel: siteapi.EmailVerifiedHistoryEventChannelEmail,
+		Properties: siteapi.NewNilEmailVerificationEventProperties(siteapi.EmailVerificationEventProperties{Via: siteapi.EmailVerifiedViaServer}),
+	})
+	assert.Equal(t, verified, facts[eid(fixtures.EventEventLogVerifiedID)])
+	coreChange := fieldChange(siteapi.ContactFieldEventProperties{
 		FieldKind: siteapi.ContactEventFieldKindCore, CoreField: siteapi.NewOptContactCoreField(siteapi.ContactCoreFieldFirstName),
 		Operation: siteapi.ContactFieldOperationSet, NewValue: newFieldValue("Ann"),
 	})
-	assert.JSONEq(t, coreChange, facts[eid(fixtures.EventEventLogCoreFieldChangeID)])
-	customChange := fieldChange(t, siteapi.ContactFieldEventProperties{
+	assert.Equal(t, coreChange, facts[eid(fixtures.EventEventLogCoreFieldChangeID)])
+	customChange := fieldChange(siteapi.ContactFieldEventProperties{
 		FieldKind: siteapi.ContactEventFieldKindCustom, CustomFieldKey: siteapi.NewOptString("plan"),
 		Operation: siteapi.ContactFieldOperationSet, NewValue: newFieldValue("team"),
 	})
-	assert.JSONEq(t, customChange, facts[eid(fixtures.EventEventLogCustomFieldChangeID)])
+	assert.Equal(t, customChange, facts[eid(fixtures.EventEventLogCustomFieldChangeID)])
 }
 
 func TestSiteEventsListFilters(t *testing.T) {

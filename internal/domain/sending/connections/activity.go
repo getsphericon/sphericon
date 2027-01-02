@@ -10,12 +10,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
 
+// The keys of the Diff of a Connection's Audit entry that no column holds.
 const (
-	diffOperation = "operation"
-	diffIssue     = "issue"
+	DiffOperation = "operation"
+	DiffIssue     = "issue"
 
-	diffImportStream   = "import_stream"
-	diffImportSettings = "import_settings"
+	DiffImportStream   = "import_stream"
+	DiffImportSettings = "import_settings"
 )
 
 func (m *Module) recordConnectionActivity(ctx context.Context, s *scoped.Scoped, id int64, action auditaction.Action, diff map[string]any) error {
@@ -35,6 +36,6 @@ func (m *Module) recordConnectionSetupIssue(ctx context.Context, s *scoped.Scope
 	}
 	return m.bus.WithinScopedTx(ctx, s, func(ts *scoped.Scoped) error {
 		return m.recordConnectionActivity(ctx, ts, id, auditaction.ConnectionSetupFailed,
-			map[string]any{diffOperation: events.Became(operation), diffIssue: events.Became(issue)})
+			map[string]any{DiffOperation: events.Became(operation), DiffIssue: events.Became(issue)})
 	})
 }

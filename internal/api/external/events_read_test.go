@@ -75,7 +75,8 @@ func TestExternalEventsGetReadsTheProperties(t *testing.T) {
 	assert.Equal(t, externalapi.NewNilString("liam.python@codebasics.dev"), got.Email)
 	assert.True(t, got.Channel.Null, "a customer's own Event has no Channel")
 	amount := got.Properties.Value["amount"]
-	assert.JSONEq(t, "49", string(amount))
+	spent := testhelper.JSONValue[int64](t, amount)
+	assert.Equal(t, int64(49), spent)
 }
 
 func TestExternalEventsGetHidesAnEventOfAnotherWorkspace(t *testing.T) {

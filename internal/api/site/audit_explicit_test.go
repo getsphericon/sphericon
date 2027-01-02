@@ -15,6 +15,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/apitoken"
+	"github.com/getsphericon/sphericon/ent/invitation"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/bulkerasure"
@@ -57,8 +59,7 @@ func TestSiteInvitationsCreateIsAudited(t *testing.T) {
 	assert.Equal(t, "invitation", entry.TargetType)
 	assert.Equal(t, string(res.Invitations[0].Resource.ID), entry.TargetID)
 	assert.Empty(t, entry.TargetName, "an Invitation is named by nothing: its only name is the address (ADR 0050)")
-	diff := diffOf(t, entry)
-	assert.JSONEq(t, `{"role":{"to":"admin"}}`, diff)
+	assert.Equal(t, map[string]any{invitation.FieldRole: events.Became("admin")}, entry.Diff)
 	log := auditedText(t, env)
 	assert.NotContains(t, log, path.Base(res.Invitations[0].InviteURL), "the link is a credential and never logged")
 }
@@ -457,6 +458,5 @@ func TestInitialTokensCreateIsAudited(t *testing.T) {
 	assert.Equal(t, string(created.Response.TokenInfo.ID), entry.TargetID)
 	assert.Equal(t, events.ActorSystem, entry.Actor.Kind)
 	assert.Equal(t, "first", entry.TargetName)
-	diff := diffOf(t, entry)
-	assert.JSONEq(t, `{"scopes":{"to":["tokens:write"]}}`, diff)
+	assert.Equal(t, map[string]any{apitoken.FieldScopes: events.Became([]any{"tokens:write"})}, entry.Diff)
 }

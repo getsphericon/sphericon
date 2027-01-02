@@ -53,7 +53,8 @@ func TestSiteRuleSetFieldReadsBackAsItWasSaved(t *testing.T) {
 	literal, copied, cleared := created.Actions[0], created.Actions[1], created.Actions[2]
 	assert.Equal(t, "courses_completed", literal.Field)
 	assert.Equal(t, siteapi.SetFieldValueKindLiteral, literal.ValueKind)
-	assert.JSONEq(t, `3`, string(literal.Literal))
+	literalValue := testhelper.JSONValue[int64](t, literal.Literal)
+	assert.Equal(t, int64(3), literalValue)
 	assert.Equal(t, "plan", copied.Field)
 	assert.Equal(t, siteapi.SetFieldValueKindProperty, copied.ValueKind)
 	assert.Equal(t, "plan", copied.PropertyKey)

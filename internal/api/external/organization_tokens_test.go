@@ -389,8 +389,9 @@ func TestARetryAfterALostAnswerFindsTheWorkspaceTheFirstAttemptMade(t *testing.T
 
 	require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
 	answer := testhelper.JSONFieldsOf(t, rec.Body.String())
-	assert.JSONEq(t, `"4810000"`, string(answer["id"]))
-	assert.JSONEq(t, `null`, string(answer["apiToken"]), "a secret is answered once")
+	workspaceID := testhelper.JSONValue[string](t, answer["id"])
+	assert.Equal(t, "4810000", workspaceID)
+	assert.Equal(t, "null", string(answer["apiToken"]), "a secret is answered once")
 	names := workspacesOf(t, env, fixtures.PeopleDeskOrganizationID)
 	assert.Equal(t, []string{"PeopleDesk"}, names)
 }

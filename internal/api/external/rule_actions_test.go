@@ -79,15 +79,21 @@ func TestExternalRulesRoundTripASetField(t *testing.T) {
 	require.NoError(t, err)
 	draft, ok := created.Draft.Get()
 	require.True(t, ok)
-	read := lo.Map(draft.Actions, func(a externalapi.RuleAction, _ int) map[string]string {
+	type setField struct {
+		field string
+		value externalapi.SetFieldValueSum
+	}
+	read := lo.Map(draft.Actions, func(a externalapi.RuleAction, _ int) setField {
 		set, isSet := a.OneOf.GetSetFieldAction()
 		require.True(t, isSet, "a set_field Action, by its type")
-		return map[string]string{"field": set.Field, "value": testhelper.JSONOf(t, &set.Value)}
+		return setField{set.Field, set.Value.OneOf}
 	})
-	assert.Equal(t, []string{"plan", "courses_completed", "is_trial"}, lo.Map(read, func(r map[string]string, _ int) string { return r["field"] }))
-	assert.JSONEq(t, `{"kind":"literal","value":"pro"}`, read[0]["value"])
-	assert.JSONEq(t, `{"kind":"property","subject":{"kind":"trigger"},"key":"courses"}`, read[1]["value"])
-	assert.JSONEq(t, `{"kind":"clear"}`, read[2]["value"])
+	trigger := externalapi.RulePropertySource{OneOf: externalapi.NewTriggerSourceRulePropertySourceSum(externalapi.TriggerSource{Kind: externalapi.TriggerSourceKindTrigger})}
+	assert.Equal(t, []setField{
+		{"plan", externalapi.NewSetFieldLiteralSetFieldValueSum(externalapi.SetFieldLiteral{Kind: externalapi.SetFieldLiteralKindLiteral, Value: jx.Raw(testhelper.JSONString("pro"))})},
+		{"courses_completed", externalapi.NewSetFieldPropertySetFieldValueSum(externalapi.SetFieldProperty{Kind: externalapi.SetFieldPropertyKindProperty, Subject: trigger, Key: "courses"})},
+		{"is_trial", externalapi.NewSetFieldClearSetFieldValueSum(externalapi.SetFieldClear{Kind: externalapi.SetFieldClearKindClear})},
+	}, read)
 }
 
 // A Set field naming a Custom field the catalogue lacks, a core attribute, or a literal the field's

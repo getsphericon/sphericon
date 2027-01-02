@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -9,8 +8,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 )
@@ -37,9 +38,7 @@ func TestSiteWorkspacesUpdateSetsTheTimezoneAndRecordsIt(t *testing.T) {
 			targets := auditTargetIDs(recorded)
 			require.Equal(t, []string{testhelper.ID(fixtures.TidewaterMillID)}, targets)
 			assert.Equal(t, tc.actor, recorded[0].Actor.Name)
-			diff, err := json.Marshal(recorded[0].Diff)
-			require.NoError(t, err)
-			assert.JSONEq(t, `{"timezone":{"from":null,"to":"Europe/Berlin"}}`, string(diff))
+			assert.Equal(t, map[string]any{workspace.FieldTimezone: events.Change(nil, "Europe/Berlin")}, recorded[0].Diff)
 			stored := env.DB.Workspace.GetX(t.Context(), fixtures.TidewaterMillID)
 			assert.Equal(t, new("Europe/Berlin"), stored.Timezone)
 		})

@@ -43,8 +43,10 @@ func assertSummary(t *testing.T, item map[string]json.RawMessage, keys []string,
 	t.Helper()
 	got := slices.Collect(maps.Keys(item))
 	assert.ElementsMatch(t, keys, got, "the keys of the summary")
-	assert.JSONEq(t, strconv.Quote(name), string(item["name"]))
-	assert.JSONEq(t, strconv.FormatInt(revision, 10), string(item["revision"]))
+	gotName := testhelper.JSONValue[string](t, item["name"])
+	gotRevision := testhelper.JSONValue[int64](t, item["revision"])
+	assert.Equal(t, name, gotName)
+	assert.Equal(t, revision, gotRevision)
 	assertInstant(t, createdAt, item["createdAt"])
 	assertInstant(t, updatedAt, item["updatedAt"])
 }
@@ -68,10 +70,14 @@ func TestExternalTemplatesListAnswersSummaries(t *testing.T) {
 	// contractcopy-ignore-next-line -- the keys as written on the wire (see the top of the file)
 	keys := []string{"id", "name", "purpose", "subject", "previewText", "authors", "revision", "createdAt", "updatedAt"}
 	assertSummary(t, welcome, keys, row.Name, row.Revision, row.CreatedAt, row.UpdatedAt)
-	assert.JSONEq(t, strconv.Quote(row.Subject), string(welcome["subject"]))
-	assert.JSONEq(t, `"Your first course is one click away"`, string(welcome["previewText"]))
-	assert.JSONEq(t, `"marketing"`, string(welcome["purpose"]))
-	assert.JSONEq(t, `[]`, string(welcome["authors"]))
+	subject := testhelper.JSONValue[string](t, welcome["subject"])
+	previewText := testhelper.JSONValue[string](t, welcome["previewText"])
+	purpose := testhelper.JSONValue[string](t, welcome["purpose"])
+	authors := testhelper.JSONValue[[]any](t, welcome["authors"])
+	assert.Equal(t, row.Subject, subject)
+	assert.Equal(t, "Your first course is one click away", previewText)
+	assert.Equal(t, "marketing", purpose)
+	assert.Empty(t, authors)
 }
 
 func TestExternalSegmentsListAnswersSummaries(t *testing.T) {
@@ -85,7 +91,7 @@ func TestExternalSegmentsListAnswersSummaries(t *testing.T) {
 	// contractcopy-ignore-next-line -- the keys as written on the wire (see the top of the file)
 	keys := []string{"id", "name", "archivedAt", "version", "authors", "revision", "createdAt", "updatedAt"}
 	assertSummary(t, active, keys, row.Name, row.Revision, row.CreatedAt, row.UpdatedAt)
-	assert.JSONEq(t, "null", string(active["archivedAt"]))
+	assert.Equal(t, "null", string(active["archivedAt"]))
 }
 
 // versionedSummary is a fixture definition and which of its two versions it holds.
@@ -97,8 +103,10 @@ type versionedSummary struct {
 // assertVersions holds which of the two versions item says it has.
 func assertVersions(t *testing.T, item map[string]json.RawMessage, want versionedSummary) {
 	t.Helper()
-	assert.JSONEq(t, strconv.FormatBool(want.hasLive), string(item["hasLive"]), "hasLive of %d", want.id)
-	assert.JSONEq(t, strconv.FormatBool(want.hasDraft), string(item["hasDraft"]), "hasDraft of %d", want.id)
+	hasLive := testhelper.JSONValue[bool](t, item["hasLive"])
+	hasDraft := testhelper.JSONValue[bool](t, item["hasDraft"])
+	assert.Equal(t, want.hasLive, hasLive, "hasLive of %d", want.id)
+	assert.Equal(t, want.hasDraft, hasDraft, "hasDraft of %d", want.id)
 }
 
 func TestExternalAutomationsListAnswersSummaries(t *testing.T) {

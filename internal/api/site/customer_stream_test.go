@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
@@ -21,6 +20,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/consentstamp"
 	"github.com/getsphericon/sphericon/ent/contact"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
@@ -113,20 +113,20 @@ func TestSiteStreamImportsUpdateRefusesWhatTheStreamDoesNotDeclare(t *testing.T)
 }
 
 func TestSiteStreamImportsUpdateIsAuditedWithItsSettings(t *testing.T) {
+	backfill := func(mode string) map[string]any {
+		return map[string]any{"mode": mode, "fields": nil, "sync_mode": "backfill", "parameters": map[string]any{"group": "members"}}
+	}
 	for name, tc := range map[string]struct {
 		connectionID int64
 		mode         siteapi.CustomerImportMode
 		targets      []string
-		diffs        string
+		diffs        []map[string]any
 	}{
 		"the first settings": {fixtures.ConnectionTidewaterNewDirectoryID, siteapi.CustomerImportModeAll, []string{testhelper.ID(fixtures.ConnectionTidewaterNewDirectoryID)},
-			`[{"import_stream":{"to":"people"},"import_settings":{"from":null,
-				"to":{"mode":"all","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}}}}]`},
+			[]map[string]any{{connections.DiffImportStream: events.Became("people"), connections.DiffImportSettings: events.Change(nil, backfill("all"))}}},
 		"another mode": {fixtures.ConnectionTidewaterDirectoryID, siteapi.CustomerImportModeManual, []string{testhelper.ID(fixtures.ConnectionTidewaterDirectoryID)},
-			`[{"import_stream":{"to":"people"},"import_settings":{
-				"from":{"mode":"all","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}},
-				"to":{"mode":"manual","fields":null,"sync_mode":"backfill","parameters":{"group":"members"}}}}]`},
-		"the same settings": {fixtures.ConnectionTidewaterDirectoryID, siteapi.CustomerImportModeAll, []string{}, `[]`},
+			[]map[string]any{{connections.DiffImportStream: events.Became("people"), connections.DiffImportSettings: events.Change(backfill("all"), backfill("manual"))}}},
+		"the same settings": {fixtures.ConnectionTidewaterDirectoryID, siteapi.CustomerImportModeAll, []string{}, []map[string]any{}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := newTideEnv(t, testhelper.WithEmbeddedProvider(integrationstest.CustomerFeed{}.Provider()))
@@ -140,9 +140,8 @@ func TestSiteStreamImportsUpdateIsAuditedWithItsSettings(t *testing.T) {
 			entries := env.AuditEntries(t, fixtures.TidewaterID, "connection.configure")
 			targets := auditTargetIDs(entries)
 			assert.Equal(t, tc.targets, targets)
-			diffs, err := json.Marshal(lo.Map(entries, func(entry *events.AuditEntry, _ int) any { return entry.Diff }))
-			require.NoError(t, err)
-			assert.JSONEq(t, tc.diffs, string(diffs))
+			diffs := lo.Map(entries, func(entry *events.AuditEntry, _ int) map[string]any { return entry.Diff })
+			assert.Equal(t, tc.diffs, diffs)
 		})
 	}
 }

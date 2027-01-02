@@ -57,8 +57,8 @@ func (m *Module) saveImportSettings(ctx context.Context, s *scoped.Scoped, id in
 			return err
 		}
 		if err := m.recordConnectionActivity(ctx, lock.Scope(), id, auditaction.ConnectionConfigure, map[string]any{
-			diffImportStream:   events.Became(streamID),
-			diffImportSettings: events.Change(auditedSettings(before.Settings), auditedSettings(nextSettings)),
+			DiffImportStream:   events.Became(streamID),
+			DiffImportSettings: events.Change(auditedSettings(before.Settings), auditedSettings(nextSettings)),
 		}); err != nil {
 			return err
 		}
