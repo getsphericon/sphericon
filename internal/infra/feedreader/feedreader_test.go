@@ -102,15 +102,60 @@ func TestAnItemIsKnownByItsIDOrItsLink(t *testing.T) {
 func TestAHostileItemIsReducedToTextAndSafeMarkup(t *testing.T) {
 	items, err := read(t, `{"version":"https://jsonfeed.org/version/1.1","title":"Blog","items":[{"id":"x",
 		"url":"javascript:alert(1)","image":"data:image/png;base64,AAAA",
-		"title":"<script>steal()</script>Hi &lt;script&gt; {{ contact.email }}",
+		"title":"<script>steal()</script>Hi {{ contact.email }}",
 		"content_html":"<script>steal()</script><style>p{}</style><p onclick='steal()'>Read <a href='javascript:steal()'>this</a> <a href='https://a.example.com/' onmouseover='steal()'>that</a></p><iframe src='https://b.example.com'></iframe><img src='https://c.example.com/i.png' onerror='steal()'>{% assign x = 1 %}"}]}`)
 
 	require.NoError(t, err)
 	require.Equal(t, []string{"x"}, ids(items))
 	assert.Equal(t, feeditem.Item{
-		ID: "x", Title: "Hi <script> {{ contact.email }}", Summary: "Read this that {% assign x = 1 %}",
-		SummaryHTML: `Read  this  <a href="https://a.example.com/">that</a>   <img src="https://c.example.com/i.png">{% assign x = 1 %}`,
+		ID: "x", Title: "<script>steal()</script>Hi {{ contact.email }}", Summary: "Read this that {% assign x = 1 %}",
+		SummaryHTML: `Read  this  <a href="https://a.example.com/">that</a>   <img src="https://c.example.com/i.png"/>{% assign x = 1 %}`,
 	}, items[0])
+}
+
+// The title, the summary and `content_text` of a JSON Feed are plain text: what looks like a tag in one is
+// what its author wrote.
+func TestThePlainTextOfAJSONFeedKeepsItsAngleBrackets(t *testing.T) {
+	cases := []struct{ name, field string }{
+		{"its summary", "summary"},
+		{"its text", "content_text"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			items, err := read(t, testhelper.Document(t, map[string]any{
+				"version": "https://jsonfeed.org/version/1.1", "title": "Blog",
+				"items": []map[string]any{{"id": "x", "title": "Use <b> & <i>", c.field: "Wrap it in <b> & </b>"}},
+			}))
+
+			require.NoError(t, err)
+			require.Equal(t, []string{"x"}, ids(items))
+			assert.Equal(t, feeditem.Item{
+				ID: "x", Title: "Use <b> & <i>", Summary: "Wrap it in <b> & </b>", SummaryHTML: "Wrap it in &lt;b&gt; &amp; &lt;/b&gt;",
+			}, items[0])
+		})
+	}
+}
+
+// A tag the feed leaves open ends with its item, one it closes twice closes nothing of the message, and a
+// picture with no address that may be shown is none.
+func TestTheMarkupOfAnItemIsWellFormed(t *testing.T) {
+	cases := []struct{ name, written, want string }{
+		{"a tag left open", "<b>New <i>today", "<b>New <i>today</i></b>"},
+		{"a tag closed twice", "New</b></a> today", "New today"},
+		{"a picture with no web address", `<img src="data:image/png;base64,AAAA" alt="chart">New`, "New"},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			items, err := read(t, testhelper.Document(t, map[string]any{
+				"version": "https://jsonfeed.org/version/1.1", "title": "Blog",
+				"items": []map[string]any{{"id": "x", "content_html": c.written}},
+			}))
+
+			require.NoError(t, err)
+			require.Equal(t, []string{"x"}, ids(items))
+			assert.Equal(t, c.want, items[0].SummaryHTML)
+		})
+	}
 }
 
 // A long summary is cut, and is its text alone: markup cut in the middle would leave its tags open.

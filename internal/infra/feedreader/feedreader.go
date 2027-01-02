@@ -10,7 +10,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"html"
+	stdhtml "html"
 	"net/url"
 	"slices"
 	"strings"
@@ -18,7 +18,10 @@ import (
 
 	"github.com/microcosm-cc/bluemonday"
 	"github.com/mmcdole/gofeed"
+	"github.com/mmcdole/gofeed/json"
 	"github.com/samber/lo"
+	"golang.org/x/net/html"
+	"golang.org/x/net/html/atom"
 
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/vocabulary/feeditem"
@@ -71,7 +74,9 @@ func (r *Reader) Read(ctx context.Context, address string) ([]feeditem.Item, err
 	if err != nil {
 		return nil, &Error{cause: err}
 	}
-	feed, err := gofeed.NewParser().Parse(bytes.NewReader(body))
+	parser := gofeed.NewParser()
+	parser.JSONTranslator = jsonFeeds{}
+	feed, err := parser.Parse(bytes.NewReader(body))
 	if err != nil {
 		return nil, &Error{cause: fmt.Errorf("%w: %w", ErrNotAFeed, err)}
 	}
@@ -105,12 +110,29 @@ func itemOf(e *gofeed.Item, base *url.URL) feeditem.Item {
 	written := cmp.Or(strings.TrimSpace(e.Description), e.Content)
 	whole := plain(written)
 	item.Summary = cut(whole, summaryLimit)
-	item.SummaryHTML = strings.TrimSpace(markup.Sanitize(written))
-	if item.Summary != whole {
-		// Markup cut in the middle would leave its tags open: a summary that is cut is its text.
-		item.SummaryHTML = html.EscapeString(item.Summary)
+	safe, err := wellFormed(markup.Sanitize(written))
+	if err != nil || item.Summary != whole {
+		// Markup cut in the middle would leave its tags open: a summary that is cut is its text, and so is
+		// one whose tags are nested too deep to read.
+		safe = stdhtml.EscapeString(item.Summary)
 	}
+	item.SummaryHTML = strings.TrimSpace(safe)
 	return item
+}
+
+// jsonFeeds reads a JSON Feed as the other formats are read, whose texts are HTML: the title, the summary
+// and `content_text` of a JSON Feed are plain text, in which a `<` is a character.
+type jsonFeeds struct{ gofeed.DefaultJSONTranslator }
+
+func (t jsonFeeds) Translate(feed any) (*gofeed.Feed, error) {
+	if read, ok := feed.(*json.Feed); ok {
+		for _, item := range read.Items {
+			item.Title = stdhtml.EscapeString(item.Title)
+			item.Summary = stdhtml.EscapeString(item.Summary)
+			item.ContentText = stdhtml.EscapeString(item.ContentText)
+		}
+	}
+	return t.DefaultJSONTranslator.Translate(feed)
 }
 
 // imageOf is the picture of the entry: the one the feed names as its image, else the first picture
@@ -165,9 +187,34 @@ func markupPolicy() *bluemonday.Policy {
 	return p
 }
 
+// wellFormed is sanitized markup with every tag closed and nested as a browser reads it, so an item never
+// runs into the next one, and without a picture whose address was dropped.
+func wellFormed(fragment string) (string, error) {
+	nodes, err := html.ParseFragment(strings.NewReader(fragment), &html.Node{Type: html.ElementNode, Data: "body", DataAtom: atom.Body})
+	if err != nil {
+		return "", err
+	}
+	body := &html.Node{Type: html.ElementNode, Data: "body", DataAtom: atom.Body}
+	for _, n := range nodes {
+		body.AppendChild(n)
+	}
+	for _, n := range slices.Collect(body.Descendants()) {
+		if n.DataAtom == atom.Img && !lo.ContainsBy(n.Attr, func(a html.Attribute) bool { return a.Key == "src" }) {
+			n.Parent.RemoveChild(n)
+		}
+	}
+	var b strings.Builder
+	for n := range body.ChildNodes() {
+		if err := html.Render(&b, n); err != nil {
+			return "", err
+		}
+	}
+	return b.String(), nil
+}
+
 // plain is the text of a fragment of HTML on one line: its tags dropped, its entities read.
 func plain(fragment string) string {
-	return strings.Join(strings.Fields(html.UnescapeString(text.Sanitize(fragment))), " ")
+	return strings.Join(strings.Fields(stdhtml.UnescapeString(text.Sanitize(fragment))), " ")
 }
 
 // cut is s within limit characters, ending in an ellipsis when something was cut.
