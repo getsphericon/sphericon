@@ -896,7 +896,12 @@ func TestAnImportForgetsWhomTheServiceNoLongerCallsSubscribed(t *testing.T) {
 func wordsInTheAuditLog(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
 	return lo.FilterMap(env.AuditEntries(t, fixtures.LetterboxID, "connection.update"), func(entry *events.AuditEntry, _ int) (string, bool) {
-		change, changed := entry.Diff[entconnection.FieldSubscribersVouchedSince].(map[string]any)
-		return fmt.Sprintf("%s on=%t", entry.Actor.ID, change[events.DiffTo] != nil), changed
+		change, _ := entry.Diff[entconnection.FieldSubscribersVouchedSince].(map[string]any)
+		vouched := lo.PickBy(change, func(_ string, since any) bool { return since != nil })
+		for _, since := range vouched {
+			_, err := time.Parse(time.RFC3339Nano, since.(string))
+			require.NoError(t, err)
+		}
+		return fmt.Sprintf("%s on=%t", entry.Actor.ID, lo.HasKey(vouched, events.DiffTo)), len(vouched) > 0
 	})
 }
