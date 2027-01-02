@@ -5,13 +5,12 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/scoped"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"

@@ -3,16 +3,15 @@ package external
 import (
 	"context"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/visitornamespace"
-
-	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/api/auth"
-	"github.com/getsphericon/sphericon/internal/usecase/contacterasure"
 )
 
 // ContactsList lists the Workspace's Contacts, or the ones a Segment matches now, ascending by id: the

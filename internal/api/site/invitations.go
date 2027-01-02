@@ -3,11 +3,10 @@ package site
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/api/site/resources"
-
 	"github.com/getsphericon/sphericon/ent"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/invitations"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"

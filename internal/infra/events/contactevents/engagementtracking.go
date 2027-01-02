@@ -6,9 +6,8 @@ import (
 	"time"
 
 	"github.com/getsphericon/sphericon/internal/infra/events"
-	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
-
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/provenance"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 

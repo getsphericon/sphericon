@@ -4,10 +4,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-
 	"github.com/samber/lo"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/tokenscope"
 )
 

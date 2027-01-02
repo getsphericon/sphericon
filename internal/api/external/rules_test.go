@@ -5,21 +5,18 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/getsphericon/sphericon/ent/ruleversion"
-
 	"github.com/brianvoe/gofakeit/v7"
-
-	"github.com/getsphericon/sphericon/ent/rule"
-	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/rule"
+	"github.com/getsphericon/sphericon/ent/ruleversion"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )
 

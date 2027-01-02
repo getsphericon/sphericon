@@ -3,10 +3,9 @@ package site
 import (
 	"context"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
-
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
 // SiteEngagementTrackingGrantsCreate records a member's grant of tracking for one of the Contact's

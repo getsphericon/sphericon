@@ -5,15 +5,13 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
-
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
-
 	"github.com/qmuntal/stateless"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
 // HealthState is derived from the endpoint's disable moment and its failure run (HealthOf).

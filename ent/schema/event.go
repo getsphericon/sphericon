@@ -3,8 +3,6 @@ package schema
 import (
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
@@ -13,6 +11,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 type Event struct {

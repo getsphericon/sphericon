@@ -3,8 +3,6 @@ package contactsunchecked
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/kernel/optional"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -13,6 +11,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
 )
 
 // Merge joins two locked profiles. The use case has moved their history and chosen the keys.

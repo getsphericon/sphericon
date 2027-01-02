@@ -3,9 +3,8 @@ package site
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/api/site/resources"
-
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 )
 
 // SiteContactConsentsGet reads the Contact's consent on every Channel it has a Destination on, as

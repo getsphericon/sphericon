@@ -9,9 +9,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqljson"
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/onsiteform"
 	"github.com/getsphericon/sphericon/ent/onsiteformdailyfigures"
@@ -20,6 +17,8 @@ import (
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
+	"github.com/getsphericon/sphericon/internal/vocabulary/onsiteformdef"
 )
 
 type ListItem struct {

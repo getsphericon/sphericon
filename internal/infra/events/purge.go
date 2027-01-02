@@ -4,13 +4,12 @@ import (
 	"context"
 	"errors"
 
-	"github.com/getsphericon/sphericon/internal/kernel/drain"
-
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/eventjournalentry"
 	"github.com/getsphericon/sphericon/ent/workspace"
+	"github.com/getsphericon/sphericon/internal/kernel/drain"
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 )
 

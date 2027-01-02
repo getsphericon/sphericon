@@ -3,14 +3,13 @@ package resources
 import (
 	"fmt"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
-
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
 // The Set field and Notify steps (ADR 0125) as the contract writes and shows them: each is the Rule

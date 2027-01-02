@@ -10,8 +10,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent/predicate"
@@ -20,6 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/closedset"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"

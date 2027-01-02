@@ -3,11 +3,10 @@ package webhookendpoints
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
 )
 
 // toggle is the owner's enable or disable that an Update adds to its edit: the machine moves the

@@ -3,9 +3,8 @@ package site
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/api/site/resources"
-
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 )
 
 // SiteAgentConnectionsList returns the Workspace's active Agent connections the caller may see: their own,

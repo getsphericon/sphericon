@@ -4,10 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/internal/api/external/resources"
-
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )

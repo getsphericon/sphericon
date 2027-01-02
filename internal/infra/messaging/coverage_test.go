@@ -5,12 +5,10 @@ import (
 	"testing"
 
 	integrationexecutor "github.com/getsphericon/integrations/executor"
-
-	"github.com/getsphericon/sphericon/ent/scoped"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"

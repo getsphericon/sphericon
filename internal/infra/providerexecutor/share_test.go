@@ -8,11 +8,10 @@ import (
 	"testing/synctest"
 	"time"
 
+	providerexec "github.com/getsphericon/integrations"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-
-	providerexec "github.com/getsphericon/integrations"
 
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 )

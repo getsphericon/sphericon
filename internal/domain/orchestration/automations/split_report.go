@@ -6,10 +6,6 @@ import (
 	"math"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
-
 	"entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
@@ -19,6 +15,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/scoped"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/reactions"
+	"github.com/getsphericon/sphericon/internal/domain/orchestration/workspaceresults"
 	"github.com/getsphericon/sphericon/internal/infra/aggregates"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/statistics"

@@ -2,7 +2,6 @@ package testhelper
 
 import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
-
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 )
 

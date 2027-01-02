@@ -4,8 +4,6 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
-
 	"github.com/riverqueue/river"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -18,6 +16,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/rulewords"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
 // HTTPArgs is the job of one http Action of one Firing, which the module queues when it records

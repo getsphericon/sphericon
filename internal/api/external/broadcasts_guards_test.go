@@ -6,17 +6,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
-
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/broadcast"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
+	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
 // A blank name, empty or whitespace only, is refused with the same 400 on create and update, and

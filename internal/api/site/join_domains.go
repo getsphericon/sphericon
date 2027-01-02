@@ -3,9 +3,8 @@ package site
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/api/site/resources"
-
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/site/resources"
 )
 
 // SiteJoinDomainsList lists the Workspace's Join domains. Permission join_domains:manage.

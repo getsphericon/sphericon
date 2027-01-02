@@ -16,11 +16,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"

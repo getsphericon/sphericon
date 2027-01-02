@@ -4,13 +4,12 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep/steptest"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep/steptest"
 )
 
 // step is a Step of the id, sending an email.

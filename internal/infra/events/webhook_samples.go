@@ -6,11 +6,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 // SampleWebhook is the delivery of a sample event of the type eventType in the Workspace, a test

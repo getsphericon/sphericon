@@ -16,16 +16,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-
-	"github.com/getsphericon/sphericon/internal/kernel/origin"
-
 	"github.com/golang-jwt/jwt/v5"
-
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
 
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/linktarget"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"

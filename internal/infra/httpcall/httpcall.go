@@ -17,14 +17,11 @@ import (
 	"strings"
 
 	"github.com/samber/lo"
-
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-
+	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
 	"golang.org/x/net/http/httpguts"
 
-	standardwebhooks "github.com/standard-webhooks/standard-webhooks/libraries/go"
-
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/httpcallbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 	"github.com/getsphericon/sphericon/libs/liquid"

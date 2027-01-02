@@ -11,7 +11,6 @@ import (
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/contactindex"
 	"github.com/getsphericon/sphericon/internal/vocabulary/createdvia"
-
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/emailverifiedvia"
 	"github.com/getsphericon/sphericon/internal/vocabulary/exactjson"

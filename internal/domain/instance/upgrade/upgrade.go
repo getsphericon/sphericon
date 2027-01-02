@@ -22,9 +22,8 @@ import (
 	"slices"
 	"strings"
 
-	"golang.org/x/mod/semver"
-
 	"github.com/samber/lo"
+	"golang.org/x/mod/semver"
 
 	"github.com/getsphericon/sphericon/internal/infra/releasehost"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"

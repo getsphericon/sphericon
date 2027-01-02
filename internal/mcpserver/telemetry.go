@@ -14,7 +14,6 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/codes"
 	"go.opentelemetry.io/otel/metric"
-
 	// The last version of the conventions with MCP's names: they moved to a repository of their own,
 	// which the SDK has no package of yet.
 	semconv "go.opentelemetry.io/otel/semconv/v1.41.0"

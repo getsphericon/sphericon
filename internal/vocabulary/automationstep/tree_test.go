@@ -5,14 +5,12 @@ import (
 	"strconv"
 	"testing"
 
-	"pgregory.net/rapid"
-
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep/steptest"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep/steptest"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 

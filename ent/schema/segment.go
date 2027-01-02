@@ -8,7 +8,6 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"

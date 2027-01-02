@@ -3,10 +3,9 @@ package external
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/api/external/resources"
-
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 )
 
 // WebhookSecretRotationsCreate gives the endpoint a new signing secret (ADR 0345): it signs at once

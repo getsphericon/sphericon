@@ -6,10 +6,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
-
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
-
 	"github.com/qmuntal/stateless"
 	"github.com/samber/lo"
 
@@ -24,7 +20,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deferralcause"
+	"github.com/getsphericon/sphericon/internal/vocabulary/runstate"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
 // The Enrollment's lifecycle (ADR 0046): it starts `active` and leaves it exactly once, for

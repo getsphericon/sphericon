@@ -3,11 +3,10 @@ package testhelper
 import (
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/internal/domain/identity/consentrecords"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 )
 

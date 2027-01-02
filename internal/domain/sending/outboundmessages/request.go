@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/oklog/ulid/v2"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"

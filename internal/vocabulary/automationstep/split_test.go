@@ -6,14 +6,13 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep/steptest"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
+	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep/steptest"
 )
 
 // splitTree is a version whose root holds a, then a Split s with a path v (x) of weight 30 and an

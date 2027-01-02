@@ -19,6 +19,7 @@ import (
 	"strings"
 	"time"
 
+	entsql "entgo.io/ent/dialect/sql"
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -38,8 +39,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/adspendorigin"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
-
-	entsql "entgo.io/ent/dialect/sql"
 )
 
 // writeChunk is how many rows one statement writes, far below PostgreSQL's limit of parameters.

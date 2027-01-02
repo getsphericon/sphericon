@@ -6,13 +6,11 @@ import (
 	"testing"
 
 	"github.com/samber/lo"
-
-	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/ruleversion"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/ruleversion"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
