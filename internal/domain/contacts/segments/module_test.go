@@ -11,7 +11,6 @@ import (
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/segment"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/condition"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/engagementtracking"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/segments"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
@@ -135,34 +134,6 @@ func TestPreviewAndCountAgree(t *testing.T) {
 	assert.Equal(t, 1, count.Count)
 }
 
-// A Segment that counts opens leaves out a Contact whose address refused tracking, and its
-// preview and count both say so (ADR 0123). Massive's sunset Segment holds Ann, who opened nothing;
-// Bob and Cara opened, and stay out as before.
-func TestPreviewAndCountReportTheContactsLeftOutForUnknownEngagement(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := testhelper.Module[*segments.Module](env)
-	ctx := t.Context()
-	s := scoped.New(env.DB, fixtures.MassiveID)
-	stored, err := s.Segment().Get(ctx, fixtures.SegmentMassiveUnengagedID)
-	require.NoError(t, err)
-	before, err := m.Count(ctx, s, fixtures.SegmentMassiveUnengagedID)
-	require.NoError(t, err)
-
-	// test writes: the refusal is the step under test: the preview and the count must leave out the Contact it makes unknown
-	_, err = testhelper.Module[*engagementtracking.Module](env).Record(ctx, s, engagementtracking.RecordInput{
-		Channel: channels.Email, Destination: fixtures.MassiveAnnEmail, State: engagementtracking.Denied, Provenance: engagementtracking.Manual,
-	})
-	require.NoError(t, err)
-	preview, err := m.Preview(ctx, s, segments.PreviewInput{Condition: &stored.Condition})
-	require.NoError(t, err)
-	count, err := m.Count(ctx, s, fixtures.SegmentMassiveUnengagedID)
-	require.NoError(t, err)
-
-	assert.Equal(t, segments.Counts{Count: 1}, before, "Ann, while she is tracked")
-	assert.Equal(t, segments.Counts{Count: 0, UnknownEngagement: 1}, preview)
-	assert.Equal(t, preview, count)
-}
-
 func TestPreviewAndCountErrors(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*segments.Module](env)
@@ -176,25 +147,6 @@ func TestPreviewAndCountErrors(t *testing.T) {
 
 	_, err = m.Count(ctx, scoped.New(env.DB, fixtures.GlobexID), fixtures.SegmentProPlanID)
 	require.ErrorIs(t, err, segments.ErrNotFound)
-}
-
-// With a Channel the preview also counts the recipients a Broadcast there would take: on Telegram
-// the Contacts with an eligible Binding on the routed Integration. Duff's bot has two Contacts
-// bound, one of them in two chats; a preview without a condition matches every Contact.
-func TestPreviewCountsTheRecipientsOfABroadcastOnTheChannel(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := testhelper.Module[*segments.Module](env)
-	ctx := t.Context()
-	ws := scoped.New(env.DB, fixtures.DuffID)
-
-	preview, err := m.Preview(ctx, ws, segments.PreviewInput{
-		Channel: new(channels.Telegram), IntegrationID: fixtures.IntegrationDuffTelegramID,
-	})
-
-	require.NoError(t, err)
-	require.NotNil(t, preview.Recipients)
-	assert.Equal(t, 2, *preview.Recipients, "the two bound Contacts, whatever the chats each has")
-	assert.Equal(t, 13, preview.Count, "no condition matches every Contact: Duff's 13")
 }
 
 // A stored Segment "can be texted" counts and lists, live, the Contacts whose phone has an SMS

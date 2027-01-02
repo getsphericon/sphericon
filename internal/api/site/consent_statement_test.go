@@ -118,6 +118,23 @@ func TestSiteBroadcastsScheduleNeedsTheConsentStatement(t *testing.T) {
 	assert.Empty(t, queued)
 }
 
+// Send arms the Broadcast at once, so it is refused the same way.
+func TestSiteBroadcastsSendNeedsTheConsentStatement(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.UnstatedOwnerEmail)
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.UnstatedID), BroadcastID: eid(fixtures.BroadcastUnstatedDraftID)}
+	form := &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastUnstatedDraftID))}
+
+	_, err := owner.SiteBroadcastsSend(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, siteapi.SiteErrorCodeConsentStatementRequired, refused.Code.Value)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastUnstatedDraftID)
+	assert.Equal(t, sendstate.Draft, stored.SendState)
+	queued := env.JobRowsOf(t, broadcasts.SendArgs{}.Kind())
+	assert.Empty(t, queued)
+}
+
 // The statement outlives the User who made it: deleting that User keeps the statement and its date.
 func TestSiteUserDeleteMeKeepsTheConsentStatementTheUserMade(t *testing.T) {
 	env := testhelper.Setup(t)

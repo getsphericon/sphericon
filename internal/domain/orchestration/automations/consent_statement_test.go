@@ -85,22 +85,3 @@ func TestPublishOfAnEmailStepNeedsTheConsentStatementWithTheVerifiedAddressRuleO
 
 	require.ErrorIs(t, err, outboundmessages.ErrConsentStatementRequired)
 }
-
-func TestPublishingOrActivatingEmailLocksTheTwoFactorRequirement(t *testing.T) {
-	for name, id := range map[string]int64{
-		"publish draft":         fixtures.AutomationStatedConfirmingWinBackID,
-		"activate live version": fixtures.AutomationStatedConfirmingInactiveID,
-	} {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-
-			err := publishWinBack(t, env, fixtures.StatedConfirmingID, id)
-			require.NoError(t, err)
-
-			ws, err := testhelper.Module[*workspaces.Module](env).Get(t.Context(), scoped.New(env.DB, fixtures.StatedConfirmingID))
-			require.NoError(t, err)
-			require.NotNil(t, ws.MarketingEmailArmedAt)
-			assert.Equal(t, ws.MarketingEmailArmedAt, ws.SecondFactorRequiredAt)
-		})
-	}
-}

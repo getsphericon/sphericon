@@ -62,18 +62,40 @@ func TestSiteContactsCreateWarnsOfALikelyTypo(t *testing.T) {
 	assert.Equal(t, siteapi.NewNilEmailAddress("typo.person@gmail.com"), contact.SuggestedEmail)
 }
 
-func TestSiteContactsCreateDoesNotWarnOfAFineAddress(t *testing.T) {
+// Only a likely typo is warned of: that an address is disposable or a role's is not told here.
+func TestSiteContactsCreateDoesNotWarnOfAnAddressWithoutATypo(t *testing.T) {
+	for name, email := range map[string]string{
+		"a fine address":            "fine.person@example.com",
+		"a disposable role address": "sales@mailinator.com",
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+			params := siteapi.SiteContactsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
+			form := fakeNewContactForm(gofakeit.New(1))
+			form.Email = siteapi.NewOptString(email)
+
+			contact, err := john.SiteContactsCreate(t.Context(), form, params)
+
+			require.NoError(t, err)
+			assert.Empty(t, contact.Warnings)
+			assert.True(t, contact.SuggestedEmail.IsNull())
+		})
+	}
+}
+
+func TestSiteContactsCreateStoresTheAddressTrimmedAndLowerCased(t *testing.T) {
 	env := testhelper.Setup(t)
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteContactsCreateParams{WorkspaceID: eid(fixtures.AcmeID)}
 	form := fakeNewContactForm(gofakeit.New(1))
-	form.Email = siteapi.NewOptString("fine.person@example.com")
+	form.Email = siteapi.NewOptString("  New.Person@Example.com ")
 
-	contact, err := john.SiteContactsCreate(t.Context(), form, params)
+	created, err := john.SiteContactsCreate(t.Context(), form, params)
 
 	require.NoError(t, err)
-	assert.Empty(t, contact.Warnings)
-	assert.True(t, contact.SuggestedEmail.IsNull())
+	stored := env.Unscoped.Contact.GetX(t.Context(), testhelper.Key(created.ID))
+	assert.Equal(t, "new.person@example.com", stored.Email.String())
 }
 
 // A new contact answers with its tags ordered by name.

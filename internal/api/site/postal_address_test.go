@@ -65,6 +65,23 @@ func TestSiteSchedulingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
 	assert.Empty(t, queued)
 }
 
+// Send arms the Broadcast at once, so it is refused the same way.
+func TestSiteSendingAnEmailBroadcastNeedsAPostalAddress(t *testing.T) {
+	env := testhelper.Setup(t)
+	owner := env.SiteActor(t, fixtures.PostlessOwnerEmail)
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.PostlessID), BroadcastID: eid(fixtures.BroadcastPostlessDraftID)}
+	form := &siteapi.RevisionInput{Revision: 1}
+
+	_, err := owner.SiteBroadcastsSend(t.Context(), form, params)
+
+	refused := testhelper.SiteRefusal(t, err, http.StatusConflict)
+	assert.Equal(t, siteapi.NewOptSiteErrorCode(siteapi.SiteErrorCodePostalAddressRequired), refused.Code)
+	stored := env.Unscoped.Broadcast.GetX(t.Context(), fixtures.BroadcastPostlessDraftID)
+	assert.Equal(t, sendstate.Draft, stored.SendState)
+	queued := env.JobRowsOf(t, broadcasts.SendArgs{}.Kind())
+	assert.Empty(t, queued)
+}
+
 func TestSitePublishingAnEmailAutomationNeedsAPostalAddress(t *testing.T) {
 	env := testhelper.Setup(t)
 	owner := env.SiteActor(t, fixtures.PostlessOwnerEmail)

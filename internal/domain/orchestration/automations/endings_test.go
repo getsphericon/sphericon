@@ -443,32 +443,6 @@ func TestUpdateAcceptsATriggerOnAStoredExitEventsAction(t *testing.T) {
 	require.NoError(t, err)
 }
 
-// Exit and goal events are the definition (ADR 0065): editing them writes the draft and leaves the
-// live version as it was.
-func TestEditingExitAndGoalEventsWritesTheDraft(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := testhelper.Module[*automations.Module](env)
-	ctx := t.Context()
-	s := scoped.New(env.DB, fixtures.AcmeID)
-
-	updated, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID)),
-		ExitEvents: &[]eventmatcher.Matcher{}, GoalEvent: patch.Set(eventmatcher.Matcher{Action: "invoice_paid"}),
-	})
-	require.NoError(t, err)
-
-	live, draft := versioneddefinition.LiveAndDraft(updated)
-	require.NotNil(t, draft)
-	assert.Empty(t, draft.Exits)
-	assert.Equal(t, &eventmatcher.Matcher{Action: "invoice_paid"}, draft.Goal)
-	assert.Equal(t, []eventmatcher.Matcher{{Action: recoveryExit}, {Action: "plan_downgraded"}, {Action: systemevent.MessageClicked}}, live.Exits)
-	assert.Equal(t, &eventmatcher.Matcher{Action: recoveryGoal}, live.Goal)
-
-	cleared, err := m.Update(ctx, s, fixtures.AutomationPaymentRecoveryID, automations.UpdateInput{Revision: new(testhelper.AutomationRevisionIn(ctx, t, s, fixtures.AutomationPaymentRecoveryID)), GoalEvent: patch.Clear[eventmatcher.Matcher]()})
-	require.NoError(t, err)
-	_, draft = versioneddefinition.LiveAndDraft(cleared)
-	assert.Nil(t, draft.Goal)
-}
-
 // Saving the live exit and goal events again, filters included, creates no draft: matchers compare
 // by value, as Postgres hands back a filter with its keys in its own order (ADR 0169).
 func TestSavingUnchangedExitAndGoalEventsStoresNothing(t *testing.T) {

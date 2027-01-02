@@ -54,15 +54,27 @@ func TestExternalWebhookCreate(t *testing.T) {
 }
 
 func TestExternalWebhookCreateRefusesAnInvalidURL(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeWebhooksWrite)
+	for name, url := range map[string]string{
+		"no URL at all":    "not-a-url",
+		"another scheme":   "ftp://example.com/hook",
+		"no scheme":        "example.com/hook",
+		"no host":          "https://",
+		"a relative one":   "/relative",
+		"an empty one":     "",
+		"a malformed host": "http://%zz",
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			c := env.ExternalScoped(t, apitokens.ScopeWebhooksWrite)
 
-	_, err := c.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{URL: "not-a-url"}, externalapi.WebhooksCreateParams{})
+			_, err := c.WebhooksCreate(t.Context(), &externalapi.CreateWebhookInput{URL: url}, externalapi.WebhooksCreateParams{})
 
-	problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
-	assert.Equal(t, []string{"/url"}, lo.Keys(testhelper.FieldDetails(problem.Errors)))
-	stored := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.URL("not-a-url")).IDsX(t.Context())
-	assert.Empty(t, stored)
+			problem := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, []string{"/url"}, lo.Keys(testhelper.FieldDetails(problem.Errors)))
+			stored := env.Unscoped.WebhookEndpoint.Query().Where(webhookendpoint.URL(url)).IDsX(t.Context())
+			assert.Empty(t, stored)
+		})
+	}
 }
 
 func TestExternalWebhookUpdateKeepsTheSecret(t *testing.T) {

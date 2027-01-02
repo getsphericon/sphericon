@@ -20,9 +20,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
-// sendKind is the kind of the Broadcast send job.
-var sendKind = broadcasts.SendArgs{}.Kind()
-
 // failingQueue is a job queue that cannot take the job: it fails the insert, and first runs
 // onInsert (a request that dies together with its queue cancels its context there).
 type failingQueue struct {

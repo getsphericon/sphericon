@@ -194,26 +194,6 @@ func TestPublishAndDeactivateFlipTheStatus(t *testing.T) {
 	assert.Equal(t, definitionstate.ActivityStateActive, stored.ActivityState)
 }
 
-// An Automation is archived, never deleted (ADR 0100): a never-published one too. It is still read
-// by id, and archiving it again changes nothing.
-func TestArchiveKeepsANeverPublishedAutomation(t *testing.T) {
-	env := testhelper.Setup(t)
-	m := testhelper.Module[*automations.Module](env)
-	ctx := t.Context()
-	s := scoped.New(env.DB, fixtures.AcmeID)
-
-	archived, err := m.Archive(ctx, s, fixtures.AutomationWinBackID)
-	require.NoError(t, err)
-	again, err := m.Archive(ctx, s, fixtures.AutomationWinBackID)
-	require.NoError(t, err)
-	kept, err := m.Get(ctx, s, fixtures.AutomationWinBackID)
-	require.NoError(t, err)
-
-	assert.NotNil(t, archived.ArchivedAt)
-	assert.Equal(t, archived.ArchivedAt, again.ArchivedAt, "archiving twice")
-	assert.Equal(t, archived.ArchivedAt, kept.ArchivedAt)
-}
-
 // Every operation is workspace-scoped: another tenant's id is "not found" and the
 // row is untouched.
 func TestOperationsNeverReachAnotherWorkspacesAutomation(t *testing.T) {

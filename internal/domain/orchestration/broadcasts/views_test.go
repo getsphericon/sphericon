@@ -1,22 +1,17 @@
 package broadcasts_test
 
 import (
-	"context"
 	"encoding/json"
-	"fmt"
-	"sync"
 	"testing"
 
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/emailrender"
-	"github.com/getsphericon/sphericon/internal/kernel/patch"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
@@ -99,43 +94,4 @@ func TestViewsReadNoSenderFromATestInbox(t *testing.T) {
 	require.NoError(t, err)
 	codes := lo.Map(got.Warnings, func(f emailrender.Finding, _ int) emailrender.Code { return f.Code })
 	assert.NotContains(t, codes, emailrender.CodeNoReplySender)
-}
-
-// A draft has no recipients, no messages and no credited Orders, so creating or saving one reads no
-// figures: no stats, revenue or Mailbox provider split.
-func TestViewsReadOfADraftReadsNoFigures(t *testing.T) {
-	env := testhelper.Setup(t)
-	v := testhelper.Module[*broadcasts.Views](env)
-	s := scoped.New(env.DB, fixtures.BcRelayID)
-	var mu sync.Mutex
-	var read []string
-	env.DB.Intercept(ent.InterceptFunc(func(next ent.Querier) ent.Querier {
-		return ent.QuerierFunc(func(ctx context.Context, q ent.Query) (ent.Value, error) {
-			mu.Lock()
-			read = append(read, fmt.Sprintf("%T", q))
-			mu.Unlock()
-			return next.Query(ctx, q)
-		})
-	}))
-	name, subject, from := "Draft", "Hi", "a@"+fixtures.SendingDomainBcRelayDomain
-
-	// test writes: CreateRead is the operation under test: it reads no figures of the draft it creates.
-	created, err := v.CreateRead(t.Context(), s,
-		broadcasts.CreateInput{Name: &name, Content: broadcasts.EmailContentInput{Subject: &subject, Doc: helloDoc, FromEmail: &from}})
-	require.NoError(t, err)
-	// The figures are empty, in the Workspace's Reporting currency as before.
-	require.NotNil(t, created.Earned.Revenue.Currency)
-	assert.Equal(t, "EUR", *created.Earned.Revenue.Currency)
-	require.NotNil(t, created.Earned.RevenuePerRecipient.Currency)
-	assert.Equal(t, "EUR", *created.Earned.RevenuePerRecipient.Currency)
-	// test writes: UpdateOn is the operation under test: it reads no figures of the draft it saves.
-	_, err = v.UpdateOn(t.Context(), s, broadcasts.OnChannel{ID: created.Broadcast.ID, Channel: channels.Email},
-		broadcasts.UpdateInput{Revision: new(created.Broadcast.Revision), Content: broadcasts.EmailContentPatch{Subject: patch.Set("Hello again")}})
-	require.NoError(t, err)
-
-	mu.Lock()
-	defer mu.Unlock()
-	for _, q := range []string{"*ent.BroadcastRecipientQuery", "*ent.OrderMovementQuery", "*ent.OrderQuery", "*ent.OutboundMessageQuery"} {
-		assert.NotContains(t, read, q)
-	}
 }

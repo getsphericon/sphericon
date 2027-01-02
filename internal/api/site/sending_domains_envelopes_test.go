@@ -125,9 +125,11 @@ func TestSiteCustomEnvelopeChecksEachDNSRecord(t *testing.T) {
 		mx, spf bool
 	}{
 		{name: "both found", zone: mockdns.Zone{MX: []net.MX{{Pref: 20, Host: "Feedback-SMTP.eu-west-1.amazonses.com."}}, TXT: []string{"ownership=proof", "v=spf1 ip4:192.0.2.1 +include:AmazonSES.com ~all"}}, mx: true, spf: true},
+		{name: "wrong exchanger and unrelated include", zone: mockdns.Zone{MX: []net.MX{{Pref: 10, Host: "other.example."}}, TXT: []string{"v=spf1 include:amazonses.com.example -all"}}},
 		{name: "unreachable include", zone: mockdns.Zone{TXT: []string{"v=spf1 -all include:amazonses.com"}}},
 		{name: "multiple policies", zone: mockdns.Zone{TXT: []string{"v=spf1 include:amazonses.com ~all", "v=spf1 -all"}}},
 		{name: "malformed policy", zone: mockdns.Zone{TXT: []string{"v=spf1 include:amazonses.com ip4:oops -all"}}},
+		{name: "negative include", zone: mockdns.Zone{TXT: []string{"v=spf1 -include:amazonses.com include:amazonses.com -all"}}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r := dnstest.Resolver(t, map[string]mockdns.Zone{"bounce.news.acme.com.": tc.zone, "news.acme.com.": {TXT: []string{"v=spf1 include:amazonses.com -all"}}})

@@ -79,6 +79,21 @@ func TestSiteAutomationsUpdateRemovesTheGoalAndKeepsTheExits(t *testing.T) {
 	assert.JSONEq(t, paymentRecoveryExits, draftExits)
 }
 
+// An empty list removes every exit of the draft, and an omitted goal event is kept.
+func TestSiteAutomationsUpdateRemovesTheExitsAndKeepsTheGoal(t *testing.T) {
+	env := testhelper.Setup(t)
+	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
+	params := siteapi.SiteAutomationsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), AutomationID: eid(fixtures.AutomationPaymentRecoveryID)}
+	form := &siteapi.SiteUpdateAutomationInput{ExitEvents: []siteapi.AutomationExitMatcherInput{}}
+
+	updated, err := john.SiteAutomationsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Empty(t, updated.Draft.Value.ExitEvents)
+	draftGoal := testhelper.JSONOf(t, &updated.Draft.Value.GoalEvent)
+	assert.JSONEq(t, paymentRecoveryGoal, draftGoal)
+}
+
 // An exit's or the goal's filter says which Event, never which Contact: a test of the Contact is
 // refused with a 400 naming the leaf's path (ADR 0148, ADR 0181).
 func TestSiteEndingFilterRefusesATestOfTheContactByItsPath(t *testing.T) {

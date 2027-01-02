@@ -218,6 +218,18 @@ func TestAnEmptyOrTooLongKeyIsRefused(t *testing.T) {
 	}
 }
 
+func TestTheLongestKeyIsTaken(t *testing.T) {
+	env := testhelper.Setup(t)
+	bearer := env.ScopedBearer(t, apitokens.ScopeContactsWrite)
+	longest := strings.Repeat("k", 255)
+
+	rec := postContact(t.Context(), t, env, bearer, longest, `{"email":"longest@example.com"}`)
+
+	assert.Equal(t, http.StatusCreated, rec.Code)
+	stored := storedKey(t, env, bearer, longest)
+	assert.Equal(t, longest, stored.Key)
+}
+
 // A request refused before it ran keeps nothing.
 func TestARefusedCredentialHoldsNoKey(t *testing.T) {
 	for name, tc := range map[string]struct {

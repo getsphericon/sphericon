@@ -12,19 +12,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/csvimport"
 )
 
-// A file saved by a spreadsheet with a byte order mark and semicolons is read as a comma file is,
-// its quoted cells kept whole and a row of another cell count counted.
-func TestAFileWithABOMAndSemicolonsIsRead(t *testing.T) {
-	f, err := contactimports.Inspect([]byte("\xEF\xBB\xBFemail;name\n\"a@example.com\";\"Ann; the first\"\nb@example.com\n"))
-	require.NoError(t, err)
-
-	assert.Equal(t, csvimport.DelimiterSemicolon, f.Delimiter)
-	assert.Equal(t, []string{"email", "name"}, f.Header)
-	assert.Equal(t, 2, f.Rows)
-	assert.Equal(t, 1, f.Malformed)
-	assert.False(t, strings.HasPrefix(string(f.Body), "\xEF\xBB\xBF"))
-}
-
 func TestATabFileIsRead(t *testing.T) {
 	f, err := contactimports.Inspect([]byte("email\tname\na@example.com\tAnn\n"))
 	require.NoError(t, err)

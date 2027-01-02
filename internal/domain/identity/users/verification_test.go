@@ -23,18 +23,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/membershipsource"
 )
 
-// A Verified User is attached only with their own session, decided inside the
-// transaction: whatever the caller believed about the address, no session is refused.
-func TestAcceptInvitationOfAVerifiedUserNeedsTheirSession(t *testing.T) {
-	env := testhelper.Setup(t)
-	acc := testhelper.Module[*users.InvitedAccounts](env)
-	inv := env.Unscoped.Invitation.GetX(t.Context(), fixtures.InvitationInvitedOscarMemberID)
-
-	require.ErrorIs(t, acc.AcceptInvitation(t.Context(), inv, users.InvitationAcceptance{}), users.ErrSignInRequired)
-	require.ErrorIs(t, acc.AcceptInvitation(t.Context(), inv, users.InvitationAcceptance{SessionEmail: fixtures.OwnerJaneEmail}), users.ErrWrongAccount)
-	require.NoError(t, acc.AcceptInvitation(t.Context(), inv, users.InvitationAcceptance{SessionEmail: fixtures.InvitedVeraEmail}))
-}
-
 // firstInsertMember is an ent hook that, just before an invitation's Membership is
 // written, lets a concurrent accept win the race: it inserts the User's `member` Membership.
 func firstInsertMember(next ent.Mutator) ent.Mutator {

@@ -3,7 +3,6 @@ package idempotencykeys_test
 import (
 	"context"
 	"errors"
-	"strings"
 	"testing"
 	"time"
 
@@ -172,19 +171,6 @@ func TestARequestThatPanicsFreesItsKey(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, idempotencykeys.Outcome{Answer: answer}, retry, "the retry runs the request")
-}
-
-func TestAnEmptyOrTooLongKeyIsRefusedAndTheLongestKeyIsTaken(t *testing.T) {
-	_, keys, s := setup(t)
-
-	_, empty := keys.Run(t.Context(), s, withKey(firstRequest, ""), answers(answer))
-	_, long := keys.Run(t.Context(), s, withKey(firstRequest, strings.Repeat("k", 256)), answers(answer))
-	longest, err := keys.Run(t.Context(), s, withKey(firstRequest, strings.Repeat("k", 255)), answers(answer))
-
-	require.ErrorIs(t, empty, validation.ErrTooShort)
-	require.ErrorIs(t, long, validation.ErrTooLong)
-	require.NoError(t, err)
-	assert.Equal(t, idempotencykeys.Outcome{Answer: answer}, longest)
 }
 
 func TestPruneDeletesTheKeysPastTheirLifetime(t *testing.T) {
