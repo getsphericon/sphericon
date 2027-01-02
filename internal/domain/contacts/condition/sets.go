@@ -42,6 +42,9 @@ type EventSets interface {
 type SetAnswer struct {
 	Sets      [][]int64
 	Watermark time.Time
+	// Complement marks the sets that hold the Contacts that fail their test (PROTOTYPE #4619): a store
+	// without the Contacts can only name who has more than n Events, not who has at most n.
+	Complement []bool
 }
 
 // answers reports whether a answers each of n tests.
@@ -100,9 +103,24 @@ type OrderSetTest struct {
 // reads the tables the answers were copied to, in the order the tests were collected (use).
 type setReads struct {
 	collected *[]SetTest
-	tables    []string
+	tables    []setTable
 	next      int
 }
+
+// setTable is one answer copied into the transaction (PROTOTYPE #4619).
+type setTable struct {
+	name string
+	// failing is whether the table holds the Contacts that fail the test.
+	failing bool
+	// ids are the set itself, when it is given with each query (ByArray).
+	ids []int64
+}
+
+// ByArray gives a set to each query that reads it as an argument, with no temporary table (PROTOTYPE #4619).
+var ByArray bool
+
+// NotIn writes the complement as NOT IN, not as NOT EXISTS, to measure the two (PROTOTYPE #4619).
+var NotIn bool
 
 // rewound is the same tables read from the first again.
 func (r *setReads) rewound() *setReads {
@@ -129,8 +147,24 @@ func (c *compiler) answered(t SetTest) (_ func(*sql.Selector) *sql.Predicate, ok
 	table := r.tables[r.next]
 	r.next++
 	return func(s *sql.Selector) *sql.Predicate {
-		set := sql.Dialect(s.Dialect()).Select(postgres.IDSetColumn).From(sql.Table(table))
-		return sql.In(s.C(contact.FieldID), set)
+		if ByArray {
+			return sql.P(func(b *sql.Builder) {
+				if table.failing {
+					b.WriteString("NOT EXISTS (SELECT 1 FROM unnest(").Arg(table.ids).WriteString("::bigint[]) AS idset(id) WHERE idset.id = ").WriteString(s.C(contact.FieldID)).WriteString(")")
+					return
+				}
+				b.WriteString(s.C(contact.FieldID)).WriteString(" IN (SELECT unnest(").Arg(table.ids).WriteString("::bigint[]))")
+			})
+		}
+		rows := sql.Table(table.name)
+		set := sql.Dialect(s.Dialect()).Select(postgres.IDSetColumn).From(rows)
+		if !table.failing {
+			return sql.In(s.C(contact.FieldID), set)
+		}
+		if NotIn {
+			return sql.NotIn(s.C(contact.FieldID), set)
+		}
+		return sql.NotExists(set.Where(sql.ColumnsEQ(rows.C(postgres.IDSetColumn), s.C(contact.FieldID))))
 	}, true, nil
 }
 
@@ -171,12 +205,15 @@ func (m *Module) WithSetsOf(ctx context.Context, s *scoped.Scoped, g conditiontr
 	if !ok {
 		return nil, fmt.Errorf("the transaction is a %T, which runs no statement", tx)
 	}
-	tables := make([]string, len(answer.Sets))
+	tables := make([]setTable, len(answer.Sets))
 	for i, ids := range answer.Sets {
-		tables[i], err = postgres.CreateIDSet(ctx, exec, ids)
-		if err != nil {
-			return nil, err
+		var name string
+		if !ByArray {
+			if name, err = postgres.CreateIDSet(ctx, exec, ids); err != nil {
+				return nil, err
+			}
 		}
+		tables[i] = setTable{name: name, ids: ids, failing: answer.Complement != nil && answer.Complement[i]}
 	}
 	n := *m
 	n.now = func() time.Time { return at }

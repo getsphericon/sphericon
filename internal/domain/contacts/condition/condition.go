@@ -131,7 +131,7 @@ type Module struct {
 	// (WithSetsOf); nil reads none.
 	source EventSets
 	// tables are the sets WithSetsOf copied for one Condition, in the order its tests are met.
-	tables []string
+	tables []setTable
 }
 
 // New builds the module over the Instance clock.

@@ -8,6 +8,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/scoped"
 )
 
+// SnapshotWrites makes the snapshot transaction a read-write one (PROTOTYPE #4619).
+var SnapshotWrites bool
+
 // WithinSnapshotTx runs fn in a read-only REPEATABLE READ transaction, for a report whose figures
 // must agree (ADR 0064): every query fn runs through ts reads the one snapshot taken at its first,
 // so a write that commits meanwhile is in all of them or in none. Nothing is written or published.
@@ -17,8 +20,11 @@ import (
 // decide its plan: a year of a million emails took five times as long on the shared one.
 //
 // In tests on go-txdb the options are ignored and the transaction is a savepoint of the test's own.
+//
+// PROTOTYPE (#4619): the transaction is read-only, so Postgres refuses the temporary tables that the sets
+// of ids are copied to; SnapshotWrites lets them in.
 func (b *Bus) WithinSnapshotTx(ctx context.Context, s *scoped.Scoped, fn func(ts *scoped.Scoped) error) error {
-	tx, err := b.client.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	tx, err := b.client.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: !SnapshotWrites})
 	if err != nil {
 		return fmt.Errorf("begin snapshot tx: %w", err)
 	}
