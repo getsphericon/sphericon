@@ -123,8 +123,10 @@ func TestSiteSenderFieldInTheWrongMapIsRefused(t *testing.T) {
 		secrets map[string]string
 		field   string
 	}{
-		"a secret among the values": {siteapi.SiteSenderValues{"from": "news@mail.courier.test", "signingSecret": "misplaced"}, nil, "config.values.signingSecret"},
-		"a value among the secrets": {siteapi.SiteSenderValues{"from": "news@mail.courier.test"}, map[string]string{"label": "misplaced"}, "config.secrets.label"},
+		"a secret among the values":               {siteapi.SiteSenderValues{"from": "news@mail.courier.test", "signingSecret": "misplaced"}, nil, "config.values.signingSecret"},
+		"a value among the secrets":               {siteapi.SiteSenderValues{"from": "news@mail.courier.test"}, map[string]string{"label": "misplaced"}, "config.secrets.label"},
+		"a blank value among the secrets":         {siteapi.SiteSenderValues{"from": "news@mail.courier.test"}, map[string]string{"label": ""}, "config.secrets.label"},
+		"a blank name the Provider does not have": {siteapi.SiteSenderValues{"from": "news@mail.courier.test"}, map[string]string{"signingSecrett": " "}, "config.secrets.signingSecrett"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := sealedSenderEnv(t)

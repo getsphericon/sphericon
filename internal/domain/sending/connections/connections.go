@@ -377,6 +377,32 @@ func (p *PreparedUpdate) OutdatedSenders() *OutdatedSenders { return p.outdated 
 // ReplacesAuthorization reports whether the edit stores a new authorization.
 func (p *PreparedUpdate) ReplacesAuthorization() bool { return p.sealed != "" }
 
+// authorizationChanges are the fields an edit gives a new value, with the account and its setup: none
+// for an edit that leaves the authorization out. A blank field keeps the saved one, after its place is
+// checked like any other's.
+func (m *Module) authorizationChanges(ctx context.Context, s *scoped.Scoped, id int64, in providercatalog.Fields) (*ent.Connection, providercatalog.Setup, map[string]string, error) {
+	if len(in.Values)+len(in.Secrets) == 0 {
+		return nil, providercatalog.Setup{}, nil, nil
+	}
+	current, err := readAccount(ctx, s, id, false)
+	if err != nil {
+		return nil, providercatalog.Setup{}, nil, err
+	}
+	if !current.CanChangeAuthorization {
+		return nil, providercatalog.Setup{}, nil, errManagedAction
+	}
+	setup, err := m.catalog.AccountSetup(ctx, current.ProviderID)
+	if err != nil {
+		return nil, providercatalog.Setup{}, nil, err
+	}
+	changes, err := setup.JoinAccount(in)
+	if err != nil {
+		return nil, providercatalog.Setup{}, nil, err
+	}
+	maps.DeleteFunc(changes, func(_ string, value string) bool { return value == "" })
+	return current, setup, changes, nil
+}
+
 // PrepareUpdate checks an edit and asks the Provider about a new authorization, outside any
 // transaction. The caller saves it with ApplyUpdate and renews the senders of the account
 // (integrations.Module.UpdateConnection).
@@ -394,26 +420,13 @@ func (m *Module) PrepareUpdate(ctx context.Context, s *scoped.Scoped, id int64, 
 			return nil, err
 		}
 	}
-	if input.Authorization.Blank() {
+	current, setup, changes, err := m.authorizationChanges(ctx, s, id, input.Authorization)
+	if err != nil {
+		return nil, err
+	}
+	if len(changes) == 0 {
 		return &PreparedUpdate{id: id, revision: input.Revision, name: name, maxPerSecond: input.MaxPerSecond, maxPerDay: input.MaxPerDay, countWonDeals: input.CountWonDeals, vouchForSubscribers: input.VouchForSubscribers}, nil
 	}
-	current, err := readAccount(ctx, s, id, false)
-	if err != nil {
-		return nil, err
-	}
-	if !current.CanChangeAuthorization {
-		return nil, errManagedAction
-	}
-	setup, err := m.catalog.AccountSetup(ctx, current.ProviderID)
-	if err != nil {
-		return nil, err
-	}
-	changes, err := setup.JoinAccount(input.Authorization)
-	if err != nil {
-		return nil, err
-	}
-	// A blank field keeps the saved one.
-	maps.DeleteFunc(changes, func(_ string, value string) bool { return value == "" })
 	state, err := readState(ctx, s, id)
 	if err != nil {
 		return nil, err

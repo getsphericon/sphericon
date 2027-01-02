@@ -587,6 +587,54 @@ func TestSiteConnectionsUpdateKeepsTheSecretsItDoesNotName(t *testing.T) {
 	assert.Equal(t, "Moved account", account.Name)
 }
 
+// A field in the wrong map is refused whatever its value, and a blank one in the right map does not hide
+// it: an edit never says that it saved an authorization it dropped.
+func TestSiteConnectionsUpdateRefusesAFieldInTheWrongMap(t *testing.T) {
+	for name, tc := range map[string]struct {
+		authorization siteapi.ConnectionAuthorizationInput
+		field         string
+	}{
+		"a secret among the values, blank among the secrets": {
+			testhelper.SiteAccess(map[string]string{"apiKey": "misplaced"}, map[string]string{"apiKey": ""}), "authorization.values.apiKey",
+		},
+		"a blank secret among the values": {testhelper.SiteAccess(map[string]string{"apiKey": ""}, nil), "authorization.values.apiKey"},
+		"a blank value among the secrets": {testhelper.SiteAccess(nil, map[string]string{"region": ""}), "authorization.secrets.region"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{regionalVonage()})))
+			cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+			params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.CourierID), ConnectionID: eid(fixtures.ConnectionCourierVonageID)}
+			form := &siteapi.SiteUpdateConnectionInput{Name: "Moved account", Authorization: siteapi.NewOptConnectionAuthorizationInput(tc.authorization)}
+
+			_, err := cora.SiteConnectionsUpdate(t.Context(), form, params)
+
+			refusal := testhelper.SiteRefusal(t, err, http.StatusBadRequest)
+			assert.Equal(t, []string{tc.field}, webhookRefusalFields(refusal.Fields))
+			account, err := env.Unscoped.Connection.Get(t.Context(), fixtures.ConnectionCourierVonageID)
+			require.NoError(t, err)
+			assert.NotEqual(t, "Moved account", account.Name)
+		})
+	}
+}
+
+// An edit whose fields are all blank changes the name alone.
+func TestSiteConnectionsUpdateWithABlankAuthorizationKeepsIt(t *testing.T) {
+	env := testhelper.Setup(t, testhelper.WithProviderExecutor(remoteCatalog(t, []*integrationv1.ProviderManifest{regionalVonage()})))
+	cora := env.SiteActor(t, fixtures.CourierOwnerEmail)
+	params := siteapi.SiteConnectionsUpdateParams{WorkspaceID: eid(fixtures.CourierID), ConnectionID: eid(fixtures.ConnectionCourierVonageID)}
+	form := &siteapi.SiteUpdateConnectionInput{
+		Name:          "Moved account",
+		Authorization: siteapi.NewOptConnectionAuthorizationInput(testhelper.SiteAccess(map[string]string{"region": ""}, map[string]string{"apiKey": ""})),
+	}
+
+	updated, err := cora.SiteConnectionsUpdate(t.Context(), form, params)
+
+	require.NoError(t, err)
+	assert.Equal(t, siteapi.Name("Moved account"), updated.Name)
+	stored := courierAccount(t, env, fixtures.ConnectionCourierVonageID)
+	assert.Equal(t, map[string]string{"apiKey": "courier-vonage", "apiSecret": "courier-vonage-secret"}, stored)
+}
+
 // strictVonage is a manifest whose schema has a rule of the whole object and a format.
 func strictVonage() *integrationv1.ProviderManifest {
 	manifest := vonage.New(nil, "").Manifest

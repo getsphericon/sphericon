@@ -156,7 +156,10 @@ export function partSchema({
   )
   return {
     // The schema's own title and description are said once, over its first part.
-    ...(whole ? schema : omit(schema, ['title', 'description'])),
+    ...omit(schema, whole ? ['default'] : ['default', 'title', 'description']),
+    // A default of the whole object follows the same rules as one of a property.
+    ...(schema.default !== undefined &&
+      !editing && { default: split(schema, stringsOf(schema.default)).values }),
     properties,
     required: editing ? [] : schema.required?.filter((name) => name in properties),
   }

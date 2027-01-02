@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { joined, parseSchema, settingsDefaults, split } from './schemaForm.ts'
+import { joined, parseSchema, partSchema, settingsDefaults, split } from './schemaForm.ts'
 
 const SCHEMA = JSON.stringify({
   type: 'object',
@@ -37,4 +37,22 @@ test.each([
 
 test('a form starts from the defaults of the plain values, and a secret takes none', () => {
   expect(settingsDefaults(SCHEMA)).toEqual({ values: { region: 'eu' }, secrets: {} })
+})
+
+test('a secret takes no default of the whole object either, and an edit takes none at all', () => {
+  const schema = parseSchema(
+    JSON.stringify({
+      type: 'object',
+      default: { region: 'us', apiKey: 'preset' },
+      properties: { region: { type: 'string' }, apiKey: { type: 'string', writeOnly: true } },
+    }),
+  )
+  const part = { schema, names: undefined, whole: true }
+
+  expect(settingsDefaults(JSON.stringify(schema))).toEqual({
+    values: { region: 'us' },
+    secrets: {},
+  })
+  expect(partSchema({ ...part, editing: undefined }).default).toEqual({ region: 'us' })
+  expect(partSchema({ ...part, editing: { secretNote: '' } }).default).toBeUndefined()
 })

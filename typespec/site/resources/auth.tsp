@@ -401,8 +401,8 @@ namespace SiteAuth {
         /** The provider's authorization URL */
         @header("Location") location: string;
 
-        /** The flow cookie */
-        @header("Set-Cookie") setCookie: string;
+        /** The flow cookie, which is signed and not encrypted: it holds the Invitation's token */
+        @header("Set-Cookie") @secret setCookie: string;
       }
     | SiteErrorResponse;
 
@@ -439,7 +439,7 @@ namespace SiteAuth {
     @query error?: string,
 
     /** The flow cookie set by `start` */
-    @cookie("SIGNIN") flow?: string,
+    @cookie("SIGNIN") @secret flow?: string,
 
     /** The session cookie: read only when the flow is a link (it names a User), which
      * must be completed by the browser that is signed in as that User */
@@ -513,7 +513,7 @@ namespace SiteAuth {
     @body body: SiteSigninConfirmationInput,
 
     /** The cookie the callback set in the browser the sign-in began in */
-    @cookie("SIGNIN_CONFIRM") browser?: string,
+    @cookie("SIGNIN_CONFIRM") @secret browser?: string,
   ):
     | {
         @statusCode statusCode: 200;

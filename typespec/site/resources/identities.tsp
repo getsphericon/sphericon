@@ -81,7 +81,7 @@ namespace SiteIdentities {
         @statusCode statusCode: 200;
 
         /** The flow cookie */
-        @header("Set-Cookie") setCookie: string;
+        @header("Set-Cookie") @secret setCookie: string;
 
         @body body: SiteIdentityLinkStarted;
       }

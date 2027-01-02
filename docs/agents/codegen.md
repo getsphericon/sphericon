@@ -245,12 +245,14 @@ Go interfaces (`mise run generate:mocks` task list)  ──moq──▶ <pkg>/mo
   property, a parameter or a response header whose value is a credential or carries one (an
   Invitation's link, a `Set-Cookie` that holds a session). What the value is decides, not its name:
   when in doubt, it is a credential if whoever holds it can act or read as somebody else, which a
-  Join link does not give (the person joins as themselves). A scalar carries the mark too
-  (`SigningSecret`), and the items of a list or the values of a map need one (`RecoveryCode`,
-  `ProviderSecret`). No map mixes credentials with plain values: of the fields a Provider's manifest
-  describes, the ones its schema marks `writeOnly` go in `secrets` (`ProviderSecrets`), beside the
-  plain `values`, and the server refuses a field sent in the other map (ADR 0307). No check finds an
-  unmarked credential, and the mark redacts nothing in logs or traces.
+  Join link does not give (the person joins as themselves). A signed value is not an encrypted one,
+  and is judged by what its payload holds: the sign-in flow's cookie carries an Invitation's token.
+  A scalar carries the mark too (`SigningSecret`), and the items of a list or the values of a map
+  need one (`RecoveryCode`, `ProviderSecret`). No map mixes credentials with plain values: of the
+  fields a Provider's manifest describes, the ones its schema marks `writeOnly` go in `secrets`
+  (`ProviderSecrets`), beside the plain `values`, and the server refuses a field sent in the other
+  map (ADR 0307). No check finds an unmarked credential, and the mark redacts nothing in logs or
+  traces.
 
 - **A request body is a closed object** (ADR 0148). `@closedRequestBodies` on a surface's
   namespace (/ui, /api, /ui-staff) makes `$onValidate` close every model

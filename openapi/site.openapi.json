@@ -1595,7 +1595,8 @@
                 "required": true,
                 "description": "The flow cookie",
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "format": "password"
                 }
               }
             },
@@ -6206,7 +6207,8 @@
             "required": false,
             "description": "The cookie the callback set in the browser the sign-in began in",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "password"
             },
             "explode": false
           }
@@ -6388,9 +6390,10 @@
               },
               "Set-Cookie": {
                 "required": true,
-                "description": "The flow cookie",
+                "description": "The flow cookie, which is signed and not encrypted: it holds the Invitation's token",
                 "schema": {
-                  "type": "string"
+                  "type": "string",
+                  "format": "password"
                 }
               }
             }
@@ -6481,7 +6484,8 @@
             "required": false,
             "description": "The flow cookie set by `start`",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "format": "password"
             },
             "explode": false
           },

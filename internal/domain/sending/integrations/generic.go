@@ -194,7 +194,8 @@ func (m *Module) keepSecrets(ctx context.Context, row *ent.Integration, in Gener
 	}
 	kept := use.Schema.Split(saved.Values).Secrets
 	for name, value := range in.Secrets {
-		if strings.TrimSpace(value) != "" {
+		// A blank field that is no secret stays, for marshalGeneric to refuse.
+		if strings.TrimSpace(value) != "" || !use.Schema.IsSecret(name) {
 			kept[name] = value
 		}
 	}

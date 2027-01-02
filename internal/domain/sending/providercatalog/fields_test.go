@@ -11,6 +11,7 @@ import (
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 
@@ -65,6 +66,10 @@ func TestJoinRefusesAFieldInTheOtherMap(t *testing.T) {
 		require.NotNil(rt, refusal)
 		refused := lo.Map(refusal.Fields, func(field validation.FieldRefusal, _ int) string { return field.Name })
 		assert.Equal(rt, []string{"values." + secret, "secrets." + plain}, refused)
-		assert.NotContains(rt, refusal.Detail(), value)
+		// Detail names the fields alone when several are refused; the answer carries each one's messages.
+		said := refusal.Reasons().In(i18n.English)
+		assert.Contains(rt, said, "is a secret: send it in `secrets`")
+		assert.Contains(rt, said, "is not a secret: send it in `values`")
+		assert.NotContains(rt, said, value)
 	})
 }

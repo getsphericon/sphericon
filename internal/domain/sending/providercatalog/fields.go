@@ -39,16 +39,6 @@ func (s *Schema) Join(in Fields) (map[string]string, *validation.FieldsError) {
 	return in.joined(), nil
 }
 
-// Blank reports whether no field has a value.
-func (f Fields) Blank() bool {
-	for _, value := range f.joined() {
-		if value != "" {
-			return false
-		}
-	}
-	return true
-}
-
 func (f Fields) joined() map[string]string {
 	values := make(map[string]string, len(f.Values)+len(f.Secrets))
 	maps.Copy(values, f.Values)
