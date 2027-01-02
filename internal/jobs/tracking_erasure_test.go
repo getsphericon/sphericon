@@ -129,51 +129,31 @@ func TestAnErasureLeavesNoTelegramClickThatNamesTheUser(t *testing.T) {
 	assert.ElementsMatch(t, []string{"", benChat, fayChat}, logged, "Tia's click keeps no user id, the others' clicks keep theirs")
 }
 
-// A refusal of a number queues its reach-back, which names the number; an Erasure of its Contact
-// before the job runs does the job's work itself and leaves the job queued (ADR 0021), which runs
-// after it and finds nothing left.
-func TestAReachBackQueuedBeforeAnErasureRunsAfterItOnTheNumber(t *testing.T) {
-	env := testhelper.Setup(t)
-	number := fixtures.ContactLacunaBeaPhone
-	lacunaTracking(t, env, externalapi.EngagementTrackingChannelSMS, number, externalapi.EngagementTrackingStateDenied)
-	naming := queuedNaming(t, env, number)
-	require.Contains(t, naming, "reach-back", "the reach-back waits, naming the number")
+// A refusal of a Destination queues its reach-back, which names the Destination as it is stored; an
+// Erasure of its Contact before the job runs does the job's work itself and leaves the job queued
+// (ADR 0021), which runs after it and finds nothing left.
+func TestAReachBackQueuedBeforeAnErasureRunsAfterIt(t *testing.T) {
+	for name, refused := range map[string]struct {
+		workspaceID, contactID int64
+		channel                externalapi.EngagementTrackingChannel
+		given, stored          string
+	}{
+		"a number":                          {fixtures.LacunaID, fixtures.ContactLacunaBeaID, externalapi.EngagementTrackingChannelSMS, fixtures.ContactLacunaBeaPhone, fixtures.ContactLacunaBeaPhone},
+		"an address given in another case":  {fixtures.InitechID, fixtures.ContactInitechRaeID, externalapi.EngagementTrackingChannelEmail, "RAE@initech.example", "rae@initech.example"},
+		"one of a Contact's Telegram chats": {fixtures.LacunaID, fixtures.ContactLacunaTwoChatsID, externalapi.EngagementTrackingChannelTelegram, tiaOtherChat, tiaOtherChat},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			trackingIn(t, env, refused.workspaceID, refused.channel, refused.given, externalapi.EngagementTrackingStateDenied)
+			naming := queuedNaming(t, env, refused.stored)
+			require.Contains(t, naming, "reach-back", "the reach-back waits, naming the Destination")
 
-	eraseInLacuna(t, env, fixtures.ContactLacunaBeaID)
+			eraseIn(t, env, refused.workspaceID, refused.contactID)
 
-	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
+			env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
 
-	runs := reachBackStates(t, env, number)
-	assert.Equal(t, []rivertype.JobState{rivertype.JobStateCompleted}, runs, "the reach-back ran after the Erasure")
-}
-
-// The same of a refusal of an address, given in another case than the Contact's: the reach-back
-// names the address as it is stored.
-func TestAReachBackQueuedBeforeAnErasureRunsAfterItOnTheAddress(t *testing.T) {
-	env := testhelper.Setup(t)
-	trackingIn(t, env, fixtures.InitechID, externalapi.EngagementTrackingChannelEmail, "RAE@initech.example", externalapi.EngagementTrackingStateDenied)
-	naming := queuedNaming(t, env, "rae@initech.example")
-	require.Contains(t, naming, "reach-back", "the reach-back waits, naming the address")
-
-	eraseIn(t, env, fixtures.InitechID, fixtures.ContactInitechRaeID)
-
-	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
-
-	runs := reachBackStates(t, env, "rae@initech.example")
-	assert.Equal(t, []rivertype.JobState{rivertype.JobStateCompleted}, runs, "the reach-back ran after the Erasure")
-}
-
-// The same of a refusal of one of a Contact's Telegram chats: the reach-back names the user id.
-func TestAReachBackQueuedBeforeAnErasureRunsAfterItOnTheTelegramUser(t *testing.T) {
-	env := testhelper.Setup(t)
-	lacunaTracking(t, env, externalapi.EngagementTrackingChannelTelegram, tiaOtherChat, externalapi.EngagementTrackingStateDenied)
-	naming := queuedNaming(t, env, tiaOtherChat)
-	require.Contains(t, naming, "reach-back", "the reach-back waits, naming the user")
-
-	eraseInLacuna(t, env, fixtures.ContactLacunaTwoChatsID)
-
-	env.PerformEnqueuedJobs(t, jobs.TrackingWithdrawalArgs{})
-
-	runs := reachBackStates(t, env, tiaOtherChat)
-	assert.Equal(t, []rivertype.JobState{rivertype.JobStateCompleted}, runs, "the reach-back ran after the Erasure")
+			runs := reachBackStates(t, env, refused.stored)
+			assert.Equal(t, []rivertype.JobState{rivertype.JobStateCompleted}, runs, "the reach-back ran after the Erasure")
+		})
+	}
 }

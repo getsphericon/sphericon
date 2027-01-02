@@ -99,20 +99,27 @@ func TestAMixedSequenceSendsTheEmailsAndRecordsTheTelegramSkipForAContactWithNoB
 	assert.Empty(t, sent)
 }
 
-func TestARenderedTextOverTheLimitFailsThatMessageAlone(t *testing.T) {
-	env := testhelper.Setup(t)
-	env.JtTelegram(t)
-	runID := standingOn(t, env, fixtures.AutomationJtTelegramOverLimitID, fixtures.ContactJtTelegramLongNameID)
+func TestARenderedTextOrCaptionOverItsLimitFailsThatMessageAlone(t *testing.T) {
+	for name, over := range map[string]struct{ automationID, contactID int64 }{
+		"a text":            {fixtures.AutomationJtTelegramOverLimitID, fixtures.ContactJtTelegramLongNameID},
+		"a photo's caption": {fixtures.AutomationJtTelegramCaptionOverLimitID, fixtures.ContactJtTelegramCaptionNameID},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			env.JtTelegram(t)
+			runID := standingOn(t, env, over.automationID, over.contactID)
 
-	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
+			err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
 
-	require.ErrorContains(t, err, "content_too_long", "the Enrollment fails with the message's reason")
-	assert.Equal(t, runstate.ProgressStateFailed, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
-
-	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
-	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
-	assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
-	assert.Equal(t, "content_too_long", *msg.Failure)
+			require.ErrorContains(t, err, "content_too_long", "the Enrollment fails with the message's reason")
+			assert.Equal(t, runstate.ProgressStateFailed, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
+			assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendMessage))
+			assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendPhoto))
+			msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
+			assert.Equal(t, deliverystate.Failed, msg.DeliveryState)
+			assert.Equal(t, "content_too_long", *msg.Failure)
+		})
+	}
 }
 
 func TestATelegramStepWithAnImageSendsAPhotoWithTheCaptionAndButtons(t *testing.T) {
@@ -146,17 +153,6 @@ func TestTurningTheLinkPreviewOffSetsTheOption(t *testing.T) {
 	require.Equal(t, []string{"555011", "555011"}, chats)
 	assert.JSONEq(t, `{"is_disabled":true}`, sends[0].String("link_preview_options"))
 	assert.Empty(t, sends[1].String("link_preview_options"), "on by default")
-}
-
-func TestARenderedCaptionOverTheCaptionLimitFails(t *testing.T) {
-	env := testhelper.Setup(t)
-	env.JtTelegram(t)
-	runID := standingOn(t, env, fixtures.AutomationJtTelegramCaptionOverLimitID, fixtures.ContactJtTelegramCaptionNameID)
-
-	err := stepOnce(t, env, stepperWith(env, testhelper.Module[*outboundmessages.Module](env)), runID)
-
-	require.ErrorContains(t, err, "content_too_long")
-	assert.Empty(t, env.Telegram.RequestsOf(telegramtest.SendPhoto))
 }
 
 func TestTheUnsubscribeLinkOptsTheChatOutOfTheAutomationOnTelegramOnly(t *testing.T) {

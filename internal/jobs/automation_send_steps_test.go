@@ -113,15 +113,17 @@ func tagNames(t *testing.T, env *testhelper.TestEnv, contactID int64) []string {
 }
 
 // A Contact who cannot be emailed walks past both email steps to the tag step and completes: the
-// skips do not end the sequence, and the report counts one skip at each email step.
+// skips do not end the sequence, each email step records that it was skipped and why (ADR 0124), the
+// Steps it did run that they were done, and the report counts one skip at each email step.
 func TestASkippedEmailMovesTheEnrollmentOnToTheStepsAfterIt(t *testing.T) {
 	cannotBeEmailed := map[string]struct {
 		runID, contactID int64
-		reason           externalapi.SkippedReason
+		recorded         skipreason.Reason
+		reported         externalapi.SkippedReason
 	}{
-		"no email address":        {fixtures.AutomationRunJobsEmailsThenTagNoEmailID, fixtures.ContactJobsNoEmailID, externalapi.SkippedReasonNoDestination},
-		"suppressed":              {fixtures.AutomationRunJobsEmailsThenTagComplainedID, fixtures.ContactComplainedID, externalapi.SkippedReasonSuppressed},
-		"unsubscribed everything": {fixtures.AutomationRunJobsEmailsThenTagUnsubscribedEverythingID, fixtures.ContactUnsubscribedEverythingID, externalapi.SkippedReasonUnsubscribedEverything},
+		"no email address":        {fixtures.AutomationRunJobsEmailsThenTagNoEmailID, fixtures.ContactJobsNoEmailID, skipreason.NoDestination, externalapi.SkippedReasonNoDestination},
+		"suppressed":              {fixtures.AutomationRunJobsEmailsThenTagComplainedID, fixtures.ContactComplainedID, skipreason.Suppressed, externalapi.SkippedReasonSuppressed},
+		"unsubscribed everything": {fixtures.AutomationRunJobsEmailsThenTagUnsubscribedEverythingID, fixtures.ContactUnsubscribedEverythingID, skipreason.UnsubscribedEverything, externalapi.SkippedReasonUnsubscribedEverything},
 	}
 	for name, enrolled := range cannotBeEmailed {
 		t.Run(name, func(t *testing.T) {
@@ -136,36 +138,14 @@ func TestASkippedEmailMovesTheEnrollmentOnToTheStepsAfterIt(t *testing.T) {
 			assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState, "the skips do not end the Enrollment")
 			tags := tagNames(t, env, contactID)
 			assert.Contains(t, tags, "walked-past", "the step after the emails ran")
-			skipped := map[externalapi.SkippedReason]int32{enrolled.reason: 1}
-			figures := stepFigures(t, env, fixtures.AutomationJobsEmailsThenTagID)
-			assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(externalapi.StepID(firstEmailStepID), 0, skipped), sendStep(externalapi.StepID(secondEmailStepID), 0, skipped)}, figures)
-		})
-	}
-}
-
-// A send Step the Enrollment moved on from without sending records that it was skipped, and why
-// (ADR 0124); the Steps it did run record that they were done.
-func TestASkippedEmailStepRecordsWhy(t *testing.T) {
-	cannotBeEmailed := map[string]struct {
-		runID int64
-		why   skipreason.Reason
-	}{
-		"no email address":        {fixtures.AutomationRunJobsEmailsThenTagNoEmailID, skipreason.NoDestination},
-		"suppressed":              {fixtures.AutomationRunJobsEmailsThenTagComplainedID, skipreason.Suppressed},
-		"unsubscribed everything": {fixtures.AutomationRunJobsEmailsThenTagUnsubscribedEverythingID, skipreason.UnsubscribedEverything},
-	}
-	for name, enrolled := range cannotBeEmailed {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			queueStep(t, env, enrolled.runID)
-
-			env.RunQueuedSteps(t, stepperOf(env, resolvingTo(acceptingSender())))
-
-			records := stepRecordsOf(t, env, enrolled.runID)
+			records := stepRecordsOf(t, env, runID)
 			assert.Equal(t, []automationstep.Outcome{automationstep.OutcomeSkipped, automationstep.OutcomeDone, automationstep.OutcomeSkipped, automationstep.OutcomeDone},
 				lo.Map(records, func(r *ent.AutomationStepRecord, _ int) automationstep.Outcome { return lo.FromPtr(r.Outcome) }))
-			assert.Equal(t, []string{string(enrolled.why), "", string(enrolled.why), ""},
+			assert.Equal(t, []string{string(enrolled.recorded), "", string(enrolled.recorded), ""},
 				lo.Map(records, func(r *ent.AutomationStepRecord, _ int) string { return string(lo.FromPtr(r.SkipReason)) }))
+			skipped := map[externalapi.SkippedReason]int32{enrolled.reported: 1}
+			figures := stepFigures(t, env, fixtures.AutomationJobsEmailsThenTagID)
+			assert.Equal(t, []externalapi.AutomationStepFigures{sendStep(externalapi.StepID(firstEmailStepID), 0, skipped), sendStep(externalapi.StepID(secondEmailStepID), 0, skipped)}, figures)
 		})
 	}
 }

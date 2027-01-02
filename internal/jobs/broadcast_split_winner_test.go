@@ -120,16 +120,21 @@ func TestALeadBelowTheConfidenceIsNoSignificantWinner(t *testing.T) {
 	assert.Equal(t, sendstate.Sent, r.row().SendState)
 }
 
+// A test share of 100 percent has no rest: its end marks the Winner and sends nobody a second message.
 // The verdict is read once: clicks after the test's end move the figures and not what was said.
 func TestAClickAfterTheTestsEndMovesTheFiguresAndNotTheVerdict(t *testing.T) {
 	r := duetTest(t, fixtures.BroadcastDuetWholeID)
 	r.click(r.messagesOf(fixtures.BroadcastVariantDuetWholeBID)[:10])
 	r.endWindow()
 	ended := r.report()
+	resent := r.box.recipients()
 
 	r.click(r.messagesOf(fixtures.BroadcastVariantDuetWholeAID))
 
 	later := r.report()
+	assert.Empty(t, resent, "nobody is sent twice")
+	assert.Equal(t, winner(fixtures.BroadcastVariantDuetWholeBID), ended.WinnerVariantID)
+	assert.Equal(t, verdict(siteapi.WinnerVerdictSignificant), ended.WinnerVerdict)
 	assert.InDelta(t, 0, ended.Stats.Variants[0].ClickRate, 1e-9)
 	assert.InDelta(t, 1, later.Stats.Variants[0].ClickRate, 1e-9)
 	assert.InDelta(t, 0.5, later.Stats.Variants[1].ClickRate, 1e-9)
@@ -150,19 +155,6 @@ func TestAPickByHandMakesThePickAtTheEndDoNothing(t *testing.T) {
 	after := r.report()
 	assert.Equal(t, winner(fixtures.BroadcastVariantDuetTestingAID), after.WinnerVariantID)
 	assert.Equal(t, verdict(siteapi.WinnerVerdictPickedByHand), after.WinnerVerdict)
-}
-
-// A test share of 100 percent has no rest: the report marks the Winner of a sent Broadcast.
-func TestAWholeAudienceTestMarksItsWinner(t *testing.T) {
-	r := duetTest(t, fixtures.BroadcastDuetWholeID)
-	r.click(r.messagesOf(fixtures.BroadcastVariantDuetWholeBID)[:10])
-
-	r.endWindow()
-
-	after := r.report()
-	assert.Equal(t, winner(fixtures.BroadcastVariantDuetWholeBID), after.WinnerVariantID)
-	assert.Equal(t, verdict(siteapi.WinnerVerdictSignificant), after.WinnerVerdict)
-	assert.Empty(t, r.box.recipients(), "nobody is sent twice")
 }
 
 // A message whose tracking was withdrawn (ADR 0120) is in neither the numerator nor the denominator:

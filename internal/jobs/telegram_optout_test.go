@@ -202,40 +202,6 @@ func TestAStopGivenToOneBotSilencesTheWorkspacesOtherBots(t *testing.T) {
 	assert.Equal(t, skipreason.UnsubscribedEverything, *skipped.SkippedReason)
 }
 
-func TestUnblockingTheBotAndAnyLaterStartLiftTheOptOut(t *testing.T) {
-	lifts := map[string]func(*testing.T, *testhelper.TestEnv, testhelper.TelegramBot){
-		"unblocking": func(t *testing.T, env *testhelper.TestEnv, b testhelper.TelegramBot) {
-			t.Helper()
-			env.PostTelegramUpdate(t, b, memberStatus(1002, optOutUser, "member"))
-		},
-		"a bare /start": func(t *testing.T, env *testhelper.TestEnv, b testhelper.TelegramBot) {
-			t.Helper()
-			env.PostTelegramUpdate(t, b, testhelper.TelegramMessage(1002, optOutUser, "/start"))
-		},
-		"a /start with a token the bot does not know": func(t *testing.T, env *testhelper.TestEnv, b testhelper.TelegramBot) {
-			t.Helper()
-			env.PostTelegramUpdate(t, b, testhelper.TelegramMessage(1002, optOutUser, "/start nope"))
-		},
-	}
-	for name, lift := range lifts {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			bot := boundBob(t, env)
-			env.PostTelegramUpdate(t, bot, memberStatus(1001, optOutUser, "kicked"))
-			stopped := optedOut(t, env, optOutUser)
-			require.True(t, stopped)
-
-			lift(t, env, bot)
-
-			stillStopped := optedOut(t, env, optOutUser)
-			assert.False(t, stillStopped)
-			d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.JlTgBobID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Marketing(sendingsource.Broadcasts())})
-			require.NoError(t, err)
-			assert.True(t, d.Eligible)
-		})
-	}
-}
-
 // resubscribed are the telegram.resubscribed Events queued, as the Contact and the bot each names.
 func resubscribed(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
@@ -248,7 +214,7 @@ func resubscribed(t *testing.T, env *testhelper.TestEnv) []string {
 // A `/start` or an unblock that lifts the opt-out and binds no chat is the person coming back (ADR
 // 0211): it records telegram.resubscribed for every Contact the user is Bound to, on any bot, as the
 // stop recorded telegram.unsubscribed for each, naming the bot asked; a redelivered update records
-// nothing more.
+// nothing more. The user can be sent to again.
 func TestAReturnThatLiftsTheOptOutRecordsTelegramResubscribed(t *testing.T) {
 	returns := map[string]func(int64) string{
 		"a bare /start": func(id int64) string { return testhelper.TelegramMessage(id, optOutUser, "/start") },
@@ -263,10 +229,17 @@ func TestAReturnThatLiftsTheOptOutRecordsTelegramResubscribed(t *testing.T) {
 			// Bob is Bound to the user on bot A and Carol on bot B (BindingJlTgCarolBobOnA, BindingJlTgCarolCarolOnB).
 			bot := env.JlTelegram(t, fixtures.JlTgCarolID, fixtures.IntegrationJlTgCarolBotAID)
 			env.PostTelegramUpdate(t, bot, memberStatus(1001, optOutUser, "kicked"))
+			stopped := optedOut(t, env, optOutUser)
+			require.True(t, stopped)
 
 			env.PostTelegramUpdate(t, bot, update(1002))
 			env.PostTelegramUpdate(t, bot, update(1002))
 
+			stillStopped := optedOut(t, env, optOutUser)
+			assert.False(t, stillStopped)
+			d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.JlTgCarolID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+			require.NoError(t, err)
+			assert.True(t, d.Eligible)
 			returned := resubscribed(t, env)
 			assert.ElementsMatch(t, []string{
 				fmt.Sprintf("contact:%d bot:%s user:%d", fixtures.ContactJlTgCarolBobID, bot.Integration.ID, optOutUser),

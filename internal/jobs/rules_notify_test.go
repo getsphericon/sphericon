@@ -107,12 +107,18 @@ func TestARulesNotifyMailsEachChosenMemberOneNotice(t *testing.T) {
 	testhelper.TextLinkTo(t, n.Text, pagelinks.WorkspacesWorkspaceIdContactsContactId(testhelper.ID(fixtures.AcmeID), testhelper.ID(contactID)))
 }
 
+// Whatever a Contact supplied reaches the Notice inert: its name, its email (no plain string to Go), an
+// Event's property, and a Custom field whose key has dots, as an import names it.
 func TestWhatAContactSuppliedIsInertInTheNotice(t *testing.T) {
 	env := testhelper.Setup(t)
-	notifyRule(t, env, notifyMembers[:1], "{{ first_name }} / {{ event.properties.note }}")
-	contactID := notifyContact(t, env, "lead@example.org", "https://evil.example <b>x</b>")
+	notifyRule(t, env, notifyMembers[:1], "{{ first_name }} / {{ event.properties.note }} / Write to {{ email }} / Site: {{ stripe.custom.site }}")
+	email, name := "lead@example.org", "https://evil.example <b>x</b>"
+	// test writes: the Contact the Rule's Notice is about, with the field an import would write
+	created, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), createdvia.API,
+		contacts.CreateInput{Email: &email, FirstName: &name, CustomFields: map[string]any{"stripe.custom.site": "https://shop.example"}})
+	require.NoError(t, err)
 
-	fireNotify(t, env, contactID, "evt-1", map[string]any{"note": strings.Repeat("a", 500) + "\nforged: line"})
+	fireNotify(t, env, created.Contact.ID, "evt-1", map[string]any{"note": strings.Repeat("a", 500) + "\nforged: line"})
 
 	got := env.SystemMail.To(ownerAddress)
 	require.NotEmpty(t, got)
@@ -122,23 +128,8 @@ func TestWhatAContactSuppliedIsInertInTheNotice(t *testing.T) {
 	assert.Contains(t, text, "https[:]//evil[.]example")
 	assert.NotContains(t, text, strings.Repeat("a", 201), "cut at 200 characters")
 	assert.NotContains(t, text, "\nforged", "no line of the frame can be forged")
-}
-
-// The value of a Custom field whose key has dots, as an import names it, reaches the Notice as inert.
-func TestAnImportedFieldIsInertInTheNotice(t *testing.T) {
-	env := testhelper.Setup(t)
-	notifyRule(t, env, notifyMembers[:1], "Site: {{ stripe.custom.site }}")
-	email := "lead@example.org"
-	// test writes: the Contact the Rule's Notice is about, with the field an import would write
-	created, err := testhelper.Module[*contacts.Module](env).Create(t.Context(), scoped.New(env.DB, fixtures.AcmeID), createdvia.API,
-		contacts.CreateInput{Email: &email, CustomFields: map[string]any{"stripe.custom.site": "https://evil.example"}})
-	require.NoError(t, err)
-
-	fireNotify(t, env, created.Contact.ID, "evt-1", nil)
-
-	got := env.SystemMail.To(ownerAddress)
-	require.NotEmpty(t, got)
-	assert.Contains(t, got[0].Text, "Site: https[:]//evil[.]example")
+	assert.Contains(t, text, "Write to lead[at]example[.]org")
+	assert.Contains(t, text, "Site: https[:]//shop[.]example")
 }
 
 // notifyCapShown is whether the Workspace's Needs attention lists the Notify cap now.
@@ -171,19 +162,6 @@ func TestTheThirdNotifyOfAnHourIsSkippedAtTheCap(t *testing.T) {
 
 	gone := notifyCapShown(t, env)
 	assert.False(t, gone, "and stops showing it an hour later")
-}
-
-// The email is no plain string to Go, and is text of the Contact's like any other.
-func TestTheContactsEmailIsInertInTheNotice(t *testing.T) {
-	env := testhelper.Setup(t)
-	notifyRule(t, env, notifyMembers[:1], "Write to {{ email }}")
-	contactID := notifyContact(t, env, "lead@example.org", "Lena")
-
-	fireNotify(t, env, contactID, "evt-1", nil)
-
-	got := env.SystemMail.To(ownerAddress)
-	require.NotEmpty(t, got)
-	assert.Contains(t, got[0].Text, "Write to lead[at]example[.]org")
 }
 
 // A Notify whose text goes past the render's budget with this Contact's data is skipped, as a Step's

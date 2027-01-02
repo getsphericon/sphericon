@@ -55,6 +55,8 @@ func TestAnAutomationEmailUnderATopicIsSentUnderItAndStillNamesTheAutomation(t *
 	assert.Equal(t, sendingsource.Topic(fixtures.TopicBcTopicPromotionsID), link.Target().Source, "List-Unsubscribe leaves the Topic")
 }
 
+// An Enrollment that begins after the Contact left the Topic or the Automation is not ended: its email
+// is Skipped and its other Steps run to the end.
 func TestAnOptOutOfTheTopicOrOfTheAutomationSkipsTheEmailOfAnAutomationUnderTheTopic(t *testing.T) {
 	for name, runID := range map[string]int64{
 		"left the topic": fixtures.AutomationRunBcTopicAliceID, "left the automation": fixtures.AutomationRunBcTopicDanID,
@@ -69,18 +71,9 @@ func TestAnOptOutOfTheTopicOrOfTheAutomationSkipsTheEmailOfAnAutomationUnderTheT
 				assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
 				assert.Equal(t, skipreason.UnsubscribedSource, *msg.SkippedReason)
 			}
+			assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), runID).ProgressState)
 		})
 	}
-}
-
-// An Enrollment that begins after the Contact left the Topic is not ended: its email is Skipped and
-// its other Steps run to the end.
-func TestAnEnrollmentThatStandsAtAnEmailAfterTheTopicWasLeftMovesOn(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	sendEnrollment(t, env, fixtures.AutomationRunBcTopicAliceID)
-
-	assert.Equal(t, runstate.ProgressStateCompleted, env.Unscoped.AutomationRun.GetX(t.Context(), fixtures.AutomationRunBcTopicAliceID).ProgressState)
 }
 
 // A Topic refusal carried to a changed address applies to the next email Step.
