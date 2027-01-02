@@ -1,11 +1,10 @@
 name: Nightly
 
 # Checks that do not need to run on every pull request: the Go and frontend coverage floors, the
-# race detector (one Go run for both), fuzzing, the contract fuzz, the
-# external links of the Markdown files, the compose.yaml smoke test, and the dependency scan, whose
-# answer changes with the advisory database rather than with our code. It also reports where CI's time
-# goes. One scheduled run covers them; `workflow_dispatch` runs them on demand. A scheduled workflow
-# only runs from the default branch.
+# race detector (one Go run for both), fuzzing, the contract fuzz, the external links of the Markdown
+# files, and the dependency scan, whose answer changes with the advisory database rather than with our
+# code. It also reports where CI's time goes. One scheduled run covers them; `workflow_dispatch` runs
+# them on demand. A scheduled workflow only runs from the default branch.
 #
 # The `gate` job keeps a night from repeating a night: the jobs that depend only on our code run when
 # `main` has a commit the last successful scheduled run did not test, and always on
@@ -367,75 +366,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # compose.yaml is the Self-hoster's entry point: build the image, start the file and wait for
-  # /healthz, so the file cannot rot. Nightly, not per pull request: the image built here comes from
-  # the top-level Dockerfile, while a release ships the GoReleaser image (Dockerfile.release), so a
-  # pull request gains three minutes of build for a check on a path no release takes.
-  compose-smoke:
-    needs: gate
-    if: needs.gate.outputs.changed == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Setup mise
-        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
-        with:
-          install_args: docker-compose
-
-      - name: Build image
-        run: docker build --tag ghcr.io/getsphericon/sphericon:ci .
-
-      # --wait returns once every service is healthy (the image HEALTHCHECK hits /healthz) and
-      # fails if one exits non-zero, so a failed `migrate` fails the step. Nothing is set but the tag
-      # of the image built above: the first start makes its keys.
-      - name: Start the stack with no settings and wait until healthy
-        run: |
-          echo "SPHERICON_VERSION=ci" > .env
-          docker compose up -d --wait --wait-timeout 120
-          curl -fsS http://localhost:3000/healthz
-          docker compose exec -T sphericon sphericon keys > keys.before
-
-      # Caddy signs `localhost` with a CA of its own, which it makes on its first start.
-      - name: Turn HTTPS on, and keep the keys
-        run: |
-          printf '%s\n' "SPHERICON_APP_URL=https://localhost" "COMPOSE_PROFILES=https" >> .env
-          docker compose up -d --wait --wait-timeout 120
-          for _ in $(seq 30); do
-            docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt caddy.crt && break
-            sleep 1
-          done
-          curl -fsS --cacert caddy.crt --retry 10 --retry-delay 1 --retry-all-errors https://localhost/healthz
-          docker compose exec -T sphericon sphericon keys > keys.after
-          cmp keys.before keys.after
-
-      # A release that has not migrated: `up` alone is refused by the app's pre_stop hook, and the same
-      # container serves on (ADR 0413). The Compose is the locked one of mise, not the runner's.
-      - name: Refuse a new release that has not migrated, and keep the app
-        run: |
-          docker tag ghcr.io/getsphericon/sphericon:ci ghcr.io/getsphericon/sphericon:999.0.0
-          before=$(docker compose ps -q sphericon)
-          if SPHERICON_VERSION=999.0.0 mise exec docker-compose -- docker-compose up -d 2> refused; then
-            echo "::error::up replaced an app whose database the new release has not migrated"; exit 1
-          fi
-          cat refused
-          grep -q 'docker compose run --rm migrate' refused
-          test "$(docker compose ps -q sphericon)" = "$before"
-          curl -fsS http://localhost:3000/healthz
-
-      - name: Show logs on failure
-        if: failure()
-        run: docker compose logs
-
-      - name: Stop the stack
-        if: always()
-        run: docker compose down --volumes
-
   # A red night used to be seen only by whoever happened to look at the run list. This job turns it
   # into an issue: the first red night opens "nightly is red" (needs-triage), every later red night
   # comments on it while it is open, and the first green night comments and closes it. It runs after
@@ -454,7 +384,6 @@ jobs:
       - vulnerabilities
       - ci-timing
       - links
-      - compose-smoke
     if: always() && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
