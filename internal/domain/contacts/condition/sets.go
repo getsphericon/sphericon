@@ -18,7 +18,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
-// The Event set source is the port of ADR 0347: a source that keeps the Workspace's Events and
+// The Event set source is the port of ADR 0432: a source that keeps the Workspace's Events and
 // Orders elsewhere may answer each Event or Order test of a Condition as the set of Contacts that
 // pass it. A read that uses the port copies each set into a temporary table of its transaction and
 // compiles the test to the Contact's id being in it; every other test compiles as it does without

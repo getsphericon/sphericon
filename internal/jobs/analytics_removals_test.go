@@ -10,7 +10,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-// The Analytics store's removals are kept 30 days (ADR 0347): the fixtures hold one a day past it and
+// The Analytics store's removals are kept 30 days (ADR 0432): the fixtures hold one a day past it and
 // one a day inside it.
 func TestPruneAnalyticsRemovalsDeletesTheOnesOlderThanThirtyDays(t *testing.T) {
 	env := testhelper.Setup(t)

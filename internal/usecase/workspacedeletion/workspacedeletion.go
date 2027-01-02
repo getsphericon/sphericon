@@ -41,7 +41,7 @@ type UseCase struct {
 	// invitations takes an erased Workspace out of the Invitations that admit to it.
 	invitations *invitations.Module
 	unchecked   *workspacesunchecked.Module
-	// analytics records the removal the Analytics store applies to its copy (ADR 0347).
+	// analytics records the removal the Analytics store applies to its copy (ADR 0432).
 	analytics *analyticsstore.Module
 }
 

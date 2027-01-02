@@ -1,4 +1,4 @@
-// Package analyticsremovalkind names what a removal the Analytics store (ADR 0347) and a Warehouse
+// Package analyticsremovalkind names what a removal the Analytics store (ADR 0432) and a Warehouse
 // feed (ADR 0417) apply to their copies removes. It is a leaf, so the ent schema can type a column with it.
 package analyticsremovalkind
 

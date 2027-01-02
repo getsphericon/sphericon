@@ -139,7 +139,7 @@ type Module struct {
 // New builds the Broadcast authoring and arming operations. The bus runs a claim and its
 // send job in one transaction, and out supplies the Send route. The conditions module
 // resolves an audience and a Segment's Condition, and reads the Event and Order tests from the sets
-// it was made to (ADR 0347).
+// it was made to (ADR 0432).
 func New(bus *events.Bus, out *outboundmessages.Module, conditions *condition.Module, owners ArmingOwners, now func() time.Time) *Module {
 	return &Module{now: now, bus: bus, out: out, revenues: orders.NewRevenues(bus), kits: brandkits.New(), audiences: newAudiences(bus, out, conditions), windows: sendingwindow.New(), hosts: owners.Hosts, rates: owners.Rates, segments: owners.Segments, topics: topics.New(now)}
 }

@@ -6112,7 +6112,7 @@
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 
-# Survey answers of the Dunder Contacts above (ADR 0180, ADR 0347): the properties the shared corpus
+# Survey answers of the Dunder Contacts above (ADR 0180, ADR 0432): the properties the shared corpus
 # of Event tests filters, each shape a property filter must tell apart: a number, the same
 # number as text, a missing key, JSON null, a list, a text where a list is expected, and a key with
 # a quote in it.
@@ -6180,7 +6180,7 @@
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 
-# A quantity past 2^53, where a double no longer tells one whole number from the next (ADR 0347): the
+# A quantity past 2^53, where a double no longer tells one whole number from the next (ADR 0432): the
 # Postgres path compares numbers exactly, so the store must as well.
 - id: 5544
   contact_id: 5558
@@ -6190,7 +6190,7 @@
   occurred_at: '{{daysAgo 2}}'
   created_at: '{{daysAgo 2}}'
 
-# Page views of two Dunder Contacts for the store's erasure tests (ADR 0347): one carries a value the
+# Page views of two Dunder Contacts for the store's erasure tests (ADR 0432): one carries a value the
 # test looks for in the store's files after the Erasure, and the other stays in every answer.
 - id: 5545
   contact_id: 5558

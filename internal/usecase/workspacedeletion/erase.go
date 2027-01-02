@@ -205,7 +205,7 @@ func (m *UseCase) eraseWorkspace(ctx context.Context, id int64) (bool, error) {
 		if err != nil || !erased {
 			return err
 		}
-		// The removal the Analytics store applies to its copy of the Workspace (ADR 0347), in the
+		// The removal the Analytics store applies to its copy of the Workspace (ADR 0432), in the
 		// transaction that tombstones it.
 		return m.analytics.RecordWorkspace(ctx, scoped.New(tx, id))
 	})

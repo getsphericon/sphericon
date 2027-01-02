@@ -255,7 +255,7 @@ func (d *Delivery) freezeAudience(ctx context.Context, s *scoped.Scoped, b *ent.
 
 func (d *Delivery) insertRecipients(ctx context.Context, s *scoped.Scoped, current *ent.Broadcast) error {
 	// The audience is read in one transaction with the sets its Condition's tests are answered with
-	// (ADR 0347); the rows are written after it, through s.
+	// (ADR 0432); the rows are written after it, through s.
 	var planned []plannedRecipient
 	err := d.audiences.reading(ctx, s, func(ts *scoped.Scoped) error {
 		audience, err := d.audiences.of(ctx, ts, current)

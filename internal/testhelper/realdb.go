@@ -274,7 +274,7 @@ var sharedDatabaseURL = sync.OnceValues(func() (string, error) {
 })
 
 // ProjectRoot is the directory of this module, wherever the test that runs on this harness lives: a module
-// that imports this one (the Analytics store's, ADR 0347) has a go.mod of its own, and only Go knows where
+// that imports this one (the Analytics store's, ADR 0432) has a go.mod of its own, and only Go knows where
 // it takes this one from. Source paths cannot say it: the build runs with -trimpath (GOFLAGS in .mise.toml),
 // so runtime.Caller reports the import path, not a file on disk.
 var ProjectRoot = sync.OnceValue(func() string {

@@ -505,7 +505,7 @@ func storeDefaultSendCap(txDB *sql.DB, perDay int) error {
 func Committed() Option { return func(s *setup) { s.database = RealDBURL } }
 
 // CommittedOn is Committed over the database at databaseURL, a clone the test made with RealDBURL: for a
-// test whose other process (the Analytics store, ADR 0347) reads the same database through its own
+// test whose other process (the Analytics store, ADR 0432) reads the same database through its own
 // connection, or whose second Setup is the Instance restarted on what the first one wrote.
 func CommittedOn(databaseURL string) Option {
 	return func(s *setup) { s.database = func(*testing.T) string { return databaseURL } }

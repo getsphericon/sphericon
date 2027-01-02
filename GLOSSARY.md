@@ -470,11 +470,12 @@ draft follows the latest. A Segment is not a Versioned definition: it has no dra
 _Avoid_: Revision (that guards edits), copy, snapshot
 
 **Analytics store**:
-An optional second database of an Instance that holds a copy of its Events and Orders, on which the
-Contacts that pass each Event or Order test of a Condition are found and Segments are counted. It
-answers as of a point in the Events it has received; the whole Condition, and whether a Contact may be
-sent to, are always decided in the Instance's own database. It holds no Segment membership. An
-Enterprise feature.
+An optional second database of an Instance, a ClickHouse that its operator connects, with a copy of the
+Events, Orders and Outbound messages of every Workspace. Once it holds the whole history, what is counted over many
+Contacts is read from it: the Event and Order tests of a Segment, the reports and the **Results**. It
+answers as of a moment a little in the past. What concerns one Contact, and whether that Contact may be sent to,
+is always decided in the Instance's own database. It holds no Segment membership. Not a **Warehouse feed**,
+which writes one Workspace's data into a database of the customer's own.
 _Avoid_: Warehouse, OLAP store, membership store, audience store
 
 **Rule**:

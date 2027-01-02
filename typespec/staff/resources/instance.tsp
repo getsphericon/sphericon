@@ -22,7 +22,7 @@ enum StaffLicenseFeature {
   /** The Enterprise sections of the Staff console (ADR 0063) */
   staff: "staff",
 
-  /** The Analytics store (ADR 0347) */
+  /** The Analytics store (ADR 0432) */
   analyticsStore: "analytics_store",
 }
 

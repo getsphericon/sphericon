@@ -1,4 +1,4 @@
-// Package analyticsstore is what the core keeps for the Analytics store (ADR 0347): the removals an
+// Package analyticsstore is what the core keeps for the Analytics store (ADR 0432): the removals an
 // Erasure of a Contact and a Workspace's final erasure leave for the store's copy, and the pruning of
 // those removals. The Events, Orders and Order movements it loads carry written_xid
 // (ent/schema.WrittenXIDMixin), and a hard delete of one records its removal in the delete's
@@ -22,7 +22,7 @@ import (
 )
 
 // Retention is how long a removal is kept: the loader of a store file older than the oldest removal
-// kept rebuilds the file (ADR 0347).
+// kept rebuilds the file (ADR 0432).
 const Retention = 30 * 24 * time.Hour
 
 // Module records the removals.

@@ -88,7 +88,7 @@ func TestAVisitorPastThePeriodIsDeletedWithItsEventsAndBindings(t *testing.T) {
 	assert.Equal(t, new("vis-long-ago"), elsewhere.VisitorID, "a Contact's Event is left as it was")
 }
 
-// The Analytics store and the Warehouse feeds drop what the removals name (ADR 0347, ADR 0417).
+// The Analytics store and the Warehouse feeds drop what the removals name (ADR 0432, ADR 0417).
 func TestEveryEventDeletedIsRemovedFromTheCopies(t *testing.T) {
 	env := testhelper.Setup(t)
 

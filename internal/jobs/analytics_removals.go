@@ -7,7 +7,7 @@ import (
 )
 
 // PruneAnalyticsRemovalsArgs is the daily tick that deletes the removals of the Analytics store older
-// than the 30 days they are kept (ADR 0347).
+// than the 30 days they are kept (ADR 0432).
 type PruneAnalyticsRemovalsArgs struct{}
 
 func (PruneAnalyticsRemovalsArgs) Kind() string { return "analytics_removals_prune" }

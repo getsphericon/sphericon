@@ -8,7 +8,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 )
 
-// The Analytics store (ADR 0347) keeps an Event's properties in DuckDB, which runs no SQL/JSON path
+// The Analytics store (ADR 0432) keeps an Event's properties in DuckDB, which runs no SQL/JSON path
 // (ADR 0180): it has no filter form of the path, so the store cannot run Path.Text. JSONSQL is the
 // same filter as a DuckDB predicate, rendered from the tree the path was compiled from, so the
 // meaning is decided here beside the path and the shared corpus (conditioncorpus) holds the two to

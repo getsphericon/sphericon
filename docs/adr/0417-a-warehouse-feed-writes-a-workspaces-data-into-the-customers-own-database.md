@@ -100,7 +100,7 @@ The tables, their columns and their names are the same in every database.
 
 - **The version of a row is its `written_xid`.** A pass reads the rows written after its cursor and before the oldest
   running transaction, as the Analytics store does
-  ([[0347-an-analytics-store-answers-the-event-tests-of-a-condition]]). Contacts get the column too: a change of a Tag
+  ([[0432-clickhouse-answers-what-is-counted-over-many-contacts-once-it-is-connected]]). Contacts get the column too: a change of a Tag
   already updates the Contact in the same transaction. A change of a Source stamps the Contact for the feed alone: it
   moves neither the revision nor `updated_at`, for nobody edited the Contact.
 - **Turning a feed on sends the whole history.**

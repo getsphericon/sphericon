@@ -50,7 +50,7 @@ type Kind struct {
 	Versioned bool
 	// Revised: it takes RevisionMixin and has a revision (ADR 0119).
 	Revised bool
-	// Streamed: it takes WrittenXIDMixin, a table whose changes the Analytics store (ADR 0347) and a
+	// Streamed: it takes WrittenXIDMixin, a table whose changes the Analytics store (ADR 0432) and a
 	// Warehouse feed (ADR 0417) follow.
 	Streamed bool
 	// Singleton: a Workspace-owned entity with a whole unique index on WorkspaceColumn alone, so a
@@ -88,7 +88,7 @@ type Revised struct{}
 
 func (Revised) Name() string { return "Revised" }
 
-// Streamed is the kind WrittenXIDMixin gives: a table whose changes the Analytics store (ADR 0347)
+// Streamed is the kind WrittenXIDMixin gives: a table whose changes the Analytics store (ADR 0432)
 // and a Warehouse feed (ADR 0417) follow.
 type Streamed struct{}
 

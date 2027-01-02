@@ -193,7 +193,7 @@ type Deps struct {
 	Series *series.Module
 	// FrequencyCaps prunes the Frequency cap's count rows past the longest period (ADR 0178).
 	FrequencyCaps *frequencycap.Module
-	// AnalyticsStore prunes the removals the Analytics store has applied (ADR 0347).
+	// AnalyticsStore prunes the removals the Analytics store has applied (ADR 0432).
 	AnalyticsStore *analyticsstore.Pruner
 	JoinDomains    *joindomains.Module
 	// Integrations reads an Integration's provider send quota (ADR 0023) and releases a deleted
@@ -530,7 +530,7 @@ func corePeriodic(deps *Deps) []jobextension.Registration {
 		jobextension.Scheduled(dailyUTC(3), NewPeriodicWorker[PruneWebhookDeliveriesArgs](deps)),
 		// Delete the Frequency cap's count rows past the longest period (ADR 0178).
 		jobextension.Scheduled(dailyUTC(3), NewPeriodicWorker[PruneFrequencyCountsArgs](deps)),
-		// Delete the Analytics store's removals past their 30 days (ADR 0347).
+		// Delete the Analytics store's removals past their 30 days (ADR 0432).
 		jobextension.Scheduled(dailyUTC(3), NewPeriodicWorker[PruneAnalyticsRemovalsArgs](deps)),
 		// Erase Workspaces whose 30-day deletion window has passed (ADR 0043).
 		jobextension.Scheduled(jobextension.Every(workspaceErasureInterval), NewPeriodicWorker[EraseWorkspacesArgs](deps)),

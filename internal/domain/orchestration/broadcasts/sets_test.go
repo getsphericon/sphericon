@@ -41,7 +41,7 @@ func toAnEventSegment(t *testing.T, d *delivery) {
 }
 
 // A Broadcast's audience size and the recipients its plan creates are read from the sets the port
-// answers, in one read each (ADR 0347).
+// answers, in one read each (ADR 0432).
 func TestAnAudienceIsReadFromTheSetsOfThePort(t *testing.T) {
 	d := newDelivery(t, time.Now)
 	toAnEventSegment(t, d)

@@ -138,7 +138,7 @@ type Module struct {
 func New(now func() time.Time) *Module { return &Module{now: now} }
 
 // NewReadingSets is New for a module that reads the Event and Order tests of a Condition from the sets
-// src answers (WithSetsOf), as the Analytics store does (ADR 0347); every other compile is New's.
+// src answers (WithSetsOf), as the Analytics store does (ADR 0432); every other compile is New's.
 func NewReadingSets(now func() time.Time, src EventSets) *Module {
 	return &Module{now: now, source: src}
 }

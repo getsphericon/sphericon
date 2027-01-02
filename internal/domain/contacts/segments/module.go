@@ -75,7 +75,7 @@ type Module struct {
 // transaction under the Workspace's lock (ADR 0099). now is the Instance clock.
 // The conditions module compiles a rule, and reads the Event and Order tests of a Preview, a Count and
 // the pages of a Segment's Contacts (Contacts, ContactsList) from the sets it was made to read
-// (condition.NewReadingSets, ADR 0347).
+// (condition.NewReadingSets, ADR 0432).
 func New(bus *events.Bus, conditions *condition.Module, now func() time.Time) *Module {
 	return &Module{bus: bus, now: now, conditions: conditions}
 }
@@ -180,7 +180,7 @@ type Counts struct {
 // out for unknown engagement, and the recipients of a Broadcast on the Channel the input names. A
 // Condition that does not compile is ErrInvalidCondition.
 func (s *Module) Preview(ctx context.Context, ws *scoped.Scoped, in PreviewInput) (Counts, error) {
-	// One transaction, so the sets the port answers (ADR 0347) live in it, and the counts read one
+	// One transaction, so the sets the port answers (ADR 0432) live in it, and the counts read one
 	// snapshot.
 	var res Counts
 	err := s.readingSets(ctx, ws, func(ts *scoped.Scoped) error {
@@ -343,7 +343,7 @@ func (s *Module) matching(ctx context.Context, ws *scoped.Scoped, segmentID *int
 }
 
 // matchingSets is matching with the Event and Order tests read from the sets the port answers
-// (ADR 0347): ws must be the scope readingSets gives, and the predicate is read through it.
+// (ADR 0432): ws must be the scope readingSets gives, and the predicate is read through it.
 func (s *Module) matchingSets(ctx context.Context, ws *scoped.Scoped, segmentID *int64) (predicate.Contact, error) {
 	cond, err := s.conditionOf(ctx, ws, segmentID)
 	if err != nil {

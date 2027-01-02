@@ -1,5 +1,5 @@
 // Package conditioncorpus is the one corpus of the Event and Order test cases of the Condition
-// compiler (ADR 0347): a case is a Condition over a fixture Workspace and the Contacts it matches and
+// compiler (ADR 0432): a case is a Condition over a fixture Workspace and the Contacts it matches and
 // leaves out for unknown engagement. Every implementation of the condition.EventSets port runs it,
 // and the compiler runs it on its correlated subqueries, so the two compilers answer one set of
 // cases and cannot drift.

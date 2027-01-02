@@ -584,7 +584,7 @@ func TestAnErasureClearsTheEnrollmentOfAMessageFoundByItsAddressOnly(t *testing.
 	assert.Nil(t, m.AutomationRunID)
 }
 
-// An Erasure leaves one removal for the Analytics store, naming the erased Contact (ADR 0347), and an
+// An Erasure leaves one removal for the Analytics store, naming the erased Contact (ADR 0432), and an
 // Erasure that finds nothing leaves none.
 func TestAnErasureLeavesARemovalOfTheContactForTheAnalyticsStore(t *testing.T) {
 	env := testhelper.Setup(t)

@@ -336,7 +336,7 @@ func seal(t *testing.T, plaintext string) string {
 }
 
 // A hard delete of an Event leaves a removal for each row it deletes, in the transaction of the
-// delete, however the delete is made: the Analytics store follows it (ADR 0347).
+// delete, however the delete is made: the Analytics store follows it (ADR 0432).
 func TestAHardDeleteOfEventsRecordsAHardRemovalForEachRow(t *testing.T) {
 	env := testhelper.Setup(t)
 	ctx := t.Context()

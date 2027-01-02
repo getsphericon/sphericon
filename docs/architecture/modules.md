@@ -225,7 +225,7 @@ are `stateless/releasecheck` and `stateless/reportschedule` (when the Telemetry 
 Telemetry report are `instancestates`' own operations (ADR 0112). An
 orchestration module imports no insights or instance package, and an insights package no
 instance module.
-The Analytics store (ADR 0347) is an Edition's: it fills the Condition compiler's Event set port. The core
+The Analytics store (ADR 0432) fills the Condition compiler's Event set port. The core
 keeps the log of removals it reads (`internal/domain/insights/analyticsstore`). A Warehouse feed (ADR 0417)
 reads the same log and the same write stamp (`ent/schema.WrittenXIDMixin`). It is `internal/domain/insights/warehousefeeds`:
 what a Member turned on, how far each table was loaded, and the job that makes one call at a time

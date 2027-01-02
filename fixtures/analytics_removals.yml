@@ -1,4 +1,4 @@
-# Globex's removals of the Analytics store (ADR 0347), one past the 30 days they are kept and one inside
+# Globex's removals of the Analytics store (ADR 0432), one past the 30 days they are kept and one inside
 # them, for the prune. Each names a Contact no row has, so the store's copy loses nothing by them.
 - id: 1 # fixture: AnalyticsRemovalExpired
   workspace_id: 2

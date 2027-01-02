@@ -16,7 +16,9 @@ repository (ADR 0400).
   - governance: sign-in through the organization's own identity system (SAML, OIDC), SCIM, Roles composed from
     Permissions, reading the Audit log and setting how long it is kept. The ready-made Roles are in the core;
   - embedding: white-label and the app as a part of someone else's product;
-  - scale: the Analytics store (ADR 0347), warmup automation, dedicated IP addresses, data residency.
+  - scale: warmup automation, dedicated IP addresses, data residency.
+- **Speed and volume are in the core**, the Analytics store among them (ADR 0432). Nobody has to leave the core because the
+  app got slow.
 - **Login security is core**: a Second factor with Recovery codes, a Workspace's Two-factor requirement and the Login
   throttle. A single company needs them to protect its own sign-in.
 - **A feature that shipped in the core never moves out of it.** A new Enterprise feature is made in an Edition from the start.

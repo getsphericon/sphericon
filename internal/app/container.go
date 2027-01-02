@@ -1546,7 +1546,7 @@ var insightsPackage = do.Package(
 	do.Lazy(func(i do.Injector) (*auditlog.Log, error) {
 		return auditlog.New(do.MustInvoke[EditionParts](i).Audit, do.MustInvoke[*workspaces.Module](i)), nil
 	}),
-	// The Analytics store's removals and their pruning (ADR 0347).
+	// The Analytics store's removals and their pruning (ADR 0432).
 	do.Lazy(func(i do.Injector) (*analyticsstore.Pruner, error) {
 		return analyticsstore.NewPruner(do.MustInvoke[*scoped.Unscoped](i), do.MustInvoke[Clock](i)), nil
 	}),

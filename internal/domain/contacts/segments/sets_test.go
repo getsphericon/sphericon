@@ -39,7 +39,7 @@ func (p *plantedSets) Sets(_ context.Context, _ int64, tests []condition.SetTest
 }
 
 // The paged read of a Segment's Contacts reads the sets the port answers in one read: the page and
-// its total come from the one answer (ADR 0347). Massive's Segment of Contacts that
+// its total come from the one answer (ADR 0432). Massive's Segment of Contacts that
 // opened no email holds Ann in Postgres; the port says Bob.
 func TestASegmentsContactsAreReadFromTheSetsOfThePort(t *testing.T) {
 	env := testhelper.Setup(t)

@@ -66,7 +66,7 @@ type EditionAudit interface {
 // one is a part the Instance does without.
 type EditionParts struct {
 	Audit EditionAudit
-	// EventSets answers the Event tests of a Condition (ADR 0347); nil leaves them to Postgres.
+	// EventSets answers the Event tests of a Condition (ADR 0432); nil leaves them to Postgres.
 	EventSets condition.EventSets
 	// StaffSections are served behind the core's part of the Staff console's API (ADR 0063).
 	StaffSections server.StaffSections

@@ -32,7 +32,7 @@ func writingTransaction(t *testing.T, tx *ent.Tx) uint64 {
 }
 
 // An Event, an Order and an Order movement record the transaction that wrote them, on insert and on
-// every update after it (ADR 0347): the Analytics store loads the rows a transaction wrote.
+// every update after it (ADR 0432): the Analytics store loads the rows a transaction wrote.
 func TestEventsOrdersAndMovementsCarryTheTransactionThatWroteThem(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())
 	ctx := t.Context()

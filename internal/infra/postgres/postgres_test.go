@@ -29,7 +29,7 @@ func TestLockTxIsReleasedWhenTheTransactionEnds(t *testing.T) {
 }
 
 // A row written by a transaction still open is not below the horizon, so a reader that stops there
-// does not pass it; it is below soon after the transaction commits (ADR 0347), not always at the first
+// does not pass it; it is below soon after the transaction commits (ADR 0432), not always at the first
 // read (see safeHorizon).
 func TestARowOfATransactionStillOpenIsAboveTheHorizonUntilItCommits(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.Committed())

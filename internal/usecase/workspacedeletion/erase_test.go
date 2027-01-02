@@ -457,7 +457,7 @@ func TestEraseCountsTheContactsItDeletesAsErasedByTheInstance(t *testing.T) {
 }
 
 // A Workspace's final erasure leaves one removal for the Analytics store, naming no subject (ADR
-// 0347); one that is not erased, inside its window, leaves none.
+// 0432); one that is not erased, inside its window, leaves none.
 func TestEraseDueLeavesOneRemovalOfTheWorkspaceAndOnlyOnceErased(t *testing.T) {
 	env := testhelper.Setup(t)
 	removals := func() []*ent.AnalyticsRemoval {

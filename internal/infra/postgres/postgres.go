@@ -146,7 +146,7 @@ func DestinationKey(kind string, workspaceID int64, channel, destination string)
 }
 
 // safeHorizon is the lowest xid8 a transaction of this database may still write under, as a scalar
-// subquery (ADR 0347). It is the least of three, all read by the one statement in this order:
+// subquery (ADR 0432). It is the least of three, all read by the one statement in this order:
 //
 //   - s.xmax, the reader's snapshot xmax: a transaction that has no xid yet gets one at or above the
 //     next xid, so it is above the horizon. The snapshot is taken before pg_stat_activity is read, so
@@ -180,7 +180,7 @@ SELECT LEAST(s.xmax, (SELECT min(x) FROM a), (SELECT min(x) FROM c))::text FROM 
 
 // SafeHorizon is the oldest transaction still running in the current database: a row written by a
 // transaction below it is committed or rolled back, so a reader that stops there never sees a row
-// appear behind it (ADR 0347). It is an xid8, which never wraps.
+// appear behind it (ADR 0432). It is an xid8, which never wraps.
 func SafeHorizon(ctx context.Context, q Queryer) (uint64, error) {
 	// raw sql: the horizon reads the server views pg_stat_activity and pg_snapshot_xip; ent has no entity for them.
 	return queryXID(ctx, q, safeHorizon, "the safe horizon")

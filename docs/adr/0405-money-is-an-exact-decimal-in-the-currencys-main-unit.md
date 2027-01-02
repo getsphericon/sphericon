@@ -72,4 +72,4 @@ Shopify and Medusa answer in decimals too; Medusa moved to them from the minor u
 - Five codes the server refused are accepted: MRU, SLE, VES, XCG and ZWG. A revenue bound in a code ISO 4217 does not
   have is refused, where any three capitals passed.
 - Codes withdrawn from ISO 4217, such as BGN and HRK, are refused, so a Backfill cannot load Orders made in them.
-- The Analytics store of the Enterprise Edition copies the Movements, so its copy changes its type with this one.
+- The Analytics store copies the Movements with the same exact type.

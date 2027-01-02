@@ -29,7 +29,7 @@ variable, and a misspelled name was ignored in silence.
 - **Constants now**: the abuse detector's limits and the Complaint rate's floor; the rate limits that guard
   credentials, Sign-up, password recovery, the public human endpoints and the service endpoints; the body
   limits other than an upload's; the live window, the retention of Unverified Users and of the Test inbox;
-  the Analytics store's lag and timeout; the lifetime of a Staff member session and the longest Staff hold,
+  how long a send waits for the Analytics store; the lifetime of a Staff member session and the longest Staff hold,
   now 32 days so that it covers any month. The database pool keeps as many idle connections as it may open.
 - **The budgets of traffic keep their variables** (`/api`, `/collect`, the Event sources, opens and
   clicks), and so do the sizes of an uploaded CSV file and picture.

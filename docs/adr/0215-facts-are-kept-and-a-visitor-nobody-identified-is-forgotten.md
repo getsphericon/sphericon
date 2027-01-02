@@ -60,7 +60,7 @@ the last activity.
   left and logged: a transaction that long would hold up the others.
 - **It is upkeep, not an Erasure**: nobody asked for it, so it records no `contact.erased` and sends no webhook. The
   deletions reach the Analytics store and a Warehouse feed as any other does
-  ([[0347-an-analytics-store-answers-the-event-tests-of-a-condition]]), so the customer's copy and the app agree.
+  ([[0432-clickhouse-answers-what-is-counted-over-many-contacts-once-it-is-connected]]), so the customer's copy and the app agree.
 - **A guest's Order stays** and counts in revenue. The Visitor's Event was its only way to a Contact, so it gets none
   through that Visitor later.
 - **A count is whole back to the moment the Workspace's Visitors were last deleted up to.** The Workspace keeps that
@@ -95,8 +95,9 @@ the last activity.
   recorded in its last hours by when they were recorded, so a backfilled one is found too.
 - **`events` is not partitioned.** A unique key must hold the partition key, which breaks
   `source_id` deduplication, and partitioning gains most where old partitions are dropped. A slow
-  query over the whole history gets an index first; at hundreds of millions of rows the question is
-  reopened, with a separate analytical store weighed before partitioning.
+  query over the whole history gets an index first; what is counted over many Contacts is then read from the Analytics
+  store, a ClickHouse beside Postgres ([[0432-clickhouse-answers-what-is-counted-over-many-contacts-once-it-is-connected]]).
+  Postgres keeps every Event, whatever the volume.
 
 ## Considered options
 

@@ -17,9 +17,9 @@ only name what that Workspace has: a core attribute, a Tag, an Event action, or 
 - **An Event test counts the Contact's Events** of an action, at least or at most a number of times, optionally within
   the last N days and with a filter on their properties
   ([[0153-a-conditions-event-test-filters-the-events-it-counts-by-their-properties]]). It is a subquery over the Events
-  linked by `contact_id`, built with ent's builder and the generated Event predicates. An Edition's Analytics store may
-  answer the Event and Order tests as sets of Contacts, and Postgres evaluates the rest of the tree
-  ([[0347-an-analytics-store-answers-the-event-tests-of-a-condition]]).
+  linked by `contact_id`, built with ent's builder and the generated Event predicates. Where the Instance has an
+  Analytics store, it answers the Event and Order tests as sets of Contacts, and Postgres evaluates the rest of the tree
+  ([[0432-clickhouse-answers-what-is-counted-over-many-contacts-once-it-is-connected]]).
 
 Reaching Events through generated code needs an edge, so `Event.contact_id` is a foreign key to Contact: nullable
 (anonymous Events before Identify have none) and `ON DELETE SET NULL` (an Event outlives its Contact, so deleting

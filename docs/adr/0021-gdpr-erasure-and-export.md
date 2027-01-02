@@ -52,8 +52,8 @@ is a separate backlog item. How long facts are kept is ADR 0215; this ADR adds t
 - **An unsettled Business event delivery loses the person** and keeps its Order
   ([[0337-erasure-removes-the-customer-from-an-unsettled-store-order-delivery]]).
 - **Synchronous, one transaction** over the rows of the app. A copy outside them follows later: the Analytics store in a
-  batch job, its file rewritten so the data leaves the disk within the month
-  ([[0347-an-analytics-store-answers-the-event-tests-of-a-condition]]), and a Warehouse feed at its next pass
+  batch job, with the data off its disk within the month
+  ([[0432-clickhouse-answers-what-is-counted-over-many-contacts-once-it-is-connected]]), and a Warehouse feed at its next pass
   ([[0417-a-warehouse-feed-writes-a-workspaces-data-into-the-customers-own-database]]).
   A message already handed to the provider is not recalled.
 - **Proof without PII:** an immutable System event `contact.erased` (Workspace, time, requester,

@@ -257,7 +257,7 @@ type UseCase struct {
 	// reachBack takes what a refusal of the subject's Destinations deletes, should the Erasure come
 	// before the refusal's own use case.
 	reachBack *reachbackunchecked.Module
-	// analytics records the removal the Analytics store (ADR 0347) and a Warehouse feed (ADR 0417)
+	// analytics records the removal the Analytics store (ADR 0432) and a Warehouse feed (ADR 0417)
 	// apply to their copies.
 	analytics *analyticsstore.Module
 }
@@ -497,7 +497,7 @@ func (u *UseCase) steps() []step {
 		func(ctx context.Context, s *scoped.Scoped, t *Target) error {
 			return u.contacts.DeleteIn(ctx, s, t.ContactID)
 		},
-		// The removal the Analytics store (ADR 0347) and a Warehouse feed (ADR 0417) apply to their
+		// The removal the Analytics store (ADR 0432) and a Warehouse feed (ADR 0417) apply to their
 		// copies, in this transaction: a rolled-back Erasure leaves none. Without a Contact there is no row of
 		// one in a copy.
 		func(ctx context.Context, s *scoped.Scoped, t *Target) error {

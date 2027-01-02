@@ -83,7 +83,7 @@ forbid_symbol:
       - internal/domain/sending/privaterelayranges/*.go
       # the Tracking host change log, whose rows outlive their Workspace
       - internal/domain/sending/trackinghostchanges/*.go
-      # the hard-delete hook of the Analytics store (ADR 0347): it runs on the mutation's own client,
+      # the hard-delete hook of the Analytics store (ADR 0432): it runs on the mutation's own client,
       # which no *scoped.Unscoped hands over, and records the removal in the transaction of the delete
       - internal/domain/insights/analyticsstore/*.go
       # the schema state and the Workspace row, for the schema guard
@@ -185,7 +185,7 @@ forbid_symbol:
       - internal/domain/orchestration/workspaceresults/recount.go # the sweep queues again the unfinished runs of every Workspace (ADR 0404)
       - internal/domain/instance/instancestates/*.go
       - internal/domain/insights/warehousefeeds/due.go # the tables the sweep queues a load for, across Workspaces (ADR 0417)
-      - internal/domain/insights/analyticsstore/*.go # the removals the Analytics store's loader reads, and the hook that records a hard delete, span every Workspace (ADR 0347)
+      - internal/domain/insights/analyticsstore/*.go # the removals the Analytics store's loader reads, and the hook that records a hard delete, span every Workspace (ADR 0432)
       - internal/usecase/instanceactivity/*.go
       - internal/usecase/userdeletion/*.go
       - internal/usecase/contacterasure/*.go
