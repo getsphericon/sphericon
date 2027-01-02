@@ -11,11 +11,6 @@
 package workspacesunchecked
 
 import (
-	"github.com/getsphericon/sphericon/internal/kernel/patch"
-	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
-
 	"context"
 	"errors"
 	"fmt"
@@ -32,9 +27,13 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/patch"
+	"github.com/getsphericon/sphericon/internal/kernel/postaladdress"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 	"github.com/getsphericon/sphericon/internal/vocabulary/timezone"
+	"github.com/getsphericon/sphericon/internal/vocabulary/trackingdecision"
 )
 
 // Module is the workspaces module's unchecked operations, which date their moves by the clock it

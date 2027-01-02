@@ -12,7 +12,6 @@ import (
 	"time"
 
 	"github.com/go-faster/jx"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"

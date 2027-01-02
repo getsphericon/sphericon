@@ -8,20 +8,19 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/getsphericon/sphericon/ent/scoped"
-	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
-	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/linkclick"
 	"github.com/getsphericon/sphericon/internal/domain/sending/privaterelayranges"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/sendingevents"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/usecase/segmentpreview"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )

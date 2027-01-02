@@ -8,11 +8,6 @@ import (
 
 	"github.com/riverqueue/river"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
-
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -22,6 +17,9 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/jobkind"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
 // An endpoint disables on 410, or when a failure run reaches both bounds (ADR 0039).

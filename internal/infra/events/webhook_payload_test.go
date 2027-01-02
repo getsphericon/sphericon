@@ -9,8 +9,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/require"
@@ -18,6 +16,7 @@ import (
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )

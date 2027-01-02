@@ -4,7 +4,6 @@ import (
 	"testing"
 
 	"entgo.io/ent/dialect/sql"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 

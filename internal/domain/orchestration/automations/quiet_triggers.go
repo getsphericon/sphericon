@@ -8,8 +8,6 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/automation"
 	"github.com/getsphericon/sphericon/ent/automationrun"
@@ -17,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/automationversion"
 	"github.com/getsphericon/sphericon/ent/event"
 	"github.com/getsphericon/sphericon/ent/scoped"
+	"github.com/getsphericon/sphericon/internal/vocabulary/definitionstate"
 )
 
 const (

@@ -5,9 +5,8 @@ import (
 	"errors"
 	"time"
 
-	"google.golang.org/protobuf/proto"
-
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"google.golang.org/protobuf/proto"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/scoped"

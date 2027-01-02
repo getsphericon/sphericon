@@ -8,9 +8,8 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
-
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/suppressionfact"
 )
 
 // Suppression is the workspace's authoritative, (channel, destination)-keyed

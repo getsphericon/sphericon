@@ -6,10 +6,6 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -21,8 +17,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/rulebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/jsonvalue"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/eventmatcher"
 	"github.com/getsphericon/sphericon/internal/vocabulary/fieldpath"

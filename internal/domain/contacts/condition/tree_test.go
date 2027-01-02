@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
 )

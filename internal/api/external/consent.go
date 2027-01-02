@@ -3,11 +3,10 @@ package external
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/api/external/resources"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
-
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 )

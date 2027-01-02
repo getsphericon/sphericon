@@ -5,21 +5,18 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/kernel/origin"
-	"github.com/getsphericon/sphericon/internal/kernel/paths"
-
 	"github.com/brianvoe/gofakeit/v7"
-
-	"github.com/getsphericon/sphericon/ent/integration"
-	"github.com/getsphericon/sphericon/internal/fixtures"
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/integration"
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/kernel/origin"
+	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 )
 
 const connectedNumber = "+12025550190"

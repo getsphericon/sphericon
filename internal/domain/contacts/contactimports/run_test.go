@@ -10,7 +10,6 @@ import (
 	"time"
 
 	entgo "entgo.io/ent"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

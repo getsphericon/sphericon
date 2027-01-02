@@ -6,8 +6,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/optional"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/predicate"
 	"github.com/getsphericon/sphericon/ent/workspace"
@@ -15,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/workspacebounds"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/lifecycle"
+	"github.com/getsphericon/sphericon/internal/kernel/optional"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/suspensionactor"
 )

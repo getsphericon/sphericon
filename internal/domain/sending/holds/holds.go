@@ -14,8 +14,6 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
@@ -29,6 +27,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/holdstanding"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/vocabulary/holdreason"
 )
 

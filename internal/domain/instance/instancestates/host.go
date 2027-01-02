@@ -3,10 +3,9 @@ package instancestates
 import (
 	"runtime"
 
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-
 	telemetryapi "github.com/getsphericon/sphericon/gen/telemetry"
 	"github.com/getsphericon/sphericon/internal/domain/instance/upgrade"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 )
 
 // HostOf is what the Telemetry report says about this process: the version it was built as, the

@@ -3,10 +3,9 @@ package site
 import (
 	"context"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
-
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
 // SiteTelegramListBindings lists the Telegram chats a Contact is reached through.

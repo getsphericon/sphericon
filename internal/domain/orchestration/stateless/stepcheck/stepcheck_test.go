@@ -7,14 +7,13 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/stepcheck"
 	"github.com/getsphericon/sphericon/internal/kernel/bounds/automationversionbounds"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep/steptest"

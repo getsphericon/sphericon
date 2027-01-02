@@ -1005,14 +1005,15 @@ description = "go fmt over the whole module"
 run = "go fmt ./..."
 
 ["fix:imports"]
-# golangci-lint fmt (gofmt and goimports, .golangci.yml) over the packages after `--`: fixes and
-# regroups the imports of Go files, e.g. after moving a type between packages. A bare run covers the
-# whole module and takes minutes
+# golangci-lint fmt (gofmt and gci, .golangci.yml) over the packages after `--`, with goimports, which
+# the lint leaves out: it adds the missing imports of Go files and drops the unused, e.g. after moving
+# a type between packages. --enable replaces the configured formatters, so it names them all. A bare run
+# covers the whole module and takes minutes
 description = "golangci-lint fmt over the packages after `--`: fixes and regroups imports; a bare run takes minutes"
 usage = 'arg "[packages]" var=#true default="./..." help="packages or files to format"'
 run = '''
 eval "set -- $usage_packages"
-golangci-lint fmt "$@"
+golangci-lint fmt --enable gofmt,gci,goimports "$@"
 '''
 
 # --- build -----------------------------------------------------------------------

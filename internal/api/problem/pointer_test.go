@@ -3,13 +3,12 @@ package problem_test
 import (
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	externalproblem "github.com/getsphericon/sphericon/internal/api/problem/external"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 )
 

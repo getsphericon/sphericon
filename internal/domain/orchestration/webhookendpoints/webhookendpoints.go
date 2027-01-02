@@ -22,16 +22,6 @@ import (
 
 	"github.com/samber/lo"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
-
-	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
-
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
-
-	"github.com/getsphericon/sphericon/internal/infra/db"
-	"github.com/getsphericon/sphericon/internal/infra/httpcall"
-
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/webhookdelivery"
@@ -39,7 +29,9 @@ import (
 	"github.com/getsphericon/sphericon/ent/webhookendpointhealth"
 	"github.com/getsphericon/sphericon/internal/domain/identity/memberships"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/stateless/secretoverlap"
+	"github.com/getsphericon/sphericon/internal/infra/db"
 	"github.com/getsphericon/sphericon/internal/infra/events"
+	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"
 	"github.com/getsphericon/sphericon/internal/kernel/i18n"
@@ -49,6 +41,10 @@ import (
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
+	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookattemptorigin"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookdisabled"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
 // Domain errors. Callers match with errors.Is.

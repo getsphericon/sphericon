@@ -3,10 +3,9 @@ package external
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/api/external/resources"
-
 	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/api/auth"
+	"github.com/getsphericon/sphericon/internal/api/external/resources"
 )
 
 // ContactConsentsGet reads the Contact's consent on every Channel it has a Destination on (ADR

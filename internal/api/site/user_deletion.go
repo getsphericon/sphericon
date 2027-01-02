@@ -3,9 +3,8 @@ package site
 import (
 	"context"
 
-	"github.com/getsphericon/sphericon/internal/api/auth"
-
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/api/auth"
 )
 
 // SiteUserDeleteMe deletes the caller's own User at once (User deletion, ADR 0050) when the

@@ -22,18 +22,19 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-
-	"github.com/getsphericon/sphericon/internal/kernel/convert"
-
-	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
-	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
-	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
-
 	providerexec "github.com/getsphericon/integrations"
 	sharedses "github.com/getsphericon/integrations/providers/ses"
+	// The pgx driver behind database/sql.
+	_ "github.com/jackc/pgx/v5/stdlib"
+	"github.com/mokevnin/dbcleaner/v2"
+	dbcleanerpg "github.com/mokevnin/dbcleaner/v2/postgres"
+	ht "github.com/ogen-go/ogen/http"
+	"github.com/peterldowns/pgtestdb"
 	"github.com/riverqueue/river"
 	"github.com/samber/do/v2"
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/require"
+	"golang.org/x/mod/sumdb/dirhash"
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
@@ -41,6 +42,7 @@ import (
 	apisite "github.com/getsphericon/sphericon/internal/api/site"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/oauthclients"
+	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/messagetoken"
 	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
@@ -54,18 +56,12 @@ import (
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/addresscheck"
 	"github.com/getsphericon/sphericon/internal/kernel/buildinfo"
+	"github.com/getsphericon/sphericon/internal/kernel/cleanup"
+	"github.com/getsphericon/sphericon/internal/kernel/convert"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/kernel/secrets"
 	"github.com/getsphericon/sphericon/internal/vocabulary/domainname"
-
-	// The pgx driver behind database/sql.
-	_ "github.com/jackc/pgx/v5/stdlib"
-	"github.com/mokevnin/dbcleaner/v2"
-	dbcleanerpg "github.com/mokevnin/dbcleaner/v2/postgres"
-	ht "github.com/ogen-go/ogen/http"
-	"github.com/peterldowns/pgtestdb"
-	"github.com/samber/lo"
-	"github.com/stretchr/testify/require"
-	"golang.org/x/mod/sumdb/dirhash"
+	"github.com/getsphericon/sphericon/internal/vocabulary/emailaddress"
 )
 
 // Every test process (one per package) leases a database of its own, cloned from a

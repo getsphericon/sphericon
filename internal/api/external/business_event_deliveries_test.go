@@ -4,8 +4,6 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
-
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -14,6 +12,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
+	"github.com/getsphericon/sphericon/internal/vocabulary/businesseventprocessing"
 )
 
 // The Connection's deliveries, newest first, with the exact total.

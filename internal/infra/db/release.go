@@ -9,7 +9,6 @@ import (
 
 	"entgo.io/ent/dialect"
 	entsql "entgo.io/ent/dialect/sql"
-
 	"golang.org/x/mod/semver"
 
 	"github.com/getsphericon/sphericon/ent"

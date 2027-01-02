@@ -2,7 +2,6 @@ package analyticsreport
 
 import (
 	"context"
-
 	"time"
 
 	"github.com/samber/lo"

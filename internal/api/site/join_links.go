@@ -3,12 +3,11 @@ package site
 import (
 	"context"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/auth"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/domain/identity/joinlinks"
 	"github.com/getsphericon/sphericon/internal/kernel/pagelinks"
-
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
 // joinLinkResource is the Join link as its managers read it, empty for none.

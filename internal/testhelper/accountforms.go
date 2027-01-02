@@ -5,9 +5,8 @@ import (
 	"sync/atomic"
 
 	providerexec "github.com/getsphericon/integrations"
-	"github.com/getsphericon/integrations/integrationstest"
-
 	v1 "github.com/getsphericon/integrations/gen/integration/v1"
+	"github.com/getsphericon/integrations/integrationstest"
 )
 
 // AccountFormID and AccountFormName are the one form of an AccountFormsDesk's account.

@@ -3,10 +3,9 @@ package site
 import (
 	"context"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
-
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
 // SiteAnalyticsOverview maps the Analytics report use case's Overview onto the DTO.

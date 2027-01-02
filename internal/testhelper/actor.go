@@ -9,8 +9,6 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
-
 	"github.com/golang-jwt/jwt/v5"
 	ht "github.com/ogen-go/ogen/http"
 	"github.com/stretchr/testify/require"
@@ -32,6 +30,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/api/problem"
 	"github.com/getsphericon/sphericon/internal/app"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
+	"github.com/getsphericon/sphericon/internal/domain/identity/sessions"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/credentials"
 	"github.com/getsphericon/sphericon/internal/vocabulary/apiversion"

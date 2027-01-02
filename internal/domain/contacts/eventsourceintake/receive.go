@@ -6,9 +6,8 @@ import (
 	"iter"
 	"log/slog"
 
-	"github.com/oklog/ulid/v2"
-
 	providerexec "github.com/getsphericon/integrations"
+	"github.com/oklog/ulid/v2"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/scoped"

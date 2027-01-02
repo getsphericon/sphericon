@@ -8,14 +8,12 @@ import (
 	"errors"
 
 	"entgo.io/ent/dialect/sql"
-
-	"github.com/getsphericon/sphericon/ent/user"
-
 	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	"github.com/getsphericon/sphericon/ent/scoped"
+	"github.com/getsphericon/sphericon/ent/user"
 	"github.com/getsphericon/sphericon/ent/workspace"
 	"github.com/getsphericon/sphericon/internal/domain/identity/workspaces"
 	"github.com/getsphericon/sphericon/internal/kernel/fieldname"

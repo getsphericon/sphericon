@@ -8,9 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/samber/lo"
-
 	providerexec "github.com/getsphericon/integrations"
+	"github.com/samber/lo"
 
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/scoped"

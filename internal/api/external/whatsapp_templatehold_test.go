@@ -8,11 +8,9 @@ import (
 	"regexp"
 	"testing"
 	"time"
-
-	"github.com/riverqueue/river"
-
 	"uuid"
 
+	"github.com/riverqueue/river"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"

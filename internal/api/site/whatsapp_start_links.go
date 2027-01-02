@@ -3,10 +3,9 @@ package site
 import (
 	"context"
 
+	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/api/site/resources"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
-
-	siteapi "github.com/getsphericon/sphericon/gen/site"
 )
 
 // SiteWhatsAppCreateStartLink issues the Contact's WhatsApp start link to the named number or the default one.

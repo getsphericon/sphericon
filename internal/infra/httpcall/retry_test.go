@@ -6,14 +6,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
-
 	"github.com/stretchr/testify/assert"
 	"pgregory.net/rapid"
 
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
 	"github.com/getsphericon/sphericon/internal/infra/webhook"
 	"github.com/getsphericon/sphericon/internal/kernel/jobrun"
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
 var queuedAt = time.Date(2026, 10, 18, 9, 0, 0, 0, time.UTC)

@@ -3,13 +3,12 @@ package resources
 import (
 	"fmt"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/automations"
 	"github.com/getsphericon/sphericon/internal/kernel/convert"
 	"github.com/getsphericon/sphericon/internal/vocabulary/automationstep"
 	"github.com/getsphericon/sphericon/internal/vocabulary/conditiontree"
 	"github.com/getsphericon/sphericon/internal/vocabulary/ruleaction"
-
-	externalapi "github.com/getsphericon/sphericon/gen/external"
 )
 
 // The Set field and Notify steps (ADR 0125) as the contract writes and shows them: each is the Rule

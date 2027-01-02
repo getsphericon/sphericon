@@ -15,9 +15,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
-
 	"github.com/doyensec/safeurl"
+
+	"github.com/getsphericon/sphericon/internal/vocabulary/webhookerror"
 )
 
 // DeliveryError is a failed delivery with its closed kind. Status is set only for

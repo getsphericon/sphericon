@@ -3,12 +3,11 @@ package httpcall_test
 import (
 	"testing"
 
-	"github.com/getsphericon/sphericon/internal/kernel/i18n"
-
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/internal/infra/httpcall"
+	"github.com/getsphericon/sphericon/internal/kernel/i18n"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/httpspec"
 )
