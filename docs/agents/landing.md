@@ -39,10 +39,12 @@ git ls-remote origin refs/heads/main # verify the push
    does not hold the merge: tell the user that the pull request was merged without one.
 
 4. `mise run pr:merge` in the background, waiting for it to exit. It waits for CI, prints only the red
-   checks with their failed logs, and squashes once every check passed. The ruleset merges only a pull
-   request that holds the latest `main`, so when GitHub reports it behind, `pr:merge` runs
-   `gh pr update-branch --rebase`, which also catches a number another branch took meanwhile (an
-   ADR's), and waits for CI again.
+   checks with their failed logs, and squashes once every check passed. A pull request merges while it is
+   behind `main`, without another run of CI. A red check that `main` has fixed since is cleared by a
+   rebase onto `origin/main` and a push.
+5. **Wait for CI on `main`**: `mise run ci:wait -- <sha>` in the background, with the merge commit that
+   `pr:merge` printed. It is the first run over your change together with what `main` gained meanwhile, and the
+   one that catches a number another branch took (an ADR's). A red run is yours to fix, in the same session.
 
 The repository squashes with the pull request title, which is a Conventional Commit, and
 release-please reads it.

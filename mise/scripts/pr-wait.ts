@@ -2,21 +2,21 @@
 // for every red one its name, link, the failing tests found in its failed job's log, the tail of that
 // log and whether the same job is red on main too. By default it waits until no check is pending, so
 // one report lists every failure; --fail-fast reports at the first red check instead. pr:merge (the
-// same script, `merge` as its first argument) squashes the pull request once every check passed,
-// after `gh pr update-branch --rebase` (and another wait) when GitHub reports it behind main, which
-// also comes before a red check is final (the fix may have landed on main meanwhile). `gh` calls that
-// fail on a connection error or a 5xx are retried. Run it in the background and wait for it to exit:
-// 0 green (and merged, for pr:merge), 1 red or timed out. pr:wait then prints what the reviews say (the
-// threads not resolved and the reviews' own texts), which changes no exit status. After the merge pr:merge removes the worktree
-// of the pull request's branch with worktrees:rm, unless it holds work the pull request does not.
+// same script, `merge` as its first argument) squashes the pull request once every check passed, also
+// when it is behind main: CI on main then tests the two together, and ci:wait waits for it. `gh`
+// calls that fail on a connection error or a 5xx are retried. Run it in the background and wait for it
+// to exit: 0 green (and merged, for pr:merge), 1 red or timed out. pr:wait then prints what the reviews
+// say (the threads not resolved and the reviews' own texts), which changes no exit status. After the
+// merge pr:merge removes the worktree of the pull request's branch with worktrees:rm, unless it holds
+// work the pull request does not.
 //
 //   mise run pr:wait -- [--fail-fast] [<pr>]
 //   mise run pr:merge -- [--now | --fail-fast] [<pr>]
 //   mise run ci:wait -- <sha>
 //
-// pr:merge --now is the merge the user decided to make without CI: it rebases the pull request when
-// it is behind main, runs `gh pr merge --squash --admin` (retried while GitHub still computes the
-// mergeability) and prints the merge commit, whose CI on main ci:wait then waits for. ci:wait (the
+// pr:merge --now is the merge the user decided to make without CI: it runs
+// `gh pr merge --squash --admin` (retried while GitHub still computes the mergeability) and prints the
+// merge commit, whose CI on main ci:wait then waits for. ci:wait (the
 // same script, `ci` as its first argument) watches the first push run on main that holds a commit; a
 // run cancelled as superseded by a later push is covered by the next run that holds the commit,
 // whose path filters cover everything since the last successful run (ci-push-base.sh).
@@ -136,20 +136,6 @@ export function reportNow(list: Check[], failFast: boolean): boolean {
     return false
   }
   return failFast || !list.some((c) => c.bucket === 'pending')
-}
-
-// What follows a finished wait. A pull request that is behind main with --merge is rebased first
-// (a bounded number of times), red or green: the red check may be one that main has fixed since.
-export function nextAction(o: {
-  red: boolean
-  merge: boolean
-  state: string
-  rebases: number
-}): 'rebase' | 'report' | 'green' {
-  if (o.merge && o.state === 'BEHIND' && o.rebases < 3) {
-    return 'rebase'
-  }
-  return o.red ? 'report' : 'green'
 }
 
 function summary(list: Check[]): string {
@@ -712,7 +698,7 @@ function removeMergedWorktree(): void {
     process.stdout.write(`kept the worktree ${worktree.path}: ${why}\n`)
   }
   // worktrees:rm deletes the branch too, so a commit made after the push would be lost with it. The
-  // changes are compared and not the SHAs: pr:merge rebases the pull request on GitHub.
+  // changes are compared and not the SHAs: the pull request may have been rebased on GitHub.
   const fetched = git(['fetch', '-q', '--no-write-fetch-head', 'origin', `refs/pull/${pr}/head`])
   const cherry = git(['cherry', view('headRefOid'), branch])
   if (fetched.status !== 0 || cherry.status !== 0) {
@@ -735,27 +721,26 @@ function removeMergedWorktree(): void {
   process.stdout.write(`removed the worktree ${worktree.path}\n`)
 }
 
+function mergeGreen(head: string): void {
+  // An admin's plain merge bypasses what the ruleset requires, so only a clean state merges: BLOCKED
+  // (an owner's review a CODEOWNERS path needs) is the user's to decide, never --admin from here.
+  const state = mergeState()
+  if (state !== 'CLEAN') {
+    fail(`#${pr} is green but its merge state is ${state}; merge it by hand once that is resolved`)
+  }
+  const merged = gh(['pr', 'merge', pr, '--squash', '--match-head-commit', head])
+  if (merged.status !== 0) {
+    fail(`gh pr merge: ${merged.err}`)
+  }
+  const sha = gh(['pr', 'view', pr, '--json', 'mergeCommit', '--jq', '.mergeCommit.oid']).out
+  process.stdout.write(
+    `#${pr}: merged as ${sha}; \`mise run ci:wait -- ${sha}\` waits for CI on main\n`,
+  )
+  removeMergedWorktree()
+}
+
 // The merge the user decided to make without CI.
 function mergeNow(): void {
-  for (let rebases = 0; ; rebases++) {
-    const state = mergeState()
-    if (state === 'BEHIND' && rebases < 3) {
-      const head = view('headRefOid')
-      process.stdout.write(`#${pr}: behind main, rebasing it\n`)
-      const update = gh(['pr', 'update-branch', pr, '--rebase'])
-      if (update.status !== 0) {
-        fail(`gh pr update-branch: ${update.err}`)
-      }
-      for (let i = 0; view('headRefOid') === head; i++) {
-        if (i === 24) {
-          fail('the rebased head did not show up within two minutes')
-        }
-        sleep(5)
-      }
-      continue
-    }
-    break
-  }
   const head = view('headRefOid')
   const result = mergeWithRetry({
     merge: () => gh(['pr', 'merge', pr, '--squash', '--admin', '--match-head-commit', head]),
@@ -815,59 +800,25 @@ function main(): void {
   }
   required = requiredChecks()
 
-  for (let rebases = 0; ; rebases++) {
+  for (;;) {
     // The commit whose checks are watched: the merge is refused if the head moves on from it.
     const head = view('headRefOid')
     const list = waitForChecks(failFast)
-    const red = list.some((c) => isRed(c))
     if (view('headRefOid') !== head) {
       process.stdout.write(`#${pr}: the branch moved on while CI ran, waiting for the new head\n`)
       continue
     }
-    const state = merge ? mergeState() : ''
-    const action = nextAction({ red, merge, state, rebases })
     if (!merge) {
       printReviews()
     }
-    if (action === 'report') {
+    if (list.some((c) => isRed(c))) {
       reportFailures(list)
     }
-    if (action === 'green') {
-      process.stdout.write(`#${pr}: CI green on ${head.slice(0, 9)}\n`)
-      if (!merge) {
-        return
-      }
-      // An admin's plain merge bypasses what the ruleset requires, so only a clean state merges: BLOCKED
-      // (an owner's review a CODEOWNERS path needs) is the user's to decide, never --admin from here.
-      if (state !== 'CLEAN') {
-        fail(
-          `#${pr} is green but its merge state is ${state}; merge it by hand once that is resolved`,
-        )
-      }
-      const merged = gh(['pr', 'merge', pr, '--squash', '--match-head-commit', head])
-      if (merged.status !== 0) {
-        fail(`gh pr merge: ${merged.err}`)
-      }
-      process.stdout.write(
-        `#${pr}: merged as ${gh(['pr', 'view', pr, '--json', 'mergeCommit', '--jq', '.mergeCommit.oid']).out}\n`,
-      )
-      removeMergedWorktree()
-      return
+    process.stdout.write(`#${pr}: CI green on ${head.slice(0, 9)}\n`)
+    if (merge) {
+      mergeGreen(head)
     }
-    process.stdout.write(
-      `#${pr}: behind main${red ? ' with a red check' : ''}, rebasing it and waiting for CI again\n`,
-    )
-    const update = gh(['pr', 'update-branch', pr, '--rebase'])
-    if (update.status !== 0) {
-      fail(`gh pr update-branch: ${update.err}`)
-    }
-    // Until GitHub reports the rebased head: before that, the old head's checks would answer.
-    for (let i = 0; view('headRefOid') === head; i++) {
-      if (i === 24) {
-        fail('the rebased head did not show up within two minutes')
-      }
-      sleep(5)
-    }
+    return
   }
 }
 

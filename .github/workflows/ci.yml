@@ -52,10 +52,10 @@ jobs:
   # cancels a waiting run when a later push arrives, and a red run must not turn green by a push
   # that touches nothing of it. So until main is green, every push runs the affected jobs again;
   # with no such run to compare with, every job a push can run runs. Its Go suites also save the
-  # caches every pull request reads. The frontend suite keeps no cache: it runs on main only when a
-  # commit since that base came through no pull request, the one run that tests a frontend change
-  # pushed to main directly. A release's commit whose files the full run of its pull request tested
-  # runs lint and checks alone: whoever deploys the release waits for this run.
+  # caches every pull request reads. The frontend suite keeps no cache: it runs on main only when no
+  # pull request's run tested the files of a commit since that base: a change pushed to main directly,
+  # or a pull request merged while it was behind main. A release's commit whose files the full run of
+  # its pull request tested runs lint and checks alone: whoever deploys the release waits for this run.
   #
   # The release pull request (release-please, opened as a draft) changes CHANGELOG.md and the
   # manifest after every push to main, whose own run tested the same tree: as a draft it runs lint
@@ -72,7 +72,7 @@ jobs:
       # pull request).
       base: ${{ steps.push.outputs.base }}
       backend: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.filter.outputs.backend == 'true') }}
-      frontend: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.filter.outputs.frontend == 'true' || steps.parts.outputs.frontend == 'true') && (github.event_name == 'pull_request' || steps.push.outputs.direct == 'true')) }}
+      frontend: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.filter.outputs.frontend == 'true' || steps.parts.outputs.frontend == 'true') && (github.event_name == 'pull_request' || steps.push.outputs.untested == 'true')) }}
       arch: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.parts.outputs.arch == 'true' || (github.event_name == 'push' && (steps.filter.outputs.backend == 'true' || steps.filter.outputs.frontend == 'true')))) }}
       provider: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && (steps.parts.outputs.provider == 'true' || (github.event_name == 'push' && steps.filter.outputs.backend == 'true'))) }}
       sdks: ${{ steps.release.outputs.full == 'true' || steps.push.outputs.all == 'true' || (steps.release.outputs.release != 'true' && steps.parts.outputs.sdks == 'true') }}
@@ -466,8 +466,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # commitlint and the upgrade check read the commits in the pushed range.
+          # commitlint and the upgrade check read the commits in the pushed range. They read them through
+          # git, which fetches the few old files they need; the secret scan of lint reads the objects itself
+          # and needs them all.
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
 
       - name: Setup mise
@@ -478,7 +481,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # The Go steps, three of the job's four minutes, only when something but Markdown changed.
+      # The Go steps, most of the job's time, only when something but Markdown changed.
       - name: Cache Go
         if: needs.changes.outputs.generated == 'true'
         uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
@@ -515,10 +518,6 @@ jobs:
           SPHERICON_BASE: ${{ github.event.pull_request.base.sha }}
         run: mise run check:api-changes
 
-      - name: Check the frontend client against real Site responses
-        if: needs.changes.outputs.generated == 'true'
-        run: mise run check:frontend-contract
-
       # The contract decorators refuse what check:generated cannot see: a malformed declaration.
       - name: Test the contract decorators
         run: mise run test:typespec
@@ -547,6 +546,39 @@ jobs:
           else
             pnpm lint:commits --from "$FROM" --to "$TO"
           fi
+
+  # A job of its own: it compiles the Site tests and starts Postgres, a minute and a half that
+  # check:generated would wait for.
+  frontend-contract:
+    needs: changes
+    if: needs.changes.outputs.generated == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup mise
+        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
+        with:
+          cache_save: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Every test shard builds the Site tests, so the cache of one has what this builds on.
+      - name: Cache Go
+        uses: getsphericon/go-cache-action@eaaeea2ee90117435ca6cf353cb9ba580124d3f1 # v0.1.0
+        with:
+          name: test-1
+          save: never
+
+      # The task starts the `db` mise daemon (Postgres preset) itself.
+      - name: Check the frontend client against real Site responses
+        run: mise run check:frontend-contract
 
   # The generators of the server SDKs read the changed contract (ADR 0385). The SDKs themselves are
   # built and tested in their own repositories, from the contract of a release.
@@ -728,7 +760,8 @@ jobs:
 
   ci:
     if: always()
-    needs: [changes, lint, lint-go, arch, checks, sdks, test, test-frontend, mutation]
+    needs:
+      [changes, lint, lint-go, arch, checks, frontend-contract, sdks, test, test-frontend, mutation]
     runs-on: ubuntu-latest
     timeout-minutes: 5
 

@@ -7,7 +7,6 @@ import {
   isTransient,
   mainVerdict,
   mergeWithRetry,
-  nextAction,
   parseWorktrees,
   pickRun,
   reportNow,
@@ -132,25 +131,6 @@ describe('reportNow', () => {
 
   it('has nothing to report without a red check', () => {
     expect(reportNow([check('pending'), check('pass')], true)).toBe(false)
-  })
-})
-
-describe('nextAction', () => {
-  const base = { red: false, merge: true, state: 'CLEAN', rebases: 0 }
-
-  it('rebases a behind pull request before a red check is final', () => {
-    expect(nextAction({ ...base, red: true, state: 'BEHIND' })).toBe('rebase')
-    expect(nextAction({ ...base, state: 'BEHIND' })).toBe('rebase')
-  })
-
-  it('reports red once the rebases are used up or without --merge', () => {
-    expect(nextAction({ ...base, red: true, state: 'BEHIND', rebases: 3 })).toBe('report')
-    expect(nextAction({ ...base, red: true, merge: false, state: '' })).toBe('report')
-  })
-
-  it('reports red or goes green when it is not behind', () => {
-    expect(nextAction({ ...base, red: true })).toBe('report')
-    expect(nextAction(base)).toBe('green')
   })
 })
 
