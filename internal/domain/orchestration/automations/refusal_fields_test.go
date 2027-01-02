@@ -128,6 +128,14 @@ func TestAStepRefusalOfAnotherRuleNamesItsField(t *testing.T) {
 			automationstep.Root(automationstep.New(automationstep.HTTP{Name: "hook", URL: "nope", Body: "{}"})),
 			"steps.steps[0].url",
 		},
+		"a set field of a field the catalogue lacks": {
+			automationstep.Root(automationstep.New(automationstep.SetField{Field: "nope", Value: ruleaction.Value{Kind: ruleaction.Literal, Literal: "pro"}})),
+			"steps.steps[0].field",
+		},
+		"a literal the field's type does not read": {
+			automationstep.Root(automationstep.New(automationstep.SetField{Field: "courses_completed", Value: ruleaction.Value{Kind: ruleaction.Literal, Literal: "42"}})),
+			"steps.steps[0].value.value",
+		},
 		"a copied property with no key": {
 			automationstep.Root(automationstep.New(automationstep.SetField{Field: "plan", Value: ruleaction.Value{Kind: ruleaction.Property, Source: conditiontree.SourceTrigger}})),
 			"steps.steps[0].value.key",

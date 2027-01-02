@@ -84,3 +84,25 @@ func TestExternalAnSMSStepWithNoTextIsRefusedAtPublish(t *testing.T) {
 	stored := env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationSMSBlankDraftID)
 	assert.Equal(t, definitionstate.ActivityStateInactive, stored.ActivityState)
 }
+
+// Publishing texts through a sender that reads no replies, Courier's default or the one a step names, is
+// refused at each text that outputs no unsubscribe link, a literal look-alike of the tag included.
+func TestExternalPublishNamesEverySMSStepMissingItsUnsubscribeTag(t *testing.T) {
+	env := testhelper.Setup(t)
+	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.CourierID, apitokens.ScopeAutomationsPublish, apitokens.ScopeAutomationsRead))
+	params := externalapi.AutomationsPublishParams{AutomationID: entityIDString(fixtures.AutomationCourierUntaggedTextsID), IfMatch: testhelper.ETag(1)}
+
+	_, err := c.AutomationsPublish(t.Context(), params)
+
+	refused := testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
+	fields := testhelper.FieldDetails(refused.Errors)
+	assert.ElementsMatch(t, []string{"/steps/steps/0/text", "/steps/steps/1/text", "/steps/steps/3/text"}, lo.Keys(fields))
+	for i, pointer := range map[int]string{0: "/steps/steps/0/text", 1: "/steps/steps/1/text", 3: "/steps/steps/3/text"} {
+		require.NotEmpty(t, fields[pointer])
+		assert.Contains(t, fields[pointer][0], "{{ unsubscribe_url }}")
+		stepID := env.Unscoped.AutomationVersion.GetX(t.Context(), fixtures.AutomationCourierUntaggedTextsVersionID).Steps.Steps[i].ID
+		assert.Contains(t, refused.Detail.Value, stepID.String())
+	}
+	stored := env.Unscoped.Automation.GetX(t.Context(), fixtures.AutomationCourierUntaggedTextsID)
+	assert.Equal(t, definitionstate.ActivityStateInactive, stored.ActivityState)
+}

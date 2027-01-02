@@ -233,11 +233,11 @@ func TestAutomationUnaffectedByBroadcastUnsubscribe(t *testing.T) {
 
 // An Enrollment that reaches a wait stands on the wait itself (ADR 0124): reaching it records its
 // due moment, on the Enrollment and in the wait's Step record, and queues the wait's own job for
-// then, and nothing else.
+// then, and nothing else. The moment is counted on the Instance clock, here a year ahead of the wall.
 func TestAnEnrollmentReachingAWaitStandsOnItUntilItIsDue(t *testing.T) {
-	env := testhelper.Setup(t)
+	at := time.Now().AddDate(1, 0, 0)
+	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
 	ctx := t.Context()
-	before := time.Now()
 	runID := enrollVia(t, env, fixtures.AutomationJobsWaitFirstID, fixtures.ContactAliceID)
 
 	run := env.Unscoped.AutomationRun.GetX(ctx, runID)
@@ -247,7 +247,7 @@ func TestAnEnrollmentReachingAWaitStandsOnItUntilItIsDue(t *testing.T) {
 	require.NotNil(t, run.ResumeAt)
 	waitID := env.StepIDAt(t, runID, 0)
 	assert.Equal(t, waitID, lo.FromPtr(run.CurrentStepID), "the Enrollment stands on the wait")
-	assert.WithinDuration(t, before.Add(time.Hour), *run.ResumeAt, time.Minute, "due an hour after it reached the wait")
+	assert.WithinDuration(t, at.Add(time.Hour), *run.ResumeAt, time.Microsecond, "due an hour after it reached the wait")
 	waitJob := stepJob(t, env, runID, 0)
 	queued := queuedSteps(t, env)
 	assert.Equal(t, []map[string]any{waitJob}, queued, "the wait's own job is queued, and nothing else")
@@ -255,20 +255,6 @@ func TestAnEnrollmentReachingAWaitStandsOnItUntilItIsDue(t *testing.T) {
 	require.Equal(t, []automationstep.ID{waitID}, recordStepIDs(records))
 	assert.Equal(t, run.ResumeAt, records[0].DueAt, "the wait's Step record keeps its due moment")
 	assert.Nil(t, records[0].LeftAt, "the Enrollment has not left the wait")
-}
-
-// The Instance times a wait on the Instance clock, not the wall: a year ahead of the wall, the
-// Enrollment's one-hour wait is due an hour after that clock's time.
-func TestTheInstanceTimesAWaitOnTheInstanceClock(t *testing.T) {
-	at := time.Now().AddDate(1, 0, 0)
-	env := testhelper.Setup(t, testhelper.WithClock(func() time.Time { return at }))
-	runID := enrollVia(t, env, fixtures.AutomationJobsWaitFirstID, fixtures.ContactAliceID)
-	want := at.Add(time.Hour)
-
-	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-
-	require.NotNil(t, run.ResumeAt)
-	assert.WithinDuration(t, want, *run.ResumeAt, time.Microsecond, "an hour after the Instance clock's time")
 }
 
 // A wait's job that runs before the due moment (a restart, a job delivered early) queues itself

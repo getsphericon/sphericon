@@ -59,8 +59,8 @@ func TestSendBroadcastDeliversToEligibleContacts(t *testing.T) {
 	ctx := t.Context()
 
 	// Eligibility is derived (ADR 0001): the audience is the workspace contacts minus the
-	// ineligible. Bob is unsubscribed from "broadcasts" in the fixtures, the email-less
-	// contact has no destination.
+	// ineligible. Bob is unsubscribed from "broadcasts" in the fixtures, two addresses are
+	// suppressed, for a bounce and for a complaint, and the email-less contact has no destination.
 	fs := newMailbox()
 	// test writes: the send is the operation under test: only the eligible Contacts of the audience may receive it
 	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(fs.sender)), fixtures.BroadcastDraftID)
@@ -78,6 +78,8 @@ func TestSendBroadcastDeliversToEligibleContacts(t *testing.T) {
 	assert.Contains(t, got, fixtures.ContactAliceEmail)
 	assert.Contains(t, got, fixtures.ContactCarolEmail)
 	assert.NotContains(t, got, fixtures.ContactBobEmail, "unsubscribed destination must not be sent to")
+	assert.NotContains(t, got, fixtures.ContactBouncedEmail, "an address suppressed for a bounce must not be sent to")
+	assert.NotContains(t, got, fixtures.ContactComplainedEmail, "an address suppressed for a complaint must not be sent to")
 	const sent = 30 // Acme's Contacts with a verified address the Broadcast may reach
 
 	// Broadcast is marked sent with accurate counters.
@@ -87,7 +89,7 @@ func TestSendBroadcastDeliversToEligibleContacts(t *testing.T) {
 	assert.Equal(t, broadcasts.Stats{Recipients: sent, Sent: sent}, figures)
 	require.NotNil(t, done.SentAt)
 
-	// A recipient row exists per delivered contact and none for the email-less one.
+	// A recipient row exists per delivered contact and none for the email-less or a suppressed one.
 	recs, err := env.Unscoped.BroadcastRecipient.Query().
 		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastDraftID)).
 		All(ctx)
@@ -97,8 +99,8 @@ func TestSendBroadcastDeliversToEligibleContacts(t *testing.T) {
 	assert.ElementsMatch(t, lo.Map(recs, func(r *ent.BroadcastRecipient, _ int) int64 { return r.ID }),
 		lo.Map(msgs, func(m *ent.OutboundMessage, _ int) int64 { return lo.FromPtr(m.BroadcastRecipientID) }), "a recipient row per delivered contact")
 	assert.False(t, env.Unscoped.BroadcastRecipient.Query().
-		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastDraftID), broadcastrecipient.ContactID(fixtures.ContactJobsNoEmailID)).
-		ExistX(ctx), "a contact without an email is not a recipient")
+		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastDraftID), broadcastrecipient.ContactIDIn(fixtures.ContactJobsNoEmailID, fixtures.ContactBouncedID)).
+		ExistX(ctx), "a contact without an email, or with a suppressed one, is not a recipient")
 
 	// Each send publishes an message.sent event, so the send fact reaches the Event log (Events
 	// are the source of truth). One per sent recipient, no more (exactly-once).
@@ -119,33 +121,6 @@ func sentEmailsOf(t *testing.T, env *testhelper.TestEnv, broadcastID int64) []st
 	t.Helper()
 	published := env.QueuedMatching(t, systemevent.MessageSent, map[string]any{"broadcastId": broadcastID})
 	return lo.Map(published, func(m testhelper.QueuedMessage, _ int) string { return fmt.Sprint(m.Data["email"]) })
-}
-
-func TestSendBroadcastSkipsSuppressed(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	bounced := env.Unscoped.Contact.GetX(ctx, fixtures.ContactBouncedID)
-	complained := env.Unscoped.Contact.GetX(ctx, fixtures.ContactComplainedID)
-
-	fs := newMailbox()
-	// test writes: the send is the operation under test: the bounced and complained Contacts must be skipped
-	err := env.SendBroadcastThrough(t, newMod(env, resolvingTo(fs.sender)), fixtures.BroadcastScheduledID)
-	require.NoError(t, err)
-
-	got := fs.recipients()
-	assert.Contains(t, got, fixtures.ContactAliceEmail, "an unsuppressed contact still receives the broadcast")
-	assert.NotContains(t, got, bounced.Email.String(), "an address suppressed for a bounce must not be sent to")
-	assert.NotContains(t, got, complained.Email.String(), "an address suppressed for a complaint must not be sent to")
-
-	// The figures count what was delivered, and a suppressed contact has no recipient row.
-	messaged := messageDestinations(t, env, fixtures.BroadcastScheduledID)
-	assert.ElementsMatch(t, got, messaged, "one message per delivered contact")
-	const sent = 30 // Acme's reachable Contacts, the suppressed ones excepted
-	figures := figuresOf(t, env, fixtures.BroadcastScheduledID)
-	assert.Equal(t, broadcasts.Stats{Recipients: sent, Sent: sent}, figures)
-	assert.False(t, env.Unscoped.BroadcastRecipient.Query().
-		Where(broadcastrecipient.BroadcastID(fixtures.BroadcastScheduledID), broadcastrecipient.ContactID(bounced.ID)).
-		ExistX(ctx), "no recipient row for a suppressed contact")
 }
 
 // A Broadcast whose Segment is "does not have Telegram" emails exactly the Contacts with no chat

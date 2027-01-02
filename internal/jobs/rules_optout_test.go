@@ -9,7 +9,6 @@ import (
 
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
-	"github.com/getsphericon/sphericon/internal/domain/orchestration/rules"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -120,31 +119,4 @@ func TestARulesRecordOptOutOfAContactWithNoDestinationIsSkippedAndTheLaterAction
 	}, f.Results)
 	plan := fieldOf(t, env, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "pro", plan)
-}
-
-func TestARulesRecordOptOutIsRefusedWhenSavedForASourceTheChannelDoesNotTakeOrAnAutomationOfAnotherWorkspace(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	s := scoped.New(env.DB, fixtures.AcmeID)
-	m := testhelper.Module[*rules.Module](env)
-	create := func(a ruleaction.Action) error {
-		// test writes: the save under test of a Rule with a Record opt-out
-		_, err := m.Create(ctx, s, rules.CreateInput{Name: "Opt out", TriggerEvents: testhelper.RuleMatchers("plan_chosen"), Actions: []ruleaction.Action{a}})
-		return err
-	}
-
-	require.ErrorIs(t, create(recordOptOut(channels.SMS, sendingsource.Broadcasts())), rules.ErrInvalid, "sms takes everything only")
-	require.ErrorIs(t, create(recordOptOut(channels.Telegram, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))), rules.ErrInvalid, "telegram takes everything only")
-	require.ErrorIs(t, create(recordOptOut(channels.Email, sendingsource.Source{})), rules.ErrInvalid, "a source is named")
-	require.ErrorIs(t, create(recordOptOut("fax", sendingsource.Everything())), rules.ErrInvalid, "the Channel is known")
-	require.ErrorIs(t, create(recordOptOut(channels.Email, sendingsource.Automation(999999))), rules.ErrInvalid, "an Automation the Workspace does not have")
-	require.ErrorIs(t, create(recordOptOut(channels.Email, sendingsource.Topic(999999))), rules.ErrInvalid, "a Topic the Workspace does not have")
-	require.ErrorIs(t, create(recordOptOut(channels.Email, sendingsource.Topic(fixtures.TopicGlobexID))), rules.ErrInvalid, "a Topic of another Workspace")
-	require.ErrorIs(t, create(recordOptOut(channels.SMS, sendingsource.Topic(fixtures.TopicPromotionsID))), rules.ErrInvalid, "sms takes everything only")
-	require.NoError(t, create(recordOptOut(channels.Email, sendingsource.Topic(fixtures.TopicPromotionsID))))
-	require.NoError(t, create(recordOptOut(channels.Email, sendingsource.Topic(fixtures.TopicArchivedID))), "an archived Topic is still a source to leave")
-	require.NoError(t, create(recordOptOut(channels.Email, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))))
-	require.NoError(t, create(recordOptOut(channels.Telegram, sendingsource.Everything())))
-	require.ErrorIs(t, create(recordOptOut(channels.WhatsApp, sendingsource.Broadcasts())), rules.ErrInvalid, "whatsapp takes everything only")
-	require.NoError(t, create(recordOptOut(channels.WhatsApp, sendingsource.Everything())))
 }

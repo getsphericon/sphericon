@@ -2534,7 +2534,7 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
   api_version: "RAW='2026-12-10'"
-# JeNewYork: the token of its API client (automations:read), which reads the report of its Wait until Step (automation_wait_until_report_test.go).
+# JeNewYork: the token of its API client (automations:read), which reads the report of its Wait until Step (internal/api/external automations_report_test.go).
 - id: 909821 # key: [913030, "", 0, "", ["automations:read"]]
   name: 'scoped automations:read'
   prefix: sc0000909821
@@ -5254,6 +5254,16 @@
   secret_hash: '{{secretHash "scoped-token-secret-00000000000000948335"}}'
   scopes: '["ad_spend:read","analytics:read"]'
   workspace_id: 453700
+  api_version: "RAW='2026-12-10'"
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+# Courier: the token that publishes its draft of texts (automations_sms_test.go).
+- id: 948336 # key: [3900100, "", 0, "", ["automations:publish", "automations:read"]]
+  name: scoped automations:publish,automations:read
+  prefix: sc0000948336
+  secret_hash: '{{secretHash "scoped-token-secret-00000000000000948336"}}'
+  scopes: '["automations:publish","automations:read"]'
+  workspace_id: 3900100
   api_version: "RAW='2026-12-10'"
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

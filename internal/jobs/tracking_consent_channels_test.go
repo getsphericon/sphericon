@@ -32,13 +32,6 @@ const (
 	trackFayChat = "10200051"
 )
 
-// lacunaTracking records an Engagement tracking observation of a Lacuna Destination through /api,
-// as the customer does.
-func lacunaTracking(t *testing.T, env *testhelper.TestEnv, channel externalapi.EngagementTrackingChannel, destination string, state externalapi.EngagementTrackingState) {
-	t.Helper()
-	trackingIn(t, env, fixtures.LacunaID, channel, destination, state)
-}
-
 // trackingIn records an Engagement tracking observation of a Destination of the Workspace through
 // /api, as the customer does.
 func trackingIn(t *testing.T, env *testhelper.TestEnv, workspaceID int64, channel externalapi.EngagementTrackingChannel, destination string, state externalapi.EngagementTrackingState) {

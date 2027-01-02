@@ -3,7 +3,6 @@ package jobs_test
 import (
 	"encoding/json"
 	"fmt"
-	"net/http"
 	"strconv"
 	"testing"
 	"time"
@@ -13,22 +12,13 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
-	"github.com/getsphericon/sphericon/ent/binding"
 	"github.com/getsphericon/sphericon/ent/outboundmessage"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	"github.com/getsphericon/sphericon/ent/unsubscribe"
-	externalapi "github.com/getsphericon/sphericon/gen/external"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/bindings"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/channelstop"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/contactconsent"
-	"github.com/getsphericon/sphericon/internal/domain/contacts/contacts"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/domain/contacts/unsubscribes"
-	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
-	"github.com/getsphericon/sphericon/internal/domain/sending/callbackinterpretation"
-	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
-	"github.com/getsphericon/sphericon/internal/domain/sending/outboundmessages"
-	"github.com/getsphericon/sphericon/internal/domain/sending/stateless/inboundfacts"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/events/contactevents"
@@ -39,7 +29,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
 	"github.com/getsphericon/sphericon/internal/vocabulary/deliverystate"
-	"github.com/getsphericon/sphericon/internal/vocabulary/inboundadapter"
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendingsource"
 	"github.com/getsphericon/sphericon/internal/vocabulary/skipreason"
 	"github.com/getsphericon/sphericon/internal/vocabulary/systemevent"
@@ -202,40 +191,6 @@ func TestAStopGivenToOneBotSilencesTheWorkspacesOtherBots(t *testing.T) {
 	assert.Equal(t, skipreason.UnsubscribedEverything, *skipped.SkippedReason)
 }
 
-func TestUnblockingTheBotAndAnyLaterStartLiftTheOptOut(t *testing.T) {
-	lifts := map[string]func(*testing.T, *testhelper.TestEnv, testhelper.TelegramBot){
-		"unblocking": func(t *testing.T, env *testhelper.TestEnv, b testhelper.TelegramBot) {
-			t.Helper()
-			env.PostTelegramUpdate(t, b, memberStatus(1002, optOutUser, "member"))
-		},
-		"a bare /start": func(t *testing.T, env *testhelper.TestEnv, b testhelper.TelegramBot) {
-			t.Helper()
-			env.PostTelegramUpdate(t, b, testhelper.TelegramMessage(1002, optOutUser, "/start"))
-		},
-		"a /start with a token the bot does not know": func(t *testing.T, env *testhelper.TestEnv, b testhelper.TelegramBot) {
-			t.Helper()
-			env.PostTelegramUpdate(t, b, testhelper.TelegramMessage(1002, optOutUser, "/start nope"))
-		},
-	}
-	for name, lift := range lifts {
-		t.Run(name, func(t *testing.T) {
-			env := testhelper.Setup(t)
-			bot := boundBob(t, env)
-			env.PostTelegramUpdate(t, bot, memberStatus(1001, optOutUser, "kicked"))
-			stopped := optedOut(t, env, optOutUser)
-			require.True(t, stopped)
-
-			lift(t, env, bot)
-
-			stillStopped := optedOut(t, env, optOutUser)
-			assert.False(t, stillStopped)
-			d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.JlTgBobID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Marketing(sendingsource.Broadcasts())})
-			require.NoError(t, err)
-			assert.True(t, d.Eligible)
-		})
-	}
-}
-
 // resubscribed are the telegram.resubscribed Events queued, as the Contact and the bot each names.
 func resubscribed(t *testing.T, env *testhelper.TestEnv) []string {
 	t.Helper()
@@ -248,7 +203,7 @@ func resubscribed(t *testing.T, env *testhelper.TestEnv) []string {
 // A `/start` or an unblock that lifts the opt-out and binds no chat is the person coming back (ADR
 // 0211): it records telegram.resubscribed for every Contact the user is Bound to, on any bot, as the
 // stop recorded telegram.unsubscribed for each, naming the bot asked; a redelivered update records
-// nothing more.
+// nothing more. The user can be sent to again.
 func TestAReturnThatLiftsTheOptOutRecordsTelegramResubscribed(t *testing.T) {
 	returns := map[string]func(int64) string{
 		"a bare /start": func(id int64) string { return testhelper.TelegramMessage(id, optOutUser, "/start") },
@@ -263,10 +218,17 @@ func TestAReturnThatLiftsTheOptOutRecordsTelegramResubscribed(t *testing.T) {
 			// Bob is Bound to the user on bot A and Carol on bot B (BindingJlTgCarolBobOnA, BindingJlTgCarolCarolOnB).
 			bot := env.JlTelegram(t, fixtures.JlTgCarolID, fixtures.IntegrationJlTgCarolBotAID)
 			env.PostTelegramUpdate(t, bot, memberStatus(1001, optOutUser, "kicked"))
+			stopped := optedOut(t, env, optOutUser)
+			require.True(t, stopped)
 
 			env.PostTelegramUpdate(t, bot, update(1002))
 			env.PostTelegramUpdate(t, bot, update(1002))
 
+			stillStopped := optedOut(t, env, optOutUser)
+			assert.False(t, stillStopped)
+			d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.JlTgCarolID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+			require.NoError(t, err)
+			assert.True(t, d.Eligible)
 			returned := resubscribed(t, env)
 			assert.ElementsMatch(t, []string{
 				fmt.Sprintf("contact:%d bot:%s user:%d", fixtures.ContactJlTgCarolBobID, bot.Integration.ID, optOutUser),
@@ -346,29 +308,6 @@ func TestAReturnWithNoOptOutRecordsNoResubscribed(t *testing.T) {
 
 	returned := resubscribed(t, env)
 	assert.Empty(t, returned)
-}
-
-func TestADeactivatedUserLosesTheBindingAndHasNoOptOut(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := boundBob(t, env)
-	row := env.Unscoped.Integration.GetX(t.Context(), testhelper.Key(bot.Integration.ID))
-	// Telegram sends no update for a deleted account (a send learns it), so the fact is handed to the
-	// interpreter as an adapter would hand it.
-	res := inboundfacts.Result{ReachabilityChanges: []inboundfacts.ReachabilityChange{
-		{ID: "1", Destination: strconv.Itoa(optOutUser), Reachable: false, Reason: inboundfacts.Deactivated},
-	}}
-
-	// test writes: interpreting the deactivation is the transition whose effects the test checks.
-	err := callbackinterpretation.New(env.Bus, testhelper.Module[*integrations.Ingest](env), testhelper.Module[*outboundmessages.Module](env), bindings.NewChats(env.Bus, time.Now), testhelper.Module[*contacts.Module](env), time.Now).Interpret(t.Context(), events.Ingest(scoped.New(env.DB, fixtures.JlTgBobID)), callbackinterpretation.InterpretInput{Integration: row, Adapter: inboundadapter.Adapter("telegram"), Result: res})
-
-	require.NoError(t, err)
-	bound := env.Unscoped.Binding.Query().Where(binding.WorkspaceID(fixtures.JlTgBobID), binding.Destination(strconv.Itoa(optOutUser))).AllX(t.Context())
-	assert.Empty(t, bound)
-	env.QueuedOne(t, systemevent.TelegramUnbound, map[string]any{"contactId": fixtures.ContactJlTgBobBobID, "via": "gone"})
-	stopped := optedOut(t, env, optOutUser)
-	assert.False(t, stopped)
-	unsubscribed := env.QueuedMatching(t, systemevent.TelegramUnsubscribed, nil)
-	assert.Empty(t, unsubscribed)
 }
 
 func TestAPressOnTheUnsubscribeButtonIsAttributedAndAnswered(t *testing.T) {
@@ -460,58 +399,6 @@ func TestASendToOnlyABlockedChatIsSkippedAsUnsubscribed(t *testing.T) {
 	msg := env.Unscoped.OutboundMessage.Query().Where(outboundmessage.AutomationRunID(runID)).OnlyX(t.Context())
 	assert.Equal(t, deliverystate.Skipped, msg.DeliveryState)
 	assert.Equal(t, skipreason.UnsubscribedEverything, *msg.SkippedReason)
-}
-
-func TestARecordedOptOutByHandOnTelegramCoversTheUser(t *testing.T) {
-	env := testhelper.Setup(t)
-	boundBob(t, env)
-	c := env.ExternalWithToken(t, env.ScopedBearerFor(t, fixtures.JlTgBobID, apitokens.ScopeContactsWrite))
-
-	// test writes: recording the opt-out by hand through /api is the operation under test: it must cover the Telegram user
-	createdAnswer, err := c.UnsubscribesCreate(t.Context(), &externalapi.CreateUnsubscribeInput{
-		Channel:     externalapi.NewOptConsentChannel(externalapi.ConsentChannelTelegram),
-		Destination: strconv.Itoa(optOutUser),
-	}, externalapi.UnsubscribesCreateParams{})
-
-	require.NoError(t, err)
-	created := createdAnswer.Response
-	assert.Equal(t, externalapi.ConsentChannelTelegram, created.Channel)
-	assert.Equal(t, externalapi.SendingSource{Kind: externalapi.SendingSourceKindEverything}, created.SendingSource)
-	stopped := optedOut(t, env, optOutUser)
-	assert.True(t, stopped)
-	unsubscribed := env.QueuedOne(t, systemevent.TelegramUnsubscribed, map[string]any{"via": events.UnsubscribedByAPI})
-	assert.Equal(t, strconv.Itoa(fixtures.ContactJlTgBobBobID), fmt.Sprint(unsubscribed.Data["contactId"]))
-}
-
-func TestAManualTelegramSuppressionStopsEverySendToTheUser(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite)
-
-	// test writes: creating the manual Telegram suppression through /api is the operation under test: it must stop every send to the user
-	createdAnswer, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{
-		Channel:     externalapi.NewOptSuppressionChannel(externalapi.SuppressionChannelTelegram),
-		Destination: strconv.Itoa(optOutUser),
-	}, externalapi.SuppressionsCreateParams{})
-
-	require.NoError(t, err)
-	created := createdAnswer.Response
-	assert.Equal(t, externalapi.SuppressionChannelTelegram, created.Channel)
-	d, err := eligibility.New().Check(t.Context(), scoped.New(env.DB, fixtures.AcmeID), eligibility.CheckInput{Channel: channels.Telegram, Destination: strconv.Itoa(optOutUser), Mode: eligibility.Transactional()})
-	require.NoError(t, err)
-	assert.Equal(t, skipreason.Suppressed, d.Reason)
-}
-
-func TestAManualTelegramDestinationThatIsNoUserIdIsRefused(t *testing.T) {
-	env := testhelper.Setup(t)
-	c := env.ExternalScoped(t, apitokens.ScopeSuppressionsWrite)
-
-	// test writes: creating the manual suppression for a destination that is no user id is the operation under test: it must be refused
-	_, err := c.SuppressionsCreate(t.Context(), &externalapi.CreateSuppressionInput{
-		Channel:     externalapi.NewOptSuppressionChannel(externalapi.SuppressionChannelTelegram),
-		Destination: "@alice",
-	}, externalapi.SuppressionsCreateParams{})
-
-	testhelper.ExternalRefusal(t, err, http.StatusBadRequest)
 }
 
 // stopFrom is Bob stopping in Telegram from a message of JlTgBob that came from broadcastID or

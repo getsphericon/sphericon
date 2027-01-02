@@ -11,66 +11,38 @@ import (
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
-func TestTelegramRedeliveryOldStartCannotUndoNewStop(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	user := mustInt(t, fixtures.BindingLiamDestination)
-	first := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1001, user, "/start"))
-	require.Equal(t, http.StatusOK, first.Code)
-	second := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1002, user, "/stop"))
-	require.Equal(t, http.StatusOK, second.Code)
-	before := optedOut(t, env, user)
-	require.True(t, before)
-	retry := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1001, user, "/start"))
-	require.Equal(t, http.StatusOK, retry.Code)
-	after := optedOut(t, env, user)
-	assert.True(t, after, "redelivering an old START must preserve the later STOP")
-}
-
-func TestTelegramRedeliveryOldUnblockCannotUndoNewBlock(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	user := mustInt(t, fixtures.BindingLiamDestination)
-	first := env.PostTelegramUpdate(t, bot, memberStatus(1001, user, "member"))
-	require.Equal(t, http.StatusOK, first.Code)
-	second := env.PostTelegramUpdate(t, bot, memberStatus(1002, user, "kicked"))
-	require.Equal(t, http.StatusOK, second.Code)
-	before := optedOut(t, env, user)
-	require.True(t, before)
-	retry := env.PostTelegramUpdate(t, bot, memberStatus(1001, user, "member"))
-	require.Equal(t, http.StatusOK, retry.Code)
-	after := optedOut(t, env, user)
-	assert.True(t, after, "redelivering an old unblock must preserve the later block")
-}
-
-func TestTelegramRedeliveryUnknownDestination(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := env.AcmeSecondTelegram(t)
+// An update Telegram delivers again after a later one changes nothing: what the person did last stands.
+// A user no Contact is Bound to has a receipt too.
+func TestATelegramUpdateDeliveredAgainDoesNotUndoALaterOne(t *testing.T) {
 	const unknownUser = 9191
-	for _, input := range []string{testhelper.TelegramMessage(1001, unknownUser, "/stop"), testhelper.TelegramMessage(1002, unknownUser, "/start")} {
-		reply := env.PostTelegramUpdate(t, bot, input)
-		require.Equal(t, http.StatusOK, reply.Code)
-	}
-	before := optedOut(t, env, unknownUser)
-	require.False(t, before)
-	reply := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1001, unknownUser, "/stop"))
-	require.Equal(t, http.StatusOK, reply.Code)
-	after := optedOut(t, env, unknownUser)
-	assert.False(t, after, "an observation needs a receipt even without a Contact")
-}
+	liam := mustInt(t, fixtures.BindingLiamDestination)
+	for name, c := range map[string]struct {
+		bot         func(*testhelper.TestEnv, *testing.T) testhelper.TelegramBot
+		user        int64
+		first, last string
+		stopped     bool
+	}{
+		"a start before a stop":     {(*testhelper.TestEnv).AcmeTelegram, liam, testhelper.TelegramMessage(1001, liam, "/start"), testhelper.TelegramMessage(1002, liam, "/stop"), true},
+		"an unblock before a block": {(*testhelper.TestEnv).AcmeTelegram, liam, memberStatus(1001, liam, "member"), memberStatus(1002, liam, "kicked"), true},
+		"a block before an unblock": {(*testhelper.TestEnv).AcmeTelegram, liam, memberStatus(1001, liam, "kicked"), memberStatus(1002, liam, "member"), false},
+		"a stop before a start of an unknown user": {(*testhelper.TestEnv).AcmeSecondTelegram, unknownUser,
+			testhelper.TelegramMessage(1001, unknownUser, "/stop"), testhelper.TelegramMessage(1002, unknownUser, "/start"), false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			bot := c.bot(env, t)
+			for _, update := range []string{c.first, c.last} {
+				reply := env.PostTelegramUpdate(t, bot, update)
+				require.Equal(t, http.StatusOK, reply.Code)
+			}
+			before := optedOut(t, env, c.user)
+			require.Equal(t, c.stopped, before)
 
-func TestTelegramRedeliveryOldBlockCannotUndoNewUnblock(t *testing.T) {
-	env := testhelper.Setup(t)
-	bot := env.AcmeTelegram(t)
-	user := mustInt(t, fixtures.BindingLiamDestination)
-	for _, input := range []string{memberStatus(1001, user, "kicked"), memberStatus(1002, user, "member")} {
-		reply := env.PostTelegramUpdate(t, bot, input)
-		require.Equal(t, http.StatusOK, reply.Code)
+			again := env.PostTelegramUpdate(t, bot, c.first)
+
+			require.Equal(t, http.StatusOK, again.Code)
+			after := optedOut(t, env, c.user)
+			assert.Equal(t, c.stopped, after)
+		})
 	}
-	before := optedOut(t, env, user)
-	require.False(t, before)
-	reply := env.PostTelegramUpdate(t, bot, memberStatus(1001, user, "kicked"))
-	require.Equal(t, http.StatusOK, reply.Code)
-	after := optedOut(t, env, user)
-	assert.False(t, after, "an old block must not undo a later unblock")
 }

@@ -5043,6 +5043,30 @@
   updated_at: '2026-01-01 00:00:00'
   entry_policy: once
   cooldown_seconds: 3600
+- id: 3600002 # fixture: AutomationKilnPaidProVersion
+  automation_id: 3600002
+  trigger_action: kiln_pro_course
+  goal: '{"action":"kiln_paid","filter":{"kind":"group","combinator":"and","entries":[{"key":"plan","kind":"property","test":{"kind":"text","value":"pro","operator":"eq"}}]}}'
+  version: 1
+  publication_state: live
+  steps: '{"id":"3600cccc-0000-4000-8000-000000000001","steps":[{"id":"3600cccc-0000-4000-8000-000000000002","type":"wait","seconds":3600}]}'
+  workspace_id: 3600002
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
+# Courier's draft of four texts (automations.yml).
+- id: 3900100 # fixture: AutomationCourierUntaggedTextsVersion
+  automation_id: 3900100
+  trigger_action: sms_cart_reminder
+  version: 1
+  publication_state: draft
+  steps: '{"id":"39001000-0000-4000-8000-000000000001","steps":[{"id":"39001000-0000-4000-8000-000000000002","type":"sms","text":"Your cart is waiting"},{"id":"39001000-0000-4000-8000-000000000003","type":"sms","text":"{% raw %}{{`{{ unsubscribe_url }}`}}{% endraw %}"},{"id":"39001000-0000-4000-8000-000000000004","type":"sms","text":"Stop: {{`{{ unsubscribe_url }}`}}"},{"id":"39001000-0000-4000-8000-000000000005","type":"sms","integrationId":3900110,"text":" "}]}'
+  workspace_id: 3900100
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+  entry_policy: once
+  cooldown_seconds: 3600
 # Quill's Automations with warnings (automations.yml).
 - id: 4400000
   automation_id: 4400000

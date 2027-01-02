@@ -209,36 +209,13 @@ type automationrunView struct {
 	excerpt    *string
 }
 
-func TestHTTPStepContinuesAfterA2xxSigned(t *testing.T) {
-	h := newHTTPStepHarness(t)
-	runID := int64(fixtures.AutomationRunQuahogHookSignedID)
-
-	require.NoError(t, h.attempt(h.worker(h.rcv.allow), runID, 1))
-
-	calls := h.rcv.received()
-	bodies := decodedBodies(t, calls)
-	require.Equal(t, []map[string]any{{"email": fixtures.ContactQuahogQuinnEmail}}, bodies)
-	assert.Equal(t, "Bearer slack-demo-token", calls[0].header.Get("Authorization"))
-	wh, err := standardwebhooks.NewWebhook(webhookSecret)
-	require.NoError(t, err)
-	assert.NoError(t, wh.VerifyIgnoringTimestamp([]byte(calls[0].body), calls[0].header), "a step with a secret is signed")
-	signedAt := strconv.FormatInt(h.clock.Unix(), 10)
-	assert.Equal(t, signedAt, calls[0].header.Get("Webhook-Timestamp"), "dated by the Instance clock")
-
-	r := h.run(runID)
-	assert.Equal(t, runstate.ProgressStateActive, r.status)
-	nextStep := h.StepIDAt(t, runID, 1)
-	assert.Equal(t, nextStep, r.step, "the Enrollment moved past the HTTP step")
-	nextJob := stepJob(t, h.TestEnv, runID, 1)
-	queued := queuedSteps(t, h.TestEnv)
-	assert.Equal(t, []map[string]any{nextJob}, queued, "and its next step is queued")
-}
-
 // The Instance works an HTTP step with its own workers: the Enrollment's step job parks it on the call,
-// and the call's job makes one signed request and goes on to the next step.
+// and the call's job makes one request, with the step's own headers, signed and dated by the Instance
+// clock, and goes on to the next step.
 func TestTheInstanceCallsAnHTTPStepAndGoesOn(t *testing.T) {
 	rcv := newHookReceiver(t)
-	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithWebhookReceiver(rcv.srv.URL))
+	at := time.Now().Add(10 * time.Minute)
+	env := testhelper.Setup(t, testhelper.Committed(), testhelper.WithWebhookReceiver(rcv.srv.URL), testhelper.WithClock(func() time.Time { return at }))
 	queueStep(t, env, fixtures.AutomationRunQuahogHookSignedID)
 
 	env.PerformEnqueuedJobs(t, automations.RunStepArgs{}, automations.RunHTTPStepArgs{})
@@ -246,9 +223,12 @@ func TestTheInstanceCallsAnHTTPStepAndGoesOn(t *testing.T) {
 	calls := rcv.received()
 	bodies := decodedBodies(t, calls)
 	require.Equal(t, []map[string]any{{"email": fixtures.ContactQuahogQuinnEmail}}, bodies)
+	assert.Equal(t, "Bearer slack-demo-token", calls[0].header.Get("Authorization"))
 	wh, err := standardwebhooks.NewWebhook(webhookSecret)
 	require.NoError(t, err)
-	assert.NoError(t, wh.Verify([]byte(calls[0].body), calls[0].header))
+	assert.NoError(t, wh.VerifyIgnoringTimestamp([]byte(calls[0].body), calls[0].header), "a step with a secret is signed")
+	signedAt := strconv.FormatInt(at.Unix(), 10)
+	assert.Equal(t, signedAt, calls[0].header.Get("Webhook-Timestamp"))
 	tags := tagNames(t, env, fixtures.ContactQuahogQuinnID)
 	assert.Equal(t, []string{"notified"}, tags, "the step after the call ran")
 }

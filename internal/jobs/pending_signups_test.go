@@ -31,15 +31,8 @@ func TestPruneDeletesExpiredPendingSignups(t *testing.T) {
 
 	prunePendingSignups(t, env)
 
-	kept := pendingSignupKept(t, env, fixtures.PendingSignupExpiredID)
-	assert.False(t, kept)
-}
-
-func TestPruneKeepsPendingSignupsStillOpen(t *testing.T) {
-	env := testhelper.Setup(t)
-
-	prunePendingSignups(t, env)
-
-	kept := pendingSignupKept(t, env, fixtures.PendingSignupOpenID)
-	assert.True(t, kept, "a person may still answer it")
+	expired := pendingSignupKept(t, env, fixtures.PendingSignupExpiredID)
+	assert.False(t, expired)
+	open := pendingSignupKept(t, env, fixtures.PendingSignupOpenID)
+	assert.True(t, open, "a person may still answer it")
 }

@@ -15,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/contacts/suppressions"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
+	"github.com/getsphericon/sphericon/internal/kernel/phone"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/channels"
@@ -162,4 +163,28 @@ func TestAManualSMSSuppressionStoresTheNumberInE164(t *testing.T) {
 		_, err := registry.AddManual(ctx, s, channels.SMS, typed)
 		assert.ErrorIs(t, err, suppressions.ErrDestinationInvalid, typed)
 	}
+}
+
+// A number suppressed again after its Contact's Erasure has two Suppressions: the one by its hash
+// the Erasure left and the new one. Lifting the new one lifts the hashed one too, so the number
+// can be texted again. Fixtures: the returning Contact holding the number and both Suppressions.
+func TestLiftingTheSuppressionOfANumberThatCameBackLiftsItsErasedTwin(t *testing.T) {
+	env := testhelper.Setup(t)
+	ctx := t.Context()
+	s := scoped.New(env.DB, fixtures.ErasedID)
+	number := fixtures.ContactErasedReturnerLiftPhone
+	again := int64(fixtures.SuppressionErasedReturnerLiftAgainID)
+	before, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+	require.NoError(t, err)
+
+	// test writes: lifting the new Suppression is the operation under test: it must lift the hashed twin too so the number can be texted again
+	require.NoError(t, testhelper.Module[*suppressions.Module](env).Remove(ctx, s, again))
+
+	after, err := eligibility.New().Check(ctx, s, eligibility.CheckInput{Channel: channels.SMS, Destination: number, Mode: eligibility.Marketing(sendingsource.Broadcasts())})
+	require.NoError(t, err)
+	assert.Equal(t, skipreason.Suppressed, before.Reason)
+	assert.True(t, after.Eligible, after.Reason)
+	standing := s.Suppression().Query().Where(entsuppression.ChannelEQ(channels.SMS),
+		entsuppression.DestinationIn(number, phone.Hash(number)), entsuppression.LiftedAtIsNil()).IDsX(ctx)
+	assert.Empty(t, standing, "neither the number's nor its hash's Suppression stands")
 }

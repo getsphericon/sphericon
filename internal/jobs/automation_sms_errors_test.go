@@ -37,26 +37,12 @@ import (
 // names the Connection, and its owner's repair lets the step send: new credentials saved on the
 // Connection (ADR 0327), a save of the Integration is not one.
 func TestAnSMSAccountRefusalHoldsTheIntegrationUntilItsOwnerRepairsIt(t *testing.T) {
-	type step func(t *testing.T, env *testhelper.TestEnv)
-	cases := map[string]struct{ refuse, repair step }{
-		"credentials refused": {
-			refuse: func(_ *testing.T, env *testhelper.TestEnv) {
-				env.SMS.RevokeCredential(jcSmsKeySecret)
-			},
-			repair: replaceJcSmsKey,
+	for name, refuse := range map[string]func(*testhelper.TestEnv){
+		"credentials refused": func(env *testhelper.TestEnv) { env.SMS.RevokeCredential(jcSmsKeySecret) },
+		"account not active": func(env *testhelper.TestEnv) {
+			env.SMS.RefuseAll(integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION, 20005)
 		},
-		"account not active": {
-			refuse: func(_ *testing.T, env *testhelper.TestEnv) {
-				env.SMS.RefuseAll(integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION, 20005)
-			},
-			repair: func(t *testing.T, env *testhelper.TestEnv) {
-				t.Helper()
-				env.SMS.AcceptAll()
-				replaceJcSmsKey(t, env)
-			},
-		},
-	}
-	for name, c := range cases {
+	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			ctx := t.Context()
@@ -65,7 +51,7 @@ func TestAnSMSAccountRefusalHoldsTheIntegrationUntilItsOwnerRepairsIt(t *testing
 			automationID := int64(fixtures.AutomationJbSmsHelloID)
 			runID := standingOn(t, env, automationID, fixtures.ContactJcSmsTessID)
 			mod := stepperAt(env, testhelper.Module[*outboundmessages.Module](env), passingClock())
-			c.refuse(t, env)
+			refuse(env)
 
 			stepped := env.RunNextStep(t, mod)
 			require.True(t, stepped)
@@ -84,8 +70,17 @@ func TestAnSMSAccountRefusalHoldsTheIntegrationUntilItsOwnerRepairsIt(t *testing
 			sentWhileHeld := env.QueuedMatching(t, systemevent.MessageSent, nil)
 			assert.Empty(t, sentWhileHeld)
 
+			// While held, the step does not ask the Provider, even once an active account would accept again.
+			env.SMS.AcceptAll()
+			stepped = env.RunNextStep(t, mod)
+			require.True(t, stepped)
+			texts := env.SMS.Texts()
+			assert.Empty(t, texts)
+			waiting := env.Unscoped.AutomationRun.GetX(ctx, runID)
+			assert.Equal(t, runstate.ProgressStateActive, waiting.ProgressState)
+
 			// test writes: the owner's repair is the change under test: it lifts the hold, and the held step sends.
-			c.repair(t, env)
+			replaceJcSmsKey(t, env)
 			env.RunQueuedSteps(t, mod)
 
 			done := env.Unscoped.AutomationRun.GetX(ctx, runID)
@@ -94,27 +89,6 @@ func TestAnSMSAccountRefusalHoldsTheIntegrationUntilItsOwnerRepairsIt(t *testing
 			assert.Equal(t, fixtures.ContactJcSmsTessPhone, sent.Data["destination"])
 		})
 	}
-}
-
-// While an Integration is held, its steps do not ask the Provider even once it would accept again.
-func TestAHeldSMSIntegrationSendsNothing(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	runID := int64(fixtures.AutomationRunJobsSMSHelloConfirmedID)
-	queueStep(t, env, runID)
-	mod := stepperAt(env, testhelper.Module[*outboundmessages.Module](env), passingClock())
-	env.SMS.RefuseAll(integrationv1.FailureKind_FAILURE_KIND_AUTHENTICATION, 20005)
-	stepped := env.RunNextStep(t, mod)
-	require.True(t, stepped)
-	env.SMS.AcceptAll()
-
-	stepped = env.RunNextStep(t, mod)
-	require.True(t, stepped)
-
-	inbox := env.SMS.Texts()
-	assert.Empty(t, inbox, "while held, the step does not ask the Provider")
-	held := env.Unscoped.AutomationRun.GetX(ctx, runID)
-	assert.Equal(t, runstate.ProgressStateActive, held.ProgressState)
 }
 
 // jcSmsKeySecret is the secret of the API key ConnectionJcSmsTwilioKey stores (fixtures/connections.yml).

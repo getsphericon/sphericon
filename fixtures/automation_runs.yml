@@ -4018,7 +4018,7 @@
   created_at: '{{daysAgo 3}}'
   updated_at: '{{daysAgo 3}}'
 # JeNewYork: the Enrollments of AutomationJeNewYorkWaitUntilReport that went on at once from its Wait until on 2027-01-15 at 12:00 in New York
-# (the clock of automation_wait_until_report_test.go): two whose trial had ended, one with no date, one two years ahead.
+# (the clock of internal/api/external automations_report_test.go): two whose trial had ended, one with no date, one two years ahead.
 - id: 1080001 # fixture: AutomationRunJeNewYorkWaitUntilReportTrialPast
   automation_id: 1080001
   version_id: 1080001

@@ -52,26 +52,33 @@ func selfOptOutAutomation(t *testing.T, env *testhelper.TestEnv, after ...automa
 	return created.ID
 }
 
-// A Contact that reaches the step is opted out of its source as an Action, and the Steps after it run
-// when the opt-out does not cover this Automation.
+// A Contact that reaches the step is opted out of its source alone as an Action, and the Steps after it
+// run when the opt-out does not cover this Automation.
 func TestARecordOptOutStepOptsTheContactOutOfItsSourceAndTheStepsAfterItRun(t *testing.T) {
-	env := testhelper.Setup(t)
-	auto := effectAutomation(t, env, "Demo requests",
-		optOutStep(channels.Email, sendingsource.Broadcasts()),
-		setFieldStep(fixtures.CustomFieldAcmePlanKey, literal("pro")))
-	contactID := notifyContact(t, env, "leaver@example.org", "Lena")
+	for name, source := range map[string]sendingsource.Source{
+		"broadcasts": sendingsource.Broadcasts(),
+		"a Topic":    sendingsource.Topic(fixtures.TopicPromotionsID),
+	} {
+		t.Run(name, func(t *testing.T) {
+			env := testhelper.Setup(t)
+			auto := effectAutomation(t, env, "Demo requests",
+				optOutStep(channels.Email, source),
+				setFieldStep(fixtures.CustomFieldAcmePlanKey, literal("pro")))
+			contactID := notifyContact(t, env, "leaver@example.org", "Lena")
 
-	demoRequestedBy(t, env, contactID, nil)
+			demoRequestedBy(t, env, contactID, nil)
 
-	runID := enrollmentOf(t, env, auto, contactID)
-	recorded := actionOptOuts(t, env, contactID)
-	assert.Equal(t, []sendingsource.Source{sendingsource.Broadcasts()}, recorded, "the Contact's page says that an Action recorded it")
-	outcome := lo.FromPtr(recordOfStep(t, env, runID, 0).Outcome)
-	assert.Equal(t, automationstep.OutcomeDone, outcome)
-	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
-	assert.Equal(t, "pro", plan, "the next step ran")
-	run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
-	assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
+			runID := enrollmentOf(t, env, auto, contactID)
+			recorded := actionOptOuts(t, env, contactID)
+			assert.Equal(t, []sendingsource.Source{source}, recorded, "the Contact's page says that an Action recorded it")
+			outcome := lo.FromPtr(recordOfStep(t, env, runID, 0).Outcome)
+			assert.Equal(t, automationstep.OutcomeDone, outcome)
+			plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
+			assert.Equal(t, "pro", plan, "the next step ran")
+			run := env.Unscoped.AutomationRun.GetX(t.Context(), runID)
+			assert.Equal(t, runstate.ProgressStateCompleted, run.ProgressState)
+		})
+	}
 }
 
 // A Step that opts out of its own Automation completes and the next Step runs.
@@ -108,7 +115,8 @@ func optedOutByHand(t *testing.T, env *testhelper.TestEnv, address string, sourc
 	require.NoError(t, err)
 }
 
-// A standing opt-out also leaves the Enrollment running.
+// A standing opt-out also leaves the Enrollment running, and the step publishes no second
+// `email.unsubscribed` for it, so it fires a Rule at most once.
 func TestARecordOptOutStepOfItsOwnAutomationAdvancesWhenTheOptOutAlreadyStood(t *testing.T) {
 	env := testhelper.Setup(t)
 	auto := selfOptOutAutomation(t, env, setFieldStep(fixtures.CustomFieldAcmePlanKey, literal("pro")))
@@ -124,6 +132,9 @@ func TestARecordOptOutStepOfItsOwnAutomationAdvancesWhenTheOptOutAlreadyStood(t 
 	assert.Equal(t, automationstep.OutcomeDone, outcome)
 	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "pro", plan, "the next Step ran")
+	unsubscribed := testhelper.Queued[*contactevents.EmailUnsubscribed](t, env, systemevent.EmailUnsubscribed)
+	emails := lo.Map(unsubscribed, func(e *contactevents.EmailUnsubscribed, _ int) string { return e.Email })
+	assert.Equal(t, []string{"leaver@example.org"}, emails, "the one recorded by hand")
 }
 
 // A Contact with no Destination on the Channel is recorded as skipped with its reason, and moves on.
@@ -142,62 +153,4 @@ func TestARecordOptOutStepOfAContactWithNoDestinationIsSkippedAndTheEnrollmentMo
 	assert.Equal(t, automationstep.SkipNoDestination, lo.FromPtr(rec.SkipReason))
 	plan := customFieldOf(t, env, contactID, fixtures.CustomFieldAcmePlanKey)
 	assert.Equal(t, "pro", plan)
-}
-
-// An opt-out a step records publishes `email.unsubscribed` only when it is new: one that already stands
-// publishes none, so the step fires a Rule at most once.
-func TestARecordOptOutStepPublishesItsEventOnlyWhenTheOptOutIsNew(t *testing.T) {
-	env := testhelper.Setup(t)
-	effectAutomation(t, env, "Demo requests", optOutStep(channels.Email, sendingsource.Everything()))
-	contactID := notifyContact(t, env, "leaver@example.org", "Lena")
-	optedOutByHand(t, env, "leaver@example.org", sendingsource.Everything())
-
-	demoRequestedBy(t, env, contactID, nil)
-
-	unsubscribed := testhelper.Queued[*contactevents.EmailUnsubscribed](t, env, systemevent.EmailUnsubscribed)
-	emails := lo.Map(unsubscribed, func(e *contactevents.EmailUnsubscribed, _ int) string { return e.Email })
-	assert.Equal(t, []string{"leaver@example.org"}, emails, "the one recorded by hand")
-}
-
-// A Record opt-out is refused when saved for a source its Channel does not take, or an Automation the
-// Workspace does not have.
-func TestARecordOptOutStepIsRefusedForASourceTheChannelDoesNotTake(t *testing.T) {
-	env := testhelper.Setup(t)
-	ctx := t.Context()
-	s := scoped.New(env.DB, fixtures.AcmeID)
-	m := testhelper.Module[*automations.Module](env)
-	create := func(st automationstep.Step) error {
-		// test writes: the save under test of an Automation with a Record opt-out
-		_, err := m.Create(ctx, s, automations.CreateInput{
-			Name: "Opt out", Trigger: automations.EventTrigger{Matcher: eventmatcher.Matcher{Action: demoRequested}},
-			Steps: new(automationstep.Root(st)),
-		})
-		return err
-	}
-
-	require.ErrorIs(t, create(optOutStep(channels.SMS, sendingsource.Broadcasts())), automations.ErrInvalidStep, "sms takes everything only")
-	require.ErrorIs(t, create(optOutStep(channels.Telegram, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))), automations.ErrInvalidStep)
-	require.ErrorIs(t, create(optOutStep(channels.Email, sendingsource.Source{})), automations.ErrInvalidStep, "a source is named")
-	require.ErrorIs(t, create(optOutStep("fax", sendingsource.Everything())), automations.ErrInvalidStep, "the Channel is known")
-	require.ErrorIs(t, create(optOutStep(channels.Email, sendingsource.Automation(999999))), automations.ErrInvalidStep, "an Automation the Workspace does not have")
-	require.ErrorIs(t, create(optOutStep(channels.Email, sendingsource.Topic(999999))), automations.ErrInvalidStep, "a Topic the Workspace does not have")
-	require.ErrorIs(t, create(optOutStep(channels.Email, sendingsource.Topic(fixtures.TopicGlobexID))), automations.ErrInvalidStep, "a Topic of another Workspace")
-	require.ErrorIs(t, create(optOutStep(channels.SMS, sendingsource.Topic(fixtures.TopicPromotionsID))), automations.ErrInvalidStep, "sms takes everything only")
-	require.NoError(t, create(optOutStep(channels.Email, sendingsource.Topic(fixtures.TopicArchivedID))), "an archived Topic is still a source to leave")
-	require.NoError(t, create(optOutStep(channels.Email, sendingsource.Automation(fixtures.AutomationWelcomeSeriesID))))
-	require.NoError(t, create(optOutStep(channels.Telegram, sendingsource.Everything())))
-}
-
-// A Record opt-out of a Topic is accepted at Publish, and a Contact that reaches the step is opted out
-// of the Topic alone.
-func TestARecordOptOutStepOfATopicIsPublishedAndOptsTheContactOutOfIt(t *testing.T) {
-	env := testhelper.Setup(t)
-	promotions := sendingsource.Topic(fixtures.TopicPromotionsID)
-	effectAutomation(t, env, "Demo requests", optOutStep(channels.Email, promotions))
-	contactID := notifyContact(t, env, "leaver@example.org", "Lena")
-
-	demoRequestedBy(t, env, contactID, nil)
-
-	recorded := actionOptOuts(t, env, contactID)
-	assert.Equal(t, []sendingsource.Source{promotions}, recorded)
 }

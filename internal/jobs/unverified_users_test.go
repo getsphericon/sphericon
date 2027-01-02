@@ -36,7 +36,7 @@ func userExists(t *testing.T, env *testhelper.TestEnv, id int64) bool {
 	return env.DB.User.Query().Where(user.ID(id)).ExistX(t.Context())
 }
 
-func TestPruneUnverifiedUsersKeepsYoungAndVerifiedUsers(t *testing.T) {
+func TestPruneUnverifiedUsersKeepsYoungVerifiedAndMemberUsers(t *testing.T) {
 	env := setupRetention(t, unverifiedRetention)
 	verified := env.DB.User.Query().Where(user.EmailVerifiedAtNotNil()).IDsX(t.Context())
 
@@ -44,16 +44,10 @@ func TestPruneUnverifiedUsersKeepsYoungAndVerifiedUsers(t *testing.T) {
 
 	fresh := userExists(t, env, fixtures.FreshUnverifiedUserID)
 	assert.True(t, fresh, "younger than the window")
+	member := userExists(t, env, fixtures.StaleUnverifiedMemberID)
+	assert.True(t, member, "holds a Membership")
 	verifiedAfter := env.DB.User.Query().Where(user.EmailVerifiedAtNotNil()).IDsX(t.Context())
 	assert.ElementsMatch(t, verified, verifiedAfter, "a Verified User is never deleted, whatever its age")
-}
-
-func TestPruneUnverifiedUsersKeepsOneWithAMembership(t *testing.T) {
-	env := setupRetention(t, unverifiedRetention)
-	pruneUnverified(t, env)
-
-	kept := userExists(t, env, fixtures.StaleUnverifiedMemberID)
-	assert.True(t, kept)
 }
 
 func TestPruneUnverifiedUsersDisabledByZeroRetention(t *testing.T) {
