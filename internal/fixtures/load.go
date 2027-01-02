@@ -60,22 +60,22 @@ func DatabaseNow(ctx context.Context, sqlDB *sql.DB) (time.Time, error) {
 }
 
 // Seed is Load into a database that is not a test one (the development database), which the
-// fixture library refuses otherwise.
+// fixture library refuses otherwise. A linked checkout and the contract check run a Mailpit of their
+// own: mailpitPort is the one the seeded SMTP senders deliver to.
 func Seed(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string, mailpitPort int) error {
 	now, err := DatabaseNow(ctx, sqlDB)
 	if err != nil {
 		return err
 	}
-	// A linked checkout runs its own Mailpit on a port assigned by mise.
-	funcs := TemplateFuncs(cipher, now)
-	funcs["mailpitPort"] = func() int { return mailpitPort }
-	source := fixtureSource{dir: dir, cipher: cipher}
-	return source.load(ctx, sqlDB, now, true, testfixtures.TemplateFuncs(funcs), testfixtures.DangerousSkipTestDatabaseCheck())
+	source := fixtureSource{dir: dir, cipher: cipher, mailpitPort: mailpitPort}
+	return source.load(ctx, sqlDB, now, true, testfixtures.DangerousSkipTestDatabaseCheck())
 }
 
 type fixtureSource struct {
 	dir    string
 	cipher *secrets.Cipher
+	// mailpitPort replaces the port of TemplateFuncs; 0 keeps it.
+	mailpitPort int
 }
 
 // load is LoadAt with the extra options of the fixture library opts. A load of the whole fixture
@@ -96,8 +96,14 @@ func (f fixtureSource) load(ctx context.Context, sqlDB *sql.DB, now time.Time, r
 	return err
 }
 
-// loadRows replaces the rows of the tables dir names; opts say what becomes of the sequences.
+// loadRows replaces the rows of the tables dir names; opts say what becomes of the sequences. They are
+// applied after Directory has rendered the files, so an option that changes the rendering has no effect
+// in them.
 func (f fixtureSource) loadRows(sqlDB *sql.DB, now time.Time, opts ...func(*testfixtures.Loader) error) error {
+	funcs := TemplateFuncs(f.cipher, now)
+	if f.mailpitPort != 0 {
+		funcs["mailpitPort"] = func() int { return f.mailpitPort }
+	}
 	loader, err := testfixtures.New(append([]func(*testfixtures.Loader) error{
 		testfixtures.Database(sqlDB),
 		testfixtures.Dialect("postgres"),
@@ -107,7 +113,7 @@ func (f fixtureSource) loadRows(sqlDB *sql.DB, now time.Time, opts ...func(*test
 		// Template options MUST precede Directory: Directory eagerly reads and
 		// renders the files when its option is applied.
 		testfixtures.Template(),
-		testfixtures.TemplateFuncs(TemplateFuncs(f.cipher, now)),
+		testfixtures.TemplateFuncs(funcs),
 		testfixtures.Directory(f.dir),
 	}, opts...)...)
 	if err != nil {

@@ -320,10 +320,11 @@ port = { auto = true, base = 3025 }
 
 # The server `mise run check:contract` fuzzes: its `init` rebuilds the seeded e2e database and the binary
 # at every start. The rate limits are off (the failed-authentication one too: the fuzzer sends
-# bad credentials on purpose) so a 429 does not stand in for an answer.
+# bad credentials on purpose) so a 429 does not stand in for an answer. `db` is started before `init`
+# needs it: a `mise daemons start db` from inside an `init` waits for the start it is a part of.
 [daemons.contract]
 extends = "server"
-depends = ["contractsmtp"]
+depends = ["contractsmtp", "db"]
 init = "mise run check:contract:prepare"
 run = '''exec env SPHERICON_ENV=production SPHERICON_LOG_FORMAT=json SPHERICON_DATABASE_URL=$SPHERICON_E2E_DATABASE_URL SPHERICON_METRICS_ADDR= PORT=$CONTRACT_PORT SPHERICON_SYSTEM_EMAIL_CREDENTIALS="$(printf '{"host":"127.0.0.1","port":"%s"}' "$CONTRACTSMTP_PORT")" SPHERICON_RATE_LIMITS=false .bin/contract-server'''
 port = { auto = true, base = 3990 }
