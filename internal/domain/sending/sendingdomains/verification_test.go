@@ -27,7 +27,10 @@ import (
 
 // domains is the module over the test's database, its checks resolving through lookup.
 func domains(env *testhelper.TestEnv, lookup domainname.TXTLookup) *sendingdomains.Module {
-	return sendingdomains.New(env.Bus, nil, lookup, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now)
+	return sendingdomains.New(sendingdomains.Deps{
+		Bus: env.Bus, LookupTXT: lookup, LookupMX: testhelper.Module[domainname.MXLookup](env),
+		Integrations: testhelper.Module[*integrations.EmailProvider](env), Now: time.Now,
+	})
 }
 
 // acme is the scope of the Workspace the checked fixture domains belong to.
@@ -147,7 +150,10 @@ func TestVerify_aFailingNoticeNeverFailsTheCheck(t *testing.T) {
 func TestRecheck_withoutASystemSenderStillFlips(t *testing.T) {
 	env := testhelper.Setup(t, testhelper.WithoutSystemSender())
 	ctx := t.Context()
-	m := sendingdomains.New(env.Bus, nil, dnstest.Resolver(t, nil).LookupTXT, testhelper.Module[domainname.MXLookup](env), testhelper.Module[*integrations.EmailProvider](env), time.Now)
+	m := sendingdomains.New(sendingdomains.Deps{
+		Bus: env.Bus, LookupTXT: dnstest.Resolver(t, nil).LookupTXT, LookupMX: testhelper.Module[domainname.MXLookup](env),
+		Integrations: testhelper.Module[*integrations.EmailProvider](env), Now: time.Now,
+	})
 
 	err := m.Recheck(ctx, acme(env), fixtures.SendingDomainVerifiedID)
 

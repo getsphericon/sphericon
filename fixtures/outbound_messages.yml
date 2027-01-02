@@ -9959,112 +9959,6 @@
   workspace_id: 1070010
   created_at: '{{daysAgo 4}}'
   updated_at: '{{daysAgo 4}}'
-# Opt-in volume for the Sending domain recommendation test. At the fixture clock this is
-# 50,001 real sends; one and two hours earlier the two newest sends are outside the window.
-# {{if dataset . "sending-domain-volume"}}
-# {{range $i := seq 1500001 1549998}}
-- id: '{{$i}}'
-  kind: broadcast
-  idempotency_key: 'fixture:sending-domain:{{$i}}'
-  channel: email
-  destination: 'mailstream-{{$i}}@example.com'
-  delivery_state: sent
-  sending_domain: mail.acme.com
-  sent_at: '{{daysAgo 4}}'
-  claimed_at: '{{daysAgo 4}}'
-  workspace_id: 1
-  created_at: '{{daysAgo 4}}'
-  updated_at: '{{daysAgo 4}}'
-# {{end}}
-- id: 1550001
-  kind: transactional
-  idempotency_key: 'fixture:sending-domain:1550001'
-  channel: email
-  destination: alice@example.com
-  delivery_state: sent
-  sending_domain: mail.acme.com
-  integration_id: 20
-  contact_id: 1
-  provider_message_id: mailstream-transactional
-  sent_at: '{{daysAgo 30}}'
-  claimed_at: '{{daysAgo 30}}'
-  workspace_id: 1
-  created_at: '{{daysAgo 30}}'
-  updated_at: '{{daysAgo 30}}'
-- id: 1550002
-  kind: automation
-  idempotency_key: 'fixture:sending-domain:1550002'
-  channel: email
-  destination: alice@example.com
-  delivery_state: sent
-  sending_domain: mail.acme.com
-  sent_at: '{{hoursAgo 1}}'
-  claimed_at: '{{hoursAgo 1}}'
-  workspace_id: 1
-  created_at: '{{hoursAgo 1}}'
-  updated_at: '{{hoursAgo 1}}'
-- id: 1550003
-  kind: broadcast
-  idempotency_key: 'fixture:sending-domain:1550003'
-  channel: email
-  destination: alice@example.com
-  delivery_state: sent
-  sending_domain: mail.acme.com
-  sent_at: '{{now}}'
-  claimed_at: '{{now}}'
-  workspace_id: 1
-  created_at: '{{now}}'
-  updated_at: '{{now}}'
-- id: 1550004
-  kind: broadcast
-  idempotency_key: 'fixture:sending-domain:1550004'
-  channel: email
-  destination: alice@example.com
-  delivery_state: sent
-  sending_domain: news.acme.com
-  sent_at: '{{daysAgo 4}}'
-  claimed_at: '{{daysAgo 4}}'
-  workspace_id: 1
-  created_at: '{{daysAgo 4}}'
-  updated_at: '{{daysAgo 4}}'
-- id: 1550005
-  kind: transactional
-  idempotency_key: 'fixture:sending-domain:1550005'
-  channel: email
-  destination: alice@example.com
-  delivery_state: sent
-  sending_domain: mail.acme.com
-  sent_at: '{{daysAgo 4}}'
-  claimed_at: '{{daysAgo 4}}'
-  workspace_id: 2
-  created_at: '{{daysAgo 4}}'
-  updated_at: '{{daysAgo 4}}'
-- id: 1550006
-  kind: broadcast
-  idempotency_key: 'fixture:sending-domain:1550006'
-  channel: email
-  destination: alice@example.com
-  delivery_state: sent
-  sending_domain: mail.acme.com
-  captured: true
-  sent_at: '{{daysAgo 4}}'
-  claimed_at: '{{daysAgo 4}}'
-  workspace_id: 1
-  created_at: '{{daysAgo 4}}'
-  updated_at: '{{daysAgo 4}}'
-- id: 1550007
-  kind: transactional
-  idempotency_key: 'fixture:sending-domain:1550007'
-  channel: email
-  destination: alice@example.com
-  delivery_state: unconfirmed
-  sending_domain: mail.acme.com
-  sent_at: '{{daysAgo 4}}'
-  claimed_at: '{{daysAgo 4}}'
-  workspace_id: 1
-  created_at: '{{daysAgo 4}}'
-  updated_at: '{{daysAgo 4}}'
-# {{end}}
 # SqConfirmer: a confirmation email and a Preference page link that waited for a retry when their Contact
 # was erased, which left neither a Contact nor a destination on them.
 - id: 974090 # fixture: OutboundMessageSqConfirmerErasedConfirmation
@@ -12314,3 +12208,106 @@
   workspace_id: 4841000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
+# Mailstreams: at the fixtures' now four sends of the last 30 days count towards the advice on separate Sending domains.
+# The Transactional one is as old as the 30 days, and the newest is of this moment.
+- id: 4710001
+  kind: transactional
+  idempotency_key: 'fixture:mailstreams:4710001'
+  channel: email
+  destination: carol@mailstreams.example.com
+  delivery_state: sent
+  sending_domain: mail.mailstreams.test
+  integration_id: 4710000
+  contact_id: 4710000
+  provider_message_id: mailstreams-transactional
+  sent_at: '{{daysAgo 30}}'
+  claimed_at: '{{daysAgo 30}}'
+  workspace_id: 4710000
+  created_at: '{{daysAgo 30}}'
+  updated_at: '{{daysAgo 30}}'
+- id: 4710002
+  kind: broadcast
+  idempotency_key: 'fixture:mailstreams:4710002'
+  channel: email
+  destination: carol@mailstreams.example.com
+  delivery_state: sent
+  sending_domain: mail.mailstreams.test
+  sent_at: '{{daysAgo 4}}'
+  claimed_at: '{{daysAgo 4}}'
+  workspace_id: 4710000
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 4710003
+  kind: automation
+  idempotency_key: 'fixture:mailstreams:4710003'
+  channel: email
+  destination: carol@mailstreams.example.com
+  delivery_state: sent
+  sending_domain: mail.mailstreams.test
+  sent_at: '{{hoursAgo 1}}'
+  claimed_at: '{{hoursAgo 1}}'
+  workspace_id: 4710000
+  created_at: '{{hoursAgo 1}}'
+  updated_at: '{{hoursAgo 1}}'
+- id: 4710004
+  kind: broadcast
+  idempotency_key: 'fixture:mailstreams:4710004'
+  channel: email
+  destination: carol@mailstreams.example.com
+  delivery_state: sent
+  sending_domain: mail.mailstreams.test
+  sent_at: '{{now}}'
+  claimed_at: '{{now}}'
+  workspace_id: 4710000
+  created_at: '{{now}}'
+  updated_at: '{{now}}'
+# Not counted: a send of another domain, of another Workspace, one the Test inbox captured and one that is not confirmed.
+- id: 4710005
+  kind: broadcast
+  idempotency_key: 'fixture:mailstreams:4710005'
+  channel: email
+  destination: carol@mailstreams.example.com
+  delivery_state: sent
+  sending_domain: news.mailstreams.test
+  sent_at: '{{daysAgo 4}}'
+  claimed_at: '{{daysAgo 4}}'
+  workspace_id: 4710000
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 4710006
+  kind: transactional
+  idempotency_key: 'fixture:mailstreams:4710006'
+  channel: email
+  destination: carol@mailstreams.example.com
+  delivery_state: sent
+  sending_domain: mail.mailstreams.test
+  sent_at: '{{daysAgo 4}}'
+  claimed_at: '{{daysAgo 4}}'
+  workspace_id: 903400
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 4710007
+  kind: broadcast
+  idempotency_key: 'fixture:mailstreams:4710007'
+  channel: email
+  destination: carol@mailstreams.example.com
+  delivery_state: sent
+  sending_domain: mail.mailstreams.test
+  captured: true
+  sent_at: '{{daysAgo 4}}'
+  claimed_at: '{{daysAgo 4}}'
+  workspace_id: 4710000
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'
+- id: 4710008
+  kind: transactional
+  idempotency_key: 'fixture:mailstreams:4710008'
+  channel: email
+  destination: carol@mailstreams.example.com
+  delivery_state: unconfirmed
+  sending_domain: mail.mailstreams.test
+  sent_at: '{{daysAgo 4}}'
+  claimed_at: '{{daysAgo 4}}'
+  workspace_id: 4710000
+  created_at: '{{daysAgo 4}}'
+  updated_at: '{{daysAgo 4}}'

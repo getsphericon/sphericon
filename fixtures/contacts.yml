@@ -8027,46 +8027,6 @@
   workspace_id: 977600
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
-# Opt-in volume for the query plan of a Warehouse feed's read (ADR 0417): of Acme (1) and Initech (3),
-# mostly rows written before the position (write stamp 5) and some after it (10), few of those Acme's.
-# {{if dataset . "warehouse-feed-volume"}}
-# {{range $i := seq 3000001 3000500}}
-- id: '{{$i}}'
-  source: manual
-  revision: 1
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  workspace_id: 1
-  written_xid: '5'
-# {{end}}
-# {{range $i := seq 3000501 3004500}}
-- id: '{{$i}}'
-  source: manual
-  revision: 1
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  workspace_id: 3
-  written_xid: '5'
-# {{end}}
-# {{range $i := seq 3004501 3005000}}
-- id: '{{$i}}'
-  source: manual
-  revision: 1
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  workspace_id: 3
-  written_xid: '10'
-# {{end}}
-# {{range $i := seq 3005001 3005005}}
-- id: '{{$i}}'
-  source: manual
-  revision: 1
-  created_at: '2026-01-01 00:00:00'
-  updated_at: '2026-01-01 00:00:00'
-  workspace_id: 1
-  written_xid: '10'
-# {{end}}
-# {{end}}
 # Duet: the forty readers of its Split tests, reader 1 (977700001) to 40.
 # {{range $i := seq 977700001 977700040}}
 - id: '{{$i}}'
@@ -10125,5 +10085,13 @@
   email: dee@almanac.test
   first_name: Dee
   workspace_id: 4444000
+  created_at: '2026-01-01 00:00:00'
+  updated_at: '2026-01-01 00:00:00'
+- id: 4710000 # fixture: ContactMailstreamsCarol
+  source: manual
+  revision: 1
+  email: carol@mailstreams.example.com
+  first_name: Carol
+  workspace_id: 4710000
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'

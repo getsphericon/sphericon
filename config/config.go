@@ -76,6 +76,10 @@ type Fixed struct {
 	// rate is undefined everywhere, and the abuse detector (`staff` license) does not judge it.
 	ComplaintRateFloor int
 
+	// MailstreamAdviceFloor is the emails a Sending domain may send in 30 days before one that carries
+	// both marketing and Transactional email is advised to separate them (ADR 0280).
+	MailstreamAdviceFloor int
+
 	// UnverifiedUserRetention is the age past which an Unverified User with no Membership is deleted by
 	// a daily job, freeing the address (ADR 0030); 0 deletes none.
 	UnverifiedUserRetention time.Duration
@@ -93,6 +97,7 @@ func fixed() Fixed {
 	return Fixed{
 		StaffSessionTTL:         4 * time.Hour,
 		ComplaintRateFloor:      1000,
+		MailstreamAdviceFloor:   50_000,
 		UnverifiedUserRetention: 7 * 24 * time.Hour,
 		EventLiveWindow:         72 * time.Hour,
 		TestInboxRetention:      7 * 24 * time.Hour,

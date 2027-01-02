@@ -511,17 +511,6 @@ func CommittedOn(databaseURL string) Option {
 	return func(s *setup) { s.database = func(*testing.T) string { return databaseURL } }
 }
 
-// WithFixtureDataset is Committed over a database that also holds an opt-in fixture dataset, loaded
-// once per process.
-func WithFixtureDataset(name string) Option {
-	return func(s *setup) {
-		s.database = func(t *testing.T) string {
-			t.Helper()
-			return cloneURL(t, datasetDB(t, name))
-		}
-	}
-}
-
 // committedConns is the pool of a committed env: enough for the writers of a race to wait side by
 // side while the lock's holder and the race's own queries of the server keep theirs.
 const committedConns = 16
@@ -956,14 +945,10 @@ func (fixturesTemplate) Hash() (string, error) {
 // (goose) that production gets, so the app schema and river's tables come from them, and loads the
 // fixtures dated from the test run's instant.
 func (t fixturesTemplate) Migrate(ctx context.Context, sqlDB *sql.DB, _ pgtestdb.Config) error {
-	return migrateFixtures(ctx, sqlDB, t.cfg)
-}
-
-func migrateFixtures(ctx context.Context, sqlDB *sql.DB, cfg *config.Config, datasets ...string) error {
 	if _, err := db.Migrate(ctx, sqlDB); err != nil {
 		return err
 	}
-	cipher, err := secrets.NewCipher(cfg.EncryptionKey)
+	cipher, err := secrets.NewCipher(t.cfg.EncryptionKey)
 	if err != nil {
 		return err
 	}
@@ -971,7 +956,7 @@ func migrateFixtures(ctx context.Context, sqlDB *sql.DB, cfg *config.Config, dat
 	if err != nil {
 		return err
 	}
-	return fixtures.LoadAt(ctx, sqlDB, cipher, filepath.Join(ProjectRoot(), "fixtures"), at, datasets...)
+	return fixtures.LoadAt(ctx, sqlDB, cipher, filepath.Join(ProjectRoot(), "fixtures"), at)
 }
 
 // runInstant is the instant the fixtures of this test run are dated from, which the test database

@@ -4,7 +4,6 @@
 package fixtures
 
 import (
-	"slices"
 	"strings"
 	"text/template"
 	"time"
@@ -43,7 +42,6 @@ func TemplateFuncs(cipher *secrets.Cipher, now time.Time) template.FuncMap {
 	day := 24 * time.Hour
 	return template.FuncMap{
 		"mailpitPort": func() int { return 1025 },
-		"dataset":     slices.Contains[[]string],
 		"now":         func() string { return base.Format(timeLayout) },
 		"daysAgo":     func(n int) string { return at(-time.Duration(n) * day) },
 		"daysAhead":   func(n int) string { return at(time.Duration(n) * day) },

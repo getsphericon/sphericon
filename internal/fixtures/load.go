@@ -41,9 +41,9 @@ func LoadKeepingSequences(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Ci
 // LoadAt is Load with the rows dated from now: a caller that loads more than one database names
 // one instant for all of them, so a row's calendar day is the same in each, and a test can read
 // the day a fixture fell on from that instant, not from a clock that may have passed midnight
-// since the load. Named datasets opt in to fixture blocks that are expensive to load.
-func LoadAt(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time, datasets ...string) error {
-	source := fixtureSource{dir: dir, cipher: cipher, datasets: datasets}
+// since the load.
+func LoadAt(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string, now time.Time) error {
+	source := fixtureSource{dir: dir, cipher: cipher}
 	return source.load(ctx, sqlDB, now, true)
 }
 
@@ -74,9 +74,8 @@ func Seed(ctx context.Context, sqlDB *sql.DB, cipher *secrets.Cipher, dir string
 }
 
 type fixtureSource struct {
-	dir      string
-	cipher   *secrets.Cipher
-	datasets []string
+	dir    string
+	cipher *secrets.Cipher
 }
 
 // load is LoadAt with the extra options of the fixture library opts. A load of the whole fixture
@@ -109,7 +108,6 @@ func (f fixtureSource) loadRows(sqlDB *sql.DB, now time.Time, opts ...func(*test
 		// renders the files when its option is applied.
 		testfixtures.Template(),
 		testfixtures.TemplateFuncs(TemplateFuncs(f.cipher, now)),
-		testfixtures.TemplateData(f.datasets),
 		testfixtures.Directory(f.dir),
 	}, opts...)...)
 	if err != nil {

@@ -73,16 +73,35 @@ type Module struct {
 	lookupMX domainname.MXLookup
 	// integrations are the Workspace's email Integrations, whose envelopes a check reads.
 	integrations *integrations.EmailProvider
+	// adviceFloor is the volume past which a domain gets the advice of ADR 0280 (MailstreamAdviceFloor).
+	adviceFloor int
 	// now is the Instance clock a check and a lost verification are stamped by.
 	now func() time.Time
 }
 
-// New builds the module over the bus, which opens the transactions its writes run in (a check's DKIM outcome is
-// stored and its loss published in one, which tells the Owners, ADR 0105), lookup resolves the
-// DNS records a check reads, integs are the Workspace's email Integrations whose envelopes
-// a check reads (ADR 0184), and now is the Instance clock.
-func New(bus *events.Bus, cipher *secrets.Cipher, lookup domainname.TXTLookup, lookupMX domainname.MXLookup, integs *integrations.EmailProvider, now func() time.Time) *Module {
-	return &Module{bus: bus, cipher: cipher, dns: NewDNS(lookup), lookupMX: lookupMX, integrations: integs, now: now}
+// Deps is what the module is built over.
+type Deps struct {
+	// Bus opens the transactions the writes run in: a check's DKIM outcome is stored and its loss
+	// published in one, which tells the Owners (ADR 0105).
+	Bus    *events.Bus
+	Cipher *secrets.Cipher
+	// LookupTXT and LookupMX resolve the DNS records a check reads.
+	LookupTXT domainname.TXTLookup
+	LookupMX  domainname.MXLookup
+	// Integrations are the Workspace's email Integrations, whose envelopes a check reads (ADR 0184).
+	Integrations *integrations.EmailProvider
+	// AdviceFloor is the configuration's MailstreamAdviceFloor.
+	AdviceFloor int
+	// Now is the Instance clock.
+	Now func() time.Time
+}
+
+// New builds the module.
+func New(deps Deps) *Module {
+	return &Module{
+		bus: deps.Bus, cipher: deps.Cipher, dns: NewDNS(deps.LookupTXT), lookupMX: deps.LookupMX,
+		integrations: deps.Integrations, adviceFloor: deps.AdviceFloor, now: deps.Now,
+	}
 }
 
 // CreateInput is a new Sending domain. An empty Selector means DefaultSelector.

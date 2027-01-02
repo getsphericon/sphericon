@@ -1364,7 +1364,12 @@ var sendingPackage = do.Package(
 		return sendingdomains.NewRecheckSchedule(do.MustInvoke[*scoped.Unscoped](i)), nil
 	}),
 	do.Lazy(func(i do.Injector) (*sendingdomains.Module, error) {
-		return sendingdomains.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*secrets.Cipher](i), do.MustInvoke[domainname.TXTLookup](i), do.MustInvoke[domainname.MXLookup](i), do.MustInvoke[*integrations.EmailProvider](i), do.MustInvoke[Clock](i)), nil
+		return sendingdomains.New(sendingdomains.Deps{
+			Bus: do.MustInvoke[*events.Bus](i), Cipher: do.MustInvoke[*secrets.Cipher](i),
+			LookupTXT: do.MustInvoke[domainname.TXTLookup](i), LookupMX: do.MustInvoke[domainname.MXLookup](i),
+			Integrations: do.MustInvoke[*integrations.EmailProvider](i),
+			AdviceFloor:  do.MustInvoke[*config.Config](i).MailstreamAdviceFloor, Now: do.MustInvoke[Clock](i),
+		}), nil
 	}),
 	do.Lazy(func(i do.Injector) (*callbackinterpretation.Module, error) {
 		return callbackinterpretation.New(do.MustInvoke[*events.Bus](i), do.MustInvoke[*integrations.Ingest](i),

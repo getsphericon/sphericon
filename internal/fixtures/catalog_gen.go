@@ -3651,10 +3651,6 @@ const (
 	AutomationTcWaitFirstName = "Tc wait first"
 	// AutomationTcWaitFirstVersionID is from fixtures/automation_versions.
 	AutomationTcWaitFirstVersionID = 1020002
-	// AutomationTicketClosedID is from fixtures/automations.
-	AutomationTicketClosedID = 86290
-	// AutomationTicketClosedName is from fixtures/automations.
-	AutomationTicketClosedName = "On ticket closure"
 	// AutomationTimedConsentWelcomeID is from fixtures/automations.
 	AutomationTimedConsentWelcomeID = 995070
 	// AutomationTimedConsentWelcomeName is from fixtures/automations.
@@ -5305,6 +5301,10 @@ const (
 	BroadcastMailroomID = 970001
 	// BroadcastMailroomName is from fixtures/broadcasts.
 	BroadcastMailroomName = "Mailroom sale"
+	// BroadcastMailstreamsDraftID is from fixtures/broadcasts.
+	BroadcastMailstreamsDraftID = 4710000
+	// BroadcastMailstreamsDraftName is from fixtures/broadcasts.
+	BroadcastMailstreamsDraftName = "Mailstreams draft"
 	// BroadcastMarlowScheduledID is from fixtures/broadcasts.
 	BroadcastMarlowScheduledID = 4400501
 	// BroadcastMarlowScheduledName is from fixtures/broadcasts.
@@ -10165,6 +10165,10 @@ const (
 	ContactLumenFayID = 996204
 	// ContactLumenTiaID is from fixtures/contacts.
 	ContactLumenTiaID = 996201
+	// ContactMailstreamsCarolEmail is from fixtures/contacts.
+	ContactMailstreamsCarolEmail = "carol@mailstreams.example.com"
+	// ContactMailstreamsCarolID is from fixtures/contacts.
+	ContactMailstreamsCarolID = 4710000
 	// ContactMeridianEnrolledEmail is from fixtures/contacts.
 	ContactMeridianEnrolledEmail = "enrolled@meridian.test"
 	// ContactMeridianEnrolledID is from fixtures/contacts.
@@ -17569,6 +17573,12 @@ const (
 	IntegrationLumenTelegramIngestKey = "omik_test_lumentelegram"
 	// IntegrationLumenTelegramName is from fixtures/integrations.
 	IntegrationLumenTelegramName = "Lumen bot"
+	// IntegrationMailstreamsID is from fixtures/integrations.
+	IntegrationMailstreamsID = 4710000
+	// IntegrationMailstreamsIngestKey is from fixtures/integrations.
+	IntegrationMailstreamsIngestKey = "omik_test_integrationmailstreams"
+	// IntegrationMailstreamsName is from fixtures/integrations.
+	IntegrationMailstreamsName = "Mailstreams Postmark"
 	// IntegrationMarlowInboxID is from fixtures/integrations.
 	IntegrationMarlowInboxID = 4400501
 	// IntegrationMarlowInboxIngestKey is from fixtures/integrations.
@@ -19957,6 +19967,22 @@ const (
 	MailroomOwnerMiaName = "Mia"
 	// MailroomOwnerMiaPassword is from fixtures/users.
 	MailroomOwnerMiaPassword = "password"
+	// MailstreamsCollectKey is from fixtures/workspaces.
+	MailstreamsCollectKey = "omck_test_mailstreams_collect_key"
+	// MailstreamsID is from fixtures/workspaces.
+	MailstreamsID = 4710000
+	// MailstreamsName is from fixtures/workspaces.
+	MailstreamsName = "Mailstreams"
+	// MailstreamsOwnerEmail is from fixtures/users.
+	MailstreamsOwnerEmail = "owner@mailstreams.test"
+	// MailstreamsOwnerID is from fixtures/users.
+	MailstreamsOwnerID = 4710000
+	// MailstreamsOwnerMembershipID is from fixtures/memberships.
+	MailstreamsOwnerMembershipID = 4710000
+	// MailstreamsOwnerName is from fixtures/users.
+	MailstreamsOwnerName = "Mailstreams owner"
+	// MailstreamsOwnerPassword is from fixtures/users.
+	MailstreamsOwnerPassword = "password"
 	// MarlowCollectKey is from fixtures/workspaces.
 	MarlowCollectKey = "omck_test_marlow_collect_key"
 	// MarlowID is from fixtures/workspaces.
@@ -24329,6 +24355,10 @@ const (
 	SegmentMailUntrackedAllID = 1000420
 	// SegmentMailUntrackedAllName is from fixtures/segments.
 	SegmentMailUntrackedAllName = "All contacts"
+	// SegmentMailstreamsAllID is from fixtures/segments.
+	SegmentMailstreamsAllID = 4710000
+	// SegmentMailstreamsAllName is from fixtures/segments.
+	SegmentMailstreamsAllName = "All contacts"
 	// SegmentMassiveUnengagedID is from fixtures/segments.
 	SegmentMassiveUnengagedID = 5800
 	// SegmentMassiveUnengagedName is from fixtures/segments.
@@ -25067,6 +25097,10 @@ const (
 	SendingDomainLostDomain = "lost.acme.com"
 	// SendingDomainLostID is from fixtures/sending_domains.
 	SendingDomainLostID = 6
+	// SendingDomainMailstreamsDomain is from fixtures/sending_domains.
+	SendingDomainMailstreamsDomain = "mail.mailstreams.test"
+	// SendingDomainMailstreamsID is from fixtures/sending_domains.
+	SendingDomainMailstreamsID = 4710000
 	// SendingDomainMeridianArchivedDomain is from fixtures/sending_domains.
 	SendingDomainMeridianArchivedDomain = "old.meridian.test"
 	// SendingDomainMeridianArchivedID is from fixtures/sending_domains.

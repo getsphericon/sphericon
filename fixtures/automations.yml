@@ -3435,15 +3435,6 @@
   created_at: '2026-01-01 00:00:00'
   updated_at: '2026-01-01 00:00:00'
 
-# {{if dataset . "support-desk-journey"}}
-- id: 86290 # fixture: AutomationTicketClosed
-  revision: 1
-  name: On ticket closure
-  activity_state: active
-  workspace_id: 1
-  created_at: '{{daysAgo 12}}'
-  updated_at: '{{daysAgo 12}}'
-# {{end}}
 # Unheld: the Automation Mona's Enrollment is of, which kept copies of Events of the time she had another address.
 - id: 3374000
   revision: 1

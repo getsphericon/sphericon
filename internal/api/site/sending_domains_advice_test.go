@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/sendingdomains"
@@ -21,35 +22,34 @@ import (
 	"github.com/getsphericon/sphericon/internal/vocabulary/sendstate"
 )
 
-// adviceEnv is a test environment whose mail.acme.com carried more than 50,000 marketing and one
-// Transactional send in 30 days, as the clock at `after` the fixtures' load counts them (the
-// sending-domain-volume dataset of fixtures/outbound_messages.yml).
-func adviceEnv(t *testing.T, after time.Duration) *testhelper.TestEnv {
+// adviceEnv is a test environment that gives the advice past floor sends, its clock at `after` the
+// fixtures' load. At the load the Workspace Mailstreams has four counted sends in 30 days.
+func adviceEnv(t *testing.T, floor int, after time.Duration) *testhelper.TestEnv {
 	t.Helper()
 	clock := testhelper.NewClock(time.Now())
-	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithFixtureDataset("sending-domain-volume"))
+	env := testhelper.Setup(t, testhelper.WithClock(clock.Now), testhelper.WithConfig(func(c *config.Config) { c.MailstreamAdviceFloor = floor }))
 	clock.Set(env.FixturesNow().Truncate(time.Second).Add(after))
 	return env
 }
 
-// A domain that sent more than 50,000 emails in 30 days, both marketing and Transactional ones, gets
+// A domain that sent more emails in 30 days than the floor, both marketing and Transactional ones, gets
 // the advice to separate them (ADR 0280).
 func TestSiteSendingDomainRecommendsSeparateMarketingDomain(t *testing.T) {
 	for name, tc := range map[string]struct {
+		floor int
 		after time.Duration
 		want  bool
 	}{
-		"49,999 sends of both kinds":                               {-2 * time.Hour, false},
-		"exactly 50,000 sends":                                     {-time.Hour, false},
-		"50,001 sends of both kinds":                               {0, true},
-		"the Transactional send aged out, marketing stays over it": {time.Second, false},
+		"as many sends of both kinds as the floor": {3, -time.Minute, false},
+		"one more": {3, 0, true},
+		"over the floor, but the Transactional send has aged out": {2, time.Second, false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			env := adviceEnv(t, tc.after)
-			john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-			params := siteapi.SiteSendingDomainsGetParams{WorkspaceID: eid(fixtures.AcmeID), SendingDomainID: eid(fixtures.SendingDomainVerifiedID)}
+			env := adviceEnv(t, tc.floor, tc.after)
+			owner := env.SiteActor(t, fixtures.MailstreamsOwnerEmail)
+			params := siteapi.SiteSendingDomainsGetParams{WorkspaceID: eid(fixtures.MailstreamsID), SendingDomainID: eid(fixtures.SendingDomainMailstreamsID)}
 
-			domain, err := john.SiteSendingDomainsGet(t.Context(), params)
+			domain, err := owner.SiteSendingDomainsGet(t.Context(), params)
 
 			require.NoError(t, err)
 			assert.Equal(t, tc.want, domain.RecommendSeparateMarketingDomain)
@@ -57,53 +57,53 @@ func TestSiteSendingDomainRecommendsSeparateMarketingDomain(t *testing.T) {
 	}
 }
 
-// A Delivery notice of a counted send adds nothing to the count: it stays at exactly 50,000.
+// A Delivery notice of a counted send adds nothing to the count: it stays at the floor.
 func TestSiteSendingDomainAdviceDoesNotCountADeliveryNotice(t *testing.T) {
-	env := adviceEnv(t, -time.Hour)
+	env := adviceEnv(t, 4, 0)
 	body := testhelper.Document(t, map[string]any{
-		"RecordType": "Delivery", "MessageStream": "outbound", "MessageID": "mailstream-transactional", "Recipient": fixtures.ContactAliceEmail,
+		"RecordType": "Delivery", "MessageStream": "outbound", "MessageID": "mailstreams-transactional", "Recipient": fixtures.ContactMailstreamsCarolEmail,
 	})
-	notice := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(fixtures.IntegrationAcmePostmarkIngestKey).String(), strings.NewReader(body))
+	notice := httptest.NewRequestWithContext(t.Context(), http.MethodPost, paths.HookEndpoint.Link(fixtures.IntegrationMailstreamsIngestKey).String(), strings.NewReader(body))
 	notice.SetBasicAuth("postmark-user", "postmark-test-token-"+"0123456789")
 
 	accepted := env.Serve(notice)
 
 	require.Equal(t, http.StatusOK, accepted.Code)
 	env.PerformEnqueuedJobs(t, jobs.MessageObservationArgs{})
-	detail, err := testhelper.Module[*sendingdomains.Module](env).GetDetail(t.Context(), scoped.New(env.DB, fixtures.AcmeID), fixtures.SendingDomainVerifiedID)
+	detail, err := testhelper.Module[*sendingdomains.Module](env).GetDetail(t.Context(), scoped.New(env.DB, fixtures.MailstreamsID), fixtures.SendingDomainMailstreamsID)
 	require.NoError(t, err)
 	assert.False(t, detail.RecommendSeparateMarketingDomain)
 }
 
 // The advice is no item that Needs attention.
 func TestSiteSendingDomainAdviceIsNotWhatNeedsAttention(t *testing.T) {
-	env := adviceEnv(t, 0)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.AcmeID)}
+	env := adviceEnv(t, 3, 0)
+	owner := env.SiteActor(t, fixtures.MailstreamsOwnerEmail)
+	params := siteapi.SiteAttentionGetParams{WorkspaceID: eid(fixtures.MailstreamsID)}
 
-	report, err := john.SiteAttentionGet(t.Context(), params)
+	report, err := owner.SiteAttentionGet(t.Context(), params)
 
 	require.NoError(t, err)
 	named := lo.Map(report.Items, func(item siteapi.SiteAttentionItem, _ int) string {
 		return testhelper.AttentionSubjectOf(&item.Subject.Value).Name
 	})
-	assert.NotContains(t, named, fixtures.SendingDomainVerifiedDomain)
+	assert.NotContains(t, named, fixtures.SendingDomainMailstreamsDomain)
 }
 
 // The advice refuses no send: a Broadcast goes out from the domain that carries it.
 func TestSiteSendingDomainAdviceHoldsNoBroadcast(t *testing.T) {
-	env := adviceEnv(t, 0)
-	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
-	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.AcmeID), BroadcastID: eid(fixtures.BroadcastDraftOnSesID)}
-	form := &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastDraftOnSesID))}
+	env := adviceEnv(t, 3, 0)
+	owner := env.SiteActor(t, fixtures.MailstreamsOwnerEmail)
+	params := siteapi.SiteBroadcastsSendParams{WorkspaceID: eid(fixtures.MailstreamsID), BroadcastID: eid(fixtures.BroadcastMailstreamsDraftID)}
+	form := &siteapi.RevisionInput{Revision: siteapi.Revision(env.BroadcastRevision(t.Context(), t, fixtures.BroadcastMailstreamsDraftID))}
 
-	_, err := john.SiteBroadcastsSend(t.Context(), form, params)
+	_, err := owner.SiteBroadcastsSend(t.Context(), form, params)
 
 	require.NoError(t, err)
 	env.DeliverQueuedBroadcasts(t)
 	recipients := testhelper.MailRecipients(env.CustomerMail.Messages())
-	assert.Contains(t, recipients, fixtures.ContactAliceEmail)
-	stored, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastDraftOnSesID)
+	assert.Contains(t, recipients, fixtures.ContactMailstreamsCarolEmail)
+	stored, err := env.Unscoped.Broadcast.Get(t.Context(), fixtures.BroadcastMailstreamsDraftID)
 	require.NoError(t, err)
 	assert.Equal(t, sendstate.Sent, stored.SendState)
 }
