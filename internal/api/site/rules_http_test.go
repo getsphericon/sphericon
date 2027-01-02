@@ -87,7 +87,7 @@ func TestSiteRuleHTTPActionKeepsWhatAnEditLeavesBlank(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, ruleBookHookID, updated.Actions[0].ID)
-	assert.JSONEq(t, `{"text":"edited"}`, updated.Actions[0].Body)
+	assert.Equal(t, hook.Body, updated.Actions[0].Body)
 	assert.True(t, updated.Actions[0].HasSecret)
 	stored := draftHook(t, env, fixtures.RuleBookEverythingID)
 	assert.Equal(t, "https://hooks.example.com/services/T0/SECRETPATH", stored.URL)

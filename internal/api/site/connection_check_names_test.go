@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -14,7 +13,9 @@ import (
 	"github.com/stretchr/testify/require"
 
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -244,12 +245,8 @@ func TestSiteConnectionsUpdateIsRefusedAtTheSettingThatIsWrong(t *testing.T) {
 			assert.Equal(t, before.AuthorizationEncrypted, kept.AuthorizationEncrypted)
 			failures := env.AuditEntries(t, fixtures.HarborID, "connection.setup_failed")
 			require.Equal(t, []string{string(params.ConnectionID)}, auditTargetIDs(failures))
-			diff, err := json.Marshal(failures[0].Diff)
-			require.NoError(t, err)
-			want := testhelper.Document(t, map[string]any{
-				"operation": map[string]any{"to": "rotateAuthorization"}, "issue": map[string]any{"to": tc.recorded},
-			})
-			assert.JSONEq(t, want, string(diff))
+			want := map[string]any{connections.DiffOperation: events.Became("rotateAuthorization"), connections.DiffIssue: events.Became(string(tc.recorded))}
+			assert.Equal(t, want, failures[0].Diff)
 		})
 	}
 }

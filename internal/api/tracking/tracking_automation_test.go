@@ -3,7 +3,6 @@ package tracking_test
 import (
 	"encoding/json"
 	"net/http"
-	"strconv"
 	"testing"
 	"time"
 
@@ -88,9 +87,12 @@ func TestAClickOfAnAutomationEmailNamesItsVersionAndStep(t *testing.T) {
 	properties := testhelper.Document(t, click.Properties)
 	var got map[string]json.RawMessage
 	require.NoError(t, json.Unmarshal([]byte(properties), &got))
-	assert.JSONEq(t, strconv.FormatInt(fixtures.AutomationWelcomeSeriesID, 10), string(got[systemevent.AutomationIDProperty]))
-	assert.JSONEq(t, `1`, string(got[systemevent.AutomationVersionProperty]), "the version by its number")
-	assert.JSONEq(t, `"8cdd0b49-43f8-527f-8de5-aa77c9a36138"`, string(got[systemevent.AutomationStepIDProperty]), "the welcome email's Step")
+	automationID := testhelper.JSONValue[int64](t, got[systemevent.AutomationIDProperty])
+	version := testhelper.JSONValue[int64](t, got[systemevent.AutomationVersionProperty])
+	step := testhelper.JSONValue[string](t, got[systemevent.AutomationStepIDProperty])
+	assert.Equal(t, int64(fixtures.AutomationWelcomeSeriesID), automationID)
+	assert.Equal(t, int64(1), version, "the version by its number")
+	assert.Equal(t, "8cdd0b49-43f8-527f-8de5-aa77c9a36138", step, "the welcome email's Step")
 }
 
 // stampsOf is when the Automation message was first opened and clicked, once the projection ran.

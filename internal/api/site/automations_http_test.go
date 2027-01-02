@@ -104,20 +104,21 @@ func TestSiteAutomationsUpdateKeepsTheSecretsOfAnHTTPStep(t *testing.T) {
 	john := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	params := siteapi.SiteAutomationsUpdateParams{WorkspaceID: eid(fixtures.AcmeID), AutomationID: eid(fixtures.AutomationNotifySlackID)}
 	form := fakeAutomationForm(gofakeit.New(1))
-	form.Steps = testhelper.SitePathEdit(siteapi.HTTPStepInput{
+	edited := siteapi.HTTPStepInput{
 		ID:      siteapi.NewOptStepID(siteapi.StepID(uuid.MustParse("01900000-0000-0000-0000-000000000001"))),
 		Name:    "notify",
 		Body:    `{"text":"edited"}`,
 		URL:     siteapi.NewOptString(""),
 		Headers: []siteapi.AutomationHTTPHeaderInput{{Name: "Authorization", Value: siteapi.NewOptString("")}},
 		Secret:  siteapi.NewOptString(""),
-	})
+	}
+	form.Steps = testhelper.SitePathEdit(edited)
 
 	updated, err := john.SiteAutomationsUpdate(t.Context(), form, params)
 
 	require.NoError(t, err)
 	step := updated.Draft.Value.Steps.Steps[0].OneOf.HTTPStep
-	assert.JSONEq(t, `{"text":"edited"}`, step.Body)
+	assert.Equal(t, edited.Body, step.Body)
 	assert.True(t, step.HasSecret)
 	steps := testhelper.LatestSteps(t.Context(), t, env.Unscoped, fixtures.AutomationNotifySlackID)
 	call := storedHTTP(t, steps, 0)

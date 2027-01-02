@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
@@ -15,9 +14,11 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/joindomain"
 	"github.com/getsphericon/sphericon/ent/membership"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/users"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/auditaction"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -172,9 +173,7 @@ func TestAJoinIsAuditedWithTheSystemAsActorTheJoinerAsTargetAndTheDomain(t *test
 	assert.Equal(t, "system", joins[0].Actor.Kind)
 	assert.Equal(t, "user", joins[0].TargetType)
 	assert.Equal(t, fixtures.NewcomerName, joins[0].TargetName)
-	diff, err := json.Marshal(joins[0].Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"domain": {"to": "joinder.test"}, "role": {"to": "member"}}`, string(diff))
+	assert.Equal(t, map[string]any{joindomain.FieldDomain: events.Became("joinder.test"), membership.FieldRole: events.Became("member")}, joins[0].Diff)
 }
 
 // Switching domain join off removes nobody who joined by it. That it admits nobody from then on is a
@@ -249,13 +248,11 @@ func TestTurningDomainJoinOnTakesOverWhoIsToldAndIsAuditedAsAWorkspaceUpdate(t *
 	updates := env.AuditEntries(t, fixtures.JoinOffID, auditaction.WorkspaceUpdate)
 	targets := auditTargetIDs(updates)
 	require.Equal(t, []string{testhelper.ID(fixtures.JoinOffID)}, targets)
-	diff, err := json.Marshal(updates[0].Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{
-		"domain_join_enabled": {"from": false, "to": true},
-		"domain_join_opener_id": {"from": 3902500, "to": 3902501},
-		"domain_join_notify": {"from": true, "to": false}
-	}`, string(diff))
+	assert.Equal(t, map[string]any{
+		workspace.FieldDomainJoinEnabled:  events.Change(false, true),
+		workspace.FieldDomainJoinOpenerID: events.Change(3902500.0, 3902501.0),
+		workspace.FieldDomainJoinNotify:   events.Change(true, false),
+	}, updates[0].Diff)
 }
 
 // Saving the switch while it is on changes neither the member told nor their choice (ADR 0317).

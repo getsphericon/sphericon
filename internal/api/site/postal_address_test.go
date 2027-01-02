@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	externalapi "github.com/getsphericon/sphericon/gen/external"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/identity/apitokens"
 	"github.com/getsphericon/sphericon/internal/domain/orchestration/broadcasts"
@@ -217,22 +218,22 @@ func TestSitePostalAddressRefusalsNameTheField(t *testing.T) {
 func TestSitePostalAddressFollowsItsCountry(t *testing.T) {
 	for name, tc := range map[string]struct {
 		address siteapi.PostalAddressInput
-		saved   string
+		saved   siteapi.SitePostalAddress
 		stored  []string
 	}{
 		"a DE address typed with spaces": {siteapi.PostalAddressInput{
 			Country: siteapi.NewOptString("DE"), Line1: siteapi.NewOptString("  Markt 1  "), Locality: siteapi.NewOptString("Berlin"), PostalCode: siteapi.NewOptString("10115"),
-		}, `{"country":"DE","line1":"Markt 1","line2":"","line3":"","sublocality":"","locality":"Berlin","region":"","postalCode":"10115"}`, []string{"DE", "Markt 1", "", "", "", "Berlin", "", "10115"}},
+		}, siteapi.SitePostalAddress{Country: "DE", Line1: "Markt 1", Locality: "Berlin", PostalCode: "10115"}, []string{"DE", "Markt 1", "", "", "", "Berlin", "", "10115"}},
 		"a GB postal code of its pattern": {siteapi.PostalAddressInput{
 			Country: siteapi.NewOptString("GB"), Line1: siteapi.NewOptString("10 High Street"), Locality: siteapi.NewOptString("London"), PostalCode: siteapi.NewOptString("SW1A 1AA"),
-		}, `{"country":"GB","line1":"10 High Street","line2":"","line3":"","sublocality":"","locality":"London","region":"","postalCode":"SW1A 1AA"}`, []string{"GB", "10 High Street", "", "", "", "London", "", "SW1A 1AA"}},
+		}, siteapi.SitePostalAddress{Country: "GB", Line1: "10 High Street", Locality: "London", PostalCode: "SW1A 1AA"}, []string{"GB", "10 High Street", "", "", "", "London", "", "SW1A 1AA"}},
 		"a PO box in the US": {siteapi.PostalAddressInput{
 			Country: siteapi.NewOptString("US"), Line1: siteapi.NewOptString("PO Box 123"), Locality: siteapi.NewOptString("Austin"),
 			Region: siteapi.NewOptString("TX"), PostalCode: siteapi.NewOptString("78701"),
-		}, `{"country":"US","line1":"PO Box 123","line2":"","line3":"","sublocality":"","locality":"Austin","region":"TX","postalCode":"78701"}`, []string{"US", "PO Box 123", "", "", "", "Austin", "TX", "78701"}},
+		}, siteapi.SitePostalAddress{Country: "US", Line1: "PO Box 123", Locality: "Austin", Region: "TX", PostalCode: "78701"}, []string{"US", "PO Box 123", "", "", "", "Austin", "TX", "78701"}},
 		"AO by the default layout": {siteapi.PostalAddressInput{
 			Country: siteapi.NewOptString("AO"), Line1: siteapi.NewOptString("Rua 1"), Locality: siteapi.NewOptString("Luanda"),
-		}, `{"country":"AO","line1":"Rua 1","line2":"","line3":"","sublocality":"","locality":"Luanda","region":"","postalCode":""}`, []string{"AO", "Rua 1", "", "", "", "Luanda", "", ""}},
+		}, siteapi.SitePostalAddress{Country: "AO", Line1: "Rua 1", Locality: "Luanda"}, []string{"AO", "Rua 1", "", "", "", "Luanda", "", ""}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
@@ -243,8 +244,7 @@ func TestSitePostalAddressFollowsItsCountry(t *testing.T) {
 			saved, err := john.SiteWorkspacesUpdate(t.Context(), form, params)
 
 			require.NoError(t, err)
-			address := testhelper.JSONOf(t, &saved.Workspace.PostalAddress)
-			assert.JSONEq(t, tc.saved, address)
+			assert.Equal(t, siteapi.NewNilSitePostalAddress(tc.saved), saved.Workspace.PostalAddress)
 			assert.Empty(t, saved.Warnings)
 			stored := storedPostalAddress(t, env, fixtures.AcmeID)
 			assert.Equal(t, tc.stored, stored)
@@ -281,8 +281,8 @@ func TestSiteWorkspaceReadsEveryFieldOfItsPostalAddress(t *testing.T) {
 	workspace, err := lena.SiteWorkspacesGet(t.Context(), params)
 
 	require.NoError(t, err)
-	address := testhelper.JSONOf(t, &workspace.PostalAddress)
-	assert.JSONEq(t, `{"country":"GB","line1":"10 High Street","line2":"","line3":"","sublocality":"","locality":"London","region":"","postalCode":"12345"}`, address)
+	address := siteapi.SitePostalAddress{Country: "GB", Line1: "10 High Street", Locality: "London", PostalCode: "12345"}
+	assert.Equal(t, siteapi.NewNilSitePostalAddress(address), workspace.PostalAddress)
 }
 
 func TestExternalWorkspaceLeavesTheBlankFieldsOfItsPostalAddressOut(t *testing.T) {
@@ -292,8 +292,10 @@ func TestExternalWorkspaceLeavesTheBlankFieldsOfItsPostalAddressOut(t *testing.T
 	workspace, err := server.WorkspaceGet(t.Context())
 
 	require.NoError(t, err)
-	address := testhelper.JSONOf(t, &workspace.Response.PostalAddress)
-	assert.JSONEq(t, `{"country":"GB","line1":"10 High Street","locality":"London","postalCode":"12345"}`, address)
+	address := externalapi.PostalAddress{
+		Country: "GB", Line1: "10 High Street", Locality: externalapi.NewOptString("London"), PostalCode: externalapi.NewOptString("12345"),
+	}
+	assert.Equal(t, externalapi.NewNilPostalAddress(address), workspace.Response.PostalAddress)
 }
 
 func TestSiteSchedulesMarketingEmailWithAnOffPatternPostalCode(t *testing.T) {

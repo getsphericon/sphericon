@@ -15,12 +15,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/domain/sending/connections"
 	"github.com/getsphericon/sphericon/internal/domain/sending/integrations"
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
 
@@ -155,9 +157,7 @@ func TestSiteConnectionsCheckRecordsAFailure(t *testing.T) {
 	assert.Equal(t, siteapi.NewOptConnectionCheckIssue(siteapi.ConnectionCheckIssueInvalidCredentials), report.Issue)
 	failures := env.AuditEntries(t, fixtures.AcmeID, "connection.setup_failed")
 	require.Equal(t, []string{string(params.ConnectionID)}, auditTargetIDs(failures))
-	diff, err := json.Marshal(failures[0].Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"operation":{"to":"check"},"issue":{"to":"invalidCredentials"}}`, string(diff))
+	assert.Equal(t, map[string]any{connections.DiffOperation: events.Became("check"), connections.DiffIssue: events.Became("invalidCredentials")}, failures[0].Diff)
 	encoded, err := json.Marshal(failures)
 	require.NoError(t, err)
 	for _, sensitive := range []string{"fixture-account-acme", "fixture-secret-acme", "person@example.com", "private-message"} {
@@ -176,9 +176,7 @@ func TestSiteConnectionsPauseIsAudited(t *testing.T) {
 	assert.True(t, paused.Paused)
 	changes := env.AuditEntries(t, fixtures.AcmeID, "connection.update")
 	require.Equal(t, []string{string(params.ConnectionID)}, auditTargetIDs(changes))
-	diff, err := json.Marshal(changes[0].Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"paused":{"from":false,"to":true}}`, string(diff))
+	assert.Equal(t, map[string]any{connection.FieldPaused: events.Change(false, true)}, changes[0].Diff)
 	encoded, err := json.Marshal(changes)
 	require.NoError(t, err)
 	assert.NotContains(t, string(encoded), "fixture-account-acme")
@@ -211,9 +209,7 @@ func TestSiteConnectionsUpdateReplacesARevokedAuthorization(t *testing.T) {
 	assert.Equal(t, before[0].Config, after[0].Config)
 	entries := env.AuditEntries(t, fixtures.HarborID, "connection.update")
 	require.Equal(t, []string{string(params.ConnectionID)}, auditTargetIDs(entries))
-	diff, err := json.Marshal(entries[0].Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"authorization_encrypted":"changed"}`, string(diff))
+	assert.Equal(t, map[string]any{connection.FieldAuthorizationEncrypted: "changed"}, entries[0].Diff)
 	stored := storedAccountOf(t, env, fixtures.ConnectionHarborRevokedID)
 	assert.Equal(t, "rotated-fixture-secret", stored.Authorization["apiSecret"])
 }

@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
@@ -19,6 +18,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/config"
+	"github.com/getsphericon/sphericon/ent/connection"
 	"github.com/getsphericon/sphericon/ent/connectionsystemstate"
 	"github.com/getsphericon/sphericon/ent/connectiontopicsubscription"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
@@ -168,9 +168,7 @@ func TestSiteANewAuthorizationIsAnEditOfTheConnection(t *testing.T) {
 	edits := env.AuditEntries(t, fixtures.TradepostID, "connection.update")
 	targets := auditTargetIDs(edits)
 	require.Equal(t, []string{string(authorized.ID)}, targets)
-	diff, err := json.Marshal(edits[0].Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"authorization_encrypted":"changed"}`, string(diff))
+	assert.Equal(t, map[string]any{connection.FieldAuthorizationEncrypted: "changed"}, edits[0].Diff)
 }
 
 // numberedGrants is a store that numbers the tokens it issues.

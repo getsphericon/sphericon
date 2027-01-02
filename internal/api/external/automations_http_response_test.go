@@ -202,7 +202,8 @@ func TestExternalEnrollmentReturnsTheKeptResponseWhileItRuns(t *testing.T) {
 	require.Equal(t, []string{"coupon"}, names)
 	kept := running.HTTP[0]
 	assert.Equal(t, int32(http.StatusOK), kept.Status)
-	assert.JSONEq(t, `"X1"`, string(kept.Body.Value["code"]))
+	code := testhelper.JSONValue[string](t, kept.Body.Value["code"])
+	assert.Equal(t, "X1", code)
 	assert.False(t, kept.Dropped.Set)
 }
 
@@ -218,7 +219,8 @@ func TestExternalEnrollmentsAreListedWithTheKeptResponse(t *testing.T) {
 	require.Equal(t, []int64{fixtures.AutomationRunEnrollingCouponCallingID}, listedIDs)
 	names := lo.Map(listed.Items[0].HTTP, func(r externalapi.KeptResponse, _ int) string { return r.Name })
 	require.Equal(t, []string{"coupon"}, names)
-	assert.JSONEq(t, `"X1"`, string(listed.Items[0].HTTP[0].Body.Value["code"]))
+	code := testhelper.JSONValue[string](t, listed.Items[0].HTTP[0].Body.Value["code"])
+	assert.Equal(t, "X1", code)
 }
 
 // The kept response is cleared when the Enrollment ends.

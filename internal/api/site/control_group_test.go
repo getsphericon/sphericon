@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"testing"
 	"time"
@@ -14,6 +13,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/controlgroupperiod"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/contacts/eligibility"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -89,9 +89,8 @@ func TestAnAdminTurnsTheControlGroupOn(t *testing.T) {
 	require.Equal(t, []auditaction.Action{auditaction.WorkspaceControlGroupChange}, actions)
 	assert.Equal(t, testhelper.ID(fixtures.AdminAliceID), entries[0].Actor.ID)
 	assert.Contains(t, entries[0].Diff, "control_group_period", "a new period is named")
-	diff, err := json.Marshal(lo.OmitByKeys(entries[0].Diff, []string{"control_group_period"}))
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"control_group_enabled":{"from":false,"to":true},"control_group_share":{"from":5,"to":10}}`, string(diff))
+	settings := lo.OmitByKeys(entries[0].Diff, []string{"control_group_period"})
+	assert.Equal(t, map[string]any{eligibility.DiffControlGroupEnabled: events.Change(false, true), eligibility.DiffControlGroupShare: events.Change(5.0, 10.0)}, settings)
 }
 
 // A reset, a new share and turning the group off each end the running period, which stays; the first two

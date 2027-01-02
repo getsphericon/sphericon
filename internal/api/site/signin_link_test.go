@@ -96,8 +96,7 @@ func TestSigninLinkingAnUnprovenAddressClearsThePasswordAndEndsTheSessions(t *te
 	linked := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserIdentityLink)
 	targets := auditTargetIDs(linked)
 	require.Equal(t, []string{testhelper.ID(fixtures.OwnerJohnID)}, targets)
-	diff := diffOf(t, linked[0])
-	assert.JSONEq(t, `{"provider":"google"}`, diff)
+	assert.Equal(t, map[string]any{"provider": "google"}, linked[0].Diff)
 }
 
 // An Instance with no Sign-up items takes the Unverified User over at the callback, as the answers do
@@ -143,8 +142,7 @@ func TestSigninTheNotMeLinkUnlinksTheIdentityAndEndsEverySession(t *testing.T) {
 	unlinked := env.AuditEntries(t, fixtures.AcmeID, auditaction.UserIdentityUnlink)
 	targets := auditTargetIDs(unlinked)
 	require.Equal(t, []string{testhelper.ID(fixtures.MemberMaryID)}, targets)
-	diff := diffOf(t, unlinked[0])
-	assert.JSONEq(t, `{"provider":"google"}`, diff)
+	assert.Equal(t, map[string]any{"provider": "google"}, unlinked[0].Diff)
 }
 
 // It takes the only way in away too: the owner of the mailbox then resets the password

@@ -65,6 +65,16 @@ func valuesUnder(node any, key string) []any {
 	return found
 }
 
+// JSONValue is the value of a property a typed client leaves as raw JSON, read as a V, so that a test compares
+// it with assert.Equal. A property the object does not have, a null and a value of another type fail the test.
+func JSONValue[V any](tb testing.TB, raw []byte) V {
+	tb.Helper()
+	var value *V
+	require.NoError(tb, json.Unmarshal(raw, &value), string(raw))
+	require.NotNil(tb, value, "the property is null")
+	return *value
+}
+
 // JSONFieldsOf is the top-level fields of the JSON object raw holds.
 func JSONFieldsOf(tb testing.TB, raw string) map[string]json.RawMessage {
 	tb.Helper()

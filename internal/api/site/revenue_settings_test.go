@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -10,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -156,9 +156,7 @@ func TestAChangeOfTheRevenueSettingsIsAudited(t *testing.T) {
 	recorded := env.AuditEntries(t, fixtures.AcmeID, auditaction.WorkspaceUpdate)
 	actors := lo.Map(recorded, func(e *events.AuditEntry, _ int) string { return e.Actor.Name })
 	require.Equal(t, []string{fixtures.AdminAliceName}, actors)
-	diff, err := json.Marshal(recorded[0].Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"reporting_currency":{"from":null,"to":"EUR"},"attribution_window_days":{"from":5,"to":10}}`, string(diff))
+	assert.Equal(t, map[string]any{workspace.FieldReportingCurrency: events.Change(nil, "EUR"), workspace.FieldAttributionWindowDays: events.Change(5.0, 10.0)}, recorded[0].Diff)
 }
 
 // SqShopfrontYen has these settings already.
@@ -195,9 +193,7 @@ func TestTheFirstOrderCompletedChoosesTheReportingCurrencyAsTheSystemOnce(t *tes
 	actions := lo.Map(published, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
 	require.Equal(t, []auditaction.Action{auditaction.WorkspaceUpdate}, actions)
 	assert.Equal(t, events.ActorSystem, published[0].Actor.Kind)
-	diff, err := json.Marshal(published[0].Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"reporting_currency":{"from":null,"to":"EUR"}}`, string(diff))
+	assert.Equal(t, map[string]any{workspace.FieldReportingCurrency: events.Change(nil, "EUR")}, published[0].Diff)
 }
 
 // Of a system's two stores, one is counted by its own reports and one by the forwarded copy.
