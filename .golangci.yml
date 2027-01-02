@@ -9,7 +9,7 @@ formatters:
     - gci
   settings:
     # Standard library, then third parties, then this module, each group apart. goimports keeps groups too,
-    # but looks every import up in the module cache: a fifth of a cold run.
+    # but looks every import up in the module cache: a seventh of a cold run.
     gci:
       sections:
         - standard
