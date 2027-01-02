@@ -18621,12 +18621,6 @@ const (
 	InvitedAddressGlobexStaleID = 900
 	// InvitedAddressTidewaterTodayID is from fixtures/invited_addresses.
 	InvitedAddressTidewaterTodayID = 3600000
-	// InvitedOscarCollectKey is from fixtures/workspaces.
-	InvitedOscarCollectKey = "omck_test_invitedoscar_collect_key"
-	// InvitedOscarID is from fixtures/workspaces.
-	InvitedOscarID = 995040
-	// InvitedOscarName is from fixtures/workspaces.
-	InvitedOscarName = "Invited Oscar"
 	// JcAttentionCollectKey is from fixtures/workspaces.
 	JcAttentionCollectKey = "omck_test_jcattention_collect_key"
 	// JcAttentionID is from fixtures/workspaces.

@@ -1987,30 +1987,6 @@
     updated_at: '{{daysAgo 1}}',
   }
 - {
-    id: 903129,
-    broadcast_id: 903107,
-    contact_id: 903111,
-    workspace_id: 903100,
-    created_at: '{{daysAgo 1}}',
-    updated_at: '{{daysAgo 1}}',
-  }
-- {
-    id: 903130,
-    broadcast_id: 903107,
-    contact_id: 903112,
-    workspace_id: 903100,
-    created_at: '{{daysAgo 1}}',
-    updated_at: '{{daysAgo 1}}',
-  }
-- {
-    id: 903131,
-    broadcast_id: 903107,
-    contact_id: 903113,
-    workspace_id: 903100,
-    created_at: '{{daysAgo 1}}',
-    updated_at: '{{daysAgo 1}}',
-  }
-- {
     id: 903132,
     broadcast_id: 903108,
     contact_id: 903112,

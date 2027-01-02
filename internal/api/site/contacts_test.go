@@ -96,6 +96,9 @@ func TestSiteContactsCreateStoresTheAddressTrimmedAndLowerCased(t *testing.T) {
 	require.NoError(t, err)
 	stored := env.Unscoped.Contact.GetX(t.Context(), testhelper.Key(created.ID))
 	assert.Equal(t, "new.person@example.com", stored.Email.String())
+	assert.Equal(t, form.FirstName.Value, *stored.FirstName)
+	assert.Equal(t, form.LastName.Value, *stored.LastName)
+	assert.Equal(t, form.City.Value, *stored.City)
 }
 
 // A new contact answers with its tags ordered by name.

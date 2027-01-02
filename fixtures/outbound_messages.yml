@@ -6805,21 +6805,6 @@
   workspace_id: 903100
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-- id: 903130
-  kind: broadcast
-  sending_source: broadcasts
-  idempotency_key: 'broadcast:903130'
-  channel: email
-  destination: bob@dispatch.example.com
-  delivery_state: pending
-  broadcast_id: 903107
-  broadcast_recipient_id: 903130
-  contact_id: 903112
-  claimed_at: '{{daysAgo 1}}'
-  lease_ends_at: '{{hoursAgo 23}}'
-  workspace_id: 903100
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
 - id: 903132
   kind: broadcast
   sending_source: broadcasts

@@ -132,12 +132,6 @@
   role: member
   created_at: '{{daysAgo 1}}'
   updated_at: '{{daysAgo 1}}'
-- id: 995040
-  invitation_id: 995040
-  workspace_id: 995040
-  role: member
-  created_at: '{{daysAgo 1}}'
-  updated_at: '{{daysAgo 1}}'
 - id: 1330000
   invitation_id: 1330000
   workspace_id: 1330000
