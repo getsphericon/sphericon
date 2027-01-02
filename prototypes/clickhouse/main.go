@@ -75,7 +75,7 @@ var (
 	messagesTable  = flag.String("messages", "messages_id", "the table of the Outbound messages")
 	read           = flag.String("read", final, "how the newest version is read: final, argmax, limitby, plain")
 	set            = flag.String("set", "", "ClickHouse settings, a=1,b=2")
-	only           = flag.String("only", "", "the cases whose name has one of these prefixes, comma-separated")
+	only           = flag.String("only", "", "the cases whose name has one of these prefixes, comma-separated; a name with = after it is that case alone")
 	runs           = flag.Int("runs", 7, "how many times each is measured, after one run that is not")
 	batch          = flag.Int("batch", 100_000, "the rows of a batch")
 	label          = flag.String("label", "", "the name of the run in the results")
@@ -107,7 +107,7 @@ func chosen(name string) bool {
 		return true
 	}
 	for p := range strings.SplitSeq(*only, ",") {
-		if strings.HasPrefix(name, p) {
+		if exact, ok := strings.CutSuffix(p, "="); ok && name == exact || !ok && strings.HasPrefix(name, p) {
 			return true
 		}
 	}

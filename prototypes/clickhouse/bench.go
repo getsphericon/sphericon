@@ -34,18 +34,27 @@ func summarize(d []time.Duration) spread {
 
 var idle = regexp.MustCompile(`([0-9.]+)% idle`)
 
-// waitQuiet waits until the processors of the machine, which is shared, are idle while this program is.
-func waitQuiet() {
-	if !*quiet {
-		return
+// idleNow is the share of the processors, which the machine shares with others, that is idle.
+func idleNow() float64 {
+	b, _ := exec.Command("top", "-l", "2", "-n", "0", "-s", "1").Output()
+	all := idle.FindAllStringSubmatch(string(b), -1)
+	if len(all) == 0 {
+		return 0
 	}
+	v, _ := strconv.ParseFloat(all[len(all)-1][1], 64)
+	return v
+}
+
+// idleBefore is what was idle before the case that is measured.
+var idleBefore float64
+
+// waitQuiet waits until the machine is idle while this program is, for a minute at most, unless -quiet is
+// off. What was idle stands beside each result.
+func waitQuiet() {
 	for try := 0; ; try++ {
-		b, _ := exec.Command("top", "-l", "2", "-n", "0", "-s", "1").Output()
-		all := idle.FindAllStringSubmatch(string(b), -1)
-		if len(all) > 0 {
-			if v, _ := strconv.ParseFloat(all[len(all)-1][1], 64); v >= 80 {
-				return
-			}
+		idleBefore = idleNow()
+		if !*quiet || idleBefore >= 75 || try == 8 {
+			return
 		}
 		if try%10 == 9 {
 			fmt.Println("  waiting for the machine to be quiet")
@@ -65,15 +74,17 @@ type result struct {
 	MemoryMB         float64
 	ReadRows         uint64
 	ReadMB           float64
+	Idle             float64
 	Error            string `json:",omitempty"`
 }
 
 func show(r result) {
+	r.Idle = idleBefore
 	if r.Error != "" {
 		fmt.Printf("%-24s %-26s ERROR %s\n", r.Case, r.Label, r.Error[:min(len(r.Error), 160)])
 	} else {
-		fmt.Printf("%-24s %-26s %8d  %8.0f ms (%.0f–%.0f)  sets %.0f copy %.0f rest %.0f  ids %d  mem %.0f MB read %d rows %.0f MB\n",
-			r.Case, r.Label, r.Count, r.Total.Median, r.Total.Min, r.Total.Max, r.Sets.Median, r.Copy.Median, r.Rest.Median, r.IDs, r.MemoryMB, r.ReadRows, r.ReadMB)
+		fmt.Printf("%-24s %-26s %8d  %8.0f ms (%.0f–%.0f)  sets %.0f copy %.0f rest %.0f  ids %d  mem %.0f MB read %d rows %.0f MB  idle %.0f%%\n",
+			r.Case, r.Label, r.Count, r.Total.Median, r.Total.Min, r.Total.Max, r.Sets.Median, r.Copy.Median, r.Rest.Median, r.IDs, r.MemoryMB, r.ReadRows, r.ReadMB, r.Idle)
 	}
 	record(r)
 }

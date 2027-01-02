@@ -35,3 +35,6 @@ go build -o proto ./prototypes/clickhouse
 ./proto reports-pg && ./proto reports-ch
 ./proto sql                                    # the query of each case
 ```
+
+`./proto copies` compares the ways the ids reach Postgres, and `-read`, `-set`, `-copy`, `-full` and `-cold` are described by
+`./proto sets -h`. Each case waits for the machine to be idle and writes what was idle beside its result.

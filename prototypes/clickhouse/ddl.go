@@ -7,7 +7,7 @@ import (
 	"github.com/ClickHouse/clickhouse-go/v2/lib/driver"
 )
 
-// eventColumns is the copy of an Event: what a Condition or a report reads. 0 and ” stand for no value, so
+// eventColumns is the copy of an Event: what a Condition or a report reads. 0 and the empty text stand for no value, so
 // that no column is Nullable (argMax skips a NULL, so it would answer with the Contact an Event had before).
 const eventColumns = `
 	workspace_id Int64 CODEC(Delta, ZSTD(1)),
