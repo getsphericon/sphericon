@@ -4,12 +4,16 @@ import { split } from './go-test-parts.ts'
 
 it('assigns each site test to exactly one CI shard, including names outside both ranges', () => {
   const names = [
-    'TestA',
-    'TestI',
-    'TestJ',
     'TestSiteA',
-    'TestSiteS',
-    'TestSiteT',
+    'TestSiteC',
+    'TestSiteD',
+    'TestSiteZ',
+    'TestO',
+    'TestR',
+    'TestA',
+    'TestN',
+    'TestS',
+    'TestSite',
     'Test_new',
     'Example',
   ]
@@ -18,8 +22,8 @@ it('assigns each site test to exactly one CI shard, including names outside both
     return names.filter((name) => filter.test(name) === (flag === 'run'))
   })
   expect(shards).toEqual([
-    ['TestA', 'TestI'],
-    ['TestSiteA', 'TestSiteS'],
-    ['TestJ', 'TestSiteT', 'Test_new', 'Example'],
+    ['TestSiteA', 'TestSiteC'],
+    ['TestSiteD', 'TestSiteZ', 'TestO', 'TestR'],
+    ['TestA', 'TestN', 'TestS', 'TestSite', 'Test_new', 'Example'],
   ])
 })
