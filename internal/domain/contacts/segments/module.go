@@ -242,16 +242,6 @@ func (s *Module) preview(ctx context.Context, ws *scoped.Scoped, in PreviewInput
 	return res, nil
 }
 
-// Count counts the Contacts matching a stored Segment, evaluated live, and the ones it leaves out
-// because their engagement is unknown, as Preview does.
-func (s *Module) Count(ctx context.Context, ws *scoped.Scoped, id int64) (Counts, error) {
-	seg, err := ws.Segment().Get(ctx, id)
-	if err != nil {
-		return Counts{}, db.NotFoundAs(err, ErrNotFound)
-	}
-	return s.Preview(ctx, ws, PreviewInput{Condition: &seg.Condition})
-}
-
 // ContactsListInput names a page of a stored Segment's Contacts by number, every Contact without one,
 // narrowed by Filter.
 type ContactsListInput struct {

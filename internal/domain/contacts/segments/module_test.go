@@ -110,7 +110,7 @@ func TestUpdateIsWorkspaceScoped(t *testing.T) {
 	require.ErrorIs(t, err, segments.ErrNotFound)
 }
 
-func TestPreviewAndCountAgree(t *testing.T) {
+func TestPreviewCountsTheContactsTheConditionMatches(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*segments.Module](env)
 	ctx := t.Context()
@@ -128,13 +128,9 @@ func TestPreviewAndCountAgree(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 1, preview.Count)
 	assert.Nil(t, preview.Recipients, "no Channel was asked for")
-
-	count, err := m.Count(ctx, ws, fixtures.SegmentDuffEndsSoonID)
-	require.NoError(t, err)
-	assert.Equal(t, 1, count.Count)
 }
 
-func TestPreviewAndCountErrors(t *testing.T) {
+func TestPreviewRefusesABadConditionWhateverTheChannel(t *testing.T) {
 	env := testhelper.Setup(t)
 	m := testhelper.Module[*segments.Module](env)
 	ctx := t.Context()
@@ -144,9 +140,6 @@ func TestPreviewAndCountErrors(t *testing.T) {
 
 	_, err = m.Preview(ctx, scoped.New(env.DB, fixtures.AcmeID), segments.PreviewInput{Condition: new(testhelper.SegmentCondition(t, badCondition)), Channel: new(channels.Email)})
 	require.ErrorIs(t, err, segments.ErrInvalidCondition, "a Channel asked for changes nothing about a bad condition")
-
-	_, err = m.Count(ctx, scoped.New(env.DB, fixtures.GlobexID), fixtures.SegmentProPlanID)
-	require.ErrorIs(t, err, segments.ErrNotFound)
 }
 
 // A stored Segment "can be texted" counts and lists, live, the Contacts whose phone has an SMS
@@ -159,15 +152,13 @@ func TestASegmentOfContactsThatCanBeTextedCountsAndListsThem(t *testing.T) {
 	ws := scoped.New(env.DB, fixtures.TyrellID)
 	listed := func(id int64) (int, []int64) {
 		t.Helper()
-		count, err := m.Count(ctx, ws, id)
-		require.NoError(t, err)
 		page, err := m.ContactsList(ctx, ws, segments.ContactsListInput{SegmentID: &id, Page: pagination.Params{Page: 1, PageSize: 100}})
 		require.NoError(t, err)
 		ids := make([]int64, len(page.Items))
 		for i, c := range page.Items {
 			ids[i] = c.ID
 		}
-		return count.Count, ids
+		return page.TotalItems, ids
 	}
 	count, ids := listed(fixtures.SegmentTyrellTextableID)
 	assert.Equal(t, 1, count)
