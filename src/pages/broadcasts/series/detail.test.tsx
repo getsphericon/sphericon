@@ -11,10 +11,11 @@ import {
 } from '../../../generated/site-orval/site-broadcast-series/site-broadcast-series.msw.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as seriesRoute } from '../../../routes/workspaces/$workspaceId/broadcast-series_/$broadcastSeriesId/index.tsx'
+import { Route as reportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { page, workspace } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { linkTarget, routeMount } from '../../../test/routeMount.ts'
+import { linkTarget, routeMount, routePath } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { formatZonedDateTime } from '../../../utils/datetime.ts'
 import { BroadcastSeriesDetailPage } from './detail.tsx'
@@ -71,6 +72,8 @@ test("a series' page lists each issue with its figures and each skip with its re
     .toBeVisible()
   const issue = screen.getByRole('row').filter({ hasText: 'Sent' }).getByRole('link')
   const target = linkTarget(issue.element())
-  expect(target.path).toBe(`/workspaces/${PARAMS.workspaceId}/email-broadcasts/31/report`)
+  expect(target.path).toBe(
+    routePath(reportRoute, { workspaceId: PARAMS.workspaceId, broadcastId: '31' }),
+  )
   await expectAccessible()
 })
