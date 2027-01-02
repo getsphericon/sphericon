@@ -178,9 +178,9 @@ func auditedWindow(channel string, country any, hours []any) map[string]any {
 }
 
 // auditedHours are the same minutes of each of the days, as an Audit entry's Diff holds them.
-func auditedHours(start, end float64, days ...string) []any {
-	return lo.Map(days, func(day string, _ int) any {
-		return map[string]any{"day": day, "startMinute": start, "endMinute": end}
+func auditedHours(start, end float64, days ...siteapi.Weekday) []any {
+	return lo.Map(days, func(day siteapi.Weekday, _ int) any {
+		return map[string]any{"day": string(day), "startMinute": start, "endMinute": end}
 	})
 }
 
@@ -223,8 +223,7 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 	published := testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 	actions := lo.Map(published, func(e *events.AuditEntry, _ int) auditaction.Action { return e.Action })
 	require.Equal(t, []auditaction.Action{auditaction.WorkspaceSendingRulesChange}, actions)
-	week := []string{"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"}
-	wholeDay, working := auditedHours(0, 1440, week...), auditedHours(540, 1080, week[:5]...)
+	wholeDay, working := auditedHours(0, 1440, everyDay...), auditedHours(540, 1080, workdays...)
 	assert.Equal(t, map[string]any{
 		sendingrules.DiffFrequencyCaps: events.Change(
 			[]any{auditedCap("sms", nil, 3.0, 1440.0)},
@@ -232,7 +231,7 @@ func TestAnOwnerReplacesTheSendingRulesAndTheChangeIsAudited(t *testing.T) {
 		),
 		sendingrules.DiffSendingWindows: events.Change(
 			[]any{auditedWindow("sms", nil, wholeDay), auditedWindow("whatsapp", nil, wholeDay)},
-			[]any{auditedWindow("sms", nil, auditedHours(480, 1200, week...)), auditedWindow("sms", "US", working), auditedWindow("whatsapp", nil, wholeDay)},
+			[]any{auditedWindow("sms", nil, auditedHours(480, 1200, everyDay...)), auditedWindow("sms", "US", working), auditedWindow("whatsapp", nil, wholeDay)},
 		),
 	}, published[0].Diff)
 	recorded := env.AuditEntries(t, fixtures.AcmeID, auditaction.WorkspaceSendingRulesChange)
