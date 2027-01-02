@@ -21,7 +21,7 @@ import { NewTopicModal } from './TopicModal.tsx'
 
 const WORKSPACE_ID = '101'
 const LIST_ROUTE = routeMount(topicsRoute, { workspaceId: WORKSPACE_ID })
-const LIST = `/workspaces/${WORKSPACE_ID}/settings/topics`
+const LIST = LIST_ROUTE.initialPath
 
 const renderTopics = async (initialPath = LIST) =>
   renderWithRouter(<TopicsListPage />, {

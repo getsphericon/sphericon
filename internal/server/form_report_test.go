@@ -30,14 +30,13 @@ func TestPopupReportCountsAcceptedFillingsAndKeepsFiguresAfterErasure(t *testing
 	owner := env.SiteActor(t, fixtures.SqOwnerEmail)
 	workspace := testhelper.EID[siteapi.EntityID](fixtures.SqConfirmerID)
 	form := testhelper.EID[siteapi.EntityID](fixtures.OnsiteFormSqConfirmerSignupID)
-	content := testFormDocument(
-		`{"type":"Heading","props":{"id":"headline","text":"Join the newsletter"}},
-		 {"type":"Email","props":{"id":"email","label":"Email"}},
-		 {"type":"FirstName","props":{"id":"first","label":"First name"}},
-		 {"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}},
-		 {"type":"UrlButton","props":{"id":"details","url":"https://example.com/details","label":"Details"}}`,
-		`{"type":"UrlButton","props":{"id":"next","url":"https://example.com/next","label":"Next offer"}}`,
-	)
+	content := testFormDocument([]formBlock{
+		{Type: "Heading", Props: map[string]any{"id": "headline", "text": "Join the newsletter"}},
+		{Type: "Email", Props: map[string]any{"id": "email", "label": "Email"}},
+		{Type: "FirstName", Props: map[string]any{"id": "first", "label": "First name"}},
+		{Type: "Button", Props: map[string]any{"id": "submit", "label": "Join", "action": "submit"}},
+		{Type: "UrlButton", Props: map[string]any{"id": "details", "url": "https://example.com/details", "label": "Details"}},
+	}, []formBlock{{Type: "UrlButton", Props: map[string]any{"id": "next", "url": "https://example.com/next", "label": "Next offer"}}})
 	// test writes: both steps have a URL action so observations can name the action's actual step.
 	popup, err := owner.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
 		Name: "Form under test", Definition: siteapi.SiteOnsiteFormDefinition{
@@ -313,7 +312,7 @@ func TestFormCapturesNetRevenueOnceOnTheDayAndDeviceOfTheLastSubmit(t *testing.T
 	order := func(action, id, total, currency string) {
 		t.Helper()
 		// test writes: the report must follow each completion, cancellation and refund.
-		env.ShopEmailOrder(t, fixtures.SqConfirmerID, email, action, map[string]string{"order_id": fmt.Sprintf("%q", id), "currency": fmt.Sprintf("%q", currency), "total": total})
+		env.ShopEmailOrder(t, fixtures.SqConfirmerID, email, action, map[string]string{"order_id": testhelper.JSONString(id), "currency": testhelper.JSONString(currency), "total": total})
 	}
 	read := func() *siteapi.OnsiteFormReport {
 		t.Helper()

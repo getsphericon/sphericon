@@ -1,0 +1,10 @@
+{
+  "id": "no-url-joined-in-ts-tests",
+  "code": "const NEW = `${LIST}/new`\n",
+  "flagged": ["src/pages/topics/list.test.tsx", "src/console/jobs.test.ts"],
+  "passes": [
+    "src/router.test.ts",
+    "src/test/routeMount.ts",
+    "packages/analytics/src/visits.test.ts"
+  ]
+}

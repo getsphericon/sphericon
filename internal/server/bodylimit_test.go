@@ -63,15 +63,12 @@ func withSmallBodyCap() testhelper.Option {
 	return testhelper.WithConfig(func(c *config.Config) { c.BodyLimits.Default = bodyCap })
 }
 
-// pingFrame is a valid JSON-RPC ping request with an empty pad.
-const pingFrame = `{"jsonrpc":"2.0","id":1,"method":"ping","params":{"pad":""}}`
-
-// pingPadToCap is the pad that makes a ping exactly bodyCap bytes long.
-const pingPadToCap = bodyCap - len(pingFrame)
-
-// jsonRPCPing is pingFrame with pad bytes in its pad.
-func jsonRPCPing(pad int) string {
-	return strings.Replace(pingFrame, `"pad":""`, `"pad":"`+strings.Repeat("a", pad)+`"`, 1)
+// jsonRPCPing is a valid JSON-RPC ping request with pad bytes in its pad.
+func jsonRPCPing(t *testing.T, pad int) string {
+	t.Helper()
+	return testhelper.Document(t, map[string]any{
+		"jsonrpc": "2.0", "id": 1, "method": "ping", "params": map[string]any{"pad": strings.Repeat("a", pad)},
+	})
 }
 
 // The SES hook relies on the global cap: an oversized notification is a 413
@@ -94,8 +91,11 @@ func TestMCPOversizedBodyIsRejected(t *testing.T) {
 		})
 	}
 
-	over := post(jsonRPCPing(pingPadToCap + 1))
+	// The pad that makes a ping exactly bodyCap bytes long.
+	padToCap := bodyCap - len(jsonRPCPing(t, 0))
+
+	over := post(jsonRPCPing(t, padToCap+1))
 	assert.Equal(t, http.StatusRequestEntityTooLarge, over.Code)
-	atCap := post(jsonRPCPing(pingPadToCap))
+	atCap := post(jsonRPCPing(t, padToCap))
 	assert.Equal(t, http.StatusOK, atCap.Code)
 }

@@ -35,7 +35,7 @@ import {
 } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, routePath } from '../../../test/routeMount.ts'
 import { connection } from '../../../test/sendingProviders.ts'
 import { worker } from '../../../test/worker.ts'
 import { clearOAuthDraft } from '../../../utils/oauthDraft.ts'
@@ -82,18 +82,20 @@ const directProvider: SiteProviderCatalogEntry = {
   },
 }
 
-const PLATFORM = `/workspaces/101/settings/integrations/${provider.providerId}`
+const PARAMS = { workspaceId: '101', providerId: provider.providerId }
+const PLATFORM = routePath(platformRoute, PARAMS)
+const NEW = routePath(newConnectionRoute, PARAMS)
 
 const CONNECTION = { route: connectionRoute, ui: <IntegrationConnectionPage /> }
 const NEW_CONNECTION = { route: newConnectionRoute, ui: <NewConnectionModal /> }
 
 // The service's page, its dialog of a new Connection as its child route, and the page of a Connection.
-async function renderStore(path = '') {
+async function renderStore(initialPath = PLATFORM) {
   worker.use(getSiteEventSourcesListMockHandler([]))
   return renderWithRouter(<PlatformSourcePage />, {
-    ...routeMount(platformRoute, { workspaceId: '101', providerId: provider.providerId }),
+    ...routeMount(platformRoute, PARAMS),
     destinations: [CONNECTION, NEW_CONNECTION],
-    ...(path && { initialPath: `${PLATFORM}${path}` }),
+    initialPath,
   })
 }
 
@@ -148,7 +150,7 @@ function serveStores(permissions: Permission[] = ['integrations:manage']) {
 
 test('a Member without the permission reads why the store cannot be connected', async () => {
   serveStores([])
-  const { screen } = await renderStore('/connections/new')
+  const { screen } = await renderStore(NEW)
   const dialog = screen.getByRole('dialog', { name: 'Add connection' })
   await expect.element(dialog.getByText(/You do not have permission to add this/)).toBeVisible()
   await expect.element(dialog.getByRole('textbox')).not.toBeInTheDocument()
@@ -182,7 +184,9 @@ test('a saved Connection opens on its page, which Back does not leave for the fo
   await dialog.getByRole('button', { name: 'Save changes' }).click()
 
   await expect.element(screen.getByRole('heading', { name: 'Back office' })).toBeVisible()
-  expect(router.state.location.pathname).toBe(`${PLATFORM}/connections/${saved.id}`)
+  expect(router.state.location.pathname).toBe(
+    routePath(connectionRoute, { ...PARAMS, connectionId: saved.id }),
+  )
   router.history.back()
   await expect.poll(() => router.state.location.pathname).toBe(PLATFORM)
 })
@@ -197,7 +201,7 @@ test('a success that arrives after the person left does not pull them back', asy
       return HttpResponse.json(connection(8, directProvider.providerId), { status: 201 })
     }),
   )
-  const { screen, router, queryClient } = await renderStore('/connections/new')
+  const { screen, router, queryClient } = await renderStore(NEW)
   const dialog = screen.getByRole('dialog', { name: 'Add connection' })
   await dialog.getByRole('textbox', { name: 'Name' }).fill('Back office')
   await dialog.getByRole('button', { name: 'Save changes' }).click()
@@ -218,7 +222,7 @@ test('a late authorization answer does not send the person to the store', async 
       return HttpResponse.json({ authorizationUrl })
     }),
   )
-  const { screen, router, queryClient } = await renderStore('/connections/new')
+  const { screen, router, queryClient } = await renderStore(NEW)
   const dialog = screen.getByRole('dialog', { name: 'Add connection' })
   await dialog.getByRole('textbox', { name: 'Name' }).fill('North store')
   await dialog.getByRole('button', { name: 'Continue to authorization' }).click()
@@ -247,7 +251,7 @@ test('a service the catalog no longer lists keeps the Connections that do not se
 
   await expect
     .element(screen.getByRole('link', { name: 'Saved store' }))
-    .toHaveAttribute('href', `${PLATFORM}/connections/${testId(8)}`)
+    .toHaveAttribute('href', routePath(connectionRoute, { ...PARAMS, connectionId: testId(8) }))
   await expect.element(screen.getByText('Sending account')).not.toBeInTheDocument()
   await expect.element(screen.getByRole('link', { name: 'Add connection' })).not.toBeInTheDocument()
 })

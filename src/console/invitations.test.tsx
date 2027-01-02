@@ -28,6 +28,7 @@ import {
 import { getStaffInstanceGetLicenseMockHandler } from '../generated/staff-orval/staffmember-instance/staffmember-instance.msw.ts'
 import { Route as newInvitationRoute } from '../routes/console/_authed/invitations.new.tsx'
 import { Route as invitationsRoute } from '../routes/console/_authed/invitations.tsx'
+import { Route as activateRoute } from '../routes/console/activate.tsx'
 import { expectAccessible } from '../test/expectAccessible.ts'
 import { staffLicense, staffMe, testId, TIMESTAMPS } from '../test/payloads.ts'
 import { staffProblem as problem } from '../test/problem.ts'
@@ -35,7 +36,7 @@ import { idle } from '../test/queryClients.ts'
 import { recording } from '../test/recording.ts'
 import { renderApp, renderWithRouter } from '../test/renderWithRouter.tsx'
 import { requestGate } from '../test/requestGate.ts'
-import { routeMount } from '../test/routeMount.ts'
+import { routeMount, routePath } from '../test/routeMount.ts'
 import { signedInStaff } from '../test/staffSession.ts'
 import { worker } from '../test/worker.ts'
 import { ConsoleInvitationsPage, NewStaffInvitationModal } from './invitations.tsx'
@@ -65,7 +66,7 @@ function staffInvitationJourney() {
   const activated: unknown[] = []
   const signedIn: unknown[] = []
   const verified: unknown[] = []
-  const activationUrl = new URL(`/console/activate#${token}`, window.location.origin).href
+  const activationUrl = new URL(`${routePath(activateRoute)}#${token}`, window.location.origin).href
 
   worker.use(
     http.get(getStaffMeGetUrl(), () => (staff ? HttpResponse.json(staff) : problem(401))),

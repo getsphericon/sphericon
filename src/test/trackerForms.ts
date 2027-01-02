@@ -4,6 +4,11 @@ import { onTestFinished, vi } from 'vitest'
 
 import type { PublicForm } from '../../packages/analytics/src/formDisplay.ts'
 import { formTestDocument } from '../../packages/analytics/src/formTestDocument.ts'
+import { getSphericonFormAPI } from '../../packages/analytics/src/generated/forms/client.ts'
+import type {
+  FormConfigReadParams,
+  FormContentReadParams,
+} from '../../packages/analytics/src/generated/forms/models.ts'
 import { answerOf, inTurn } from './answers.ts'
 
 const runtime = new URL('../../packages/analytics/src/formDisplay.ts', import.meta.url)
@@ -16,6 +21,16 @@ export const formDisplayHandler = http.get(
       headers: { 'Content-Type': 'text/javascript' },
     }),
 )
+
+const formHostApi = getSphericonFormAPI()
+
+// The addresses at which the tracker reads the Form host's configuration and a form's content.
+export function formConfigUrl(params: FormConfigReadParams): string {
+  return new URL(formHostApi.getFormConfigReadUrl(params), location.origin).href
+}
+export function formContentUrl(params: FormContentReadParams): string {
+  return new URL(formHostApi.getFormContentReadUrl(params), location.origin).href
+}
 
 type ConfigAnswer = (config: Response) => Response | Promise<Response>
 

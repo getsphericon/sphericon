@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
-	"strings"
 	"testing"
 
 	"github.com/brianvoe/gofakeit/v7"
@@ -30,8 +29,7 @@ type inspectedWarehouse struct {
 func (w *inspectedWarehouse) Provider() integrations.Provider {
 	provider := w.Warehouse.Provider()
 	provider.Connection = w
-	provider.Manifest.AccountSchemaJson = strings.Replace(provider.Manifest.GetAccountSchemaJson(),
-		`"properties":{`, `"properties":{"schema":{"type":"string","title":"Schema"},`, 1)
+	provider.Manifest.AccountSchemaJson = withSetting(provider.Manifest.GetAccountSchemaJson(), "schema", map[string]any{"type": "string", "title": "Schema"})
 	return provider
 }
 

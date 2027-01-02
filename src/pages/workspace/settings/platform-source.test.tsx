@@ -41,7 +41,7 @@ import {
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, routePath } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { NewPlatformInputModal } from './NewPlatformInputModal.tsx'
 import { PlatformInputModal, PlatformSourcePage } from './platform-source.tsx'
@@ -86,7 +86,9 @@ async function confirmTyped(screen: Screen, title: string, confirm: string) {
   await dialog.getByRole('button', { name: confirm }).click()
 }
 
-const PLATFORM = '/workspaces/101/settings/integrations/segment'
+const SEGMENT = { workspaceId: '101', providerId: 'segment' }
+const PLATFORM = routePath(Route, SEGMENT)
+const NEW_INPUT = routePath(newInputRoute, SEGMENT)
 
 // The platform's page with its dialogs of an input as its child routes.
 const renderPlatform = async (platform: string, inputId?: string) =>
@@ -97,7 +99,7 @@ const renderPlatform = async (platform: string, inputId?: string) =>
       { route: newInputRoute, ui: <NewPlatformInputModal /> },
     ],
     ...(inputId && {
-      initialPath: `/workspaces/101/settings/integrations/${platform}/inputs/${inputId}`,
+      initialPath: routePath(inputRoute, { workspaceId: '101', providerId: platform, inputId }),
     }),
   })
 
@@ -696,9 +698,9 @@ test.each([testId(99), testId(71), 'abc'])(
 
 const renderNewInput = async () =>
   renderWithRouter(<PlatformSourcePage />, {
-    ...routeMount(Route, { workspaceId: '101', providerId: 'segment' }),
+    ...routeMount(Route, SEGMENT),
     destinations: [{ route: newInputRoute, ui: <NewPlatformInputModal /> }],
-    initialPath: `${PLATFORM}/inputs/new`,
+    initialPath: NEW_INPUT,
   })
 
 test('Back after the new Key is closed does not return to the sent form', async () => {
@@ -718,7 +720,7 @@ test('Back after the new Key is closed does not return to the sent form', async 
   )
   const { screen, router } = await renderPlatform('segment')
   await screen.getByRole('link', { name: 'Add input' }).click()
-  expect(router.state.location.pathname).toBe(`${PLATFORM}/inputs/new`)
+  expect(router.state.location.pathname).toBe(NEW_INPUT)
   const dialog = screen.getByRole('dialog', { name: 'Add input' })
   await dialog.getByRole('textbox', { name: 'Input name' }).fill('Default')
   await dialog.getByRole('button', { name: 'Add input' }).click()
@@ -760,7 +762,7 @@ test('the dialog of a new input stays open while its write is pending', async ()
   await userEvent.keyboard('{Escape}')
 
   await expect.element(dialog.getByRole('button', { name: 'Close' })).not.toBeInTheDocument()
-  expect(router.state.location.pathname).toBe(`${PLATFORM}/inputs/new`)
+  expect(router.state.location.pathname).toBe(NEW_INPUT)
   gate.release()
   const issued = screen.getByRole('dialog', { name: 'Default' })
   await expect.element(issued.getByRole('textbox', { name: /^Copy this Key now/ })).toBeVisible()

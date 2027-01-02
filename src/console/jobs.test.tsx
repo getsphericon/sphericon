@@ -64,7 +64,7 @@ test('a Staff member confirms a job cancellation before it is requested', async 
   await expectAccessible()
   expect(cancellations).toEqual([])
   await confirm.click()
-  await expect.poll(() => cancellations).toEqual([`POST /ui-staff/job-queue/jobs/${job.id}/cancel`])
+  await expect.poll(() => cancellations).toEqual([`POST ${getStaffJobsCancelUrl(job.id)}`])
 })
 
 // Each answer is built per request: a Response body is read once.

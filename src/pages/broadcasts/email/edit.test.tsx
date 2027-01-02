@@ -51,6 +51,7 @@ import {
 import { getSiteWorkspacesGetVerifiedAddressRuleUrl } from '../../../generated/site-orval/site-workspaces/site-workspaces.ts'
 import { Route as emailEditRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/edit.tsx'
 import { Route as emailReportRoute } from '../../../routes/workspaces/$workspaceId/email-broadcasts/$broadcastId/report.tsx'
+import { Route as segmentRoute } from '../../../routes/workspaces/$workspaceId/segments/$segmentId/index.tsx'
 import { answerOf, inTurn } from '../../../test/answers.ts'
 import {
   broadcastReads,
@@ -84,7 +85,7 @@ import { recording } from '../../../test/recording.ts'
 import type { Screen } from '../../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
-import { linkTarget, routeMount } from '../../../test/routeMount.ts'
+import { linkTarget, routeMount, routePath } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { formatDateTime, formatLocalDateTime } from '../../../utils/datetime.ts'
@@ -221,7 +222,9 @@ test("the dialog's link opens the Segment the review counted", async () => {
     .getByRole('link', { name: 'contacts with an unverified address' })
   await expect.element(link).toBeVisible()
   await expectAccessible()
-  expect(linkTarget(link.element()).path).toBe(`/workspaces/101/segments/${testId(9)}`)
+  expect(linkTarget(link.element()).path).toBe(
+    routePath(segmentRoute, { workspaceId: '101', segmentId: testId(9) }),
+  )
 })
 
 test('a rule that cannot be read is said so, not taken for off', async () => {

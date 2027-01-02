@@ -292,8 +292,8 @@ func TestAWhatsAppBroadcastSendsItsUnsubscribeLink(t *testing.T) {
 	found := regexp.MustCompile(`e/u/([A-Za-z0-9._~-]+)`).FindAllStringSubmatch(body, -1)
 	require.NotEmpty(t, found, body)
 	token := found[0][1]
-	assert.Contains(t, body, `"text":"`+base+`e/u/`+token+`"`, "the body holds the whole link")
-	assert.Contains(t, body, `"text":"e/u/`+token+`"`, "the button holds what follows the template's address")
+	texts := testhelper.JSONValuesOf(t, body, "text")
+	assert.Equal(t, []any{base + "e/u/" + token, "e/u/" + token}, texts, "the body holds the whole link, the button what follows the template's address")
 	target, err := env.Tracker.DecodeUnsub(token)
 	require.NoError(t, err)
 	assert.Equal(t, fmt.Sprintf("%d %s broadcasts", fixtures.ChatlineID, fixtures.ContactChatlineTessPhone),

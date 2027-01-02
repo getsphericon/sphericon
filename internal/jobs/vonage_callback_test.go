@@ -4,7 +4,6 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -45,7 +44,7 @@ func TestVonageDeliveryCallback(t *testing.T) {
 				sentHooks = append(sentHooks, sent.WebhookURL)
 				sentMu.Unlock()
 				w.WriteHeader(http.StatusAccepted)
-				fmt.Fprintf(w, `{"message_uuid":%q}`, messageID)
+				assert.NoError(t, json.NewEncoder(w).Encode(map[string]string{"message_uuid": messageID}))
 			}))
 			t.Cleanup(server.Close)
 			executor := integrationexecutor.NewRegistry()

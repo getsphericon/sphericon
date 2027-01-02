@@ -2,7 +2,6 @@ package site_test
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 	"net/url"
 	"path"
@@ -279,8 +278,7 @@ func TestAVerifiedUserJoinsByTheLinkAtOnceAsAMember(t *testing.T) {
 	require.Equal(t, []string{testhelper.ID(fixtures.TidewaterInviteeNellID)}, targets)
 	assert.Equal(t, events.ActorUser, joins[0].Actor.Kind)
 	assert.Equal(t, fixtures.TidewaterInviteeNellName, joins[0].Actor.Name)
-	diff := diffOf(t, joins[0])
-	assert.Contains(t, diff, fmt.Sprintf(`"created_by":{"to":%d}`, fixtures.TidewaterManagerAbeID))
+	assert.Equal(t, events.Became(float64(fixtures.TidewaterManagerAbeID)), joins[0].Diff["created_by"])
 }
 
 func TestAMemberWhoFollowsTheLinkJoinsNothing(t *testing.T) {

@@ -219,7 +219,7 @@ async function openSetting(anchor: string) {
       revision: 1,
     }),
   )
-  return renderApp(`/workspaces/101/settings/privacy#${anchor}`)
+  return renderApp(`${PRIVACY_ROUTE.initialPath}#${anchor}`)
 }
 
 // The URL the refusals for the missing confirmation email link to.

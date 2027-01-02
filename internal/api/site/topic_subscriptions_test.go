@@ -2,6 +2,7 @@ package site_test
 
 import (
 	"net/http"
+	"net/url"
 	"testing"
 	"time"
 
@@ -462,7 +463,9 @@ func TestSiteATopicAddressAnswersAChallengeWhileItIsRegistered(t *testing.T) {
 	var answered string
 	desk.whileAsked = func() {
 		signed := integrationstest.SupportDeskChallenge(desk.asked[0].GetVerificationSettings()["secret"], "echo-42")
-		request := topicDeskRequest(t.Context(), desk.asked[0].GetUrl()+"?challenge=echo-42", signed)
+		address := lo.Must(url.Parse(desk.asked[0].GetUrl()))
+		address.RawQuery = url.Values{"challenge": {"echo-42"}}.Encode()
+		request := topicDeskRequest(t.Context(), address.String(), signed)
 		answered = env.Serve(request).Body.String()
 	}
 

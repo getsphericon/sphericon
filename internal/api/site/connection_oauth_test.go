@@ -3,7 +3,6 @@ package site_test
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -489,8 +488,12 @@ func (f *storeOAuthFixture) reply(t *testing.T, req *http.Request) (*http.Respon
 			assert.Equal(t, "fixture-code", req.PostForm.Get("code"))
 			assert.Equal(t, "1", req.PostForm.Get("expiring"))
 		}
-		_, _ = fmt.Fprintf(response,
-			`{"access_token":%q,"refresh_token":"fixture-refresh","expires_in":3600,"refresh_token_expires_in":7200,"scope":"read_customers"}`, token)
+		granted := map[string]any{
+			"access_token": token, "refresh_token": "fixture-refresh", "expires_in": 3600, "refresh_token_expires_in": 7200, "scope": "read_customers",
+		}
+		if err := json.NewEncoder(response).Encode(granted); err != nil {
+			return nil, err
+		}
 	case "/admin/api/2026-10/graphql.json":
 		body, err := io.ReadAll(req.Body)
 		if err != nil {

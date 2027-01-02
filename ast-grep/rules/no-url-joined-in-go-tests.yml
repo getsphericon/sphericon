@@ -29,6 +29,25 @@ rule:
               - kind: interpreted_string_literal
               - kind: raw_string_literal
             regex: '^["`](https?://[^/"`]+)?/[A-Za-z][^ <]*["`]$'
+    # A query parameter with its value. A prefix a link is compared with ends at the `=`.
+    - kind: binary_expression
+      all:
+        - has:
+            field: operator
+            regex: '^\+$'
+        - any:
+            - has:
+                field: right
+                regex: '^["`][?&][\w.]+=[^"`]+["`]$'
+            - has:
+                field: left
+                regex: '^["`][?&][\w.]+=[^"`]*["`]$'
+            - has:
+                field: left
+                kind: binary_expression
+                has:
+                  field: right
+                  regex: '^["`][?&][\w.]+=["`]$'
     - kind: call_expression
       all:
         - has:
@@ -38,4 +57,18 @@ rule:
             field: arguments
             has:
               nthChild: 1
-              regex: '^["`](https?://[^/"`]+)?/[A-Za-z][^ <]*["`]$'
+              any:
+                - regex: '^["`](https?://[^/"`]+)?/[A-Za-z][^ <]*["`]$'
+                - regex: '^["`]%s\?\w+=[^ ]*["`]$'
+    - kind: call_expression
+      all:
+        - has:
+            field: function
+            regex: '^fmt\.(Fprintf|Appendf)$'
+        - has:
+            field: arguments
+            has:
+              nthChild: 2
+              any:
+                - regex: '^["`](https?://[^/"`]+)?/[A-Za-z][^ <]*["`]$'
+                - regex: '^["`]%s\?\w+=[^ ]*["`]$'

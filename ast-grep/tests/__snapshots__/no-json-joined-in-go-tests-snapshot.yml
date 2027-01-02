@@ -28,6 +28,98 @@ snapshots:
         style: secondary
         start: 0
         end: 12
+  '`{` + draft + `,"type":"object"}`':
+    labels:
+      - source: '`{` + draft + `,"type":"object"}`'
+        style: primary
+        start: 0
+        end: 33
+      - source: +
+        style: secondary
+        start: 12
+        end: 13
+      - source: '`{`'
+        style: secondary
+        start: 0
+        end: 3
+  'assert.Contains(t, body, `"name":"`+name+`"`)':
+    labels:
+      - source: '`"name":"`+name+`"`'
+        style: primary
+        start: 25
+        end: 44
+      - source: +
+        style: secondary
+        start: 40
+        end: 41
+      - source: '`"name":"`'
+        style: secondary
+        start: 25
+        end: 35
+  'assert.Contains(t, body, `"properties":{"`+field+`":1}`)':
+    labels:
+      - source: '`"properties":{"`+field+`":1}`'
+        style: primary
+        start: 25
+        end: 55
+      - source: +
+        style: secondary
+        start: 48
+        end: 49
+      - source: '`"properties":{"`'
+        style: secondary
+        start: 25
+        end: 42
+  'blocks + `,{"type":"Button"}`':
+    labels:
+      - source: blocks + `,{"type":"Button"}`
+        style: primary
+        start: 0
+        end: 29
+      - source: +
+        style: secondary
+        start: 7
+        end: 8
+      - source: '`,{"type":"Button"}`'
+        style: secondary
+        start: 9
+        end: 29
+  'fmt.Appendf(nil, `{"message":%q}`, message)':
+    labels:
+      - source: fmt.Appendf(nil, `{"message":%q}`, message)
+        style: primary
+        start: 0
+        end: 43
+      - source: fmt.Appendf
+        style: secondary
+        start: 0
+        end: 11
+      - source: '`{"message":%q}`'
+        style: secondary
+        start: 17
+        end: 33
+      - source: '`{"message":%q}`'
+        style: secondary
+        start: 17
+        end: 33
+  'fmt.Fprintf(w, `{"message":%q}`, message)':
+    labels:
+      - source: fmt.Fprintf(w, `{"message":%q}`, message)
+        style: primary
+        start: 0
+        end: 41
+      - source: fmt.Fprintf
+        style: secondary
+        start: 0
+        end: 11
+      - source: '`{"message":%q}`'
+        style: secondary
+        start: 15
+        end: 31
+      - source: '`{"message":%q}`'
+        style: secondary
+        start: 15
+        end: 31
   'fmt.Sprintf(`{"currentPassword":%q}`, password)':
     labels:
       - source: fmt.Sprintf(`{"currentPassword":%q}`, password)
@@ -46,6 +138,86 @@ snapshots:
         style: secondary
         start: 12
         end: 36
+  'id := jx.Raw(`"` + id + `"`)':
+    labels:
+      - source: '`"` + id + `"`'
+        style: primary
+        start: 13
+        end: 27
+      - source: +
+        style: secondary
+        start: 22
+        end: 23
+      - source: jx.Raw
+        style: secondary
+        start: 6
+        end: 12
+      - source: jx.Raw(`"` + id + `"`)
+        style: secondary
+        start: 6
+        end: 28
+      - source: (`"` + id + `"`)
+        style: secondary
+        start: 12
+        end: 28
+  'list := json.RawMessage("[" + blocks + "]")':
+    labels:
+      - source: '"[" + blocks + "]"'
+        style: primary
+        start: 24
+        end: 42
+      - source: +
+        style: secondary
+        start: 37
+        end: 38
+      - source: json.RawMessage
+        style: secondary
+        start: 8
+        end: 23
+      - source: json.RawMessage("[" + blocks + "]")
+        style: secondary
+        start: 8
+        end: 43
+      - source: ("[" + blocks + "]")
+        style: secondary
+        start: 23
+        end: 43
+  'props := map[string]string{"order_id": `"` + id + `"`}':
+    labels:
+      - source: '`"` + id + `"`'
+        style: primary
+        start: 39
+        end: 53
+      - source: '"order_id"'
+        style: secondary
+        start: 27
+        end: 37
+      - source: '"order_id": `"` + id + `"`'
+        style: secondary
+        start: 27
+        end: 53
+      - source: '`"` + id + `"`'
+        style: secondary
+        start: 39
+        end: 53
+  'props := map[string]string{"order_id": fmt.Sprintf("%q", id)}':
+    labels:
+      - source: fmt.Sprintf("%q", id)
+        style: primary
+        start: 39
+        end: 60
+      - source: '"order_id"'
+        style: secondary
+        start: 27
+        end: 37
+      - source: '"order_id": fmt.Sprintf("%q", id)'
+        style: secondary
+        start: 27
+        end: 60
+      - source: fmt.Sprintf("%q", id)
+        style: secondary
+        start: 39
+        end: 60
   'same := got == `{"value":"` + value + `"}`':
     labels:
       - source: '`{"value":"` + value + `"}`'
@@ -60,3 +232,21 @@ snapshots:
         style: secondary
         start: 15
         end: 27
+  'want := fmt.Sprintf(`"created_by":{"to":%d}`, id)':
+    labels:
+      - source: fmt.Sprintf(`"created_by":{"to":%d}`, id)
+        style: primary
+        start: 8
+        end: 49
+      - source: fmt.Sprintf
+        style: secondary
+        start: 8
+        end: 19
+      - source: '`"created_by":{"to":%d}`'
+        style: secondary
+        start: 20
+        end: 44
+      - source: '`"created_by":{"to":%d}`'
+        style: secondary
+        start: 20
+        end: 44

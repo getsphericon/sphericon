@@ -15,7 +15,7 @@ import { idle } from '../test/queryClients.ts'
 import { renderWithProviders } from '../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
 import { requestGate } from '../test/requestGate.ts'
-import { routeMount } from '../test/routeMount.ts'
+import { routeMount, withSearch } from '../test/routeMount.ts'
 import { FormActions } from './FormActions.tsx'
 import { SaveForm } from './SaveForm.tsx'
 import { useAppForm } from './useAppForm.ts'
@@ -153,7 +153,7 @@ test('leaving a page asks while it holds changes, and not while its Save carries
 async function renderDialog(save?: () => Promise<void>, path = DIALOG.initialPath) {
   return renderWithRouter(<Outlet />, {
     ...LIST,
-    initialPath: `${path}?search=prom&page=2`,
+    initialPath: withSearch({ initialPath: path }, { search: 'prom', page: '2' }).initialPath,
     destinations: [
       {
         route: newTopicRoute,

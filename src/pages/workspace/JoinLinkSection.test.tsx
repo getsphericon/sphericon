@@ -16,7 +16,7 @@ import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/sit
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
-import { renderTeam, TEAM } from '../../test/renderTeam.tsx'
+import { NEW_INVITATION, renderTeam } from '../../test/renderTeam.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { JoinLinkSection } from './JoinLinkSection.tsx'
@@ -91,7 +91,7 @@ test('the invite dialog offers Create link while there is none', async () => {
   const bodies: unknown[] = []
   serveTeam(none)
   worker.use(recordCreate(bodies))
-  const { screen } = await renderTeam(`${TEAM}/invitations/new`)
+  const { screen } = await renderTeam(NEW_INVITATION)
   const notifyMe = screen
     .getByRole('dialog')
     .getByRole('checkbox', { name: /^Tell me when someone joins/ })

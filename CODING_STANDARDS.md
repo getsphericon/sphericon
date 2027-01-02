@@ -34,10 +34,12 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   `go-tests-are-in-english` (ast-grep) refuse Cyrillic in the frontend's tests and in Go's.
 - **A test joins no URL by hand.** A request goes through the generated client; any other address comes from
   `paths`, `pagelinks`, `sitelinks` or `apilinks` through `applink`, and a link in a message is read with
-  `testhelper.LinkTo` or `TextLinkTo`.
+  `testhelper.LinkTo` or `TextLinkTo`. On the frontend a page's address is `routePath(route, params)`, with
+  `withSearch` for its search, and an operation's the generated `get…Url`.
 - **A test joins no JSON by hand.** A request and an answer are the generated types; a body no contract describes
-  (a customer's HTTP template) is marshaled from a Go value or decoded before it is compared. Only a test of the
-  exact bytes compares a string.
+  (a customer's HTTP template, a Provider's answer) is marshaled from a Go value, a raw string property is
+  `testhelper.JSONString`, and a body is decoded before it is compared (`testhelper.JSONValuesOf` reads one key at
+  any depth). Only a test of the exact bytes compares a string.
 - **A test names the error it expects**: `ErrorIs` for a sentinel, `ErrorAs` for a type, `ErrorContains` for
   the words that tell this refusal from another. A bare `Error` passes on any failure, a broken fixture's
   too. Where any error is the fact (whatever a closed database answers), it carries `// weak assert: <why>`

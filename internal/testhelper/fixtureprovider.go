@@ -2,6 +2,7 @@ package testhelper
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"slices"
 	"strings"
@@ -12,6 +13,7 @@ import (
 	integrationexecutor "github.com/getsphericon/integrations/executor"
 	integrationv1 "github.com/getsphericon/integrations/gen/integration/v1"
 	"github.com/getsphericon/integrations/integrationstest"
+	"github.com/samber/lo"
 )
 
 // FixtureSendingProviderID is the id of the made-up sending Provider, one the app has never heard of.
@@ -28,6 +30,16 @@ const FixtureWarningAPIKey = "key-with-warning"
 // FixtureUncheckedFrom is the From address of an email sender of the made-up sending Provider that its
 // account does not know: the check warns of the property `from`.
 const FixtureUncheckedFrom = "ghost@mail.initech.test"
+
+// SettingsSchema is the JSON Schema of a made-up Provider's settings: an object of the draft the catalog
+// takes, with the keywords of a JSON object.
+func SettingsSchema(keywords string) string {
+	var schema map[string]any
+	lo.Must0(json.Unmarshal([]byte(keywords), &schema))
+	schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
+	schema["type"] = "object"
+	return string(lo.Must(json.Marshal(schema)))
+}
 
 type fixtureSendingProvider struct{}
 
@@ -94,9 +106,6 @@ func (fixtureSendingProvider) VerifyCallback(_ context.Context, req *integration
 }
 
 func (fixtureSendingProvider) Manifest() *integrationv1.ProviderManifest {
-	const (
-		draft = `"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"`
-	)
 	return &integrationv1.ProviderManifest{
 		ProviderId: FixtureSendingProviderID, DisplayName: "Fixture Sender", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
 		Description:       "A made-up Provider that sends email, SMS and Telegram messages.",
@@ -109,16 +118,16 @@ func (fixtureSendingProvider) Manifest() *integrationv1.ProviderManifest {
 			integrationv1.Capability_CAPABILITY_SMS_SEND,
 			integrationv1.Capability_CAPABILITY_TELEGRAM_BOT,
 		},
-		AccountSchemaJson: `{` + draft + `,"required":["apiKey"],"properties":{"apiKey":{"type":"string","title":"API key","writeOnly":true}}}`,
+		AccountSchemaJson: SettingsSchema(`{"required":["apiKey"],"properties":{"apiKey":{"type":"string","title":"API key","writeOnly":true}}}`),
 		UseSchemasJson: map[string]string{
-			integrationv1.Capability_CAPABILITY_EMAIL_SEND.String():   `{` + draft + `,"required":["from"],"x-identity":["from"],"x-checked":["from"],"properties":{"from":{"type":"string","title":"From address"}}}`,
-			integrationv1.Capability_CAPABILITY_SMS_SEND.String():     `{` + draft + `,"required":["from"],"x-identity":["from"],"properties":{"from":{"type":"string","title":"From number"}}}`,
-			integrationv1.Capability_CAPABILITY_TELEGRAM_BOT.String(): `{` + draft + `,"required":["chat"],"x-identity":["chat"],"properties":{"chat":{"type":"string","title":"Chat","readOnly":true}}}`,
+			integrationv1.Capability_CAPABILITY_EMAIL_SEND.String():   SettingsSchema(`{"required":["from"],"x-identity":["from"],"x-checked":["from"],"properties":{"from":{"type":"string","title":"From address"}}}`),
+			integrationv1.Capability_CAPABILITY_SMS_SEND.String():     SettingsSchema(`{"required":["from"],"x-identity":["from"],"properties":{"from":{"type":"string","title":"From number"}}}`),
+			integrationv1.Capability_CAPABILITY_TELEGRAM_BOT.String(): SettingsSchema(`{"required":["chat"],"x-identity":["chat"],"properties":{"chat":{"type":"string","title":"Chat","readOnly":true}}}`),
 		},
 		RequestHeaders: []string{FixtureHookSignatureHeader},
 		InboundAdapters: []*integrationv1.InboundAdapter{{
 			Name: "fixture-hook", SigningScheme: "hmac-sha256",
-			SecretSchemaJson: `{` + draft + `,"required":["secret"],"properties":{"secret":{"type":"string","title":"Secret","writeOnly":true}}}`,
+			SecretSchemaJson: SettingsSchema(`{"required":["secret"],"properties":{"secret":{"type":"string","title":"Secret","writeOnly":true}}}`),
 		}},
 	}
 }
@@ -144,7 +153,7 @@ func (fixtureBuiltInProvider) Manifest() *integrationv1.ProviderManifest {
 		SendersPerAccount: integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_MANY,
 		Capabilities:      []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND},
 		UseSchemasJson: map[string]string{
-			integrationv1.Capability_CAPABILITY_EMAIL_SEND.String(): `{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","x-identity":["label"],"properties":{"label":{"type":"string","title":"Label"}}}`,
+			integrationv1.Capability_CAPABILITY_EMAIL_SEND.String(): SettingsSchema(`{"x-identity":["label"],"properties":{"label":{"type":"string","title":"Label"}}}`),
 		},
 	}
 }
@@ -338,7 +347,6 @@ func (p fixtureHookedProvider) InspectHook(_ context.Context, req *integrationv1
 }
 
 func (fixtureHookedProvider) Manifest() *integrationv1.ProviderManifest {
-	const draft = `"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"`
 	return &integrationv1.ProviderManifest{
 		ProviderId: FixtureHookedProviderID, DisplayName: "Fixture Hooked", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
 		Description:       "A made-up Provider that registers its senders' hook URLs.",
@@ -346,14 +354,14 @@ func (fixtureHookedProvider) Manifest() *integrationv1.ProviderManifest {
 		SendersPerAccount: integrationv1.SendersPerAccount_SENDERS_PER_ACCOUNT_ONE,
 		AccountNoun:       "workspace", AccountNounPlural: "workspaces",
 		Capabilities:      []integrationv1.Capability{integrationv1.Capability_CAPABILITY_EMAIL_SEND, integrationv1.Capability_CAPABILITY_HOOK_SETUP},
-		AccountSchemaJson: `{` + draft + `,"required":["apiKey"],"x-identity":["apiKey"],"properties":{"apiKey":{"type":"string","title":"API key","writeOnly":true}}}`,
+		AccountSchemaJson: SettingsSchema(`{"required":["apiKey"],"x-identity":["apiKey"],"properties":{"apiKey":{"type":"string","title":"API key","writeOnly":true}}}`),
 		UseSchemasJson: map[string]string{
-			integrationv1.Capability_CAPABILITY_EMAIL_SEND.String(): `{` + draft + `,"required":["username"],"x-identity":["username"],"properties":{"username":{"type":"string","title":"Username"}}}`,
+			integrationv1.Capability_CAPABILITY_EMAIL_SEND.String(): SettingsSchema(`{"required":["username"],"x-identity":["username"],"properties":{"username":{"type":"string","title":"Username"}}}`),
 		},
 		RequestHeaders: []string{FixtureHookSignatureHeader},
 		InboundAdapters: []*integrationv1.InboundAdapter{{
 			Name: "fixture-hook", SigningScheme: "hmac-sha256",
-			SecretSchemaJson: `{` + draft + `,"required":["secret"],"properties":{"secret":{"type":"string","title":"Secret","writeOnly":true}}}`,
+			SecretSchemaJson: SettingsSchema(`{"required":["secret"],"properties":{"secret":{"type":"string","title":"Secret","writeOnly":true}}}`),
 		}},
 	}
 }
@@ -407,7 +415,6 @@ func (p fixtureSMSHookProvider) InspectHook(_ context.Context, req *integrationv
 }
 
 func (fixtureSMSHookProvider) Manifest() *integrationv1.ProviderManifest {
-	const draft = `"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"`
 	return &integrationv1.ProviderManifest{
 		ProviderId: FixtureSMSHookProviderID, DisplayName: "Fixture SMS Hook", SettingsVersion: 1, SettingsVersionsRead: []uint32{1},
 		Description:       "A made-up SMS Provider that registers its senders' callbacks.",
@@ -419,9 +426,9 @@ func (fixtureSMSHookProvider) Manifest() *integrationv1.ProviderManifest {
 			integrationv1.Capability_CAPABILITY_HOOK_SETUP,
 		},
 		// The `apiKey` names the account and `token` is what a new authorization replaces.
-		AccountSchemaJson: `{` + draft + `,"required":["apiKey"],"x-identity":["apiKey"],"properties":{"apiKey":{"type":"string","title":"API key","writeOnly":true},"token":{"type":"string","title":"Token","writeOnly":true}}}`,
+		AccountSchemaJson: SettingsSchema(`{"required":["apiKey"],"x-identity":["apiKey"],"properties":{"apiKey":{"type":"string","title":"API key","writeOnly":true},"token":{"type":"string","title":"Token","writeOnly":true}}}`),
 		UseSchemasJson: map[string]string{
-			integrationv1.Capability_CAPABILITY_SMS_SEND.String(): `{` + draft + `,"additionalProperties":false,"required":["from"],"x-identity":["from"],"properties":{"from":{"type":"string","title":"From number","x-options":{"source":"senders","exclusive":true}}}}`,
+			integrationv1.Capability_CAPABILITY_SMS_SEND.String(): SettingsSchema(`{"additionalProperties":false,"required":["from"],"x-identity":["from"],"properties":{"from":{"type":"string","title":"From number","x-options":{"source":"senders","exclusive":true}}}}`),
 		},
 	}
 }

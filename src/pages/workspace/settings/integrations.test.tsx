@@ -11,10 +11,12 @@ import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/
 import { Route as integrationsRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations.tsx'
 import { Route as catalogRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations/catalog.tsx'
 import { Route as connectedRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations/index.tsx'
+import { Route as serviceRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId.tsx'
+import { Route as connectionRoute } from '../../../routes/workspaces/$workspaceId/settings/integrations_/$providerId_/connections/$connectionId.tsx'
 import { expectAccessible } from '../../../test/expectAccessible.ts'
 import { testId, workspace, siteProvider, SHOPIFY_DATA_SOURCE } from '../../../test/payloads.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, routePath } from '../../../test/routeMount.ts'
 import { worker } from '../../../test/worker.ts'
 import { IntegrationCatalog } from './IntegrationCatalog.tsx'
 import { ConnectedIntegrations, IntegrationsPage } from './integrations.tsx'
@@ -27,7 +29,7 @@ const INTEGRATIONS = {
   ],
 }
 
-const SERVICES = '/workspaces/101/settings/integrations'
+const LEAD_ADS = { workspaceId: '101', providerId: 'example-lead-ads' }
 
 const leadAds = siteProvider({
   providerId: 'example-lead-ads',
@@ -80,31 +82,35 @@ test.each([
     name: 'one Connection leads to it',
     row: summary({ connectionActivity: [activity(45)] }),
     link: 'Example Lead Ads',
-    href: `${SERVICES}/example-lead-ads/connections/${testId(45)}`,
+    href: routePath(connectionRoute, { ...LEAD_ADS, connectionId: testId(45) }),
   },
   {
     name: 'two Connections leads to its page',
     row: summary({ connectionCount: 2, connectionActivity: [activity(45), activity(46)] }),
     link: 'Example Lead Ads',
-    href: `${SERVICES}/example-lead-ads`,
+    href: routePath(serviceRoute, LEAD_ADS),
   },
   {
     name: 'a Connection and an input leads to its page',
     row: summary({ connectionCount: 2, connectionActivity: [activity(45)] }),
     link: 'Example Lead Ads',
-    href: `${SERVICES}/example-lead-ads`,
+    href: routePath(serviceRoute, LEAD_ADS),
   },
   {
     name: 'one input leads to its page',
     row: summary({ connectionActivity: [] }),
     link: 'Example Lead Ads',
-    href: `${SERVICES}/example-lead-ads`,
+    href: routePath(serviceRoute, LEAD_ADS),
   },
   {
     name: 'a Provider no longer listed is named by its id',
     row: summary({ providerId: 'example-gone', connectionActivity: [activity(47)] }),
     link: 'example-gone',
-    href: `${SERVICES}/example-gone/connections/${testId(47)}`,
+    href: routePath(connectionRoute, {
+      workspaceId: '101',
+      providerId: 'example-gone',
+      connectionId: testId(47),
+    }),
   },
 ])('the row of a service with $name', async ({ row, link, href }) => {
   serve([row])

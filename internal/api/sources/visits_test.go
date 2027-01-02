@@ -64,7 +64,7 @@ func TestThePagesOfAnEventSourceGiveTheVisitsTheTrackerWould(t *testing.T) {
 			env := setup(t)
 
 			deliverMessages(t, env,
-				pageAt(t, "08:00", who, "https://shop.example/?utm_source=news&token=t0ken", search+"?q=ann%40example.com"),
+				pageAt(t, "08:00", who, "https://shop.example/?utm_source=news&token=t0ken", "https://search.example/?q=ann%40example.com"),
 				// A single-page app keeps the referrer it was entered from.
 				pageAt(t, "08:05", who, "https://shop.example/pricing", search),
 				pageAt(t, "08:30", who, "https://shop.example/cart", "https://shop.example/pricing"),

@@ -31,7 +31,12 @@ import { getSiteWorkspacesListMockHandler } from '../../generated/site-orval/sit
 import { expectAccessible } from '../../test/expectAccessible.ts'
 import { testId, workspace as workspacePayload } from '../../test/payloads.ts'
 import { recording } from '../../test/recording.ts'
-import { renderTeam, TEAM } from '../../test/renderTeam.tsx'
+import {
+  NEW_INVITATION,
+  renderTeam,
+  TEAM_ACCESS,
+  TEAM_INVITATIONS,
+} from '../../test/renderTeam.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { worker } from '../../test/worker.ts'
 import { InvitationsSection } from './InvitationsSection.tsx'
@@ -92,7 +97,7 @@ const invites = (items: SiteInvitationResource[]) => getSiteInvitationsListMockH
 
 test('who manages no way in sees no Access tab, and reads why at its address', async () => {
   worker.use(getSiteWorkspacesListMockHandler([workspaceWith([])]), ...members())
-  const { screen } = await renderTeam(`${TEAM}/access`)
+  const { screen } = await renderTeam(TEAM_ACCESS)
 
   await expect
     .element(screen.getByText(/do not have permission to manage how people join/))
@@ -130,7 +135,7 @@ test('invites several addresses and reveals each invite link and the skipped add
       ),
     ),
   )
-  const { screen, router } = await renderTeam(`${TEAM}/invitations/new`)
+  const { screen, router } = await renderTeam(NEW_INVITATION)
 
   const dialog = screen.getByRole('dialog')
   listed = [invitation]
@@ -162,14 +167,14 @@ test('invites several addresses and reveals each invite link and the skipped add
   ])
 
   // Closing the modal drops the links, and the new Invitation is in the list; none is in the address.
-  expect(router.state.location.pathname).toBe(`${TEAM}/invitations/new`)
+  expect(router.state.location.pathname).toBe(NEW_INVITATION)
   expect(router.state.location.searchStr).toBe('')
   await dialog.getByRole('button', { name: 'Close' }).click()
   await expect
     .element(screen.getByRole('textbox', { name: 'new@example.com' }))
     .not.toBeInTheDocument()
   await expect.element(screen.getByRole('cell', { name: 'new@example.com' })).toBeVisible()
-  expect(router.state.location.pathname).toBe(`${TEAM}/invitations`)
+  expect(router.state.location.pathname).toBe(TEAM_INVITATIONS)
 })
 
 test('shows an address over the length cap on the field without asking the server', async () => {
@@ -183,7 +188,7 @@ test('shows an address over the length cap on the field without asking the serve
       recording(bodies, { invitations: [], skipped: [] }, 201),
     ),
   )
-  const { screen } = await renderTeam(`${TEAM}/invitations/new`)
+  const { screen } = await renderTeam(NEW_INVITATION)
 
   const dialog = screen.getByRole('dialog')
   const field = dialog.getByLabelText(/^Email addresses/)
@@ -224,7 +229,7 @@ test('an invitation of the Organization is withdrawn from here and not resent', 
     ...members(),
     invites([{ ...invitation, byOrganization: true }]),
   )
-  const { screen } = await renderTeam(`${TEAM}/invitations`)
+  const { screen } = await renderTeam(TEAM_INVITATIONS)
   await expect.element(screen.getByText('Sent by the Organization')).toBeVisible()
   await screen.getByRole('button', { name: 'More actions' }).click()
   await expect.element(screen.getByRole('menuitem', { name: 'Resend' })).not.toBeInTheDocument()

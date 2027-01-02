@@ -26,14 +26,14 @@ import { sendingDomain as domain, page, testId, workspace } from '../../test/pay
 import { recording } from '../../test/recording.ts'
 import type { Screen } from '../../test/renderWithProviders.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, routePath } from '../../test/routeMount.ts'
 import { siteRefusal } from '../../test/siteRefusal.ts'
 import { worker } from '../../test/worker.ts'
 import { NewSendingDomainModal } from './SendingDomainsSection.tsx'
 import { DomainsPage } from './settings/domains.tsx'
 
-const LIST = '/workspaces/101/settings/domains'
-const NEW = `${LIST}/new`
+const LIST = routePath(domainsRoute, { workspaceId: '101' })
+const NEW = routePath(newDomainRoute, { workspaceId: '101' })
 
 async function renderDomains(
   permissions: Permission[] = ['sending_domains:manage'],

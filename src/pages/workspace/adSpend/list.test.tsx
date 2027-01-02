@@ -12,7 +12,11 @@ import {
   getSiteAdSpendLoadFileMockHandler,
   getSiteAdSpendPreviewFileMockHandler,
 } from '../../../generated/site-orval/site-ad-spend/site-ad-spend.msw.ts'
-import { getSiteAdSpendEntriesUpdateUrl } from '../../../generated/site-orval/site-ad-spend/site-ad-spend.ts'
+import {
+  getSiteAdSpendEntriesUpdateUrl,
+  getSiteAdSpendLoadFileUrl,
+  getSiteAdSpendPreviewFileUrl,
+} from '../../../generated/site-orval/site-ad-spend/site-ad-spend.ts'
 import { getSiteWorkspacesListMockHandler } from '../../../generated/site-orval/site-workspaces/site-workspaces.msw.ts'
 import { Route as adSpendRoute } from '../../../routes/workspaces/$workspaceId/analytics/ad-spend.tsx'
 import { Route as entryRoute } from '../../../routes/workspaces/$workspaceId/analytics/ad-spend/entries/$entryId.tsx'
@@ -23,14 +27,16 @@ import { idle } from '../../../test/queryClients.ts'
 import { recording, requestTarget } from '../../../test/recording.ts'
 import { renderWithRouter } from '../../../test/renderWithRouter.tsx'
 import { requestGate } from '../../../test/requestGate.ts'
-import { routeMount } from '../../../test/routeMount.ts'
+import { routeMount, routePath } from '../../../test/routeMount.ts'
 import { siteRefusal } from '../../../test/siteRefusal.ts'
 import { worker } from '../../../test/worker.ts'
 import { AdSpendEntryModal } from './EntryModal.tsx'
 import { AdSpendFileModal } from './FileModal.tsx'
 import { AdSpendPage } from './list.tsx'
 
-const LIST = '/workspaces/101/analytics/ad-spend'
+const LIST = routePath(adSpendRoute, { workspaceId: '101' })
+const ENTRY = routePath(entryRoute, { workspaceId: '101', entryId: '7' })
+const IMPORT = routePath(importRoute, { workspaceId: '101' })
 
 const ENTERED: SiteAdSpendResource = {
   id: '1',
@@ -145,7 +151,7 @@ test('warns that the campaign has spend elsewhere before it saves an entry', asy
     }),
     http.put(getSiteAdSpendEntriesUpdateUrl(':workspaceId', ':entryId'), recording(sent)),
   )
-  const { screen, router } = await renderAdSpend(`${LIST}/entries/7`)
+  const { screen, router } = await renderAdSpend(ENTRY)
   const dialog = screen.getByRole('dialog', { name: 'Edit spend' })
   await dialog.getByRole('textbox', { name: 'Amount spent' }).fill('90')
   await dialog.getByRole('button', { name: 'Save' }).click()
@@ -192,7 +198,7 @@ test.each<[string, (dialog: Locator, router: AnyRouter) => Promise<void> | void]
     }),
     http.put(getSiteAdSpendEntriesUpdateUrl(':workspaceId', ':entryId'), recording(sent)),
   )
-  const { screen, router } = await renderAdSpend(`${LIST}/entries/7`)
+  const { screen, router } = await renderAdSpend(ENTRY)
   const dialog = screen.getByRole('dialog', { name: 'Edit spend' })
   await dialog.getByRole('textbox', { name: 'Amount spent' }).fill('90')
   await dialog.getByRole('button', { name: 'Save' }).click()
@@ -219,7 +225,7 @@ test('asks before it closes a file that is being checked', async () => {
       return HOLDS
     }),
   )
-  const { screen } = await renderAdSpend(`${LIST}/import`)
+  const { screen } = await renderAdSpend(IMPORT)
   const dialog = screen.getByRole('dialog', { name: 'Import ad spend' })
   await expect.element(dialog.getByRole('button', { name: 'Check file' })).toBeVisible()
   const file = new File(['day,campaign,currency,cost\n'], 'spend.csv', { type: 'text/csv' })
@@ -247,7 +253,7 @@ test('adds the right rows of a file after it says which are wrong', async () => 
       return HOLDS
     }),
   )
-  const { screen, router } = await renderAdSpend(`${LIST}/import`)
+  const { screen, router } = await renderAdSpend(IMPORT)
   const dialog = screen.getByRole('dialog', { name: 'Import ad spend' })
   await expect.element(dialog.getByRole('button', { name: 'Check file' })).toBeVisible()
   const file = new File(['day,campaign,currency,cost\n'], 'spend.csv', { type: 'text/csv' })
@@ -262,9 +268,9 @@ test('adds the right rows of a file after it says which are wrong', async () => 
   await dialog.getByRole('button', { name: 'Add 2 rows' }).click()
 
   await expect.poll(() => router.state.location.pathname).toBe(LIST)
-  const query = '?dateFormat=yyyy-mm-dd&decimalSeparator=point'
+  const format = { dateFormat: 'yyyy-mm-dd', decimalSeparator: 'point' } as const
   expect(requests).toEqual([
-    `POST /ui/workspaces/101/ad-spend/preview-file${query}`,
-    `POST /ui/workspaces/101/ad-spend/load-file${query}`,
+    `POST ${getSiteAdSpendPreviewFileUrl('101', format)}`,
+    `POST ${getSiteAdSpendLoadFileUrl('101', format)}`,
   ])
 })

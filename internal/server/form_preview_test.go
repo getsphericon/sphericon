@@ -27,7 +27,9 @@ func TestSavedOnsiteFormPreviewIsPrivateAndBoundToTheDraft(t *testing.T) {
 	author := env.SiteActor(t, fixtures.MemberMaryEmail)
 	owner := env.SiteActor(t, fixtures.OwnerJohnEmail)
 	definition := siteapi.SiteOnsiteFormDefinition{
-		Content:  testFormDocument(`{"type":"Heading","props":{"id":"heading","text":"Private draft"}}`, ""),
+		Content: testFormDocument([]formBlock{
+			{Type: "Heading", Props: map[string]any{"id": "heading", "text": "Private draft"}},
+		}, nil),
 		Audience: siteapi.SiteOnsiteFormAudienceEveryone,
 	}
 	// test writes: previewing a new draft before first Publish is the behavior under test
@@ -74,10 +76,13 @@ func TestSavedOnsiteFormPreviewIsPrivateAndBoundToTheDraft(t *testing.T) {
 	assert.JSONEq(t, `{"requireTrackerConsent":false,"sites":[],"forms":[]}`, config.Body.String())
 	assert.Contains(t, config.Header().Get("Cache-Control"), "public")
 
-	definition.Content = testFormDocument(`{"type":"Heading","props":{"id":"heading","text":"Revised draft"}},
-			{"type":"Email","props":{"id":"email","label":"Email"}},
-			{"type":"Button","props":{"id":"submit","label":"Join","action":"submit"}}`,
-		`{"type":"Text","props":{"id":"thanks","text":"Thank you"}}`)
+	definition.Content = testFormDocument([]formBlock{
+		{Type: "Heading", Props: map[string]any{"id": "heading", "text": "Revised draft"}},
+		{Type: "Email", Props: map[string]any{"id": "email", "label": "Email"}},
+		{Type: "Button", Props: map[string]any{"id": "submit", "label": "Join", "action": "submit"}},
+	}, []formBlock{
+		{Type: "Text", Props: map[string]any{"id": "thanks", "text": "Thank you"}},
+	})
 	// test writes: an edit must invalidate the earlier preview, even if it retains the draft version ID
 	edited, err := author.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
 		Name: siteapi.Name(created.Name), Definition: definition,
@@ -106,7 +111,9 @@ func TestSavedOnsiteFormPreviewIsPrivateAndBoundToTheDraft(t *testing.T) {
 	// test writes: a draft that was valid immediately before Archive must cease to be readable
 	next, err := author.SiteOnsiteFormsUpdate(t.Context(), &siteapi.SiteOnsiteFormInput{
 		Name: siteapi.Name(created.Name), Definition: siteapi.SiteOnsiteFormDefinition{
-			Content:  testFormDocument(`{"type":"Heading","props":{"id":"heading","text":"Next draft"}}`, ""),
+			Content: testFormDocument([]formBlock{
+				{Type: "Heading", Props: map[string]any{"id": "heading", "text": "Next draft"}},
+			}, nil),
 			Audience: siteapi.SiteOnsiteFormAudienceEveryone,
 		},
 	}, siteapi.SiteOnsiteFormsUpdateParams{WorkspaceID: workspace, OnsiteFormID: created.ID})

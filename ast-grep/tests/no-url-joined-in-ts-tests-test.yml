@@ -1,0 +1,20 @@
+id: no-url-joined-in-ts-tests
+valid:
+  - 'const NEW = routeMount(newTopicRoute, PARAMS).initialPath'
+  - 'expect(requests).toEqual([`DELETE ${getStaffSignUpItemsDeleteUrl(testId(7))}`])'
+  - 'renderApp("/sign-in")'
+  - 'const link = `https://shop.example/${step}`'
+  - 'await import(`./index.ts?load=${loads}`)'
+  - 'const ratio = `${sent}/${total}`'
+  - 'http.post(`${trackerUrl}/collect/events`, tracked)'
+  - 'const PAGE = `${location.origin}/public/page`'
+  - 'const entry = `${routePath(Route)}?${callbackQuery}`'
+  - 'http.post(trackerUrl + "/collect/events", tracked)'
+  - 'const PAGE = location.origin + "/public/page"'
+invalid:
+  - 'router.history.push(`${LIST}?page=2`)'
+  - 'expect(path).toBe(`/workspaces/101/contacts/${id}`)'
+  - 'const NEW = `${LIST}/new`'
+  - 'expect(requests).toEqual([`POST /ui-staff/job-queue/jobs/${id}/cancel`])'
+  - 'renderApp(`/sign-in?redirect=${encodeURIComponent(NEXT)}`)'
+  - 'const NEW = LIST + "/new"'

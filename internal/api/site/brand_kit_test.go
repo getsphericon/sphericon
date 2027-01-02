@@ -188,7 +188,8 @@ func TestSiteBrandKitFirstSaveMakesTheStarterTemplates(t *testing.T) {
 		assert.Contains(t, string(starter.Doc), "Vandelay Industries, 1 Main St", "%s carries the footer", starter.Name)
 		assert.NotContains(t, string(starter.Doc), `"https://example.com"`, "%s links no button to a placeholder", starter.Name)
 	}
-	assert.Contains(t, string(starters[0].Doc), `"url": "`+form.WebsiteURL+`"`, "the welcome's button links to the website")
+	links := testhelper.JSONValuesOf(t, string(starters[0].Doc), "url")
+	assert.Contains(t, links, form.WebsiteURL, "the welcome's button links to the website")
 }
 
 // Editing the Brand kit makes no Template and never changes what is already written (ADR 0003, ADR

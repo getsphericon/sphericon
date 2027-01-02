@@ -60,7 +60,7 @@ import {
 import { recording } from '../../test/recording.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import { requestGate } from '../../test/requestGate.ts'
-import { routeMount } from '../../test/routeMount.ts'
+import { routeMount, routePath } from '../../test/routeMount.ts'
 import { worker } from '../../test/worker.ts'
 import {
   ContactDetailPage,
@@ -69,10 +69,8 @@ import {
   ContactMessagesPage,
 } from './detail.tsx'
 
-const mount = routeMount(contactsDetailRoute, {
-  workspaceId: '101',
-  contactId: testId(9),
-})
+const PARAMS = { workspaceId: '101', contactId: testId(9) }
+const mount = routeMount(contactsDetailRoute, PARAMS)
 
 const DETAIL_ROUTE = {
   ...mount,
@@ -251,7 +249,7 @@ test('an erasure that succeeds once the person is at another tab of the contact 
   )
   const { screen, router } = await renderWithRouter(<ContactDetailPage />, {
     ...DETAIL_ROUTE,
-    initialPath: `${mount.initialPath}/events`,
+    initialPath: routePath(eventsRoute, PARAMS),
   })
   await screen.getByRole('button', { name: 'Contact actions' }).click()
   await screen.getByRole('menuitem', { name: 'Erase' }).click()

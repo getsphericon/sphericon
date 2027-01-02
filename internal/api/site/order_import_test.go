@@ -117,8 +117,10 @@ func (f *orderImportFixture) replyOrders(t *testing.T, shop string, variables ma
 		f.onResume()
 	}
 	at := f.importedAt.Format(time.RFC3339)
-	_, _ = fmt.Fprintf(response, `{"data":{"orders":{"nodes":[%s],"pageInfo":{"hasNextPage":%t,"endCursor":"saved-page"}}}}`,
-		shopifyOrderNode(t, "42", at, at, fixtures.ContactCappedDanEmail, "19.00"), next)
+	order := json.RawMessage(shopifyOrderNode(t, "42", at, at, fixtures.ContactCappedDanEmail, "19.00"))
+	assert.NoError(t, json.NewEncoder(response).Encode(map[string]any{"data": map[string]any{"orders": map[string]any{
+		"nodes": []any{order}, "pageInfo": map[string]any{"hasNextPage": next, "endCursor": "saved-page"},
+	}}}))
 }
 
 // takingsStore is the first store of Takings Stores with its past orders to import. Its orders come in two pages, and the

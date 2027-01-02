@@ -151,7 +151,7 @@ func TestSiteGenericSenderTakesTheAdapterOfItsProvider(t *testing.T) {
 	assert.Equal(t, siteapi.InboundResource{Adapter: "fixture-hook", Values: siteapi.InboundValues{}, SecretsSet: []string{"secret"}, SecretsRetiring: []string{}}, updated.Inbound.Value)
 	assert.Equal(t, []siteapi.SiteProviderInboundAdapter{{
 		Name: "fixture-hook", SigningScheme: "hmac-sha256",
-		SecretSchema: `{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object","required":["secret"],"properties":{"secret":{"type":"string","title":"Secret","writeOnly":true}}}`,
+		SecretSchema: testhelper.SettingsSchema(`{"required":["secret"],"properties":{"secret":{"type":"string","title":"Secret","writeOnly":true}}}`),
 	}}, updated.InboundAdapters)
 	adapter, settings := storedInbound(t, env, fixtures.IntegrationCourierFixtureBareID)
 	assert.Equal(t, "fixture-hook", adapter)

@@ -103,23 +103,36 @@ import type { StaffLicense, StaffMeResource } from '../generated/staff-orval/mod
 
 // Typed building blocks for the contract-typed `{ body }` responses of the generated MSW handlers.
 
-const SCHEMA = '"$schema":"https://json-schema.org/draft/2020-12/schema","type":"object"'
+// A JSON Schema of an adapter's secret, as its manifest carries it: required text properties.
+function secretSchema(properties: Record<string, { title: string; writeOnly?: boolean }>) {
+  return JSON.stringify({
+    $schema: 'https://json-schema.org/draft/2020-12/schema',
+    type: 'object',
+    required: Object.keys(properties),
+    properties: Object.fromEntries(
+      Object.entries(properties).map(([name, keywords]) => [name, { type: 'string', ...keywords }]),
+    ),
+  })
+}
 
 // The Inbound adapters a manifest lists, as an Integration reads them (ADR 0319).
 const SNS_ADAPTER = {
   name: 'sns',
   signingScheme: 'sns-signature',
-  secretSchema: `{${SCHEMA},"required":["topic"],"properties":{"topic":{"type":"string","title":"SNS topic ARN"}}}`,
+  secretSchema: secretSchema({ topic: { title: 'SNS topic ARN' } }),
 }
 const POSTMARK_ADAPTER = {
   name: 'postmark',
   signingScheme: 'basic-auth',
-  secretSchema: `{${SCHEMA},"required":["user","password"],"properties":{"user":{"type":"string","title":"Webhook username"},"password":{"type":"string","title":"Webhook password","writeOnly":true}}}`,
+  secretSchema: secretSchema({
+    user: { title: 'Webhook username' },
+    password: { title: 'Webhook password', writeOnly: true },
+  }),
 }
 const MAILGUN_ADAPTER = {
   name: 'mailgun',
   signingScheme: 'hmac-sha256',
-  secretSchema: `{${SCHEMA},"required":["signingKey"],"properties":{"signingKey":{"type":"string","title":"Webhook signing key","writeOnly":true}}}`,
+  secretSchema: secretSchema({ signingKey: { title: 'Webhook signing key', writeOnly: true } }),
 }
 
 export function contactConsent(
