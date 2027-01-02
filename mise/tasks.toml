@@ -326,8 +326,8 @@ run = "arbitre update --apply --freeze --min-age 7 --action-rule '^getsphericon/
 # tool of ~/.config/mise/config.toml, which is part of any project's toolset. It leaves a lazy tool that is not
 # installed: `mise lock --bump` moves those.
 [upgrade]
-description = "Upgrade the mise tools and the agent skills of .mise.toml (and mise.lock), not the global ones"
-run = ["mise upgrade --no-global", "mise lock --bump"]
+description = "Upgrade the mise tools, those of single tasks too, and the agent skills of .mise.toml (and mise.lock), not the global ones"
+run = ["mise upgrade --no-global --include-task-tools", "mise lock --bump"]
 
 # --- code generation (TypeSpec -> OpenAPI -> Go + TS) -----------------------------
 

@@ -37,8 +37,9 @@ commit that has this setup.
 there in every checkout without a daemon, and they override what the shared `db` daemon exports, which is
 one database name for all of them. The database is `sphericon_main` in the
 primary checkout, whatever its directory is called, and `sphericon_<dir>` in a linked worktree: the
-worktree's directory name lowercased to `[a-z0-9_]`, cut to 31 characters plus a hash of the path
-when it exceeds 40, so with the `_test`, `_e2e` and `_diff` twins (`SPHERICON_TEST_DATABASE_URL`, `SPHERICON_E2E_DATABASE_URL`,
+worktree's directory name in `[a-z0-9_]` (mise's `worktree_name` filter), at most 40 characters, with a hash of the
+path when it is longer or another directory could give the same name (`fix_login` beside `fix-login`), so with
+the `_test`, `_e2e` and `_diff` twins (`SPHERICON_TEST_DATABASE_URL`, `SPHERICON_E2E_DATABASE_URL`,
 `SPHERICON_DIFF_DATABASE_URL`; `SPHERICON_DB_NAMES` lists all four) every name stays under Postgres's 63-byte identifier
 limit and nothing is truncated or collides. The twins are derived like `SPHERICON_DATABASE_URL`, never
 read from the environment: a value inherited from a shell or from the shared pitchfork supervisor

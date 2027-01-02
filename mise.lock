@@ -1808,11 +1808,21 @@ version = "0.1.8"
 backend = "github:mokevnin/schemalens"
 specifiers = ["0.1.8"]
 
+[tools."github:mokevnin/schemalens".options]
+additional_asset_patterns = "schemalens-adapter-ent_*_windows_amd64.zip"
+asset_pattern = "schemalens_*_windows_amd64.zip"
+
 [tools."github:mokevnin/schemalens"."platforms.windows-x64"]
 checksum = "sha256:4eb11fcbafcd007374237a2c6de9b3e0c95972e289a7d722920e113c09de9934"
 checksum_source = "mise-versions"
 url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens_0.1.8_windows_amd64.zip"
 url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934535101"
+
+[[tools."github:mokevnin/schemalens"."platforms.windows-x64".additional_artifacts]]
+checksum = "sha256:8a48f728e761208a11174f9aa96d6fb0942fa86d9c307e789820c88b235ce4c4"
+checksum_source = "mise-versions"
+url = "https://github.com/mokevnin/schemalens/releases/download/v0.1.8/schemalens-adapter-ent_0.1.8_windows_amd64.zip"
+url_api = "https://api.github.com/repos/mokevnin/schemalens/releases/assets/934535252"
 
 [[tools."github:sbdchd/squawk"]]
 version = "2.77.0"

@@ -1,7 +1,7 @@
-# [skills] from npm packages, [daemon_templates] and the `worktree_slot` filter need this version or newer.
+# [skills] from npm packages, [daemon_templates] and the `worktree_name` filter need this version or newer.
 # mise-action reads it too, so the workflows pass no `min_version`: it installs this version even when
 # the release is younger than the 24 hours the action otherwise waits.
-min_version = "2026.12.23"
+min_version = "2027.1.0"
 
 # A `lazy` tool is installed when one of its commands first runs, not by `mise install`: the tools of the dev
 # stack or of an occasional task, which every CI job would otherwise restore from its cache. That first run goes
@@ -49,24 +49,11 @@ shellcheck = "latest"
 
 # schemalens ships its CLI and each adapter as separate archives of one release: the CLI is the
 # primary asset and the ent adapter is extracted into the same install directory, so both are on
-# PATH. The patterns are per platform because mise resolves a templated pattern for the host, which
-# would write the wrong URLs into mise.lock.
+# PATH.
 [tools."github:mokevnin/schemalens"]
 version = "0.1.8"
-
-[tools."github:mokevnin/schemalens".platforms]
-macos-arm64 = { asset_pattern = "schemalens_*_darwin_arm64.tar.gz", additional_asset_patterns = [
-  "schemalens-adapter-ent_*_darwin_arm64.tar.gz",
-] }
-macos-x64 = { asset_pattern = "schemalens_*_darwin_amd64.tar.gz", additional_asset_patterns = [
-  "schemalens-adapter-ent_*_darwin_amd64.tar.gz",
-] }
-linux-x64 = { asset_pattern = "schemalens_*_linux_amd64.tar.gz", additional_asset_patterns = [
-  "schemalens-adapter-ent_*_linux_amd64.tar.gz",
-] }
-linux-arm64 = { asset_pattern = "schemalens_*_linux_arm64.tar.gz", additional_asset_patterns = [
-  "schemalens-adapter-ent_*_linux_arm64.tar.gz",
-] }
+asset_pattern = "schemalens_*_{{ os(macos='darwin') }}_{{ arch(x64='amd64') }}.{% if os() == 'windows' %}zip{% else %}tar.gz{% endif %}"
+additional_asset_patterns = ["schemalens-adapter-ent_*_{{ os(macos='darwin') }}_{{ arch(x64='amd64') }}.{% if os() == 'windows' %}zip{% else %}tar.gz{% endif %}"]
 
 # Agent skills: `mise install` fetches them at the commits locked in mise.lock and links them into the
 # directories of [settings.skills]; `mise run upgrade` moves them. A repository with releases is followed by
@@ -168,7 +155,7 @@ SPHERICON_PROVIDER_OPTIONS = '{"smtp":{"allowPrivateHosts":true}}'
 # The primary checkout is https://sphericon.localhost on :443. A linked worktree gets its own
 # origin, https://<dir-name>.sphericon.localhost:<caddy port>: browser cookies are shared across
 # ports of one host, so a per-worktree host keeps the session cookies apart.
-SPHERICON_APP_HOST = "{% if env.CADDY_PORT == '443' %}sphericon.localhost{% else %}{{ config_root | basename | lower | replace(from='_', to='-') }}.sphericon.localhost{% endif %}"
+SPHERICON_APP_HOST = "{% if env.CADDY_PORT == '443' %}sphericon.localhost{% else %}{{ config_root | worktree_name | replace(from='_', to='-') }}.sphericon.localhost{% endif %}"
 SPHERICON_API_HOST = "api.{{ env.SPHERICON_APP_HOST }}"
 # The tracking ingestion on a host of its own, like a customer site reaches it in production. The tracker
 # keeps the /collect prefix in its paths, so the edge proxies without a rewrite.
@@ -232,15 +219,15 @@ SPHERICON_BLOB_URL = "file://{{ config_root }}/tmp/uploads?create_dir=true&no_tm
 # One Postgres serves every checkout: the primary checkout's `db` daemon (below), started
 # by `mise run db:up`. That daemon exports one database name to every checkout, so the connection is
 # spelled out here, from the checkout's directory name:
-# sphericon_main in the primary checkout (its .git is a directory, a linked worktree's is a file), whatever
-# its directory is called, and in a worktree sphericon_<dir> (lowercased, [a-z0-9_]; over 40 characters it is cut to 31 plus a hash of the path),
+# sphericon_main in the primary checkout, whatever its directory is called, and in a worktree sphericon_<dir>
+# (at most 40 characters of [a-z0-9_], with a hash of the path when <dir> is longer or another directory could give the same),
 # with the _test, _e2e and _diff twins, so each name fits Postgres's 63-byte identifier limit.
 # SPHERICON_PG_HOST / SPHERICON_PG_PORT point every checkout at another server (an external Postgres,
 # a CI service); a server that already answers there is used as is and never started.
 PGHOST = "{{ get_env(name='SPHERICON_PG_HOST', default='127.0.0.1') }}"
 PGPORT = "{{ get_env(name='SPHERICON_PG_PORT', default='15432') }}"
 PGUSER = "postgres"
-PGDATABASE = "{% set n = config_root | basename | lower | slugify | replace(from='-', to='_') %}{% set git = config_root ~ '/.git' %}sphericon_{% if git is dir %}main{% elif n | length > 40 %}{{ n | truncate(length=31, end='') }}_{{ config_root | hash(len=8) }}{% else %}{{ n }}{% endif %}"
+PGDATABASE = "sphericon_{{ config_root | worktree_name }}"
 SPHERICON_DATABASE_URL = "postgres://{{ env.PGUSER }}@{{ env.PGHOST }}:{{ env.PGPORT }}/{{ env.PGDATABASE }}?sslmode=disable"
 # Every database of this checkout; db:up creates them, worktrees:gc keeps them.
 SPHERICON_DB_NAMES = "{{ env.PGDATABASE }} {{ env.PGDATABASE }}_test {{ env.PGDATABASE }}_e2e {{ env.PGDATABASE }}_diff"
@@ -418,6 +405,7 @@ commit_message = "build(deps): update the mise tools"
 
 [upgrade_prs.groups.tools]
 tools = ["*"]
+include_task_tools = true
 
 [task_config]
 includes = ["mise/tasks.toml", "mise/tasks"]
