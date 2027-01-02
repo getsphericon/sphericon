@@ -69,9 +69,9 @@ var Actions = []string{
 
 // The Diff fields of the role and Invitation entries.
 const (
-	ownerField         = "owner"
-	billingMemberField = "billingMember"
-	invitationField    = "invitationId"
+	DiffOwner         = "owner"
+	DiffBillingMember = "billingMember"
+	DiffInvitation    = "invitationId"
 )
 
 // filterField is the Diff field of the filters an export is narrowed by.
@@ -116,22 +116,22 @@ func Rename(from, to string) Entry {
 // BillingMemberInvite is the Invitation id to be a Billing member made or renewed. It names no
 // address, which would outlive a User who deletes themself (ADR 0050).
 func BillingMemberInvite(id int64) Entry {
-	return Entry{action: ActionBillingMemberInvite, diff: map[string]any{invitationField: events.Became(id)}}
+	return Entry{action: ActionBillingMemberInvite, diff: map[string]any{DiffInvitation: events.Became(id)}}
 }
 
 // BillingMemberInviteRevoke is that Invitation ended.
 func BillingMemberInviteRevoke(id int64) Entry {
-	return Entry{action: ActionBillingMemberInviteRevoke, diff: map[string]any{invitationField: map[string]any{events.DiffFrom: id}}}
+	return Entry{action: ActionBillingMemberInviteRevoke, diff: map[string]any{DiffInvitation: map[string]any{events.DiffFrom: id}}}
 }
 
 // BillingMemberAdd is who was made a Billing member.
 func BillingMemberAdd(who Person) Entry {
-	return Entry{action: ActionBillingMemberAdd, diff: map[string]any{billingMemberField: events.Became(who)}}
+	return Entry{action: ActionBillingMemberAdd, diff: map[string]any{DiffBillingMember: events.Became(who)}}
 }
 
 // BillingMemberRemove is who ceased to be a Billing member.
 func BillingMemberRemove(who Person) Entry {
-	return Entry{action: ActionBillingMemberRemove, diff: map[string]any{billingMemberField: map[string]any{events.DiffFrom: who}}}
+	return Entry{action: ActionBillingMemberRemove, diff: map[string]any{DiffBillingMember: map[string]any{events.DiffFrom: who}}}
 }
 
 // TokenCreate is the Organization token made: its name, scopes and expiry.
@@ -172,17 +172,17 @@ func AgentDisconnect(t *ent.OrganizationToken) Entry {
 
 // OwnerAppoint is who made an Organization Owner.
 func OwnerAppoint(who Person) Entry {
-	return Entry{action: ActionOwnerAppoint, diff: map[string]any{ownerField: events.Became(who)}}
+	return Entry{action: ActionOwnerAppoint, diff: map[string]any{DiffOwner: events.Became(who)}}
 }
 
 // OwnerRemove is who ceased to be an Organization Owner.
 func OwnerRemove(who Person) Entry {
-	return Entry{action: ActionOwnerRemove, diff: map[string]any{ownerField: map[string]any{events.DiffFrom: who}}}
+	return Entry{action: ActionOwnerRemove, diff: map[string]any{DiffOwner: map[string]any{events.DiffFrom: who}}}
 }
 
 // HandOver is the role moved from one person to another.
 func HandOver(from, to Person) Entry {
-	return Entry{action: ActionHandOver, diff: map[string]any{ownerField: events.Change(from, to)}}
+	return Entry{action: ActionHandOver, diff: map[string]any{DiffOwner: events.Change(from, to)}}
 }
 
 // Delete is the Organization deleted: what is left of it is a tombstone.
@@ -205,7 +205,7 @@ func Export(filters map[string]any) Entry {
 func Changes(e *ent.OrganizationAuditEntry) map[string]any {
 	shown := make(map[string]any, len(e.Diff))
 	for field, value := range e.Diff {
-		if change, ok := value.(map[string]any); ok && (field == ownerField || field == billingMemberField) {
+		if change, ok := value.(map[string]any); ok && (field == DiffOwner || field == DiffBillingMember) {
 			value = lo.MapValues(change, func(side any, _ string) any {
 				if person, ok := side.(map[string]any); ok {
 					return person["name"]

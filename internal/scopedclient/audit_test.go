@@ -28,13 +28,6 @@ func auditEntries(t *testing.T, env *testhelper.TestEnv) []*events.AuditEntry {
 	return testhelper.Queued[*events.AuditEntry](t, env, events.NameAuditEntry)
 }
 
-func diffJSON(t *testing.T, e *events.AuditEntry) string {
-	t.Helper()
-	b, err := json.Marshal(e.Diff)
-	require.NoError(t, err)
-	return string(b)
-}
-
 // A Tag written under a User actor commits together with its Audit entry, in a
 // transaction the wrapper opens itself; the entry carries a before/after diff.
 func TestAuditedTagWritesRecordActorActionAndDiff(t *testing.T) {
@@ -60,14 +53,11 @@ func TestAuditedTagWritesRecordActorActionAndDiff(t *testing.T) {
 		assert.Equal(t, testhelper.ID(created.ID), e.TargetID)
 	}
 	assert.Equal(t, "audited", got[0].TargetName)
-	createDiff := diffJSON(t, got[0])
-	assert.JSONEq(t, `{"name":{"to":"audited"}}`, createDiff)
+	assert.Equal(t, map[string]any{tag.FieldName: events.Became("audited")}, got[0].Diff)
 	assert.Equal(t, "renamed", got[1].TargetName)
-	updateDiff := diffJSON(t, got[1])
-	assert.JSONEq(t, `{"name":{"from":"audited","to":"renamed"}}`, updateDiff)
+	assert.Equal(t, map[string]any{tag.FieldName: events.Change("audited", "renamed")}, got[1].Diff)
 	assert.Equal(t, "renamed", got[2].TargetName, "the name is snapshotted before the row is gone")
-	deleteDiff := diffJSON(t, got[2])
-	assert.JSONEq(t, `{"name":{"from":"renamed"}}`, deleteDiff)
+	assert.Equal(t, map[string]any{tag.FieldName: map[string]any{events.DiffFrom: "renamed"}}, got[2].Diff)
 }
 
 func TestAuditedBulkWritesRecordOneEntryPerRow(t *testing.T) {

@@ -40,6 +40,8 @@ built, run and generated is in `AGENTS.md`; the vocabulary is in `GLOSSARY.md`.
   (a customer's HTTP template, a Provider's answer) is marshaled from a Go value, a raw string property is
   `testhelper.JSONString`, and a body is decoded before it is compared (`testhelper.JSONValuesOf` reads one key at
   any depth). Only a test of the exact bytes compares a string.
+  A body that differs from a built one is built with the difference, or changed with `testhelper.EditJSON`: a
+  `strings.Replace` that finds nothing changes nothing, and the test goes on with the wrong body.
 - **A test names the error it expects**: `ErrorIs` for a sentinel, `ErrorAs` for a type, `ErrorContains` for
   the words that tell this refusal from another. A bare `Error` passes on any failure, a broken fixture's
   too. Where any error is the fact (whatever a closed database answers), it carries `// weak assert: <why>`

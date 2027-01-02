@@ -210,7 +210,7 @@ func (s *liveStore) path(t *testing.T) string {
 func (s *liveStore) listed(t *testing.T, id, total, email string) string {
 	t.Helper()
 	at := s.soldAt.UTC().Format(time.RFC3339)
-	return shopifyOrderNode(t, id, at, at, email, total)
+	return shopifyOrderNode(t, id, at, at, email, total, "USD")
 }
 
 // sells has the store sell the order in the currency and tell of it, which leaves a delivery to process. Another
@@ -222,7 +222,7 @@ func (s *liveStore) sells(t *testing.T, id, total, currency, email string) {
 	at, updatedAt := s.soldAt.UTC().Format(time.RFC3339), s.soldAt.UTC().Add(amount).Format(time.RFC3339)
 	s.orders.mu.Lock()
 	s.orders.nodes = lo.Assign(s.orders.nodes, map[string]string{
-		"gid://shopify/Order/" + id: strings.ReplaceAll(shopifyOrderNode(t, id, at, updatedAt, email, total), "USD", currency),
+		"gid://shopify/Order/" + id: shopifyOrderNode(t, id, at, updatedAt, email, total, currency),
 	})
 	s.orders.mu.Unlock()
 	request := integrationstest.ShopifyPaidOrder(t.Context(), s.path(t), shopifyFixtureSecret, s.shop, id, updatedAt)

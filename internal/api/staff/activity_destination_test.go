@@ -15,6 +15,7 @@ import (
 
 	"github.com/getsphericon/sphericon/config"
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/instancestate"
 	"github.com/getsphericon/sphericon/ent/scoped"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	staffapi "github.com/getsphericon/sphericon/gen/staff"
@@ -22,6 +23,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/instance/instancestates"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/db"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/jobs"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 )
@@ -48,9 +50,8 @@ func (h *harness) activityWorkspace(t *testing.T) *int64 {
 }
 
 // activityChange is the audit entry of a change of the destination by the member (0: the Instance).
-func activityChange(t *testing.T, by int64, values map[string]any) staffAudit {
-	t.Helper()
-	return staffAudit{By: by, Diff: testhelper.Document(t, map[string]any{"activity_workspace_id": values})}
+func activityChange(by int64, values map[string]any) staffAudit {
+	return staffAudit{By: by, Diff: map[string]any{instancestate.FieldActivityWorkspaceID: values}}
 }
 
 func destinationInput(workspaceID int64) *staffapi.StaffActivityDestinationInput {
@@ -128,8 +129,8 @@ func TestStaffSelectAnActivityDestination(t *testing.T) {
 		opts []testhelper.Option
 		diff map[string]any
 	}{
-		"changes the selection": {diff: map[string]any{"from": fixtures.ActivityDestinationID, "to": fixtures.InitechID}},
-		"selects the first":     {opts: []testhelper.Option{testhelper.WithActivityDestination(0)}, diff: map[string]any{"to": fixtures.InitechID}},
+		"changes the selection": {diff: events.Change(float64(fixtures.ActivityDestinationID), float64(fixtures.InitechID))},
+		"selects the first":     {opts: []testhelper.Option{testhelper.WithActivityDestination(0)}, diff: events.Became(float64(fixtures.InitechID))},
 	}
 	for _, mode := range activityModes {
 		for name, tc := range tests {
@@ -143,7 +144,7 @@ func TestStaffSelectAnActivityDestination(t *testing.T) {
 				workspace := h.activityWorkspace(t)
 				assert.Equal(t, new(int64(fixtures.InitechID)), workspace)
 				recorded := h.auditLog(t, activityAuditAction)
-				want := activityChange(t, fixtures.StaffActivityDestinationID, tc.diff)
+				want := activityChange(fixtures.StaffActivityDestinationID, tc.diff)
 				assert.Equal(t, []staffAudit{want}, recorded)
 			})
 		}
@@ -175,7 +176,7 @@ func TestStaffClearTheActivityDestination(t *testing.T) {
 			workspace := h.activityWorkspace(t)
 			assert.Nil(t, workspace)
 			recorded := h.auditLog(t, activityAuditAction)
-			want := activityChange(t, fixtures.StaffActivityDestinationID, map[string]any{"from": fixtures.ActivityDestinationID})
+			want := activityChange(fixtures.StaffActivityDestinationID, map[string]any{events.DiffFrom: float64(fixtures.ActivityDestinationID)})
 			assert.Equal(t, []staffAudit{want}, recorded)
 		})
 	}
@@ -380,7 +381,7 @@ func TestDeletingTheSelectedActivityWorkspaceStopsCollection(t *testing.T) {
 	workspace := h.activityWorkspace(t)
 	assert.Nil(t, workspace)
 	recorded := h.auditLog(t, activityAuditAction)
-	want := activityChange(t, 0, map[string]any{"from": fixtures.ActivityDestinationID})
+	want := activityChange(0, map[string]any{events.DiffFrom: float64(fixtures.ActivityDestinationID)})
 	assert.Equal(t, []staffAudit{want}, recorded)
 }
 
@@ -421,8 +422,8 @@ func (h *harness) verify(t *testing.T) {
 // activityRecordedIn is the Workspace of each recorded verification, oldest first.
 func (h *harness) activityRecordedIn(t *testing.T) []int64 {
 	t.Helper()
-	events := h.env.StoredEvents(t, domainVerifiedAction)
-	return lo.Map(events, func(e *ent.Event, _ int) int64 { return e.WorkspaceID })
+	verified := h.env.StoredEvents(t, domainVerifiedAction)
+	return lo.Map(verified, func(e *ent.Event, _ int) int64 { return e.WorkspaceID })
 }
 
 func TestBackgroundSendingDomainVerificationRecordsOneEventInTheSelectedWorkspace(t *testing.T) {
@@ -474,8 +475,8 @@ type activityFact struct {
 // activityFacts is each recorded verification, oldest first.
 func (h *harness) activityFacts(t *testing.T) []activityFact {
 	t.Helper()
-	events := h.env.StoredEvents(t, domainVerifiedAction)
-	return lo.Map(events, func(e *ent.Event, _ int) activityFact {
+	verified := h.env.StoredEvents(t, domainVerifiedAction)
+	return lo.Map(verified, func(e *ent.Event, _ int) activityFact {
 		return activityFact{ID: e.ID, WorkspaceID: e.WorkspaceID, OccurredAt: e.OccurredAt, Properties: e.Properties}
 	})
 }

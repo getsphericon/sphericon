@@ -253,8 +253,8 @@ func (m *Settings) GetDefaultSendCap(ctx context.Context) (DefaultSendCap, error
 	return DefaultSendCap{PerDay: perDay}, nil
 }
 
-// diffDefaultSendCap is the Diff key of a change of the default Send cap in the Instance audit log.
-const diffDefaultSendCap = "default_send_cap"
+// DiffDefaultSendCap is the Diff key of a change of the default Send cap in the Instance audit log.
+const DiffDefaultSendCap = "default_send_cap"
 
 // SetDefaultSendCap sets the Send cap of new Workspaces to perDay messages per rolling 24 hours, or
 // clears it with nil, as the Staff member by (ADR 0067), through suspension, which owns it
@@ -284,7 +284,7 @@ func (m *Settings) setDefaultSendCapIn(ctx context.Context, tx *ent.Client, by *
 	if err != nil || !change.Changed {
 		return false, err
 	}
-	diff := map[string]any{diffDefaultSendCap: change.Diff}
+	diff := map[string]any{DiffDefaultSendCap: change.Diff}
 	return true, m.audit.Record(ctx, tx, instanceauditentries.RecordInput{
 		StaffMemberID: by.ID, Action: instanceauditentries.ActionDefaultSendCapChange, Diff: diff,
 	})

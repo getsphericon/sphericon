@@ -106,7 +106,7 @@ func TestSiteUserUpdateMeOfThePasswordIsAuditedInEachOfTheUsersWorkspaces(t *tes
 
 	require.NoError(t, err)
 	audited := auditedOfUsers(t, env, auditaction.UserPasswordChange)
-	assert.ElementsMatch(t, ofMaryWith(`{"password":"changed"}`), audited)
+	assert.ElementsMatch(t, ofMaryWith(map[string]any{"password": "changed"}), audited)
 }
 
 // A name-only edit is not a password change.
@@ -130,7 +130,7 @@ func TestSiteAuthPasswordUpdateIsAuditedInEachOfTheUsersWorkspaces(t *testing.T)
 
 	require.NoError(t, err)
 	audited := auditedOfUsers(t, env, auditaction.UserPasswordChange)
-	assert.ElementsMatch(t, ofMaryWith(`{"password":"changed"}`), audited)
+	assert.ElementsMatch(t, ofMaryWith(map[string]any{"password": "changed"}), audited)
 }
 
 // Frozen is Suspended already: suspending it again changes nothing, and records nothing.

@@ -14,6 +14,7 @@ import (
 	"github.com/getsphericon/sphericon/ent/adspendload"
 	"github.com/getsphericon/sphericon/ent/analyticsremoval"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/analyticsremovalkind"
@@ -84,7 +85,7 @@ func TestSiteAdSpendLoadsUndoDeletesTheRowsThatAreStillOfTheLoad(t *testing.T) {
 		confirmed   int32
 		rows        []string
 		loads       []int64
-		auditedDiff string
+		auditedDiff map[string]any
 	}{
 		"one that lost a row to a later file": {
 			fixtures.AdSpendLoadAdundoEarlierID, 1,
@@ -96,7 +97,7 @@ func TestSiteAdSpendLoadsUndoDeletesTheRowsThatAreStillOfTheLoad(t *testing.T) {
 				fixtures.AdSpendLoadAdundoLaterID, fixtures.AdSpendLoadAdundoTakenOverID,
 				fixtures.AdSpendLoadAdundoDeactivatedID, fixtures.AdSpendLoadAdundoOrphanID,
 			},
-			`{"deleted":1,"replaced":0}`,
+			map[string]any{adspend.DiffDeleted: 1.0, adspend.DiffReplaced: 0.0},
 		},
 		"one that replaced a row": {
 			fixtures.AdSpendLoadAdundoLaterID, 2,
@@ -108,7 +109,7 @@ func TestSiteAdSpendLoadsUndoDeletesTheRowsThatAreStillOfTheLoad(t *testing.T) {
 				fixtures.AdSpendLoadAdundoEarlierID, fixtures.AdSpendLoadAdundoTakenOverID,
 				fixtures.AdSpendLoadAdundoDeactivatedID, fixtures.AdSpendLoadAdundoOrphanID,
 			},
-			`{"deleted":2,"replaced":1}`,
+			map[string]any{adspend.DiffDeleted: 2.0, adspend.DiffReplaced: 1.0},
 		},
 		"one whose Member left": {
 			fixtures.AdSpendLoadAdundoOrphanID, 1,
@@ -120,7 +121,7 @@ func TestSiteAdSpendLoadsUndoDeletesTheRowsThatAreStillOfTheLoad(t *testing.T) {
 				fixtures.AdSpendLoadAdundoEarlierID, fixtures.AdSpendLoadAdundoLaterID, fixtures.AdSpendLoadAdundoTakenOverID,
 				fixtures.AdSpendLoadAdundoDeactivatedID,
 			},
-			`{"deleted":1,"replaced":0}`,
+			map[string]any{adspend.DiffDeleted: 1.0, adspend.DiffReplaced: 0.0},
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -137,8 +138,8 @@ func TestSiteAdSpendLoadsUndoDeletesTheRowsThatAreStillOfTheLoad(t *testing.T) {
 			loads := adSpendLoadIDs(adSpendLoadsOf(t, env, fixtures.AdundoID))
 			assert.Equal(t, tc.loads, loads)
 			audited := env.AuditEntries(t, fixtures.AdundoID, auditaction.AdSpendUndoImport)
-			diffs, targets := auditDiffs(t, audited), auditTargetIDs(audited)
-			assert.Equal(t, []string{tc.auditedDiff}, diffs)
+			diffs, targets := auditDiffs(audited), auditTargetIDs(audited)
+			assert.Equal(t, []map[string]any{tc.auditedDiff}, diffs)
 			assert.Equal(t, []string{string(params.AdSpendLoadID)}, targets)
 			assert.Equal(t, "ad_spend_load", audited[0].TargetType)
 		})

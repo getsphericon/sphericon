@@ -2,7 +2,6 @@ package webhookendpoints_test
 
 import (
 	"context"
-	"encoding/json"
 	"slices"
 	"testing"
 	"time"
@@ -47,11 +46,8 @@ func TestTheTokensLeftOutJoinTheEndpointsAuditEntry(t *testing.T) {
 		return names
 	})
 	require.Equal(t, [][]string{{"excluded_api_token_ids", "url"}, {"excluded_api_token_ids"}}, fields)
-	got, err := json.Marshal(entries[1].Diff["excluded_api_token_ids"])
-	require.NoError(t, err)
-	want, err := json.Marshal(map[string][]int64{"from": {fixtures.ProductionTokenID}, "to": {fixtures.AnchorTokenID, fixtures.ProductionTokenID}})
-	require.NoError(t, err)
-	assert.JSONEq(t, string(want), string(got))
+	want := events.Change([]any{float64(fixtures.ProductionTokenID)}, []any{float64(fixtures.AnchorTokenID), float64(fixtures.ProductionTokenID)})
+	assert.Equal(t, want, entries[1].Diff["excluded_api_token_ids"])
 }
 
 // A new endpoint's one Audit entry holds the API tokens it leaves out.

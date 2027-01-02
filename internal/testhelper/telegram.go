@@ -306,8 +306,7 @@ func TelegramMessageAt(updateID, from, date int64, text string) string {
 	}})))
 }
 
-// The update of a text message, in the order Telegram writes its keys: a test that breaks an update
-// replaces one of them as text.
+// The update of a text message. A test that breaks an update changes it with EditJSON.
 type (
 	telegramUpdate struct {
 		UpdateID int64           `json:"update_id"`

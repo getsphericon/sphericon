@@ -3,7 +3,6 @@ package providercatalog_test
 import (
 	"context"
 	"errors"
-	"strings"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -23,6 +22,7 @@ import (
 	"github.com/getsphericon/sphericon/internal/domain/sending/providercatalog"
 	"github.com/getsphericon/sphericon/internal/infra/providerexecutor"
 	"github.com/getsphericon/sphericon/internal/kernel/validation"
+	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/providers"
 )
 
@@ -284,7 +284,10 @@ func TestAnAccountWithKeysIsSetUpByItsSchema(t *testing.T) {
 			m.Oauth.Grant = integrationv1.OAuthGrant_O_AUTH_GRANT_UNSPECIFIED
 		}), providercatalog.SetupOAuth},
 		"a setting with options of the account": {manifest(func(m *integrationv1.ProviderManifest) {
-			m.AccountSchemaJson = strings.Replace(m.GetAccountSchemaJson(), `"title":"Client ID"`, `"title":"Client ID","x-options":{"source":"clients"}`, 1)
+			m.AccountSchemaJson = testhelper.EditJSON(t, m.GetAccountSchemaJson(), func(schema map[string]any) {
+				clientID := schema["properties"].(map[string]any)["clientId"].(map[string]any)
+				clientID["x-options"] = map[string]any{"source": "clients"}
+			})
 		}), providercatalog.SetupUnsupportedProvider},
 		"a grant of a later release": {manifest(func(m *integrationv1.ProviderManifest) { m.Oauth.Grant = 99 }), providercatalog.SetupUpgradeRequired},
 		"an authorization of a Member": {manifest(func(m *integrationv1.ProviderManifest) {

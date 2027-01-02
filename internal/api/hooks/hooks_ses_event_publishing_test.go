@@ -27,18 +27,28 @@ import (
 
 // sesEvent is an SES event in its EventBridge envelope, detail its fields beside the type and the mail.
 func sesEvent(eventType, id string, detail map[string]any) string {
-	event := map[string]any{"eventType": eventType, "mail": map[string]any{"source": "News <hello@codebasics.dev>", "messageId": "m-" + id}}
+	return sesEventFrom(fixtures.SendingDomainCodebasicsDomain, eventType, id, detail)
+}
+
+// sesEventFrom is sesEvent of mail from the domain.
+func sesEventFrom(domain, eventType, id string, detail map[string]any) string {
+	event := map[string]any{"eventType": eventType, "mail": map[string]any{"source": "News <hello@" + domain + ">", "messageId": "m-" + id}}
 	maps.Copy(event, detail)
-	return eventBridge(id, wireJSON(event))
+	return eventBridgeFrom(domain, id, wireJSON(event))
 }
 
 // eventBridge is the body an EventBridge API destination posts for an SES event: the whole EventBridge
 // event, its shape and fields AWS's documented example's, with the SES event as its detail.
 func eventBridge(id, event string) string {
+	return eventBridgeFrom(fixtures.SendingDomainCodebasicsDomain, id, event)
+}
+
+// eventBridgeFrom is eventBridge of the SES identity of the domain.
+func eventBridgeFrom(domain, id, event string) string {
 	return wireJSON(map[string]any{
 		"version": "0", "id": id, "detail-type": "Email Bounced", "source": "aws.ses", "account": "123456789012",
 		"time": "2026-10-01T10:00:00Z", "region": "us-east-1",
-		"resources": []string{"arn:aws:ses:us-east-1:123456789012:identity/codebasics.dev"},
+		"resources": []string{"arn:aws:ses:us-east-1:123456789012:identity/" + domain},
 		"detail":    json.RawMessage(event),
 	})
 }

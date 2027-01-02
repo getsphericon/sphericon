@@ -117,7 +117,7 @@ func (f *orderImportFixture) replyOrders(t *testing.T, shop string, variables ma
 		f.onResume()
 	}
 	at := f.importedAt.Format(time.RFC3339)
-	order := json.RawMessage(shopifyOrderNode(t, "42", at, at, fixtures.ContactCappedDanEmail, "19.00"))
+	order := json.RawMessage(shopifyOrderNode(t, "42", at, at, fixtures.ContactCappedDanEmail, "19.00", "USD"))
 	assert.NoError(t, json.NewEncoder(response).Encode(map[string]any{"data": map[string]any{"orders": map[string]any{
 		"nodes": []any{order}, "pageInfo": map[string]any{"hasNextPage": next, "endCursor": "saved-page"},
 	}}}))

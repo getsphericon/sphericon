@@ -89,7 +89,7 @@ func TestSiteJoinDomainsCreateStoresTheCanonicalForm(t *testing.T) {
 	created := env.AuditEntries(t, fixtures.AcmeID, auditaction.JoinDomainCreate)
 	named := lo.Map(created, func(e *events.AuditEntry, _ int) string { return e.TargetName })
 	require.Equal(t, []string{"xn--bcher-canon-thb.test"}, named)
-	diff := diffOf(t, created[0])
+	diff := testhelper.Document(t, created[0].Diff)
 	assert.NotContains(t, diff, added.Record.Value)
 	stored := storedJoinDomain(t, env, testhelper.Key(added.ID))
 	assert.Equal(t, "xn--bcher-canon-thb.test", stored.Domain)

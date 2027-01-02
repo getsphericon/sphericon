@@ -12,7 +12,9 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	"github.com/getsphericon/sphericon/ent/membership"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/identity/organizationaudit"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/infra/messaging"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/memberrole"
@@ -48,7 +50,9 @@ func TestSiteOrganizationOwnersAppointGivesTheRoleToAMemberOfOneWorkspace(t *tes
 	roles := activeRolesOf(t, env, fixtures.HarborDevonID)
 	assert.Equal(t, map[int64]memberrole.Role{fixtures.HarborBakeryID: memberrole.Member}, roles)
 	record := organizationRecord(t, env, fixtures.HarborOrganizationID)
-	assert.Equal(t, []string{`organization.owner_appoint by Nadia Okafor {"owner":{"to":{"id":1330003,"name":"Devon Park"}}}`}, record)
+	assert.Equal(t, []organizationChange{{"organization.owner_appoint", "Nadia Okafor", map[string]any{
+		organizationaudit.DiffOwner: events.Became(auditedPerson(fixtures.HarborDevonID, "Devon Park")),
+	}}}, record)
 	mail := env.SystemMail.Messages()
 	assert.Empty(t, mail)
 }
@@ -124,7 +128,9 @@ func TestSiteOrganizationOwnersRemoveOfOneselfLeavesTheOther(t *testing.T) {
 	holders := organizationRoleHolders(t, env, fixtures.TidewaterOrganizationID)
 	assert.Equal(t, []int64{fixtures.TidewaterOwnerIvyID}, holders[orgrole.Owner])
 	record := organizationRecord(t, env, fixtures.TidewaterOrganizationID)
-	assert.Equal(t, []string{`organization.owner_remove by Ruth Amador {"owner":{"from":{"id":3600001,"name":"Ruth Amador"}}}`}, record)
+	assert.Equal(t, []organizationChange{{"organization.owner_remove", "Ruth Amador", map[string]any{
+		organizationaudit.DiffOwner: map[string]any{events.DiffFrom: auditedPerson(fixtures.TidewaterCoOwnerRuthID, "Ruth Amador")},
+	}}}, record)
 }
 
 func TestSiteOrganizationOwnersRemoveOfAnotherChangesNoMembership(t *testing.T) {
@@ -202,9 +208,9 @@ func TestSiteOrganizationOwnersHandOverMovesTheRoleAndTellsThePerson(t *testing.
 	holders := organizationRoleHolders(t, env, fixtures.HarborOrganizationID)
 	assert.Equal(t, []int64{fixtures.HarborTessID}, holders[orgrole.Owner])
 	record := organizationRecord(t, env, fixtures.HarborOrganizationID)
-	assert.Equal(t, []string{
-		`organization.hand_over by Nadia Okafor {"owner":{"from":{"id":1330000,"name":"Nadia Okafor"},"to":{"id":1330002,"name":"Tess Romero"}}}`,
-	}, record)
+	assert.Equal(t, []organizationChange{{"organization.hand_over", "Nadia Okafor", map[string]any{
+		organizationaudit.DiffOwner: events.Change(auditedPerson(fixtures.HarborOrgOwnerNadiaID, "Nadia Okafor"), auditedPerson(fixtures.HarborTessID, "Tess Romero")),
+	}}}, record)
 	mail := env.SystemMail.Messages()
 	recipients := lo.Map(mail, func(m messaging.EmailMessage, _ int) string { return m.To })
 	require.Equal(t, []string{fixtures.HarborTessEmail}, recipients)
@@ -270,5 +276,7 @@ func TestSiteUserDeleteMeTakesTheRoleOfAnOrganizationOwnerWhoIsNotTheLast(t *tes
 	holders := organizationRoleHolders(t, env, fixtures.TidewaterOrganizationID)
 	assert.Equal(t, []int64{fixtures.TidewaterCoOwnerRuthID}, holders[orgrole.Owner])
 	record := organizationRecord(t, env, fixtures.TidewaterOrganizationID)
-	assert.Contains(t, record, `organization.owner_remove by Ivy Calloway {"owner":{"from":{"id":3600000,"name":"Ivy Calloway"}}}`)
+	assert.Contains(t, record, organizationChange{"organization.owner_remove", "Ivy Calloway", map[string]any{
+		organizationaudit.DiffOwner: map[string]any{events.DiffFrom: auditedPerson(fixtures.TidewaterOwnerIvyID, "Ivy Calloway")},
+	}})
 }

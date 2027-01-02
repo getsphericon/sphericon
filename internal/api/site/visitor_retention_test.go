@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -10,6 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent/scoped"
+	"github.com/getsphericon/sphericon/ent/workspace"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
@@ -55,9 +55,7 @@ func TestAnOwnerSetsHowLongUnidentifiedVisitorsAreKept(t *testing.T) {
 	assert.Equal(t, new(visitorretention.SixMonths), stored.VisitorRetention)
 	recorded := env.AuditEntries(t, fixtures.AcmeID, auditaction.WorkspaceUpdate)
 	require.Equal(t, []string{fixtures.OwnerJohnName}, lo.Map(recorded, func(e *events.AuditEntry, _ int) string { return e.Actor.Name }))
-	diff, err := json.Marshal(recorded[0].Diff)
-	require.NoError(t, err)
-	assert.JSONEq(t, `{"visitor_retention":{"from":null,"to":"6m"}}`, string(diff))
+	assert.Equal(t, map[string]any{workspace.FieldVisitorRetention: events.Change(nil, "6m")}, recorded[0].Diff)
 }
 
 func TestAMemberCannotSetHowLongUnidentifiedVisitorsAreKept(t *testing.T) {

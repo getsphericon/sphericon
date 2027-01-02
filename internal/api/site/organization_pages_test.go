@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -11,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	entorganization "github.com/getsphericon/sphericon/ent/organization"
 	entorganizationrole "github.com/getsphericon/sphericon/ent/organizationrole"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
 	"github.com/getsphericon/sphericon/internal/fixtures"
@@ -19,15 +19,23 @@ import (
 	orgrole "github.com/getsphericon/sphericon/internal/vocabulary/organizationrole"
 )
 
-// organizationRecord is the Organization audit log of the Organization id, each entry as its action,
-// who made it and what changed.
-func organizationRecord(t *testing.T, env *testhelper.TestEnv, id int64) []string {
+// organizationChange is an entry of the Organization audit log: its action, who made it and what changed.
+type organizationChange struct {
+	action, by string
+	diff       map[string]any
+}
+
+// organizationRecord is the Organization audit log of the Organization id.
+func organizationRecord(t *testing.T, env *testhelper.TestEnv, id int64) []organizationChange {
 	t.Helper()
-	return lo.Map(env.OrganizationAuditEntries(t, id), func(e *ent.OrganizationAuditEntry, _ int) string {
-		diff, err := json.Marshal(e.Diff)
-		require.NoError(t, err)
-		return e.Action + " by " + lo.FromPtr(e.ActorName) + " " + string(diff)
+	return lo.Map(env.OrganizationAuditEntries(t, id), func(e *ent.OrganizationAuditEntry, _ int) organizationChange {
+		return organizationChange{e.Action, lo.FromPtr(e.ActorName), e.Diff}
 	})
+}
+
+// auditedPerson is a User as an entry of the Organization audit log keeps them.
+func auditedPerson(id int64, name string) map[string]any {
+	return map[string]any{"id": float64(id), "name": name}
 }
 
 // organizationRoleHolders are the ids of the Users with a role in the Organization id, by role.
@@ -170,7 +178,9 @@ func TestSiteOrganizationsUpdateRenamesTheOrganizationAlone(t *testing.T) {
 	names := workspaceNamesIn(t, env, fixtures.TidewaterOrganizationID)
 	assert.Equal(t, []string{"Tidewater Mill", "Tidewater Forge", "Tidewater Kiln", "Tidewater Quarry", "Tidewater Wharf"}, names)
 	record := organizationRecord(t, env, fixtures.TidewaterOrganizationID)
-	assert.Equal(t, []string{`organization.rename by Ivy Calloway {"name":{"from":"Tidewater Group","to":"Tidewater Holding"}}`}, record)
+	assert.Equal(t, []organizationChange{{"organization.rename", "Ivy Calloway", map[string]any{
+		entorganization.FieldName: events.Change("Tidewater Group", "Tidewater Holding"),
+	}}}, record)
 	workspaceEntries := env.QueuedEnvelopes(t, events.NameAuditEntry)
 	assert.Empty(t, workspaceEntries)
 }

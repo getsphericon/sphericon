@@ -1,7 +1,6 @@
 package signupitems_test
 
 import (
-	"encoding/json"
 	"slices"
 	"testing"
 
@@ -10,10 +9,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/getsphericon/sphericon/ent"
+	"github.com/getsphericon/sphericon/ent/signupitem"
 	"github.com/getsphericon/sphericon/ent/signupitemversion"
 	"github.com/getsphericon/sphericon/internal/domain/identity/signupitems"
 	"github.com/getsphericon/sphericon/internal/domain/instance/instanceauditentries"
 	"github.com/getsphericon/sphericon/internal/fixtures"
+	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/kernel/pagination"
 	"github.com/getsphericon/sphericon/internal/testhelper"
 	"github.com/getsphericon/sphericon/internal/vocabulary/signupitemkind"
@@ -102,24 +103,26 @@ func TestEveryChangeOfTheItemsIsRecordedInTheInstanceAuditLog(t *testing.T) {
 		return e.Action != instanceauditentries.ActionDefaultSendCapChange // the fixtures' own entries
 	})
 	slices.Reverse(ours)
-	got := lo.Map(ours, func(e *ent.InstanceAuditEntry, _ int) string {
+	type change struct {
+		action string
+		diff   map[string]any
+	}
+	got := lo.Map(ours, func(e *ent.InstanceAuditEntry, _ int) change {
 		assert.Equal(t, staff, lo.FromPtr(e.StaffMemberID))
-		diff, err := json.Marshal(e.Diff)
-		require.NoError(t, err)
-		return e.Action + " " + string(diff)
+		return change{e.Action, e.Diff}
 	})
-	fixtureKeys := []string{fixtures.ServiceTermsKey, fixtures.OperatorNewsKey, fixtures.DataNoticeKey, fixtures.PartnerOffersKey}
-	orderChanged := testhelper.Document(t, map[string]any{"order": map[string][]string{
-		"from": slices.Concat(fixtureKeys, []string{"events"}), "to": slices.Concat([]string{"events"}, fixtureKeys),
-	}})
-	offersChanged := testhelper.Document(t, map[string]any{
-		"key": map[string]string{"from": fixtures.PartnerOffersKey, "to": fixtures.PartnerOffersKey}, "version": map[string]int{"to": 1},
-	})
-	assert.Equal(t, []string{
-		`instance.signup_item_add {"key":{"to":"events"},"kind":{"to":"notice"},"mailings_consent":{"to":false}}`,
-		`instance.signup_item_change {"key":{"from":"events","to":"events"},"version":{"from":1,"to":2}}`,
-		"instance.signup_items_reorder " + orderChanged,
-		"instance.signup_item_change " + offersChanged,
-		`instance.signup_item_delete {"key":{"from":"events"}}`,
+	fixtureKeys := []any{fixtures.ServiceTermsKey, fixtures.OperatorNewsKey, fixtures.DataNoticeKey, fixtures.PartnerOffersKey}
+	assert.Equal(t, []change{
+		{"instance.signup_item_add", map[string]any{
+			signupitem.FieldKey: events.Became("events"), signupitem.FieldKind: events.Became("notice"), signupitem.FieldMailingsConsent: events.Became(false),
+		}},
+		{"instance.signup_item_change", map[string]any{signupitem.FieldKey: events.Change("events", "events"), signupitems.DiffVersion: events.Change(1.0, 2.0)}},
+		{"instance.signup_items_reorder", map[string]any{
+			signupitems.DiffOrder: events.Change(slices.Concat(fixtureKeys, []any{"events"}), slices.Concat([]any{"events"}, fixtureKeys)),
+		}},
+		{"instance.signup_item_change", map[string]any{
+			signupitem.FieldKey: events.Change(fixtures.PartnerOffersKey, fixtures.PartnerOffersKey), signupitems.DiffVersion: events.Became(1.0),
+		}},
+		{"instance.signup_item_delete", map[string]any{signupitem.FieldKey: map[string]any{events.DiffFrom: "events"}}},
 	}, got)
 }

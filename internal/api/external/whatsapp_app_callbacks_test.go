@@ -92,7 +92,7 @@ func TestExternalWhatsAppStopAndResumeAtTheAppsAddressChangeTheConsent(t *testin
 func TestExternalWhatsAppAStopAtTheAppsAddressIsByButton(t *testing.T) {
 	env := chatline(t)
 
-	code := env.postToApp(t, preferenceChange(firstWhatsAppNumber, "stop", inMinutes(1)))
+	code := env.postToApp(t, preferenceChange(chatFirstNumber, "stop", inMinutes(1)))
 
 	unsubscribed := env.StoredEvents(t, systemevent.WhatsappUnsubscribed)
 	assert.Equal(t, http.StatusOK, code)
@@ -139,7 +139,7 @@ func TestExternalWhatsAppAppAddressDropsWhatIsNotItsOwn(t *testing.T) {
 
 func TestExternalWhatsAppAppAddressRefusesABadSignature(t *testing.T) {
 	env := chatline(t)
-	body := chatBody(appWebhook(preferenceChange(firstWhatsAppNumber, "stop", inMinutes(1))))
+	body := appWebhook(preferenceChange(chatFirstNumber, "stop", inMinutes(1)))
 
 	forged := env.PostMetaWebhook(t, env.appIngest(chatAppKey), "another-secret", body)
 

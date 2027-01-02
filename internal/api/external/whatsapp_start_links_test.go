@@ -37,9 +37,14 @@ func (e whatsAppEnv) startLink(t *testing.T, contactID int64, integrationID exte
 
 // textFrom is a message the number sends to the first business number.
 func textFrom(number, body string) string {
-	return messageFrom(map[string]any{
+	return textTo(chatFirstNumber, number, body)
+}
+
+// textTo is a message the number sends to the business number.
+func textTo(business, number, body string) string {
+	return messagesWebhookOf(business, map[string]any{"messages": []any{map[string]any{
 		"from": number[1:], "id": "wamid.start" + number, "timestamp": inMinutes(1), "type": "text", "text": map[string]any{"body": body},
-	})
+	}}})
 }
 
 // confirmationsOf are the Contacts and provenances of number's Confirmations in the Workspace: 0 for
@@ -153,7 +158,7 @@ func TestExternalWhatsAppStartTokenThatDoesNotRedeem(t *testing.T) {
 
 func TestExternalWhatsAppStartTokenOfAnotherNumberIsAPlainStart(t *testing.T) {
 	env := chatline(t)
-	body := strings.Replace(chatBody(textFrom(newTexter, "START chatline-start-bob")), chatFirstNumber, chatSecondNumber, 1)
+	body := textTo(chatSecondNumber, newTexter, "START chatline-start-bob")
 
 	res := env.PostMetaWebhook(t, env.ingest(fixtures.IntegrationChatlineSecondNumberIngestKey), testhelper.MetaAppSecret, body)
 

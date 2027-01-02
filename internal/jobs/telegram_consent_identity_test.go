@@ -1,8 +1,9 @@
 package jobs_test
 
 import (
+	"cmp"
+	"encoding/json"
 	"net/http"
-	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -16,14 +17,19 @@ import (
 )
 
 func TestMalformedTelegramIdentityCannotRedeemATokenOrResume(t *testing.T) {
-	for _, identity := range []string{"", `"update_id":null,`, `"update_id":"1001",`, `"update_id":-1,`, `"update_id":1.5,`, `"update_id":true,`, `"update_id":{},`, `"update_id":[],`, `"update_id":9223372036854775808,`} {
-		t.Run(identity, func(t *testing.T) {
+	for _, identity := range []string{"", `null`, `"1001"`, `-1`, `1.5`, `true`, `{}`, `[]`, `9223372036854775808`} {
+		t.Run("update_id "+cmp.Or(identity, "absent"), func(t *testing.T) {
 			env := testhelper.Setup(t)
 			bot := env.AcmeTelegram(t)
 			stop := env.PostTelegramUpdate(t, bot, testhelper.TelegramMessage(1000, optOutUser, "/stop"))
 			require.Equal(t, http.StatusOK, stop.Code)
 			update := testhelper.TelegramMessage(1001, optOutUser, "/start "+fixtures.StartTokenAcmeOpenToken)
-			update = strings.Replace(update, `"update_id":1001,`, identity, 1)
+			update = testhelper.EditJSON(t, update, func(update map[string]any) {
+				delete(update, "update_id")
+				if identity != "" {
+					update["update_id"] = json.RawMessage(identity)
+				}
+			})
 
 			reply := env.PostTelegramUpdate(t, bot, update)
 
@@ -50,7 +56,7 @@ func TestMalformedTelegramIdentityCannotStopOrAcknowledge(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			env := testhelper.Setup(t)
 			bot := env.AcmeTelegram(t)
-			update = strings.Replace(update, `"update_id":1001,`, `"update_id":null,`, 1)
+			update = testhelper.EditJSON(t, update, func(update map[string]any) { update["update_id"] = nil })
 
 			reply := env.PostTelegramUpdate(t, bot, update)
 

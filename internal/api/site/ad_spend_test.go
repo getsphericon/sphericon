@@ -1,7 +1,6 @@
 package site_test
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"strings"
@@ -16,6 +15,7 @@ import (
 	"github.com/getsphericon/sphericon/ent"
 	entadspend "github.com/getsphericon/sphericon/ent/adspend"
 	siteapi "github.com/getsphericon/sphericon/gen/site"
+	"github.com/getsphericon/sphericon/internal/domain/sending/adspend"
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/infra/events"
 	"github.com/getsphericon/sphericon/internal/testhelper"
@@ -52,14 +52,9 @@ func loadSpend(t *testing.T, c *siteapi.Client, file string, dates siteapi.Conta
 	return loaded
 }
 
-// auditDiffs are what the entries say was done, as JSON.
-func auditDiffs(t *testing.T, entries []*events.AuditEntry) []string {
-	t.Helper()
-	return lo.Map(entries, func(e *events.AuditEntry, _ int) string {
-		diff, err := json.Marshal(e.Diff)
-		require.NoError(t, err)
-		return string(diff)
-	})
+// auditDiffs are what the entries say was done.
+func auditDiffs(entries []*events.AuditEntry) []map[string]any {
+	return lo.Map(entries, func(e *events.AuditEntry, _ int) map[string]any { return e.Diff })
 }
 
 // adSpendOf are the stored rows of the Workspace, the first day first.
@@ -388,8 +383,8 @@ func TestSiteAdSpendLoadFileKeepsTheRightRowsBesideTheWrong(t *testing.T) {
 	assert.Equal(t, []string{"2026-03-01 17/Brand 10.5 USD", "2026-03-06 /Search 1200 JPY"}, lines)
 	assert.Equal(t, new(int64(5)), rows[0].Clicks)
 	assert.Empty(t, rows[1].Clicks, "an empty cell is unknown, not zero")
-	audited := auditDiffs(t, env.AuditEntries(t, fixtures.InitechID, auditaction.AdSpendImport))
-	assert.Equal(t, []string{`{"failed":6,"origin":"file","saved":2}`}, audited)
+	audited := auditDiffs(env.AuditEntries(t, fixtures.InitechID, auditaction.AdSpendImport))
+	assert.Equal(t, []map[string]any{{adspend.DiffFailed: 6.0, adspend.DiffOrigin: string(adspendorigin.File), adspend.DiffSaved: 2.0}}, audited)
 }
 
 // A file given again replaces the rows of the one before, in place.
@@ -680,8 +675,8 @@ func TestSiteAdSpendDeleteManyTakesTheRowsOfItsWorkspace(t *testing.T) {
 		Where(entadspend.IDIn(fixtures.AdSpendOfAFileID, fixtures.AdSpendOfTheAPIID, fixtures.AdSpendGlobexID)).IDs(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []int64{fixtures.AdSpendGlobexID}, left, "another Workspace's row stays")
-	audited := auditDiffs(t, env.AuditEntries(t, fixtures.AcmeID, auditaction.AdSpendDelete))
-	assert.Equal(t, []string{`{"deleted":2}`}, audited)
+	audited := auditDiffs(env.AuditEntries(t, fixtures.AcmeID, auditaction.AdSpendDelete))
+	assert.Equal(t, []map[string]any{{adspend.DiffDeleted: 2.0}}, audited)
 }
 
 func TestSiteAdSpendDeleteManyRefusesADayOfAnEntry(t *testing.T) {

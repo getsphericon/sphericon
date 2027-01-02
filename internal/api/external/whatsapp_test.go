@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
-	"strings"
 	"testing"
 
 	"github.com/samber/lo"
@@ -23,11 +22,6 @@ import (
 	"github.com/getsphericon/sphericon/internal/fixtures"
 	"github.com/getsphericon/sphericon/internal/kernel/paths"
 	"github.com/getsphericon/sphericon/internal/testhelper"
-)
-
-const (
-	firstWhatsAppNumber  = "1111111111"
-	secondWhatsAppNumber = "2222222222"
 )
 
 // The business numbers of Chatline's two fixture senders: not the ones a test connects at runtime,
@@ -80,23 +74,17 @@ func (e whatsAppEnv) appIngest(key string) string {
 	return paths.ConnectionHookEndpoint.Link(key).On(testhelper.Module[*config.Config](e.TestEnv).LinkOrigin())
 }
 
-// post delivers a webhook to the first Chatline number's hook, signed by the app. The builders write
-// the number and the recipient of the Acme tests, which Chatline's take the place of.
+// post delivers a webhook to the first Chatline number's hook, signed by the app.
 func (e whatsAppEnv) post(t *testing.T, body string) int {
 	t.Helper()
-	return e.PostMetaWebhook(t, e.ingest(fixtures.IntegrationChatlineFirstSenderIngestKey), testhelper.MetaAppSecret, chatBody(body)).Code
+	return e.PostMetaWebhook(t, e.ingest(fixtures.IntegrationChatlineFirstSenderIngestKey), testhelper.MetaAppSecret, body).Code
 }
 
 // postToApp delivers a webhook of the app's own address.
 func (e whatsAppEnv) postToApp(t *testing.T, changes ...string) int {
 	t.Helper()
 	address := e.appIngest(chatAppKey)
-	return e.PostMetaWebhook(t, address, testhelper.MetaAppSecret, chatBody(appWebhook(changes...))).Code
-}
-
-func chatBody(body string) string {
-	return strings.NewReplacer(firstWhatsAppNumber, chatFirstNumber, secondWhatsAppNumber, chatSecondNumber,
-		whatsAppRecipient[1:], fixtures.ContactChatlineTessPhone[1:]).Replace(body)
+	return e.PostMetaWebhook(t, address, testhelper.MetaAppSecret, appWebhook(changes...)).Code
 }
 
 // StoredEvents are TestEnv's in Acme alone: other Workspaces hold WhatsApp's Events of their own.
